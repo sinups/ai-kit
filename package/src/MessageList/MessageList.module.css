@@ -96,6 +96,12 @@
   }
 }
 
+/* The AI disclosure line under a finished answer: quiet, never selected with the answer text. */
+.aiDisclosure {
+  margin-top: var(--ae-space-2xs);
+  user-select: none;
+}
+
 .assistantParts {
   &[data-stacked] {
     display: flex;

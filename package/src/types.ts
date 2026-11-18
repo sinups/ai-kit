@@ -514,6 +514,12 @@ export type AgentChatProps = {
   evenSpacing?: boolean;
   /** Locale of numbers and dates in tool arguments and results, the locale of the runtime by default */
   locale?: string;
+  /**
+   * Shows `labels.messageList.aiGenerated` under every finished answer, `false` by default, for
+   * products that must tell people they read model output (EU AI Act, Article 50). Every answer
+   * carries `data-ai-generated="generated"` in the markup either way.
+   */
+  aiDisclosure?: boolean;
   emptySuggestionsPlacement?: 'input' | 'empty' | 'both';
   /**
    * @deprecated Suggestions are always rendered above the composer; `bottom` is treated as `top`.

@@ -72,6 +72,7 @@ export function AgentChat({
   toolArgs,
   evenSpacing,
   locale,
+  aiDisclosure,
   emptySuggestionsPlacement = 'input',
   emptyStateWidth,
   questionTool,
@@ -393,6 +394,7 @@ export function AgentChat({
               toolArgs={toolArgs}
               evenSpacing={evenSpacing}
               locale={locale}
+              aiDisclosure={aiDisclosure}
               highlighter={highlighter}
               longMessageThreshold={longMessageThreshold}
               initialScrollBehavior={initialScrollBehavior}
