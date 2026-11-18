@@ -64,6 +64,19 @@ export function WithError() {
   );
 }
 
+export function AiDisclosure() {
+  return (
+    <Frame>
+      <MessageList
+        messages={conversation}
+        status="ready"
+        initialScrollBehavior="top"
+        aiDisclosure
+      />
+    </Frame>
+  );
+}
+
 export function WithoutCopyToolbar() {
   return (
     <Frame>

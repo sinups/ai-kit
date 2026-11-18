@@ -85,6 +85,8 @@ export { MessageList, DEFAULT_MESSAGE_LIST_LABELS } from './MessageList/MessageL
 export { AnswerFile, DEFAULT_ANSWER_FILE_LABELS } from './MessageList/AnswerFile';
 export type { AnswerFileLabels, AnswerFileProps } from './MessageList/AnswerFile';
 export type { MessageListProps, MessageListLabels } from './MessageList/MessageList';
+export { AI_GENERATED_ATTRIBUTE_VALUE, shouldShowAiDisclosure } from './MessageList/ai-disclosure';
+export type { AiDisclosureState } from './MessageList/ai-disclosure';
 export type { ToolRunLabels } from './MessageList/tool-runs';
 export { UserMessage, DEFAULT_USER_MESSAGE_LABELS } from './UserMessage/UserMessage';
 export type { UserMessageProps, UserMessageLabels } from './UserMessage/UserMessage';
