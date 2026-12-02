@@ -1,8 +1,8 @@
 "use client";
 
+import { SiteKitProvider } from "@/app/components/site-look";
 import React, { useEffect, useState } from "react";
 import {
-  AiKitProvider,
   InputBar,
   Suggestions,
   UserMessage,
@@ -112,9 +112,9 @@ const suggestionItems = [
 export function ComponentExamplePreview({ previewId }: { previewId: string }) {
   return (
     <ClientOnly>
-      <AiKitProvider>
+      <SiteKitProvider>
         <ExamplePreview previewId={previewId} />
-      </AiKitProvider>
+      </SiteKitProvider>
     </ClientOnly>
   );
 }

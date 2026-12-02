@@ -9,10 +9,6 @@ type DocCodeCopyProps = {
   className?: string;
 };
 
-/**
- * Small absolute-positioned copy button for {@link DocCodeBlock}. Renders in
- * the top-right corner and flips icon + label for ~2s after copy.
- */
 export function DocCodeCopy({ code, className }: DocCodeCopyProps) {
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -37,10 +33,8 @@ export function DocCodeCopy({ code, className }: DocCodeCopyProps) {
       onClick={handleCopy}
       aria-label={copied ? "Copied" : "Copy code"}
       className={cn(
-        "absolute top-2 right-2 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md",
-        "text-muted-foreground transition-colors",
-        "hover:bg-accent hover:text-foreground",
-        "opacity-70 hover:opacity-100 focus-visible:opacity-100",
+        "absolute z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full",
+        "text-doc-text-muted transition-colors hover:bg-doc-hover hover:text-doc-text",
         className,
       )}
     >

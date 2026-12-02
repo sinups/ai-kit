@@ -190,3 +190,13 @@
 .root[data-variant='compact'] {
   padding: rem(6px) rem(8px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+
+  .action {
+    transition-property: background-color;
+  }
+}

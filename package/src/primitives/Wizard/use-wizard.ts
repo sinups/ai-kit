@@ -31,6 +31,12 @@ export interface UseWizardOptions<V> {
   nonLinear?: boolean;
   /** Blocks every navigation while the host is doing work outside the wizard */
   busy?: boolean;
+  /** Id of the first step shown when the active step is not controlled */
+  initialStepId?: string;
+  /** Controlled id of the active step, pair it with `onActiveStepChange` */
+  activeStepId?: string;
+  /** Called with the id of the step the wizard moves to */
+  onActiveStepChange?: (stepId: string) => void;
 }
 
 export interface UseWizardReturn<V> {
@@ -65,6 +71,8 @@ export interface UseWizardReturn<V> {
   /** Moves to a visited step, returns false when the step cannot be reached */
   goTo: (stepId: string) => boolean;
   canGoTo: (stepId: string) => boolean;
+  /** Returns to the first step with the initial values and clears progress and errors */
+  reset: () => void;
   /** Context passed to `step.render` */
   context: WizardStepContext<V>;
 }
@@ -76,15 +84,32 @@ export function useWizard<V>({
   onValuesChange,
   nonLinear = false,
   busy = false,
+  initialStepId,
+  activeStepId: controlledStepId,
+  onActiveStepChange,
 }: UseWizardOptions<V>): UseWizardReturn<V> {
   const [uncontrolledValues, setUncontrolledValues] = useState(initialValues);
   const values = controlledValues ?? uncontrolledValues;
   const valuesRef = useRef(values);
   valuesRef.current = values;
 
-  const [activeId, setActiveId] = useState<string | null>(() => {
-    return getVisibleSteps(steps, initialValues)[0]?.id ?? null;
+  const [uncontrolledStepId, setUncontrolledStepId] = useState<string | null>(() => {
+    const visibleAtStart = getVisibleSteps(steps, initialValues);
+    const requested = visibleAtStart.find((step) => step.id === initialStepId);
+    return (requested ?? visibleAtStart[0])?.id ?? null;
   });
+  const activeId = controlledStepId ?? uncontrolledStepId;
+  const onActiveStepChangeRef = useRef(onActiveStepChange);
+  onActiveStepChangeRef.current = onActiveStepChange;
+  const setActiveId = useCallback(
+    (stepId: string) => {
+      if (controlledStepId === undefined) {
+        setUncontrolledStepId(stepId);
+      }
+      onActiveStepChangeRef.current?.(stepId);
+    },
+    [controlledStepId]
+  );
   const [errors, setErrors] = useState<WizardErrors>({});
   const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
   const [skippedStepIds, setSkippedStepIds] = useState<string[]>([]);
@@ -145,7 +170,7 @@ export function useWizard<V>({
       setActiveId(stepId);
       return true;
     },
-    [canGoTo]
+    [canGoTo, setActiveId]
   );
 
   const back = useCallback(() => {
@@ -154,7 +179,7 @@ export function useWizard<V>({
     }
     setErrors({});
     setActiveId(visible[activeIndex - 1].id);
-  }, [visible, activeIndex]);
+  }, [visible, activeIndex, setActiveId]);
 
   const advanceFrom = useCallback(
     (stepId: string): WizardNextResult => {
@@ -166,7 +191,7 @@ export function useWizard<V>({
       setActiveId(nextVisible[nextIndex].id);
       return 'next';
     },
-    [steps]
+    [steps, setActiveId]
   );
 
   const skip = useCallback((): WizardNextResult => {
@@ -224,7 +249,22 @@ export function useWizard<V>({
       submittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [steps]);
+  }, [steps, setActiveId]);
+
+  const reset = useCallback(() => {
+    valuesRef.current = initialValues;
+    if (controlledValues === undefined) {
+      setUncontrolledValues(initialValues);
+    }
+    onValuesChange?.(initialValues);
+    setErrors({});
+    setCompletedStepIds([]);
+    setSkippedStepIds([]);
+    const first = getVisibleSteps(steps, initialValues)[0];
+    if (first) {
+      setActiveId(first.id);
+    }
+  }, [initialValues, controlledValues, onValuesChange, steps, setActiveId]);
 
   const context = useMemo<WizardStepContext<V>>(
     () => ({
@@ -261,6 +301,7 @@ export function useWizard<V>({
     back,
     goTo,
     canGoTo,
+    reset,
     context,
   };
 }

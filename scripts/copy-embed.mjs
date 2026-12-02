@@ -11,4 +11,6 @@ if (!fs.existsSync(source)) {
 
 fs.mkdirSync(path.dirname(target), { recursive: true });
 fs.copyFileSync(source, target);
-console.log(`Copied ${path.relative(process.cwd(), source)} to ${path.relative(process.cwd(), target)}`);
+console.log(
+  `Copied ${path.relative(process.cwd(), source)} to ${path.relative(process.cwd(), target)}`
+);

@@ -40,6 +40,11 @@ describe('theme/aiKitVariantColorResolver', () => {
     expect(resolve('filled', 'red').background).toBe('var(--ae-danger-fill)');
   });
 
+  it('writes filled primary text in the primary contrast color, which follows the look', () => {
+    expect(resolve('filled').color).toBe('var(--mantine-primary-color-contrast)');
+    expect(resolve('filled', 'teal').color).not.toBe('var(--mantine-primary-color-contrast)');
+  });
+
   it('renders light as a soft tag tinted by tone and default as a ghost button', () => {
     expect(resolve('light', 'gray')).toMatchObject({
       background: 'color-mix(in srgb, var(--ae-fg) 8%, transparent)',
@@ -93,6 +98,16 @@ describe('theme/createAiKitTheme', () => {
     expect(merged.primaryColor).toBe('violet');
     expect(merged.components?.Badge?.vars).toBeDefined();
     expect(mergeAiKitTheme({ defaultRadius: 'lg' }).defaultRadius).toBe('lg');
+  });
+
+  it('glides floating indicators on the kit curve unless a duration is passed', () => {
+    const vars = createAiKitTheme().components?.FloatingIndicator?.vars as (
+      theme: unknown,
+      props: Record<string, unknown>
+    ) => { root: Record<string, string> };
+    expect(vars({}, {}).root).toEqual({ '--transition-duration': '320ms' });
+    expect(vars({}, { transitionDuration: 100 }).root).toEqual({});
+    expect(vars({}, { unstyled: true }).root).toEqual({});
   });
 });
 

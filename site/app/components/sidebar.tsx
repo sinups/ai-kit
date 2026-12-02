@@ -3,16 +3,32 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "motion/react";
-import { SIDEBAR_SECTIONS } from "@/app/data/sidebar";
+import { normalizePath, SIDEBAR_SECTIONS } from "@/app/data/sidebar";
 import { cn } from "@/lib/utils";
 import { AppLogo } from "@/app/components/app-logo";
-import { ThemeIcon } from "@/app/components/theme-icon";
-import { GitHubIcon } from "@/app/components/github-icon";
-import { GitHubStars } from "@/app/components/github-stars";
 import { SearchTrigger } from "@/app/components/search-trigger";
-import { IconDoubleChevronLeft } from "@/app/components/sidebar-icons";
+import { SITE_LOOKS, useSiteLook } from "@/app/components/site-look";
+import { FilterMenu } from "@/app/components/filter-menu";
+import {
+  IconBook2,
+  IconBooks,
+  IconLayoutSidebar,
+  IconChevronRight,
+  IconCompass,
+  IconLayoutGrid,
+  IconColorSwatch,
+  IconPalette,
+  IconTool,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
+
+const SECTION_ICONS: Record<string, TablerIcon> = {
+  Docs: IconBook2,
+  Guides: IconCompass,
+  "Design System": IconColorSwatch,
+  Utilities: IconTool,
+};
 
 type NavItemProps = {
   href: string;
@@ -35,21 +51,123 @@ function formatComponentLabel(label: string) {
     .trim();
 }
 
+const NAV_LINK =
+  "flex items-center gap-2 w-full min-w-0 rounded-lg py-[5.25px] text-[13px] leading-[18.571px] transition-colors duration-150 hover:bg-doc-hover hover:text-doc-text";
+
+const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+
 function NavItem({ href, label, isActive, onNavigate }: NavItemProps) {
   return (
     <Link
       href={href}
       onClick={onNavigate}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 w-full pl-2 pr-2 py-1.5 rounded-md text-sm",
-        "hover:bg-black/5 hover:text-doc-text dark:hover:bg-white/10",
-        isActive
-          ? "bg-black/5 text-doc-text dark:bg-white/10"
-          : "text-doc-text-muted",
+        NAV_LINK,
+        "pl-8 pr-3.5",
+        isActive ? "bg-doc-hover text-doc-text" : "text-doc-text-muted",
       )}
     >
-      <span className="flex-1 text-left">{label}</span>
+      <span className="truncate">{label}</span>
     </Link>
+  );
+}
+
+function SectionHead({
+  icon: Icon,
+  label,
+  href,
+  count,
+  open,
+  isActive,
+  onToggle,
+  onNavigate,
+}: {
+  icon: TablerIcon;
+  label: string;
+  href: string;
+  count?: number;
+  open?: boolean;
+  isActive: boolean;
+  onToggle?: () => void;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        "group/head relative flex items-center rounded-lg transition-colors duration-150 hover:bg-doc-hover",
+        isActive && "bg-doc-hover",
+      )}
+    >
+      <Link
+        href={href}
+        onClick={() => {
+          if (onToggle && !open) onToggle();
+          onNavigate?.();
+        }}
+        aria-current={isActive ? "page" : undefined}
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-[5.25px] pl-2 text-[13px] leading-[18.571px] font-medium text-doc-text after:absolute after:inset-0 after:rounded-[inherit]"
+      >
+        <Icon className="size-4 shrink-0 text-doc-text-muted" stroke={1.6} />
+        <span className="truncate">{label}</span>
+        {count !== undefined && (
+          <span className="font-normal tabular-nums text-doc-text-subtle">{count}</span>
+        )}
+      </Link>
+      {onToggle && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={open ? `Collapse ${label}` : `Expand ${label}`}
+          onClick={onToggle}
+          className="relative mr-1 grid size-5 shrink-0 cursor-pointer place-items-center rounded-[5px] text-doc-text-subtle transition-colors hover:bg-doc-hover hover:text-doc-text"
+        >
+          <IconChevronRight
+            className={cn(
+              "size-3.5 transition-transform duration-200",
+              EASE,
+              open && "rotate-90",
+            )}
+          />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Subnav({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "grid transition-[grid-template-rows] duration-[240ms]",
+        EASE,
+        open ? "grid-rows-[1fr]" : "grid-rows-[0fr] invisible",
+      )}
+    >
+      <div
+        className={cn(
+          "min-h-0 overflow-hidden flex flex-col gap-px transition-opacity duration-200",
+          open ? "opacity-100" : "opacity-0",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function StylePicker() {
+  const { look, setLook } = useSiteLook();
+  return (
+    <FilterMenu
+      icon={IconPalette}
+      label="Style"
+      heading="Component style"
+      value={look}
+      onChange={setLook}
+      options={SITE_LOOKS}
+      className="w-full"
+    />
   );
 }
 
@@ -59,58 +177,112 @@ export function Sidebar({
   isMobileOpen,
   onMobileOpenChange,
 }: SidebarProps) {
-  const pathname = usePathname();
-  const { resolvedTheme, setTheme } = useTheme();
-  const sidebarWidth = 240;
+  const pathname = normalizePath(usePathname());
+  const sidebarWidth = 256;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [showTopMask, setShowTopMask] = useState(false);
   const [showBottomMask, setShowBottomMask] = useState(false);
+
+  const primarySections = SIDEBAR_SECTIONS.filter((section) => !section.components);
+  const componentSections = SIDEBAR_SECTIONS.filter((section) => section.components);
+  const componentCount = componentSections.reduce(
+    (total, section) => total + section.items.length,
+    0,
+  );
+  const sectionOf = (path: string) =>
+    SIDEBAR_SECTIONS.find((section) => section.items.some((item) => item.href === path));
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    const active = sectionOf(pathname) ?? SIDEBAR_SECTIONS.find((section) => section.href === pathname);
+    return {
+      [primarySections[0]?.title ?? ""]: true,
+      Components: true,
+      ...(active && !active.components ? { [active.title]: true } : {}),
+    };
+  });
+  const toggleSection = (title: string) =>
+    setOpenSections((previous) => ({ ...previous, [title]: !previous[title] }));
 
   useEffect(() => {
     onMobileOpenChange(false);
   }, [pathname, onMobileOpenChange]);
 
-  const renderSections = (onNavigate?: () => void) => {
-    const homeSection = SIDEBAR_SECTIONS.find(
-      (section) => section.title === "Home",
-    );
-    const installSection = SIDEBAR_SECTIONS.find(
-      (section) => section.title === "Getting Started",
-    );
-    const componentSections = SIDEBAR_SECTIONS.filter((section) => section.components);
-
-    const homeItems = homeSection?.items ?? [];
-    const installItems = installSection?.items ?? [];
-
-    const topLinks = [...installItems, ...homeItems];
-
-    return (
-      <>
-        <div className="px-3 pt-3">
-          <SearchTrigger />
-        </div>
-        <div className="px-3">
-          <div className="flex flex-col gap-0.5 pt-3">
-            {topLinks.map((item) => (
-              <NavItem
-                key={item.href}
-                href={item.href}
-                label={item.label}
-                isActive={pathname === item.href}
+  const renderSections = (onNavigate?: () => void) => (
+    <>
+      <div className="px-2.5 pt-1.5">
+        <SearchTrigger />
+      </div>
+      <nav className="flex flex-col gap-px px-2.5 pt-[10.5px]">
+        <Link
+          href="/"
+          onClick={onNavigate}
+          aria-current={pathname === "/" ? "page" : undefined}
+          className={cn(
+            NAV_LINK,
+            "px-2 font-medium text-doc-text",
+            pathname === "/" && "bg-doc-hover",
+          )}
+        >
+          <IconBooks className="size-4 shrink-0 text-doc-text-muted" stroke={1.6} />
+          <span className="truncate">Library</span>
+        </Link>
+        {primarySections.map((section) => {
+          const href = section.href ?? section.items[0]?.href ?? "/docs";
+          if (section.items.length === 1) {
+            return (
+              <SectionHead
+                key={section.title}
+                icon={SECTION_ICONS[section.title] ?? IconBook2}
+                label={section.title}
+                href={href}
+                isActive={pathname === href}
                 onNavigate={onNavigate}
               />
-            ))}
-          </div>
-        </div>
-
-        <hr className="my-3 border-t border-doc-border" />
-
-        {componentSections.map((section) => (
-          <div key={section.title} className="px-3 pb-3">
-            <div className="px-2 pb-1 pt-1 text-xs font-medium text-doc-text-muted/80">
-              {section.title}
+            );
+          }
+          return (
+            <div key={section.title} className="flex flex-col gap-px">
+              <SectionHead
+                icon={SECTION_ICONS[section.title] ?? IconBook2}
+                label={section.title}
+                href={href}
+                isActive={pathname === href && !section.items.some((item) => item.href === href)}
+                open={Boolean(openSections[section.title])}
+                onToggle={() => toggleSection(section.title)}
+                onNavigate={onNavigate}
+              />
+              <Subnav open={Boolean(openSections[section.title])}>
+                {section.items.map((item) => (
+                  <NavItem
+                    key={item.href}
+                    href={item.href}
+                    label={item.label}
+                    isActive={pathname === item.href}
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </Subnav>
             </div>
-            <div className="flex flex-col gap-0.5">
+          );
+        })}
+      </nav>
+      <div className="flex flex-col gap-px px-2.5 pt-[21px]">
+        <StylePicker />
+        <SectionHead
+          icon={IconLayoutGrid}
+          label="Components"
+          href="/"
+          count={componentCount}
+          isActive={false}
+          open={Boolean(openSections.Components)}
+          onToggle={() => toggleSection("Components")}
+          onNavigate={onNavigate}
+        />
+        <Subnav open={Boolean(openSections.Components)}>
+          {componentSections.map((section) => (
+            <div key={section.title} className="flex flex-col gap-px pt-3.5 first:pt-1.5">
+              <div className="pl-8 pr-3.5 pb-[3.5px] text-xs text-doc-text-subtle">
+                {section.title}
+              </div>
               {section.items.map((item) => (
                 <NavItem
                   key={item.href}
@@ -121,11 +293,11 @@ export function Sidebar({
                 />
               ))}
             </div>
-          </div>
-        ))}
-      </>
-    );
-  };
+          ))}
+        </Subnav>
+      </div>
+    </>
+  );
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -151,7 +323,7 @@ export function Sidebar({
               onClick={() => onMobileOpenChange(false)}
             />
             <motion.div
-              className="lg:hidden fixed top-12 left-2 right-2 z-40 mt-2 rounded-[20px] outline outline-foreground/8 bg-doc-background shadow-sm"
+              className="lg:hidden fixed top-12 left-2 right-2 z-40 mt-2 rounded-[18px] border border-doc-panel-stroke bg-doc-panel shadow-doc-panel"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -167,8 +339,7 @@ export function Sidebar({
 
       <motion.aside
         className={cn(
-          "hidden lg:block shrink-0 border-r overflow-hidden bg-doc-background text-doc-text border-doc-border",
-          isCollapsed && "border-transparent",
+          "hidden lg:block lg:sticky lg:top-0 shrink-0 overflow-hidden bg-doc-background text-doc-text",
         )}
         animate={{ width: isCollapsed ? 0 : sidebarWidth }}
         initial={{ width: sidebarWidth }}
@@ -178,13 +349,13 @@ export function Sidebar({
         <AnimatePresence initial={false}>
           {!isCollapsed && (
             <motion.div
-              className="flex flex-col h-screen"
+              className="flex flex-col h-dvh"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
             >
-              <div className="shrink-0 h-12 flex items-center pl-5 border-b border-doc-border pr-3">
+              <div className="shrink-0 h-[38px] mt-2 flex items-center pl-[17.5px] pr-[10.5px]">
                 <div className="flex items-center justify-between gap-2 w-full">
                   <Link
                     href="/"
@@ -195,11 +366,11 @@ export function Sidebar({
                   </Link>
                   <button
                     type="button"
-                    className="inline-flex items-center justify-center h-7 w-7 rounded-md text-doc-text-muted hover:text-doc-text hover:bg-black/5 dark:hover:bg-white/10"
+                    className="inline-flex items-center justify-center h-7 w-7 rounded-md text-doc-text-muted hover:text-doc-text hover:bg-doc-hover"
                     aria-label="Close sidebar"
                     onClick={onToggle}
                   >
-                    <IconDoubleChevronLeft className="h-4 w-4" />
+                    <IconLayoutSidebar className="size-[18px]" stroke={1.6} />
                   </button>
                 </div>
               </div>
@@ -217,7 +388,7 @@ export function Sidebar({
                         scrollTop + clientHeight < scrollHeight - 2,
                       );
                     }}
-                    className="h-full overflow-y-auto pb-4"
+                    className="h-full overflow-y-auto pb-9 [scrollbar-width:none]"
                   >
                     {renderSections()}
                   </div>
@@ -236,43 +407,6 @@ export function Sidebar({
                 </div>
               </div>
 
-              <div className="shrink-0 px-3 pt-3 pb-2">
-                <a
-                  href="https://www.npmjs.com/package/@sinups/ai-kit"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex w-full items-center justify-center rounded-[10px] h-9 px-4 text-sm font-medium bg-foreground text-background hover:bg-foreground/90 shadow-[0_0_0_0.5px_hsl(var(--foreground)/0.5),inset_0_0_0_1px_hsl(var(--foreground)/0.14)] active:scale-[0.99] transition-all duration-150"
-                >
-                  Install from npm
-                </a>
-              </div>
-
-              <hr className="border-t border-doc-border" />
-
-              <div className="shrink-0 px-3 h-12 flex items-center">
-                <div className="flex items-center gap-2 justify-between w-full">
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center h-7 w-7 rounded-md text-doc-text-muted hover:text-doc-text hover:bg-black/5 dark:hover:bg-white/10"
-                    aria-label="Toggle theme"
-                    onClick={() =>
-                      setTheme(resolvedTheme === "dark" ? "light" : "dark")
-                    }
-                  >
-                    <ThemeIcon className="h-4 w-4" />
-                  </button>
-                  <a
-                    href="https://github.com/sinups/ai-kit"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 h-7 px-1.5 rounded-md text-doc-text-muted hover:text-doc-text hover:bg-black/5 dark:hover:bg-white/10"
-                    aria-label="GitHub repository"
-                  >
-                    <GitHubIcon className="h-4 w-4" />
-                    <GitHubStars className="text-xs tabular-nums" />
-                  </a>
-                </div>
-              </div>
             </motion.div>
           )}
         </AnimatePresence>

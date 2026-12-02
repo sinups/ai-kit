@@ -24,7 +24,9 @@ export interface WizardStep<V> {
   id: string;
   /** Step title shown in the stepper and the compact header */
   label: string;
-  /** Secondary text under the label */
+  /** Heading at the top of the step content, for example "Name your workspace" */
+  heading?: ReactNode;
+  /** Line under the heading */
   description?: string;
   /** Icon shown in the stepper instead of the step number */
   icon?: ReactNode;

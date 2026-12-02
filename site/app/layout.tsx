@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import { ThemeProvider } from "@/app/components/theme-provider";
 import { SearchProvider } from "@/app/components/search-context";
 import { SearchModal } from "@/app/components/search-modal";
@@ -9,7 +9,7 @@ import "./globals.css";
 import { MantineThemeProvider } from "@/app/components/mantine-provider";
 import { REPO_URL, UPSTREAM_URL } from "@/app/lib/site";
 
-const geistSans = Geist({
+const geistSans = Inter({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });

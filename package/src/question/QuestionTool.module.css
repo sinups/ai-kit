@@ -1,6 +1,7 @@
 .root {
   overflow: hidden;
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-tool-radius);
   background-color: var(--ae-tool-bg);
 }

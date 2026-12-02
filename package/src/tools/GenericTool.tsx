@@ -44,7 +44,7 @@ export interface GenericToolProps {
   subtitle?: string;
   /** Whether the tool is still running */
   isPending: boolean;
-  /** Whether the tool failed, reserved for future styling */
+  /** Whether the tool failed, the label turns the danger color */
   isError?: boolean;
   /** `quiet` dims the row for a call that is not running yet, `default` by default */
   tone?: 'default' | 'quiet';
@@ -62,6 +62,7 @@ export const GenericTool = memo(function GenericTool({
   title,
   subtitle,
   isPending,
+  isError = false,
   tone = 'default',
   trailingContent,
   className,
@@ -77,7 +78,8 @@ export const GenericTool = memo(function GenericTool({
       isAnimating={isPending}
       detail={subtitle}
       trailingContent={trailingContent}
-      className={cx(tone === 'quiet' && classes.quiet, className)}
+      className={cx(tone === 'quiet' && classes.quiet, isError && classes.error, className)}
+      data-error={isError || undefined}
       style={style}
     />
   );

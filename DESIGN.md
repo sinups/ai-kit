@@ -5,6 +5,38 @@ component in the kit. File references are relative to `package/src`. Token value
 `styles/vars.module.css`; theme behavior is implemented in `theme/`. A visual change to an existing
 component that was not intended is a bug and is caught by `yarn test:visual`.
 
+## Rules for agents
+
+Agents build and change this kit. Every change is checked against these rules before it is done;
+each one can be verified by reading the diff or looking at the screen.
+
+1. **One eye-catching motion per area.** An area is one message, one card, one panel or the
+   composer. Never two animated elements side by side: a running group shimmers its header, not its
+   rows too.
+2. **Quiet colors.** Summaries, counts, timers and progress are gray. Color only for status, the
+   primary action and diff. No colored dots, rings or backgrounds added for decoration.
+3. **Nothing jumps.** A component keeps its size across states: labels swap in place, hints that
+   go away keep their space (`visibility: hidden`), streaming content is capped.
+4. **No duplicate information.** A count, a progress bar or a status is shown once.
+5. **Decisions stay visible.** After an answer the chosen option stays readable; nothing fades the
+   whole card.
+6. **Errors show in the item.** A failed call is marked on its own row or card, not only in a
+   summary.
+7. **Motion has one curve.** Color 140–160ms; height, layout and disclosure 360–460ms on
+   `--ae-ease`; appear with `--ae-anim-appear`. Every animation has a `prefers-reduced-motion`
+   rule. Movements come from the vocabulary under Motion; `npm run check:motion` fails on a
+   module that moves without a reduced-motion rule or brings its own `cubic-bezier`.
+8. **Values come from tokens.** No hex, no magic sizes in components; a new value is a new
+   `--ae-*` token in `styles/vars.module.css` with a light and a dark value, listed in
+   `theme/tokens.ts`.
+9. **Looks are CSS, not props.** Shared values go through tokens (`--ae-card-border`,
+   `--ae-card-shadow`, `--ae-popover-*`, `--ae-input-shadow`, `--ae-appear-*`, `--ae-focus`) that
+   `.ae-look-clean` sets in `styles/vars.module.css`. A component whose geometry differs in the
+   `clean` look (header height, inner code panel) carries a `:global(.ae-look-clean) { … }` block at
+   the end of its own CSS module. No component checks the look in JavaScript.
+10. **Both schemes, both looks, both widths.** Check light and dark, `default` and `clean`, at
+    360px and 900px before finishing.
+
 ## Principles
 
 1. **Light and open.** Few borders and containers: a surface is the page background, a card is
@@ -124,12 +156,49 @@ primary buttons, picker labels. There are no headings: the largest text is sm/50
 | `--ae-anim-loading-dots` | opacity 0 → 1 → 0, 1.4s, delays 0.2/0.4/0.6s | "Waiting…" dots (`tools/ToolApprovalFooter.module.css`) |
 | `--ae-anim-blink` | 1s step-end | Typing caret (`input/InputBar.module.css`) |
 | `--ae-anim-spin` | 360deg | Spinners |
-| `--ae-anim-appear` | opacity 0 → 1 with 4px of travel, 150ms ease-out | Messages and parts that arrive after mount (`MessageList` with `animateAppearance`) |
+| `--ae-anim-appear` | opacity 0 → 1 with 4px of travel, `--ae-appear-duration` (150ms) on `--ae-appear-ease`; `clean` uses `ae-appear-soft` (3px blur and travel, 380ms) | Messages and parts that arrive after mount (`MessageList` with `animateAppearance`) |
+| `--ae-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | Disclosure, chevrons, copy feedback, dropdowns, dialogs |
 
-Transitions are `150ms ease` for color and background, `150ms ease-out` for expand, collapse and
-chevrons (`ToolRowBase/ToolRowBase.module.css`, `input/InputBar.module.css`), `200ms ease-out`
+Transitions are `150ms ease` for color and background, `380ms var(--ae-ease)` for expand and collapse,
+`360ms var(--ae-ease)` for chevrons (`ToolRowBase/ToolRowBase.module.css`, `input/InputBar.module.css`), `200ms ease-out`
 for the attachments grid, `75ms` for the focus ring. Pressed buttons scale to
 `0.98` (`tools/ToolApprovalFooter.module.css`); disabled controls use `opacity: 0.6`.
+
+#### Vocabulary
+
+Every movement in the kit is one of these; only distance and duration vary. New content comes
+from where it belongs (a step forward enters from the right, an error drops toward its field, a
+menu grows from its anchor), and leaving is never slower than arriving.
+
+| Movement | Keyframe | Time | Where |
+|---|---|---|---|
+| in | opacity 0, `translateY(4px)` | 160–260ms | `--ae-anim-appear`, Wizard step (16px on X) |
+| message | opacity 0, `translateY(-3px)`, `blur(2px)` | 260ms | Field error (`theme/ai-kit-theme.module.css`) |
+| pop | opacity 0, `scale(0.85)`, `blur(2px)` | 220ms | Tags in TagsInput and MultiSelect |
+| success pop | opacity 0, `scale(0.6)` | 420ms | `WizardSuccess` |
+| draw | `stroke-dashoffset` to 0 | 320ms | Completed Wizard step |
+| nudge | `translateX(±4px)` at 20/40/60/80% | 320ms | Invalid field after Continue |
+| swap | opacity 0, `translateY(2px)` on a new key | 160ms | A value or label that changes |
+| menu | opacity 0, `scale(0.96) translateY(-4px)` | 220ms | Dropdowns (theme) |
+| glide | `FloatingIndicator` (theme: 320ms on `--ae-ease`) | 320ms | Choice cards |
+| unfold | `grid-template-rows: 0fr → 1fr` or `Collapse` | 380–420ms | Tool rows |
+| turn | `rotate()` | 360ms | Chevrons |
+
+The theme sets `respectReducedMotion`, so Mantine `Transition`, `Collapse` and
+`FloatingIndicator` stop on their own; CSS movement is switched off in the module. Color fades may
+stay.
+
+#### Input and states
+
+- States are the `data-*` attributes Mantine sets (`data-checked`, `data-active`, `data-error`,
+  `data-disabled`) or the component's own (`data-reached`, `data-direction`), not state classes.
+- A new `:hover` that changes color or background sits in `@media (hover: hover)`.
+- Touch (`pointer: coarse`): targets at least 40px, field text 16px (the theme does this for
+  inputs), shortcut hints hidden.
+- Where an edge or a selection is drawn with a shadow (the `clean` look), `forced-colors: active`
+  gets a real border or outline.
+- Checked and selected use `--ae-accent`, which stays colored in `clean` where the primary is
+  ink. A field error replaces its hint: one line under a field.
 
 ## Sizes
 
@@ -279,6 +348,9 @@ Mantine props inside the kit: `createAiKitTheme` sets `theme.spacing` to `{ xs: 
 .footer { border-top: rem(1px) solid var(--ae-border); background-color: var(--ae-tool-bg); padding: rem(4px) rem(8px) rem(4px) rem(12px); }
 ```
 
+The edge is `border: rem(1px) solid var(--ae-card-border)` plus `box-shadow: var(--ae-card-shadow)`:
+a 1px border in the `default` look, a hairline shadow with a soft lift in `clean`.
+
 Header on `--ae-tool-bg`, body on `--ae-bg`, footer back on `--ae-tool-bg` with 20px actions
 (`tools/BashTool.module.css`, `tools/PlanTool.module.css`).
 
@@ -354,6 +426,7 @@ The constructor offers few options, each checked in both schemes and in every co
 | Accent | Default (host `primaryColor`), `gray` (Neutral), `blue`, `indigo`, `violet`, `grape`, `pink` | `primaryColor` + `primaryShade` from `AI_KIT_ACCENT_SHADES`; kit theme has `autoContrast: true`, `luminanceThreshold: 0.3` |
 | Radius | `sharp`, `default`, `round` | `defaultRadius` = `xs`, `md` (Mantine default), `lg`; kit radii in `theme.other.aiKit.radii` |
 | Density | `default`, `compact` | `theme.other.aiKit.density` → `controlHeights` |
+| Look | `default`, `clean` | Class `ae-look-clean` on the subtree and its portals; switches `--ae-card-*`, `--ae-input-shadow`, `--ae-appear-*` and the neutrals to translucent ones |
 | Mode | `light`, `dark`, `auto` | `useMantineColorScheme` (host `colorSchemeManager` / `forceColorScheme` win) |
 
 Fonts are not an option: `--ae-font-*` reference `fontFamily`, `fontFamilyMonospace`, `fontSizes`

@@ -1,5 +1,6 @@
 .card {
-  border: rem(1px) solid var(--ae-tool-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-tool-radius);
   background-color: light-dark(var(--ae-tool-bg), var(--ae-code-bg));
   overflow: hidden;
@@ -104,5 +105,34 @@
 
   &[data-expanded] {
     transform: rotate(180deg);
+  }
+}
+
+:global(.ae-look-clean) {
+  & .card {
+    background-color: var(--ae-tool-bg);
+  }
+
+  & .header {
+    height: auto;
+    min-height: rem(44px);
+    padding: 0 rem(14px);
+    background-color: var(--ae-tool-bg);
+    box-shadow: inset 0 -0.5px 0 var(--ae-border);
+  }
+
+  & .title,
+  & .shimmer {
+    font-size: var(--ae-font-size-sm);
+    line-height: var(--ae-line-height-sm);
+    color: var(--ae-fg-muted);
+  }
+
+  & .stats {
+    font-size: var(--ae-font-size-xs);
+  }
+
+  & .diffWrap {
+    background-color: var(--ae-tool-bg);
   }
 }

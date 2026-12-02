@@ -5,13 +5,10 @@
   width: 100%;
   min-width: 0;
   padding: var(--ae-space-md);
-  border: rem(1px) solid var(--ae-tool-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-radius);
   background-color: var(--ae-tool-bg);
-
-  &[data-decided] {
-    opacity: 0.75;
-  }
 }
 
 .header {
@@ -130,8 +127,10 @@
   color: var(--ae-fg);
   background-color: alpha(var(--ae-fg), 0.06);
   transition:
-    background-color 150ms ease,
-    transform 150ms ease;
+    background-color 360ms var(--ae-ease),
+    color 360ms var(--ae-ease),
+    opacity 360ms var(--ae-ease),
+    transform 150ms var(--ae-ease);
 
   @mixin hover {
     background-color: alpha(var(--ae-fg), 0.1);
@@ -148,6 +147,13 @@
 
   &[data-chosen] {
     opacity: 1;
+    color: var(--ae-fg);
+    background-color: alpha(var(--ae-fg), 0.06);
+  }
+
+  &[data-chosen]:not([data-answer='declined']) {
+    color: var(--ae-success);
+    background-color: alpha(var(--ae-success), 0.08);
   }
 }
 
@@ -179,4 +185,12 @@
 .primary .keys kbd {
   background-color: alpha(var(--ae-send-button-color), 0.22);
   color: var(--ae-send-button-color);
+}
+
+.keySlot {
+  display: contents;
+}
+
+.root[data-decided] .keys {
+  visibility: hidden;
 }

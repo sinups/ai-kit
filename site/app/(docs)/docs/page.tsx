@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { DocCodeBlock } from '@/app/components/doc-code-block';
 import { DocNavButton } from '@/app/components/doc-nav-button';
 import { DocPageShell } from '@/app/components/doc-page-shell';
+import { DocTable } from '@/app/components/doc-guide';
 import { SIDEBAR_SECTIONS } from '@/app/data/sidebar';
 import { getDocNav } from '@/app/utils/doc-nav';
 import { buildPageMetadata } from '@/app/utils/page-metadata';
@@ -94,23 +95,20 @@ const COMPONENT_GROUPS = SIDEBAR_SECTIONS.filter((section) => section.components
 
 const COMPONENT_COUNT = COMPONENT_GROUPS.reduce((count, group) => count + group.items.length, 0);
 
+const NEXT_STEPS = [
+  { label: 'Installation', href: '/docs/installation', description: 'Install the package, import the styles and render the first chat.' },
+  { label: 'Theming', href: '/docs/theming', description: 'Accent, radius, density, style and dark mode, or any token.' },
+  { label: 'Using with AI', href: '/docs/ai', description: 'Connect your coding assistant so it can find and add components.' },
+];
+
 export default function IntroductionPage() {
   const { previousHref, nextHref } = getDocNav('/docs');
 
   return (
-    <DocPageShell
-      sections={[
-        { id: 'overview', label: 'Overview' },
-        { id: 'at-a-glance', label: 'At a glance' },
-        { id: 'quick-start', label: 'Quick start' },
-        { id: 'recipes', label: 'Composition recipes' },
-        { id: 'works-with', label: 'Works with' },
-        { id: 'credits', label: 'Credits' },
-      ]}
-    >
+    <DocPageShell>
       <header id="overview" className="space-y-2 scroll-mt-8">
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-2xl font-medium text-an-foreground">Introduction</h1>
+          <h1 className="doc-title">Introduction</h1>
           <DocNavButton
             title="Introduction"
             description="An open-source chat and agent UI kit built on Mantine."
@@ -118,11 +116,11 @@ export default function IntroductionPage() {
             nextHref={nextHref}
           />
         </div>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           AI UI Kit is an open-source UI kit for agent products, built on top of{' '}
           <a
             href="https://mantine.dev"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
             target="_blank"
             rel="noreferrer"
           >
@@ -134,7 +132,7 @@ export default function IntroductionPage() {
           Install one package and use the components like any other Mantine extension: they follow
           your theme, color scheme and fonts.
         </p>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           The goal is not to be a framework. It gives you the pieces a production agent UI needs
           (streaming markdown, diffed edits, plan approvals, tool invocations, clarifying questions)
           so you can focus on the model side. The API is typed around{' '}
@@ -142,7 +140,7 @@ export default function IntroductionPage() {
           <code className="code-doc">ChatStatus</code> from the{' '}
           <a
             href="https://sdk.vercel.ai/"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
             target="_blank"
             rel="noreferrer"
           >
@@ -152,40 +150,51 @@ export default function IntroductionPage() {
         </p>
       </header>
 
-      <div id="at-a-glance" className="space-y-4 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">At a glance</div>
-        <p className="text-base text-muted-foreground">
-          {COMPONENT_COUNT} documented components grouped by module. Use them individually, or drop
-          in <code className="code-doc">AgentChat</code> to get the chat pieces wired together.
+      <div id="organized" className="space-y-3 scroll-mt-8">
+        <h2 className="doc-h2">How it is organized</h2>
+        <p className="doc-p">
+          {COMPONENT_COUNT} documented components, grouped by what they do. Use them one by one, or
+          drop in <code className="code-doc">AgentChat</code> to get the chat pieces wired together.
+          The <Link href="/design-system" className="doc-link">Design System</Link> describes the
+          tokens they share.
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {COMPONENT_GROUPS.map((group) => (
-            <div
-              key={group.title}
-              className="rounded-lg border border-border bg-background p-4 space-y-2"
-            >
-              <div className="text-sm font-medium text-an-foreground">{group.title}</div>
-              <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className="text-muted-foreground hover:text-foreground">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <DocTable
+          columns={['Group', 'Components']}
+          rows={COMPONENT_GROUPS.map((group) => [
+            <span key="g" className="font-medium text-doc-text">
+              {group.title}
+            </span>,
+            <span key="c">
+              {group.items.map((item, index) => (
+                <span key={item.href}>
+                  {index > 0 && ', '}
+                  <Link href={item.href} className="hover:text-doc-text">
+                    {item.label}
+                  </Link>
+                </span>
+              ))}
+            </span>,
+          ])}
+        />
       </div>
-
+      <div id="reading" className="space-y-3 scroll-mt-8">
+        <h2 className="doc-h2">Reading a component page</h2>
+        <p className="doc-p">Every component page follows the same order, so you can jump straight to what you need:</p>
+        <ul className="doc-list">
+          <li>Preview and Code – try it in both themes and both styles, then read the exact code.</li>
+          <li>Installation – one npm command; every component comes from the same package.</li>
+          <li>Usage, examples and API reference – copyable code and every prop with its type and default.</li>
+          <li>When to use and when not to, keyboard, accessibility, motion and responsive behavior.</li>
+        </ul>
+        <p className="doc-p">Press ⌘K anywhere to search.</p>
+      </div>
       <div id="quick-start" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">Quick start</div>
-        <p className="text-base text-muted-foreground">
+        <h2 className="doc-h2">Quick start</h2>
+        <p className="doc-p">
           Head to{' '}
           <Link
             href="/docs/installation"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
           >
             Installation
           </Link>{' '}
@@ -198,11 +207,11 @@ export default function IntroductionPage() {
       </div>
 
       <div id="recipes" className="space-y-4 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">Composition recipes</div>
+        <h2 className="doc-h2">Composition recipes</h2>
 
         <div className="space-y-3">
-          <div className="text-base font-medium text-an-foreground">Chat with tool renderers</div>
-          <p className="text-base text-muted-foreground">
+          <h3 className="text-sm font-semibold text-doc-text">Chat with tool renderers</h3>
+          <p className="doc-p">
             <code className="code-doc">AgentChat</code> renders built-in cards for Bash, Edit,
             Search, Todo, Plan, subagent and MCP tool parts on its own. Add your own card with{' '}
             <code className="code-doc">toolRenderers</code>, keyed by the full part type such as{' '}
@@ -212,10 +221,8 @@ export default function IntroductionPage() {
         </div>
 
         <div className="space-y-3">
-          <div className="text-base font-medium text-an-foreground">
-            Composer with mode + model pickers
-          </div>
-          <p className="text-base text-muted-foreground">
+          <h3 className="text-sm font-semibold text-doc-text">Composer with mode and model pickers</h3>
+          <p className="doc-p">
             <code className="code-doc">InputBar</code> accepts any React node in{' '}
             <code className="code-doc">leftActions</code> /{' '}
             <code className="code-doc">rightActions</code>. Drop in{' '}
@@ -227,7 +234,7 @@ export default function IntroductionPage() {
       </div>
 
       <div id="works-with" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">Works with</div>
+        <h2 className="doc-h2">Works with</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <a
             href="https://sdk.vercel.ai/"
@@ -242,7 +249,7 @@ export default function IntroductionPage() {
             </p>
           </a>
           <Link
-            href="/docs/mcp"
+            href="/docs/ai"
             className="rounded-lg border border-border bg-background p-4 hover:bg-muted/40 transition-colors"
           >
             <div className="text-sm font-medium text-an-foreground">MCP</div>
@@ -263,12 +270,12 @@ export default function IntroductionPage() {
       </div>
 
       <div id="credits" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">Credits</div>
-        <p className="text-base text-muted-foreground">
+        <h2 className="doc-h2">Credits</h2>
+        <p className="doc-p">
           AI UI Kit is a fork of{' '}
           <a
             href={UPSTREAM_URL}
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
             target="_blank"
             rel="noreferrer"
           >
@@ -280,10 +287,25 @@ export default function IntroductionPage() {
           install became a single npm package, and the parts tied to the 21st.dev Agent SDK (relay,
           sandbox and deploy flows) were removed.
         </p>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           If you are on Tailwind and shadcn, use the original. If you are on Mantine, you get the
           same components without a second styling system.
         </p>
+      </div>
+      <div id="next" className="space-y-3 scroll-mt-8">
+        <h2 className="doc-h2">Next steps</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {NEXT_STEPS.map((step) => (
+            <Link
+              key={step.href}
+              href={step.href}
+              className="rounded-[14px] bg-doc-surface p-4 shadow-[0_0_0_1px_var(--doc-card-stroke)] transition-shadow hover:shadow-[0_0_0_1px_var(--doc-card-stroke),0_4px_12px_-6px_rgb(0_0_0/0.09)]"
+            >
+              <span className="block text-sm font-medium text-doc-text">{step.label}</span>
+              <span className="mt-1 block text-[13px] leading-5 text-doc-text-muted">{step.description}</span>
+            </Link>
+          ))}
+        </div>
       </div>
     </DocPageShell>
   );

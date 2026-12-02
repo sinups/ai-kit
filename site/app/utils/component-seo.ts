@@ -283,8 +283,18 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
   },
   Wizard: {
     description:
-      "Wizard is a Mantine multi-step flow for agent settings: per-step sync or async validation, conditional steps, a review step, a modal variant and non-linear editing.",
+      "Wizard is a Mantine multi-step form for onboarding and agent setup: steps that fill and check off, sliding steps, per-step sync or async validation with inline errors, conditional steps, a review with Edit links, a success state, a modal variant and non-linear editing.",
     keywords: ["React wizard component", "Mantine stepper form", "multi-step form", "useWizard hook"],
+  },
+  SetupGuide: {
+    description:
+      "SetupGuide is an onboarding panel for agent products: a progress bar and collapsible task groups whose tasks unlock in order, strike through when done and fold the group away.",
+    keywords: ["setup guide component", "onboarding checklist React", "Mantine onboarding panel", "getting started tasks"],
+  },
+  ProgressTracker: {
+    description:
+      "ProgressTracker is a light onboarding checklist: a title, a counter, a progress bar and steps that tick with a check and a strike-through, with an optional auto play.",
+    keywords: ["progress tracker component", "onboarding checklist", "Mantine checklist", "getting started progress"],
   },
   ConfirmDialog: {
     description:

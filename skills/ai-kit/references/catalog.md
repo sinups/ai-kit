@@ -1,0 +1,213 @@
+# AI UI Kit catalog
+
+Generated from the docs site – every component with its slug and what it is. Read `items/<slug>.md` before
+using one. Everything imports from `@sinups/ai-kit`.
+
+## Chat
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| AgentChat | `agent-chat` | AgentChat is a drop-in React chat shell for LLM agents: streaming messages, tool cards, plans, approvals, and an input bar. Works with ChatMessage from the Vercel AI SDK. |
+| ChatHeader | `chat-header` | Top bar of a chat surface, above `AgentChat`. |
+| MessageList | `message-list` | MessageList renders the full agent transcript: user and assistant turns, tool calls, thinking, and markdown - with streaming updates and smooth auto-scroll. |
+| TranscriptSearch | `transcript-search` | A find bar for a conversation: query input, a `3/12` counter, previous and next buttons and close. |
+| StarterCategories | `starter-categories` | Starter questions grouped by category for an empty chat. |
+| IdleReturnPrompt | `idle-return-prompt` | Ask a user who comes back to a long conversation whether to continue it or start fresh: `Welcome back, 3h since your last message. This chat already holds 182k tokens. Keep going here or start fresh?`. |
+| SpendThresholdNotice | `spend-threshold-notice` | Tell the user that spending in the session passed a threshold: `You've spent $20.40 in this session. Your limit is $50.00.`. |
+| ToolUnavailableNotice | `tool-unavailable-notice` | Say in the transcript that a tool or the server behind it stopped answering, without turning the answer into an error card: `tracker is unavailable. The connection dropped after three attempts.`. |
+
+## Messages
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| UserMessage | `user-message` | UserMessage renders the human turn of an agent chat with avatar, text, attachments, and file chips - supports markdown and inline images. |
+| Markdown | `markdown` | Markdown is a streaming-aware renderer for assistant output: GFM tables, code highlighting via Shiki, callouts, and incremental updates during LLM streaming. |
+| CodeBlock | `code-block` | A code block with a header (the `title`, or the language), a copy button, optional line numbers and optional collapsing. |
+| ImageLightbox | `image-lightbox` | A fullscreen image viewer rendered into `document.body`. |
+| MediaPart | `media-part` | A picture reaches the transcript from both sides, and both sides work without you: `UserMessage` draws the `file` parts of a question as thumbnails in the bubble, and the list draws the ones that come with an answer the same way — an image that opens fullscreen, anything else a file chip. |
+| ArtifactPanel | `artifact-panel` | Opens a document, code file, table or image the answer produced next to the chat. |
+| ErrorMessage | `error-message` | ErrorMessage renders a failed assistant turn with an optional live retry countdown, a retry button, and a warning variant for usage limits. |
+| MessageActions | `message-actions` | MessageActions adds copy, edit, retry, rewind, branch and feedback actions under chat messages, built into MessageList through messageActions. |
+| EditMessageComposer | `edit-message-composer` | EditMessageComposer edits a sent user message inline: Enter resends, Shift+Enter adds a line, Escape cancels. |
+| FeedbackForm | `feedback-form` | FeedbackForm collects reasons and a comment for a thumbs down on an AI answer and shows a thank-you note after sending. |
+| RewindDialog | `rewind-dialog` | RewindDialog returns an agent conversation to an earlier user message and can also restore code changes. |
+| PlanApproval | `plan-approval` | PlanApproval lets the user review an agent plan and approve it, approve with edits or reject with feedback. |
+| CommandChip | `command-chip` | CommandChip renders a slash command invocation as a badge with its arguments and a description tooltip. |
+| ToolResultNotice | `tool-result-notice` | ToolResultNotice leaves a compact, expandable trace of a rejected, cancelled, failed or interrupted tool call. |
+| MemoryNotice | `memory-notice` | MemoryNotice tells the user the agent saved something to memory, with the saved text, open and undo actions. |
+
+## Status
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| AgentStatus | `agent-status` | AgentStatus shows that the agent is working, with elapsed time, received tokens, and a stalled state when the stream goes quiet. |
+| SpiralLoader | `spiral-loader` | SpiralLoader is a Lottie-based waiting animation tuned for agent pauses - tool prep, long plans, or approval gates. |
+| TextShimmer | `text-shimmer` | TextShimmer is a lightweight loading state for text while the agent is thinking or a tool is still streaming. |
+| TurnSummary | `turn-summary` | Close a turn with one muted line: how long the agent worked, tokens used (against a budget when `tokenBudget` is set) and how many background tasks are still running. |
+| ContextUsage | `context-usage` | ContextUsage is a compact ring showing how full the context window is, with a per-segment breakdown and a compact action near the limit. |
+| ContextBreakdown | `context-breakdown` | Show what fills the context window, group by group: a stacked usage bar, one row per group with tokens and percent, and optional suggestions to free space. |
+| CompactBoundary | `compact-boundary` | CompactBoundary marks where earlier conversation history was replaced with a summary, with token counts and an expandable summary. |
+| ContextEventRow | `context-event-row` | Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. |
+| HookActivity | `hook-activity` | Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. |
+
+## Tools
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| ToolRenderer | `tool-renderer` | Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. |
+| BashTool | `bash-tool` | BashTool renders shell commands the agent runs: live command line, streaming stdout/stderr, exit codes, and collapse/expand. Built for coding-agent-style terminals. |
+| EditTool | `edit-tool` | EditTool shows file edits as a proper diff: old vs new, structured patches, line numbers, and collapsible hunks - with an optional approve/reject footer. |
+| SearchTool | `search-tool` | SearchTool renders grouped web search results - tabs per source, snippets, and dates - so agents can cite and the user can verify at a glance. |
+| TodoTool | `todo-tool` | TodoTool displays the agent's running checklist with in-progress, completed, and pending states - perfect for long-running tasks and plans. |
+| PlanTool | `plan-tool` | PlanTool renders an agent's plan with a summary, numbered steps, and an explicit approve/reject interaction - gate risky rollouts behind human review. |
+| ToolGroup | `tool-group` | ToolGroup compacts a sequence of tool calls (reads, edits, bashes) into a single collapsible row so the chat stays scannable during long runs. |
+| SubagentTool | `subagent-tool` | SubagentTool renders a nested agent run - its own tool calls, plans, and summary - inline in the parent chat. Built for delegated or parallel agents. |
+| QuestionTool | `question-tool` | QuestionTool lets the agent ask a clarifying question with suggested answer chips - keeps flows unambiguous without breaking the chat surface. |
+| McpTool | `mcp-tool` | McpTool is the generic MCP (Model Context Protocol) tool renderer - recognizes mcp__server__tool naming and shows structured input/output with a tool icon. |
+| ThinkingTool | `thinking-tool` | ThinkingTool shows the agent's reasoning block with streaming text - collapsible so the reasoning stays accessible but out of the way. |
+| GenericTool | `generic-tool` | GenericTool is the fallback renderer for any tool call - shows name, input JSON, output, and status. Use it before you add a custom renderer. |
+| ToolApprovalFooter | `tool-approval-footer` | ToolApprovalFooter asks the user to confirm a tool call, with approval scopes (once, session, always), a reason line, and rejection with feedback for the agent. |
+| ToolApprovalCard | `tool-approval-card` | Ask before a call starts, in one card: the sentence names the tool and the server it comes from, the arguments sit under it, and the three answers carry their keyboard shortcuts — Esc declines, Mod+Enter allows once, Shift+Mod+Enter allows from now on (`shortcuts={false}` leaves the keyboard alone). |
+| ElicitationForm | `elicitation-form` | ElicitationForm answers MCP elicitation requests: it builds a validated Mantine form from the server's JSON Schema or asks the user to open a link. |
+| ShellOutput | `shell-output` | Terminal output as a log: ANSI colors and styles, clickable links, pretty-printed JSON (when the whole output is a JSON object or array and has no ANSI codes), a copy button that strips ANSI codes, and a meta line with exit code (green for 0, red otherwise), duration, timeout and size. |
+| DiffView | `diff-view` | A unified line diff of two strings with line numbers, add and remove gutter markers and, for replaced lines, highlighted changed words (`wordHighlight`, off by default). |
+| ActionRow | `action-row` | A row for scripted timelines rather than live tool parts. |
+| ToolRowBase | `tool-row-base` | The single-line row most tool cards are built on: a 12px icon, a label that shimmers while `isAnimating` (`shimmerLabel`) and settles to `completeLabel`, a muted truncated `detail`, and optional `trailingContent` such as elapsed time. |
+| FileExtIcon | `file-ext-icon` | Small language icons for file names: TypeScript (`ts`, `tsx`), JavaScript (`js`, `jsx`, `mjs`, `cjs`) and JSON (`json`, `jsonc`). |
+
+## Input
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| InputBar | `input-bar` | InputBar is the agent composer: multiline input, file attachments, suggestions, send/stop controls, and slot overrides. Hook it up to the Vercel AI SDK in one line. |
+| Suggestions | `suggestions` | Suggestions renders quick-action chips above the InputBar so users can kick off common agent flows like Write, Plan, Code, or Learn with one tap. |
+| ModelPicker | `model-picker` | ModelPicker is a standalone dropdown for switching between LLM models (Llama, Qwen, Mistral, or your own). Drop it into InputBar via leftActions, a header, or a settings sheet. |
+| ModeSelector | `mode-selector` | ModeSelector is a standalone toggle for agent modes (Agent, Plan, or your own set). Composable into InputBar via leftActions or used anywhere else. |
+| SendButton | `send-button` | SendButton toggles between send and stop states based on the agent status - ready, submitted, streaming - from the Vercel AI SDK. |
+| AttachmentButton | `attachment-button` | AttachmentButton opens the file picker for the agent composer and emits selected files ready to send with a message. |
+| FileAttachment | `file-attachment` | FileAttachment renders a file chip with filename, size, and remove action - used inline in messages and the input bar. |
+| ChatDropZone | `chat-drop-zone` | Wrap the whole chat so files dropped anywhere on it are taken, not only on the composer. |
+| CommandToggles | `command-toggles` | Pinned commands for the `leftActions` slot of the composer. |
+| PastedTextAttachment | `pasted-text-attachment` | A chip for a large paste that was collapsed out of the composer. |
+| PromptHistorySearch | `prompt-history-search` | A fuzzy search dialog over prompts the user already sent. |
+| InputPopover | `input-popover` | A thin wrapper over Mantine Popover with the dropdown look of the composer pickers (ModelPicker, ModeSelector). |
+| QuestionPrompt | `question-prompt` | The form for one question the agent asks the user. |
+
+## Voice
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| MicButton | `mic-button` | Round microphone button for the composer toolbar. |
+| VoiceLevel | `voice-level` | Bars that follow a sound level you pass in, for the microphone (`source="user"`) or for speech the app plays (`source="assistant"`, a quieter color). |
+| SpeakingIndicator | `speaking-indicator` | Shows that the assistant is speaking, with its level and a stop button. |
+
+## Primitives
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| Wizard | `wizard` | Wizard is a Mantine multi-step form for onboarding and agent setup: steps that fill and check off, sliding steps, per-step sync or async validation with inline errors, conditional steps, a review with Edit links, a success state, a modal variant and non-linear editing. |
+| ConfirmDialog | `confirm-dialog` | ConfirmDialog asks for confirmation before destructive actions, keeps the confirm button pending while the promise runs and shows a failed action in an alert. |
+| SettingsLayout | `settings-layout` | SettingsLayout, SettingsSection and SettingRow build responsive settings screens: grouped section navigation, searchable sections and label/control rows that stack in narrow widgets. |
+| SettingsModal | `settings-modal` | Use SettingsModal when settings open over the current screen instead of on their own route. |
+| MasterDetail | `master-detail` | MasterDetail shows a list and the selected item's details side by side when wide and as one pane with a back action in narrow widgets, with an optional resizable splitter. |
+| ChatInspectorLayout | `chat-inspector-layout` | The chat-with-an-inspector shape as a component: the chat area is `children`, the panel beside it is `inspector` or a list of `panels` rendered as tabs (`activePanelId`, `onActivePanelIdChange`). |
+| EntityList | `entity-list` | EntityList renders searchable, filterable, grouped lists with loading, error and empty states, keyboard navigation and per-item action menus. |
+| CommandPalette | `command-palette` | CommandPalette is a Mod+K command menu with fuzzy search, match highlighting, groups, recent commands and keyboard shortcut hints. |
+| StatusBadge | `status-badge` | StatusBadge shows one status vocabulary for servers, agents, tasks and tools: idle, pending, running, success, warning, error, disabled and needs-auth. |
+| ShortcutHint | `shortcut-hint` | ShortcutHint renders keyboard shortcuts with Mantine Kbd and resolves the mod key to Command on macOS and Ctrl elsewhere. |
+| KeyValueEditor | `key-value-editor` | KeyValueEditor edits environment variables and HTTP headers with key validation, secret masking and .env paste support. |
+| SchemaView | `schema-view` | SchemaView renders a JSON Schema as a parameter table with types, required badges, defaults, enums and collapsible nested objects. |
+| SchemaValues | `schema-values` | Show the arguments of a tool call the way its schema describes them, instead of a blob of JSON. |
+| ValidationErrorsList | `validation-errors-list` | Show the problems found while validating settings files. |
+| InvalidSettingsNotice | `invalid-settings-notice` | Tell the user that a settings file failed validation and is ignored, and offer a way out. |
+
+## Onboarding
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| SetupGuide | `setup-guide` | SetupGuide is an onboarding panel for agent products: a progress bar and collapsible task groups whose tasks unlock in order, strike through when done and fold the group away. |
+| ProgressTracker | `progress-tracker` | ProgressTracker is a light onboarding checklist: a title, a counter, a progress bar and steps that tick with a check and a strike-through, with an optional auto play. |
+
+## Agents & skills
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| AgentsSettingsPanel | `agents-settings-panel` | AgentsSettingsPanel is a complete subagent settings screen: agent list, details, editor, creation wizard with AI generation and delete confirmation, for full pages and narrow widgets. |
+| AgentList | `agent-list` | AgentList lists agent definitions grouped by source with avatars, models, search, loading, error and empty states and edit, duplicate and delete actions. |
+| AgentDetail | `agent-detail` | AgentDetail shows a subagent's purpose, model, tools, skills and Markdown system prompt with use in chat, edit, duplicate and delete actions. |
+| AgentEditor | `agent-editor` | AgentEditor edits a subagent: identity, system prompt, allowed and disallowed tools, model, skills and color, with validation and unsaved changes protection. |
+| AgentCreateWizard | `agent-create-wizard` | AgentCreateWizard creates a subagent step by step or generates a draft from a task description, with a review that warns about destructive tools. |
+| AgentIdentityFields | `agent-identity-fields` | The field groups that AgentEditor and AgentCreateWizard are built from, exported for your own agent forms. |
+| ToolSelector | `tool-selector` | ToolSelector picks the tools an agent may call: all tools or a searchable selection grouped by MCP server with read-only and destructive markers. |
+| AgentAvatar | `agent-avatar` | AgentAvatar renders an agent with its icon or initials in the agent color. |
+| SkillsSettingsPanel | `skills-settings-panel` | SkillsSettingsPanel manages agent skills: catalog, details, editor and removal confirmation, side by side when wide and stacked in narrow widgets. |
+| SkillCatalog | `skill-catalog` | SkillCatalog lists agent skills as rows or cards with search, source filter, enable switches and edit, duplicate and remove actions. |
+| SkillDetail | `skill-detail` | SkillDetail shows a skill's status, source, version, allowed tools and Markdown instructions with edit and enable actions. |
+| SkillEditor | `skill-editor` | SkillEditor creates or edits a skill: name, description, tags, allowed tools and Markdown instructions with preview and unsaved changes protection. |
+| SkillPicker | `skill-picker` | SkillPicker selects several skills with search by name and tag, pills and disabled skill markers. |
+
+## MCP
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| McpSettingsPanel | `mcp-settings-panel` | McpSettingsPanel is a complete MCP server settings screen: server list, server and tool details, add and edit wizard, for full pages and narrow widgets. |
+| McpServerList | `mcp-server-list` | McpServerList lists MCP servers with status, transport, tool counts, search, filters, scope groups and reconnect, authenticate, enable and remove actions. |
+| McpServerDetail | `mcp-server-detail` | McpServerDetail shows an MCP server's status and actions, its tools with annotations, resources, prompts and configuration with masked secrets. |
+| McpToolDetail | `mcp-tool-detail` | McpToolDetail documents an MCP tool: description, behavior annotations and input and output JSON Schemas. |
+| McpServerWizard | `mcp-server-wizard` | McpServerWizard adds or edits MCP servers: stdio command and arguments or HTTP/SSE URL, environment variables or headers with secrets, and a review step. |
+| McpImportDialog | `mcp-import-dialog` | Import MCP servers found in another client's configuration. |
+| McpDiscoveredServers | `mcp-discovered-servers` | Ask the user to approve MCP servers that a project configuration adds, before any of them runs. |
+| McpConfigWarnings | `mcp-config-warnings` | List problems found while reading MCP configuration files, usually above McpServerList. |
+| McpToolAnnotationBadges | `mcp-tool-annotation-badges` | Show the behavior hints an MCP server declares for a tool: read-only (teal), destructive (red), idempotent (gray) and open world (blue), mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. |
+| McpTransportIcon | `mcp-transport-icon` | Icon for an MCP transport: a terminal for `stdio`, a globe for `http` and a broadcast icon for `sse`. |
+
+## Permissions & hooks
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| PermissionRulesPanel | `permission-rules-panel` | PermissionRulesPanel manages agent tool permission rules by allow, ask and deny, with scopes, recent denials and additional working directories. |
+| AddPermissionRuleWizard | `add-permission-rule-wizard` | AddPermissionRuleWizard creates or edits a tool permission rule: behavior, rule with tool suggestions and the scope it is stored in. |
+| PermissionRuleInput | `permission-rule-input` | PermissionRuleInput edits a Tool(specifier) permission rule with tool suggestions, syntax validation and a plain-words explanation. |
+| PermissionModeSelector | `permission-mode-selector` | PermissionModeSelector switches the agent permission mode between Default, Accept edits, Plan and Bypass with descriptions and a danger warning. |
+| HooksPanel | `hooks-panel` | HooksPanel configures agent lifecycle hooks grouped by event, with matchers, commands or prompts, timeouts, scopes and enable toggles. |
+| HookWizard | `hook-wizard` | HookWizard creates or edits an agent hook: event, tool matcher, shell command or prompt, timeout, scope and the payload the hook receives. |
+
+## Sessions & tasks
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| SessionList | `session-list` | SessionList shows past agent conversations grouped by date with fuzzy search, pinned and archived filters, and rename, pin, archive, delete and export actions. |
+| SessionPreview | `session-preview` | SessionPreview shows a past conversation with its model, branch, token count and cost, and offers to resume or export it. |
+| ExportDialog | `export-dialog` | ExportDialog exports a conversation as Markdown, JSON or text with options for tool calls, thinking and timestamps, a live preview, copy and download. |
+| BackgroundTasksPanel | `background-tasks-panel` | BackgroundTasksPanel monitors agent background tasks with a grouped task list and a detail pane with output logs and subtasks, also available as a drawer. |
+| TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
+| TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
+| AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |
+| TaskStatusPill | `task-status-pill` | TaskStatusPill is a compact background task indicator for a status bar, such as 2 running · 1 failed, that opens the task panel. |
+| TaskElapsed | `task-elapsed` | Small pieces of task metadata for your own task rows. |
+| AgentMessage | `agent-message` | Show a message that one agent sent to another in a multi-agent run, for example in TaskDetail or in a team activity feed. |
+
+## Diff
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| DiffReview | `diff-review` | DiffReview reviews agent file changes: file list and diff side by side, j/k navigation, viewed marks and accept or reject per file or all. |
+| DiffFileList | `diff-file-list` | DiffFileList lists changed files as a list or folder tree with status, line counts, viewed marks, decisions, search and a status filter. |
+| DiffFileView | `diff-file-view` | DiffFileView renders one file diff in unified or split layout with word highlights, collapsible unchanged lines and states for binary, deleted and renamed files. |
+| DiffStats | `diff-stats` | Building blocks of the diff file rows, exported for summaries outside DiffReview, such as a turn summary or a commit dialog. |
+
+## Settings
+
+| Component | Slug | What it is |
+| --- | --- | --- |
+| ModelSettingsPanel | `model-settings-panel` | ModelSettingsPanel assembles model, reasoning effort, output style, usage and status sections into one responsive settings screen. |
+| EffortSelector | `effort-selector` | EffortSelector picks the reasoning effort level with an extended thinking switch, as a segmented control, a select or a compact toolbar menu. |
+| OutputStylePicker | `output-style-picker` | OutputStylePicker lets users choose how the agent writes answers with radio cards showing a description and a sample answer. |
+| UsagePanel | `usage-panel` | UsagePanel shows token and cost usage per period with plan limits, reset countdowns, usage by model and per day. |
+| StatusPanel | `status-panel` | StatusPanel summarizes the agent environment: version, model, account, working directory, MCP servers, memory files and context usage. |
+| MemoryPanel | `memory-panel` | Let the user read and edit the instruction files the agent loads as memory. |
+| MemoryFileDetail | `memory-file-detail` | One memory file on its own: file name, scope badge, path, relative update time and the content rendered as Markdown. |
+| CommandsHelp | `commands-help` | CommandsHelp is a searchable reference of slash commands and keyboard shortcuts with groups and clickable commands. |
+| AiKitProvider | `ai-kit-provider` | Apply the kit theme to a subtree. |
+| AiKitThemeCustomizer | `ai-kit-theme-customizer` | Appearance settings for end users: Color (accent swatches), Radius, Density and Mode (light, dark, auto), plus a Reset button. |
+| ChatLauncher | `chat-launcher` | A floating chat button in a corner of the page that opens a chat panel. |

@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react';
 import { Box, Button, CopyButton, UnstyledButton } from '@mantine/core';
-import { IconCheck, IconChevronDown, IconChevronUp, IconCopy } from '@tabler/icons-react';
+import { IconChevronDown, IconChevronUp } from '@tabler/icons-react';
+import { CopyStateIcon } from '../icons/CopyStateIcon';
 import { cx } from '../utils/cx';
 import { getTokenStyle, useHighlightedLines, type SyntaxHighlighter } from '../utils/highlighter';
 import { countCodeLines, getCollapsedLineCount } from './code-lines';
@@ -122,7 +123,7 @@ export const CodeBlock = memo(function CodeBlockView({
                 aria-label={copied ? text.copied : text.copy}
                 data-copied={copied || undefined}
               >
-                {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                <CopyStateIcon copied={copied} size={14} />
               </UnstyledButton>
             )}
           </CopyButton>

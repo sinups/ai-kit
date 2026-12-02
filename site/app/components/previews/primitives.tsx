@@ -9,7 +9,6 @@ import {
   Group,
   NavLink,
   PasswordInput,
-  SegmentedControl,
   Select,
   Stack,
   Switch,
@@ -45,7 +44,11 @@ import {
   ShortcutHint,
   StatusBadge,
   Wizard,
+  WizardChoiceCards,
   WizardModal,
+  WizardReview,
+  WizardSuccess,
+  WizardTextInput,
   headerKeyValidator,
   type JsonSchema,
   type KeyValuePair,
@@ -54,88 +57,94 @@ import {
   type WizardStep,
 } from "@sinups/ai-kit";
 import { NarrowFrame, ResultBlock, WideFrame, noop, wait } from "./frames";
+import { WizardOnboardingPreview } from "./wizard-onboarding";
 
 type ServerValues = { name: string; transport: "stdio" | "http"; command: string; url: string; token: string };
 
 const SERVER_INITIAL: ServerValues = { name: "", transport: "stdio", command: "", url: "", token: "" };
 
+const TRANSPORTS = [
+  { value: "stdio", title: "Local command", description: "Starts a process on this machine" },
+  { value: "http", title: "Remote URL", description: "Connects to a server over HTTP" },
+];
+
 const SERVER_STEPS: WizardStep<ServerValues>[] = [
   {
     id: "basics",
     label: "Basics",
-    description: "Name and transport",
-    validate: (values) => (values.name.trim() ? null : { name: "Enter a server name" }),
-    render: ({ values, setValue, errors }) => (
-      <Stack gap="sm">
-        <TextInput
-          label="Server name"
-          placeholder="git"
-          withAsterisk
-          value={values.name}
-          error={errors.name}
-          onChange={(event) => setValue("name", event.currentTarget.value)}
-        />
-        <SegmentedControl
-          value={values.transport}
-          onChange={(value) => setValue("transport", value as ServerValues["transport"])}
-          data={[
-            { value: "stdio", label: "Local command" },
-            { value: "http", label: "Remote URL" },
-          ]}
-        />
-      </Stack>
+    heading: "Name the server",
+    description: "How the agent will call it, and how it connects.",
+    validate: (values) => ({
+      name: values.name.trim() ? "" : "Enter a server name",
+      transport: values.transport ? "" : "Choose how it connects",
+    }),
+    render: () => (
+      <>
+        <WizardTextInput name="name" label="Server name" placeholder="git" />
+        <WizardChoiceCards name="transport" label="Transport" options={TRANSPORTS} />
+      </>
     ),
   },
   {
     id: "command",
     label: "Command",
-    description: "How to start it",
+    heading: "How to start it",
+    description: "The command runs on this machine.",
     when: (values) => values.transport === "stdio",
     validate: (values) => (values.command.trim() ? null : { command: "Enter a command" }),
-    render: ({ values, setValue, errors }) => (
-      <TextInput
+    render: () => (
+      <WizardTextInput
+        name="command"
         label="Command"
+        prefix="$"
         placeholder="npx -y @modelcontextprotocol/server-git"
-        value={values.command}
-        error={errors.command}
-        onChange={(event) => setValue("command", event.currentTarget.value)}
       />
     ),
   },
   {
     id: "connection",
     label: "Connection",
-    description: "Endpoint and token",
+    heading: "Where it runs",
+    description: "Endpoint and token.",
     when: (values) => values.transport === "http",
     validate: (values) =>
       /^https?:\/\//.test(values.url) ? null : { url: "Enter an http(s) URL" },
-    render: ({ values, setValue, errors }) => (
-      <Stack gap="sm">
-        <TextInput
-          label="URL"
-          placeholder="https://mcp.example.com/mcp"
-          value={values.url}
-          error={errors.url}
-          onChange={(event) => setValue("url", event.currentTarget.value)}
-        />
+    render: ({ values, setValue }) => (
+      <>
+        <WizardTextInput name="url" label="URL" placeholder="https://mcp.example.com/mcp" />
         <PasswordInput
           label="Token"
+          description="Sent as a Bearer header"
+          inputWrapperOrder={["label", "input", "description", "error"]}
           value={values.token}
           onChange={(event) => setValue("token", event.currentTarget.value)}
         />
-      </Stack>
+      </>
     ),
   },
 ];
 
 function reviewServer(values: ServerValues) {
+  const stdio = values.transport === "stdio";
   return (
-    <Stack gap={4}>
-      <Text size="sm">
-        <b>{values.name}</b> via {values.transport}
-      </Text>
-      <Code block>{values.transport === "stdio" ? values.command : values.url}</Code>
-    </Stack>
+    <WizardReview
+      rows={[
+        { label: "Name", value: values.name, step: "basics" },
+        {
+          label: "Transport",
+          value: TRANSPORTS.find((option) => option.value === values.transport)?.title,
+          step: "basics",
+        },
+        stdio
+          ? { label: "Command", value: values.command, step: "command" }
+          : {
+              label: "URL",
+              value: values.url,
+              detail: values.token ? "With a token" : "No token",
+              step: "connection",
+            },
+      ]}
+    />
   );
 }
 
@@ -144,24 +153,32 @@ function WizardInlinePreview({ narrow = false, nonLinear = false }: { narrow?: b
   const initialValues = nonLinear
     ? { name: "git", transport: "http" as const, command: "", url: "https://git.example.com/mcp/", token: "" }
     : SERVER_INITIAL;
-  const wizard = (
-    <div className="p-4">
+  return (
+    <div className={narrow ? "mx-auto w-[360px] max-w-full p-4" : "mx-auto w-full max-w-[640px] p-4"}>
       <Wizard
         steps={SERVER_STEPS}
         initialValues={initialValues}
         nonLinear={nonLinear}
         review={reviewServer}
-        labels={nonLinear ? { finish: "Save" } : undefined}
-        onCancel={() => setResult(null)}
+        labels={nonLinear ? { finish: "Save" } : { finish: "Add server" }}
         onComplete={async (values) => {
           await wait(500);
           setResult(values);
         }}
+        success={(values, reset) => (
+          <WizardSuccess
+            title={nonLinear ? `${values.name} is saved` : `${values.name} is added`}
+            description="The agent can call its tools in the next session."
+          >
+            <Button variant="default" size="xs" onClick={() => { setResult(null); reset(); }}>
+              Start over
+            </Button>
+          </WizardSuccess>
+        )}
       />
       <ResultBlock value={result} />
     </div>
   );
-  return narrow ? <NarrowFrame>{wizard}</NarrowFrame> : <WideFrame>{wizard}</WideFrame>;
 }
 
 function WizardModalPreview() {
@@ -712,6 +729,7 @@ function SchemaViewPreview({ narrow = false }: { narrow?: boolean }) {
 export function renderPrimitivePreview(previewId: string): React.ReactNode | undefined {
   switch (previewId) {
     case "Wizard":
+      return <WizardOnboardingPreview />;
     case "Wizard/wide":
       return <WizardInlinePreview />;
     case "Wizard/narrow":

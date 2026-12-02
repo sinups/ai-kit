@@ -26,3 +26,9 @@
     transform: rotate(90deg);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

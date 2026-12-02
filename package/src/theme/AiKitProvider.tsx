@@ -25,6 +25,7 @@ import {
   getAiKitHostCssVariables,
   getAiKitOther,
   getAiKitSettingsTheme,
+  AI_KIT_LOOK_CLEAN_CLASS,
   readAiKitSettings,
   writeAiKitSettings,
   type AiKitThemeOther,
@@ -141,6 +142,7 @@ export function AiKitProvider({
   accent,
   radius,
   density,
+  look,
   colorScheme,
   theme,
   tokens,
@@ -148,8 +150,8 @@ export function AiKitProvider({
   children,
 }: AiKitProviderProps) {
   const defaults = useMemo(
-    () => withoutUndefined({ accent, radius, density, colorScheme }),
-    [accent, radius, density, colorScheme]
+    () => withoutUndefined({ accent, radius, density, look, colorScheme }),
+    [accent, radius, density, look, colorScheme]
   );
   const [changes, setChanges] = useState(() => readAiKitSettings(persistKey));
   const [loadedKey, setLoadedKey] = useState(persistKey);
@@ -213,17 +215,31 @@ export function AiKitProvider({
 
   const scope = `ae-kit-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
+  const lookClass = settings.look === 'clean' ? ` ${AI_KIT_LOOK_CLEAN_CLASS}` : '';
+  const clean = settings.look === 'clean';
+
+  // Mantine Portal reads its className once, when the node is created: a modal mounted before
+  // the look changed kept the old look.
+  useEffect(() => {
+    document
+      .querySelectorAll(`[data-portal].${scope}`)
+      .forEach((node) => node.classList.toggle(AI_KIT_LOOK_CLEAN_CLASS, clean));
+  }, [scope, clean]);
+
   const kitOverride = useMemo(() => {
     const portal: MantineThemeOverride = {
       components: {
         Portal: {
-          defaultProps: { className: `${scope} ${AI_KIT_SCOPE_CLASS}`, reuseTargetNode: false },
+          defaultProps: {
+            className: `${scope} ${AI_KIT_SCOPE_CLASS}${lookClass}`,
+            reuseTargetNode: false,
+          },
         },
       },
     };
     const withSettings = mergeThemeOverrides(portal, getAiKitSettingsTheme(settings));
     return createAiKitTheme(theme ? mergeThemeOverrides(withSettings, theme) : withSettings);
-  }, [scope, settings, theme]);
+  }, [scope, lookClass, settings, theme]);
 
   const css = useMemo(() => {
     const kitTheme = mergeMantineTheme(hostTheme, kitOverride);
@@ -267,7 +283,7 @@ export function AiKitProvider({
 
   return (
     <AiKitThemeContext.Provider value={contextValue}>
-      <Box className={`${classes.tokens} ${scope} ${AI_KIT_SCOPE_CLASS}`}>
+      <Box className={`${classes.tokens} ${scope} ${AI_KIT_SCOPE_CLASS}${lookClass}`}>
         <style data-ae-theme="">{css}</style>
         <MantineThemeProvider theme={kitOverride}>{children}</MantineThemeProvider>
       </Box>

@@ -24,10 +24,15 @@ export const AI_KIT_ACCENTS = Object.keys(AI_KIT_ACCENT_SHADES) as AiKitAccent[]
 export const AI_KIT_RADII = ['sharp', 'default', 'round'] as const;
 export const AI_KIT_DENSITIES = ['default', 'compact'] as const;
 export const AI_KIT_COLOR_SCHEMES = ['light', 'dark', 'auto'] as const;
+export const AI_KIT_LOOKS = ['default', 'clean'] as const;
+
+/** Class that switches a subtree to the `clean` look; `AiKitProvider look="clean"` adds it */
+export const AI_KIT_LOOK_CLEAN_CLASS = 'ae-look-clean';
 
 export type AiKitAccent = keyof typeof AI_KIT_ACCENT_SHADES;
 export type AiKitRadius = (typeof AI_KIT_RADII)[number];
 export type AiKitDensity = (typeof AI_KIT_DENSITIES)[number];
+export type AiKitLook = (typeof AI_KIT_LOOKS)[number];
 
 /** `theme.defaultRadius` behind each radius step */
 export const AI_KIT_RADIUS_KEYS: Record<AiKitRadius, 'xs' | 'md' | 'lg'> = {
@@ -43,6 +48,8 @@ export interface AiKitThemeSettings {
   radius?: AiKitRadius;
   /** Kit control heights and paddings; `default` matches the original chat surface */
   density?: AiKitDensity;
+  /** `clean` draws cards with a hairline shadow instead of a border, uses translucent text colors and softer appear motion; `default` keeps the bordered look */
+  look?: AiKitLook;
   /** Applied through Mantine `useMantineColorScheme`, so it changes the color scheme of the whole app */
   colorScheme?: MantineColorScheme;
 }
@@ -245,7 +252,11 @@ export function getAiKitCssVariables(
     ...diff(host.dark, kit.dark),
   }).some((name) => name.startsWith('--mantine-primary-color'));
   if (primaryChanged) {
-    Object.assign(tokenVariables, { ...AI_KIT_PRIMARY_TOKENS, ...tokenVariables });
+    Object.assign(tokenVariables, {
+      ...AI_KIT_PRIMARY_TOKENS,
+      '--ae-accent': `var(--mantine-color-${kitTheme.primaryColor}-filled)`,
+      ...tokenVariables,
+    });
   }
   const light = diff(host.light, kit.light);
   const dark = diff(host.dark, kit.dark);
@@ -298,6 +309,9 @@ export function sanitizeAiKitSettings(value: unknown): AiKitThemeSettings {
   if ((AI_KIT_DENSITIES as readonly unknown[]).includes(raw.density)) {
     settings.density = raw.density as AiKitDensity;
   }
+  if ((AI_KIT_LOOKS as readonly unknown[]).includes(raw.look)) {
+    settings.look = raw.look as AiKitLook;
+  }
   if ((AI_KIT_COLOR_SCHEMES as readonly unknown[]).includes(raw.colorScheme)) {
     settings.colorScheme = raw.colorScheme as MantineColorScheme;
   }
@@ -343,7 +357,10 @@ export function getAiKitHostCssVariables(
   );
   const pick = (source: Record<string, string>) =>
     Object.fromEntries(names.filter((name) => name in source).map((name) => [name, source[name]]));
-  const primary = '--ae-primary' in kitVariables.variables ? AI_KIT_PRIMARY_TOKENS : {};
+  const primary =
+    '--ae-primary' in kitVariables.variables
+      ? { ...AI_KIT_PRIMARY_TOKENS, '--ae-accent': 'var(--mantine-primary-color-filled)' }
+      : {};
   return {
     variables: { ...pick(host.variables), ...primary },
     light: pick(host.light),

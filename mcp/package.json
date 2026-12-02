@@ -1,0 +1,30 @@
+{
+  "name": "@sinups/ai-kit-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for @sinups/ai-kit: search the components, read their docs and props, and fetch their source from a coding assistant",
+  "homepage": "https://sinups.github.io/ai-kit/docs/ai",
+  "license": "MIT",
+  "author": "Sinups",
+  "type": "module",
+  "bin": {
+    "ai-kit-mcp": "./server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sinups/ai-kit.git",
+    "directory": "mcp"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mantine",
+    "ai-kit"
+  ]
+}

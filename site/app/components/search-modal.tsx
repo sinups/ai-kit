@@ -35,7 +35,7 @@ const SUGGESTED_PAGES: { title: string; href: string; description: string }[] =
     },
     {
       title: "MCP",
-      href: "/docs/mcp",
+      href: "/docs/ai",
       description: "Read the docs from your AI assistant"
     },
     {

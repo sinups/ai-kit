@@ -1,0 +1,106 @@
+# McpDiscoveredServers
+
+Ask the user to approve MCP servers that a project configuration adds, before any of them runs.
+
+- Page: https://sinups.github.io/ai-kit/docs/mcp-discovered-servers
+- Group: MCP
+- Import: `import { McpDiscoveredServers } from "@sinups/ai-kit";`
+
+### When to use
+
+- A prompt when project configuration declares MCP servers the person hasn't approved yet
+- Approving a subset of found servers and rejecting the rest
+
+### When not to use
+
+- Servers already approved – use `McpServerList`
+- Importing from another client – use `McpImportDialog`
+
+### Usage
+
+```tsx
+import { McpDiscoveredServers, type McpDiscoveredServer } from "@sinups/ai-kit";
+
+const discovered: McpDiscoveredServer[] = [
+  { id: "filesystem", name: "filesystem", transport: "stdio", command: "npx", args: ["-y", "mcp-filesystem", "./docs"], source: ".mcp.json" },
+  { id: "errors", name: "errors", transport: "http", url: "https://errors.example.com/mcp", source: ".mcp.json" },
+];
+
+export function Example({
+  approve,
+  reject,
+}: {
+  approve: (servers: McpDiscoveredServer[]) => Promise<void>;
+  reject: (servers: McpDiscoveredServer[]) => Promise<void>;
+}) {
+  return <McpDiscoveredServers servers={discovered} onApprove={approve} onReject={reject} />;
+}
+```
+
+### Notes
+
+Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that). `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending, and a rejection is shown in a dismissible alert. The card works in a 360px widget and on a settings page.
+
+### Examples
+
+#### Wide
+
+```tsx
+<McpDiscoveredServers servers={pending} onApprove={approve} onReject={reject} />
+```
+
+#### Narrow
+
+```tsx
+<div style={{ width: 360 }}>
+  <McpDiscoveredServers servers={pending} onApprove={approve} onReject={reject} />
+</div>
+```
+
+#### Saving fails
+
+```tsx
+<McpDiscoveredServers
+  servers={pending}
+  onApprove={() => Promise.reject(new Error("Could not write .agent/settings.local.json"))}
+  onReject={reject}
+/>
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| servers (required) | `McpDiscoveredServer[]` |  | Servers found in project configuration that the user has not approved or rejected yet; nothing renders when empty |
+| onApprove (required) | `(servers: McpDiscoveredServer[]) => void \| Promise<void>` |  | Called with the selected servers; the buttons show a loader until the promise settles |
+| onReject | `(servers: McpDiscoveredServer[]) => void \| Promise<void>` |  | Called with all listed servers, selected or not, to dismiss the prompt; the Reject button is hidden when omitted |
+| defaultSelectedIds | `string[]` |  | Ids selected initially, all servers by default; servers added to the list later start selected |
+| labels | `Partial<McpDiscoveredServersLabels>` |  | Button and message overrides |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Space: On a checkbox: selects or deselects the server
+- Enter / Space: On a server row: toggles its selection
+
+### Accessibility
+
+- The rows sit in a `group` labelled with the title; each checkbox is labelled with the server name
+- Select all is `indeterminate` when only some servers are selected
+- The description warns that project servers can run commands on the machine
+
+### Motion
+
+- Approve and Reject show a loader while their promise runs
+
+### Responsive behavior
+
+- Fills its container; each row shows the command or URL and the source file on two lines
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+
+### Notes for AI
+
+- Renders nothing when `servers` is empty – mount it unconditionally
+- `onApprove` receives the selected servers; `onReject` receives every listed server
+- All servers start selected unless `defaultSelectedIds` says otherwise

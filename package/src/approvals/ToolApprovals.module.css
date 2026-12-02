@@ -6,7 +6,8 @@
 
   &[data-framed] {
     overflow: hidden;
-    border: rem(1px) solid var(--ae-tool-border);
+    border: rem(1px) solid var(--ae-card-border);
+    box-shadow: var(--ae-card-shadow);
     border-radius: var(--ae-tool-radius);
 
     & > :first-child {

@@ -29,7 +29,7 @@ export default function SkillsPage() {
     >
       <header id="overview" className="space-y-2 scroll-mt-8">
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-2xl font-medium text-an-foreground">Skills</h1>
+          <h1 className="doc-title">Skills</h1>
           <DocNavButton
             title="Skills"
             description="Project-aware context for AI assistants."
@@ -38,7 +38,7 @@ export default function SkillsPage() {
             nextHref={nextHref}
           />
         </div>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Skills give AI coding assistants project-aware
           context about AI UI Kit. When installed, your assistant knows
           how to find, install, compose, and customise components using the
@@ -57,7 +57,7 @@ export default function SkillsPage() {
       </header>
 
       <div id="install" className="space-y-4 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">Install</div>
+        <h2 className="doc-h2">Install</h2>
 
         <div className="space-y-2">
           <div className="text-sm font-medium text-an-foreground">
@@ -67,7 +67,7 @@ export default function SkillsPage() {
             Install the AI UI Kit skill via{" "}
             <a
               href="https://skills.sh"
-              className="text-an-primary-color hover:underline underline-offset-2"
+              className="doc-link"
               target="_blank"
               rel="noreferrer"
             >
@@ -84,30 +84,32 @@ export default function SkillsPage() {
             Manual install for Agent CLI
           </div>
           <p className="text-sm text-muted-foreground">
-            Want to try the skill right now? Copy the published{" "}
+            The skill is a folder:{" "}
             <a
               href={SKILL_URL}
-              className="text-an-primary-color hover:underline underline-offset-2"
+              className="doc-link"
               target="_blank"
               rel="noreferrer"
             >
               SKILL.md
             </a>{" "}
-            into your Agent CLI skills folder. Its source is{" "}
+            with the decision and design rules, a review checklist, worked
+            examples, theming and a reference for every component. Copy{" "}
             <a
-              href={`${REPO_URL}/blob/main/site/skills/ai-kit/SKILL.md`}
-              className="text-an-primary-color hover:underline underline-offset-2"
+              href={`${REPO_URL}/tree/main/skills/ai-kit`}
+              className="doc-link"
               target="_blank"
               rel="noreferrer"
             >
-              site/skills/ai-kit/SKILL.md
+              skills/ai-kit
             </a>{" "}
-            on GitHub:
+            from GitHub into your Agent CLI skills folder:
           </p>
           <DocCodeBlock
-            code={`mkdir -p ~/.agent/skills/ai-kit
-curl -L ${SKILL_URL} \\
-  -o ~/.agent/skills/ai-kit/SKILL.md`}
+            code={`git clone --depth 1 --filter=blob:none --sparse ${REPO_URL} /tmp/ai-kit
+git -C /tmp/ai-kit sparse-checkout set skills/ai-kit
+mkdir -p ~/.agent/skills
+cp -R /tmp/ai-kit/skills/ai-kit ~/.agent/skills/ai-kit`}
             language="bash"
           />
         </div>
@@ -122,10 +124,10 @@ curl -L ${SKILL_URL} \\
       </div>
 
       <div id="included" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           What&apos;s included
-        </div>
-        <ul className="list-disc pl-5 space-y-2 text-base text-muted-foreground">
+        </h2>
+        <ul className="doc-list">
           <li>
             <span className="font-medium text-an-foreground">
               Project detection.
@@ -167,10 +169,10 @@ curl -L ${SKILL_URL} \\
       </div>
 
       <div id="how" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           How it works
-        </div>
-        <ol className="list-decimal pl-5 space-y-2 text-base text-muted-foreground">
+        </h2>
+        <ol className="doc-list doc-list--ordered">
           <li>
             <span className="font-medium text-an-foreground">Detection.</span>{" "}
             The skill inspects the workspace for the package dependency and
@@ -203,14 +205,14 @@ curl -L ${SKILL_URL} \\
       </div>
 
       <div id="learn" className="space-y-2 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           Learn more
-        </div>
-        <ul className="list-disc pl-5 space-y-1 text-base text-muted-foreground">
+        </h2>
+        <ul className="doc-list">
           <li>
             <a
               href="https://skills.sh"
-              className="text-an-primary-color hover:underline underline-offset-2"
+              className="doc-link"
               target="_blank"
               rel="noreferrer"
             >
@@ -221,7 +223,7 @@ curl -L ${SKILL_URL} \\
           <li>
             <a
               href="https://ui.shadcn.com/docs/skills"
-              className="text-an-primary-color hover:underline underline-offset-2"
+              className="doc-link"
               target="_blank"
               rel="noreferrer"
             >

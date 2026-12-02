@@ -48,6 +48,8 @@ const COMPONENT_PRIMARY_FILE: Record<string, string> = {
   "shortcut-hint": "primitives/ShortcutHint/ShortcutHint.tsx",
   "key-value-editor": "primitives/KeyValueEditor/KeyValueEditor.tsx",
   "schema-view": "primitives/SchemaView/SchemaView.tsx",
+  "setup-guide": "onboarding/SetupGuide/SetupGuide.tsx",
+  "progress-tracker": "onboarding/ProgressTracker/ProgressTracker.tsx",
   "mcp-settings-panel": "mcp/McpSettingsPanel.tsx",
   "mcp-server-list": "mcp/McpServerList.tsx",
   "mcp-server-detail": "mcp/McpServerDetail.tsx",

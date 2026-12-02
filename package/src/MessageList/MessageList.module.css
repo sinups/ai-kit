@@ -117,7 +117,7 @@
 }
 
 .appear {
-  animation: var(--ae-anim-appear) 150ms ease-out;
+  animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-appear-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,7 +322,8 @@
   width: fit-content;
   max-width: min(100%, rem(360px));
   overflow: hidden;
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-tool-radius);
 }
 

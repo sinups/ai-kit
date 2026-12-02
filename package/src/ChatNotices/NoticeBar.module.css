@@ -80,3 +80,9 @@
     color: var(--ae-fg);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition-property: background-color;
+  }
+}

@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import type { ChatMessage } from "@sinups/ai-kit";
 import { AgentChat, InputBar } from "@sinups/ai-kit";
+import { SiteKitProvider } from "@/app/components/site-look";
 import { DocNavButton } from "@/app/components/doc-nav-button";
 import { DocPageShell } from "@/app/components/doc-page-shell";
 import { getDocNav } from "@/app/utils/doc-nav";
@@ -650,7 +651,7 @@ export default function UseCasesPage() {
     >
       <header className="space-y-2">
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-2xl font-medium text-an-foreground">Use cases</h1>
+          <h1 className="doc-title">Use cases</h1>
           <DocNavButton
             title="Use cases"
             description="Realistic scenarios built with AI UI Kit components."
@@ -658,16 +659,16 @@ export default function UseCasesPage() {
             nextHref={nextHref}
           />
         </div>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Realistic scenarios built with AI UI Kit components.
         </p>
       </header>
 
       <div id="coding-agent" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           Coding agent
-        </div>
-        <p className="text-base text-muted-foreground">
+        </h2>
+        <p className="doc-p">
           A realistic coding conversation with planning, tools, diffs, and
           tests.
         </p>
@@ -677,29 +678,32 @@ export default function UseCasesPage() {
           }
         >
           <div className="border border-border rounded-lg overflow-hidden bg-background h-[680px]">
-            <AgentChat
-              messages={messages}
-              onSend={() => {}}
-              status="ready"
-              onStop={() => {}}
-              slots={{ InputBar: InputBarSlot }}
-              showCopyToolbar={false}
-              initialScrollBehavior="top"
-            />
+            <SiteKitProvider>
+              <AgentChat
+                messages={messages}
+                onSend={() => {}}
+                status="ready"
+                onStop={() => {}}
+                slots={{ InputBar: InputBarSlot }}
+                showCopyToolbar={false}
+                initialScrollBehavior="top"
+              />
+            </SiteKitProvider>
           </div>
         </div>
       </div>
 
       <div id="support-workflow" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           Internal customer support
-        </div>
-        <p className="text-base text-muted-foreground">
+        </h2>
+        <p className="doc-p">
           A support workflow that verifies billing, issues a refund, and drafts
           the response.
         </p>
         <div className="border border-border rounded-lg overflow-hidden bg-background h-[560px]">
-          <AgentChat
+          <SiteKitProvider>
+<AgentChat
             messages={supportMessages}
             onSend={() => {}}
             status="ready"
@@ -708,18 +712,20 @@ export default function UseCasesPage() {
             showCopyToolbar={true}
             initialScrollBehavior="top"
           />
+</SiteKitProvider>
         </div>
       </div>
 
       <div id="support-widget" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           Support chat widget
-        </div>
-        <p className="text-base text-muted-foreground">
+        </h2>
+        <p className="doc-p">
           A lightweight web chat experience handling a delivery issue.
         </p>
         <div className="border border-border rounded-lg overflow-hidden bg-background h-[520px]">
-          <AgentChat
+          <SiteKitProvider>
+<AgentChat
             messages={widgetMessages}
             onSend={() => {}}
             status="ready"
@@ -727,19 +733,21 @@ export default function UseCasesPage() {
             slots={{ InputBar: WidgetInputBarSlot }}
             initialScrollBehavior="top"
           />
+</SiteKitProvider>
         </div>
       </div>
 
       <div id="engineering-plan" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
+        <h2 className="doc-h2">
           Engineering plan
-        </div>
-        <p className="text-base text-muted-foreground">
+        </h2>
+        <p className="doc-p">
           Plan and roll out rate limiting plus request metrics on the API
           gateway.
         </p>
         <div className="border border-border rounded-lg overflow-hidden bg-background h-[560px]">
-          <AgentChat
+          <SiteKitProvider>
+<AgentChat
             messages={engineeringMessages}
             onSend={() => {}}
             status="ready"
@@ -747,6 +755,7 @@ export default function UseCasesPage() {
             slots={{ InputBar: InputBarSlot }}
             initialScrollBehavior="top"
           />
+</SiteKitProvider>
         </div>
       </div>
     </DocPageShell>

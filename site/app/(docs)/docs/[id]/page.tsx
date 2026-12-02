@@ -258,6 +258,11 @@ import { ComponentSource } from "@/app/components/component-source";
 import { CliCommands } from "@/app/components/cli-commands";
 import { getPrimarySourcePath } from "@/app/lib/component-source";
 import { Markdown } from "@sinups/ai-kit";
+import { cn } from "@/lib/utils";
+import { IconChevronRight } from "@tabler/icons-react";
+import { InstallLine } from "@/app/components/install-line";
+import { getComponentGuide } from "@/app/data/component-guides";
+import { SITE_URL } from "@/app/lib/site";
 import { buildPageMetadata } from "@/app/utils/page-metadata";
 import { getComponentSeo } from "@/app/utils/component-seo";
 
@@ -322,10 +327,6 @@ export default async function ComponentPage({
     (block): block is ComponentTextBlock => block.type === "usage" && block !== usageBlock,
   );
   const exampleBlocks = blocks.filter((block) => block.type === "example");
-  const exampleSections = exampleBlocks.map((block) => ({
-    id: `example-${componentIdFromName(block.title)}`,
-    label: block.title,
-  }));
 
   if (!component) {
     return (
@@ -353,36 +354,51 @@ export default async function ComponentPage({
     component.name,
     usageBlock?.content,
   );
+  const lead =
+    component.name === "AgentChat" ? description : firstSentence(description);
+  const usageRest =
+    component.name === "AgentChat"
+      ? usageBlock?.content.replace(/\s+/g, " ").trim()
+      : description.replace(/\s+/g, " ").trim().slice(lead.length).trim();
   const hasSource = Boolean(getPrimarySourcePath(normalizedId));
   const group = SIDEBAR_SECTIONS.find(
     (section) => section.components && section.items.some((item) => item.href === currentHref),
   );
   const related = (group?.items ?? []).filter((item) => item.href !== currentHref);
-  const sections = [
-    { id: "overview", label: component.name },
-    ...guideBlocks.map((block) => ({
-      id: `guide-${componentIdFromName(block.title)}`,
-      label: block.title,
-    })),
-    { id: "installation", label: "Getting Started" },
-    ...(exampleBlocks.length > 0
-      ? [{ id: "examples", label: "Examples", children: exampleSections }]
-      : []),
-    ...(hasSource ? [{ id: "source", label: "Source" }] : []),
-    ...(apiProps && apiProps.length > 0
-      ? [{ id: "api", label: "API reference" }]
-      : []),
-    ...(related.length > 0 ? [{ id: "related", label: "Related components" }] : []),
-  ];
+  const guide = getComponentGuide(component.name);
+
+  const installCommand = "npm install @sinups/ai-kit @mantine/core @mantine/hooks @tabler/icons-react";
+  const promptText = buildComponentPrompt({
+    name: component.name,
+    description,
+    url: `${SITE_URL}${currentHref}`,
+    installCommand,
+  });
+  const relatedCards = related.map((item) => ({
+    ...item,
+    description: getComponentSummary(item.href),
+  }));
 
   return (
-    <div className="mx-auto max-w-6xl px-0 sm:px-4 lg:px-8 py-8 sm:py-10 lg:py-12 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_220px] gap-y-8 xl:gap-y-10 gap-x-14">
-      <div className="order-2 xl:order-1 flex flex-col gap-10 min-w-0">
-        <div id="overview" className="space-y-2 scroll-mt-8">
-          <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <h1 className="text-2xl font-medium text-an-foreground">
-              {component.name}
-            </h1>
+    <div className="mx-auto max-w-[894px] pt-5">
+      <article className="flex min-w-0 flex-col">
+        <header id="overview" className="flex flex-col scroll-mt-6">
+          <div className="flex items-center justify-between gap-3">
+            <nav aria-label="Breadcrumb" className="flex h-6 min-w-0 items-center gap-1.5 text-[13px] text-doc-text-muted">
+              <Link href="/" className="transition-colors hover:text-doc-text">
+                Components
+              </Link>
+              {group && (
+                <>
+                  <IconChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden />
+                  <span>{group.title}</span>
+                </>
+              )}
+              <IconChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden />
+              <span className="truncate text-doc-text" aria-current="page">
+                {component.name}
+              </span>
+            </nav>
             <DocNavButton
               title={component.name}
               description={description}
@@ -393,17 +409,27 @@ export default async function ComponentPage({
                 code: block.code,
               }))}
               apiProps={apiProps}
-              installCommand="npm install @sinups/ai-kit @mantine/core @mantine/hooks @tabler/icons-react"
+              installCommand={installCommand}
               previousHref={resolvedPreviousHref}
               nextHref={nextHref}
             />
           </div>
+          <h1 className="pt-3.5 text-doc-text">{component.name}</h1>
           <Markdown
-            content={description}
-            className="text-base text-muted-foreground [&_.an-md-p]:text-base [&_a]:text-an-primary-color [&_a]:underline-offset-2 [&_a:hover]:underline text-pretty"
+            content={lead}
+            className="pt-2 text-base leading-6 text-doc-text-muted [&_.an-md-p]:m-0 [&_.an-md-p]:text-base [&_.an-md-p]:leading-6 [&_.an-md-p]:text-doc-text-muted [&_a]:text-doc-text [&_a]:underline [&_a]:decoration-doc-border [&_a]:underline-offset-[3px] text-pretty"
           />
-        </div>
+          <div className="pt-4">
+            <InstallLine command={installCommand} />
+          </div>
+        </header>
+
+        <div className="pt-6">
+
         <PreviewCodeTabs
+          label={component.name}
+          resetHotkey
+          promptText={promptText}
           preview={<ComponentPreview name={component.name} />}
           code={
             codeBlock ? (
@@ -416,67 +442,50 @@ export default async function ComponentPage({
           }
           codeText={codeBlock?.content}
           height={PREVIEW_HEIGHTS[normalizedId] ?? "450px"}
-          previewClassName={
-            COMPACT_PREVIEW_IDS.has(normalizedId)
-              ? "[&_[data-slot=preview]]:!w-auto"
-              : FULLBLEED_PREVIEW_IDS.has(normalizedId)
-                ? "!p-0 !items-stretch [&_[data-slot=preview]]:h-full"
-                : CHAT_WIDTH_PREVIEW_IDS.has(normalizedId)
-                  ? "[align-items:safe_center]! [&_[data-slot=preview]]:!max-w-an [&_[data-slot=preview]]:!mx-auto"
-                  : PANEL_PREVIEW_IDS.has(normalizedId)
-                    ? "[align-items:safe_center]! !p-4"
-                    : undefined
-          }
+          previewClassName={previewClassFor(normalizedId)}
         />
-        {guideBlocks.map((block) => (
-          <div
-            key={block.title}
-            id={`guide-${componentIdFromName(block.title)}`}
-            className="space-y-2 scroll-mt-8"
-          >
-            <div className="text-base font-medium text-an-foreground">{block.title}</div>
-            <Markdown
-              content={block.content}
-              className="text-base text-muted-foreground [&_.an-md-p]:text-base [&_a]:text-an-primary-color [&_a]:underline-offset-2 [&_a:hover]:underline text-pretty"
-            />
-          </div>
-        ))}
-        <div id="installation" className="space-y-3 scroll-mt-8">
-          <div className="text-base font-medium text-an-foreground">
-            Getting Started
-          </div>
-          <CliCommands />
         </div>
+
+        {guide?.whenToUse && (
+          <DocSection id="when-to-use" title="When to use">
+            <BulletList items={guide.whenToUse} />
+          </DocSection>
+        )}
+        {guide?.whenNotToUse && (
+          <DocSection id="when-not-to-use" title="When not to use">
+            <BulletList items={guide.whenNotToUse} />
+          </DocSection>
+        )}
+
+
+        <DocSection id="installation" title="Installation">
+          <p className={P_CLASS}>
+            The whole kit ships as one package. Render components inside your{" "}
+            <code className={TOKEN_CLASS}>MantineProvider</code> and an{" "}
+            <code className={TOKEN_CLASS}>AiKitProvider</code>.
+          </p>
+          <CliCommands />
+        </DocSection>
+
         {exampleBlocks.length > 0 && (
-          <div id="examples" className="space-y-4 scroll-mt-8">
-            <div className="text-base font-medium text-an-foreground">
-              Examples
-            </div>
-            {exampleBlocks.map((block) => (
-              <div
-                key={block.title}
-                id={`example-${componentIdFromName(block.title)}`}
-                className="space-y-2 scroll-mt-8"
-              >
-                <div className="text-sm font-medium text-an-foreground">
-                  {block.title}
-                </div>
-                {(() => {
-                  const fullCode = buildExampleSource(
-                    component.name,
-                    block.code,
-                  );
-                  return (
+          <DocSection id="examples" title="Examples">
+            <div className="flex flex-col gap-4">
+              {exampleBlocks.map((block) => {
+                const fullCode = buildExampleSource(component.name, block.code);
+                return (
+                  <div
+                    key={block.title}
+                    id={`example-${componentIdFromName(block.title)}`}
+                    className="flex flex-col scroll-mt-6"
+                  >
+                    <h3 className="py-2 text-sm font-semibold text-doc-text">
+                      {block.title}
+                    </h3>
                     <PreviewCodeTabs
-                      preview={
-                        <ComponentExamplePreview previewId={block.previewId} />
-                      }
+                      label={block.title}
+                                  preview={<ComponentExamplePreview previewId={block.previewId} />}
                       code={
-                        <DocCodeBlock
-                          code={fullCode}
-                          language="tsx"
-                          variant="plain"
-                        />
+                        <DocCodeBlock code={fullCode} language="tsx" variant="plain" />
                       }
                       codeText={fullCode}
                       height={
@@ -488,135 +497,285 @@ export default async function ComponentPage({
                       previewClassName={
                         FULLWIDTH_EXAMPLE_IDS.has(block.previewId)
                           ? undefined
-                          : COMPACT_PREVIEW_IDS.has(normalizedId)
-                            ? "[&_[data-slot=preview]]:!w-auto"
-                            : FULLBLEED_PREVIEW_IDS.has(normalizedId)
-                              ? "!p-0 !items-stretch [&_[data-slot=preview]]:h-full"
-                              : CHAT_WIDTH_PREVIEW_IDS.has(normalizedId)
-                                ? "[align-items:safe_center]! [&_[data-slot=preview]]:!max-w-an [&_[data-slot=preview]]:!mx-auto"
-                                : PANEL_PREVIEW_IDS.has(normalizedId)
-                                  ? "[align-items:safe_center]! !p-4"
-                                  : undefined
+                          : previewClassFor(normalizedId)
                       }
                     />
-                  );
-                })()}
-              </div>
-            ))}
-          </div>
-        )}
-        {hasSource && (
-          <div id="source" className="space-y-3 scroll-mt-8">
-            <div className="text-base font-medium text-an-foreground">
-              Source
-            </div>
-            <p className="text-sm text-muted-foreground">
-              The component source as it ships in the package. Useful as a
-              reference, or as a starting point if you want to fork a piece.
-            </p>
-            <ComponentSource name={normalizedId} />
-          </div>
-        )}
-        {apiProps && apiProps.length > 0 && (
-          <div id="api" className="space-y-4 scroll-mt-8">
-            <div className="text-base font-medium text-an-foreground">
-              API reference
-            </div>
-            <div className="rounded-[8px] border border-border overflow-hidden text-sm">
-              <div className="grid grid-cols-[160px_1fr_90px] gap-3 px-3 py-2 font-medium text-muted-foreground border-b border-border">
-                <div>Prop</div>
-                <div>Type</div>
-                <div>Required</div>
-              </div>
-              <div className="divide-y divide-border">
-                {apiProps.map((prop) => (
-                  <div
-                    key={prop.name}
-                    className="grid grid-cols-[160px_1fr_90px] gap-3 px-3 py-2 text-sm"
-                  >
-                    <div
-                      className="text-an-foreground font-medium min-w-0 truncate"
-                      title={prop.name}
-                    >
-                      {prop.name}
-                    </div>
-                    <div
-                      className="text-muted-foreground font-mono text-sm min-w-0 truncate"
-                      title={prop.type}
-                    >
-                      {prop.type}
-                    </div>
-                    <div className="text-muted-foreground">
-                      {prop.required ? "Yes" : "No"}
-                    </div>
-                    {prop.description && (
-                      <div className="col-span-3 -mt-2 text-muted-foreground text-pretty">
-                        {prop.description}
-                      </div>
-                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          </div>
+          </DocSection>
         )}
-        {related.length > 0 && group && (
-          <div id="related" className="space-y-3 scroll-mt-8">
-            <div className="text-base font-medium text-an-foreground">
-              Related components
+
+        {apiProps && apiProps.length > 0 && (
+          <DocSection id="api" title="API reference">
+            <h3 className="py-2 text-sm font-semibold text-doc-text">{component.name}</h3>
+            <div className="overflow-x-auto rounded-xl p-[3px] shadow-[0_0_0_1px_hsl(var(--doc-border))]">
+              <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left text-[13px] leading-5">
+                <thead>
+                  <tr className="text-doc-text-muted">
+                    <th scope="col" className="h-10 px-3.5 font-medium">Prop</th>
+                    <th scope="col" className="h-10 px-3.5 font-medium">Type</th>
+                    <th scope="col" className="h-10 px-3.5 font-medium">Default</th>
+                    <th scope="col" className="h-10 px-3.5 font-medium">Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {apiProps.map((prop) => (
+                    <tr
+                      key={prop.name}
+                      className="align-top text-doc-text-muted odd:[&>td]:bg-doc-row-stripe [&>td:first-child]:rounded-l-[9px] [&>td:last-child]:rounded-r-[9px]"
+                    >
+                      <td className="whitespace-nowrap px-3.5 py-3">
+                        <code className={TOKEN_CLASS}>{prop.name}</code>
+                        {prop.required && (
+                          <span className="ml-1.5 text-xs text-doc-text-subtle">required</span>
+                        )}
+                      </td>
+                      <td className="max-w-[240px] px-3.5 py-3">
+                        <code className={cn(TOKEN_CLASS, "text-doc-text-muted break-words [box-decoration-break:clone]")}>
+                          {prop.type}
+                        </code>
+                      </td>
+                      <td className="px-3.5 py-3">
+                        {prop.defaultValue ? (
+                          <code className={cn(TOKEN_CLASS, "break-words [box-decoration-break:clone]")}>{prop.defaultValue}</code>
+                        ) : (
+                          <span className="text-doc-text-subtle">–</span>
+                        )}
+                      </td>
+                      <td className="min-w-[220px] px-3.5 py-3 text-pretty">
+                        {prop.description ? <InlineCodeText text={prop.description} /> : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Other components in the {group.title} group.
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {related.map((item) => (
+          </DocSection>
+        )}
+
+        {usageRest && (
+          <DocSection id="usage-notes" title="Usage notes">
+            <Markdown content={usageRest} className={PROSE_CLASS} />
+          </DocSection>
+        )}
+        {guideBlocks.map((block) => (
+          <DocSection
+            key={block.title}
+            id={`guide-${componentIdFromName(block.title)}`}
+            title={block.title}
+          >
+            <Markdown
+              content={block.content}
+              className={PROSE_CLASS}
+            />
+          </DocSection>
+        ))}
+        {guide?.keyboard && (
+          <DocSection id="keyboard" title="Keyboard interactions">
+            <div className="overflow-hidden rounded-xl ring-1 ring-doc-border/70 dark:ring-white/8">
+              <table className="w-full border-collapse text-left text-sm">
+                <tbody className="divide-y divide-border">
+                  {guide.keyboard.map((row) => (
+                    <tr key={row.keys.join("+")} className="align-top">
+                      <th scope="row" className="w-44 px-3 py-2.5 font-normal whitespace-nowrap">
+                        {row.keys.map((key, index) => (
+                          <span key={key}>
+                            {index > 0 && <span className="mx-1.5 text-muted-foreground">or</span>}
+                            <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-border bg-background px-1.5 font-sans text-xs text-an-foreground shadow-xs">
+                              {key}
+                            </kbd>
+                          </span>
+                        ))}
+                      </th>
+                      <td className="px-3 py-2.5 text-muted-foreground text-pretty">{row.action}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </DocSection>
+        )}
+        {guide?.accessibility && (
+          <DocSection id="accessibility" title="Accessibility">
+            <BulletList items={guide.accessibility} />
+          </DocSection>
+        )}
+        {guide?.motion && (
+          <DocSection id="motion" title="Motion">
+            <BulletList items={guide.motion} />
+          </DocSection>
+        )}
+        {guide?.responsive && (
+          <DocSection id="responsive" title="Responsive behavior">
+            <BulletList items={guide.responsive} />
+          </DocSection>
+        )}
+        {guide?.notesForAi && (
+          <DocSection
+            id="notes-for-ai"
+            title="Notes for AI"
+            lead="Give your coding agent this summary instead of screenshots."
+          >
+            <BulletList items={guide.notesForAi} />
+          </DocSection>
+        )}
+
+        {hasSource && (
+          <DocSection
+            id="source"
+            title="Source"
+            lead="The component source as it ships in the package. Useful as a reference, or as a starting point if you want to fork a piece."
+          >
+            <ComponentSource name={normalizedId} />
+          </DocSection>
+        )}
+
+        {relatedCards.length > 0 && group && (
+          <DocSection id="related" title="Related" lead={`Other components in the ${group.title} group.`}>
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedCards.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex h-7 items-center rounded-md border border-border px-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                    className="flex h-full flex-col gap-1 rounded-xl p-4 ring-1 ring-doc-border/70 transition-colors hover:bg-muted/50 dark:ring-white/8"
                   >
-                    {item.label}
+                    <span className="text-sm font-medium text-an-foreground">{item.label}</span>
+                    {item.description && (
+                      <span className="line-clamp-2 text-sm text-muted-foreground">
+                        {item.description}
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </DocSection>
         )}
-      </div>
-      <aside className="hidden xl:block order-1 xl:order-2">
-        <div className="sticky top-0 pt-4 space-y-3">
-          <div className="text-sm font-medium text-muted-foreground">
-            On this page
-          </div>
-          <nav className="flex flex-col gap-2 text-sm">
-            {sections.map((section) => (
-              <div key={section.id} className="flex flex-col gap-1">
-                <a
-                  href={`#${section.id}`}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {section.label}
-                </a>
-                {section.children && (
-                  <div className="flex flex-col gap-1 pl-4">
-                    {section.children.map((child) => (
-                      <a
-                        key={child.id}
-                        href={`#${child.id}`}
-                        className="text-muted-foreground/80 hover:text-foreground transition-colors"
-                      >
-                        {child.label}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
-        </div>
-      </aside>
+      </article>
     </div>
   );
+}
+
+const P_CLASS = "pb-3 text-sm leading-[22px] text-doc-text-muted text-pretty";
+
+const TOKEN_CLASS =
+  "rounded-md bg-doc-muted-bg px-1.5 py-px font-mono text-[12.5px] text-doc-text";
+
+const PROSE_CLASS =
+  "text-sm leading-[22px] text-doc-text-muted text-pretty [&_.an-md-p]:text-sm [&_.an-md-p]:leading-[22px] [&_.an-md-p]:text-doc-text-muted [&_a]:text-doc-text [&_a]:underline [&_a]:decoration-doc-border [&_a]:underline-offset-[3px]";
+
+function firstSentence(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  let inCode = false;
+  for (let index = 0; index < flat.length; index += 1) {
+    if (flat[index] === "`") inCode = !inCode;
+    if (!inCode && /[.!?]/.test(flat[index] ?? "") && (index === flat.length - 1 || flat[index + 1] === " ")) {
+      return flat.slice(0, index + 1);
+    }
+  }
+  return flat;
+}
+
+function previewClassFor(id: string): string | undefined {
+  if (COMPACT_PREVIEW_IDS.has(id)) return "[&_[data-slot=preview]]:!w-auto";
+  if (FULLBLEED_PREVIEW_IDS.has(id)) return "!p-0 !items-stretch [&_[data-slot=preview]]:h-full";
+  if (CHAT_WIDTH_PREVIEW_IDS.has(id)) {
+    return "[align-items:safe_center]! [&_[data-slot=preview]]:!max-w-an [&_[data-slot=preview]]:!mx-auto";
+  }
+  if (PANEL_PREVIEW_IDS.has(id)) return "[align-items:safe_center]! !p-4";
+  return undefined;
+}
+
+function DocSection({
+  id,
+  title,
+  lead,
+  children,
+}: {
+  id: string;
+  title: string;
+  lead?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="flex flex-col pt-12 scroll-mt-6">
+      <h2
+        id={`${id}-title`}
+        className="pb-2 text-xl leading-6 font-semibold tracking-[-0.4px] text-doc-text"
+      >
+        {title}
+      </h2>
+      {lead && <p className={P_CLASS}>{lead}</p>}
+      {children}
+    </section>
+  );
+}
+
+function InlineCodeText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(`[^`]+`)/g).map((part, index) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 1 ? (
+          <code key={index} className={TOKEN_CLASS}>
+            {part.slice(1, -1)}
+          </code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+function BulletList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-2 grid list-disc gap-2 pl-[18px] text-sm leading-[22px] text-doc-text-muted marker:text-doc-text-subtle">
+      {items.map((item) => (
+        <li key={item} className="text-pretty">
+          <Markdown
+            content={item}
+            className="text-sm leading-[22px] text-doc-text-muted [&_.an-md-p]:m-0 [&_.an-md-p]:text-sm [&_.an-md-p]:leading-[22px] [&_.an-md-p]:text-doc-text-muted"
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function getComponentSummary(href: string): string | undefined {
+  const id = href.split("/").pop() ?? "";
+  const doc = COMPONENT_DOCS.find((item) => componentIdFromName(item.name) === id);
+  if (!doc) return undefined;
+  const usage = (doc.blocks ?? buildComponentBlocks(doc.name)).find(
+    (block): block is ComponentTextBlock => block.type === "usage",
+  );
+  return usage?.content.replace(/\s+/g, " ").replace(/[`*]/g, "").trim();
+}
+
+function buildComponentPrompt({
+  name,
+  description,
+  url,
+  installCommand,
+}: {
+  name: string;
+  description: string;
+  url: string;
+  installCommand: string;
+}): string {
+  return [
+    `Add the ${name} component from @sinups/ai-kit to this project.`,
+    "",
+    `What it is: ${description.replace(/\s+/g, " ").trim()}`,
+    `Documentation: ${url}`,
+    `Full docs for agents: ${SITE_URL}/llms-full.txt`,
+    "",
+    `Install: ${installCommand}`,
+    "Render it inside the app's MantineProvider and an AiKitProvider.",
+    "Use only the props listed in the API reference, wire every status and label to real app state, and keep the kit's own styles.",
+  ].join("\n");
 }
 
 function getComponentDescription(

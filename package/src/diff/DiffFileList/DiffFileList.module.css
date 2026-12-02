@@ -40,3 +40,9 @@
 .focusTarget:focus {
   outline: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron svg {
+    transition: none;
+  }
+}

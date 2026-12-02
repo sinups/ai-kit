@@ -9,49 +9,118 @@ export const PRIMITIVE_COMPONENT_DOCS: ComponentDoc[] = [
         title: "Code",
         content: `"use client";
 
-import { Wizard, type WizardStep } from "@sinups/ai-kit";
-import { TextInput } from "@mantine/core";
+import { Button } from "@mantine/core";
+import {
+  Wizard,
+  WizardChoiceCards,
+  WizardReview,
+  WizardSuccess,
+  WizardTagsInput,
+  WizardTextInput,
+  type WizardStep,
+} from "@sinups/ai-kit";
 
-type Values = { name: string; url: string };
+type Workspace = { name: string; slug: string; emails: string[]; autonomy: string };
 
-const steps: WizardStep<Values>[] = [
+const AUTONOMY = [
+  { value: "ask", title: "Ask first", description: "Every tool call waits for approval" },
+  { value: "edits", title: "Auto-edit", badge: "Recommended", description: "Edits files, asks before commands" },
+  { value: "full", title: "Full auto", description: "Runs everything in a sandbox" },
+];
+
+const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+
+const STEPS: WizardStep<Workspace>[] = [
   {
-    id: "name",
-    label: "Name",
-    validate: (values) => (values.name ? null : { name: "Enter a name" }),
-    render: ({ values, setValue, errors }) => (
-      <TextInput
-        label="Name"
-        value={values.name}
-        error={errors.name}
-        onChange={(event) => setValue("name", event.currentTarget.value)}
+    id: "workspace",
+    label: "Workspace",
+    heading: "Name your workspace",
+    description: "This is where your agents and their sessions live.",
+    validate: (values) => ({
+      name: values.name.trim() ? "" : "Enter a name",
+      slug: /^[a-z0-9-]+$/.test(values.slug) ? "" : "Lowercase letters, numbers and dashes",
+    }),
+    render: () => (
+      <>
+        <WizardTextInput name="name" label="Workspace name" placeholder="Northwind" />
+        <WizardTextInput
+          name="slug"
+          label="Workspace URL"
+          prefix="agents.app/"
+          description="Lowercase letters, numbers and dashes"
+        />
+      </>
+    ),
+  },
+  {
+    id: "team",
+    label: "Team",
+    heading: "Invite your teammates",
+    description: "They get an email with a link to join.",
+    validate: (values) => {
+      const wrong = values.emails.find((email) => !EMAIL.test(email));
+      return wrong ? { emails: \`\${wrong} is not an email address\` } : null;
+    },
+    render: () => (
+      <WizardTagsInput
+        name="emails"
+        label="Email addresses"
+        optional
+        placeholder="name@company.com"
+        description="Press Enter or comma to add"
       />
     ),
   },
   {
-    id: "url",
-    label: "URL",
-    validate: async (values) => ((await ping(values.url)) ? null : { url: "Server is unreachable" }),
-    render: ({ values, setValue, errors }) => (
-      <TextInput
-        label="URL"
-        value={values.url}
-        error={errors.url}
-        onChange={(event) => setValue("url", event.currentTarget.value)}
+    id: "autonomy",
+    label: "Autonomy",
+    heading: "How much can agents do alone?",
+    description: "You can change it per agent later.",
+    render: () => <WizardChoiceCards name="autonomy" label="Autonomy" options={AUTONOMY} />,
+  },
+  {
+    id: "review",
+    label: "Review",
+    heading: "Review and create",
+    description: "Everything can be changed later in settings.",
+    render: ({ values }) => (
+      <WizardReview
+        rows={[
+          { label: "Workspace", value: values.name, detail: \`agents.app/\${values.slug}\`, step: "workspace" },
+          {
+            label: "Teammates",
+            value: values.emails.length ? \`\${values.emails.length} invites\` : "Just you for now",
+            detail: values.emails.join(", ") || undefined,
+            step: "team",
+          },
+          {
+            label: "Autonomy",
+            value: AUTONOMY.find((option) => option.value === values.autonomy)?.title,
+            step: "autonomy",
+          },
+        ]}
       />
     ),
   },
 ];
 
-export function Example() {
+export function Onboarding() {
   return (
-    <Wizard
-      steps={steps}
-      initialValues={{ name: "", url: "" }}
-      review={(values) => <pre>{JSON.stringify(values, null, 2)}</pre>}
-      onComplete={(values) => saveServer(values)}
-      onCancel={() => {}}
-    />
+    <div style={{ maxWidth: 520 }}>
+      <Wizard
+        steps={STEPS}
+        initialValues={{ name: "Northwind", slug: "northwind", emails: [], autonomy: "edits" }}
+        labels={{ next: "Continue", finish: "Create workspace", submitting: "Creating…" }}
+        onComplete={(values) => createWorkspace(values)}
+        success={(values, reset) => (
+          <WizardSuccess title={\`\${values.name} is ready\`} description="Your agents can start working.">
+            <Button variant="default" size="xs" onClick={reset}>
+              Start over
+            </Button>
+          </WizardSuccess>
+        )}
+      />
+    </div>
   );
 }`,
       },
@@ -59,7 +128,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Use Wizard for multi-step flows: adding a server, creating a rule, configuring an agent. Every step validates before moving on (sync or async), `when` hides conditional steps, `review` appends a summary step, and a rejected `onComplete` is shown in an alert. The stepper is vertical from 640px of wizard width and collapses into a compact header below that. `WizardModal` wraps the same flow in a modal that goes full screen on phones. Pass `nonLinear` when editing existing values: any step can be opened and Finish validates all steps, jumping to the first invalid one. `useWizard` exposes the state machine without the UI.",
+          "Use Wizard for multi-step flows: adding a server, creating a rule, configuring an agent. Every step validates before moving on (sync or async), `when` hides conditional steps, `review` appends a summary step, and a rejected `onComplete` is shown in an alert. Steps show as a row from 420px of wizard width and collapse into a compact \"Step 2 of 4\" header below that. `WizardTextInput`, `WizardTagsInput` and `WizardChoiceCards` bind a field to the values and errors by `name`, `WizardReview` lists the answers with Edit links back to their steps, and `success` replaces the steps with a `WizardSuccess` view once `onComplete` succeeds. `WizardModal` wraps the same flow in a modal that goes full screen on phones. Pass `nonLinear` when editing existing values: any step can be opened and Finish validates all steps, jumping to the first invalid one. `useWizard` exposes the state machine without the UI.",
       },
       {
         type: "example",
@@ -68,9 +137,17 @@ export function Example() {
         code: `<Wizard
   steps={steps}
   initialValues={{ name: "", transport: "stdio", command: "", url: "", token: "" }}
-  review={renderReview}
+  review={(values) => (
+    <WizardReview
+      rows={[
+        { label: "Name", value: values.name, step: "basics" },
+        { label: "Command", value: values.command, step: "command" },
+      ]}
+    />
+  )}
+  labels={{ finish: "Add server" }}
   onComplete={saveServer}
-  onCancel={reset}
+  success={(values) => <WizardSuccess title={\`\${values.name} is added\`} />}
 />`,
       },
       {
@@ -78,7 +155,13 @@ export function Example() {
         title: "Narrow",
         previewId: "Wizard/narrow",
         code: `<div style={{ width: 360 }}>
-  <Wizard steps={steps} initialValues={initialValues} review={renderReview} onComplete={saveServer} />
+  <Wizard
+    steps={steps}
+    initialValues={initialValues}
+    review={renderReview}
+    labels={{ finish: "Add server" }}
+    onComplete={saveServer}
+  />
 </div>`,
       },
       {

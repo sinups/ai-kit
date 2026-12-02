@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { createHighlighter } from "shiki";
 import { DocCodeCopy } from "@/app/components/doc-code-copy";
 
-const LANGS = ["tsx", "ts", "js", "jsx", "json", "bash", "css", "text"];
+const LANGS = ["tsx", "ts", "js", "jsx", "json", "bash", "css", "text", "toml", "markdown"];
 const THEMES = ["github-light", "github-dark"];
 
 let highlighterPromise: ReturnType<typeof createHighlighter> | null = null;
@@ -21,11 +21,13 @@ export async function DocCodeBlock({
   language = "tsx",
   className,
   variant = "default",
+  filename,
 }: {
   code: string;
   language?: string;
   className?: string;
   variant?: "default" | "plain";
+  filename?: string;
 }) {
   const trimmed = code.trimEnd();
   const highlighter = await getHighlighter();
@@ -48,25 +50,39 @@ export async function DocCodeBlock({
     })
     .replace(/background-color:[^;]+;?/g, "");
 
-  return (
-    <div
-      className={cn(
-        "relative p-3 overflow-auto",
-        variant === "plain"
-          ? "bg-transparent"
-          : "rounded-[8px] outline outline-foreground/8 shadow-2xs bg-background overflow-hidden",
-        className,
-      )}
-    >
-      {variant !== "plain" && <DocCodeCopy code={trimmed} />}
+  const highlighted = (
+    <>
       <div
-        className="an-markdown text-[13px] dark:hidden"
+        className="an-markdown text-[12.5px] leading-[21px] dark:hidden"
         dangerouslySetInnerHTML={{ __html: lightHtml }}
       />
       <div
-        className="an-markdown text-[13px] hidden dark:block"
+        className="an-markdown hidden text-[12.5px] leading-[21px] dark:block"
         dangerouslySetInnerHTML={{ __html: darkHtml }}
       />
+    </>
+  );
+
+  if (variant === "plain") {
+    return <div className={cn("relative overflow-auto p-3", className)}>{highlighted}</div>;
+  }
+
+  return (
+    <div
+      className={cn(
+        "relative rounded-xl bg-doc-surface p-[3px] shadow-[0_0_0_1px_hsl(var(--doc-border))] [&_pre]:!m-0 [&_pre]:!bg-transparent [&_pre]:!p-0",
+        className,
+      )}
+    >
+      {filename ? (
+        <div className="flex h-10 items-center justify-between pr-[3px] pl-[11px]">
+          <span className="text-[12.5px] text-doc-text-muted">{filename}</span>
+          <DocCodeCopy code={trimmed} className="static" />
+        </div>
+      ) : (
+        <DocCodeCopy code={trimmed} className="top-[9px] right-[9px]" />
+      )}
+      <div className="overflow-auto rounded-[9px] bg-doc-row-stripe px-4 py-3.5">{highlighted}</div>
     </div>
   );
 }

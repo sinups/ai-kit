@@ -212,14 +212,25 @@
   position: relative;
   border-radius: var(--ae-input-radius);
   background-color: var(--ae-input-bg);
-  box-shadow:
-    0 0 0 rem(1px) alpha(var(--ae-fg), 0.1),
-    0 rem(1px) 0 alpha(var(--mantine-color-black), 0.05);
+  box-shadow: var(--ae-input-shadow);
   cursor: text;
   overflow: hidden;
   transition:
     height var(--ae-duration-unfold) var(--ae-unfold-ease),
-    background-color 400ms ease;
+    background-color 400ms ease,
+    box-shadow 160ms var(--ae-ease);
+
+  @mixin hover {
+    box-shadow:
+      0 0 0 rem(1px) alpha(var(--ae-fg), 0.13),
+      var(--ae-input-shadow);
+  }
+
+  &:focus-within {
+    box-shadow:
+      0 0 0 rem(1px) alpha(var(--ae-fg), 0.28),
+      var(--ae-input-shadow);
+  }
 
   &[data-drag-over] {
     box-shadow: 0 0 0 rem(2px) var(--ae-primary);

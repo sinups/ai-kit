@@ -6,6 +6,7 @@ export type ApiProp = {
   type: string;
   required: boolean;
   description?: string;
+  defaultValue?: string;
 };
 
 type PropsDeclaration = {
@@ -24,12 +25,73 @@ export function getComponentProps(componentName: string): ApiProp[] | null {
     ...FALLBACK_TYPE_FILES.map((relPath) => path.join(process.cwd(), relPath)),
   ];
 
+  const defaults =
+    sourceFile && fs.existsSync(sourceFile)
+      ? findDestructuredDefaults(fs.readFileSync(sourceFile, "utf8"), componentName)
+      : new Map<string, string>();
+
   for (const file of candidateFiles) {
     if (!fs.existsSync(file)) continue;
     const props = collectProps(fs.readFileSync(file, "utf8"), `${componentName}Props`);
-    if (props) return props.length > 0 ? props : null;
+    if (!props) continue;
+    if (props.length === 0) return null;
+    return props.map((prop) => {
+      const defaultValue = defaults.get(prop.name);
+      return defaultValue ? { ...prop, defaultValue } : prop;
+    });
   }
   return null;
+}
+
+function findDestructuredDefaults(text: string, componentName: string): Map<string, string> {
+  const defaults = new Map<string, string>();
+  const signature = new RegExp(`function ${componentName}\\s*(?:<[^>]*>)?\\(\\s*\\{`).exec(text);
+  if (!signature) return defaults;
+  const open = signature.index + signature[0].length - 1;
+
+  let depth = 0;
+  let close = -1;
+  for (let i = open; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "{" || ch === "(" || ch === "[") depth += 1;
+    if (ch === "}" || ch === ")" || ch === "]") depth -= 1;
+    if (depth === 0) {
+      close = i;
+      break;
+    }
+  }
+  if (close === -1) return defaults;
+
+  for (const entry of splitTopLevel(text.slice(open + 1, close))) {
+    const match = /^(\w+)(?:\s*:\s*\w+)?\s*=\s*([\s\S]+)$/.exec(entry.trim());
+    if (match?.[1] && match[2]) defaults.set(match[1], match[2].replace(/\s+/g, " ").trim());
+  }
+  return defaults;
+}
+
+function splitTopLevel(source: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let current = "";
+  for (const ch of source) {
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if (ch === "'" || ch === '"' || ch === "`") {
+      quote = ch;
+    } else if (ch === "{" || ch === "(" || ch === "[") {
+      depth += 1;
+    } else if (ch === "}" || ch === ")" || ch === "]") {
+      depth -= 1;
+    } else if (ch === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  if (current.trim()) parts.push(current);
+  return parts;
 }
 
 function collectProps(text: string, typeName: string, seen = new Set<string>()): ApiProp[] | null {

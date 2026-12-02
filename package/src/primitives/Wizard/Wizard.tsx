@@ -4,35 +4,41 @@ import {
   Alert,
   Box,
   Button,
-  Divider,
   Fieldset,
   Group,
   Menu,
-  Progress,
   Stack,
-  Stepper,
   Text,
+  UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
-import { IconAlertCircle, IconChevronDown } from '@tabler/icons-react';
+import { IconAlertCircle, IconCheck, IconChevronDown, IconChevronLeft } from '@tabler/icons-react';
 import { cx } from '../../utils/cx';
 import { getErrorMessage } from '../../utils/error-message';
+import { VisuallyHiddenStatus } from '../VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { useWizard, type WizardNextResult } from './use-wizard';
 import { getFirstFocusable } from './wizard-focus';
 import type { WizardStep } from './wizard-state';
+import { WizardFormContext, type WizardFormContextValue } from './WizardFields';
 import classes from './Wizard.module.css';
 
 export interface WizardLabels {
   back: string;
   next: string;
   finish: string;
+  /** Text of the finish button while `onComplete` runs */
+  submitting: string;
   cancel: string;
   skip: string;
   review: string;
   optional: string;
+  /** Link on review rows that returns to a step */
+  edit: string;
   /** Compact header counter, `{current}` and `{total}` are replaced */
   stepCounter: string;
+  /** Announced to screen readers on every step change, `{current}`, `{total}` and `{label}` are replaced */
+  stepAnnouncement: string;
   /** Shown when `onComplete` rejects without a message */
   error: string;
   /** Accessible label of the step menu in the compact header of a non-linear wizard */
@@ -48,21 +54,29 @@ export interface WizardProps<V> {
   values?: V;
   /** Called with the next values on every change */
   onValuesChange?: (values: V) => void;
-  /** Called after the last step passes validation, a rejected promise is shown in an alert */
+  /** Called after the last step passes validation; while its promise runs the finish button shows `labels.submitting`, a rejected promise is shown in an alert */
   onComplete: (values: V) => void | Promise<void>;
+  /** Replaces the steps once `onComplete` succeeds; `reset` returns to the first step with the initial values */
+  success?: (values: V, reset: () => void) => React.ReactNode;
   /** Called by the cancel button, the button is rendered only when set */
   onCancel?: () => void;
   /** Renders a final `Review` step with a summary of the values */
   review?: (values: V) => React.ReactNode;
+  /** Id of the first step shown */
+  initialStep?: string;
+  /** Controlled id of the active step, pair it with `onStepChange` */
+  step?: string;
+  /** Called with the id of the step the wizard moves to */
+  onStepChange?: (stepId: string) => void;
   /** Overrides of the default English button and step labels */
   labels?: Partial<WizardLabels>;
   /** Blocks navigation, cancel and the step content while the host is busy, for example saving a draft */
   busy?: boolean;
   /** Allows jumping to any step and finishing from any step, every visible step is validated on finish */
   nonLinear?: boolean;
-  /** Keeps the stepper and the action buttons in place and scrolls only the step content; the parent must limit the height, as `WizardModal` does */
+  /** Keeps the steps and the action buttons in place and scrolls only the step content; the parent must limit the height, as `WizardModal` does */
   scrollContent?: boolean;
-  /** `auto` shows a vertical stepper when the wizard is at least 640px wide and a compact header otherwise, `auto` by default */
+  /** `auto` shows the step row when the wizard is at least 420px wide and a compact "Step 2 of 4" header otherwise; `vertical` lists the steps beside the content; `auto` by default */
   orientation?: 'auto' | 'horizontal' | 'vertical';
   /** Class name added to the root element */
   className?: string;
@@ -74,18 +88,28 @@ export const DEFAULT_WIZARD_LABELS: WizardLabels = {
   back: 'Back',
   next: 'Next',
   finish: 'Finish',
+  submitting: 'Finishing…',
   cancel: 'Cancel',
   skip: 'Skip',
   review: 'Review',
   optional: 'Optional',
+  edit: 'Edit',
   stepCounter: 'Step {current} of {total}',
+  stepAnnouncement: 'Step {current} of {total}: {label}',
   error: 'Something went wrong',
   goToStep: 'Go to step',
 };
 
 export const WIZARD_REVIEW_STEP_ID = 'wizard-review';
 
-const VERTICAL_MIN_WIDTH = 640;
+const ROW_MIN_WIDTH = 420;
+
+const SKIP_ENTER_SELECTOR =
+  'textarea, select, button:not([role="radio"]), a, [contenteditable="true"]';
+
+function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+}
 
 function WizardInner<V>({
   steps,
@@ -93,8 +117,12 @@ function WizardInner<V>({
   values,
   onValuesChange,
   onComplete,
+  success,
   onCancel,
   review,
+  initialStep,
+  step,
+  onStepChange,
   labels: labelsProp,
   nonLinear = false,
   busy = false,
@@ -105,11 +133,17 @@ function WizardInner<V>({
 }: WizardProps<V>) {
   const labels = { ...DEFAULT_WIZARD_LABELS, ...labelsProp };
   const { ref, width } = useElementSize<HTMLDivElement>();
+  const { ref: measureRef, height: contentHeight } = useElementSize<HTMLDivElement>();
   const [isCompleting, setIsCompleting] = useState(false);
+  const [isDone, setIsDone] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [announcement, setAnnouncement] = useState('');
   const contentRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLParagraphElement>(null);
+  const compactHeadingRef = useRef<HTMLParagraphElement>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusedStepIdRef = useRef<string | undefined>(undefined);
+  const previousIndexRef = useRef(0);
   const headingId = useId();
 
   const allSteps = useMemo<WizardStep<V>[]>(
@@ -134,25 +168,51 @@ function WizardInner<V>({
     onValuesChange,
     nonLinear,
     busy,
+    initialStepId: initialStep,
+    activeStepId: step,
+    onActiveStepChange: onStepChange,
   });
   const { activeStep, activeIndex, isFirst, isLast } = wizard;
-  const counter = labels.stepCounter
-    .replace('{current}', String(activeIndex + 1))
-    .replace('{total}', String(wizard.steps.length));
+  const total = String(wizard.steps.length);
+  const counter = fill(labels.stepCounter, { current: String(activeIndex + 1), total });
   const isPending = wizard.isSubmitting || isCompleting;
   const isLocked = isPending || busy;
   const layout =
-    orientation === 'auto' ? (width >= VERTICAL_MIN_WIDTH ? 'vertical' : 'compact') : orientation;
+    orientation === 'auto' ? (width >= ROW_MIN_WIDTH ? 'horizontal' : 'compact') : orientation;
+  const direction = activeIndex < previousIndexRef.current ? 'back' : 'forward';
+
+  useEffect(() => {
+    previousIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
   useEffect(() => {
     const stepId = activeStep?.id;
     const previousStepId = focusedStepIdRef.current;
     focusedStepIdRef.current = stepId;
-    if (previousStepId === undefined || previousStepId === stepId) {
+    if (previousStepId === undefined || previousStepId === stepId || !activeStep) {
       return;
     }
-    (getFirstFocusable(contentRef.current) ?? headingRef.current ?? contentRef.current)?.focus();
+    setAnnouncement(
+      fill(labels.stepAnnouncement, {
+        current: String(activeIndex + 1),
+        total,
+        label: activeStep.label,
+      })
+    );
+    (
+      getFirstFocusable(contentRef.current) ??
+      stepHeadingRef.current ??
+      compactHeadingRef.current ??
+      contentRef.current
+    )?.focus();
   }, [activeStep?.id]);
+
+  useEffect(() => {
+    if (attempt === 0) {
+      return;
+    }
+    contentRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [attempt]);
 
   const advance = async (move: () => WizardNextResult | Promise<WizardNextResult>) => {
     if (isLocked) {
@@ -161,11 +221,18 @@ function WizardInner<V>({
     setFailure(null);
     try {
       const result = await move();
+      if (result === 'invalid') {
+        setAttempt((count) => count + 1);
+        return;
+      }
       if (result !== 'complete') {
         return;
       }
       setIsCompleting(true);
       await onComplete(wizard.values);
+      if (success) {
+        setIsDone(true);
+      }
     } catch (error) {
       setFailure(getErrorMessage(error, labels.error));
     } finally {
@@ -173,197 +240,259 @@ function WizardInner<V>({
     }
   };
 
+  const primaryMove = () => advance(nonLinear ? wizard.finish : wizard.next);
+
   const handleBack = () => {
     setFailure(null);
     wizard.back();
   };
 
-  const stepper = layout !== 'compact' && (
-    <Stepper
-      active={activeIndex}
-      orientation={layout}
-      size="sm"
-      onStepClick={(index) => {
-        const target = wizard.steps[index];
-        if (target) {
-          setFailure(null);
-          wizard.goTo(target.id);
-        }
-      }}
-      className={layout === 'vertical' ? classes.nav : undefined}
-    >
-      {wizard.steps.map((step, index) => {
-        const unverified =
-          nonLinear && index < activeIndex && !wizard.completedStepIds.includes(step.id);
-        return (
-          <Stepper.Step
-            key={step.id}
-            label={step.label}
-            description={step.optional ? labels.optional : step.description}
-            icon={step.icon}
-            completedIcon={unverified ? (step.icon ?? index + 1) : undefined}
-            color={unverified ? 'gray' : undefined}
-            data-unverified={unverified || undefined}
-            allowStepSelect={!isLocked && wizard.canGoTo(step.id)}
-          />
-        );
-      })}
-    </Stepper>
+  const handleReset = () => {
+    setIsDone(false);
+    setFailure(null);
+    wizard.reset();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) {
+      return;
+    }
+    const target = event.target as HTMLElement;
+    if (target.closest(SKIP_ENTER_SELECTOR) || target === contentRef.current) {
+      return;
+    }
+    event.preventDefault();
+    if (target.getAttribute('role') === 'radio') {
+      target.click();
+    }
+    if (nonLinear && !isLast) {
+      advance(wizard.next);
+      return;
+    }
+    primaryMove();
+  };
+
+  const formContext = useMemo<WizardFormContextValue>(
+    () => ({
+      values: wizard.values as Record<string, unknown>,
+      setValue: (name, value) => wizard.setValues({ [name]: value } as unknown as Partial<V>),
+      errors: wizard.errors,
+      goTo: (stepId) => {
+        setFailure(null);
+        wizard.goTo(stepId);
+      },
+      optionalLabel: labels.optional,
+      editLabel: labels.edit,
+    }),
+    [wizard.values, wizard.setValues, wizard.errors, wizard.goTo, labels.optional, labels.edit]
   );
 
-  const body = (
-    <Stack gap="md" className={classes.body}>
-      {layout === 'compact' && activeStep && (
-        <Stack gap={6}>
-          <Group gap={6} wrap="nowrap">
-            <Text size="xs" c="dimmed" className={classes.counter}>
-              {counter}
-            </Text>
-            <Text size="xs" c="dimmed">
-              ·
-            </Text>
-            <Text
-              ref={headingRef}
-              id={headingId}
-              tabIndex={-1}
-              size="sm"
-              fw={500}
-              truncate
-              className={classes.focusTarget}
+  const stepList = (
+    <ol className={classes.steps} data-wizard-steps aria-label={counter}>
+      {wizard.steps.map((item, index) => {
+        const reached = isDone || index <= activeIndex;
+        const completed = isDone || wizard.completedStepIds.includes(item.id);
+        const unverified = !isDone && nonLinear && index < activeIndex && !completed;
+        const active = !isDone && index === activeIndex;
+        const reachable = !isDone && !isLocked && wizard.canGoTo(item.id);
+        return (
+          <li key={item.id} className={classes.stepItem}>
+            <UnstyledButton
+              className={classes.step}
+              disabled={!reachable}
+              tabIndex={layout === 'compact' ? -1 : undefined}
+              aria-current={active ? 'step' : undefined}
+              data-active={active || undefined}
+              data-reached={reached || undefined}
+              data-completed={(completed && !unverified) || undefined}
+              data-unverified={unverified || undefined}
+              onClick={() => {
+                setFailure(null);
+                wizard.goTo(item.id);
+              }}
             >
-              {activeStep.label}
+              <span className={classes.stepBar} aria-hidden />
+              <span className={classes.stepText}>
+                <span className={classes.stepMarker}>
+                  {completed && !unverified ? (
+                    <IconCheck size={12} stroke={2.5} className={classes.stepCheck} />
+                  ) : (
+                    <>
+                      {item.icon ?? index + 1}
+                      <span className={classes.stepDot}>.</span>
+                    </>
+                  )}
+                </span>
+                <span className={classes.stepLabel}>{item.label}</span>
+              </span>
+            </UnstyledButton>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  const compactHeader = layout === 'compact' && activeStep && !isDone && (
+    <Stack gap={8} className={classes.compactHeader}>
+      <Group gap={6} wrap="nowrap">
+        <Text size="xs" c="dimmed" className={classes.counter}>
+          {counter}
+        </Text>
+        <Text size="xs" c="dimmed">
+          ·
+        </Text>
+        <Text
+          ref={compactHeadingRef}
+          id={headingId}
+          tabIndex={-1}
+          size="sm"
+          fw={500}
+          truncate
+          className={classes.focusTarget}
+        >
+          {activeStep.label}
+        </Text>
+        {nonLinear && (
+          <Menu position="bottom-start" withinPortal>
+            <Menu.Target>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label={labels.goToStep}
+                disabled={isLocked}
+              >
+                <IconChevronDown size={14} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {wizard.steps.map((item, index) => (
+                <Menu.Item
+                  key={item.id}
+                  disabled={item.id === activeStep.id}
+                  onClick={() => {
+                    setFailure(null);
+                    wizard.goTo(item.id);
+                  }}
+                >
+                  {index + 1}. {item.label}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+        )}
+      </Group>
+      <span className={classes.compactBars} aria-hidden>
+        {wizard.steps.map((item, index) => (
+          <span key={item.id} data-reached={index <= activeIndex || undefined} />
+        ))}
+      </span>
+    </Stack>
+  );
+
+  const stepContent = activeStep && (
+    <Box
+      key={activeStep.id}
+      ref={contentRef}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+      role="group"
+      data-step={activeStep.id}
+      data-direction={direction}
+      data-shake={attempt === 0 ? undefined : attempt % 2 ? 'odd' : 'even'}
+      className={cx(classes.focusTarget, classes.content)}
+    >
+      {layout !== 'compact' && <VisuallyHidden id={headingId}>{activeStep.label}</VisuallyHidden>}
+      {(activeStep.heading || activeStep.description || activeStep.optional) && (
+        <Stack gap={4} className={classes.stepHeader}>
+          {activeStep.heading && (
+            <Text
+              ref={stepHeadingRef}
+              component="h3"
+              tabIndex={-1}
+              className={cx(classes.heading, classes.focusTarget)}
+            >
+              {activeStep.heading}
             </Text>
-            {nonLinear && (
-              <Menu position="bottom-start" withinPortal>
-                <Menu.Target>
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    size="sm"
-                    aria-label={labels.goToStep}
-                    disabled={isLocked}
-                  >
-                    <IconChevronDown size={14} />
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  {wizard.steps.map((step, index) => (
-                    <Menu.Item
-                      key={step.id}
-                      disabled={step.id === activeStep.id}
-                      onClick={() => {
-                        setFailure(null);
-                        wizard.goTo(step.id);
-                      }}
-                    >
-                      {index + 1}. {step.label}
-                    </Menu.Item>
-                  ))}
-                </Menu.Dropdown>
-              </Menu>
-            )}
-          </Group>
-          <Progress
-            size="xs"
-            value={((activeIndex + 1) / wizard.steps.length) * 100}
-            aria-label={counter}
-          />
+          )}
           {(activeStep.description || activeStep.optional) && (
-            <Text size="xs" c="dimmed">
-              {activeStep.optional ? labels.optional : activeStep.description}
+            <Text size="sm" c="dimmed">
+              {[activeStep.optional && labels.optional, activeStep.description]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           )}
         </Stack>
       )}
+      <Fieldset variant="unstyled" disabled={busy} className={classes.fieldset}>
+        <WizardFormContext value={formContext}>
+          {activeStep.render(wizard.context)}
+        </WizardFormContext>
+      </Fieldset>
+    </Box>
+  );
 
-      {layout !== 'compact' && activeStep && (
-        <VisuallyHidden id={headingId}>{activeStep.label}</VisuallyHidden>
-      )}
-      <Stack gap="md" className={classes.scrollArea} data-step-scroll>
-        <Box
-          ref={contentRef}
-          tabIndex={-1}
-          aria-labelledby={activeStep ? headingId : undefined}
-          role="group"
-          data-step={activeStep?.id}
-          className={classes.focusTarget}
-        >
-          <Fieldset variant="unstyled" disabled={busy} className={classes.fieldset}>
-            {activeStep?.render(wizard.context)}
-          </Fieldset>
-        </Box>
-
-        {failure && (
-          <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
-            {failure}
-          </Alert>
+  const footer = (
+    <Group justify="space-between" wrap="nowrap" gap="xs" className={classes.footer}>
+      <Box>
+        {!isFirst && (
+          <Button
+            variant="subtle"
+            color="gray"
+            size="sm"
+            leftSection={<IconChevronLeft size={14} />}
+            onClick={handleBack}
+            disabled={isLocked}
+            className={classes.back}
+          >
+            {labels.back}
+          </Button>
         )}
-      </Stack>
-
-      <Divider />
-      <Group justify="space-between" wrap="nowrap" gap="xs">
-        <Box>
-          {onCancel && (
-            <Button
-              variant="subtle"
-              color="gray"
-              size="sm"
-              onClick={onCancel}
-              disabled={isCompleting || busy}
-            >
-              {labels.cancel}
-            </Button>
-          )}
-        </Box>
-        <Group gap="xs" wrap="nowrap">
-          {activeStep?.optional && (
-            <Button
-              variant="subtle"
-              color="gray"
-              size="sm"
-              onClick={() => advance(wizard.skip)}
-              disabled={isLocked}
-            >
-              {labels.skip}
-            </Button>
-          )}
-          {!isFirst && (
-            <Button variant="default" size="sm" onClick={handleBack} disabled={isLocked}>
-              {labels.back}
-            </Button>
-          )}
-          {nonLinear && !isLast ? (
-            <>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => advance(wizard.next)}
-                disabled={isLocked}
-              >
-                {labels.next}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => advance(wizard.finish)}
-                loading={isPending}
-                disabled={busy}
-              >
-                {labels.finish}
-              </Button>
-            </>
-          ) : (
-            <Button
-              size="sm"
-              onClick={() => advance(nonLinear ? wizard.finish : wizard.next)}
-              loading={isPending}
-              disabled={busy}
-            >
-              {isLast ? labels.finish : labels.next}
-            </Button>
-          )}
-        </Group>
+      </Box>
+      <Group gap="xs" wrap="nowrap">
+        {onCancel && (
+          <Button
+            variant="subtle"
+            color="gray"
+            size="sm"
+            onClick={onCancel}
+            disabled={isCompleting || busy}
+          >
+            {labels.cancel}
+          </Button>
+        )}
+        {activeStep?.optional && (
+          <Button
+            variant="subtle"
+            color="gray"
+            size="sm"
+            onClick={() => advance(wizard.skip)}
+            disabled={isLocked}
+          >
+            {labels.skip}
+          </Button>
+        )}
+        {nonLinear && !isLast && (
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => advance(wizard.next)}
+            disabled={isLocked}
+          >
+            {labels.next}
+          </Button>
+        )}
+        <Button
+          size="sm"
+          onClick={primaryMove}
+          loading={wizard.isSubmitting}
+          disabled={busy || isCompleting}
+          data-completing={isCompleting || undefined}
+        >
+          {isCompleting ? labels.submitting : nonLinear || isLast ? labels.finish : labels.next}
+        </Button>
       </Group>
-    </Stack>
+    </Group>
   );
 
   return (
@@ -373,16 +502,44 @@ function WizardInner<V>({
       style={style}
       data-layout={layout}
       data-scroll-content={scrollContent || undefined}
+      data-done={isDone || undefined}
     >
       <Box className={classes.frame}>
-        {stepper}
-        {body}
+        {stepList}
+        {compactHeader}
+        <Box className={classes.card} onKeyDown={handleKeyDown}>
+          <Box
+            className={classes.viewport}
+            style={
+              scrollContent || contentHeight === 0
+                ? undefined
+                : { height: `calc(${contentHeight}px + 2 * var(--wizard-ring))` }
+            }
+          >
+            <Box ref={measureRef}>
+              {isDone && success ? (
+                <Box className={classes.successView}>{success(wizard.values, handleReset)}</Box>
+              ) : (
+                <Stack gap="md" className={classes.scrollArea} data-step-scroll>
+                  {stepContent}
+                  {failure && (
+                    <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
+                      {failure}
+                    </Alert>
+                  )}
+                </Stack>
+              )}
+            </Box>
+          </Box>
+          {!isDone && footer}
+        </Box>
       </Box>
+      <VisuallyHiddenStatus>{announcement}</VisuallyHiddenStatus>
     </Box>
   );
 }
 
-/** Multi-step flow with per-step validation, conditional steps and an optional review step */
+/** Multi-step flow with per-step validation, conditional steps, an optional review step and a success state */
 export const Wizard = memo(WizardInner) as unknown as (<V>(
   props: WizardProps<V>
 ) => React.ReactElement) & {

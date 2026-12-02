@@ -13,6 +13,7 @@ import { CHAT_EXTRA_COMPONENT_DOCS } from '@/app/data/component-docs-chat';
 import { COMPOSER_COMPONENT_DOCS } from '@/app/data/component-docs-composer';
 import { CONFIG_EXTRA_COMPONENT_DOCS } from '@/app/data/component-docs-config';
 import { PRIMITIVE_COMPONENT_DOCS } from '@/app/data/component-docs-primitives';
+import { ONBOARDING_COMPONENT_DOCS } from '@/app/data/component-docs-onboarding';
 import {
   HOOKS_COMPONENT_DOCS,
   MCP_COMPONENT_DOCS,
@@ -2609,6 +2610,7 @@ export function Example() {
     ],
   },
   ...PRIMITIVE_COMPONENT_DOCS,
+  ...ONBOARDING_COMPONENT_DOCS,
   ...MCP_COMPONENT_DOCS,
   ...PERMISSIONS_COMPONENT_DOCS,
   ...HOOKS_COMPONENT_DOCS,

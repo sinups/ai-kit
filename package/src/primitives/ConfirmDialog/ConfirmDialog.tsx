@@ -1,8 +1,19 @@
 import React, { memo, useEffect, useState } from 'react';
-import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Modal, Stack, Text, type ModalProps } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { OVERLAY_INNER_CLASS } from '../../styles/overlay';
 import { getErrorMessage } from '../../utils/error-message';
+
+const DIALOG_TRANSITION: ModalProps['transitionProps'] = {
+  transition: {
+    in: { opacity: 1, transform: 'none' },
+    out: { opacity: 0, transform: 'translateY(6px) scale(0.97)' },
+    transitionProperty: 'opacity, transform',
+  },
+  duration: 240,
+  exitDuration: 150,
+  timingFunction: 'var(--ae-ease)',
+};
 
 export interface ConfirmDialogLabels {
   /** Confirm button, `Confirm` by default */
@@ -86,6 +97,8 @@ export const ConfirmDialog = memo(function ConfirmDialog({
       size="sm"
       closeOnClickOutside={!pending}
       classNames={{ inner: OVERLAY_INNER_CLASS }}
+      overlayProps={{ color: 'var(--ae-scrim)', backgroundOpacity: 1 }}
+      transitionProps={DIALOG_TRANSITION}
     >
       <Stack gap="md">
         {message && (

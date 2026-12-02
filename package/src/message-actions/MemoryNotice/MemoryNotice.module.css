@@ -31,3 +31,9 @@
   padding-inline-start: rem(20px);
   font-size: var(--ae-font-size-sm);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

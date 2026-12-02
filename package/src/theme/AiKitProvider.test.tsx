@@ -238,4 +238,23 @@ describe('theme/mergeAiKitTheme', () => {
     expect(screen.getByRole('button', { name: 'Global' })).toHaveClass('button');
     expect(screen.getByText('In portal').closest(`.${AI_KIT_SCOPE_CLASS}`)).not.toBeNull();
   });
+
+  it('moves an open portal to the new look', () => {
+    const tree = (look: 'default' | 'clean') => (
+      <MantineProvider>
+        <AiKitProvider look={look}>
+          <Portal>
+            <span>In portal</span>
+          </Portal>
+        </AiKitProvider>
+      </MantineProvider>
+    );
+    const { rerender } = renderWithProvider(tree('default'));
+    const node = screen.getByText('In portal').closest('[data-portal]');
+    expect(node).not.toHaveClass('ae-look-clean');
+    rerender(tree('clean'));
+    expect(node).toHaveClass('ae-look-clean');
+    rerender(tree('default'));
+    expect(node).not.toHaveClass('ae-look-clean');
+  });
 });

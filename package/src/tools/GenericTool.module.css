@@ -12,3 +12,8 @@
     color: inherit;
   }
 }
+
+.error {
+  --ae-tool-label-color: var(--ae-danger);
+  --ae-tool-label-weight: 500;
+}

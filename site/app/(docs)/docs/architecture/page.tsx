@@ -81,12 +81,12 @@ const PRIMITIVES: Array<{ names: string[]; page: string; purpose: string }> = [
   },
 ];
 
-const linkClass = "text-an-primary-color hover:underline underline-offset-2";
+const linkClass = "doc-link";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <div id={id} className="space-y-3 scroll-mt-8">
-      <div className="text-base font-medium text-an-foreground">{title}</div>
+      <h2 className="doc-h2">{title}</h2>
       {children}
     </div>
   );
@@ -108,7 +108,7 @@ export default function ArchitecturePage() {
     >
       <header className="space-y-2">
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-2xl font-medium text-an-foreground">Architecture</h1>
+          <h1 className="doc-title">Architecture</h1>
           <DocNavButton
             title="Architecture"
             description="How AI UI Kit is organized and the contract every component follows."
@@ -117,7 +117,7 @@ export default function ArchitecturePage() {
             nextHref={nextHref}
           />
         </div>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           <code className="code-doc">@sinups/ai-kit</code> is a UI construction kit for agent
           products built on Mantine. It covers the chat itself and everything around it:
           multi-step wizards, settings screens, MCP servers, agents, skills, permissions, hooks,
@@ -128,7 +128,7 @@ export default function ArchitecturePage() {
 
       <Section id="layers" title="Layers">
         <DocCodeBlock code={LAYERS} language="text" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Dependencies point down only. A domain module may use primitives, utilities and chat
           modules; a primitive never imports a domain module; domain modules do not import each
           other except through exported types. Everything public is exported from the package
@@ -137,7 +137,7 @@ export default function ArchitecturePage() {
       </Section>
 
       <Section id="contract" title="Component contract">
-        <ul className="list-disc pl-5 space-y-2 text-base text-muted-foreground">
+        <ul className="doc-list">
           <li>
             <span className="text-an-foreground">Presentational and controlled.</span> Components
             receive data through props and report intent through callbacks (
@@ -180,7 +180,7 @@ export default function ArchitecturePage() {
       </Section>
 
       <Section id="mantine" title="Mantine only">
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Components are built from Mantine components and the Styles API, so they follow your
           theme, color scheme and fonts. Peer dependencies are only{" "}
           <code className="code-doc">@mantine/core</code>,{" "}
@@ -193,7 +193,7 @@ export default function ArchitecturePage() {
       </Section>
 
       <Section id="primitives" title="Primitives">
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Domain modules such as{" "}
           <Link href="/docs/mcp-settings-panel" className={linkClass}>
             MCP
@@ -234,7 +234,7 @@ export default function ArchitecturePage() {
 
       <Section id="files" title="Files per component">
         <DocCodeBlock code={FILES} language="text" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Small modules keep components flat in the module folder, for example{" "}
           <code className="code-doc">tools/</code> and <code className="code-doc">input/</code>.
           Every component has stories for a narrow and a wide container.
@@ -242,7 +242,7 @@ export default function ArchitecturePage() {
       </Section>
 
       <Section id="checks" title="Checks">
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           In the repository, <code className="code-doc">yarn test</code> runs dependency checks,
           formatting, type checking, lint and unit tests; <code className="code-doc">yarn build</code>{" "}
           builds the package and <code className="code-doc">yarn storybook</code> serves the

@@ -1,0 +1,106 @@
+# ToolRenderer
+
+Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool.
+
+- Page: https://sinups.github.io/ai-kit/docs/tool-renderer
+- Group: Tools
+- Import: `import { ToolRenderer } from "@sinups/ai-kit";`
+
+### When to use
+
+- Rendering every tool part of an assistant message with one component, without a `switch` over tool names in the app
+- Mixing built-in cards (`tool-Bash`, `tool-Edit`, `tool-mcp__…`) with your own renderers for product-specific tools
+- Transcripts where calls can be queued, waiting for permission, interrupted or settled by a later message
+
+### When not to use
+
+- You already know the tool and want its props – render `BashTool`, `EditTool`, `McpTool` and the rest directly
+- Several nested calls that should read as one step – use `ToolGroup`
+- A permission prompt before a call starts – use `ToolApprovalCard`
+
+### Usage
+
+```tsx
+import { ToolRenderer, type CustomToolRendererProps, type ToolPart } from "@sinups/ai-kit";
+
+function DeployCard({ input, status, onAction }: CustomToolRendererProps) {
+  return (
+    <button type="button" onClick={() => onAction?.("approve", input)}>
+      Deploy · {status}
+    </button>
+  );
+}
+
+export function Example({ part, chatStatus }: { part: ToolPart; chatStatus: string }) {
+  return (
+    <ToolRenderer
+      part={part}
+      chatStatus={chatStatus}
+      toolRenderers={{ "tool-Deploy": DeployCard }}
+      onToolAction={(toolCallId, action, payload) => console.log(toolCallId, action, payload)}
+    />
+  );
+}
+```
+
+### Notes
+
+Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. Types listed in `toolRegistry` render as GenericTool with a title, and anything else as a generic row with the tool name. `dynamic-tool` parts are routed by their `toolName`. Entries in `toolRenderers` are keyed by the full part type (`tool-Bash`, `tool-mcp__git__search`) and take precedence over built-in cards; a bare name only matches `mcp__user-tools__<name>`. They receive `name`, `input`, `output` (unwrapped for MCP), `status` (`streaming`, `pending`, `success`, `error`), `part` and `onAction`, which reports to `onToolAction`. Pass `chatStatus` so a tool without output is shown as pending while the chat streams and as finished after it stops. MessageList uses ToolRenderer for every tool part, so in a chat you usually pass `toolRenderers` to AgentChat instead. The card parts are also exported for custom layouts: `BashToolTerminalCard`, `EditToolDiffCard`, `SearchGroupRich`, `ThinkingCollapsed` and `GenericToolRow`.
+
+### Examples
+
+#### Built-in cards
+
+```tsx
+{parts.map((part) => (
+  <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
+))}
+```
+
+#### Custom renderer
+
+```tsx
+<ToolRenderer
+  part={deployPart}
+  chatStatus="streaming"
+  toolRenderers={{ "tool-Deploy": DeployCard }}
+  onToolAction={(toolCallId, action, payload) => handle(toolCallId, action, payload)}
+/>
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| part (required) | `ToolPart` |  | Tool part in AI SDK v5 shape: `{ type, toolCallId, state, input, output }` |
+| nestedTools | `ToolPart[]` |  | Tool parts nested under this part, passed to `ToolGroup` for `tool-Task` / `tool-Agent` |
+| chatStatus | `string` |  | Chat status from `useChat()`, used to tell a pending tool from an interrupted one |
+| toolRenderers | `Record<string, React.ComponentType<CustomToolRendererProps>>` |  | Custom renderers keyed by part type (`tool-Bash`, `tool-mcp__git__search`), which take precedence over the built-in card, or by `<name>` for `mcp__user-tools__<name>` |
+| onToolAction | `ToolActionHandler` |  | Receives actions reported by custom renderers through `onAction` |
+| wrapLines | `boolean` |  | Wraps long lines in diffs instead of scrolling them sideways |
+| lookups | `ToolCallLookups` |  | Transcript lookups behind the visible state of the call, see `createToolCallLookups` |
+| showActivity | `boolean` | `false` | Shows how long a running call has been going and the progress its server reports, `false` by default |
+| labels | `Partial<ToolCallStateLabels>` |  | Overrides of the default English labels of the derived states |
+| onRenderError | `(error: unknown, part: ToolPart) => void` |  | Called when a card throws and degrades to the generic row |
+
+### Accessibility
+
+- Adds no markup of its own – roles, labels and keyboard behavior come from the card it picks
+- Queued and waiting calls render as a dimmed row whose text names the state (`labels.queued`, `labels.awaitingPermission`), not only a color
+- A card that throws is replaced by a row with `labels.renderError`, so the transcript keeps a readable line instead of a gap
+
+### Motion
+
+- No motion of its own – the shimmer, spinners and disclosures belong to the card it renders
+
+### Responsive behavior
+
+- Fills the chat column; width and truncation follow the chosen card
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+
+### Notes for AI
+
+- Pass each tool part from `message.parts` as `part` in AI SDK v5 shape; `dynamic-tool` parts are routed as `tool-${toolName}` and string input is parsed as partial JSON
+- Pass `chatStatus` from `useChat()` and `lookups` from `createToolCallLookups(messages)` so stopped, queued and settled-elsewhere calls show the right state
+- Keys of `toolRenderers` are part types (`tool-Deploy`) or, for `mcp__user-tools__<name>`, the bare `<name>`; a custom renderer gets `input`, `output`, `result` (MCP `CallToolResult`), `status` and `onAction`, which reaches `onToolAction(toolCallId, action, payload)`
+- `tool-Task` and `tool-Agent` become a `ToolGroup` – pass their children as `nestedTools`, not as separate parts

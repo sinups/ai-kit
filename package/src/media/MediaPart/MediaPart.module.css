@@ -3,7 +3,8 @@
   width: fit-content;
   max-width: min(100%, rem(360px));
   overflow: hidden;
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-tool-radius);
 
   & img {

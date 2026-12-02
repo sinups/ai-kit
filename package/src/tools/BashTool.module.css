@@ -1,5 +1,6 @@
 .card {
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-tool-radius);
   background-color: var(--ae-tool-bg);
   overflow: hidden;
@@ -81,4 +82,37 @@
 
 .rich {
   margin-top: rem(4px);
+}
+
+:global(.ae-look-clean) {
+  & .header {
+    height: auto;
+    min-height: rem(44px);
+    padding: 0 rem(14px);
+  }
+
+  & .title,
+  & .shimmer {
+    font-size: var(--ae-font-size-sm);
+    line-height: var(--ae-line-height-sm);
+    color: var(--ae-fg-muted);
+  }
+
+  & .body {
+    margin: 0 rem(14px) rem(14px);
+    padding: rem(10px) rem(12px);
+    border-top: 0;
+    border-radius: rem(8px);
+    background-color: var(--ae-bg-tertiary);
+    box-shadow: inset 0 0 0 0.5px var(--ae-border);
+    line-height: var(--ae-line-height-sm);
+  }
+
+  & .prompt {
+    color: var(--ae-fg-subtle);
+  }
+
+  & .output {
+    max-height: rem(120px);
+  }
 }

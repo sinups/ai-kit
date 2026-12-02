@@ -5,7 +5,8 @@ import { metadata as bundleSize } from "@/app/(docs)/docs/bundle-size/layout";
 import { metadata as installation } from "@/app/(docs)/docs/installation/layout";
 import { metadata as launcher } from "@/app/(docs)/docs/launcher/layout";
 import { metadata as layouts } from "@/app/(docs)/docs/layouts/layout";
-import { metadata as mcp } from "@/app/(docs)/docs/mcp/layout";
+import { metadata as accessibility } from "@/app/(docs)/docs/accessibility/layout";
+import { metadata as mcp } from "@/app/(docs)/docs/ai/layout";
 import { metadata as skills } from "@/app/(docs)/docs/skills/layout";
 import { metadata as theming } from "@/app/(docs)/docs/theming/layout";
 import { metadata as useCases } from "@/app/(docs)/docs/use-cases/layout";
@@ -24,7 +25,8 @@ export const DOC_PAGE_DESCRIPTIONS: Record<string, string> = {
   "/docs/installation": describe(installation),
   "/docs/architecture": describe(architecture),
   "/docs/use-cases": describe(useCases),
-  "/docs/mcp": describe(mcp),
+  "/docs/ai": describe(mcp),
+  "/docs/accessibility": describe(accessibility),
   "/docs/skills": describe(skills),
   "/docs/what-you-can-build": describe(whatYouCanBuild),
   "/docs/theming": describe(theming),

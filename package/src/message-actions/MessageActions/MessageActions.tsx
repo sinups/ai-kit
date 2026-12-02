@@ -2,8 +2,6 @@ import React, { memo, useRef, useState } from 'react';
 import { CopyButton, Group, Popover, Text } from '@mantine/core';
 import {
   IconArrowBackUp,
-  IconCheck,
-  IconCopy,
   IconGitBranch,
   IconPencil,
   IconRefresh,
@@ -12,6 +10,7 @@ import {
   IconThumbUp,
   IconThumbUpFilled,
 } from '@tabler/icons-react';
+import { CopyStateIcon } from '../../icons/CopyStateIcon';
 import { cx } from '../../utils/cx';
 import { getErrorMessage } from '../../utils/error-message';
 import { FeedbackForm, type FeedbackFormLabels } from '../FeedbackForm/FeedbackForm';
@@ -144,7 +143,7 @@ export const MessageActions = memo(function MessageActions({
         <MessageActionButton
           label={copied ? labels.copied : labels.copy}
           onClick={copyText}
-          icon={copied ? <IconCheck size={ICON_SIZE} /> : <IconCopy size={ICON_SIZE} />}
+          icon={<CopyStateIcon copied={copied} size={ICON_SIZE} />}
         />
       )}
     </CopyButton>

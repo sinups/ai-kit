@@ -35,7 +35,7 @@ export function MessageActionButton({
   style,
 }: MessageActionButtonProps) {
   return (
-    <Tooltip label={label} withArrow openDelay={300}>
+    <Tooltip label={label} withArrow openDelay={380}>
       <ActionIcon
         variant="subtle"
         color="gray"

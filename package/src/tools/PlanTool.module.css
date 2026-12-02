@@ -1,5 +1,6 @@
 .card {
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-card-border);
+  box-shadow: var(--ae-card-shadow);
   border-radius: var(--ae-tool-radius);
   background-color: var(--ae-tool-bg);
   overflow: hidden;
@@ -163,5 +164,40 @@
 
   &:active {
     transform: scale(0.98);
+  }
+}
+
+:global(.ae-look-clean) {
+  & .header {
+    height: auto;
+    min-height: rem(44px);
+    padding-inline: rem(14px);
+  }
+
+  & .fileName {
+    font-size: var(--ae-font-size-sm);
+    line-height: var(--ae-line-height-sm);
+    color: var(--ae-fg-muted);
+  }
+
+  & .body {
+    border-top: 0;
+    box-shadow: inset 0 0.5px 0 var(--ae-border);
+    background-color: var(--ae-tool-bg);
+  }
+
+  & .title,
+  & .summary {
+    padding-inline: rem(14px);
+  }
+
+  & .fadeGradient {
+    background: linear-gradient(to bottom, transparent 0%, var(--ae-tool-bg) 50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .approve {
+    transition-property: background-color;
   }
 }

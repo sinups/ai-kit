@@ -229,7 +229,11 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
         onClick={() => answer(kind, callback)}
       >
         {label}
-        {shortcuts && !decision && <ShortcutHint keys={keys} className={classes.keys} />}
+        {shortcuts && (
+          <span className={classes.keySlot} aria-hidden={decision ? true : undefined}>
+            <ShortcutHint keys={keys} className={classes.keys} />
+          </span>
+        )}
       </UnstyledButton>
     ) : null;
 

@@ -190,3 +190,9 @@
   height: auto;
   background-color: alpha(var(--ae-bg), 0.7);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .remove {
+    transition-property: opacity, color;
+  }
+}

@@ -12,9 +12,9 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 180ms ease-out,
-    opacity 180ms ease-out,
-    visibility 0s linear 180ms;
+    grid-template-rows 380ms var(--ae-ease),
+    opacity 240ms var(--ae-ease),
+    visibility 0s linear 380ms;
 
   &[data-open] {
     grid-template-rows: 1fr;
@@ -82,7 +82,7 @@
 
 .label {
   color: var(--ae-tool-label-color, var(--ae-fg));
-  font-weight: 450;
+  font-weight: var(--ae-tool-label-weight, 450);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -117,7 +117,7 @@
   display: flex;
   flex-shrink: 0;
   color: var(--ae-fg-muted);
-  transition: transform 180ms ease-out;
+  transition: transform 360ms var(--ae-ease);
 
   &[data-open] {
     transform: rotate(90deg);
@@ -128,5 +128,15 @@
   .disclosure,
   .chevron {
     transition: none;
+  }
+}
+
+:global(.ae-look-clean) {
+  & .label {
+    font-weight: var(--ae-tool-label-weight, 500);
+  }
+
+  & .detail {
+    color: var(--ae-fg-subtle);
   }
 }

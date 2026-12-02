@@ -252,3 +252,14 @@
     background-color: alpha(var(--ae-fg), 0.04);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .navButton,
+  .skipButton {
+    transition-property: background-color, color;
+  }
+
+  .submitButton {
+    transition-property: background-color;
+  }
+}

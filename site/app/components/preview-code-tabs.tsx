@@ -1,22 +1,33 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import Link from "next/link";
 import { Tabs } from "@base-ui/react/tabs";
+import { useTheme } from "next-themes";
+import {
+  IconCode,
+  IconEye,
+  IconMoon,
+  IconPalette,
+  IconRefresh,
+  IconSparkles,
+  IconSun,
+} from "@tabler/icons-react";
 import { CheckIcon, CopyIcon } from "@/app/components/docs-code-icons";
 import { cn } from "@/lib/utils";
+import { FilterMenu } from "@/app/components/filter-menu";
+import { SITE_LOOKS, useSiteLook } from "@/app/components/site-look";
 
 type PreviewCodeTabsProps = {
   preview: ReactNode;
   code: ReactNode;
-  /** Raw code string used for the copy button. */
   codeText?: string;
-  /** Height of the content area. Defaults to 450px. */
+  promptText?: string;
+  label?: string;
+  resetHotkey?: boolean;
   height?: string;
-  /** Vertical alignment inside the preview pane. */
   align?: "start" | "center" | "end";
-  /** Extra classes for the outer wrapper. */
   className?: string;
-  /** Extra classes for the preview pane (eg. remove padding for full-bleed chats). */
   previewClassName?: string;
 };
 
@@ -24,12 +35,31 @@ export function PreviewCodeTabs({
   preview,
   code,
   codeText,
-  height = "450px",
+  promptText,
+  label,
+  resetHotkey = false,
+  height = "520px",
   align = "center",
   className,
   previewClassName,
 }: PreviewCodeTabsProps) {
   const [value, setValue] = useState<"preview" | "code">("preview");
+  const { look, setLook } = useSiteLook();
+  const [resetKey, setResetKey] = useState(0);
+  const reset = useCallback(() => setResetKey((key) => key + 1), []);
+
+  useEffect(() => {
+    if (!resetHotkey) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "r" && event.key !== "R") return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      reset();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [resetHotkey, reset]);
 
   return (
     <div
@@ -41,36 +71,65 @@ export function PreviewCodeTabs({
       <Tabs.Root
         value={value}
         onValueChange={(v) => setValue(v as "preview" | "code")}
-        className="flex flex-col gap-2"
+        className="flex flex-col"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1.5 pb-3">
           <Tabs.List
             data-slot="tabs-list"
-            className="relative z-0 flex w-fit items-center justify-center gap-x-0.5 rounded-lg bg-transparent p-0 text-muted-foreground/70"
+            aria-label={label ? `${label} preview` : undefined}
+            className="relative z-0 flex w-fit items-center gap-0.5 rounded-full bg-doc-muted-bg p-[3px] text-doc-text-muted"
           >
-            <Tabs.Tab
-              value="preview"
-              data-slot="tabs-tab"
-              className="relative flex h-8 shrink-0 grow cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent px-2.5 text-sm font-medium text-muted-foreground/70 outline-none transition-[color] hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active]:text-foreground"
-            >
+            <Tabs.Tab value="preview" data-slot="tabs-tab" className={TAB_CLASS}>
+              <IconEye className="size-3.5" aria-hidden />
               Preview
             </Tabs.Tab>
-            <Tabs.Tab
-              value="code"
-              data-slot="tabs-tab"
-              className="relative flex h-8 shrink-0 grow cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent px-2.5 text-sm font-medium text-muted-foreground/70 outline-none transition-[color] hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring data-[active]:text-foreground"
-            >
+            <Tabs.Tab value="code" data-slot="tabs-tab" className={TAB_CLASS}>
+              <IconCode className="size-3.5" aria-hidden />
               Code
             </Tabs.Tab>
             <Tabs.Indicator
               data-slot="tab-indicator"
-              className="absolute bottom-0 left-0 -z-10 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) rounded-md bg-background shadow-xs shadow-black/5 ring-1 ring-doc-border/60 transition-[width,translate] duration-200 ease-in-out dark:bg-white/10 dark:ring-white/10"
+              className="absolute bottom-[3px] left-0 -z-10 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-doc-surface shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_0.5px_rgb(0_0_0/0.06)] transition-[width,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
           </Tabs.List>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterMenu
+              icon={IconPalette}
+              label="Style"
+              heading="Component style"
+              value={look}
+              onChange={setLook}
+              options={SITE_LOOKS}
+            />
+            <ToolbarDivider />
+            <ThemeSwitch />
+            <ToolbarDivider />
+            <ToolbarIconButton
+              label={resetHotkey ? "Reset preview (R)" : "Reset preview"}
+              onClick={reset}
+            >
+              <IconRefresh className="size-4" aria-hidden />
+            </ToolbarIconButton>
+            {promptText && (
+              <>
+                <ToolbarDivider />
+                <CopyPromptButton prompt={promptText} />
+                <Link
+                  href="/docs/ai"
+                  title="Connect the MCP server"
+                  className="inline-flex h-8 items-center rounded-full bg-doc-surface px-3 text-xs font-semibold text-doc-text shadow-[0_0_0_1px_hsl(var(--doc-border)),0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:text-doc-text"
+                >
+                  MCP
+                </Link>
+              </>
+            )}
+            {codeText && <CopyCodeButton code={codeText} />}
+          </div>
         </div>
 
         <div
-          className="relative rounded-lg overflow-hidden bg-doc-surface shadow-xs shadow-black/[0.03] ring-1 ring-doc-border/70 dark:ring-white/8"
+          className="relative isolate overflow-hidden rounded-[18px] bg-doc-preview shadow-[inset_0_0_0_1px_var(--doc-border-soft)]"
           data-tab={value}
         >
           <Tabs.Panel value="preview" data-slot="preview-panel">
@@ -78,25 +137,22 @@ export function PreviewCodeTabs({
               data-align={align}
               style={{ height }}
               className={cn(
-                "flex w-full justify-center overflow-auto p-10 data-[align=start]:items-start data-[align=center]:items-center data-[align=end]:items-end max-sm:px-6",
+                "flex w-full justify-center overflow-auto p-[45px] data-[align=start]:items-start max-sm:px-6",
                 previewClassName,
               )}
             >
-              <div data-slot="preview" className="w-full">
+              <div key={resetKey} data-slot="preview" className="w-full">
                 {preview}
               </div>
             </div>
           </Tabs.Panel>
 
           <Tabs.Panel value="code" data-slot="code-panel">
-            <div className="relative">
-              {codeText && <CopyButton code={codeText} />}
-              <div
-                style={{ height }}
-                className="overflow-y-auto [&_pre]:!bg-transparent [&_pre]:!m-0 [&_pre]:min-h-full"
-              >
-                {code}
-              </div>
+            <div
+              style={{ height }}
+              className="overflow-y-auto bg-doc-surface [&_pre]:!bg-transparent [&_pre]:!m-0 [&_pre]:min-h-full"
+            >
+              {code}
             </div>
           </Tabs.Panel>
         </div>
@@ -105,40 +161,147 @@ export function PreviewCodeTabs({
   );
 }
 
-function CopyButton({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
+const TAB_CLASS =
+  "relative flex h-[30px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium text-doc-text-muted outline-none transition-[color] hover:text-doc-text focus-visible:ring-2 focus-visible:ring-ring data-[active]:text-doc-text";
 
-  const handleCopy = useCallback(() => {
-    navigator.clipboard
-      .writeText(code)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1400);
-      })
-      .catch(() => {});
-  }, [code]);
+const ICON_BUTTON_CLASS =
+  "inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-doc-surface text-doc-text-muted shadow-[0_0_0_1px_hsl(var(--doc-border)),0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:text-doc-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+function ToolbarDivider() {
+  return <span aria-hidden className="h-3.5 w-px shrink-0 bg-doc-border" />;
+}
+
+function ToolbarIconButton({
+  label,
+  onClick,
+  pressed,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  pressed?: boolean;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
-      onClick={handleCopy}
-      aria-label={copied ? "Copied" : "Copy code"}
-      className="absolute top-1.5 right-1.5 z-10 inline-flex size-8 items-center justify-center rounded-lg border border-transparent text-muted-foreground/80 opacity-70 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10 hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+      title={label}
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        ICON_BUTTON_CLASS,
+        pressed && "text-doc-text",
+      )}
     >
-      <div className="relative size-4">
-        <CopyIcon
+      {children}
+    </button>
+  );
+}
+
+const subscribeNothing = () => () => {};
+
+function ThemeSwitch() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const dark = mounted && resolvedTheme === "dark";
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Preview theme"
+      className="flex items-center gap-0.5"
+    >
+      {(
+        [
+          { id: "light", label: "Light theme", icon: IconSun, active: mounted && !dark },
+          { id: "dark", label: "Dark theme", icon: IconMoon, active: dark },
+        ] as const
+      ).map(({ id, label, icon: Icon, active }) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={active}
+          aria-label={label}
+          title={label}
+          onClick={() => setTheme(id)}
           className={cn(
-            "absolute inset-0 size-4 transition-[opacity,transform] duration-200 ease-out",
-            copied ? "opacity-0 scale-50" : "opacity-100 scale-100",
+            "inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-doc-text-subtle transition-colors hover:text-doc-text",
+            active && "bg-doc-muted-bg text-doc-text",
           )}
-        />
-        <CheckIcon
-          className={cn(
-            "absolute inset-0 size-4 transition-[opacity,transform] duration-200 ease-out",
-            copied ? "opacity-100 scale-100" : "opacity-0 scale-50",
-          )}
-        />
-      </div>
+        >
+          <Icon className="size-3.5" aria-hidden />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function useCopied(): [boolean, (text: string) => void] {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = window.setTimeout(() => setCopied(false), 1400);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  const copy = useCallback((text: string) => {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => setCopied(true))
+      .catch(() => {});
+  }, []);
+  return [copied, copy];
+}
+
+function SwapIcon({ copied, idle }: { copied: boolean; idle: ReactNode }) {
+  return (
+    <span className="relative inline-flex size-4 items-center justify-center">
+      <span
+        className={cn(
+          "absolute inset-0 transition-[opacity,transform] duration-200 ease-out",
+          copied ? "opacity-0 scale-50" : "opacity-100 scale-100",
+        )}
+      >
+        {idle}
+      </span>
+      <CheckIcon
+        className={cn(
+          "absolute inset-0 size-4 transition-[opacity,transform] duration-200 ease-out",
+          copied ? "opacity-100 scale-100" : "opacity-0 scale-50",
+        )}
+      />
+    </span>
+  );
+}
+
+function CopyPromptButton({ prompt }: { prompt: string }) {
+  const [copied, copy] = useCopied();
+  const label = copied ? "Prompt copied" : "Copy a prompt for your coding agent";
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={() => copy(prompt)}
+      className={ICON_BUTTON_CLASS}
+    >
+      <SwapIcon copied={copied} idle={<IconSparkles className="size-4" aria-hidden />} />
+    </button>
+  );
+}
+
+function CopyCodeButton({ code }: { code: string }) {
+  const [copied, copy] = useCopied();
+  return (
+    <button
+      type="button"
+      onClick={() => copy(code)}
+      aria-label={copied ? "Copied" : "Copy code"}
+      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-doc-text px-3.5 text-[13px] font-medium text-doc-panel shadow-[0_2px_4px_rgb(0_0_0/0.1)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    >
+      <SwapIcon copied={copied} idle={<CopyIcon className="size-4" />} />
+      {copied ? "Copied" : "Copy"}
     </button>
   );
 }

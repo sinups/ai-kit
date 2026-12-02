@@ -67,7 +67,7 @@ const MODULES: Module[] = [
     id: "mcp",
     title: "MCP servers",
     description: "Connect, authorize and inspect servers.",
-    href: "/docs/mcp",
+    href: "/docs/ai",
     icon: IconPlug,
     preview: McpBentoPreview,
   },

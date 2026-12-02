@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DocCodeBlock } from "@/app/components/doc-code-block";
 import { DocPageShell } from "@/app/components/doc-page-shell";
 import {
@@ -5,6 +6,7 @@ import {
   C,
   ComponentLink,
   DocTable,
+  docLinkClass,
   GuideHeader,
   GuideSection,
   P,
@@ -21,7 +23,7 @@ export function App() {
   return (
     <MantineProvider theme={appTheme}>
       <AppHeader />
-      <AiKitProvider accent="violet" radius="default" density="compact">
+      <AiKitProvider accent="violet" radius="default" density="compact" look="clean">
         <McpSettingsPanel servers={servers} />
       </AiKitProvider>
     </MantineProvider>
@@ -134,28 +136,52 @@ export function App() {
   );
 }`;
 
+const DARK_TOKENS = `.support-chat {
+  --ae-user-message-bg: light-dark(var(--mantine-color-blue-0), var(--mantine-color-dark-5));
+}`;
+
+const BRAND = `const theme = createTheme({
+  primaryColor: "brand",
+  colors: { brand: brandScale },
+  fontFamily: "Geist, sans-serif",
+  defaultRadius: "md",
+});
+
+<MantineProvider theme={theme}>
+  <AiKitProvider look="clean" tokens={{ "user-message-bg": "var(--mantine-color-brand-light)" }}>
+    <AgentChat {...chat} />
+  </AiKitProvider>
+</MantineProvider>`;
+
 const OPT_OUT = `<AiKitProvider>
   <Button unstyled>Keeps Mantine defaults</Button>
   <Button data-ai-kit-unstyled>Also opted out</Button>
 </AiKitProvider>`;
 
+
+const TOKEN_ROWS: Array<[string, string, string, string]> = [
+  ["--ae-fg", "Body text, titles", "#1a1a1a", "rgb(0 0 0 / 0.88)"],
+  ["--ae-fg-muted", "Secondary text, labels", "#737373", "rgb(0 0 0 / 0.61)"],
+  ["--ae-bg", "The chat column and panels", "#fff", "#fff"],
+  ["--ae-tool-bg", "Tool cards and notices", "#f5f5f5", "#fff"],
+  ["--ae-user-message-bg", "The user's bubble", "#f5f5f5", "rgb(0 0 0 / 0.04)"],
+  ["--ae-border", "Dividers and outlines", "rgb(0 0 0 / 0.08)", "rgb(0 0 0 / 0.08)"],
+  ["--ae-card-border", "Edges of cards", "= --ae-tool-border", "transparent"],
+  ["--ae-card-shadow", "Lift of cards", "none", "hairline + contact shadow"],
+  ["--ae-popover-shadow", "Menus and pickers", "none", "hairline + soft drop"],
+  ["--ae-primary", "Send, allow, save", "primary color", "rgb(0 0 0 / 0.88)"],
+  ["--ae-focus", "Keyboard focus ring", "primary color", "rgb(0 96 226 / 0.7)"],
+  ["--ae-radius", "Messages, the composer", "theme lg", "theme lg"],
+  ["--ae-control-radius", "Buttons and chips inside surfaces", "theme sm", "7px"],
+  ["--ae-row-radius", "Hover of list rows", "6px", "5px"],
+  ["--ae-appear-duration", "New messages and rows", "150ms", "380ms, with a blur"],
+];
+
 export default function ThemingPage() {
   const { previousHref, nextHref } = getDocNav("/docs/theming");
 
   return (
-    <DocPageShell
-      sections={[
-        { id: "how-it-works", label: "How theming works" },
-        { id: "provider", label: "AiKitProvider" },
-        { id: "settings", label: "Settings" },
-        { id: "customizer", label: "Customizer panel" },
-        { id: "hook", label: "Reading and changing settings" },
-        { id: "overrides", label: "Theme and token overrides" },
-        { id: "nesting", label: "Nesting in a host app" },
-        { id: "global", label: "Global theme" },
-        { id: "opt-out", label: "Opting out" },
-      ]}
-    >
+    <DocPageShell>
       <GuideHeader
         title="Theming"
         description="Theme the kit with AiKitProvider, the customizer panel and --ae-* tokens."
@@ -252,6 +278,17 @@ export default function ThemingPage() {
               </span>,
             ],
             [
+              <C key="p">look</C>,
+              <span key="v">
+                <C>default</C>, <C>clean</C>
+              </span>,
+              <span key="e">
+                <C>clean</C> swaps borders for layered shadows, uses near-black ink for the primary
+                actions, a calmer blue focus ring and a softer, slower appearance of new content.
+                The default look is unchanged.
+              </span>,
+            ],
+            [
               <C key="p">colorScheme</C>,
               <span key="v">
                 <C>light</C>, <C>dark</C>, <C>auto</C>
@@ -271,6 +308,64 @@ export default function ThemingPage() {
             ],
           ]}
         />
+      </GuideSection>
+
+      <GuideSection id="tokens" title="Design tokens">
+        <P>
+          The tokens most people change, with their light values in each look. Dark values come
+          from the Mantine dark scale in the default look and from white ink at the same opacities
+          in the Clean look. Every token, with its live value, is on the{" "}
+          <Link href="/design-system" className={docLinkClass}>
+            Design System
+          </Link>{" "}
+          pages.
+        </P>
+        <DocTable
+          columns={["Token", "Used for", "Default · Clean"]}
+          rows={TOKEN_ROWS.map(([token, usage, base, clean]) => [
+            <C key="t">{token}</C>,
+            <span key="u">{usage}</span>,
+            <span key="v">
+              {base} · {clean}
+            </span>,
+          ])}
+        />
+      </GuideSection>
+
+      <GuideSection id="dark-mode" title="Dark mode">
+        <P>
+          The kit has no theme switch of its own: it follows the color scheme of your{" "}
+          <C>MantineProvider</C>. Every <C>--ae-*</C> color has a light and a dark value, so a kit
+          screen changes with the rest of your app. To change the scheme from a kit screen, pass{" "}
+          <C>colorScheme</C> to <C>AiKitProvider</C> or show the Mode section of the customizer – both
+          call <C>setColorScheme</C> of the host provider.
+        </P>
+        <P>
+          When you override a color token, give it both values with <C>light-dark()</C>, or the
+          override applies to one scheme and the other keeps the kit value:
+        </P>
+        <DocCodeBlock code={DARK_TOKENS} language="css" />
+      </GuideSection>
+
+      <GuideSection id="brand" title="Bring your own brand">
+        <Bullets>
+          <li>
+            Primary color – <C>accent</C> for one of the tested accents, or your own{" "}
+            <C>primaryColor</C> in the Mantine theme. Keep 4.5:1 for text on the fill.
+          </li>
+          <li>
+            Font – <C>fontFamily</C> and <C>fontFamilyMonospace</C> in the Mantine theme; the kit
+            reads both.
+          </li>
+          <li>
+            Corners – <C>radius</C>, or <C>defaultRadius</C> in the theme; the kit radii scale with
+            it.
+          </li>
+          <li>
+            Anything else – a <C>--ae-*</C> token through <C>tokens</C> or a stylesheet.
+          </li>
+        </Bullets>
+        <DocCodeBlock code={BRAND} language="tsx" />
       </GuideSection>
 
       <GuideSection id="customizer" title="Customizer panel">

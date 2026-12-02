@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DocNavButton } from "@/app/components/doc-nav-button";
 import { componentIdFromName } from "@/app/data/component-docs";
 
-export const docLinkClass = "text-an-primary-color hover:underline underline-offset-2";
+export const docLinkClass = "doc-link";
 
 export function GuideHeader({
   title,
@@ -21,7 +21,7 @@ export function GuideHeader({
   return (
     <header className="space-y-2">
       <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <h1 className="text-2xl font-medium text-an-foreground">{title}</h1>
+        <h1 className="doc-title">{title}</h1>
         <DocNavButton
           title={title}
           description={description}
@@ -46,14 +46,14 @@ export function GuideSection({
 }) {
   return (
     <div id={id} className="space-y-3 scroll-mt-8">
-      <h2 className="text-base font-medium text-an-foreground">{title}</h2>
+      <h2 className="doc-h2">{title}</h2>
       {children}
     </div>
   );
 }
 
 export function P({ children }: { children: ReactNode }) {
-  return <p className="text-base text-muted-foreground">{children}</p>;
+  return <p className="doc-p">{children}</p>;
 }
 
 export function C({ children }: { children: ReactNode }) {
@@ -61,7 +61,7 @@ export function C({ children }: { children: ReactNode }) {
 }
 
 export function Bullets({ children }: { children: ReactNode }) {
-  return <ul className="list-disc pl-5 space-y-2 text-base text-muted-foreground">{children}</ul>;
+  return <ul className="doc-list">{children}</ul>;
 }
 
 /** Link to a component page by its exported name */
@@ -80,28 +80,33 @@ export function DocTable({
   columns: string[];
   rows: ReactNode[][];
 }) {
-  const template = { gridTemplateColumns: columns.map(() => "minmax(0,1fr)").join(" ") };
   return (
-    <div className="rounded-[8px] border border-border overflow-x-auto text-sm">
-      <div
-        className="grid gap-3 px-3 py-2 font-medium text-muted-foreground border-b border-border min-w-[520px]"
-        style={template}
-      >
-        {columns.map((column) => (
-          <div key={column}>{column}</div>
-        ))}
-      </div>
-      <div className="divide-y divide-border min-w-[520px]">
-        {rows.map((row, rowIndex) => (
-          <div key={rowIndex} className="grid gap-3 px-3 py-2" style={template}>
-            {row.map((cell, cellIndex) => (
-              <div key={cellIndex} className="min-w-0 text-muted-foreground">
-                {cell}
-              </div>
+    <div className="overflow-x-auto rounded-xl p-[3px] shadow-[0_0_0_1px_hsl(var(--doc-border))]">
+      <table className="w-full min-w-[520px] border-separate border-spacing-0 text-left text-[13px] leading-5">
+        <thead>
+          <tr className="text-doc-text-muted">
+            {columns.map((column) => (
+              <th key={column} scope="col" className="h-10 px-3.5 font-medium">
+                {column}
+              </th>
             ))}
-          </div>
-        ))}
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr
+              key={rowIndex}
+              className="align-top text-doc-text-muted odd:[&>td]:bg-doc-row-stripe [&>td:first-child]:rounded-l-[9px] [&>td:last-child]:rounded-r-[9px]"
+            >
+              {row.map((cell, cellIndex) => (
+                <td key={cellIndex} className="px-3.5 py-3 text-pretty">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

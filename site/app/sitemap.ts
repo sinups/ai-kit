@@ -7,6 +7,7 @@ import {
 } from "@/app/data/component-docs";
 
 import { SITE_URL } from "@/app/lib/site";
+import { DESIGN_SYSTEM_PAGES } from "@/app/data/design-system";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -38,6 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/docs/what-you-can-build`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/docs/guides`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
@@ -79,7 +86,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/docs/mcp`,
+      url: `${SITE_URL}/docs/ai`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
@@ -105,5 +112,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...componentRoutes];
+  const newRoutes: MetadataRoute.Sitemap = [
+    "/docs/accessibility",
+    "/changelog",
+    "/design-system",
+    ...DESIGN_SYSTEM_PAGES.map((designPage) => `/design-system/${designPage.slug}`),
+  ].map((path) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency: "weekly", priority: 0.8 }));
+
+  return [...staticRoutes, ...newRoutes, ...componentRoutes];
 }

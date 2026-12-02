@@ -363,9 +363,42 @@ export type {
 export { formatTokens } from './utils/format-tokens';
 export type { ContentWidth } from './utils/content-width';
 
+export { SetupGuide, DEFAULT_SETUP_GUIDE_LABELS } from './onboarding/SetupGuide/SetupGuide';
+export type {
+  SetupGuideProps,
+  SetupGuideLabels,
+  SetupGuideGroup,
+  SetupGuideTask,
+} from './onboarding/SetupGuide/SetupGuide';
+export {
+  ProgressTracker,
+  DEFAULT_PROGRESS_TRACKER_LABELS,
+} from './onboarding/ProgressTracker/ProgressTracker';
+export type {
+  ProgressTrackerProps,
+  ProgressTrackerLabels,
+  ProgressTrackerStep,
+} from './onboarding/ProgressTracker/ProgressTracker';
+
 export { Wizard, DEFAULT_WIZARD_LABELS } from './primitives/Wizard/Wizard';
 export type { WizardProps, WizardLabels } from './primitives/Wizard/Wizard';
 export { WizardModal } from './primitives/Wizard/WizardModal';
+export {
+  WizardChoiceCards,
+  WizardReview,
+  WizardSuccess,
+  WizardTagsInput,
+  WizardTextInput,
+} from './primitives/Wizard/WizardFields';
+export type {
+  WizardChoiceCardsProps,
+  WizardChoiceOption,
+  WizardReviewProps,
+  WizardReviewRow,
+  WizardSuccessProps,
+  WizardTagsInputProps,
+  WizardTextInputProps,
+} from './primitives/Wizard/WizardFields';
 export type { WizardModalProps } from './primitives/Wizard/WizardModal';
 export { useWizard } from './primitives/Wizard/use-wizard';
 export type {
@@ -1326,11 +1359,14 @@ export {
   AI_KIT_RADII,
   AI_KIT_DENSITIES,
   AI_KIT_DEFAULT_DENSITY,
+  AI_KIT_LOOKS,
+  AI_KIT_LOOK_CLEAN_CLASS,
 } from './theme/ai-kit-settings';
 export type {
   AiKitAccent,
   AiKitRadius,
   AiKitDensity,
+  AiKitLook,
   AiKitThemeSettings,
   AiKitRadii,
   AiKitControlHeights,

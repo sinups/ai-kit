@@ -73,11 +73,34 @@
 :global(.ae-kit) .popoverDropdown {
   min-width: rem(180px);
   padding: rem(4px);
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-popover-border);
   border-radius: var(--ae-tool-radius);
-  background-color: var(--ae-bg);
+  background-color: var(--ae-popover-bg);
   color: var(--ae-fg);
-  box-shadow: none;
+  box-shadow: var(--ae-popover-shadow);
+  transform-origin: top;
+  animation: dropdown-in 220ms var(--ae-ease);
+
+  &[data-position^='top'] {
+    transform-origin: bottom;
+    animation-name: dropdown-in-above;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    transform: scale(0.96) translateY(rem(-4px));
+  }
+}
+
+@keyframes dropdown-in-above {
+  from {
+    transform: scale(0.96) translateY(rem(4px));
+  }
 }
 
 :global(.ae-kit) .menuItem {
@@ -202,13 +225,15 @@
 }
 
 :global(.ae-kit) .modalContent {
-  border: rem(1px) solid var(--ae-border);
-  background-color: var(--ae-bg);
+  border: rem(1px) solid var(--ae-popover-border);
+  border-radius: var(--ae-tool-radius);
+  background-color: var(--ae-popover-bg);
+  box-shadow: var(--ae-popover-shadow);
   color: var(--ae-fg);
 }
 
 :global(.ae-kit) .modalHeader {
-  background-color: var(--ae-bg);
+  background-color: var(--ae-popover-bg);
 }
 
 :global(.ae-kit) .modalTitle {
@@ -226,6 +251,117 @@
   --input-radius: var(--ae-row-radius);
   --input-height: var(--ae-control-height-md);
   --input-fz: var(--ae-font-size-sm);
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+
+  @media (pointer: coarse) {
+    --input-fz: var(--ae-font-size-md);
+  }
+}
+
+:global(.ae-look-clean) .input {
+  --input-bd: transparent;
+  --input-bd-focus: transparent;
+  --input-radius: var(--ae-control-radius);
+
+  box-shadow: var(--ae-field-shadow);
+
+  &:hover:not(:focus-within, [data-disabled]) {
+    box-shadow: var(--ae-field-shadow-hover);
+  }
+
+  &:focus-within {
+    box-shadow: var(--ae-field-shadow-focus);
+  }
+
+  &[data-error] {
+    --input-bd: transparent;
+
+    box-shadow: 0 0 0 rem(1px) var(--ae-field-danger-edge);
+  }
+}
+
+:global(.ae-kit) .pill {
+  animation: ae-chip-in 220ms var(--ae-ease) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+:global(.ae-look-clean) .pill {
+  --pill-radius: var(--ae-row-radius);
+
+  background-color: var(--ae-chip-bg);
+  box-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  color: var(--ae-fg);
+}
+
+@keyframes ae-chip-in {
+  from {
+    opacity: 0;
+    filter: blur(rem(2px));
+    transform: scale(0.85);
+  }
+}
+
+:global(.ae-kit) .choiceCard {
+  border-color: var(--ae-border);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover:not([data-checked], :disabled) {
+    border-color: alpha(var(--ae-fg), 0.2);
+  }
+
+  &[data-checked]:not([data-floating-indicator]) {
+    border-color: alpha(var(--ae-accent), 0.55);
+    background-color: alpha(var(--ae-accent), 0.06);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--ae-danger);
+  }
+
+  &[data-floating-indicator][data-checked] {
+    border-color: transparent;
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
+  }
+}
+
+:global(.ae-look-clean) .choiceCard {
+  border-color: transparent;
+  box-shadow: var(--ae-field-shadow);
+
+  &:hover:not([data-checked], :disabled) {
+    border-color: transparent;
+    box-shadow: var(--ae-field-shadow-hover);
+  }
+
+  &[data-checked]:not([data-floating-indicator]) {
+    border-color: transparent;
+    box-shadow:
+      0 0 0 rem(1px) alpha(var(--ae-accent), 0.55),
+      0 0 0 rem(4px) alpha(var(--ae-accent), 0.12);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: transparent;
+    box-shadow: 0 0 0 rem(1px) var(--ae-field-danger-edge);
+  }
+
+  &[data-floating-indicator][data-checked] {
+    box-shadow: none;
+  }
 }
 
 :global(.ae-kit) .inputLabel {
@@ -300,6 +436,19 @@
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-danger);
+  animation: ae-message-in 260ms var(--ae-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ae-message-in {
+  from {
+    opacity: 0;
+    filter: blur(rem(2px));
+    transform: translateY(rem(-3px));
+  }
 }
 
 :global(.ae-kit) .choiceInput {
@@ -430,10 +579,9 @@
 }
 
 :global(.ae-kit) .kbd {
-  border: rem(1px) solid var(--ae-border);
-  border-bottom-width: rem(2px);
+  border: 0;
   border-radius: var(--ae-control-radius);
-  background-color: var(--ae-bg-tertiary);
+  background-color: light-dark(alpha(currentColor, 0.07), alpha(currentColor, 0.1));
   font-family: var(--ae-font-mono);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
@@ -493,4 +641,14 @@
 
 :global(.ae-kit) .scrollbar:hover > .scrollThumb {
   background-color: alpha(var(--ae-fg), 0.35);
+}
+
+.floatingIndicator {
+  transition-timing-function: var(--ae-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatingIndicator {
+    transition-duration: 0ms;
+  }
 }

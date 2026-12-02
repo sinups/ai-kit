@@ -7,12 +7,14 @@ import {
   Button,
   Card,
   Checkbox,
+  CheckboxCard,
   Chip,
   Code,
   Combobox,
   createTheme,
   DataList,
   Divider,
+  FloatingIndicator,
   defaultVariantColorsResolver,
   Input,
   Drawer,
@@ -30,6 +32,7 @@ import {
   Popover,
   Progress,
   Radio,
+  RadioCard,
   rem,
   ScrollArea,
   SegmentedControl,
@@ -148,13 +151,16 @@ export const aiKitVariantColorResolver: VariantColorsResolver = (input) => {
 
   switch (variant) {
     case 'filled':
-      return tone === 'danger'
-        ? {
-            ...base,
-            background: 'var(--ae-danger-fill)',
-            hover: 'var(--ae-danger-fill)',
-            color: 'var(--mantine-color-white)',
-          }
+      if (tone === 'danger') {
+        return {
+          ...base,
+          background: 'var(--ae-danger-fill)',
+          hover: 'var(--ae-danger-fill)',
+          color: 'var(--mantine-color-white)',
+        };
+      }
+      return input.color === undefined || input.color === theme.primaryColor
+        ? { ...base, color: 'var(--mantine-primary-color-contrast)' }
         : base;
     case 'light': {
       const tint =
@@ -259,6 +265,7 @@ function inputVars() {
 
 const INPUT_CLASS_NAMES = {
   input: classes.input,
+  pill: classes.pill,
   label: classes.inputLabel,
   description: classes.inputDescription,
   error: classes.inputError,
@@ -317,6 +324,13 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
         ),
       }),
       Divider: Divider.extend({ classNames: bare({ root: classes.divider }) }),
+      FloatingIndicator: FloatingIndicator.extend({
+        classNames: bare({ root: classes.floatingIndicator }),
+        vars: bareVars(
+          (props): CssVars =>
+            props.transitionDuration === undefined ? { '--transition-duration': '320ms' } : {}
+        ),
+      }),
       Menu: Menu.extend({
         classNames: bare({
           dropdown: classes.popoverDropdown,
@@ -456,6 +470,24 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
             ? { '--radio-size': rem(16), '--radio-icon-size': rem(6) }
             : {}),
         })),
+      }),
+      RadioCard: RadioCard.extend({
+        classNames: bare({ card: classes.choiceCard }),
+        vars: (_theme, props) => ({
+          card:
+            isAiKitThemed(props) && props.radius === undefined
+              ? { '--card-radius': 'var(--ae-tool-radius)' }
+              : {},
+        }),
+      }),
+      CheckboxCard: CheckboxCard.extend({
+        classNames: bare({ card: classes.choiceCard }),
+        vars: (_theme, props) => ({
+          card:
+            isAiKitThemed(props) && props.radius === undefined
+              ? { '--card-radius': 'var(--ae-tool-radius)' }
+              : {},
+        }),
       }),
       Switch: Switch.extend({
         classNames: bare({

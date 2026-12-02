@@ -1,0 +1,38 @@
+.root {
+  display: inline-grid;
+  place-items: center;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms var(--ae-ease),
+      transform 300ms var(--ae-ease),
+      filter 300ms var(--ae-ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > * {
+      transition: none;
+    }
+  }
+}
+
+.check {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(rem(2px));
+}
+
+.root[data-copied] {
+  & .copy {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: blur(rem(2px));
+  }
+
+  & .check {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

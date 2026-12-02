@@ -41,3 +41,9 @@
 .optionSection {
   margin-inline-end: rem(6px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition-property: background-color, color;
+  }
+}

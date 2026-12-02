@@ -70,6 +70,7 @@ describe('theme/getAiKitCssVariables', () => {
     expect(vars.dark['--mantine-color-violet-filled']).toBe('var(--mantine-color-violet-6)');
     expect(vars.variables['--ae-primary']).toBe('var(--mantine-primary-color-filled)');
     expect(vars.variables['--ae-send-button-bg']).toBe('var(--ae-primary)');
+    expect(vars.variables['--ae-accent']).toBe('var(--mantine-color-violet-filled)');
   });
 
   it('adds kit tokens for radius, density and explicit overrides', () => {

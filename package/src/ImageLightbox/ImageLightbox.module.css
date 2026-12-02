@@ -102,3 +102,9 @@
   line-height: var(--ae-line-height-sm);
   color: alpha(var(--mantine-color-white), 0.7);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition-property: background-color;
+  }
+}

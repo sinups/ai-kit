@@ -5,6 +5,13 @@ import { waitFor } from '@testing-library/react';
 import type { WizardStep } from './wizard-state';
 import { Wizard } from './Wizard';
 import { WizardModal } from './WizardModal';
+import {
+  WizardChoiceCards,
+  WizardReview,
+  WizardSuccess,
+  WizardTagsInput,
+  WizardTextInput,
+} from './WizardFields';
 
 type Values = { name: string; remote: boolean; url: string };
 
@@ -395,9 +402,7 @@ describe('primitives/Wizard', () => {
     expect(scroller).toContainElement(screen.getByLabelText('Server name'));
     expect(scroller).not.toContainElement(screen.getByRole('button', { name: 'Next' }));
     expect(scroller).not.toContainElement(screen.getByRole('button', { name: 'Cancel' }));
-    expect(scroller).not.toContainElement(
-      root.querySelector('.mantine-Stepper-steps') as HTMLElement
-    );
+    expect(scroller).not.toContainElement(root.querySelector('[data-wizard-steps]') as HTMLElement);
   });
   it('keeps the step and its buttons mounted when the layout changes', async () => {
     function Switcher() {
@@ -424,5 +429,219 @@ describe('primitives/Wizard', () => {
     expect(container.querySelector('[data-layout="vertical"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Next' })).toBe(next);
     expect(screen.getByLabelText('Server name')).toBe(field);
+  });
+
+  it('continues on Enter, focuses the first invalid field and marks the current step', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={STEPS}
+        initialValues={INITIAL}
+        onComplete={jest.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /Name/ })).toHaveAttribute('aria-current', 'step');
+    await userEvent.click(screen.getByRole('button', { name: /Confirm/ }));
+    screen.getByLabelText('Server name').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText('Name is required')).toBeInTheDocument();
+    expect(screen.getByLabelText('Server name')).toHaveFocus();
+
+    await userEvent.type(screen.getByLabelText('Server name'), 'fs{Enter}');
+    expect(screen.getByText('Confirm fs')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Step 2 of 2: Confirm')
+    );
+  });
+
+  it('shows the submitting label, then the success view, and resets', async () => {
+    let finish: () => void = () => {};
+    const onComplete = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    render(
+      <Wizard
+        steps={STEPS}
+        initialValues={{ ...INITIAL, name: 'fs' }}
+        labels={{ submitting: 'Creating…' }}
+        onComplete={onComplete}
+        success={(values, reset) => (
+          <WizardSuccess title={`${values.name} is ready`}>
+            <button type="button" onClick={reset}>
+              Start over
+            </button>
+          </WizardSuccess>
+        )}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled();
+    finish();
+    expect(await screen.findByText('fs is ready')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByLabelText('Server name')).toHaveValue('fs');
+    expect(screen.getByText('Step 1 of 2')).toBeInTheDocument();
+  });
+
+  it('follows a controlled step and reports step changes', async () => {
+    const onStepChange = jest.fn();
+    const { rerender } = render(
+      <Wizard
+        step="confirm"
+        onStepChange={onStepChange}
+        steps={STEPS}
+        initialValues={{ ...INITIAL, name: 'fs' }}
+        onComplete={jest.fn()}
+      />
+    );
+    expect(screen.getByText('Confirm fs')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(onStepChange).toHaveBeenCalledWith('name');
+    expect(screen.getByText('Confirm fs')).toBeInTheDocument();
+
+    rerender(
+      <Wizard
+        step="name"
+        onStepChange={onStepChange}
+        steps={STEPS}
+        initialValues={{ ...INITIAL, name: 'fs' }}
+        onComplete={jest.fn()}
+      />
+    );
+    expect(screen.getByLabelText('Server name')).toHaveValue('fs');
+  });
+
+  it('starts at initialStep and shows the step heading', () => {
+    render(
+      <Wizard
+        initialStep="confirm"
+        steps={[
+          STEPS[0],
+          { ...STEPS[2], heading: 'Check the server', description: 'Nothing is saved yet.' },
+        ]}
+        initialValues={{ ...INITIAL, name: 'fs' }}
+        onComplete={jest.fn()}
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'Check the server' })).toBeInTheDocument();
+    expect(screen.getByText('Nothing is saved yet.')).toBeInTheDocument();
+  });
+});
+
+type Workspace = { name: string; slug: string; emails: string[]; plan: string };
+
+const WORKSPACE_STEPS: WizardStep<Workspace>[] = [
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    validate: (values) => (values.slug ? null : { slug: 'Pick an address' }),
+    render: () => (
+      <>
+        <WizardTextInput name="name" label="Workspace name" />
+        <WizardTextInput
+          name="slug"
+          label="Workspace URL"
+          prefix="acme.app/"
+          description="Lowercase letters only"
+        />
+      </>
+    ),
+  },
+  {
+    id: 'team',
+    label: 'Team',
+    render: () => <WizardTagsInput name="emails" label="Email addresses" optional />,
+  },
+  {
+    id: 'plan',
+    label: 'Plan',
+    render: () => (
+      <WizardChoiceCards
+        name="plan"
+        label="Plan"
+        options={[
+          { value: 'free', title: 'Free', aside: '$0' },
+          { value: 'pro', title: 'Pro', aside: '$12 / seat', badge: 'Popular' },
+        ]}
+      />
+    ),
+  },
+  {
+    id: 'review',
+    label: 'Review',
+    render: ({ values }) => (
+      <WizardReview
+        rows={[
+          {
+            label: 'Workspace',
+            value: values.name,
+            detail: `acme.app/${values.slug}`,
+            step: 'workspace',
+          },
+          { label: 'Plan', value: values.plan, step: 'plan' },
+        ]}
+      />
+    ),
+  },
+];
+
+describe('primitives/Wizard fields', () => {
+  it('binds the fields to the wizard values and errors', async () => {
+    const onComplete = jest.fn();
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={WORKSPACE_STEPS}
+        initialValues={{ name: '', slug: '', emails: [], plan: 'free' }}
+        onComplete={onComplete}
+      />
+    );
+
+    expect(screen.getByText('acme.app/')).toBeInTheDocument();
+    expect(screen.getByText('Lowercase letters only')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByLabelText('Workspace URL')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Pick an address')).toBeInTheDocument();
+    expect(screen.queryByText('Lowercase letters only')).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Workspace name'), 'Northwind');
+    await userEvent.type(screen.getByLabelText('Workspace URL'), 'northwind');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(screen.getByText('Optional')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('combobox'), 'maya@northwind.studio,');
+    expect(screen.getByText('maya@northwind.studio')).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+
+    await userEvent.click(screen.getByRole('radio', { name: /Pro/ }));
+    expect(screen.getByRole('radio', { name: /Pro/ })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(screen.getByText('acme.app/northwind')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('button', { name: 'Edit' })[1]);
+    expect(screen.getByRole('radio', { name: /Pro/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(onComplete).toHaveBeenCalledWith({
+      name: 'Northwind',
+      slug: 'northwind',
+      emails: ['maya@northwind.studio'],
+      plan: 'pro',
+    });
+  });
+
+  it('refuses to render a field outside a wizard step', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => render(<WizardTextInput name="name" />)).toThrow('inside a Wizard step');
+    jest.restoreAllMocks();
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { IconSearch } from "@tabler/icons-react";
 import { useSearch } from "@/app/components/search-context";
 
 export function SearchTrigger() {
@@ -10,10 +11,11 @@ export function SearchTrigger() {
       type="button"
       onClick={() => setOpen(true)}
       aria-label="Search documentation"
-      className="relative w-full rounded-lg h-7 pl-2.5 pr-10 text-left text-sm border border-border bg-foreground/[0.04] shadow-none cursor-pointer flex items-center hover:bg-foreground/[0.06] transition-colors"
+      className="relative w-full rounded-lg h-8 pl-2.5 pr-12 text-left text-[13px] bg-doc-surface shadow-[0_0_0_1px_var(--doc-hover)] cursor-pointer flex items-center gap-2 transition-shadow hover:shadow-[0_0_0_1px_rgb(0_0_0/0.12)] dark:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.14)]"
     >
-      <span className="text-muted-foreground/40">Search...</span>
-      <kbd className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-[18px] select-none items-center gap-0.5 rounded border border-border/60 bg-muted/40 px-1 font-mono text-[10px] text-muted-foreground/70">
+      <IconSearch className="size-4 shrink-0 text-doc-text-muted" stroke={1.6} />
+      <span className="text-doc-text-subtle">Search...</span>
+      <kbd className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-[18px] select-none items-center gap-0.5 rounded-[5px] bg-doc-hover px-1.5 text-[11px] text-doc-text-muted">
         <svg
           width="10"
           height="10"

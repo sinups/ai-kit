@@ -2,19 +2,26 @@ import { getComponentProps } from "@/app/components/[id]/api-reference";
 import { COMPONENT_DOCS, componentIdFromName, type ComponentBlock } from "@/app/data/component-docs";
 import { RECIPES } from "@/app/data/recipes";
 import { SIDEBAR_SECTIONS } from "@/app/data/sidebar";
-import { DOC_PAGE_DESCRIPTIONS, INTRODUCTION_DESCRIPTION } from "@/app/lib/doc-pages";
+import { DOC_PAGE_DESCRIPTIONS, INTRODUCTION_DESCRIPTION, summarizeUsage } from "@/app/lib/doc-pages";
 import {
-  CONTEXT7_NOTE,
+  CLAUDE_CODE_COMMAND,
+  CODEX_CONFIG,
   EXAMPLE_PROMPTS,
-  FETCH_SERVER_CONFIG,
   LLMS_FULL_URL,
   LLMS_URL,
+  MCP_JSON_CONFIG,
+  MCP_TOOLS,
   PROJECT_INSTRUCTIONS,
+  REGISTRY_INDEX_URL,
+  REGISTRY_ITEM_EXAMPLE_URL,
 } from "@/app/lib/mcp-setup";
 import { INSTALL_COMMAND, PACKAGE_VERSION, PEER_DEPENDENCIES } from "@/app/lib/package-info";
 import { PACKAGE_NAME, SITE_URL, UPSTREAM_NAME } from "@/app/lib/site";
+import { getComponentGuide } from "@/app/data/component-guides";
 import { getUtilityGroups } from "@/app/lib/utility-exports";
 import { SKILL_URL } from "@/app/lib/agent-setup";
+import { CHANGELOG } from "@/app/data/changelog";
+import { DESIGN_SYSTEM_PAGES } from "@/app/data/design-system";
 
 export const dynamic = "force-static";
 
@@ -228,21 +235,34 @@ function renderUtilities(): string {
 }
 
 function renderMcp(): string {
-  return page("/docs/mcp", "MCP", [
+  return page("/docs/ai", "Using with AI", [
+    "## MCP server",
+    "",
+    `Claude Code: \`${CLAUDE_CODE_COMMAND}\``,
+    "",
+    "Cursor, VS Code (key `servers` instead of `mcpServers`) and other clients:",
+    "",
+    codeFence(MCP_JSON_CONFIG, "json"),
+    "",
+    "Codex (`~/.codex/config.toml`):",
+    "",
+    codeFence(CODEX_CONFIG, "toml"),
+    "",
+    ...MCP_TOOLS.map((tool) => `- \`${tool.name}\`: ${tool.description}`),
+    "",
+    "## llms.txt",
+    "",
     `- Index: ${LLMS_URL}`,
     `- Full docs: ${LLMS_FULL_URL}`,
     "",
-    "## With a fetch server",
+    "## One component by address",
     "",
-    codeFence(FETCH_SERVER_CONFIG, "json"),
+    `- Every component: ${REGISTRY_INDEX_URL}`,
+    `- One component, with its docs, props and source: ${REGISTRY_ITEM_EXAMPLE_URL}`,
     "",
     "## Without MCP",
     "",
     codeFence(PROJECT_INSTRUCTIONS, "markdown"),
-    "",
-    "## Context7",
-    "",
-    CONTEXT7_NOTE,
     "",
     "## Example prompts",
     "",
@@ -269,10 +289,26 @@ const RELATED_EXPORTS: Record<string, string[]> = {
   ],
 };
 
-function renderComponent(name: string): string {
+function renderComponent(name: string, group: string): string {
   const doc = COMPONENT_DOCS.find((item) => item.name === name);
-  const parts: string[] = [`## ${name}`, "", `URL: ${SITE_URL}/docs/${componentIdFromName(name)}`, ""];
-  for (const block of doc?.blocks ?? []) {
+  const guide = getComponentGuide(name);
+  const blocks = doc?.blocks ?? [];
+  const usage = blocks.find((block) => block.type === "usage");
+  const summary = usage && usage.type === "usage" ? summarizeUsage(name) : "";
+  const bullets = (items: string[] | undefined) => (items ?? []).map((item) => `- ${item}`);
+  const parts: string[] = [`## ${name}`, ""];
+  if (summary) parts.push(summary, "");
+  parts.push(
+    `- Page: ${SITE_URL}/docs/${componentIdFromName(name)}`,
+    `- Section: ${group}`,
+    `- Install: \`${INSTALL_COMMAND}\``,
+    `- Import: \`import { ${name} } from "${PACKAGE_NAME}";\``,
+    `- JSON: ${SITE_URL}/r/${componentIdFromName(name)}.json`,
+    "",
+  );
+  if (guide?.whenToUse?.length) parts.push("### When to use", "", ...bullets(guide.whenToUse), "");
+  if (guide?.whenNotToUse?.length) parts.push("### When not to use", "", ...bullets(guide.whenNotToUse), "");
+  for (const block of blocks) {
     parts.push(blockToMarkdown(block), "");
   }
   const related = RELATED_EXPORTS[name];
@@ -281,21 +317,84 @@ function renderComponent(name: string): string {
   }
   const apiProps = getComponentProps(name);
   if (apiProps?.length) {
-    parts.push("### API reference", "", "| Prop | Type | Required | Description |", "| --- | --- | --- | --- |");
+    parts.push("### Props", "", "| Prop | Type | Default | Description |", "| --- | --- | --- | --- |");
     for (const prop of apiProps) {
+      const fallback = prop.defaultValue ? `\`${escapeCell(prop.defaultValue)}\`` : prop.required ? "required" : "–";
       parts.push(
-        `| ${prop.name} | \`${escapeCell(prop.type)}\` | ${prop.required ? "Yes" : "No"} | ${escapeCell(prop.description ?? "")} |`,
+        `| ${prop.name} | \`${escapeCell(prop.type)}\` | ${fallback} | ${escapeCell(prop.description ?? "")} |`,
       );
     }
     parts.push("");
   }
+  if (guide?.keyboard?.length) {
+    parts.push("### Keyboard", "", ...guide.keyboard.map((row) => `- ${row.keys.join(" / ")}: ${row.action}`), "");
+  }
+  if (guide?.accessibility?.length) parts.push("### Accessibility", "", ...bullets(guide.accessibility), "");
+  if (guide?.motion?.length) parts.push("### Motion", "", ...bullets(guide.motion), "");
+  if (guide?.responsive?.length) parts.push("### Responsive", "", ...bullets(guide.responsive), "");
+  if (guide?.notesForAi?.length) parts.push("### Notes for AI", "", ...bullets(guide.notesForAi), "");
+  parts.push(
+    "### Requirements",
+    "",
+    ...PEER_DEPENDENCIES.map((peer) => `- \`${peer.name}\` ${peer.range}`),
+    "- `@mantine/core/styles.css` and `@sinups/ai-kit/styles.css` imported once",
+    "",
+  );
   return parts.join("\n");
 }
 
+function renderAccessibility(): string {
+  return page("/docs/accessibility", "Accessibility", [
+    "- Built on Mantine: buttons, inputs, menus and dialogs keep their native roles, focus and keyboard behavior.",
+    "- Focus rings only for the keyboard, via `:focus-visible`: a 2px outline 2px outside a control, or 2px inside a row.",
+    "- Icon-only buttons have an `aria-label`, and most components take every word of their interface through a `labels` prop; SubagentTool, ActionRow and the empty TodoTool placeholder still have fixed English text.",
+    "- The transcript is `role=\"log\"`; status changes are announced through `aria-live=\"polite\"` regions and `role=\"status\"`.",
+    "- Running, failed and done come with a label or an icon next to the color. Exception: the severity dot of a ContextBreakdown suggestion is color only – state the urgency in its title.",
+    "- Folded content is `inert` while it is closed.",
+    "- In the composer, Enter sends and Shift+Enter adds a line; Enter never sends while an input method is composing.",
+    "- Accents are tested for 4.5:1 text on the fill and on the background, and 3:1 for the fill against the background, in both schemes.",
+    "- `prefers-reduced-motion`: inside AiKitProvider, Mantine transitions (Modal, Collapse, segmented indicators) become instant and the kit's appear, shimmer and glow animations stop. Not yet covered: the spinners of BashTool and PlanTool, Mantine Loader, 150ms chevron turns and a few hover fades – see each component's Motion section.",
+  ]);
+}
+
+function renderChangelog(): string {
+  const parts = [`# Changelog`, "", `URL: ${SITE_URL}/changelog`, ""];
+  for (const release of CHANGELOG) {
+    parts.push(`## ${release.version ? `v${release.version}` : "Unreleased"} (${release.date})${release.title ? `: ${release.title}` : ""}`, "");
+    parts.push(...release.paragraphs, "");
+    if (release.points) parts.push(...release.points.map((point) => `- ${point}`), "");
+    if (release.components.length > 0) parts.push(`New components: ${release.components.join(", ")}`, "");
+    if (release.updates) parts.push(...release.updates.map((update) => `- ${update.name}: ${update.description}`), "");
+  }
+  return parts.join("\n");
+}
+
+function renderDesignSystem(slug: string): () => string {
+  return () => {
+    const designPage = DESIGN_SYSTEM_PAGES.find((candidate) => candidate.slug === slug);
+    if (!designPage) return "";
+    const parts = [`# Design System: ${designPage.title}`, "", `URL: ${SITE_URL}/design-system/${slug}`, "", designPage.lead, ""];
+    for (const group of designPage.groups) {
+      parts.push(`## ${group.title}`, "");
+      if (group.description) parts.push(group.description, "");
+      for (const row of group.rows) {
+        const id = row.token ? ` \`${row.token}\`` : "";
+        const value = row.value ? ` (${row.value})` : "";
+        parts.push(`- ${row.name}${id}${value}${row.description ? `: ${row.description}` : ""}`);
+      }
+      parts.push("");
+    }
+    return parts.join("\n");
+  };
+}
+
 const GUIDE_RENDERERS: Record<string, () => string> = {
+  "/docs/accessibility": renderAccessibility,
+  "/changelog": renderChangelog,
+  ...Object.fromEntries(DESIGN_SYSTEM_PAGES.map((designPage) => [`/design-system/${designPage.slug}`, renderDesignSystem(designPage.slug)])),
   "/docs": renderIntroduction,
   "/docs/installation": renderInstallation,
-  "/docs/mcp": renderMcp,
+  "/docs/ai": renderMcp,
   "/docs/skills": renderSkills,
   "/docs/what-you-can-build": renderRecipes,
   "/docs/theming": renderTheming,
@@ -320,7 +419,7 @@ export function GET() {
   for (const section of SIDEBAR_SECTIONS) {
     if (section.components) {
       sections.push(
-        [`# ${section.title}`, "", ...section.items.map((item) => renderComponent(item.label))].join("\n"),
+        [`# ${section.title}`, "", ...section.items.map((item) => renderComponent(item.label, section.title))].join("\n"),
       );
       continue;
     }

@@ -133,6 +133,7 @@ const preview: Preview = {
           'Voice',
           ['MicButton', 'VoiceLevel', 'SpeakingIndicator'],
           'Primitives',
+          'Onboarding',
           'Agents & skills',
           'MCP',
           'Permissions & hooks',

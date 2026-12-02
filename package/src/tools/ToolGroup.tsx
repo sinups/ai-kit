@@ -156,7 +156,7 @@ export const ToolGroup = memo(function ToolGroup({
   const streamKeyRef = useRef(streamKey);
   const elapsedTimeDisplay = useElapsed(part, isPending);
   const maskThreshold = 4;
-  const streamHeight = Math.max(1, maxVisibleTools) * 28;
+  const streamRows = Math.max(1, maxVisibleTools);
   const visibleToolCount = isPending ? Math.max(visibleCount, 0) : nestedTools.length;
   const wasPendingRef = useRef(isPending);
   const userToggledRef = useRef(false);
@@ -287,7 +287,11 @@ export const ToolGroup = memo(function ToolGroup({
           className={classes.list}
           data-multi={nestedTools.length > 1 || undefined}
           data-stream={isStreamingList || undefined}
-          style={isStreamingList ? { height: streamHeight } : undefined}
+          style={
+            isStreamingList
+              ? ({ '--ae-stream-rows': streamRows } as React.CSSProperties)
+              : undefined
+          }
         >
           {visibleTools.map((nestedPart, idx) => {
             const derivedPart: ToolPart = isPending
@@ -310,7 +314,7 @@ export const ToolGroup = memo(function ToolGroup({
                 icon={nestedMeta.icon}
                 title={nestedMeta.title(derivedPart, titleLabels)}
                 subtitle={nestedMeta.subtitle?.(derivedPart, titleLabels)}
-                isPending={nestedIsPending}
+                isPending={nestedIsPending && !isPending}
                 isError={nestedIsError}
               />
             );

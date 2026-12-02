@@ -73,17 +73,10 @@ export default function InstallationPage() {
   const { previousHref, nextHref } = getDocNav("/docs/installation");
 
   return (
-    <DocPageShell
-      sections={[
-        { id: "prerequisites", label: "Prerequisites" },
-        { id: "install", label: "Install the package" },
-        { id: "styles", label: "Styles and provider" },
-        { id: "usage", label: "Usage" },
-      ]}
-    >
+    <DocPageShell>
       <header className="space-y-2">
         <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-2xl font-medium text-an-foreground">
+          <h1 className="doc-title">
             Installation
           </h1>
           <DocNavButton
@@ -94,7 +87,7 @@ export default function InstallationPage() {
             nextHref={nextHref}
           />
         </div>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           AI UI Kit is a regular npm package. Install it next to{" "}
           <code className="code-doc">@mantine/core</code>, import the
           stylesheet once, and every component is available from the package
@@ -103,10 +96,8 @@ export default function InstallationPage() {
       </header>
 
       <div id="prerequisites" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
-          Prerequisites
-        </div>
-        <ul className="list-disc pl-5 space-y-1 text-base text-muted-foreground">
+<h2 className="doc-h2">Requirements</h2>
+        <ul className="doc-list">
           <li>Node 18+</li>
           <li>React 19.2+</li>
           <li>
@@ -117,17 +108,15 @@ export default function InstallationPage() {
             <code className="code-doc">@tabler/icons-react</code> 3
           </li>
         </ul>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           No Tailwind, no shadcn, no path aliases. If your app already uses
           Mantine you are ready to go.
         </p>
       </div>
 
       <div id="install" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
-          Install the package
-        </div>
-        <p className="text-base text-muted-foreground">
+<h2 className="doc-h2">1. Install the package</h2>
+        <p className="doc-p">
           One package contains the whole library: chat surface, composer, tool
           cards and streaming states. Tree-shaking keeps only what you import.
         </p>
@@ -135,15 +124,13 @@ export default function InstallationPage() {
       </div>
 
       <div id="styles" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">
-          Styles and provider
-        </div>
-        <p className="text-base text-muted-foreground">
+<h2 className="doc-h2">2. Import the styles</h2>
+        <p className="doc-p">
           Import the Mantine stylesheet and the package stylesheet at the root
           of your application:
         </p>
         <DocCodeBlock code={STYLES_EXAMPLE} language="tsx" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           If you use a few components, import only their styles instead, the
           same way as <code className="code-doc">@mantine/core/styles/Button.css</code>.{" "}
           <code className="code-doc">styles/base.css</code> holds the{" "}
@@ -152,7 +139,7 @@ export default function InstallationPage() {
           renders, so one import per component you use is enough:
         </p>
         <DocCodeBlock code={PER_COMPONENT_STYLES_EXAMPLE} language="tsx" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           With cascade layers, import{" "}
           <code className="code-doc">styles.layer.css</code>, which puts
           everything inside <code className="code-doc">@layer mantine</code>,
@@ -164,31 +151,31 @@ export default function InstallationPage() {
           and styles per component are on{" "}
           <Link
             href="/docs/bundle-size"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
           >
             Bundle size
           </Link>
           .
         </p>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Components render inside{" "}
           <code className="code-doc">MantineProvider</code> and follow its
           color scheme. Light and dark mode work out of the box:
         </p>
         <DocCodeBlock code={PROVIDER_EXAMPLE} language="tsx" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           All colors, radii and sizes derive from Mantine CSS variables.
           Override the <code className="code-doc">--ae-*</code> custom
           properties on any ancestor to restyle a chat instance.
         </p>
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           To give the stock Mantine components inside kit screens the kit
           look, and to offer accent, radius and density settings, wrap those
           screens in <code className="code-doc">AiKitProvider</code> inside
           your <code className="code-doc">MantineProvider</code>. See{" "}
           <Link
             href="/docs/theming"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
           >
             Theming
           </Link>
@@ -197,17 +184,17 @@ export default function InstallationPage() {
       </div>
 
       <div id="usage" className="space-y-3 scroll-mt-8">
-        <div className="text-base font-medium text-an-foreground">Usage</div>
-        <p className="text-base text-muted-foreground">
+        <h2 className="doc-h2">3. Use a component</h2>
+        <p className="doc-p">
           Import components from the package root:
         </p>
         <DocCodeBlock code={USAGE_EXAMPLE} language="tsx" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Messages are structurally compatible with{" "}
           <code className="code-doc">UIMessage</code> from the{" "}
           <a
             href="https://sdk.vercel.ai/"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
             target="_blank"
             rel="noreferrer"
           >
@@ -217,16 +204,30 @@ export default function InstallationPage() {
           as is:
         </p>
         <DocCodeBlock code={USE_CHAT_EXAMPLE} language="tsx" />
-        <p className="text-base text-muted-foreground">
+        <p className="doc-p">
           Head to{" "}
           <Link
             href="/docs/agent-chat"
-            className="text-an-primary-color hover:underline underline-offset-2"
+            className="doc-link"
           >
             AgentChat
           </Link>{" "}
           for the full prop reference, or pick individual pieces from the
           sidebar.
+        </p>
+      </div>
+      <div id="assistant" className="space-y-3 scroll-mt-8">
+        <h2 className="doc-h2">With a coding assistant</h2>
+        <p className="doc-p">
+          Connect the{" "}
+          <Link href="/docs/ai" className="doc-link">
+            MCP server
+          </Link>{" "}
+          or install the{" "}
+          <Link href="/docs/skills" className="doc-link">
+            agent skill
+          </Link>
+          , then ask it to add the component you need – it reads the same docs and props as these pages.
         </p>
       </div>
     </DocPageShell>

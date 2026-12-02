@@ -43,7 +43,7 @@ export function GET() {
     for (const item of section.items) {
       const description = section.components
         ? summarizeUsage(item.label)
-        : (DOC_PAGE_DESCRIPTIONS[item.href] ?? "");
+        : (DOC_PAGE_DESCRIPTIONS[item.href] ?? item.description ?? "");
       lines.push(`- [${item.label}](${SITE_URL}${item.href})${description ? `: ${description}` : ""}`);
     }
     lines.push("");

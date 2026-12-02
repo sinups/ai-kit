@@ -65,7 +65,19 @@
   --ae-glow-3: var(--mantine-color-cyan-4);
   --ae-glow-4: var(--mantine-color-blue-5);
   --ae-duration-unfold: 420ms;
+  --ae-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ae-fade-in-duration: 100ms;
+  --ae-appear-duration: 150ms;
+  --ae-appear-ease: ease-out;
+  --ae-card-border: var(--ae-tool-border);
+  --ae-card-shadow: none;
+  --ae-popover-bg: var(--ae-bg);
+  --ae-popover-border: var(--ae-border);
+  --ae-popover-shadow: none;
+  --ae-focus: var(--mantine-primary-color-filled);
+  --ae-accent: var(--mantine-primary-color-filled);
+  --ae-input-shadow:
+    0 0 0 rem(1px) alpha(var(--ae-fg), 0.1), 0 rem(1px) 0 alpha(var(--mantine-color-black), 0.05);
 
   --ae-hover: var(--mantine-color-default-hover);
   --ae-primary: var(--mantine-primary-color-filled);
@@ -92,7 +104,7 @@
     --ae-fg: #1a1a1a;
     --ae-fg-muted: #737373;
     --ae-fg-subtle: #a3a3a3;
-    --ae-border: #e4e4e7;
+    --ae-border: rgb(0, 0, 0, 0.08);
     --ae-user-message-bg: #f5f5f5;
     --ae-user-message-text: #1a1a1a;
     --ae-input-bg: #fff;
@@ -100,7 +112,7 @@
     --ae-input-color: #1a1a1a;
     --ae-input-placeholder: #a3a3a3;
     --ae-tool-bg: #f5f5f5;
-    --ae-tool-border: #e4e4e7;
+    --ae-tool-border: rgb(0, 0, 0, 0.08);
     --ae-tool-color: #1a1a1a;
     --ae-tool-color-muted: #737373;
     --ae-code-bg: #1e1e1e;
@@ -117,6 +129,8 @@
     --ae-diff-removed-text: #dc2626;
     --ae-diff-added-highlight: rgb(34, 197, 94, 0.3);
     --ae-diff-removed-highlight: rgb(239, 68, 68, 0.25);
+    --ae-shimmer-highlight: rgb(255, 255, 255, 0.82);
+    --ae-scrim: rgb(0, 0, 0, 0.16);
   }
 
   @mixin dark-root {
@@ -156,6 +170,8 @@
     --ae-diff-removed-text: #f87171;
     --ae-diff-added-highlight: rgb(34, 197, 94, 0.35);
     --ae-diff-removed-highlight: rgb(239, 68, 68, 0.35);
+    --ae-shimmer-highlight: var(--mantine-color-white);
+    --ae-scrim: rgb(0, 0, 0, 0.5);
   }
 }
 
@@ -207,6 +223,14 @@
   }
 }
 
+@keyframes :global(ae-appear-soft) {
+  from {
+    opacity: 0;
+    filter: blur(rem(3px));
+    transform: translateY(rem(3px));
+  }
+}
+
 @keyframes :global(ae-fade-in) {
   from {
     opacity: 0;
@@ -217,5 +241,129 @@
   from {
     opacity: 0;
     transform: translateY(var(--ae-space-2xs));
+  }
+}
+
+:global(.ae-look-clean) {
+  --ae-anim-appear: ae-appear-soft;
+  --ae-appear-duration: 380ms;
+  --ae-appear-ease: var(--ae-ease);
+  --ae-card-border: transparent;
+  --ae-popover-border: transparent;
+  --ae-control-radius: rem(7px);
+  --ae-row-radius: rem(5px);
+  --ae-notice-radius: var(--ae-tool-radius);
+  --mantine-primary-color-filled: var(--ae-clean-ink);
+  --mantine-primary-color-filled-hover: var(--ae-clean-ink-hover);
+  --mantine-primary-color-contrast: var(--ae-clean-on-ink);
+  --ae-primary: var(--ae-clean-ink);
+  --ae-primary-hover: var(--ae-clean-ink-hover);
+  --ae-primary-contrast: var(--ae-clean-on-ink);
+  --ae-send-button-bg: var(--ae-clean-ink);
+  --ae-send-button-color: var(--ae-clean-on-ink);
+
+  @mixin light {
+    --ae-clean-ink: rgb(0, 0, 0, 0.88);
+    --ae-clean-ink-hover: rgb(0, 0, 0, 0.78);
+    --ae-clean-on-ink: var(--mantine-color-white);
+    --ae-fg: rgb(0, 0, 0, 0.88);
+    --ae-fg-muted: rgb(0, 0, 0, 0.61);
+    --ae-fg-subtle: rgb(0, 0, 0, 0.45);
+    --ae-input-placeholder: rgb(0, 0, 0, 0.3);
+    --ae-border: rgb(0, 0, 0, 0.08);
+    --ae-tool-border: rgb(0, 0, 0, 0.08);
+    --ae-input-border: rgb(0, 0, 0, 0.08);
+    --ae-bg-secondary: rgb(0, 0, 0, 0.03);
+    --ae-bg-tertiary: rgb(0, 0, 0, 0.015);
+    --ae-muted: rgb(0, 0, 0, 0.03);
+    --ae-hover: rgb(0, 0, 0, 0.03);
+    --ae-tool-bg: var(--mantine-color-white);
+    --ae-input-bg: var(--mantine-color-white);
+    --ae-popover-bg: var(--mantine-color-white);
+    --ae-tool-color: rgb(0, 0, 0, 0.88);
+    --ae-tool-color-muted: rgb(0, 0, 0, 0.61);
+    --ae-code-header-bg: rgb(0, 0, 0, 0.015);
+    --ae-user-message-bg: rgb(0, 0, 0, 0.04);
+    --ae-icon-idle: rgb(0, 0, 0, 0.45);
+    --ae-focus: rgb(0, 96, 226, 0.7);
+    --ae-danger: rgb(196, 50, 10);
+    --ae-warning: rgb(178, 94, 0);
+    --ae-success: rgb(30, 138, 79);
+    --ae-info: rgb(0, 112, 214);
+    --ae-error-bg: rgb(240, 68, 56, 0.1);
+    --ae-warning-bg: rgb(242, 138, 46, 0.12);
+    --ae-card-shadow:
+      0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1),
+      0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.05);
+    --ae-popover-shadow:
+      0 0 0 0.5px rgb(0, 0, 0, 0.08), 0 rem(8px) rem(24px) rem(-6px) rgb(0, 0, 0, 0.14),
+      0 rem(2px) rem(6px) rem(-2px) rgb(0, 0, 0, 0.06);
+    --ae-input-shadow:
+      0 0 0 0.5px rgb(0, 0, 0, 0.08), 0 rem(1px) rem(2px) rgb(0, 0, 0, 0.05),
+      0 rem(4px) rem(12px) rem(-4px) rgb(0, 0, 0, 0.06);
+    --ae-chip-bg: rgb(0, 0, 0, 0.045);
+    --ae-chip-edge: rgb(0, 0, 0, 0.06);
+    --ae-field-shadow:
+      0 0 0 0.5px rgb(0, 0, 0, 0.08), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1),
+      0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.05);
+    --ae-field-shadow-hover:
+      0 0 0 0.5px rgb(0, 0, 0, 0.13), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.12),
+      0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.06);
+    --ae-field-shadow-focus:
+      0 0 0 rem(1px) rgb(0, 0, 0, 0.28), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.06);
+    --ae-field-danger-edge: rgb(240, 68, 56, 0.55);
+  }
+
+  @mixin dark {
+    --ae-clean-ink: rgb(255, 255, 255, 0.9);
+    --ae-clean-ink-hover: rgb(255, 255, 255, 0.8);
+    --ae-clean-on-ink: rgb(22, 22, 24);
+    --ae-fg: rgb(255, 255, 255, 0.9);
+    --ae-fg-muted: rgb(255, 255, 255, 0.62);
+    --ae-fg-subtle: rgb(255, 255, 255, 0.46);
+    --ae-input-placeholder: rgb(255, 255, 255, 0.3);
+    --ae-border: rgb(255, 255, 255, 0.14);
+    --ae-tool-border: rgb(255, 255, 255, 0.14);
+    --ae-input-border: rgb(255, 255, 255, 0.14);
+    --ae-bg-secondary: rgb(255, 255, 255, 0.04);
+    --ae-bg-tertiary: rgb(255, 255, 255, 0.02);
+    --ae-muted: rgb(255, 255, 255, 0.04);
+    --ae-hover: rgb(255, 255, 255, 0.04);
+    --ae-tool-bg: rgb(28, 28, 30);
+    --ae-input-bg: rgb(28, 28, 30);
+    --ae-popover-bg: rgb(31, 31, 34);
+    --ae-tool-color: rgb(255, 255, 255, 0.9);
+    --ae-tool-color-muted: rgb(255, 255, 255, 0.62);
+    --ae-code-header-bg: rgb(255, 255, 255, 0.03);
+    --ae-user-message-bg: rgb(255, 255, 255, 0.06);
+    --ae-icon-idle: rgb(255, 255, 255, 0.46);
+    --ae-focus: rgb(77, 141, 255, 0.8);
+    --ae-danger: rgb(255, 138, 122);
+    --ae-warning: rgb(255, 179, 92);
+    --ae-success: rgb(125, 207, 159);
+    --ae-info: rgb(79, 176, 254);
+    --ae-error-bg: rgb(255, 107, 95, 0.14);
+    --ae-warning-bg: rgb(242, 161, 92, 0.14);
+    --ae-card-shadow: 0 0 0 0.5px rgb(255, 255, 255, 0.1), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+    --ae-popover-shadow:
+      0 0 0 0.5px rgb(255, 255, 255, 0.12), 0 rem(12px) rem(32px) rem(-8px) rgb(0, 0, 0, 0.6);
+    --ae-input-shadow: 0 0 0 0.5px rgb(255, 255, 255, 0.1), 0 rem(1px) rem(2px) rgb(0, 0, 0, 0.4);
+    --ae-chip-bg: rgb(255, 255, 255, 0.07);
+    --ae-chip-edge: rgb(255, 255, 255, 0.08);
+    --ae-field-shadow:
+      0 0 0 0.5px rgb(255, 255, 255, 0.14), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+    --ae-field-shadow-hover:
+      0 0 0 0.5px rgb(255, 255, 255, 0.2), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+    --ae-field-shadow-focus:
+      0 0 0 rem(1px) rgb(255, 255, 255, 0.3), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+    --ae-field-danger-edge: rgb(255, 107, 95, 0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --ae-anim-appear: ae-fade-in;
+  }
+
+  & :focus-visible {
+    outline-color: var(--ae-focus);
   }
 }
