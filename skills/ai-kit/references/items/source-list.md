@@ -38,7 +38,7 @@ export function AnswerSources() {
 
 ### Notes
 
-SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 280px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows one line of compact chips with the favicon, the site and the number, for the foot of a cited answer: chips that do not fit the measured width go into a `+N more` chip, at most `maxVisible` show; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site; under 320px of width the trailing site is hidden. A card is a link that opens a safe `http(s)` url in a new tab, and screen readers hear "opens in a new tab" (`labels.newTab`); pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, with the `+N` tile, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.
+SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 240px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows one line of compact chips with the favicon, the site and the number, for the foot of a cited answer: chips that do not fit the measured width go into a `+N more` chip, at most `maxVisible` show; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site; under 320px of width the trailing site is hidden. A card is a link that opens a safe `http(s)` url in a new tab, and screen readers hear "opens in a new tab" (`labels.newTab`); pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, and the `+N` tile too when `loadingCount` (the number of sources you expect) is more than fit, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.
 
 ### Examples
 
@@ -59,7 +59,7 @@ SourceList shows where an answer came from: numbered source cards with the favic
 #### Loading, empty and error
 
 ```tsx
-<SourceList sources={[]} loading />
+<SourceList sources={[]} loading loadingCount={6} />
 <SourceList sources={[]} />
 <SourceList sources={sources} error="Search failed. Try again in a minute." />
 ```
@@ -96,7 +96,7 @@ import { getMessageSources, SourceList } from "@sinups/ai-kit";
 | --- | --- | --- | --- |
 | sources (required) | `Source[]` |  | Sources in the order they are numbered, from 1 |
 | layout | `SourceListLayout` | `'row'` | `row` shows numbered cards side by side and a `+N` tile with the rest; `chips` shows one line of compact chips with the site and number, and the chips that do not fit go into `+N`; `list` shows every source as a row. Default `row` |
-| maxVisible | `number` | `3` | Most cards in a row or chips before the `+N` tile; in a row fewer fit under 480px and 280px of width, and chips that do not fit the width go into `+N`. Default `3` |
+| maxVisible | `number` | `3` | Most cards in a row or chips before the `+N` tile; in a row fewer fit under 480px and 240px of width, and chips that do not fit the width go into `+N`. Default `3` |
 | activeIds | `string[]` |  | Ids of the sources to light, for example the ones the pointed citation cites |
 | onActiveChange | `(id: string \| null) => void` |  | Called with the id of the source that is pointed at or focused, and with `null` when that ends |
 | onSourceClick | `(source: Source) => void` |  | Called when a source is chosen; without it a source with an `http(s)` url opens in a new tab |
@@ -134,7 +134,7 @@ import { getMessageSources, SourceList } from "@sinups/ai-kit";
 
 ### Responsive behavior
 
-- Uses the width of the list, not the viewport: three cards from 480px, two from 280px, one below; the rest go into the +N tile
+- Uses the width of the list, not the viewport: three cards from 480px, two from 240px, one below; the rest go into the +N tile
 - Titles take two lines and end with an ellipsis
 - Chips stay on one line: those that do not fit the width go into the `+N more` chip. On touch screens a chip keeps its 28px (Modern) or 24px (Default) look and gets a 40px hit area
 - In the list layout the trailing site is hidden under 320px of width, so the title keeps the row
@@ -146,5 +146,5 @@ import { getMessageSources, SourceList } from "@sinups/ai-kit";
 - Pass sources in citation order: the number on a card is its position in `sources`, starting at 1
 - Build `sources` from the message with `getMessageSources(message.parts)`: it reads `{ type: 'sources', sources }` parts and the AI SDK `source-url` and `source-document` parts
 - Set `site` to a short name ("Notion", "Slack"); without it the host of `url` is shown. Pass `icon` as a favicon URL you already have; the component never fetches one
-- Show `loading` while retrieval runs and pass `error` when it fails instead of an empty list
+- Show `loading` while retrieval runs, with `loadingCount` set to the number of sources you expect, and pass `error` when it fails instead of an empty list
 - Use `CitedText` to tie the cards to the sentences that cite them; use SourceList alone when the answer has no inline citations

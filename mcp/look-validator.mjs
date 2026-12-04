@@ -5438,6 +5438,16 @@ var NEW_APPROVAL_QUEUE_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding of the head of a decided request row in an approval queue"
   },
+  "approval-queue-row-title-weight": {
+    component: "ApprovalQueue",
+    kind: "number",
+    description: "Font weight of the title of a decided request row in an approval queue"
+  },
+  "approval-queue-decided-offset": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Extra offset above the Decided list of an approval queue, negative to pull it closer to the stack"
+  },
   "approval-queue-stats-padding": {
     component: "ApprovalQueue",
     kind: "length",
@@ -5756,6 +5766,11 @@ var NEW_SOURCES_COMPONENT_TOKENS = {
     kind: "shadow",
     description: "Shadow of a source card that is pointed at or lit by its citation"
   },
+  "source-list-number-color": {
+    component: "SourceList",
+    kind: "color",
+    description: "Color of the number in the corner of a source card"
+  },
   "source-list-number-font-size": {
     component: "SourceList",
     kind: "length",
@@ -5835,6 +5850,11 @@ var NEW_SOURCES_COMPONENT_TOKENS = {
     component: "CitationChip",
     kind: "length",
     description: "Text size of the number in a numbered citation marker"
+  },
+  "citation-chip-number-color": {
+    component: "CitationChip",
+    kind: "color",
+    description: "Color of the source number in a citation preview"
   },
   "citation-chip-dim-bg": {
     component: "CitationChip",
@@ -6011,6 +6031,16 @@ var NEW_REASONING_COMPONENT_TOKENS = {
     component: "ReasoningSummary",
     kind: "length",
     description: "Minimum height of a row in the Sources and Steps lists"
+  },
+  "reasoning-summary-details-indent": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Start padding of the details under a model row, so they line up under its name"
+  },
+  "reasoning-summary-mark-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of the mark in front of the header of a finished reasoning summary"
   },
   "reasoning-summary-search-color": {
     component: "ReasoningSummary",

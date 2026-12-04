@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-A small sign for the end of a row: a step of a plan, a tool call, a task. Six statuses: `running` (a ring that turns), `waiting` (a person has to act), `queued`, `success`, `error` and `cancelled`. `size` is 14 by default and 12 for dense rows. `label` puts a word or a duration after the sign, without a background; the row keeps its own text color and only a failure turns red. In the Modern look done is a filled disc in the accent color and a failure is a filled disc. `still` stops the ring when a parent row already shows one. Without `label` the mark is decorative; pass `aria-label` when it is the only sign of the status.
+A small sign for the end of a row: a step of a plan, a tool call, a task. Seven statuses: `running` (a ring that turns), `waiting` (a person has to act), `queued`, `success`, `error`, `cancelled` and `declined` (a red cross for a request a person refused). `size` is 14 by default and 12 for dense rows. `label` puts a word or a duration after the sign, without a background; the row keeps its own text color and only a failure turns red. In the Modern look done is a filled disc in the accent color and a failure is a filled disc. `still` stops the ring when a parent row already shows one. Without `label` the mark is decorative; pass `aria-label` when it is the only sign of the status.
 
 ### Examples
 
@@ -72,7 +72,7 @@ A small sign for the end of a row: a step of a plan, a tool call, a task. Six st
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| status (required) | `StatusMarkStatus` |  | What happened to the step, call or task the mark stands next to |
+| status (required) | `StatusMarkStatus` |  | What happened to the step, call or task the mark stands next to; `declined` is a request a person refused |
 | size | `12 \| 14` | `14` | Side of the mark in pixels, `14` by default |
 | label | `React.ReactNode` |  | Word shown after the mark, such as `Failed` or `2m 3s`. Without it the mark is decorative unless `aria-label` is set |
 | still | `boolean` | `false` | Stops the ring of `running`, for a row inside a group that already shows one spinner |

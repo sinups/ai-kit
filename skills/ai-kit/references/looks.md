@@ -1329,6 +1329,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `approval-queue-row-height` | length | ApprovalQueue | no |  | Minimum height of a decided request row in an approval queue |
 | `approval-queue-row-indent` | length | ApprovalQueue | no |  | Left padding of the opened details of a decided request, aligned with its title |
 | `approval-queue-row-padding` | length | ApprovalQueue | no |  | Padding of the head of a decided request row in an approval queue |
+| `approval-queue-row-title-weight` | number | ApprovalQueue | no |  | Font weight of the title of a decided request row in an approval queue |
+| `approval-queue-decided-offset` | length | ApprovalQueue | no |  | Extra offset above the Decided list of an approval queue, negative to pull it closer to the stack |
 | `approval-queue-stats-padding` | length | ApprovalQueue | no |  | Padding of the counters row of the approval queue summary |
 | `approval-queue-well-bg` | color | ApprovalQueue | no |  | Background of the arguments well of a decided request |
 | `approval-queue-well-shadow` | shadow | ApprovalQueue | no |  | Inner edge of the arguments well of a decided request |
@@ -1391,6 +1393,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `source-list-card-padding` | length | SourceList | no |  | Padding of a source card and of the +N tile in a source list |
 | `source-list-card-active-bg` | color | SourceList | no |  | Background of a source card that is pointed at or lit by its citation |
 | `source-list-card-active-shadow` | shadow | SourceList | no |  | Shadow of a source card that is pointed at or lit by its citation |
+| `source-list-number-color` | color | SourceList | no |  | Color of the number in the corner of a source card |
 | `source-list-number-font-size` | length | SourceList | no |  | Text size of the number in the corner of a source card |
 | `source-list-number-letter-spacing` | length | SourceList | no |  | Letter spacing of the number in the corner of a source card |
 | `source-list-tile-width` | length | SourceList | no |  | Width of the +N tile that holds the sources which do not fit the row |
@@ -1407,6 +1410,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `citation-chip-radius` | length | CitationChip | no |  | Corner radius of an inline citation chip |
 | `citation-chip-number-size` | length | CitationChip | no |  | Height and minimum width of a numbered citation marker |
 | `citation-chip-number-font-size` | length | CitationChip | no |  | Text size of the number in a numbered citation marker |
+| `citation-chip-number-color` | color | CitationChip | no |  | Color of the source number in a citation preview |
 | `citation-chip-dim-bg` | color | CitationChip | no |  | Background of a citation chip whose sources are not lit while another source is |
 | `cited-text-gap` | length | CitedText | no |  | Space between the cited answer, its head line and its source cards |
 | `cited-text-line-height` | length | CitedText | no |  | Line height of the text of a cited answer |
@@ -1444,6 +1448,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `reasoning-summary-stack-offset` | length | ReasoningSummary | no |  | Offset between the stacked source logos in the footer, negative to overlap |
 | `reasoning-summary-list-padding` | length | ReasoningSummary | no |  | Padding of the Sources and Steps lists under the footer |
 | `reasoning-summary-row-height` | length | ReasoningSummary | no |  | Minimum height of a row in the Sources and Steps lists |
+| `reasoning-summary-details-indent` | length | ReasoningSummary | no |  | Start padding of the details under a model row, so they line up under its name |
+| `reasoning-summary-mark-color` | color | ReasoningSummary | no |  | Colour of the mark in front of the header of a finished reasoning summary |
 | `reasoning-summary-search-color` | color | ReasoningSummary | no |  | Colour of search steps in the bar, the kinds and the lists |
 | `reasoning-summary-read-color` | color | ReasoningSummary | no |  | Colour of read steps in the bar, the kinds and the lists |
 | `reasoning-summary-analyze-color` | color | ReasoningSummary | no |  | Colour of analyze steps in the bar, the kinds and the lists |
