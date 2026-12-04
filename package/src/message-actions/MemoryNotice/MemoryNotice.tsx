@@ -1,5 +1,6 @@
 import React, { memo, useId, useState } from 'react';
 import { Box, Button, Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
 import { IconBookmark, IconChevronRight } from '@tabler/icons-react';
 import { Markdown } from '../../Markdown/Markdown';
 import { usePendingActions } from '../../hooks/use-pending-actions';
@@ -31,8 +32,12 @@ export interface MemoryNoticeProps {
   onOpen?: () => void;
   /** Adds an undo button that removes the memory; the notice switches to the removed state when the promise resolves */
   onUndo?: () => void | Promise<void>;
-  /** Initial expanded state, `false` by default */
+  /** Initial expanded state in uncontrolled mode, `false` by default */
   defaultExpanded?: boolean;
+  /** Controlled expanded state */
+  expanded?: boolean;
+  /** Called when the person opens or closes the saved text */
+  onExpandedChange?: (expanded: boolean) => void;
   /** Overrides of the default English labels */
   labels?: Partial<MemoryNoticeLabels>;
   /** Class name added to the root element */
@@ -48,12 +53,19 @@ export const MemoryNotice = memo(function MemoryNotice({
   onOpen,
   onUndo,
   defaultExpanded = false,
+  expanded: expandedProp,
+  onExpandedChange,
   labels: labelsProp,
   className,
   style,
 }: MemoryNoticeProps) {
   const labels = { ...DEFAULT_MEMORY_NOTICE_LABELS, ...labelsProp };
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [expanded, setExpanded] = useUncontrolled({
+    value: expandedProp,
+    defaultValue: defaultExpanded,
+    finalValue: false,
+    onChange: onExpandedChange,
+  });
   const [undone, setUndone] = useState(false);
   const { isPending: actionPending, error, tryRun } = usePendingActions(labels.error);
   const title = undone ? labels.undone : labels.saved;
@@ -66,7 +78,7 @@ export const MemoryNotice = memo(function MemoryNotice({
           className={classes.toggle}
           aria-expanded={expanded}
           aria-controls={bodyId}
-          onClick={() => setExpanded((value) => !value)}
+          onClick={() => setExpanded(!expanded)}
         >
           <Group gap={8} wrap="nowrap" miw={0} preventGrowOverflow={false}>
             <IconBookmark size={12} className={classes.icon} aria-hidden />

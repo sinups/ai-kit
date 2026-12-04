@@ -67,7 +67,7 @@
     grid-template-rows: 1fr;
     opacity: 1;
     visibility: visible;
-    transition-delay: 0s;
+    transition-delay: 0s, var(--ae-memory-notice-fade-delay, 0s), 0s;
   }
 }
 
@@ -94,6 +94,7 @@
   --ae-memory-notice-title-color: var(--ae-fg);
   --ae-memory-notice-chevron-transition: transform 360ms var(--ae-ease);
   --ae-memory-notice-unfold-duration: 380ms;
-  --ae-memory-notice-fade-duration: 240ms;
+  --ae-memory-notice-fade-duration: 260ms;
+  --ae-memory-notice-fade-delay: 80ms;
   --ae-memory-notice-unfold-ease: var(--ae-ease);
 }

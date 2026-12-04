@@ -16,6 +16,23 @@ describe('message-actions/MemoryNotice', () => {
     expect(onOpen).toHaveBeenCalled();
   });
 
+  it('follows the controlled expanded state and reports toggles', async () => {
+    const onExpandedChange = jest.fn();
+    const { rerender } = render(
+      <MemoryNotice content="Use yarn" expanded={false} onExpandedChange={onExpandedChange} />
+    );
+    const toggle = screen.getByRole('button', { expanded: false });
+
+    await userEvent.click(toggle);
+    expect(onExpandedChange).toHaveBeenLastCalledWith(true);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    rerender(<MemoryNotice content="Use yarn" expanded onExpandedChange={onExpandedChange} />);
+    const opened = screen.getByRole('button', { expanded: true });
+    await userEvent.click(opened);
+    expect(onExpandedChange).toHaveBeenLastCalledWith(false);
+  });
+
   it('switches to the removed state after undo', async () => {
     const onUndo = jest.fn();
     render(<MemoryNotice content="Prefers tabs" onUndo={onUndo} />);

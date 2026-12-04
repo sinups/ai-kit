@@ -184,7 +184,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves. In the Modern look the title takes the primary text color and the bookmark icon the idle icon color, so the row reads like a memory entry. When `onUndo` rejects, the notice stays saved and shows the error.",
+          "Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves. It starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. In the Modern look the title takes the primary text color and the bookmark icon the idle icon color, so the row reads like a memory entry. When `onUndo` rejects, the notice stays saved and shows the error.",
       },
       {
         type: "example",
@@ -341,7 +341,7 @@ export const guides: UnitGuides = {
   MemoryNotice: {
     motion: [
       'In the Default look the saved text unfolds and fades in over 150 ms and the chevron turns over 150 ms',
-      'In the Modern look the saved text unfolds over 380 ms and fades in over 240 ms, and the chevron turns over 360 ms, all on the kit curve',
+      'In the Modern look the saved text unfolds over 380 ms and fades in over 260 ms after an 80 ms pause, and the chevron turns over 360 ms, all on the kit curve',
       'With `prefers-reduced-motion` the text opens and the chevron turns instantly',
     ],
     responsive: [
@@ -394,7 +394,7 @@ export const changelog: UnitChangelog = {
     {
       name: "MemoryNotice",
       description:
-        "Modern look: the title is in the primary text color, the icon in the idle icon color, and the saved text unfolds over 380 ms on the kit curve together with the 360 ms chevron. In both looks a row narrower than 280px hides the preview instead of cutting the title, the row is at least 40px high on touch screens, and the folded text is hidden from screen readers and keyboard focus",
+        "Modern look: the title is in the primary text color, the icon in the idle icon color, and the saved text unfolds over 380 ms on the kit curve together with the 360 ms chevron, fading in over 260 ms after an 80 ms pause. New `expanded` and `onExpandedChange` props control the notice. In both looks a row narrower than 280px hides the preview instead of cutting the title, the row is at least 40px high on touch screens, and the folded text is hidden from screen readers and keyboard focus",
     },
     {
       name: "MediaPart",
@@ -422,9 +422,12 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "EditMessageComposer/states": "380px",
+  "EditMessageComposer/states": "470px",
+  "media-part": "720px",
+  "MediaPart/shared-images": "720px",
+  "MediaPart/players": "620px",
   "FeedbackForm/states": "520px",
   "ToolResultNotice/opened": "440px",
   "MemoryNotice/opened": "440px",
-  "CommandChip/in-message": "260px",
+  "CommandChip/in-message": "300px",
 };

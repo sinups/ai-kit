@@ -331,6 +331,11 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'duration',
     description: 'Time the saved text of a memory notice takes to fade in or out',
   },
+  'memory-notice-fade-delay': {
+    component: 'MemoryNotice',
+    kind: 'duration',
+    description: 'Pause before the saved text of a memory notice starts to fade in',
+  },
   'memory-notice-unfold-ease': {
     component: 'MemoryNotice',
     kind: 'other',
