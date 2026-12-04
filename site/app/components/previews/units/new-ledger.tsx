@@ -171,6 +171,7 @@ function ChainPreview() {
       <PreviewControls justify="flex-start">
         <SegmentedControl
           size="xs"
+          aria-label="Undo to preview"
           value={pointAt}
           onChange={setPointAt}
           data={[
@@ -226,6 +227,7 @@ function StatesPreview() {
       <PreviewControls justify="flex-start">
         <SegmentedControl
           size="xs"
+          aria-label="State"
           value={state}
           onChange={setState}
           data={[

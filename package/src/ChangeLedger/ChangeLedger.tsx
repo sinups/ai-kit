@@ -80,7 +80,8 @@ export interface ChangeLedgerProps {
 }
 
 const SKELETON_ROWS = 3;
-const MAX_CASCADE_STEP = 4;
+const CASCADE_STEP = 110;
+const CASCADE_SPAN = 140;
 const TICK = 30_000;
 
 function emphasizeCount(text: string, count: number) {
@@ -164,7 +165,14 @@ export const ChangeLedger = memo(function ChangeLedger({
   };
 
   const startCascade = (ids: string[]) => {
-    setCascade(new Map(ids.map((id, index) => [id, Math.min(index, MAX_CASCADE_STEP)])));
+    const step = ids.length > 1 ? Math.min(CASCADE_STEP, CASCADE_SPAN / (ids.length - 1)) : 0;
+    setCascade(new Map(ids.map((id, index) => [id, Math.round(index * step)])));
+  };
+
+  const pointWithMouse = (id: string | null) => (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse') {
+      setPointed(id);
+    }
   };
 
   const undo = async (entry: ChangeLedgerEntry) => {
@@ -173,10 +181,10 @@ export const ChangeLedger = memo(function ChangeLedger({
     }
     const { ids } = planUndo(entries, entry.id, undoneRef.current);
     const done = await tryRun(`undo:${entry.id}`, () => onUndo(ids), { exclusive: true });
+    setPointed(null);
     if (!done) {
       return;
     }
-    setPointed(null);
     startCascade(ids);
     setUndone([...new Set([...undoneRef.current, ...ids])]);
     if (!onRedo) {
@@ -221,7 +229,7 @@ export const ChangeLedger = memo(function ChangeLedger({
     const previewed = activePointer === entry.id && action === 'undo';
     const name = entryName(entry);
     const pending = isPending(`${action}:${entry.id}`);
-    const order = cascade.get(entry.id);
+    const delay = cascade.get(entry.id);
     const dependents = action === 'undo' ? planUndo(entries, entry.id, undone).also.length : 0;
 
     return (
@@ -242,9 +250,9 @@ export const ChangeLedger = memo(function ChangeLedger({
         data-chain={mark}
         data-actionable={action ? true : undefined}
         style={
-          order === undefined
+          delay === undefined
             ? undefined
-            : ({ '--change-ledger-order': order } as React.CSSProperties)
+            : ({ '--change-ledger-delay': `${delay}ms` } as React.CSSProperties)
         }
       >
         <Divider className={classes.rule} aria-hidden />
@@ -313,7 +321,7 @@ export const ChangeLedger = memo(function ChangeLedger({
               data-pending={pending || undefined}
               leftSection={
                 pending ? (
-                  <Loader size={12} color="currentColor" aria-hidden />
+                  <Loader size={12} color="currentColor" className={classes.loader} aria-hidden />
                 ) : action === 'undo' ? (
                   <IconArrowBackUp size={13} aria-hidden />
                 ) : (
@@ -323,8 +331,8 @@ export const ChangeLedger = memo(function ChangeLedger({
               aria-label={
                 action === 'undo' ? labels.undoAction(name, dependents) : labels.redoAction(name)
               }
-              onMouseEnter={action === 'undo' ? () => setPointed(entry.id) : undefined}
-              onMouseLeave={action === 'undo' ? () => setPointed(null) : undefined}
+              onPointerEnter={action === 'undo' ? pointWithMouse(entry.id) : undefined}
+              onPointerLeave={action === 'undo' ? pointWithMouse(null) : undefined}
               onFocus={action === 'undo' ? () => setPointed(entry.id) : undefined}
               onBlur={() => setPointed(null)}
               onClick={() => (action === 'undo' ? undo(entry) : redo(entry))}

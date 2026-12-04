@@ -85,7 +85,10 @@
   grid-template-columns: var(--change-ledger-icon) minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--change-ledger-gap);
-  height: var(--ae-change-ledger-row-height, rem(48px));
+  height: var(
+    --ae-change-ledger-row-height,
+    calc(var(--ae-line-height-sm) + var(--ae-line-height-xs) + 2 * var(--ae-space-xs))
+  );
   padding: var(--ae-change-ledger-row-padding, var(--ae-space-xs) var(--ae-space-sm));
   border-radius: var(--ae-change-ledger-row-radius, var(--ae-row-radius));
   font-size: var(--ae-font-size-sm);
@@ -107,7 +110,7 @@
   & .target,
   & .after,
   & .icon {
-    transition-delay: calc(var(--change-ledger-order, 0) * 110ms);
+    transition-delay: var(--change-ledger-delay, 0ms);
   }
 
   &:focus-visible {
@@ -124,10 +127,18 @@
 
 .list .row[data-chain='also'] {
   background-color: alpha(var(--ae-info), 0.05);
+
+  & .flag {
+    background-color: alpha(var(--ae-info), 0.05);
+  }
 }
 
 .list .row[data-chain='kept'] {
   background-color: alpha(var(--ae-warning), 0.05);
+
+  & .flag {
+    background-color: alpha(var(--ae-warning), 0.05);
+  }
 }
 
 .list .row[data-preview] {
@@ -282,6 +293,11 @@
   place-items: center end;
   min-width: var(--ae-change-ledger-end-min-width, auto);
   height: var(--ae-control-height-xs);
+
+  @media (pointer: coarse) {
+    height: rem(40px);
+    margin-block: min(0px, calc((var(--ae-control-height-xs) - rem(40px)) / 2));
+  }
 }
 
 .time,
@@ -297,7 +313,7 @@
   white-space: nowrap;
   color: var(--ae-fg-muted);
   pointer-events: none;
-  transition: opacity 140ms var(--ae-ease);
+  transition: opacity 160ms var(--ae-ease);
 }
 
 .flag {
@@ -314,7 +330,7 @@
   margin-inline-end: calc(var(--ae-space-xs) * -1);
   opacity: 0;
   transition:
-    opacity 140ms var(--ae-ease),
+    opacity 160ms var(--ae-ease),
     background-color 150ms ease,
     color 150ms ease;
 
@@ -377,6 +393,11 @@
   .time[data-replaceable] {
     opacity: 0;
   }
+}
+
+.root .panel .skeletonIcon::after,
+.root .panel .skeletonLine::after {
+  background-color: var(--ae-skeleton-bg, var(--ae-border));
 }
 
 .skeletonIcon {
@@ -507,6 +528,10 @@
   .row > :not(.rule),
   .undoneCount,
   .flag {
+    animation: none;
+  }
+
+  .root .loader::after {
     animation: none;
   }
 

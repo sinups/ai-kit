@@ -185,6 +185,37 @@ describe('ChangeLedger', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Undo: Created coupon/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Stripe is not reachable');
     expect(row('coupon')).not.toHaveAttribute('data-undone');
+    expect(row('email')).not.toHaveAttribute('data-chain');
+  });
+
+  it('marks the chain only for a mouse pointer, not for a tap', async () => {
+    render(<ChangeLedger entries={ENTRIES} now={NOW} onUndo={jest.fn()} />);
+    const undoMerge = screen.getByRole('button', { name: /^Undo: Merged PR/ });
+
+    await userEvent.pointer({ keys: '[TouchA>]', target: undoMerge });
+    expect(row('deploy')).not.toHaveAttribute('data-chain');
+    await userEvent.pointer({ keys: '[/TouchA]', target: undoMerge });
+
+    await userEvent.hover(undoMerge);
+    expect(row('deploy')).toHaveAttribute('data-chain', 'also');
+  });
+
+  it('fits the strike cascade of a long chain into 140ms', async () => {
+    const chain: ChangeLedgerEntry[] = Array.from({ length: 6 }, (_, index) => ({
+      id: `c${index}`,
+      action: `Step ${index}`,
+      system: 'GitHub',
+      at: NOW - (6 - index) * 1000,
+      dependsOn: index > 0 ? [`c${index - 1}`] : undefined,
+    }));
+    render(<ChangeLedger entries={chain} now={NOW} onUndo={jest.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Undo: Step 0/ }));
+    await waitFor(() => expect(rows()[0]).toHaveAttribute('data-undone'));
+    const delays = rows().map((item) =>
+      parseFloat(item.style.getPropertyValue('--change-ledger-delay'))
+    );
+    expect(Math.max(...delays)).toBeLessThanOrEqual(140);
+    expect(Math.min(...delays)).toBe(0);
   });
 
   it('moves focus to the row when an undone change has no Redo', async () => {
