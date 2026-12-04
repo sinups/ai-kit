@@ -33,7 +33,9 @@ describe('ReasoningSummary/reasoning-summary', () => {
 
   it('drops the decimal of the total from ten seconds on', () => {
     expect(formatTotalTime(3900)).toBe('3.9s');
-    expect(formatTotalTime(10_800)).toBe('10s');
+    expect(formatTotalTime(10_800)).toBe('11s');
+    expect(formatTotalTime(10_400)).toBe('10s');
+    expect(formatTotalTime(59_600)).toBe('1m');
   });
 
   it('sums the time of each kind in the order the kinds first appear', () => {

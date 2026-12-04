@@ -61,7 +61,7 @@ describe('ReasoningSummary/ReasoningSummary', () => {
     renderCard();
     const card = screen.getByRole('region', { name: 'Reasoning summary' });
     expect(card).toHaveTextContent('Reasoned for');
-    expect(card.querySelector('[data-total]')).toHaveTextContent('10s');
+    expect(card.querySelector('[data-total]')).toHaveTextContent('11s');
     expect(screen.getByRole('img')).toHaveAttribute(
       'aria-label',
       'Search 3.3s, Analyze 2.2s, Code 1.6s, Test 3.7s'
@@ -206,7 +206,7 @@ describe('ReasoningSummary/ReasoningSummary', () => {
   it('announces the total once it is done', () => {
     renderCard();
     expect(screen.getByRole('region').querySelector('[aria-live]')).toHaveTextContent(
-      'Reasoned for 10s, 5 steps'
+      'Reasoned for 11s, 5 steps'
     );
   });
 
@@ -295,6 +295,36 @@ describe('ReasoningSummary/ReasoningSummary', () => {
     expect(card).toHaveTextContent('Обдумывал');
     expect(screen.getByRole('button', { name: 'Источников: 24' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Поиск\s?3/ })).toHaveTextContent('Поиск3 с');
+  });
+
+  it('walks one row per arrow when the kinds fall to one column', () => {
+    renderCard();
+    const list = screen.getByRole('list', { name: 'Time per kind' });
+    const kinds = within(list).getAllByRole('button');
+    const computed = window.getComputedStyle;
+    const spy = jest
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((node, pseudo) =>
+        node === list
+          ? ({ ...computed(node, pseudo), gridTemplateColumns: '220px' } as CSSStyleDeclaration)
+          : computed(node, pseudo)
+      );
+    act(() => kinds[0].focus());
+    fireEvent.keyDown(kinds[0], { key: 'ArrowDown' });
+    expect(kinds[1]).toHaveFocus();
+    spy.mockRestore();
+  });
+
+  it('keeps the steps of an open model lit and fades the rest', () => {
+    const { container } = renderCard({ defaultOpenModelId: 'grok' });
+    const lit = [
+      ...container.querySelectorAll(
+        '[role="img"] [data-kind]:not([data-dim]), [aria-pressed]:not([data-dim])'
+      ),
+    ].map((node) => node.getAttribute('data-kind'));
+    expect(new Set(lit)).toEqual(new Set(['analyze']));
+    fireEvent.click(screen.getByRole('button', { name: /^Grok/ }));
+    expect(container.querySelectorAll('[data-dim]')).toHaveLength(0);
   });
 
   it('lights what belongs to a model under the pointer', () => {

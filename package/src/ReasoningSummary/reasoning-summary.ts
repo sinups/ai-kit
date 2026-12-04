@@ -191,7 +191,7 @@ export function formatTotalTime(ms: number, units?: Partial<DurationUnits>): str
   if (safe < 10_000) {
     return formatReasoningTime(safe, units);
   }
-  return formatDuration(safe, units);
+  return formatDuration(Math.round(safe / 1000) * 1000, units);
 }
 
 export function stepTime(step: ReasoningStep, now: number, firstSeen?: number): number {

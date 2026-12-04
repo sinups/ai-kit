@@ -157,6 +157,12 @@ function EffortMeter({ effort }: { effort: number }) {
   );
 }
 
+function gridColumns(list: Element | null, fallback: number): number {
+  const template = list ? getComputedStyle(list).gridTemplateColumns : '';
+  const count = template.split(' ').filter((part) => part.endsWith('px')).length;
+  return count > 0 ? count : fallback;
+}
+
 function moveIndex(key: string, index: number, count: number, columns: number): number | null {
   switch (key) {
     case 'ArrowRight':
@@ -179,8 +185,8 @@ function moveIndex(key: string, index: number, count: number, columns: number): 
 /** Card summary of one turn: time per kind of step, the models that took part, sources and steps */
 export function ReasoningSummary({
   steps: stepsProp,
-  models = EMPTY_LIST,
-  sources = EMPTY_LIST,
+  models = [],
+  sources = [],
   sourceCount,
   running = false,
   estimateMs,
@@ -247,7 +253,13 @@ export function ReasoningSummary({
 
   const [hover, setHover] = useState<Highlight>(null);
   const [pinned, setPinned] = useState<string | null>(null);
-  const active: Highlight = hover ?? (pinned ? { type: 'kind', id: pinned } : null);
+  const active: Highlight =
+    hover ??
+    (pinned
+      ? { type: 'kind', id: pinned }
+      : openModel && models.some((model) => model.id === openModel)
+        ? { type: 'model', id: openModel }
+        : null);
   const stepRelated = (step: ReasoningStep) =>
     !active || (active.type === 'kind' ? step.kind === active.id : step.modelId === active.id);
   const kindRelated = (kind: string) =>
@@ -273,7 +285,6 @@ export function ReasoningSummary({
   const sourcesId = `${id}-sources`;
   const stepsId = `${id}-steps`;
   const totalSources = Math.max(sources.length, Math.floor(safeNumber(sourceCount)));
-  const kindColumns = 2;
 
   const onPointer = (next: Highlight) => (event: React.PointerEvent) => {
     if (event.pointerType !== 'touch') {
@@ -302,7 +313,12 @@ export function ReasoningSummary({
   };
 
   const onKindsKeyDown = (event: React.KeyboardEvent) => {
-    const next = moveIndex(event.key, kindFocus, kindTotals.length, kindColumns);
+    const next = moveIndex(
+      event.key,
+      kindFocus,
+      kindTotals.length,
+      gridColumns(event.currentTarget.closest('ul'), 2)
+    );
     if (next === null) {
       return;
     }
@@ -339,9 +355,11 @@ export function ReasoningSummary({
             <Skeleton height={12} width={32} radius="sm" />
           </div>
           <Skeleton className={classes.barSkeleton} radius="sm" />
-          <div className={classes.kinds}>
-            <Skeleton height={12} width="70%" radius="sm" className={classes.kindSkeleton} />
-            <Skeleton height={12} width="60%" radius="sm" className={classes.kindSkeleton} />
+          <div className={classes.grow}>
+            <div className={classes.kinds}>
+              <Skeleton height={12} width="70%" radius="sm" className={classes.kindSkeleton} />
+              <Skeleton height={12} width="60%" radius="sm" className={classes.kindSkeleton} />
+            </div>
           </div>
         </div>
       </Paper>
@@ -532,12 +550,8 @@ export function ReasoningSummary({
                       )}
                       {facts.length > 0 && (
                         <p className={classes.facts}>
-                          {facts.map((fact, factIndex) => (
-                            <span
-                              key={fact}
-                              className={classes.fact}
-                              data-first={factIndex === 0 || undefined}
-                            >
+                          {facts.map((fact) => (
+                            <span key={fact} className={classes.fact}>
                               {fact}
                             </span>
                           ))}
