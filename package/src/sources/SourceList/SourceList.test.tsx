@@ -31,7 +31,7 @@ describe('sources/SourceList', () => {
     expect(screen.getByText('Offsite plan – shortlist and budget')).toBeInTheDocument();
     expect(screen.getByText('en.wikipedia.org')).toBeInTheDocument();
     expect(screen.queryByText('Two linked houses in Alfama')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Show 2 more sources' })).toHaveTextContent('+2more');
+    expect(screen.getByRole('button', { name: '+2 more sources' })).toHaveTextContent('+2more');
     expect(screen.getByRole('link', { name: /Offsite plan/ })).toHaveAttribute(
       'href',
       'https://notion.so/a'
@@ -41,19 +41,19 @@ describe('sources/SourceList', () => {
   it('fits two cards under 480px and one under 280px', async () => {
     restore = setElementWidth(360);
     const { unmount } = render(<SourceList sources={SOURCES} />);
-    expect(await screen.findByRole('button', { name: 'Show 3 more sources' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '+3 more sources' })).toBeInTheDocument();
     unmount();
     restore();
     restore = setElementWidth(260);
     render(<SourceList sources={SOURCES} />);
-    expect(await screen.findByRole('button', { name: 'Show 4 more sources' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '+4 more sources' })).toBeInTheDocument();
   });
 
   it('opens the hidden sources from the +N tile', async () => {
     restore = setElementWidth(640);
     const onSourceClick = jest.fn();
     render(<SourceList sources={SOURCES} onSourceClick={onSourceClick} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Show 2 more sources' }));
+    await userEvent.click(screen.getByRole('button', { name: '+2 more sources' }));
     await userEvent.click(await screen.findByText('Direct flights from Berlin'));
     expect(onSourceClick).toHaveBeenCalledWith(SOURCES[4]);
   });
@@ -67,9 +67,7 @@ describe('sources/SourceList', () => {
       .closest('[data-layout]') as HTMLElement;
     expect(slack).toHaveAttribute('data-active');
     expect(screen.getByRole('link', { name: /Offsite plan/ })).toHaveAttribute('data-dimmed');
-    expect(screen.getByRole('button', { name: 'Show 2 more sources' })).toHaveAttribute(
-      'data-active'
-    );
+    expect(screen.getByRole('button', { name: '+2 more sources' })).toHaveAttribute('data-active');
     fireEvent.mouseEnter(slack);
     expect(onActiveChange).toHaveBeenLastCalledWith('b');
     fireEvent.mouseLeave(slack);
@@ -89,13 +87,33 @@ describe('sources/SourceList', () => {
     const chip = screen.getByRole('link', { name: /Notion.*1.*Offsite plan/ });
     expect(chip).toHaveAttribute('data-layout', 'chips');
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
-    expect(await screen.findByRole('button', { name: 'Show 2 more sources' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '+2 more sources' })).toBeInTheDocument();
+  });
+
+  it('folds the chips that do not fit the width into +N', async () => {
+    restore = setElementWidth(360);
+    const offsetWidth = jest
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockReturnValue(100);
+    render(<SourceList sources={SOURCES} layout="chips" />);
+    expect(await screen.findByRole('button', { name: '+3 more sources' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    offsetWidth.mockRestore();
+  });
+
+  it('tells that a source link opens in a new tab', () => {
+    restore = setElementWidth(640);
+    render(<SourceList sources={SOURCES} />);
+    expect(
+      screen.getByRole('link', { name: /Offsite plan.*opens in a new tab/ })
+    ).toBeInTheDocument();
   });
 
   it('lists every source as a row in the list layout', () => {
     restore = setElementWidth(360);
-    render(<SourceList sources={SOURCES} layout="list" />);
+    const { container } = render(<SourceList sources={SOURCES} layout="list" />);
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(container.firstElementChild).not.toHaveAttribute('data-narrow');
     expect(screen.queryByRole('button', { name: /more sources/ })).toBeNull();
   });
 

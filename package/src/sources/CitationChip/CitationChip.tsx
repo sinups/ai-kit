@@ -107,10 +107,15 @@ export function CitationChip({
 
   const toggle = () => {
     hoverClose.clear();
+    if (withPreview && openedBy === 'click') {
+      close();
+      dismissed.current = true;
+      return;
+    }
     dismissed.current = false;
     setPointed(true);
     if (withPreview) {
-      setOpenedBy((current) => (current === 'click' ? 'hover' : 'click'));
+      setOpenedBy('click');
     }
   };
 
@@ -168,7 +173,12 @@ export function CitationChip({
     >
       <Popover.Target>{chip}</Popover.Target>
       <Popover.Dropdown ref={dropdownRef} onMouseEnter={point} onMouseLeave={leave}>
-        <SourcePreviewList items={cited} onSourceClick={onSourceClick} onNavigate={navigate} />
+        <SourcePreviewList
+          items={cited}
+          newTabLabel={labels.newTab}
+          onSourceClick={onSourceClick}
+          onNavigate={navigate}
+        />
       </Popover.Dropdown>
     </Popover>
   );

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, Box, Popover, Skeleton, UnstyledButton, VisuallyHidden } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { cx } from '../../utils/cx';
@@ -13,6 +13,7 @@ import classes from './SourceList.module.css';
 
 const WIDE = 480;
 const NARROW = 280;
+const LIST_NARROW = 320;
 const SUMMARY_ICONS = 3;
 
 export type SourceListLayout = 'row' | 'chips' | 'list';
@@ -20,9 +21,9 @@ export type SourceListLayout = 'row' | 'chips' | 'list';
 export interface SourceListProps {
   /** Sources in the order they are numbered, from 1 */
   sources: Source[];
-  /** `row` shows numbered cards side by side and a `+N` tile with the rest; `chips` shows compact chips with the site and number that wrap; `list` shows every source as a row. Default `row` */
+  /** `row` shows numbered cards side by side and a `+N` tile with the rest; `chips` shows one line of compact chips with the site and number, and the chips that do not fit go into `+N`; `list` shows every source as a row. Default `row` */
   layout?: SourceListLayout;
-  /** Most cards in a row or chips before the `+N` tile; in a row fewer fit under 480px and 280px of width. Default `3` */
+  /** Most cards in a row or chips before the `+N` tile; in a row fewer fit under 480px and 280px of width, and chips that do not fit the width go into `+N`. Default `3` */
   maxVisible?: number;
   /** Ids of the sources to light, for example the ones the pointed citation cites */
   activeIds?: string[];
@@ -73,15 +74,53 @@ function visibleCount(
   layout: SourceListLayout,
   width: number,
   maxVisible: number,
-  total: number
+  total: number,
+  chipsFit: number | null = null
 ): number {
   if (layout === 'list') {
     return total;
   }
   const fit =
-    layout === 'chips' || width === 0 || width >= WIDE ? maxVisible : width >= NARROW ? 2 : 1;
+    layout === 'chips'
+      ? (chipsFit ?? maxVisible)
+      : width === 0 || width >= WIDE
+        ? maxVisible
+        : width >= NARROW
+          ? 2
+          : 1;
   const columns = Math.max(1, Math.min(maxVisible, fit));
   return total > columns ? columns : total;
+}
+
+function fitChips(measure: HTMLElement, width: number, total: number): number | null {
+  const chips = Array.from(measure.children) as HTMLElement[];
+  const more = chips.pop();
+  if (!more || width === 0 || chips.every((chip) => chip.offsetWidth === 0)) {
+    return null;
+  }
+  const gap = parseFloat(getComputedStyle(measure).columnGap) || 0;
+  let used = 0;
+  let fit = 0;
+  for (const chip of chips) {
+    const next = used + (fit > 0 ? gap : 0) + chip.offsetWidth;
+    const reserve = total > fit + 1 ? gap + more.offsetWidth : 0;
+    if (next + reserve > width) {
+      break;
+    }
+    used = next;
+    fit += 1;
+  }
+  return Math.max(1, fit);
+}
+
+function ChipContent({ source, number }: NumberedSource) {
+  return (
+    <>
+      <SourceFavicon source={source} className={classes.glyph} />
+      <span className={classes.siteName}>{getSourceSite(source)}</span>
+      <span className={classes.number}>{number}</span>
+    </>
+  );
 }
 
 function SourceCard({
@@ -89,6 +128,7 @@ function SourceCard({
   layout,
   active,
   dimmed,
+  newTabLabel,
   onSourceClick,
   onActiveChange,
 }: {
@@ -96,6 +136,7 @@ function SourceCard({
   layout: SourceListLayout;
   active: boolean;
   dimmed: boolean;
+  newTabLabel: string;
   onSourceClick?: (source: Source) => void;
   onActiveChange?: (id: string | null) => void;
 }) {
@@ -105,9 +146,7 @@ function SourceCard({
   const content =
     layout === 'chips' ? (
       <>
-        <SourceFavicon source={source} className={classes.glyph} />
-        <span className={classes.siteName}>{site}</span>
-        <span className={classes.number}>{number}</span>
+        <ChipContent {...item} />
         <VisuallyHidden>{source.title}</VisuallyHidden>
       </>
     ) : layout === 'list' ? (
@@ -151,6 +190,7 @@ function SourceCard({
     return (
       <Box component="a" {...shared} href={href} target="_blank" rel="noopener noreferrer">
         {content}
+        <VisuallyHidden>{` (${newTabLabel})`}</VisuallyHidden>
       </Box>
     );
   }
@@ -180,11 +220,19 @@ export function SourceList({
   const labels = resolveSourcesLabels(labelsProp);
   const { ref, width } = useElementSize();
   const [moreOpened, setMoreOpened] = useState(false);
+  const [chipsFit, setChipsFit] = useState<number | null>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
   const numbered: NumberedSource[] = sources.map((source, index) => ({
     source,
     number: index + 1,
   }));
-  const shown = visibleCount(layout, width, maxVisible, numbered.length);
+  const measured = layout === 'chips' && !error && numbered.length > 0;
+  useIsomorphicEffect(() => {
+    setChipsFit(
+      measured && measureRef.current ? fitChips(measureRef.current, width, numbered.length) : null
+    );
+  });
+  const shown = visibleCount(layout, width, maxVisible, numbered.length, chipsFit);
   const visible = numbered.slice(0, shown);
   const hidden = numbered.slice(shown);
   const lit = new Set(activeIds ?? []);
@@ -245,6 +293,7 @@ export function SourceList({
               layout={layout}
               active={lit.has(item.source.id)}
               dimmed={anyLit && !lit.has(item.source.id)}
+              newTabLabel={labels.newTab}
               onSourceClick={onSourceClick}
               onActiveChange={onActiveChange}
             />
@@ -279,6 +328,7 @@ export function SourceList({
               <Popover.Dropdown>
                 <SourcePreviewList
                   items={hidden}
+                  newTabLabel={labels.newTab}
                   onSourceClick={onSourceClick}
                   onNavigate={() => setMoreOpened(false)}
                 />
@@ -296,10 +346,24 @@ export function SourceList({
       className={cx(classes.root, className)}
       style={{ ...style, '--source-list-columns': columns } as React.CSSProperties}
       data-loading={loading || undefined}
+      data-narrow={(width > 0 && width < LIST_NARROW) || undefined}
       aria-busy={loading || undefined}
     >
       {withSummary && <SourceSummary sources={sources} pagesRead={pagesRead} labels={labels} />}
       {body}
+      {measured && (
+        <div ref={measureRef} className={classes.measure} aria-hidden="true">
+          {numbered.slice(0, maxVisible).map((item) => (
+            <span key={item.source.id} className={classes.card} data-layout="chips">
+              <ChipContent {...item} />
+            </span>
+          ))}
+          <span className={cx(classes.card, classes.more)} data-layout="chips">
+            <span className={classes.moreCount}>{labels.more(numbered.length)}</span>
+            <span className={classes.moreCaption}>{labels.moreCaption}</span>
+          </span>
+        </div>
+      )}
       <VisuallyHiddenStatus>{loading ? labels.loading : ''}</VisuallyHiddenStatus>
     </Box>
   );

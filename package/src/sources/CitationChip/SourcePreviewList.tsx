@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, UnstyledButton } from '@mantine/core';
+import { Box, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import { SourceFavicon } from '../SourceFavicon';
 import { getSourceHost, getSourceHref, type NumberedSource } from '../sources';
 import type { Source } from '../types';
@@ -7,6 +7,7 @@ import classes from './CitationChip.module.css';
 
 export interface SourcePreviewListProps {
   items: NumberedSource[];
+  newTabLabel: string;
   onSourceClick?: (source: Source) => void;
   onNavigate?: () => void;
 }
@@ -30,7 +31,12 @@ function PreviewBody({ source, number }: NumberedSource) {
   );
 }
 
-export function SourcePreviewList({ items, onSourceClick, onNavigate }: SourcePreviewListProps) {
+export function SourcePreviewList({
+  items,
+  newTabLabel,
+  onSourceClick,
+  onNavigate,
+}: SourcePreviewListProps) {
   return (
     <ul className={classes.previewList}>
       {items.map((item) => {
@@ -57,6 +63,7 @@ export function SourcePreviewList({ items, onSourceClick, onNavigate }: SourcePr
                 onClick={onNavigate}
               >
                 <PreviewBody {...item} />
+                <VisuallyHidden>{` (${newTabLabel})`}</VisuallyHidden>
               </Box>
             ) : (
               <div className={classes.previewItem} data-static>

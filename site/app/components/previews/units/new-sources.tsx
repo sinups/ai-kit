@@ -5,6 +5,7 @@ import { SegmentedControl, Stack, Text } from "@mantine/core";
 import {
   CitationChip,
   CitedText,
+  MessageActions,
   SourceList,
   getMessageSources,
   type CitedSegment,
@@ -268,6 +269,12 @@ export function renderNewSourcesPreview(previewId: string): ReactNode | undefine
               display="name"
               sourcesPosition="top"
               sourcesLayout="row"
+            />
+            <MessageActions
+              messageRole="assistant"
+              text={OFFSITE_ANSWER.map((segment) => segment.text).join("")}
+              visibility="always"
+              onFeedback={() => undefined}
             />
           </Stack>
         </Frame>

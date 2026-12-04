@@ -40,7 +40,7 @@ export interface SourcesLabels {
   more: (count: number) => string;
   /** Caption under the count on that tile */
   moreCaption: string;
-  /** Accessible name of that tile */
+  /** Accessible name of that tile; it starts with the visible `+N more` */
   showMore: (count: number) => string;
   /** Head line of a source list: `3 sources · 12 pages read` */
   summary: (count: number, pagesRead?: number) => string;
@@ -52,4 +52,6 @@ export interface SourcesLabels {
   empty: string;
   /** Announced while sources load */
   loading: string;
+  /** Read after a source link that opens in a new tab */
+  newTab: string;
 }

@@ -9,6 +9,8 @@ import {
 } from './sources';
 import type { Source } from './types';
 
+const SCRIPT_URL = ['javascript', 'alert(1)'].join(':');
+
 const SOURCES: Source[] = [
   { id: 'a', title: 'Offsite plan', site: 'Notion', url: 'https://www.notion.so/plan' },
   { id: 'b', title: 'Team channel', url: 'https://app.slack.com/c/1' },
@@ -25,8 +27,8 @@ describe('sources/sources', () => {
 
   it('links only http and https addresses', () => {
     expect(getSourceHref(SOURCES[0])).toBe('https://www.notion.so/plan');
-    expect(getSourceHref({ id: 'x', title: 'x', url: 'javascript:alert(1)' })).toBeUndefined();
-    expect(getSourceSite({ id: 'x', title: 'Bad', url: 'javascript:alert(1)' })).toBe('Bad');
+    expect(getSourceHref({ id: 'x', title: 'x', url: SCRIPT_URL })).toBeUndefined();
+    expect(getSourceSite({ id: 'x', title: 'Bad', url: SCRIPT_URL })).toBe('Bad');
   });
 
   it('numbers cited sources by their order and skips unknown and repeated ids', () => {

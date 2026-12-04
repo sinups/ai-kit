@@ -5,7 +5,7 @@ export const DEFAULT_SOURCES_LABELS: SourcesLabels = {
   sources: 'Sources',
   more: (count) => `+${count}`,
   moreCaption: 'more',
-  showMore: (count) => `Show ${formatCount(count, 'more source', 'more sources')}`,
+  showMore: (count) => `+${count} more ${count === 1 ? 'source' : 'sources'}`,
   summary: (count, pagesRead) =>
     pagesRead === undefined
       ? formatCount(count, 'source', 'sources')
@@ -15,6 +15,7 @@ export const DEFAULT_SOURCES_LABELS: SourcesLabels = {
   citationMore: (count) => `+${count}`,
   empty: 'No sources',
   loading: 'Loading sources',
+  newTab: 'opens in a new tab',
 };
 
 export function resolveSourcesLabels(labels?: Partial<SourcesLabels>): SourcesLabels {

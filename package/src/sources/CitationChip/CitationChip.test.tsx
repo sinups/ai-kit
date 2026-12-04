@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import React from 'react';
 import { render, screen } from '@mantine-tests/core';
 import { act, fireEvent, waitFor } from '@testing-library/react';
@@ -67,6 +69,22 @@ describe('sources/CitationChip', () => {
     await waitFor(() => expect(screen.queryByRole('link')).toBeNull());
     await waitFor(() => expect(chip).toHaveFocus());
     expect(chip).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes its preview on a second tap', async () => {
+    render(<CitationChip sources={SOURCES} ids={['a']} />);
+    const chip = screen.getByRole('button', { name: /Source 1/ });
+    await userEvent.click(chip);
+    expect(await screen.findByRole('link', { name: /Offsite plan/ })).toBeInTheDocument();
+    await userEvent.click(chip);
+    await waitFor(() => expect(screen.queryByRole('link')).toBeNull());
+  });
+
+  it('keeps the touch zone inside its line so chips on two lines do not overlap', () => {
+    const css = readFileSync(join(__dirname, 'CitationChip.module.css'), 'utf8');
+    const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
+    expect(coarse).toMatch(/inset-block: 0;/);
+    expect(coarse).toMatch(/inset-inline: min\(0px, calc\(\(100% - rem\(40px\)\) \/ 2\)\);/);
   });
 
   it('calls onSourceClick instead of linking', async () => {

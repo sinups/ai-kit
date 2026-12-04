@@ -26,7 +26,7 @@ export function AnswerSources() {
         type: "usage",
         title: "Usage",
         content:
-          'SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 280px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows compact chips with the favicon, the site and the number that wrap onto more lines, for the foot of a cited answer; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site. A card is a link that opens a safe `http(s)` url in a new tab; pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, with the `+N` tile, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.',
+          'SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 280px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows one line of compact chips with the favicon, the site and the number, for the foot of a cited answer: chips that do not fit the measured width go into a `+N more` chip, at most `maxVisible` show; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site; under 320px of width the trailing site is hidden. A card is a link that opens a safe `http(s)` url in a new tab, and screen readers hear "opens in a new tab" (`labels.newTab`); pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, with the `+N` tile, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.',
       },
       {
         type: "example",
@@ -149,7 +149,7 @@ export function CachingAnswer() {
       },
       {
         type: "example",
-        title: "Answer with sources on top",
+        title: "Answer with sources on top and actions",
         previewId: "CitedText/answer",
         code: `<Stack gap="md">
   <Text size="sm" fw={500}>Where should we hold the team offsite in Lisbon?</Text>
@@ -159,6 +159,12 @@ export function CachingAnswer() {
     display="name"
     sourcesPosition="top"
     sourcesLayout="row"
+  />
+  <MessageActions
+    messageRole="assistant"
+    text={answerText}
+    visibility="always"
+    onFeedback={sendFeedback}
   />
 </Stack>`,
       },
@@ -201,7 +207,8 @@ export const guides: UnitGuides = {
     ],
     accessibility: [
       "The cards are a list named by `labels.sources`; each card is a link or a button whose name is its site, number and title",
-      'The +N tile is a button named "Show 3 more sources"; its popover traps focus while open',
+      'The +N tile is a button named "+3 more sources", which starts with its visible text; its popover traps focus while open',
+      'A source link that opens in a new tab ends its name with "(opens in a new tab)" (`labels.newTab`)',
       "A chip in the chips layout carries the title as visually hidden text, so its name is the site, number and title",
       'An error is a Mantine `Alert` with an icon and `role="alert"`, so it is announced and recognisable without color',
       "Focusing a card lights it and reports it through `onActiveChange`, like pointing at it",
@@ -216,7 +223,8 @@ export const guides: UnitGuides = {
     responsive: [
       "Uses the width of the list, not the viewport: three cards from 480px, two from 280px, one below; the rest go into the +N tile",
       "Titles take two lines and end with an ellipsis",
-      "Chips wrap onto more lines and grow to 40px on touch screens",
+      "Chips stay on one line: those that do not fit the width go into the `+N more` chip. On touch screens a chip keeps its 28px (Modern) or 24px (Default) look and gets a 40px hit area",
+      "In the list layout the trailing site is hidden under 320px of width, so the title keeps the row",
       "Cards are taller than 40px, so they are touch targets as they are; hover tints apply only to a mouse",
       "The Modern look draws the cards on the tool surface with a hairline shadow ring, 10px numbers and an 8px radius; Default draws them with a 1px border",
     ],
@@ -258,7 +266,8 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "Sits inline in text of any width; the preview is 300px wide and never wider than the screen",
-      "Tap opens the preview on touch screens, tap outside closes it",
+      "Tap opens the preview on touch screens; a second tap on the chip or a tap outside closes it",
+      "The hit area grows to 40px sideways only and stays inside its line, so chips on two lines never cover each other",
       "In Modern the chip is 18px on a 4.5% tint with a hairline inset edge and a 5px radius, the number marker 16px with 10px digits",
     ],
     notesForAi: [
@@ -313,6 +322,7 @@ export const guides: UnitGuides = {
       "Numbers come from the order of `sources`: reorder sources to renumber, never edit the text",
       'Use `sourcesPosition="top"` with `display="name"` and `sourcesLayout="row"` for a chat answer, the defaults for a research answer',
       'The answer-level caption that names the pointed source ("Tokenwise · cited in 3 sentences") is not part of CitedText; read `onActiveSourceChange` and render it yourself',
+      "A click on a marker pins the same preview as hover. There is no inline quote card with the highlighted passage and Open / Copy quote actions yet; to offer them, handle `onSourceClick` and show the source in your own panel",
       "Control the lit source with `activeSourceId` when another panel (a document viewer) shows the same source",
     ],
   },
@@ -340,16 +350,16 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "source-list": "220px",
-  "SourceList/list": "320px",
-  "SourceList/narrow": "200px",
-  "SourceList/states": "300px",
-  "SourceList/long": "200px",
+  "source-list": "236px",
+  "SourceList/list": "clamp(346px, calc(415px - 5.7vw), 394px)",
+  "SourceList/narrow": "212px",
+  "SourceList/states": "clamp(284px, calc(313px - 2.4vw), 304px)",
+  "SourceList/long": "212px",
   "SourceList/chips": "160px",
-  "SourceList/from-message": "200px",
-  "citation-chip": "260px",
-  "CitationChip/numbers": "260px",
-  "cited-text": "620px",
-  "CitedText/answer": "640px",
-  "CitedText/controlled": "520px",
+  "SourceList/from-message": "clamp(226px, calc(260px - 2.9vw), 250px)",
+  "citation-chip": "clamp(152px, calc(209px - 4.8vw), 192px)",
+  "CitationChip/numbers": "clamp(172px, calc(201px - 2.4vw), 192px)",
+  "cited-text": "clamp(326px, calc(575px - 20.7vw), 500px)",
+  "CitedText/answer": "clamp(396px, calc(662px - 22.1vw), 582px)",
+  "CitedText/controlled": "clamp(302px, calc(556px - 21.2vw), 480px)",
 };
