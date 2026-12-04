@@ -55,6 +55,16 @@ export const TOOL_APPROVAL_COMPONENT_TOKENS = {
     description:
       'Display of the request sentence of the approval card: flex lays the names out as chips, block as running text',
   },
+  'tool-approval-sentence-font-size': {
+    component: 'ToolApprovalCard',
+    kind: 'length',
+    description: 'Font size of the request sentence of the approval card',
+  },
+  'tool-approval-sentence-line-height': {
+    component: 'ToolApprovalCard',
+    kind: 'length',
+    description: 'Line height of the request sentence of the approval card',
+  },
   'tool-approval-sentence-color': {
     component: 'ToolApprovalCard',
     kind: 'color',

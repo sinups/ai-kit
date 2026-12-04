@@ -124,8 +124,8 @@
   gap: rem(6px);
   margin: 0;
   min-width: 0;
-  font-size: var(--ae-font-size-sm);
-  line-height: var(--ae-line-height-sm);
+  font-size: var(--ae-tool-approval-sentence-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-tool-approval-sentence-line-height, var(--ae-line-height-sm));
   color: var(--ae-tool-approval-sentence-color, var(--ae-fg));
   overflow-wrap: anywhere;
 }

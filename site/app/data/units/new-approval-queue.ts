@@ -143,7 +143,7 @@ export const guides: UnitGuides = {
     notesForAi: [
       'Add an item as open (`decision: null`) the moment the agent asks, with `holds` for the steps of the run that wait for it; set `decision` when your backend confirms the answer',
       'Never remove a decided item: the Decided list is the record of what the person allowed or declined',
-      'Keep `title` to what exactly happens (`Email 1,284 trial users`) and `reason` to why it needs a person, in one line each. The title heads the card on top in place of the sentence `Agent wants to use tool`, and the agent, the tool and `at` move to a muted line in the card; a `cardLabels.sentence` of the host wins over the title',
+      'Keep `title` to what exactly happens (`Email 1,284 trial users`) and `reason` to why it needs a person, in one line each. The title heads the card on top as written, in place of the sentence `Agent wants to use tool`; under it come a muted line with the agent, the tool and `at`, then `reason`, then the arguments and `details`. A `cardLabels.sentence` of the host wins over the title',
       'The pager shows only while two or more requests are open',
       'Put the change itself in `details`: a `DiffView` for a file, a `Markdown` block for a message; `params` are read like in `ToolApprovalCard`',
       'Return the request promise from `onDecide` so the button waits; do not fake the wait with a timer',
@@ -166,13 +166,13 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  'approval-queue': '920px',
+  'approval-queue': '1010px',
   'ApprovalQueue/one': '700px',
-  'ApprovalQueue/decided': '560px',
-  'ApprovalQueue/provider': '560px',
-  'ApprovalQueue/empty': '400px',
-  'ApprovalQueue/loading': '410px',
-  'ApprovalQueue/error': '340px',
+  'ApprovalQueue/decided': '620px',
+  'ApprovalQueue/provider': '620px',
+  'ApprovalQueue/empty': '440px',
+  'ApprovalQueue/loading': '470px',
+  'ApprovalQueue/error': '410px',
   'ApprovalQueue/long': '1140px',
-  'ApprovalQueue/narrow': '920px',
+  'ApprovalQueue/narrow': '1010px',
 };

@@ -99,7 +99,7 @@ const STATUS: Record<ApprovalQueueStatus, AgentUiStatus> = {
 
 const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
-const PLACEHOLDER = /\{(agent|tool|server)\}/;
+const TITLE_SENTENCE = '{agent}';
 
 const EMPTY_ITEMS: ApprovalQueueItem[] = [];
 const EMPTY_PARTS: ToolPart[] = [];
@@ -108,17 +108,25 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === 'object' && value !== null && 'then' in value;
 }
 
+function isTitled(
+  item: ApprovalQueueItem,
+  cardLabels: Partial<ToolApprovalCardLabels> | undefined
+) {
+  return Boolean(item.title) && cardLabels?.sentence === undefined;
+}
+
 function labelsForCard(
   item: ApprovalQueueItem,
   cardLabels: Partial<ToolApprovalCardLabels> | undefined
-): Partial<ToolApprovalCardLabels> | undefined {
+): Partial<ToolApprovalCardLabels> {
   const own: Partial<ToolApprovalCardLabels> = { ...cardLabels };
   if (item.agent) {
     own.agent = item.agent;
   }
-  if (item.title && cardLabels?.sentence === undefined && !PLACEHOLDER.test(item.title)) {
-    own.sentence = item.title;
-    own.sentenceWithoutServer = item.title;
+  if (isTitled(item, cardLabels) && item.title) {
+    own.sentence = TITLE_SENTENCE;
+    own.sentenceWithoutServer = TITLE_SENTENCE;
+    own.agent = item.title;
   }
   return own;
 }
@@ -172,7 +180,7 @@ function DecidedRow({
           {decision === 'declined' ? (
             <StatusBadge status="error" size="xs" withIcon={false} label={outcome} />
           ) : (
-            outcome
+            <span className={classes.rowOutcomeText}>{outcome}</span>
           )}
           {item.at && (
             <>
@@ -371,7 +379,11 @@ export const ApprovalQueue = memo(function ApprovalQueue({
   }[status];
   const layers = Math.min(Math.max(pending.length - 1, 0), 2);
   const holds = current?.holds ?? [];
-  const titled = Boolean(current && labelsForCard(current, cardLabels)?.sentence === current.title);
+  const titled = Boolean(current && isTitled(current, cardLabels));
+  const currentRows = useMemo(
+    () => (current ? readApprovalParams(current.params, { schema: current.schema, locale }) : []),
+    [current, locale]
+  );
   const meta: React.ReactNode[] = [];
   if (current && titled) {
     meta.push(
@@ -455,8 +467,6 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                 <ToolApprovalCard
                   tool={current.tool}
                   server={current.server}
-                  params={current.params}
-                  schema={current.schema}
                   risk={current.risk}
                   locale={locale}
                   shortcuts={shortcuts}
@@ -468,10 +478,23 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                     current.allowAlways === false ? undefined : answer(current, 'always')
                   }
                 >
-                  {(current.reason || current.details || meta.length > 0) && (
+                  {(current.reason ||
+                    current.details ||
+                    meta.length > 0 ||
+                    currentRows.length > 0) && (
                     <div className={classes.cardExtra}>
                       {meta.length > 0 && <div className={classes.meta}>{meta}</div>}
                       {current.reason && <div className={classes.reason}>{current.reason}</div>}
+                      {currentRows.length > 0 && (
+                        <dl className={classes.cardParams}>
+                          {currentRows.map((row) => (
+                            <React.Fragment key={row.path}>
+                              <dt className={classes.paramName}>{row.label}</dt>
+                              <dd className={classes.paramValue}>{row.value}</dd>
+                            </React.Fragment>
+                          ))}
+                        </dl>
+                      )}
                       {current.details}
                     </div>
                   )}

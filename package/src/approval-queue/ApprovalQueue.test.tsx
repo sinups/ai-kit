@@ -176,6 +176,28 @@ describe('approval-queue/ApprovalQueue', () => {
     expect(screen.getByRole('group', { name: 'Coder asks for Edit' })).toBeInTheDocument();
   });
 
+  it('heads the card with the title as written and puts the meta and the reason before the arguments', () => {
+    render(
+      <ApprovalQueue
+        items={[
+          {
+            ...items[1],
+            title: 'Ask {tool} for {agent}',
+            params: { file: 'src/billing/pricing.ts' },
+            at: '1m ago',
+          },
+        ]}
+      />
+    );
+    const card = screen.getByRole('group', { name: 'Ask {tool} for {agent}' });
+    const text = card.textContent ?? '';
+    const order = ['Coder', 'Changes what customers pay from Monday', 'src/billing/pricing.ts'].map(
+      (part) => text.indexOf(part)
+    );
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
   it('leaves the pager out while one request is open', () => {
     render(<ApprovalQueue items={[items[1]]} />);
     expect(screen.getByRole('group', { name: '1 request waiting, 1 of 1' })).toBeInTheDocument();

@@ -128,6 +128,8 @@ export const NEW_APPROVAL_QUEUE_TOKEN_FILES: AeComponentTokenFiles = {
       'empty-icon-gap',
       'status-mark-success-fill',
       'status-mark-success-color',
+      'tool-approval-params-font-size',
+      'tool-approval-params-line-height',
     ],
   },
 };

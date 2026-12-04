@@ -181,6 +181,15 @@
   overflow-wrap: anywhere;
 }
 
+.cardParams {
+  display: grid;
+  grid-template-columns: fit-content(min(40%, rem(180px))) minmax(0, 1fr);
+  gap: rem(6px) var(--ae-space-lg);
+  margin: 0;
+  font-size: var(--ae-tool-approval-params-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-approval-params-line-height, var(--ae-line-height-xs));
+}
+
 .reason {
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
@@ -364,6 +373,12 @@
   gap: rem(4px);
 }
 
+.rowOutcomeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .dot {
   color: var(--ae-fg-faint, var(--ae-fg-subtle));
 }
@@ -446,12 +461,9 @@
     display: none;
   }
 
-  .rowTitle {
-    min-width: 50%;
-  }
-
   .rowOutcome {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+    max-width: 50%;
     min-width: 0;
     overflow: hidden;
   }
@@ -472,8 +484,6 @@
   --ae-approval-queue-after-padding: rem(10px);
   --ae-approval-queue-empty-bg: var(--ae-bg-secondary);
   --ae-approval-queue-empty-min-height: rem(128px);
-  --ae-approval-queue-empty-tile-size: auto;
-  --ae-approval-queue-empty-tile-bg: transparent;
   --ae-approval-queue-empty-icon-size: rem(20px);
   --ae-approval-queue-empty-icon-gap: rem(8px);
   --ae-approval-queue-mark-success-fill: var(--ae-hover);

@@ -85,7 +85,13 @@ function useRun(initial: ApprovalQueueItem[], delay = 600) {
 function Frame({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
   return (
     <div className="flex w-full flex-col pb-4">
-      <div className={narrow ? 'mx-auto w-full max-w-[360px]' : 'mx-auto w-full max-w-[640px]'}>
+      <div
+        className={
+          narrow
+            ? 'mx-auto flex w-full max-w-[360px] flex-col gap-3'
+            : 'mx-auto flex w-full max-w-[640px] flex-col gap-3'
+        }
+      >
         {children}
       </div>
     </div>
