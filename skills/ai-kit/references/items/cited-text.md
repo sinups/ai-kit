@@ -45,7 +45,7 @@ CitedText renders a finished answer where every claim is tied to its sources. Pa
 
 ### Examples
 
-#### Answer with sources on top
+#### Answer with sources on top and actions
 
 ```tsx
 <Stack gap="md">
@@ -56,6 +56,12 @@ CitedText renders a finished answer where every claim is tied to its sources. Pa
     display="name"
     sourcesPosition="top"
     sourcesLayout="row"
+  />
+  <MessageActions
+    messageRole="assistant"
+    text={answerText}
+    visibility="always"
+    onFeedback={sendFeedback}
   />
 </Stack>
 ```
@@ -126,4 +132,5 @@ const [active, setActive] = useState<string | null>(null);
 - Numbers come from the order of `sources`: reorder sources to renumber, never edit the text
 - Use `sourcesPosition="top"` with `display="name"` and `sourcesLayout="row"` for a chat answer, the defaults for a research answer
 - The answer-level caption that names the pointed source ("Tokenwise · cited in 3 sentences") is not part of CitedText; read `onActiveSourceChange` and render it yourself
+- A click on a marker pins the same preview as hover. There is no inline quote card with the highlighted passage and Open / Copy quote actions yet; to offer them, handle `onSourceClick` and show the source in your own panel
 - Control the lit source with `activeSourceId` when another panel (a document viewer) shows the same source

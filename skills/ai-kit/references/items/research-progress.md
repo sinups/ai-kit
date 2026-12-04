@@ -160,11 +160,10 @@ A deep research run as one card. The header names the agent and its model, count
 
 ### Keyboard
 
-- Tab: Stop, then one stop for the source list, then Dig deeper on each open section, then Open report
+- Tab: Stop, then one stop for the source list, then Dig deeper on each open section, then Open report; inside a source card opened from its row, moves between the card's links and stays in the card until it closes
 - ArrowUp / ArrowDown: The previous or next source
 - Home / End: The first or the last source
 - Enter / Space: Opens the card of the focused source and moves focus into it
-- Tab: Inside an open source card: moves between its links; focus stays in the card until it closes
 - Escape: Closes the source card and returns focus to its row
 
 ### Accessibility
@@ -180,7 +179,7 @@ A deep research run as one card. The header names the agent and its model, count
 ### Motion
 
 - A source found after the card mounts and a new citation on a section appear with the kit appear motion: 150ms in Default, a soft 380ms rise in Modern
-- The tint of the source being read and of the section being written changes in 160ms
+- The tint of the source being read and of the section being written changes in 150ms
 - Footer numbers and word counts swap in 160ms when they change
 - Modern: the wire glides to the new pair of source and section in 320ms
 - The list scrolls by whole rows to keep the source being read in view, so no row is cut at the top; smoothly unless reduced motion is on
@@ -189,7 +188,7 @@ A deep research run as one card. The header names the agent and its model, count
 
 ### Responsive behavior
 
-- Default: a bordered card with quiet section boxes and neutral highlights, like the other kit cards; hover, the source being read and the source whose card is open get three distinct fills, the open one also an edge. Modern: a raised card on the tool surface, a model chip, sources on white tiles, the reading row and the writing section tinted with the accent, a thin accent wire between them, raised section cards with soft green checks once written, an accent ring in the footer
+- Default: a bordered card with quiet section boxes and neutral highlights, like the other kit cards; hover, the source being read and the source whose card is open get three distinct fills, the open one also an edge. Modern: a raised card on the tool surface, a model chip, sources on white tiles, the reading row and the writing section tinted with the accent, a thin accent wire between them, raised section cards with soft green checks once written, an accent ring in the footer, and a soft amber wash on the quoted words in the source card
 - Fills its container; at 560px and wider sources and report sit side by side and the source list is as tall as the report, never shorter than `rows` rows
 - Below 560px the report goes under the sources, the source list shows `rows` and a half rows and scrolls, the wire hides, section word counts hide so titles keep their room, and footer counters keep only their icons
 - Below 360px the model chip hides
@@ -205,5 +204,5 @@ A deep research run as one card. The header names the agent and its model, count
 - Pass `startedAt` (and `endedAt` once the run ends) as timestamps; the card counts the time itself, so there is no timer to drive
 - Wire `onStop` to cancelling the run and then set `status` to `stopped`; `onOpen` opens the finished report; `onDeeper(sectionId)` asks the agent for more on one section
 - Give each source an `icon` (a site logo or an icon from your set) so the tiles and citations read at a glance; without it a globe is shown
-- Control the source card with `openSource` and `onOpenSourceChange` when another part of the screen should open it
+- Control the source card with `openSource` and `onOpenSourceChange` when another part of the screen should open it; a card opened from code does not take focus, only one opened from its row does
 - Translate with `labels`; `labels.formatNumber` formats every count

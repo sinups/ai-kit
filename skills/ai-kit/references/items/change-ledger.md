@@ -207,8 +207,8 @@ const [undone, setUndone] = useState<string[]>(["coupon"]);
 ### Motion
 
 - A change that arrives grows in from zero height (380ms on `--ae-ease`) and its content fades in after it, without moving; the rows of the first render do not animate
-- Undo strikes the rows through from left to right (320ms), one after another 110ms apart, and greys out their text and logo
-- Undo, the flags and the marked rows fade in and out (140–160ms); the number of undone changes fades in when it changes
+- Undo strikes the rows through from left to right (320ms), one after another at most 110ms apart and within 140ms for the whole chain, so it ends by 460ms; their text and logo grey out with them
+- Undo, the age, the flags and the marked rows fade in and out (150–160ms); the number of undone changes fades in when it changes
 - Reduced motion turns it off: rows appear, the strike line is there at once, nothing fades
 
 ### Responsive behavior
@@ -224,6 +224,7 @@ const [undone, setUndone] = useState<string[]>(["coupon"]);
 - Add a row only after the change really happened in the other system, with a stable `id`, the real time in `at` and the system's name
 - Write `action` as a short past-tense verb with its object ("Changed price") and `target` as the thing changed ("Pro plan")
 - Fill `change` with the value before and after when there is one, otherwise one line of `detail`
+- Put the brand logo of the system in `icon` (an SVG node of about 16px); without it the tile shows the first letter of `system`
 - Set `reversible: false` on what cannot be taken back – a sent email, a published post – and `dependsOn` on changes that rely on another one
 - Make `onUndo` and `onRedo` really revert the changes and reject with a readable message when they fail; do not pass them when you cannot revert
 - Use one ledger per run or per task, not one per change

@@ -851,6 +851,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-approval-tile-radius` | length | ToolApprovalCard | no |  | Corner radius of the icon tile of the approval card |
 | `tool-approval-tile-icon-size` | length | ToolApprovalCard | no |  | Size of the icon inside the tile of the approval card |
 | `tool-approval-sentence-display` | other | ToolApprovalCard | no |  | Display of the request sentence of the approval card: flex lays the names out as chips, block as running text |
+| `tool-approval-sentence-font-size` | length | ToolApprovalCard | no |  | Font size of the request sentence of the approval card |
+| `tool-approval-sentence-line-height` | length | ToolApprovalCard | no |  | Line height of the request sentence of the approval card |
 | `tool-approval-sentence-color` | color | ToolApprovalCard | no |  | Color of the words of the request sentence around the names |
 | `tool-approval-name-font-weight` | number | ToolApprovalCard | no |  | Font weight of the agent, tool and server names in the request sentence |
 | `tool-approval-chip-display` | other | ToolApprovalCard | no |  | Display of the tool and server names in the request sentence |
@@ -1347,6 +1349,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `research-progress-head-height` | length | ResearchProgress | no |  | Minimum height of the header with the agent, the time and Stop |
 | `research-progress-head-padding` | length | ResearchProgress | no |  | Padding of the header with the agent, the time and Stop |
 | `research-progress-inline` | length | ResearchProgress | no |  | Side padding of the error row under the header |
+| `research-progress-mark-bg` | color | ResearchProgress | no |  | Background of the highlighted words in the quoted passage of the source card |
+| `research-progress-mark-color` | color | ResearchProgress | no |  | Text color of the highlighted words in the quoted passage |
+| `research-progress-mark-padding` | length | ResearchProgress | no |  | Padding around the highlighted words in the quoted passage |
+| `research-progress-mark-radius` | length | ResearchProgress | no |  | Corner radius of the highlighted words in the quoted passage |
 | `research-progress-model-bg` | color | ResearchProgress | no |  | Background of the model chip after the agent name |
 | `research-progress-model-radius` | length | ResearchProgress | no |  | Corner radius of the model chip after the agent name |
 | `research-progress-number-color` | color | ResearchProgress | no |  | Color of the numbers in the footer counters |

@@ -3004,6 +3004,16 @@ var TOOL_APPROVAL_COMPONENT_TOKENS = {
     kind: "other",
     description: "Display of the request sentence of the approval card: flex lays the names out as chips, block as running text"
   },
+  "tool-approval-sentence-font-size": {
+    component: "ToolApprovalCard",
+    kind: "length",
+    description: "Font size of the request sentence of the approval card"
+  },
+  "tool-approval-sentence-line-height": {
+    component: "ToolApprovalCard",
+    kind: "length",
+    description: "Line height of the request sentence of the approval card"
+  },
   "tool-approval-sentence-color": {
     component: "ToolApprovalCard",
     kind: "color",
@@ -5531,6 +5541,26 @@ var NEW_RESEARCH_COMPONENT_TOKENS = {
     component: "ResearchProgress",
     kind: "length",
     description: "Side padding of the error row under the header"
+  },
+  "research-progress-mark-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of the highlighted words in the quoted passage of the source card"
+  },
+  "research-progress-mark-color": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Text color of the highlighted words in the quoted passage"
+  },
+  "research-progress-mark-padding": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Padding around the highlighted words in the quoted passage"
+  },
+  "research-progress-mark-radius": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Corner radius of the highlighted words in the quoted passage"
   },
   "research-progress-model-bg": {
     component: "ResearchProgress",

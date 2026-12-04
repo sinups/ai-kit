@@ -89,7 +89,8 @@ Caching cuts time to first token by up to{" "}
 ### Responsive behavior
 
 - Sits inline in text of any width; the preview is 300px wide and never wider than the screen
-- Tap opens the preview on touch screens, tap outside closes it
+- Tap opens the preview on touch screens; a second tap on the chip or a tap outside closes it
+- The hit area grows to 40px sideways only and stays inside its line, so chips on two lines never cover each other
 - In Modern the chip is 18px on a 4.5% tint with a hairline inset edge and a 5px radius, the number marker 16px with 10px digits
 
 ### Notes for AI
