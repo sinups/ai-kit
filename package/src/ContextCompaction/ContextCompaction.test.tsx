@@ -210,6 +210,24 @@ describe('ContextCompaction', () => {
     expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
   });
 
+  it('keeps a card closed with Enter closed when the pointer passes over the focused row', async () => {
+    const user = userEvent.setup({ delay: null });
+    render(<ContextCompaction entries={WITH_SUMMARY} limit={200_000} />);
+
+    const summary = screen.getByRole('listitem', { name: /^Summary, Summary – bug found/ });
+    await user.tab();
+    await user.keyboard('{ArrowUp}');
+    expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
+
+    await user.keyboard('{Enter}{Enter}');
+    expect(screen.queryByText('10 entries in one summary')).not.toBeInTheDocument();
+
+    fireEvent.pointerEnter(summary, { pointerType: 'mouse' });
+    fireEvent.pointerLeave(summary, { pointerType: 'mouse' });
+    expect(summary).toHaveFocus();
+    expect(screen.queryByText('10 entries in one summary')).not.toBeInTheDocument();
+  });
+
   it('does not repeat the kind when the label already names it', () => {
     render(<ContextCompaction entries={ENTRIES} limit={200_000} />);
 

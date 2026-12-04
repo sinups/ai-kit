@@ -450,7 +450,8 @@ export const ContextCompaction = memo(function ContextCompaction({
         onPointerLeave={(event) => {
           if (event.pointerType !== 'touch') {
             setHoverId(null);
-            if (dismissedId === entry.id) {
+            const keyboardHere = keyboardFocus && event.currentTarget === document.activeElement;
+            if (dismissedId === entry.id && !keyboardHere) {
               setDismissedId(null);
             }
           }
@@ -626,7 +627,7 @@ export const ContextCompaction = memo(function ContextCompaction({
         </span>
       </div>
 
-      <ScrollArea.Autosize
+      <ScrollArea
         className={classes.scroll}
         classNames={{ content: classes.scrollContent }}
         viewportRef={viewportRef}
@@ -666,7 +667,7 @@ export const ContextCompaction = memo(function ContextCompaction({
             ))}
           </div>
         )}
-      </ScrollArea.Autosize>
+      </ScrollArea>
     </>
   );
 

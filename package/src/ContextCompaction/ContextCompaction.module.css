@@ -173,7 +173,7 @@
 }
 
 .scroll {
-  max-height: calc(var(--context-compaction-rows) * var(--context-compaction-row-height));
+  height: calc(var(--context-compaction-rows) * var(--context-compaction-row-height));
   margin-inline: calc(-1 * rem(8px));
 
   .root:not([data-with-card]) & {
