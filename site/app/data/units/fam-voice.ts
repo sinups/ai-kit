@@ -37,7 +37,7 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
         type: 'usage',
         title: 'Usage',
         content:
-          'Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it is 28px, like the other composer buttons, with the 8px field radius of the send button; the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above.',
+          'Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it is 28px, like the other composer buttons, with the 8px field radius of the send button; the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above. The kit has no recording group with separate cancel and confirm buttons around a live waveform: `MicButton` is a single toggle, so discard or accept the recording in your own composer actions.',
       },
       {
         type: 'example',
@@ -103,7 +103,7 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
         type: 'usage',
         title: 'Usage',
         content:
-          'Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. Playback stays with you: pass `speaking`, `levels` and `onStop`. While `speaking` is false nothing is visible, so keep it mounted and toggle the prop; screen readers hear `labels.speaking` once through a polite status region when speech starts. When the stop button is pressed and the speech ends, focus moves to the indicator itself, a group named `labels.region` with a visible focus ring for keyboard users, instead of being lost. The group role and name are only set while it speaks or holds that focus, so an idle indicator adds nothing to the accessibility tree. In the Default look the caption shimmers. In the Modern look the caption is still 12px muted text, so only the level moves in that spot, the bars use the accent chart blue, and the stop button takes the 6px control radius with a muted square that darkens on hover. Put it where it fits, for example in `ChatHeader` or above the composer.',
+          'Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. Playback stays with you: pass `speaking`, `levels` and `onStop`. While `speaking` is false nothing is visible, so keep it mounted and toggle the prop; screen readers hear `labels.speaking` once through a polite status region when speech starts. When the stop button is pressed and the speech ends, focus moves to the indicator itself, a group named `labels.region` with a visible focus ring for keyboard users, instead of being lost. The group role and name are only set while it speaks or holds that focus, so an idle indicator adds nothing to the accessibility tree. In the Default look the caption shimmers. In the Modern look the caption is still 12px muted text, so only the level moves in that spot, the bars use the accent chart blue, and the stop button becomes a 28px secondary button, a surface with a ring and the 6px control radius, that shows the square with the word `labels.stopCaption` (`Stop`), like the Pause button of a voice call. In Default the stop button is the square alone; its accessible name is `labels.stop` in both looks, so keep the caption a part of it. Put it where it fits, for example in `ChatHeader` or above the composer.',
       },
       {
         type: 'example',
@@ -117,7 +117,7 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
         previewId: 'SpeakingIndicator/states',
         code: `<SpeakingIndicator speaking levels={levels} onStop={stop} />
 <SpeakingIndicator speaking levels={levels} />
-<SpeakingIndicator speaking levels={levels} onStop={stop} labels={{ speaking: "Говорит", stop: "Остановить", region: "Голос ассистента" }} />`,
+<SpeakingIndicator speaking levels={levels} onStop={stop} labels={{ speaking: "Говорит", stop: "Остановить речь", stopCaption: "Остановить", region: "Голос ассистента" }} />`,
       },
     ],
   },
@@ -214,13 +214,13 @@ export const guides: UnitGuides = {
     ],
     accessibility: [
       'A visually hidden `role="status"` live region announces `labels.speaking` when playback starts',
-      'The stop button has an `aria-label` (`labels.stop`) and a 40px touch target on touch screens',
-      'While speaking, and while it holds focus after stop, the root is a `role="group"` named `labels.region` (`Assistant voice`); idle it has no role. It is out of the Tab order, only takes focus when the focused stop button disappears, and shows a focus ring then',
+      'The stop button has an `aria-label` (`labels.stop`) and a 40px touch target on touch screens; the visible `labels.stopCaption` of the Modern look must be a part of `labels.stop`, so speech control finds the button by the word people see',
+      'While speaking, and while it holds focus after stop, the root is a `role="group"` named `labels.region` (`Assistant voice`); idle it has no role. It is out of the Tab order, only takes focus when the focused stop button disappears, and shows a focus ring then, drawn over the spot without moving the layout',
       'The visible caption and the level bars are hidden from assistive tech, so the state is announced once',
     ],
     motion: [
       'Default: the caption shimmers and the bars follow `levels`',
-      'Modern: the caption is still, only the bars move – one moving element in the spot',
+      'Modern: the caption is still, only the bars move – one moving element in the spot; the stop button changes its ring shadow on hover in 150ms on the theme control curve',
       'With `prefers-reduced-motion` the shimmer is plain text and the bars jump without easing',
     ],
     responsive: [
@@ -249,7 +249,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'SpeakingIndicator',
       description:
-        'Modern look: a still 12px caption instead of the shimmer, so only the level moves, and a stop button with the 6px control radius and a muted square. In both looks focus moves to the indicator when the stop button disappears, instead of being lost; while it speaks or holds that focus, the indicator is a group named by the new `labels.region` (`Assistant voice`), with a visible focus ring; a stop that the host ignores is forgotten once focus leaves the button',
+        'Modern look: a still 12px caption instead of the shimmer, so only the level moves, and a labelled stop button. In both looks focus moves to the indicator when the stop button disappears, instead of being lost; while it speaks or holds that focus, the indicator is a group named by the new `labels.region` (`Assistant voice`), with a visible focus ring; a stop that the host ignores is forgotten once focus leaves the button. Modern stop button: a 28px secondary button with a surface, a ring and the visible word from the new `labels.stopCaption` (`Stop`); new tokens `--ae-speaking-indicator-stop-width`, `-padding`, `-gap`, `-bg`, `-hover-bg`, `-shadow`, `-hover-shadow` and `-caption-display`. The focus ring after stop no longer grows the layout',
     },
   ],
   components: ['MicButton', 'VoiceLevel', 'SpeakingIndicator'],

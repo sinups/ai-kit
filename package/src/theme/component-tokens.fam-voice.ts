@@ -114,6 +114,49 @@ export const FAM_VOICE_COMPONENT_TOKENS = {
     description:
       'Color of the square on the stop button of the speaking indicator on hover or press',
   },
+  'speaking-indicator-stop-width': {
+    component: 'SpeakingIndicator',
+    kind: 'length',
+    description:
+      'Width of the stop button of the speaking indicator; auto lets it grow to its caption',
+  },
+  'speaking-indicator-stop-padding': {
+    component: 'SpeakingIndicator',
+    kind: 'length',
+    description: 'Padding of the stop button of the speaking indicator',
+  },
+  'speaking-indicator-stop-gap': {
+    component: 'SpeakingIndicator',
+    kind: 'length',
+    description:
+      'Space between the square and the caption on the stop button of the speaking indicator',
+  },
+  'speaking-indicator-stop-bg': {
+    component: 'SpeakingIndicator',
+    kind: 'color',
+    description: 'Background of the stop button of the speaking indicator',
+  },
+  'speaking-indicator-stop-hover-bg': {
+    component: 'SpeakingIndicator',
+    kind: 'color',
+    description: 'Background of the stop button of the speaking indicator on hover or press',
+  },
+  'speaking-indicator-stop-shadow': {
+    component: 'SpeakingIndicator',
+    kind: 'shadow',
+    description: 'Shadow ring of the stop button of the speaking indicator',
+  },
+  'speaking-indicator-stop-hover-shadow': {
+    component: 'SpeakingIndicator',
+    kind: 'shadow',
+    description: 'Shadow ring of the stop button of the speaking indicator on hover',
+  },
+  'speaking-indicator-stop-caption-display': {
+    component: 'SpeakingIndicator',
+    kind: 'other',
+    description:
+      'CSS display of the visible labels.stopCaption word on the stop button; none leaves only the square',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const FAM_VOICE_TOKEN_FILES: AeComponentTokenFiles = {

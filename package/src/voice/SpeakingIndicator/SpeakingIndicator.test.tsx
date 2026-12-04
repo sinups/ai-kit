@@ -24,11 +24,24 @@ describe('voice/SpeakingIndicator', () => {
     expect(DEFAULT_SPEAKING_INDICATOR_LABELS).toEqual({
       speaking: 'Speaking',
       stop: 'Stop speaking',
+      stopCaption: 'Stop',
       region: 'Assistant voice',
     });
     render(<SpeakingIndicator speaking labels={{ speaking: 'Говорю' }} />);
     expect(screen.getByRole('status')).toHaveTextContent('Говорю');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps the stop button named by labels.stop while it carries a caption', () => {
+    render(
+      <SpeakingIndicator
+        speaking
+        onStop={() => {}}
+        labels={{ stop: 'Остановить речь', stopCaption: 'Остановить' }}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'Остановить речь' });
+    expect(button).toHaveTextContent('Остановить');
   });
 
   it('keeps focus in the indicator when the stop button disappears', async () => {

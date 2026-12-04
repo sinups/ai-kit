@@ -12,6 +12,8 @@ export interface SpeakingIndicatorLabels {
   speaking: string;
   /** Accessible label of the stop button, `Stop speaking` by default */
   stop: string;
+  /** Visible word on the stop button in looks that label it, such as Modern, `Stop` by default; keep it a part of `stop` */
+  stopCaption: string;
   /** Accessible name of the indicator, which takes focus after the stop button, `Assistant voice` by default */
   region: string;
 }
@@ -19,6 +21,7 @@ export interface SpeakingIndicatorLabels {
 export const DEFAULT_SPEAKING_INDICATOR_LABELS: SpeakingIndicatorLabels = {
   speaking: 'Speaking',
   stop: 'Stop speaking',
+  stopCaption: 'Stop',
   region: 'Assistant voice',
 };
 
@@ -113,11 +116,15 @@ export const SpeakingIndicator = memo(function SpeakingIndicator({
               size="sm"
               radius="xl"
               className={classes.stop}
+              classNames={{ icon: classes.stopInner }}
               onClick={stop}
               onBlur={leaveStop}
               aria-label={labels.stop}
             >
-              <IconPlayerStopFilled size={12} />
+              <IconPlayerStopFilled size={12} className={classes.stopIcon} />
+              <Box component="span" className={classes.stopCaption}>
+                {labels.stopCaption}
+              </Box>
             </ActionIcon>
           )}
         </Group>

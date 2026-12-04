@@ -150,13 +150,19 @@ function SpeakingPreview() {
   const levels = useWobble(speaking, 3);
   return (
     <Stack gap="sm" p="md" align="center">
-      <Paper withBorder radius="md" px="sm" py={6} miw={200}>
-        <SpeakingIndicator speaking={speaking} levels={levels} onStop={() => setSpeaking(false)} />
-        {!speaking && (
-          <Text size="sm" c="dimmed">
-            Stopped
-          </Text>
-        )}
+      <Paper withBorder radius="md" px="sm" py="xs" miw={200}>
+        <Group gap="xs" wrap="nowrap">
+          <SpeakingIndicator
+            speaking={speaking}
+            levels={levels}
+            onStop={() => setSpeaking(false)}
+          />
+          {!speaking && (
+            <Text size="sm" c="dimmed">
+              Stopped
+            </Text>
+          )}
+        </Group>
       </Paper>
       <Button size="compact-xs" variant="default" onClick={() => setSpeaking((value) => !value)}>
         {speaking ? 'End speech' : 'Speak again'}
@@ -189,7 +195,12 @@ function SpeakingStatesPreview() {
           speaking
           levels={levels}
           onStop={noop}
-          labels={{ speaking: 'Говорит', stop: 'Остановить', region: 'Голос ассистента' }}
+          labels={{
+            speaking: 'Говорит',
+            stop: 'Остановить речь',
+            stopCaption: 'Остановить',
+            region: 'Голос ассистента',
+          }}
         />
       </Group>
     </Stack>
