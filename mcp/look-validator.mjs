@@ -3019,6 +3019,16 @@ var TOOL_APPROVAL_COMPONENT_TOKENS = {
     kind: "color",
     description: "Color of the words of the request sentence around the names"
   },
+  "tool-approval-sentence-font-weight": {
+    component: "ToolApprovalCard",
+    kind: "number",
+    description: "Font weight of the words of the request sentence around the names"
+  },
+  "tool-approval-description-color": {
+    component: "ToolApprovalCard",
+    kind: "color",
+    description: "Color of the reason shown under the request sentence of the approval card"
+  },
   "tool-approval-name-font-weight": {
     component: "ToolApprovalCard",
     kind: "number",
@@ -5393,6 +5403,26 @@ var NEW_APPROVAL_QUEUE_COMPONENT_TOKENS = {
     kind: "color",
     description: "Disc behind the check of an allowed request in the decided list of an approval queue"
   },
+  "approval-queue-mark-declined-fill": {
+    component: "ApprovalQueue",
+    kind: "color",
+    description: "Disc behind the cross of a declined request in the decided list of an approval queue"
+  },
+  "approval-queue-mark-declined-scale": {
+    component: "ApprovalQueue",
+    kind: "number",
+    description: "Size of the cross of a declined request against its disc in the decided list of an approval queue"
+  },
+  "approval-queue-card-title-font-size": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Text size of the title of the request on top of the approval stack"
+  },
+  "approval-queue-card-title-line-height": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Line height of the title of the request on top of the approval stack"
+  },
   "approval-queue-gap": {
     component: "ApprovalQueue",
     kind: "length",
@@ -5776,6 +5806,11 @@ var NEW_SOURCES_COMPONENT_TOKENS = {
     kind: "length",
     description: "Text size of the number in the corner of a source card"
   },
+  "source-list-number-active-color": {
+    component: "SourceList",
+    kind: "color",
+    description: "Color of the number of a source card that is pointed at or lit by its citation"
+  },
   "source-list-number-letter-spacing": {
     component: "SourceList",
     kind: "length",
@@ -5810,6 +5845,11 @@ var NEW_SOURCES_COMPONENT_TOKENS = {
     component: "SourceList",
     kind: "color",
     description: "Background of a source chip that is pointed at or lit by its citation"
+  },
+  "source-list-chip-more-caption-display": {
+    component: "SourceList",
+    kind: "other",
+    description: 'Display of the word "more" after +N in the chips layout; none leaves only +N'
   },
   "source-list-dim-opacity": {
     component: "SourceList",
@@ -12912,7 +12952,7 @@ var AE_TOKEN_META = {
     "surface",
     "color",
     true,
-    "Fill of a Skeleton placeholder; unset by default, where it reads the muted surface"
+    "Fill of a Skeleton placeholder, drawn over the surface it sits on; unset by default, where it is a 10% tint of the text color"
   ),
   "eyebrow-color": token3(
     "text",
@@ -13080,6 +13120,12 @@ var AE_TOKEN_META = {
     false,
     "Hover fill of a filled primary Button; unset by default, where it is the primary hover fill"
   ),
+  "button-padding-x-sm": token3(
+    "size",
+    "length",
+    false,
+    "Inline padding of a Button of size sm; unset by default, where it is 8px"
+  ),
   "tint-hover-mix": token3(
     "action",
     "length",
@@ -13136,6 +13182,12 @@ var AE_TOKEN_META = {
   ),
   "progress-radius": token3("radius", "length", false, "Corner radius of a Progress bar"),
   "progress-size": token3("size", "length", false, "Thickness of a Progress bar; 4px when unset"),
+  "progress-track": token3(
+    "surface",
+    "color",
+    true,
+    "Track of a Progress bar under its sections; unset by default, where it is a 10% tint of the text color in light and 8% in dark"
+  ),
   "progress-fill": token3(
     "action",
     "color",
@@ -13667,6 +13719,7 @@ var AE_TOKENS = [
   "button-disabled-color",
   "button-fill",
   "button-fill-hover",
+  "button-padding-x-sm",
   "tint-hover-mix",
   "row-hover-bg",
   "row-selected-bg",
@@ -13679,6 +13732,7 @@ var AE_TOKENS = [
   "progress-fill",
   "progress-radius",
   "progress-size",
+  "progress-track",
   "field-description-line-height",
   "nav-link-color",
   "nav-link-description-color",

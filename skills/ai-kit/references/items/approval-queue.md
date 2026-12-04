@@ -166,11 +166,11 @@ Every approval request of one agent run in one block. Pass all requests of the r
 
 - Add an item as open (`decision: null`) the moment the agent asks, with `holds` for the steps of the run that wait for it; set `decision` when your backend confirms the answer
 - Never remove a decided item: the Decided list is the record of what the person allowed or declined
-- Keep `title` to what exactly happens (`Email 1,284 trial users`) and `reason` to why it needs a person, in one line each. The title heads the card on top as written, in place of the sentence `Agent wants to use tool`; under it the card lists `params` itself, as `ToolApprovalCard` does, and after them come a muted line with the agent, the tool and `at`, then `reason` and `details`. A `cardLabels.sentence` of the host wins over the title
+- Keep `title` to what exactly happens (`Email 1,284 trial users`) and `reason` to why it needs a person, in one line each. The card on top reads like the request itself: a muted line with the agent, the tool and `at`, the title as written in place of the sentence `Agent wants to use tool`, then `reason`, the `params` and `details`. They go to the `meta`, `title` and `description` of `ToolApprovalCard`. A `cardLabels.sentence` of the host wins over the title; the line above it then keeps only `at`
 - The pager shows only while two or more requests are open
 - Put the change itself in `details`: a `DiffView` for a file, a `Markdown` block for a message; `params` are read like in `ToolApprovalCard`
 - Return the request promise from `onDecide` so the button waits; do not fake the wait with a timer
 - With `ToolApprovalsProvider` pass `parts` instead of `items`; Always allow is offered only when the request has an `always` approve option
 - `live` says the run goes on: with nothing open the block then reads Running instead of Done
-- With `error` the status reads `labels.failed` (Not loaded) and every counter reads `labels.unknown` (–): the block never claims Done or Nothing waits on you about requests it could not load. `loading` wins over `error`
+- With `error` the status reads `labels.failed` (Not loaded) and every counter reads `labels.unknown` (–), which screen readers hear as `labels.unknownSpoken` (Unknown): the block never claims Done or Nothing waits on you about requests it could not load. `loading` wins over `error`
 - How far the cards behind peek out is `--ae-approval-queue-peek`, how much narrower each is `--ae-approval-queue-peek-inset`

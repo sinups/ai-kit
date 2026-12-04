@@ -25,7 +25,7 @@ CitedText renders a finished answer where every claim is tied to its sources.
 
 import { useState } from "react";
 import { Box, Button, Divider, Group, Paper, Text } from "@mantine/core";
-import { CitedText, type Source } from "@sinups/ai-kit";
+import { CitedText, parseCitedText, type Source } from "@sinups/ai-kit";
 
 const sources: Source[] = [
   { id: "tokenwise", title: "Prompt caching, explained", site: "Tokenwise", url: "https://tokenwise.dev/prompt-caching", snippet: "A cached prefix is read instead of recomputed." },
@@ -33,18 +33,21 @@ const sources: Source[] = [
   { id: "inference", title: "Semantic caches in production", site: "Inference Weekly" },
 ];
 
-const text =
-  "The biggest win is prompt caching: a long system prompt isn't recomputed on every call [1]. Put the system prompt first and anything that changes last [2, 1].\n\nFor repeated questions, add a semantic cache in front of the model [3].";
+const segments = parseCitedText(
+  "The biggest win is prompt caching: a long system prompt isn't recomputed on every call [1]. Put the system prompt first and anything that changes last [2, 1].\n\nFor repeated questions, add a semantic cache in front of the model [3].",
+  sources
+);
 
 export function CachingAnswer() {
   const [active, setActive] = useState<string | null>(null);
   const source = sources.find((item) => item.id === active);
+  const backed = segments.filter((segment) => segment.cite?.length).length;
   return (
     <Paper withBorder w={440} maw="100%">
       <Box px="lg" py="md">
         <CitedText
           sources={sources}
-          text={text}
+          segments={segments}
           withSummary
           pagesRead={12}
           activeSourceId={active}
@@ -54,9 +57,11 @@ export function CachingAnswer() {
       <Divider />
       <Group justify="space-between" wrap="nowrap" px="lg" py="xs">
         <Text size="xs" c="var(--ae-fg-muted)" truncate aria-live="polite">
-          {source ? `${source.site} · cited here` : "Point at a source to see what it backs"}
+          {source
+            ? `${source.site} · ${source.title}`
+            : `${backed} of ${segments.length} sentences backed by ${sources.length} sources`}
         </Text>
-        <Button size="xs" variant="default" onClick={followUp}>
+        <Button size="xs" variant="default" flex="none" onClick={followUp}>
           Follow up
         </Button>
       </Group>
@@ -67,7 +72,7 @@ export function CachingAnswer() {
 
 ### Notes
 
-CitedText renders a finished answer where every claim is tied to its sources. Pass `segments` – `{ text, cite?, paragraph?, item?, lead? }` in order, `cite` holding source ids, `item` starting a bulleted item (consecutive items form one list) and `lead` adding bold words such as `Dates:` before the text – or `text` with `[1]` and `[1, 3]` markers, which `parseCitedText` turns into segments (punctuation right after a marker joins the claim, a blank line starts a paragraph). Each cited claim ends with `CitationChip`s: one numbered marker per source by default (on touch screens one marker with `+N` per claim, so every marker keeps a 40px target), or one chip with the site and `+N` with `display="name"`, placed before the closing punctuation. The last word of a claim stays on the line with its markers; a word longer than 20 characters (a URL, a file name) may break and keeps only its tail with them. Pointing at or focusing a marker tints its sentence and lights its sources; pointing at a source tints every sentence that cites it and mutes the rest of the answer, and in Modern the other sources and markers quiet down. `sourcesPosition` puts the `SourceList` under the text (default), above it, or nowhere when you render sources yourself; `sourcesLayout` draws it as compact `chips` (default), a `row` of cards or a numbered `list`. `activeSourceId` with `onActiveSourceChange` controls the lit source from outside, `defaultActiveSourceId` starts with one lit. `withSummary` adds the "3 sources · 12 pages read" head, and `heading` puts a label such as "Answer" right above the text, under sources on top. The text is plain apart from paragraphs, bulleted items and bold leads; for an answer with tables, code or headings, render `Markdown` and place `CitationChip`s yourself. CitedText draws no card: put it on the message surface or in a `Paper withBorder`, as the examples do, and add the footer of the answer (actions, a caption, a follow-up button) around it.
+CitedText renders a finished answer where every claim is tied to its sources. Pass `segments` – `{ text, cite?, paragraph?, item?, lead? }` in order, `cite` holding source ids, `item` starting a bulleted item (consecutive items form one list) and `lead` adding bold words such as `Dates:` before the text – or `text` with `[1]` and `[1, 3]` markers, which `parseCitedText` turns into segments (punctuation right after a marker joins the claim, a blank line starts a paragraph). Each cited claim ends with `CitationChip`s: one numbered marker per source by default (on touch screens one marker with `+N` per claim, so neighbouring markers do not share a target), or one chip with the site and `+N` with `display="name"`, placed before the closing punctuation. The last word of a claim stays on the line with its markers; a word longer than 20 characters (a URL, a file name) may break and keeps only its tail with them. Pointing at or focusing a marker tints its sentence and lights its sources; pointing at a source tints every sentence that cites it and mutes the rest of the answer, and in Modern the other sources and markers quiet down. `sourcesPosition` puts the `SourceList` under the text (default), above it, or nowhere when you render sources yourself; `sourcesLayout` draws it as compact `chips` (default), a `row` of cards or a numbered `list`. `activeSourceId` with `onActiveSourceChange` controls the lit source from outside, `defaultActiveSourceId` starts with one lit. `withSummary` adds the "3 sources · 12 pages read" head, and `heading` puts a label such as "Answer" right above the text, under sources on top. The text is plain apart from paragraphs, bulleted items and bold leads; for an answer with tables, code or headings, render `Markdown` and place `CitationChip`s yourself. CitedText draws no card: put it on the message surface or in a `Paper withBorder`, as the examples do, and add the footer of the answer (actions, a caption, a follow-up button) around it.
 
 ### Examples
 
@@ -83,7 +88,7 @@ const segments: CitedSegment[] = [
 
 <Paper withBorder w={640} maw="100%">
   <Stack gap="md" px="lg" pt="lg" pb="md">
-    <Text size="sm" fw={500}>Where should we hold the team offsite in Lisbon?</Text>
+    <Text size="md" fw={500}>Where should we hold the team offsite in Lisbon?</Text>
     <CitedText
       sources={sources}
       segments={segments}
@@ -98,11 +103,15 @@ const segments: CitedSegment[] = [
       }
     />
     <Stack gap={0}>
-      <Text size="xs" fw={500} c="var(--ae-fg-muted)" pb="xs">Related</Text>
+      <Text size="xs" fw={500} c="var(--ae-fg-muted)" pb="xs"
+        fz="var(--ae-eyebrow-font-size)" lts="var(--ae-eyebrow-letter-spacing)"
+        tt={"var(--ae-eyebrow-transform)" as CSSProperties["textTransform"]}>
+        Related
+      </Text>
       {related.map((question) => (
         <Box key={question}>
           <Divider />
-          <NavLink label={question} rightSection={<IconChevronRight size={14} />} onClick={() => ask(question)} />
+          <NavLink px={0} mih={40} label={question} rightSection={<IconChevronRight size={14} />} onClick={() => ask(question)} />
         </Box>
       ))}
     </Stack>
@@ -120,6 +129,15 @@ const segments: CitedSegment[] = [
 ```tsx
 const [active, setActive] = useState<string | null>(null);
 
+<Select
+  size="xs"
+  label="Lit source"
+  placeholder="None"
+  data={sources.map((source) => ({ value: source.id, label: source.site }))}
+  value={active}
+  onChange={setActive}
+  clearable
+/>
 <CitedText
   sources={sources}
   text={text}
@@ -172,7 +190,7 @@ const [active, setActive] = useState<string | null>(null);
 ### Responsive behavior
 
 - Works from 240px of width: the text wraps, the last word of a claim stays with its markers (a word over 20 characters breaks and keeps only its tail), the source chips wrap
-- On touch screens the markers of one claim join into one marker with `+N`, each with a 40px target; a tap opens its preview and lights its sentence
+- On touch screens the markers of one claim join into one marker with `+N`, with a hit area 40px wide and as tall as the chip, so markers on neighbouring lines never cover each other; a tap opens its preview and lights its sentence
 - The Modern look sets 13/22 text, a 14px gap, a 7% accent tint and an overlapping icon stack in the head; Default keeps the 20px line height and a 10% tint
 
 ### Notes for AI
@@ -181,7 +199,7 @@ const [active, setActive] = useState<string | null>(null);
 - Ids in `cite` that are not in `sources` are skipped, so a hallucinated citation never shows a broken marker
 - Numbers come from the order of `sources`: reorder sources to renumber, never edit the text
 - Use `sourcesPosition="top"` with `display="name"` and `sourcesLayout="row"` for a chat answer, the defaults for a research answer
-- The answer-level caption that names the pointed source ("Tokenwise · cited in 3 sentences") is not part of CitedText; read `onActiveSourceChange` and render it in your footer, as the main example does
+- The answer-level caption that names the pointed source ("Tokenwise · Prompt caching, explained") and the summary at rest ("3 of 3 sentences backed by 3 sources") is not part of CitedText; read `onActiveSourceChange` and render it in your footer, as the main example does
 - For a chat answer card, compose: a `Paper withBorder` (440px for a cited answer, 640px for an answer with a question), the question as `Text`, CitedText with `heading` for the Answer label, `NavLink` rows for related follow-ups, and a footer with `Divider`, `MessageActions` and a caption. The kit has no Markdown renderer with citations, no related-questions component and no answer footer component yet
 - Use `item: true` with `lead` for claims that read as a list of findings; keep `cite` on each item so every bullet keeps its own sources
 - A click on a marker pins the same preview as hover. There is no inline quote card with the highlighted passage and Open / Copy quote actions yet; to offer them, handle `onSourceClick` and show the source in your own panel

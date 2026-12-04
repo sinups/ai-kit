@@ -329,7 +329,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `field-label-gap` | length | spacing | no |  | Space between the label of a field and the field; none by default |
 | `dialog-radius` | length | radius | no |  | Corner radius of Modal and Drawer panels; unset by default, where they read the card radius |
 | `dialog-shadow` | shadow | shadow | yes |  | Shadow of Modal and Drawer panels; unset by default, where they read the dropdown shadow |
-| `skeleton-bg` | color | surface | yes |  | Fill of a Skeleton placeholder; unset by default, where it reads the muted surface |
+| `skeleton-bg` | color | surface | yes |  | Fill of a Skeleton placeholder, drawn over the surface it sits on; unset by default, where it is a 10% tint of the text color |
 | `eyebrow-color` | color | text | no |  | Color of a small group caption above a list; unset by default, where each reader keeps its own fallback, and the muted text color in the Modern style |
 | `eyebrow-font-size` | length | typography | no |  | Font size of a small group caption above a list: extra small by default, 10px in the Modern style |
 | `eyebrow-letter-spacing` | length | typography | no |  | Letter spacing of a small group caption; none by default |
@@ -366,6 +366,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `button-disabled-color` | color | text | no |  | Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color |
 | `button-fill` | color | action | no |  | Fill of a filled primary Button; unset by default, where it is the primary fill. In the Default look the kit sets a darker primary shade here when white text on the host shade is under 4.5:1 |
 | `button-fill-hover` | color | action | no |  | Hover fill of a filled primary Button; unset by default, where it is the primary hover fill |
+| `button-padding-x-sm` | length | size | no |  | Inline padding of a Button of size sm; unset by default, where it is 8px |
 | `tint-hover-mix` | length | action | no |  | Share of the text color mixed into a tinted or destructive button under the pointer; 0% by default |
 | `row-hover-bg` | color | surface | no |  | Fill of a NavLink row under the pointer; unset by default, where it is a 6% tint of the text color |
 | `row-selected-bg` | color | surface | yes |  | Fill of the active NavLink row; unset by default, where it is a 6% tint of the text color |
@@ -378,6 +379,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `progress-fill` | color | action | no |  | Fill of a Progress section that gets no color of its own; unset by default, where it is the primary color, and the accent in the Modern style |
 | `progress-radius` | length | radius | no |  | Corner radius of a Progress bar |
 | `progress-size` | length | size | no |  | Thickness of a Progress bar; 4px when unset |
+| `progress-track` | color | surface | yes |  | Track of a Progress bar under its sections; unset by default, where it is a 10% tint of the text color in light and 8% in dark |
 | `field-description-line-height` | length | typography | no |  | Line height of the description under a field, switch or checkbox; unset by default, where it is 1.2 of the font size |
 | `nav-link-color` | color | text | no |  | Color of the NavLink name; unset by default, where the row inherits its color, and the main text color in the Modern style |
 | `nav-link-description-color` | color | text | no |  | Color of the second line of a NavLink; unset by default, where it is a 40% tint of the text |
@@ -854,6 +856,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-approval-sentence-font-size` | length | ToolApprovalCard | no |  | Font size of the request sentence of the approval card |
 | `tool-approval-sentence-line-height` | length | ToolApprovalCard | no |  | Line height of the request sentence of the approval card |
 | `tool-approval-sentence-color` | color | ToolApprovalCard | no |  | Color of the words of the request sentence around the names |
+| `tool-approval-sentence-font-weight` | number | ToolApprovalCard | no |  | Font weight of the words of the request sentence around the names |
+| `tool-approval-description-color` | color | ToolApprovalCard | no |  | Color of the reason shown under the request sentence of the approval card |
 | `tool-approval-name-font-weight` | number | ToolApprovalCard | no |  | Font weight of the agent, tool and server names in the request sentence |
 | `tool-approval-chip-display` | other | ToolApprovalCard | no |  | Display of the tool and server names in the request sentence |
 | `tool-approval-chip-padding` | length | ToolApprovalCard | no |  | Space inside the tool and server names of the request sentence |
@@ -1320,6 +1324,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `approval-queue-empty-tile-size` | length | ApprovalQueue | no |  | Size of the tile behind the mark of the approval queue area when nothing is open |
 | `approval-queue-mark-success-color` | color | ApprovalQueue | no |  | Colour of the check of an allowed request in the decided list of an approval queue |
 | `approval-queue-mark-success-fill` | color | ApprovalQueue | no |  | Disc behind the check of an allowed request in the decided list of an approval queue |
+| `approval-queue-mark-declined-fill` | color | ApprovalQueue | no |  | Disc behind the cross of a declined request in the decided list of an approval queue |
+| `approval-queue-mark-declined-scale` | number | ApprovalQueue | no |  | Size of the cross of a declined request against its disc in the decided list of an approval queue |
+| `approval-queue-card-title-font-size` | length | ApprovalQueue | no |  | Text size of the title of the request on top of the approval stack |
+| `approval-queue-card-title-line-height` | length | ApprovalQueue | no |  | Line height of the title of the request on top of the approval stack |
 | `approval-queue-gap` | length | ApprovalQueue | no |  | Space between the summary, the stack and the decided list of an approval queue |
 | `approval-queue-mark-display` | other | ApprovalQueue | no |  | Whether the stack icon before the approval queue heading is shown |
 | `approval-queue-max-width` | length | ApprovalQueue | no |  | Widest the approval queue grows in its container |
@@ -1395,6 +1403,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `source-list-card-active-shadow` | shadow | SourceList | no |  | Shadow of a source card that is pointed at or lit by its citation |
 | `source-list-number-color` | color | SourceList | no |  | Color of the number in the corner of a source card |
 | `source-list-number-font-size` | length | SourceList | no |  | Text size of the number in the corner of a source card |
+| `source-list-number-active-color` | color | SourceList | no |  | Color of the number of a source card that is pointed at or lit by its citation |
 | `source-list-number-letter-spacing` | length | SourceList | no |  | Letter spacing of the number in the corner of a source card |
 | `source-list-tile-width` | length | SourceList | no |  | Width of the +N tile that holds the sources which do not fit the row |
 | `source-list-chip-height` | length | SourceList | no |  | Height of a source chip in the chips layout |
@@ -1402,6 +1411,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `source-list-chip-shadow` | shadow | SourceList | no |  | Inset edge of a source chip in the chips layout |
 | `source-list-chip-radius` | length | SourceList | no |  | Corner radius of a source chip in the chips layout |
 | `source-list-chip-active-bg` | color | SourceList | no |  | Background of a source chip that is pointed at or lit by its citation |
+| `source-list-chip-more-caption-display` | other | SourceList | no |  | Display of the word "more" after +N in the chips layout; none leaves only +N |
 | `source-list-dim-opacity` | number | SourceList | no |  | Opacity of the favicon of a source that is not lit while another one is |
 | `source-list-summary-overlap` | length | SourceList | no |  | Space between the icons of the summary head; a negative value stacks them |
 | `source-list-summary-ring` | length | SourceList | no |  | Width of the surface ring that separates stacked icons in the summary head |

@@ -78,7 +78,7 @@ Caching cuts time to first token by up to{" "}
 
 - The chip is a button named after its sources: "Source 1: Notion – Offsite plan, Source 3: …" (`labels.citation`)
 - It has `aria-expanded` and `aria-controls` pointing at the preview dialog
-- On touch screens the chip keeps its size and gets a 40px hit area
+- On touch screens the chip keeps its size; its hit area is at least 40px wide and stays inside its line, so it is as tall as the chip (18px, or 16px for a number). This is the inline exception of WCAG 2.5.8: a taller target would cover the chips on the lines above and below
 - In forced colors the chip gets a real border and the lit chip an outline
 
 ### Motion
@@ -100,4 +100,4 @@ Caching cuts time to first token by up to{" "}
 - Use `display="number"` for dense academic answers and the default `name` for chat answers
 - Put `snippet` on each source: it is the passage people check in the preview
 - In running text, keep the chip with the word before it: wrap the last word and the chip in a `white-space: nowrap` span and put the closing punctuation after the span, or use `CitedText`, which does this for you
-- On touch screens give each claim one chip with all its ids rather than several adjacent number markers, so every marker keeps its own 40px target
+- On touch screens give each claim one chip with all its ids rather than several adjacent number markers, so neighbouring markers do not share a target; inline markers are 40px wide but only as tall as the line allows

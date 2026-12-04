@@ -200,7 +200,7 @@ Use ReasoningSummary above or below an answer to show where it came from: how lo
 - The bar is an image named with the time per kind ("Search 3.3s, Analyze 2.2s"); every segment has its step and time as a tooltip
 - Kinds are buttons with `aria-pressed`; models, Sources and Steps are buttons with `aria-expanded` and `aria-controls`; each model is named with its role, time and effort
 - A polite live region says "Reasoned for 11s, 6 steps" once it is done
-- Colour never carries meaning alone: every kind has its name and icon, effort its word in the model's name, a failed step the word Failed and a hatched segment
+- Colour never carries meaning alone: every kind has its name and icon, effort its word in the model's name, a failed step the word Failed and a hatched segment. In Modern, Search is red as in affectUI, the same hue as a failure, so the hatch and the word Failed are what tell them apart
 - Focus rings show for the keyboard only, in `--ae-focus`, in light and dark; in forced colors the card gets an outline
 
 ### Motion
@@ -225,6 +225,7 @@ Use ReasoningSummary above or below an answer to show where it came from: how lo
 - Build `steps` from the real events of the turn, in order, with a stable `id` each; never fake progress with timers
 - Pass `durationMs` for finished steps; for the running one leave it out, set `running` and `startedAt` from the event that started it, and set `running` on the card until the turn ends
 - Set `modelId` on every step so the model rows, their time, the effort colour and the highlighting add up
+- While it runs pass every model planned for the turn, not only the ones already used: a model without steps yet shows 0s, and the card does not grow by a row mid-turn
 - Step fields: `id`, `kind`, `label?`, `durationMs?`, `running?`, `startedAt?`, `modelId?`, `error?`; model fields: `id`, `name`, `icon?`, `effort?`, `role?`, `provider?`, `tokens?: { input?, output? }`, `cost?` in dollars, `note?`; source fields: `id`, `name`, `detail?`, `href?`, `icon?`; `kinds[kind]`: `label?`, `icon?`, `color?`
 - Keep labels short and in the past tense – "Searched the docs for rate limits" – and the running one in the present
 - Pass only the few sources you have logos and details for, and the full number as `sourceCount`
