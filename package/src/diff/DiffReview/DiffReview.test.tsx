@@ -1,15 +1,18 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { act } from '@testing-library/react';
+import { act, configure, getConfig } from '@testing-library/react';
 import { setElementWidth } from '../../primitives/_testing/element-width';
 import { DIFF_FIXTURES, DIFF_SOURCES } from '../fixtures';
 import { DiffReview } from './DiffReview';
 import { DiffReviewModal } from './DiffReviewModal';
 
 describe('diff/DiffReview', () => {
+  const { asyncUtilTimeout } = getConfig();
   beforeAll(() => {
     Element.prototype.scrollIntoView = jest.fn();
+    configure({ asyncUtilTimeout: 10_000 });
   });
+  afterAll(() => configure({ asyncUtilTimeout }));
 
   describe('wide', () => {
     let restore: () => void;
@@ -101,9 +104,12 @@ describe('diff/DiffReview', () => {
       const { rerender } = render(<DiffReview changes={[]} loading />);
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
+      expect(screen.queryByText(/viewed$/)).not.toBeInTheDocument();
+
       rerender(<DiffReview changes={DIFF_FIXTURES} />);
       expect(await screen.findByRole('table')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Previous file' })).toBeDisabled();
+      expect(screen.getByText('0 / 7 viewed')).toBeInTheDocument();
     });
 
     it('marks files as viewed and counts them', async () => {
@@ -225,6 +231,15 @@ describe('diff/DiffReview', () => {
     expect(screen.getByText('No changes')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Accept all' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Next file' })).toBeDisabled();
+  });
+
+  it('shows the error with a retry and no viewed count', async () => {
+    const onRetry = jest.fn();
+    render(<DiffReview error="Could not read the working tree" onRetry={onRetry} />);
+    expect(screen.getByText('Could not read the working tree')).toBeInTheDocument();
+    expect(screen.queryByText(/viewed$/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
   it('renders a header and marks the file search for autofocus', () => {

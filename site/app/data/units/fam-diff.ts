@@ -37,7 +37,7 @@ export function Review({ changes }: { changes: FileChange[] }) {
         type: "usage",
         title: "Usage",
         content:
-          "Review the files an agent changed before applying them. `DiffFileList` and `DiffFileView` sit side by side in `MasterDetail` from 900px of width; narrower, the diff replaces the list. The toolbar sums the review up: Previous/Next (also `j`/`k` while focus is inside the review), the viewed count with its bar, and Reject all / Accept all, of which only Accept all is filled. Mark files as viewed and accept or reject each file; the buttons appear only for the callbacks you pass, show a spinner while their promise runs, keep the other decision of that file locked meanwhile and expose the decision with `aria-pressed`. A failed action shows in an alert you can dismiss. `loading`, `error` with `onRetry` and an empty `changes` are shown in the file list. The component draws no card of its own: put it in a panel, a page or `DiffReviewModal`. In the Modern look the toolbar is 48px tall and the bar of viewed files sits before the count, as in a review queue; Accept and Reject of the open file are neutral surface buttons until a decision is made, so Accept all stays the only filled action, and compact keeps the count above its bar.",
+          "Review the files an agent changed before applying them. `DiffFileList` and `DiffFileView` sit side by side in `MasterDetail` from 900px of width; narrower, the diff replaces the list. The toolbar sums the review up: Previous/Next (also `j`/`k` while focus is inside the review), the viewed count with its bar, and Reject all / Accept all, of which only Accept all is filled. Mark files as viewed and accept or reject each file; the buttons appear only for the callbacks you pass, show a spinner while their promise runs, keep the other decision of that file locked meanwhile and expose the decision with `aria-pressed`. A failed action shows in an alert you can dismiss. `loading`, `error` with `onRetry` and an empty `changes` are shown in the file list; while loading or failed the toolbar hides the viewed count. The component draws no card of its own: put it in a panel, a page or `DiffReviewModal`. In the Modern look the toolbar is 48px tall and the bar of viewed files sits before the count, as in a review queue; Accept and Reject of the open file are neutral surface buttons until a decision is made, so Accept all stays the only filled action, and compact keeps the count above its bar.",
       },
       {
         type: "example",
@@ -199,8 +199,11 @@ export const guides: UnitGuides = {
   DiffFileView: {
     keyboard: [
       { keys: ["Tab"], action: "Moves through Copy path, the layout switch, your header actions and the Show unchanged lines buttons" },
-      { keys: ["Enter", "Space"], action: "On Show N unchanged lines: reveals them and focuses the first revealed line" },
-      { keys: ["Enter", "Space"], action: "On Show content or Show anyway: reveals the file and focuses its first line" },
+      {
+        keys: ["Enter", "Space"],
+        action:
+          "On Show N unchanged lines: reveals them and focuses the first revealed line. On Show content or Show anyway: reveals the file and focuses its first line",
+      },
       { keys: ["ArrowLeft", "ArrowRight"], action: "In the layout switch: Unified or Split" },
     ],
     accessibility: [
@@ -212,7 +215,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "The split layout is offered only from `splitMinWidth` (720 px) of its own width; narrower it falls back to unified",
-      "The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`. Modern lets the path give way to 10rem before wrapping, so the header of a file in a 500px review pane stays one 36px row",
+      "The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`. Modern lets the path give way to 12rem before wrapping, so the header of a file in a 500px review pane stays one 36px row",
       "Long lines wrap instead of scrolling sideways",
       "Default: a bordered panel with 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well",
       "Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark",
@@ -237,7 +240,7 @@ export const changelog: UnitChangelog = {
     {
       name: "DiffReview",
       description:
-        "Modern look: a 48px toolbar with an 80px bar of viewed files before the count, as in a review queue. In both looks: mounting the review no longer scrolls the page to the diff, only opening another file does; while Accept or Reject of a file is pending the other one is disabled; Accept and Reject expose the decision with `aria-pressed`; opening a file from the narrow list scrolls its diff into view again. Modern: Accept and Reject of the open file are neutral surface buttons until decided and keep the same width when one of them is locked, compact Accept all is filled ink like the wide one, and the compact toolbar keeps the count above its bar",
+        "Modern look: a 48px toolbar with an 80px bar of viewed files before the count, as in a review queue. In both looks: mounting the review no longer scrolls the page to the diff, only opening another file does; while Accept or Reject of a file is pending the other one is disabled; Accept and Reject expose the decision with `aria-pressed`; opening a file from the narrow list scrolls its diff into view again. Modern: Accept and Reject of the open file are neutral surface buttons until decided and keep the same width when one of them is locked, compact Accept all is filled ink like the wide one, and the compact toolbar keeps the count above its bar. In both looks the viewed count and its bar are hidden while `loading` or `error` is set, instead of reading 0 / 0 viewed",
     },
   ],
   components: ["DiffFileView", "DiffReview"],
@@ -246,6 +249,6 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "DiffReview/states": "460px",
   "DiffReview/panel": "620px",
-  "DiffFileView/stubs": "860px",
-  "DiffFileView/hidden": "660px",
+  "DiffFileView/stubs": "clamp(720px, calc(860px - 15vw), 800px)",
+  "DiffFileView/hidden": "clamp(560px, calc(660px - 10vw), 620px)",
 };

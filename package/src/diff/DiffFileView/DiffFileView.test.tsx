@@ -200,5 +200,35 @@ describe('diff/DiffFileView', () => {
       expect(container.querySelector('table[data-mode="split"]')).toBeInTheDocument();
       expect(container.querySelectorAll('td[data-type="add"]').length).toBeGreaterThan(0);
     });
+
+    it.each([
+      ['Show content', byPath('fetch-totals.ts')],
+      ['Show N unchanged lines', byPath('invoice.ts')],
+    ])('does not take focus again after %s when the layout changes', async (_, change) => {
+      function Harness() {
+        const [mode, setMode] = React.useState<'unified' | 'split'>('unified');
+        return (
+          <>
+            <button type="button" onClick={() => setMode('split')}>
+              Wider pane
+            </button>
+            <DiffFileView change={change} mode={mode} />
+          </>
+        );
+      }
+      const { container } = render(<Harness />);
+      const reveal =
+        screen.queryByRole('button', { name: 'Show content' }) ??
+        screen.getAllByRole('button', { name: /Show \d+ unchanged lines?/ })[0];
+      reveal.focus();
+      await userEvent.keyboard('{Enter}');
+      expect((document.activeElement as HTMLElement).tagName).toBe('TD');
+
+      const wider = screen.getByRole('button', { name: 'Wider pane' });
+      await userEvent.click(wider);
+
+      expect(container.querySelector('table[data-mode="split"]')).toBeInTheDocument();
+      expect(document.activeElement).toBe(wider);
+    });
   });
 });

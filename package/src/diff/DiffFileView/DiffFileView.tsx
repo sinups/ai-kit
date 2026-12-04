@@ -322,7 +322,15 @@ export const DiffFileView = memo(function DiffFileView({
   } = reveal;
   const updateReveal = (patch: Partial<Omit<RevealState, 'path' | 'oldContent' | 'newContent'>>) =>
     setRevealState({ ...reveal, focusRow: undefined, ...patch });
-  const focusRevealed = useCallback<FocusCellRef>((node) => node?.focus(), []);
+  const focusRevealed = useCallback<FocusCellRef>((node) => {
+    if (!node) {
+      return;
+    }
+    node.focus();
+    setRevealState((state) =>
+      state.focusRow === undefined ? state : { ...state, focusRow: undefined }
+    );
+  }, []);
   const focusRefFor = (index: number, firstIndex: number | undefined) =>
     index === reveal.focusRow || (reveal.focusRow === 'first' && index === firstIndex)
       ? focusRevealed

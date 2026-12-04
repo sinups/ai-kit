@@ -387,17 +387,19 @@ export const DiffReview = memo(function DiffReview({
               <IconChevronDown size={14} />
             </ActionIcon>
           </Tooltip>
-          <Stack gap={2} miw={0} className={classes.meter}>
-            <Text size="xs" c="dimmed" className={classes.counter} aria-live="polite">
-              {labels.viewedCount(viewedCount, changes.length)}
-            </Text>
-            <Progress
-              size={compact ? 2 : 3}
-              className={classes.progress}
-              value={changes.length ? (viewedCount / changes.length) * 100 : 0}
-              aria-label={labels.viewedCount(viewedCount, changes.length)}
-            />
-          </Stack>
+          {!loading && !error && (
+            <Stack gap={2} miw={0} className={classes.meter}>
+              <Text size="xs" c="dimmed" className={classes.counter} aria-live="polite">
+                {labels.viewedCount(viewedCount, changes.length)}
+              </Text>
+              <Progress
+                size={compact ? 2 : 3}
+                className={classes.progress}
+                value={changes.length ? (viewedCount / changes.length) * 100 : 0}
+                aria-label={labels.viewedCount(viewedCount, changes.length)}
+              />
+            </Stack>
+          )}
         </Group>
         {(onAcceptAll || onRejectAll) && (
           <Group gap="xs" wrap="nowrap">
