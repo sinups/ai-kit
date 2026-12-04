@@ -898,7 +898,7 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     'surface',
     'color',
     true,
-    'Fill of a Skeleton placeholder; unset by default, where it reads the muted surface',
+    'Fill of a Skeleton placeholder, drawn over the surface it sits on; unset by default, where it is a 10% tint of the text color',
   ),
   'eyebrow-color': token(
     'text',
@@ -1066,6 +1066,12 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     false,
     'Hover fill of a filled primary Button; unset by default, where it is the primary hover fill'
   ),
+  'button-padding-x-sm': token(
+    'size',
+    'length',
+    false,
+    'Inline padding of a Button of size sm; unset by default, where it is 8px',
+  ),
   'tint-hover-mix': token(
     'action',
     'length',
@@ -1122,6 +1128,12 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
   ),
   'progress-radius': token('radius', 'length', false, 'Corner radius of a Progress bar'),
   'progress-size': token('size', 'length', false, 'Thickness of a Progress bar; 4px when unset'),
+  'progress-track': token(
+    'surface',
+    'color',
+    true,
+    'Track of a Progress bar under its sections; unset by default, where it is a 10% tint of the text color in light and 8% in dark',
+  ),
   'progress-fill': token(
     'action',
     'color',

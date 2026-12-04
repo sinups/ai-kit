@@ -324,6 +324,12 @@
   min-height: var(--ae-nav-link-min-height, auto);
 }
 
+@media (pointer: coarse) {
+  :global(.ae-kit) :where(.navLink) {
+    min-height: max(var(--ae-nav-link-min-height, 0px), rem(40px));
+  }
+}
+
 :global(.ae-kit) .navLinkLabel {
   font-size: var(--ae-nav-link-font-size, var(--ae-font-size-xs));
   line-height: var(--ae-nav-link-line-height, var(--ae-line-height-xs));
@@ -599,8 +605,20 @@
 }
 
 :global(.ae-kit) .skeleton {
+  &[data-visible] {
+    color: transparent;
+  }
+
+  &[data-visible] > * {
+    visibility: hidden;
+  }
+
+  &[data-visible]::before {
+    background-color: transparent;
+  }
+
   &::after {
-    background-color: var(--ae-skeleton-bg, var(--ae-muted));
+    background-color: var(--ae-skeleton-bg, alpha(var(--ae-fg), 0.1));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -844,7 +862,10 @@
 :global(.ae-kit) .progress {
   --progress-radius: var(--ae-progress-radius, var(--mantine-radius-default));
 
-  background-color: light-dark(alpha(var(--ae-fg), 0.1), alpha(var(--ae-fg), 0.08));
+  background-color: var(
+    --ae-progress-track,
+    light-dark(alpha(var(--ae-fg), 0.1), alpha(var(--ae-fg), 0.08))
+  );
 }
 
 :global(.ae-kit) .kbd {

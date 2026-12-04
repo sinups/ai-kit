@@ -93,12 +93,6 @@
   --ae-empty-description-line-height: initial;
   --ae-empty-description-wrap: initial;
   --ae-icon-stroke: 2;
-  --ae-chart-1: var(--mantine-color-gray-6);
-  --ae-chart-2: var(--mantine-color-blue-6);
-  --ae-chart-3: var(--mantine-color-cyan-6);
-  --ae-chart-4: var(--mantine-color-violet-6);
-  --ae-chart-5: var(--mantine-color-teal-6);
-  --ae-chart-6: var(--mantine-color-orange-6);
   --ae-control-surface-bg: initial;
   --ae-control-surface-shadow: initial;
   --ae-control-surface-shadow-hover: initial;
@@ -108,6 +102,7 @@
   --ae-button-disabled-color: initial;
   --ae-button-fill: initial;
   --ae-button-fill-hover: initial;
+  --ae-button-padding-x-sm: initial;
   --ae-tint-hover-mix: 0%;
   --ae-row-hover-bg: initial;
   --ae-row-selected-bg: initial;
@@ -120,6 +115,7 @@
   --ae-progress-size: initial;
   --ae-progress-radius: initial;
   --ae-progress-fill: initial;
+  --ae-progress-track: initial;
   --ae-field-description-line-height: initial;
   --ae-nav-link-padding: initial;
   --ae-nav-link-min-height: initial;
@@ -281,6 +277,12 @@
   --ae-diff-removed-line: rgb(232, 72, 56);
   --ae-shimmer-highlight: rgb(255, 255, 255, 0.82);
   --ae-scrim: rgb(0, 0, 0, 0.16);
+  --ae-chart-1: var(--mantine-color-gray-6);
+  --ae-chart-2: var(--mantine-color-blue-6);
+  --ae-chart-3: var(--mantine-color-cyan-7);
+  --ae-chart-4: var(--mantine-color-violet-6);
+  --ae-chart-5: var(--mantine-color-teal-8);
+  --ae-chart-6: var(--mantine-color-orange-8);
 }
 
 @mixin ae-scheme-root dark {
@@ -333,6 +335,12 @@
   --ae-diff-removed-line: rgb(248, 113, 113);
   --ae-shimmer-highlight: var(--mantine-color-white);
   --ae-scrim: rgb(0, 0, 0, 0.5);
+  --ae-chart-1: var(--mantine-color-gray-6);
+  --ae-chart-2: var(--mantine-color-blue-6);
+  --ae-chart-3: var(--mantine-color-cyan-6);
+  --ae-chart-4: var(--mantine-color-violet-5);
+  --ae-chart-5: var(--mantine-color-teal-6);
+  --ae-chart-6: var(--mantine-color-orange-6);
 }
 
 :global(.ae-overlay-inner) {
@@ -418,8 +426,8 @@
   --mantine-line-height-sm: calc(20 / 13);
   --ae-font-size-sm: var(--mantine-font-size-sm);
   --ae-control-radius: rem(6px);
-  --ae-row-radius: rem(5px);
-  --ae-field-radius: calc(var(--ae-row-radius) + rem(3px));
+  --ae-row-radius: rem(6px);
+  --ae-field-radius: calc(var(--ae-row-radius) + rem(2px));
   --ae-menu-item-radius: var(--ae-control-radius);
   --ae-notice-radius: var(--ae-tool-radius);
   --ae-control-height-xs: rem(24px);
@@ -439,7 +447,7 @@
   --ae-tile-size: rem(24px);
   --ae-tile-radius: rem(6px);
   --ae-tile-bg: var(--ae-tool-bg);
-  --ae-tile-icon-size: rem(13px);
+  --ae-tile-icon-size: rem(14px);
   --ae-empty-tile-size: rem(42px);
   --ae-empty-tile-radius: var(--ae-tool-radius);
   --ae-empty-tile-bg: var(--ae-chip-bg);
@@ -461,6 +469,7 @@
   --ae-button-disabled-color: var(--ae-modern-on-ink);
   --ae-button-fill: initial;
   --ae-button-fill-hover: initial;
+  --ae-button-padding-x-sm: rem(10px);
   --ae-tint-hover-mix: 6%;
   --ae-row-hover-bg: var(--ae-hover);
   --ae-badge-height: rem(20px);
@@ -586,6 +595,7 @@
       0 0 0 0.5px rgb(0, 0, 0, 0.1), 0 rem(24px) rem(48px) rem(-12px) rgb(0, 0, 0, 0.22),
       0 rem(4px) rem(12px) rem(-4px) rgb(0, 0, 0, 0.06);
     --ae-skeleton-bg: rgb(0, 0, 0, 0.06);
+    --ae-progress-track: rgb(0, 0, 0, 0.04);
     --ae-tile-shadow: 0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1);
     --ae-chart-1: rgb(0, 96, 226, 0.765);
     --ae-chart-2: rgb(0, 96, 226, 0.5);
@@ -657,6 +667,7 @@
       0 0 0 0.5px rgb(255, 255, 255, 0.12), 0 rem(24px) rem(48px) rem(-12px) rgb(0, 0, 0, 0.7),
       0 rem(4px) rem(12px) rem(-4px) rgb(0, 0, 0, 0.4);
     --ae-skeleton-bg: rgb(255, 255, 255, 0.09);
+    --ae-progress-track: rgb(255, 255, 255, 0.06);
     --ae-tile-shadow: 0 0 0 0.5px rgb(255, 255, 255, 0.1), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
     --ae-chart-1: rgb(79, 176, 254, 0.765);
     --ae-chart-2: rgb(79, 176, 254, 0.5);

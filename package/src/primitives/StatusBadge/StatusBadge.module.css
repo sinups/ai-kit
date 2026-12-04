@@ -170,7 +170,10 @@
     color-mix(in srgb, var(--ae-danger) 17%, transparent)
   );
   --ae-status-badge-dot-neutral: color-mix(in srgb, var(--ae-fg) 30%, transparent);
-  --ae-status-badge-info-color: color-mix(in srgb, var(--ae-info) 86%, var(--ae-fg));
+  --ae-status-badge-info-color: light-dark(
+    color-mix(in srgb, var(--ae-info) 86%, var(--ae-fg)),
+    color-mix(in srgb, var(--ae-info) 72%, var(--ae-fg))
+  );
   --ae-status-badge-warning-color: color-mix(in srgb, var(--ae-warning) 86%, var(--ae-fg));
   --ae-status-badge-text-font-size: var(--ae-font-size-xs);
   --ae-status-badge-text-font-size-xs: var(--ae-font-size-xxs);

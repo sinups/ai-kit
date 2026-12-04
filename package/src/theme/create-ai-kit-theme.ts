@@ -218,7 +218,10 @@ export function getAiKitButtonVars(size: string | number | undefined): CssVars {
   const key = normalizeAiKitSize(size);
   return {
     '--button-height': AI_KIT_CONTROL_HEIGHTS[key],
-    '--button-padding-x': rem(HORIZONTAL_PADDING[key]),
+    '--button-padding-x':
+      key === 'sm'
+        ? `var(--ae-button-padding-x-sm, ${rem(HORIZONTAL_PADDING.sm)})`
+        : rem(HORIZONTAL_PADDING[key]),
     '--button-fz': key === 'xs' ? 'var(--ae-font-size-xs)' : 'var(--ae-font-size-sm)',
     '--button-radius': 'var(--ae-control-radius)',
   };
@@ -535,6 +538,12 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
       }),
       Chip: Chip.extend({
         classNames: bare({ input: classes.chipInput, label: classes.chipLabel }),
+        vars: bareVars(
+          (props): CssVars =>
+            (!props.variant || props.variant === 'filled') && !props.color
+              ? { '--chip-color': 'var(--mantine-primary-color-contrast)' }
+              : {},
+        ),
       }),
       Radio: Radio.extend({
         classNames: bare({

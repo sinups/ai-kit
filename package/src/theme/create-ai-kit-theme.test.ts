@@ -27,6 +27,9 @@ describe('theme/create-ai-kit-theme size vars', () => {
       '--button-fz': 'var(--ae-font-size-xs)',
       '--button-radius': 'var(--ae-control-radius)',
     });
+    expect(getAiKitButtonVars('sm')['--button-padding-x']).toBe(
+      `var(--ae-button-padding-x-sm, ${rem(8)})`
+    );
     expect(getAiKitActionIconVars('input-sm')['--ai-size']).toBe('var(--ae-control-height-sm)');
   });
 });
