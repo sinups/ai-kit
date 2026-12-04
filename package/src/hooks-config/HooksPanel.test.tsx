@@ -4,9 +4,9 @@ import { act, within } from '@testing-library/react';
 import { HOOKS_FIXTURE } from './fixtures';
 import { HooksPanel } from './HooksPanel';
 
-describe('hooks-config/HooksPanel', () => {
-  jest.setTimeout(60_000);
+const user = userEvent.setup({ delay: null });
 
+describe('hooks-config/HooksPanel', () => {
   it('groups hooks by event with counters and expands events that have hooks', () => {
     render(<HooksPanel hooks={HOOKS_FIXTURE} />);
 
@@ -46,15 +46,15 @@ describe('hooks-config/HooksPanel', () => {
       <HooksPanel hooks={HOOKS_FIXTURE.slice(0, 1)} onToggle={onToggle} onDelete={onDelete} />
     );
 
-    await userEvent.click(screen.getByRole('switch', { name: /^Enabled/ }));
+    await user.click(screen.getByRole('switch', { name: /^Enabled/ }));
     expect(onToggle).toHaveBeenCalledWith(HOOKS_FIXTURE[0], false);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     expect(onDelete).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('dialog', { name: 'Delete hook' });
     expect(within(dialog).getByText(/will no longer run on/)).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
     expect(onDelete).toHaveBeenCalledWith(HOOKS_FIXTURE[0]);
     expect(await within(dialog).findByText('Policy hooks cannot be removed')).toBeInTheDocument();
   });
@@ -64,7 +64,7 @@ describe('hooks-config/HooksPanel', () => {
     const onToggle = jest.fn(() => new Promise<void>((_, fail) => (reject = fail)));
     render(<HooksPanel hooks={HOOKS_FIXTURE.slice(0, 1)} onToggle={onToggle} />);
 
-    await userEvent.click(screen.getByRole('switch', { name: /^Enabled/ }));
+    await user.click(screen.getByRole('switch', { name: /^Enabled/ }));
     expect(screen.getByRole('switch', { name: /^Enabled/ })).toBeDisabled();
     expect(screen.getByLabelText('Saving')).toBeInTheDocument();
 
@@ -77,14 +77,14 @@ describe('hooks-config/HooksPanel', () => {
     const onSave = jest.fn();
     render(<HooksPanel hooks={[HOOKS_FIXTURE[4]]} onSave={onSave} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }));
     expect(await screen.findByText('Edit hook', { selector: 'h2' })).toBeInTheDocument();
 
     for (let step = 0; step < 3; step++) {
-      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(screen.getByRole('button', { name: 'Next' }));
     }
-    await userEvent.click(screen.getByRole('button', { name: 'Save hook' }));
+    await user.click(screen.getByRole('button', { name: 'Save hook' }));
     expect(onSave).toHaveBeenCalledWith({ ...HOOKS_FIXTURE[4], enabled: true }, 'edit');
   });
 
@@ -92,15 +92,18 @@ describe('hooks-config/HooksPanel', () => {
     const onRetry = jest.fn();
     const { container, rerender } = render(<HooksPanel hooks={[]} onSave={jest.fn()} />);
     expect(screen.getByText('No hooks yet')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Add hook' }));
+    await user.click(screen.getByRole('button', { name: 'Add hook' }));
     expect(await screen.findByText('Add hook', { selector: 'h2' })).toBeInTheDocument();
 
     rerender(<HooksPanel hooks={[]} loading />);
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
+    expect(container.querySelector('.skeletonSlabs')).toBeInTheDocument();
+    expect(container.querySelector('.skeletonRows')).toBeInTheDocument();
 
     rerender(<HooksPanel hooks={[]} error="Could not read settings" onRetry={onRetry} />);
     expect(screen.getByText('Could not read settings')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalled();
   });
 
@@ -113,9 +116,9 @@ describe('hooks-config/HooksPanel', () => {
     expect(summary).toHaveTextContent(`${HOOKS_FIXTURE.length} hooks`);
     expect(summary).toHaveTextContent(`${disabled} off`);
 
-    await userEvent.click(screen.getAllByRole('switch')[0]);
+    await user.click(screen.getAllByRole('switch')[0]);
     expect(await screen.findByText('Settings are locked')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText('Settings are locked')).not.toBeInTheDocument();
   });
 });

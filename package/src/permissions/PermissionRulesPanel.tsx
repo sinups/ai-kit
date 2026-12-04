@@ -4,6 +4,7 @@ import {
   Badge,
   Box,
   Button,
+  type ButtonProps,
   Code,
   Divider,
   Group,
@@ -194,6 +195,23 @@ const BEHAVIOR_ICONS: Record<PermissionBehavior, React.ReactNode> = {
   deny: <IconBan size={16} />,
 };
 
+const allowButtonVars: ButtonProps['vars'] = (theme) => {
+  const light = theme.variantColorResolver({
+    color: theme.primaryColor,
+    theme,
+    variant: 'light',
+  });
+  return {
+    root: {
+      '--button-bg': `var(--ae-permission-rules-allow-bg, ${light.background})`,
+      '--button-hover': `var(--ae-permission-rules-allow-hover-bg, ${light.hover})`,
+      '--button-color': `var(--ae-permission-rules-allow-color, ${light.color})`,
+      '--button-hover-color': `var(--ae-permission-rules-allow-color, ${light.hoverColor ?? light.color})`,
+      '--button-bd': `var(--ae-permission-rules-allow-border, ${light.border})`,
+    },
+  };
+};
+
 const NARROW_WIDTH = 560;
 
 function formatTime(at: string): string {
@@ -300,6 +318,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
     return undefined;
   };
 
+  const settled = !loading && !error;
   const tabs: {
     value: PermissionRulesTab;
     label: string;
@@ -309,7 +328,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
     ...PERMISSION_BEHAVIOR_ORDER.map((behavior) => ({
       value: behavior,
       label: PERMISSION_BEHAVIORS[behavior].label,
-      count: counts[behavior],
+      count: settled ? counts[behavior] : undefined,
       icon: BEHAVIOR_ICONS[behavior],
     })),
     ...(denials
@@ -317,7 +336,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
           {
             value: 'denials' as const,
             label: labels.denials,
-            count: denials.length,
+            count: settled ? denials.length : undefined,
             icon: <IconHistory size={16} />,
           },
         ]
@@ -327,7 +346,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
           {
             value: 'workspace' as const,
             label: labels.workspace,
-            count: directories.length,
+            count: settled ? directories.length : undefined,
             icon: <IconFolder size={16} />,
           },
         ]
@@ -461,8 +480,8 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
             onSaveRule && (
               <Button
                 size="compact-xs"
-                variant="light"
-                className={classes.allow}
+                variant="default"
+                vars={allowButtonVars}
                 onClick={(event: React.MouseEvent) => {
                   event.stopPropagation();
                   openWizard({ behavior: 'allow', ...suggestRuleFromDenial(denial) });

@@ -188,4 +188,40 @@ describe('permissions/PermissionRulesPanel', () => {
       String(PERMISSION_RULES_FIXTURE.length)
     );
   });
+
+  it('hides tab counts while the lists load or fail', () => {
+    const props = {
+      rules: PERMISSION_RULES_FIXTURE,
+      denials: PERMISSION_DENIALS_FIXTURE,
+      directories: WORKSPACE_DIRECTORIES_FIXTURE,
+    };
+    const { rerender } = render(<PermissionRulesPanel {...props} loading />);
+    const tabs = () => screen.getAllByRole('tab').map((tab) => tab.textContent);
+    expect(tabs()).toEqual(['Allow', 'Ask', 'Deny', 'Recent denials', 'Workspace']);
+    rerender(<PermissionRulesPanel {...props} error="Could not read settings" />);
+    expect(tabs()).toEqual(['Allow', 'Ask', 'Deny', 'Recent denials', 'Workspace']);
+    rerender(<PermissionRulesPanel {...props} />);
+    expect(tabs().every((text) => /\d$/.test(text ?? ''))).toBe(true);
+  });
+
+  it('draws Allow this as a surface button that keeps the light colors unless the look overrides them', () => {
+    render(
+      <PermissionRulesPanel
+        rules={[]}
+        denials={PERMISSION_DENIALS_FIXTURE}
+        defaultTab="denials"
+        onSaveRule={jest.fn()}
+      />
+    );
+    const button = screen.getAllByRole('button', { name: 'Allow this' })[0];
+    expect(button).toHaveAttribute('data-variant', 'default');
+    const style = button.getAttribute('style') ?? '';
+    expect(style).toContain(
+      '--button-bg: var(--ae-permission-rules-allow-bg, var(--mantine-color-'
+    );
+    expect(style).toContain('-light)');
+    expect(style).toContain(
+      '--button-color: var(--ae-permission-rules-allow-color, var(--mantine-color-'
+    );
+  });
 });

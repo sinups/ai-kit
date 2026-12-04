@@ -70,6 +70,14 @@
   color: var(--ae-hooks-panel-event-add-color, var(--button-color));
 }
 
+:global(.ae-kit) .skeletonSlabs {
+  display: var(--ae-hooks-panel-skeleton-slabs-display, flex);
+}
+
+:global(.ae-kit) .skeletonRows {
+  display: var(--ae-hooks-panel-skeleton-rows-display, none);
+}
+
 .summary {
   display: var(--ae-hooks-panel-summary-display, none);
 }
@@ -109,4 +117,6 @@
   --ae-hooks-panel-empty-event-align: start;
   --ae-hooks-panel-event-add-color: var(--ae-fg-muted);
   --ae-hooks-panel-summary-display: block;
+  --ae-hooks-panel-skeleton-slabs-display: none;
+  --ae-hooks-panel-skeleton-rows-display: flex;
 }

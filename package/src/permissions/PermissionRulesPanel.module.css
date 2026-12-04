@@ -62,36 +62,6 @@
   line-height: var(--ae-permission-rules-code-line-height, var(--mantine-line-height));
 }
 
-:global(.ae-kit) .allow.allow {
-  border: var(--ae-permission-rules-allow-border, var(--button-bd, rem(1px) solid transparent));
-  background: var(
-    --ae-permission-rules-allow-bg,
-    var(--button-bg, var(--mantine-primary-color-filled))
-  );
-  color: var(--ae-permission-rules-allow-color, var(--button-color, var(--mantine-color-white)));
-  box-shadow: var(--ae-permission-rules-allow-shadow, none);
-
-  @media (hover: hover) {
-    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
-      background-color: var(
-        --ae-permission-rules-allow-hover-bg,
-        var(--button-hover, var(--mantine-primary-color-filled-hover))
-      );
-      color: var(--ae-permission-rules-allow-color, var(--button-hover-color, var(--button-color)));
-    }
-  }
-
-  @media (hover: none) {
-    &:active:where(:not([data-loading], :disabled, [data-disabled])) {
-      background-color: var(
-        --ae-permission-rules-allow-hover-bg,
-        var(--button-hover, var(--mantine-primary-color-filled-hover))
-      );
-      color: var(--ae-permission-rules-allow-color, var(--button-hover-color, var(--button-color)));
-    }
-  }
-}
-
 .summary {
   display: var(--ae-permission-rules-summary-display, none);
 }
@@ -128,6 +98,5 @@
   --ae-permission-rules-allow-border: rem(1px) solid var(--mantine-color-default-border);
   --ae-permission-rules-allow-bg: var(--mantine-color-default);
   --ae-permission-rules-allow-color: var(--mantine-color-default-color);
-  --ae-permission-rules-allow-shadow: var(--ae-control-surface-shadow);
   --ae-permission-rules-allow-hover-bg: var(--mantine-color-default-hover);
 }

@@ -29,7 +29,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Manage tool permission rules like `Bash(npm run test:*)`. Tabs split rules into Allow, Ask and Deny with counts, show recently denied tool calls (Allow this opens the rule wizard prefilled from the denial) and additional working directories. Inside a tab rules are grouped by scope (session, local, project, user, read-only policy), and each rule shows a plain-words effect under it. Rules are added or edited in `AddPermissionRuleWizard`, moved between scopes and deleted after a confirmation; omit a callback to hide its action. The panel has no card of its own: put it on a settings page or inside `SettingsModal`. In the Modern look the heading carries the total number of rules, rule patterns are plain monospace text, Allow this on a denial is a quiet secondary button and a summary line closes the panel (\"6 rules · 1 managed by policy\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, an empty tab an empty state with Add rule, and a failed row action a dismissible alert.",
+          "Manage tool permission rules like `Bash(npm run test:*)`. Tabs split rules into Allow, Ask and Deny with counts (hidden while `loading` or `error` is set), show recently denied tool calls (Allow this opens the rule wizard prefilled from the denial) and additional working directories. Inside a tab rules are grouped by scope (session, local, project, user, read-only policy), and each rule shows a plain-words effect under it. Rules are added or edited in `AddPermissionRuleWizard`, moved between scopes and deleted after a confirmation; omit a callback to hide its action. The panel has no card of its own: put it on a settings page or inside `SettingsModal`. In the Modern look the heading carries the total number of rules, rule patterns are plain monospace text, Allow this on a denial is a quiet secondary button and a summary line closes the panel (\"6 rules · 1 managed by policy\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, an empty tab an empty state with Add rule, and a failed row action a dismissible alert.",
       },
       {
         type: "example",
@@ -121,7 +121,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Every event is a collapsible section with its label, raw event name and the number of hooks; events with hooks start open. Each hook shows its matcher (or its type for events without matchers), the command or prompt, and its scope, and can be switched on and off, edited in `HookWizard` or deleted after a confirmation; each action appears only when its handler is passed. The panel has no card of its own. In the Modern look the heading carries the total number of hooks, zero counts lose their chip and stay readable at the muted text color, a switched-off hook keeps full contrast and shows its state by the switch, matchers are plain monospace text and a summary line closes the panel (\"4 hooks · 1 off\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, no hooks an empty state with Add hook, and a failed toggle or delete a dismissible alert.",
+          "Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Every event is a collapsible section with its label, raw event name and the number of hooks; events with hooks start open. Each hook shows its matcher (or its type for events without matchers), the command or prompt, and its scope, and can be switched on and off, edited in `HookWizard` or deleted after a confirmation; each action appears only when its handler is passed. The panel has no card of its own. In the Modern look the heading carries the total number of hooks, zero counts lose their chip and stay readable at the muted text color, a switched-off hook keeps full contrast and shows its state by the switch, matchers are plain monospace text and a summary line closes the panel (\"4 hooks · 1 off\"). States: `loading` shows a placeholder named by `labels.loading` (full-width bars in Default, the same circle-and-two-lines rows as `PermissionRulesPanel` in Modern), `error` an alert with Retry when `onRetry` is set, no hooks an empty state with Add hook, and a failed toggle or delete a dismissible alert.",
       },
       {
         type: "example",
@@ -186,7 +186,7 @@ export const guides: UnitGuides = {
       "Events are a Mantine `Accordion`; each header shows the event label, its raw name and the number of hooks",
       "Each enable switch has an `aria-label` that names the hook, such as \"Enabled: Bash\"",
       "The command and prompt icons carry `aria-label`s, and a disabled hook shows its switch off; Default also dims the row, Modern keeps its text at full contrast",
-      "Loading rows sit in an `aria-busy` container; a failed action shows an `Alert` whose close button is named by `labels.dismiss`",
+      "The loading placeholder is a `role=\"status\"` `aria-busy` container named by `labels.loading`; a failed action shows an `Alert` whose close button is named by `labels.dismiss`",
       "The count next to the heading is hidden from screen readers because every event header already says how many hooks it has",
     ],
     notesForAi: [
@@ -211,12 +211,12 @@ export const changelog: UnitChangelog = {
     {
       name: "PermissionRulesPanel",
       description:
-        "Modern look on the affectUI memory panel: a 15px heading with the number of rules (hidden when there are none), a 12px description, rule patterns as plain monospace text, Allow this on a denial as a secondary surface button instead of a blue tint, and a summary line under the lists. In both looks: the close button of the action error now dismisses it and is named by the new label `dismiss`; a `tab` or `defaultTab` that points to a hidden tab falls back to Allow instead of showing nothing. New labels `dismiss`, `summaryRule`, `summaryRules`, `summaryPolicy`",
+        "Modern look on the affectUI memory panel: a 15px heading with the number of rules (hidden when there are none), a 12px description, rule patterns as plain monospace text, Allow this on a denial as a secondary surface button instead of a blue tint, and a summary line under the lists. In both looks: the close button of the action error now dismisses it and is named by the new label `dismiss`; a `tab` or `defaultTab` that points to a hidden tab falls back to Allow instead of showing nothing; tab counts are hidden while `loading` or `error` is set instead of showing 0. New labels `dismiss`, `summaryRule`, `summaryRules`, `summaryPolicy`",
     },
     {
       name: "HooksPanel",
       description:
-        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a zero count without a chip at the muted text color, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. In both looks the close button of the action error now dismisses it. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`",
+        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a zero count without a chip at the muted text color, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. Loading rows in Modern match `PermissionRulesPanel`. In both looks the close button of the action error now dismisses it and the loading placeholder is a status named by the new label `loading`. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`, `loading`",
     },
     {
       name: "AddPermissionRuleWizard",
@@ -252,5 +252,5 @@ export const heights: UnitHeights = {
   "HooksPanel/states": "540px",
   "HooksPanel/wide": "1040px",
   "HooksPanel/narrow": "1160px",
-  "PermissionModeSelector/bypass": "260px",
+  "PermissionModeSelector/bypass": "320px",
 };

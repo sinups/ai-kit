@@ -78,6 +78,8 @@ export interface HooksPanelLabels {
   summaryHooks: string;
   /** Text after the number of disabled hooks in the summary */
   summaryDisabled: string;
+  /** Accessible name of the loading placeholder */
+  loading: string;
   events: HookEventTextOverrides;
   scopes: HookScopeTextOverrides;
   messages: Partial<HookMessages>;
@@ -135,6 +137,7 @@ export const DEFAULT_HOOKS_PANEL_LABELS: HooksPanelLabels = {
   summaryHook: 'hook',
   summaryHooks: 'hooks',
   summaryDisabled: 'off',
+  loading: 'Loading',
   events: {},
   scopes: {},
   messages: {},
@@ -286,11 +289,24 @@ export const HooksPanel = memo(function HooksPanel({
   let body: React.ReactNode;
   if (loading) {
     body = (
-      <Stack gap="xs" aria-busy="true">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} height={44} radius="md" />
-        ))}
-      </Stack>
+      <Box role="status" aria-busy="true" aria-label={labels.loading}>
+        <Stack gap="xs" className={classes.skeletonSlabs}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} height={44} radius="md" />
+          ))}
+        </Stack>
+        <Stack gap={0} className={classes.skeletonRows}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <Group key={index} gap="sm" wrap="nowrap" px="sm" py="xs">
+              <Skeleton circle height={28} />
+              <Stack gap={6} flex={1}>
+                <Skeleton height={10} width="55%" radius="sm" />
+                <Skeleton height={8} width="85%" radius="sm" />
+              </Stack>
+            </Group>
+          ))}
+        </Stack>
+      </Box>
     );
   } else if (error) {
     body = (

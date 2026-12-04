@@ -82,12 +82,6 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     description:
       'Text color of the "Allow this" button on a recent denial in the permission rules panel',
   },
-  'permission-rules-allow-shadow': {
-    component: 'PermissionRulesPanel',
-    kind: 'shadow',
-    description:
-      'Shadow of the "Allow this" button on a recent denial in the permission rules panel',
-  },
   'permission-rules-allow-hover-bg': {
     component: 'PermissionRulesPanel',
     kind: 'color',
@@ -192,6 +186,17 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: 'other',
     description:
       'CSS display of the summary line under the events of the hooks panel; none hides it',
+  },
+  'hooks-panel-skeleton-slabs-display': {
+    component: 'HooksPanel',
+    kind: 'other',
+    description: 'CSS display of the full-width loading bars of the hooks panel; none hides them',
+  },
+  'hooks-panel-skeleton-rows-display': {
+    component: 'HooksPanel',
+    kind: 'other',
+    description:
+      'CSS display of the loading rows with a circle and two lines in the hooks panel; none hides them',
   },
   'hooks-panel-summary-padding': {
     component: 'HooksPanel',
@@ -336,7 +341,7 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
 export const FAM_PERMISSIONS_TOKEN_FILES: AeComponentTokenFiles = {
   PermissionRulesPanel: {
     prefix: 'permission-rules-',
-    files: ['permissions/PermissionRulesPanel.module.css'],
+    files: ['permissions/PermissionRulesPanel.module.css', 'permissions/PermissionRulesPanel.tsx'],
   },
   AddPermissionRuleWizard: {
     prefix: 'permission-rule-wizard-',
