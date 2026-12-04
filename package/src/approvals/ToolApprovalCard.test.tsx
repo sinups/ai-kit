@@ -22,6 +22,25 @@ describe('approvals/ToolApprovalCard', () => {
     expect(screen.getByText('smart_search')).toBeInTheDocument();
   });
 
+  it('shows a heading, a meta line and a description when the host gives them', () => {
+    render(
+      <ToolApprovalCard
+        {...call}
+        title="Search jobs on Upwork"
+        meta="Research agent · 2m ago"
+        description="Needs fresh listings for the report"
+        onDecline={jest.fn()}
+        onAllowOnce={jest.fn()}
+      />
+    );
+
+    expect(screen.getByRole('group', { name: 'Search jobs on Upwork' })).toBeInTheDocument();
+    expect(screen.queryByText('Upwork')).not.toBeInTheDocument();
+    expect(screen.getByText('Research agent · 2m ago')).toBeInTheDocument();
+    expect(screen.getByText('Needs fresh listings for the report')).toBeInTheDocument();
+    expect(screen.getByText('Params limit')).toBeInTheDocument();
+  });
+
   it('answers with the button that was pressed and then keeps still', async () => {
     const onAllowOnce = jest.fn();
     const onAlwaysAllow = jest.fn();

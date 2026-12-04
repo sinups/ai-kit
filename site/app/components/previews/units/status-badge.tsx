@@ -21,6 +21,7 @@ const MARK_STATUSES: MarkStatus[] = [
   'success',
   'error',
   'cancelled',
+  'declined',
 ];
 
 const MARK_WORDS: Record<MarkStatus, string> = {
@@ -30,6 +31,7 @@ const MARK_WORDS: Record<MarkStatus, string> = {
   success: '2m 3s',
   error: 'Failed',
   cancelled: 'Cancelled',
+  declined: 'Declined',
 };
 
 const RUNS: { name: string; detail: string; status: AgentUiStatus; label: string }[] = [

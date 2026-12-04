@@ -12,6 +12,7 @@ const WORDS: Record<StatusMarkStatus, string> = {
   success: '2m 3s',
   error: 'Failed',
   cancelled: 'Cancelled',
+  declined: 'Declined',
 };
 
 function Sample() {

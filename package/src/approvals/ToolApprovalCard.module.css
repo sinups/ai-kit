@@ -130,6 +130,34 @@
   overflow-wrap: anywhere;
 }
 
+.heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: rem(2px);
+  min-width: 0;
+}
+
+.meta {
+  min-width: 0;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0;
+  color: var(--ae-fg);
+  font-size: var(--ae-tool-approval-params-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-approval-params-line-height, var(--ae-line-height-xs));
+  overflow-wrap: anywhere;
+
+  &:not(:last-child) {
+    margin-bottom: var(--ae-space-sm);
+  }
+}
+
 .agent {
   display: contents;
   color: var(--ae-fg);

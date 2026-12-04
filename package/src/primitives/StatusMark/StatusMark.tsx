@@ -5,7 +5,14 @@ import { Spinner } from '../../Spinner/Spinner';
 import { cx } from '../../utils/cx';
 import classes from './StatusMark.module.css';
 
-export type StatusMarkStatus = 'success' | 'error' | 'running' | 'waiting' | 'queued' | 'cancelled';
+export type StatusMarkStatus =
+  | 'success'
+  | 'error'
+  | 'running'
+  | 'waiting'
+  | 'queued'
+  | 'cancelled'
+  | 'declined';
 
 export const STATUS_MARK_STATUSES: StatusMarkStatus[] = [
   'running',
@@ -14,10 +21,11 @@ export const STATUS_MARK_STATUSES: StatusMarkStatus[] = [
   'success',
   'error',
   'cancelled',
+  'declined',
 ];
 
 export interface StatusMarkProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
-  /** What happened to the step, call or task the mark stands next to */
+  /** What happened to the step, call or task the mark stands next to; `declined` is a request a person refused */
   status: StatusMarkStatus;
   /** Side of the mark in pixels, `14` by default */
   size?: 12 | 14;
@@ -55,12 +63,19 @@ function Glyph({
       </svg>
     );
   }
+  if (status === 'declined') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" width={size} height={size} className={classes.glyph}>
+        <path d="M6 6l12 12M18 6l-12 12" className={classes.declinedSign} />
+      </svg>
+    );
+  }
   const StatusIcon =
     status === 'waiting' ? IconClock : status === 'queued' ? IconCircleDashed : IconCircleMinus;
   return <StatusIcon size={size} className={classes.glyph} />;
 }
 
-/** Small sign of a step, tool call or task: running, waiting, queued, done, failed or cancelled */
+/** Small sign of a step, tool call or task: running, waiting, queued, done, failed, cancelled or declined */
 export function StatusMark({
   status,
   size = 14,

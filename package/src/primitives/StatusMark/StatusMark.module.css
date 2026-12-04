@@ -23,6 +23,10 @@
     color: var(--ae-danger);
   }
 
+  &[data-status='declined'] .mark {
+    color: var(--ae-danger);
+  }
+
   &[data-status='error'] .label {
     font-weight: 500;
   }
@@ -83,6 +87,12 @@
   stroke-linejoin: round;
 }
 
+.declinedSign {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
 .errorSign {
   stroke: var(--ae-status-mark-error-sign-color, currentColor);
   stroke-width: 2;
@@ -128,7 +138,8 @@
   }
 
   .successCheck,
-  .errorSign {
+  .errorSign,
+  .declinedSign {
     stroke: CanvasText;
   }
 

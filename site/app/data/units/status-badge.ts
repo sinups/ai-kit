@@ -103,7 +103,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "A small sign for the end of a row: a step of a plan, a tool call, a task. Six statuses: `running` (a ring that turns), `waiting` (a person has to act), `queued`, `success`, `error` and `cancelled`. `size` is 14 by default and 12 for dense rows. `label` puts a word or a duration after the sign, without a background; the row keeps its own text color and only a failure turns red. In the Modern look done is a filled disc in the accent color and a failure is a filled disc. `still` stops the ring when a parent row already shows one. Without `label` the mark is decorative; pass `aria-label` when it is the only sign of the status.",
+          "A small sign for the end of a row: a step of a plan, a tool call, a task. Seven statuses: `running` (a ring that turns), `waiting` (a person has to act), `queued`, `success`, `error`, `cancelled` and `declined` (a red cross for a request a person refused). `size` is 14 by default and 12 for dense rows. `label` puts a word or a duration after the sign, without a background; the row keeps its own text color and only a failure turns red. In the Modern look done is a filled disc in the accent color and a failure is a filled disc. `still` stops the ring when a parent row already shows one. Without `label` the mark is decorative; pass `aria-label` when it is the only sign of the status.",
       },
       {
         type: "example",

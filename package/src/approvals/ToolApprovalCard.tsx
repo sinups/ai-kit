@@ -97,6 +97,12 @@ export interface ToolApprovalCardProps {
   risk?: ToolApprovalRisk;
   /** What stays after the answer: `card` keeps the whole request with the chosen button marked, `row` folds it into one line with the outcome. The look decides by default: `card` in Default, `row` in Modern */
   resolved?: 'card' | 'row';
+  /** Heading shown instead of the sentence, for example what the call will do. A string also names the card for assistive tech */
+  title?: React.ReactNode;
+  /** Line above the heading, for example the agent and the time of the request */
+  meta?: React.ReactNode;
+  /** Text shown above the arguments, for example why the agent needs the call */
+  description?: React.ReactNode;
   /** Overrides of the default English labels */
   labels?: Partial<ToolApprovalCardLabels>;
   /** Class name added to the root element */
@@ -178,6 +184,9 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   shortcuts = true,
   risk,
   resolved,
+  title,
+  meta,
+  description,
   labels: labelsProp,
   className,
   style,
@@ -201,7 +210,7 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
     () => (isParamList(params) ? params : readApprovalParams(params, { schema, locale })),
     [params, schema, locale]
   );
-  const hasParams = rows.length > 0 || Boolean(children);
+  const hasParams = rows.length > 0 || Boolean(children) || Boolean(description);
 
   useEffect(() => {
     mounted.current = true;
@@ -328,7 +337,9 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
     '{tool}': tool.name,
     '{server}': server?.name ?? '',
   };
-  const plainSentence = parts.map((part) => names[part] ?? part).join('');
+  const titled = title !== undefined && title !== null && title !== false;
+  const plainSentence =
+    titled && typeof title === 'string' ? title : parts.map((part) => names[part] ?? part).join('');
   const outcomeSentence = parts.map((part, index) =>
     part in names ? (
       <span key={`${index}:${part}`} className={classes.outcomeName}>
@@ -401,7 +412,7 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
       {decision && (
         <div className={classes.outcome} data-outcome={decision}>
           <StatusMark status={decision === 'declined' ? 'cancelled' : 'success'} />
-          <p className={classes.outcomeSentence}>{outcomeSentence}</p>
+          <p className={classes.outcomeSentence}>{titled ? title : outcomeSentence}</p>
           <span className={classes.outcomeLabel}>{outcome}</span>
         </div>
       )}
@@ -412,7 +423,14 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
               <ThemeIcon variant="tile" className={classes.tile} aria-hidden>
                 {server?.icon ?? tool.icon ?? <IconTool />}
               </ThemeIcon>
-              <p className={classes.sentence}>{sentence}</p>
+              {meta ? (
+                <div className={classes.heading}>
+                  <div className={classes.meta}>{meta}</div>
+                  <p className={classes.sentence}>{titled ? title : sentence}</p>
+                </div>
+              ) : (
+                <p className={classes.sentence}>{titled ? title : sentence}</p>
+              )}
               {risk && (
                 <Badge
                   size="xs"
@@ -439,6 +457,7 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
             {hasParams && (
               <Unfold id={paramsId} open={expanded} className={classes.unfold}>
                 <div className={classes.params}>
+                  {description && <div className={classes.description}>{description}</div>}
                   {rows.length > 0 && (
                     <dl className={classes.list}>
                       {rows.map((row) => (
