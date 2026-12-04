@@ -7,6 +7,11 @@
   word-break: break-all;
 }
 
+:global(.ae-kit) .action.action[data-block] {
+  padding: var(--ae-hook-wizard-code-padding, var(--mantine-spacing-xs));
+  background-color: var(--ae-hook-wizard-code-bg, var(--ae-bg-tertiary));
+}
+
 .payload {
   max-height: rem(240px);
   overflow: auto;
@@ -15,7 +20,6 @@
 .intro {
   display: var(--ae-hook-wizard-intro-display, none);
   flex-direction: column;
-  margin-bottom: var(--mantine-spacing-lg);
 }
 
 .intro .introHeading {
@@ -64,4 +68,6 @@
   --ae-hook-wizard-review-cell-padding: rem(10px) rem(8px) rem(10px) rem(12px);
   --ae-hook-wizard-review-label-bg: transparent;
   --ae-hook-wizard-review-label-weight: 400;
+  --ae-hook-wizard-code-padding: 0;
+  --ae-hook-wizard-code-bg: transparent;
 }

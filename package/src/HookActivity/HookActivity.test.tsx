@@ -46,10 +46,53 @@ describe('HookActivity/HookActivity', () => {
     const hooks = [{ name: 'guard.sh' }];
     const { rerender } = render(<HookActivity event="PreToolUse" status="running" hooks={hooks} />);
     rerender(
-      <HookActivity event="PreToolUse" status="blocked" reason="Not allowed" hooks={hooks} />
+      <>
+        <HookActivity event="PreToolUse" status="blocked" reason="Not allowed" hooks={hooks} />
+      </>
     );
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Not allowed')).toBeInTheDocument();
+  });
+
+  it('asks a controlled parent to open once when a running hook ends blocked', () => {
+    const onExpandedChange = jest.fn();
+    const hooks = [{ name: 'guard.sh' }];
+    const { rerender } = render(
+      <HookActivity
+        event="PreToolUse"
+        status="running"
+        hooks={hooks}
+        expanded={false}
+        onExpandedChange={onExpandedChange}
+      />
+    );
+    rerender(
+      <>
+        <HookActivity
+          event="PreToolUse"
+          status="blocked"
+          reason="Not allowed"
+          hooks={hooks}
+          expanded={false}
+          onExpandedChange={onExpandedChange}
+        />
+      </>
+    );
+    rerender(
+      <>
+        <HookActivity
+          event="PreToolUse"
+          status="blocked"
+          reason="Not allowed"
+          hooks={hooks}
+          expanded={false}
+          onExpandedChange={onExpandedChange}
+        />
+      </>
+    );
+    expect(onExpandedChange).toHaveBeenCalledTimes(1);
+    expect(onExpandedChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('stays closed when a running hook ends done', () => {
@@ -57,7 +100,11 @@ describe('HookActivity/HookActivity', () => {
     const { rerender } = render(
       <HookActivity event="PostToolUse" status="running" hooks={hooks} />
     );
-    rerender(<HookActivity event="PostToolUse" status="done" hooks={hooks} />);
+    rerender(
+      <>
+        <HookActivity event="PostToolUse" status="done" hooks={hooks} />
+      </>
+    );
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
   });
 

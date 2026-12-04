@@ -119,7 +119,7 @@
   white-space: nowrap;
   min-width: 0;
   flex: 1;
-  color: var(--ae-tool-row-base-detail-color, alpha(var(--ae-fg-muted), 0.6));
+  color: var(--ae-tool-row-base-detail-color, var(--ae-fg-muted));
 
   &[data-lines] {
     display: -webkit-box;

@@ -37,6 +37,12 @@ describe('primitives/SchemaValues', () => {
     expect(screen.getByText('No arguments')).toBeInTheDocument();
   });
 
+  it('lets the type move under the name in stacked rows instead of squeezing the name', () => {
+    const { container } = render(<SchemaValues schema={SCHEMA} values={VALUES} />);
+    const head = container.querySelector('[data-path="query"]')?.firstElementChild;
+    expect(head).toHaveStyle({ '--group-wrap': 'wrap' });
+  });
+
   it('renders values with their names, marks and nesting', async () => {
     render(<SchemaValues schema={SCHEMA} values={VALUES} />);
 

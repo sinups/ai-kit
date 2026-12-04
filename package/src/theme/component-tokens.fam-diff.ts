@@ -31,6 +31,12 @@ export const FAM_DIFF_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding of the header with the path of a file diff',
   },
+  'diff-file-view-title-basis': {
+    component: 'DiffFileView',
+    kind: 'length',
+    description:
+      'Width the icon, status and path of a file diff header keep before the counts and actions wrap to a second row',
+  },
   'diff-file-view-body-padding-block': {
     component: 'DiffFileView',
     kind: 'length',

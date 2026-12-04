@@ -200,6 +200,7 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
                 size="xs"
                 variant="subtle"
                 color="gray"
+                className={classes.reject}
                 leftSection={<IconX size={14} />}
                 loading={action.isPending('reject')}
                 disabled={pending && !action.isPending('reject')}

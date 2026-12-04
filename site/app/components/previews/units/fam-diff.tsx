@@ -78,15 +78,21 @@ const UNTRACKED: FileChange = {
   newContent: "export const MAX_DISCOUNT = 0.5;\n\nexport function clampDiscount(value: number) {\n  return Math.min(value, MAX_DISCOUNT);\n}\n",
 };
 
+function DiffFileViewStack({ changes }: { changes: FileChange[] }) {
+  return (
+    <div className="flex w-full flex-col gap-4">
+      {changes.map((change) => (
+        <DiffFileView key={change.path} change={change} />
+      ))}
+    </div>
+  );
+}
+
 function DiffFileViewHiddenPreview() {
   return (
     <div className="flex w-full flex-col gap-4">
-      <WideFrame className="p-3">
-        <DiffFileView change={LARGE} maxBytes={200} />
-      </WideFrame>
-      <WideFrame className="p-3">
-        <DiffFileView change={UNTRACKED} />
-      </WideFrame>
+      <DiffFileView change={LARGE} maxBytes={200} />
+      <DiffFileView change={UNTRACKED} />
     </div>
   );
 }
@@ -99,6 +105,8 @@ export function renderFamDiffPreview(previewId: string): ReactNode | undefined {
       return <DiffReviewPanelPreview />;
     case "DiffFileView/hidden":
       return <DiffFileViewHiddenPreview />;
+    case "DiffFileView/stubs":
+      return <DiffFileViewStack changes={[DIFF_FIXTURES[3], DIFF_FIXTURES[5], DIFF_FIXTURES[6]]} />;
     default:
       return undefined;
   }

@@ -21,32 +21,38 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Make a short label read as live: the text is drawn in the muted color and a light band sweeps across it every `duration` seconds (`2` by default). It is the building block of in-progress labels in the kit: ToolRowBase, ToolCallCard, HookActivity and AgentStatus use it, so a custom status that uses it matches them. `as` renders another element (`span` by default), `delay` holds the first sweep back in seconds, and shimmers on one screen share a phase unless `delay` is set. The text stays real text, so it can be selected and is read normally by screen readers. With `prefers-reduced-motion` the sweep stops and the text stays in the muted color. `spread` is exposed as the `--ae-shimmer-spread` variable but the built-in band does not read it yet: the band is a fixed 24% of the text width. The same recipe is used in both looks, only the colors follow the theme.',
+          'Make a short label read as live: the text is drawn in the muted color and a light band sweeps across it every `duration` seconds (`2` by default). It is the building block of in-progress labels in the kit: ToolRowBase, ToolCallCard, HookActivity and AgentStatus use it, so a custom status that uses it matches them. `as` renders another element (`span` by default), `delay` holds the first sweep back in seconds, and shimmers on one screen share a phase unless `delay` is set. The text stays real text, so it can be selected and is read normally by screen readers. With `prefers-reduced-motion` the sweep stops and the text stays in the muted color. `spread` (`100` by default) only sets the `--ae-shimmer-spread` variable on the element; the built-in band does not read it, so the highlight has a fixed width of about 60% of the text in every case. The same recipe is used in both looks, only the colors follow the theme.',
       },
       {
         type: 'example',
         title: 'Inline status',
         previewId: 'TextShimmer/inline',
-        code: `<Group gap="xs" wrap="nowrap">
-  <Text span c="dimmed">Status</Text>
-  <TextShimmer as="span" duration={1.4}>Syncing metadata</TextShimmer>
-</Group>`,
+        code: `<div className="flex items-center gap-2 text-sm">
+  <span className="text-foreground/70">Status</span>
+  <TextShimmer as="span" duration={1.4}>
+    Syncing metadata
+  </TextShimmer>
+</div>`,
       },
       {
         type: 'example',
         title: 'Delayed shimmer',
         previewId: 'TextShimmer/delayed',
-        code: `<TextShimmer as="span" duration={2.2} delay={0.6}>
-  Calculating risk score
-</TextShimmer>`,
+        code: `<div className="text-sm">
+  <TextShimmer as="span" duration={2.2} delay={0.6}>
+    Calculating risk score
+  </TextShimmer>
+</div>`,
       },
       {
         type: 'example',
         title: 'Fast shimmer',
         previewId: 'TextShimmer/fast',
-        code: `<TextShimmer as="span" duration={0.9}>
-  Rapid sync
-</TextShimmer>`,
+        code: `<div className="text-sm">
+  <TextShimmer as="span" duration={0.9}>
+    Rapid sync
+  </TextShimmer>
+</div>`,
       },
     ],
   },
@@ -76,7 +82,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. The row shows an icon per `kind`, a verb (`Read`, `Listed`, `Loaded memory`, `Attached`, `Loaded skill`, `Found diagnostics in`) and the label with an optional `detail` after a dot. With a non-empty `items` list the row becomes a button that unfolds the items; it starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. Without items it is a static line. Override verbs per kind with `labels`; an unknown kind falls back to the file icon and the kind itself as the verb. The row is one line and truncates its detail, so it fits any width. In the Modern look the row lines up with ThinkingTool and other tool rows (32px, 16px icon in the idle icon color, chevron shown on hover or focus) and the items become one-line chips on the tool surface with a hairline ring that wrap into rows, hung on a thin rail that runs down from the kind icon; a long item is cut with an ellipsis and keeps its full text in a `title`. In Default they are a column of code chips that wrap long text. MessageList renders it automatically for a `{ type: "context-event", kind, label, detail?, items? }` part.',
+          'Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. The row shows an icon per `kind`, a verb (`Read`, `Listed`, `Loaded memory`, `Attached`, `Loaded skill`, `Found diagnostics in`) and the label with an optional `detail` after a dot. With a non-empty `items` list the row becomes a button that unfolds the items; it starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. Without items it is a static line. Override verbs per kind with `labels`; an unknown kind falls back to the file icon and the kind itself as the verb. The row is one line and truncates its detail, so it fits any width. In the Modern look the row lines up with ThinkingTool and other tool rows (32px, 16px icon in the idle icon color, chevron shown on hover or focus), the verb is a regular-weight step label in the muted text color, and the items become chips on the tool surface with a hairline ring that flow into rows, hung on a thin rail in the divider color that runs down from the kind icon. A long name chip is cut to one line with an ellipsis and keeps its full text in a `title`; `diagnostics` items are messages, so they always wrap and are never cut. In Default the items are a column of code chips that wrap long text, and every item also carries its text in a `title`. MessageList renders it automatically for a `{ type: "context-event", kind, label, detail?, items? }` part.',
       },
       {
         type: 'example',
@@ -134,7 +140,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. `status` is `running` (a spiral loader and a shimmering title, the row cannot be opened), `done`, `blocked` (shield icon and the reason in the warning color) or `error` (warning icon, the reason and per-hook errors in the danger color). A finished row with a `reason` or `hooks` is a button that unfolds them: each hook shows its name, cut with an ellipsis and a `title`, its duration and its error. Blocked and failed rows open on their own, also when the same row first rendered as `running` and then turned `blocked` or `error`; `defaultExpanded` overrides that, and `expanded` with `onExpandedChange` controls it. Titles come from function labels (`running`, `done`, `blocked`, `error`); with no `hooks` the finished title is `Ran Stop hooks` rather than a count of zero, and `getHookActivityTitle` returns the same text for use elsewhere. In the Modern look the row shares the grid of ThinkingTool and other tool rows (32px, 16px icon, chevron on hover or focus), the details line up with the title on a thin rail that runs down from the hook icon, and each duration follows its hook name in tabular figures. MessageList renders it automatically for a `{ type: "hook-activity", event, status, hooks?, reason? }` part. To configure hooks rather than display their runs, use HooksPanel.',
+          'Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. `status` is `running` (a spiral loader and a shimmering title, the row cannot be opened), `done`, `blocked` (shield icon and the reason in the warning color) or `error` (warning icon, the reason and per-hook errors in the danger color). A finished row with a `reason` or `hooks` is a button that unfolds them: each hook shows its name, cut with an ellipsis and a `title`, its duration and its error. Blocked and failed rows open on their own, also when the same row first rendered as `running` and then turned `blocked` or `error`; `defaultExpanded` overrides that, and `expanded` with `onExpandedChange` controls it. Titles come from function labels (`running`, `done`, `blocked`, `error`); with no `hooks` the finished title is `Ran Stop hooks` rather than a count of zero, and `getHookActivityTitle` returns the same text for use elsewhere. In the Modern look the row shares the grid of ThinkingTool and other tool rows (32px, 16px icon, chevron on hover or focus), the details line up with the title on a thin divider-colored rail that runs down from the hook icon, and each duration follows its hook name in tabular figures. MessageList renders it automatically for a `{ type: "hook-activity", event, status, hooks?, reason? }` part. To configure hooks rather than display their runs, use HooksPanel.',
       },
       {
         type: 'example',
@@ -198,7 +204,7 @@ export const guides: UnitGuides = {
     notesForAi: [
       'Use `as` to render a different element, for example inside a heading',
       'Drive it from real work: render it while the request runs and swap it for plain text when it ends',
-      '`spread` is not read by the built-in band yet; tune the speed with `duration`',
+      '`spread` only sets `--ae-shimmer-spread` and does not change the band; tune the speed with `duration`',
     ],
   },
   ContextEventRow: {
@@ -228,7 +234,8 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       'One line at any width; the detail is cut with an ellipsis',
-      'Items wrap inside the row: a column in Default where long items break, one-line chips that flow into rows in Modern where long items are cut with an ellipsis and keep a `title`',
+      'Items wrap inside the row: a column in Default where long items break; in Modern chips flow into rows, long names are cut with an ellipsis and keep a `title`, and `diagnostics` messages wrap in full',
+      'In Modern the chips keep the row padding at the end, so the ring of a long chip is never clipped',
       'On touch screens an expandable row is at least 40px tall',
       'Colors, radius and density follow the nearest `AiKitProvider`, in light and dark',
     ],
@@ -286,7 +293,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'ContextEventRow',
       description:
-        'Modern look: the row shares the grid of ThinkingTool (32px, 8px padding, 16px icon in the idle icon color, chevron on hover or focus) and the items are one-line chips on the tool surface with a hairline ring that wrap into rows on a rail from the kind icon; a long item is cut and keeps its text in a `title`. New optional props `expanded` and `onExpandedChange` for a controlled row. Item chips keep an outline in forced colors in Modern',
+        'Modern look: the row shares the grid of ThinkingTool (32px, 8px padding, 16px icon in the idle icon color, chevron on hover or focus), the verb is regular weight in the muted text color, and the items are chips on the tool surface with a hairline ring that flow into rows on a divider-colored rail from the kind icon; a long name is cut and keeps its text in a `title`, `diagnostics` messages wrap in full. Every item carries its text in a `title` in both looks. New optional props `expanded` and `onExpandedChange` for a controlled row. Item chips keep an outline in forced colors in Modern',
     },
     {
       name: 'HookActivity',

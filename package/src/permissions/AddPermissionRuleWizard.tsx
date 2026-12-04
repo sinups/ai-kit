@@ -150,36 +150,38 @@ function RuleReview({
     [labels.scope, PERMISSION_SCOPES[values.scope].label],
   ];
   return (
-    <Stack gap="md">
+    <>
       <StepIntro heading={labels.reviewHeading} description={labels.reviewDescription} />
-      <Box className={classes.reviewCard}>
-        <Table
-          variant="vertical"
-          layout="fixed"
-          withTableBorder
-          fz="sm"
-          classNames={{
-            table: classes.review,
-            th: classes.reviewLabel,
-            td: classes.reviewValue,
-          }}
-        >
-          <Table.Tbody>
-            {rows.map(([label, value]) => (
-              <Table.Tr key={label}>
-                <Table.Th>{label}</Table.Th>
-                <Table.Td>{value}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Box>
-      {warning && (
-        <Alert color="yellow" variant="light" icon={<IconAlertTriangle size={16} />}>
-          {warning}
-        </Alert>
-      )}
-    </Stack>
+      <Stack gap="md">
+        <Box className={classes.reviewCard}>
+          <Table
+            variant="vertical"
+            layout="fixed"
+            withTableBorder
+            fz="sm"
+            classNames={{
+              table: classes.review,
+              th: classes.reviewLabel,
+              td: classes.reviewValue,
+            }}
+          >
+            <Table.Tbody>
+              {rows.map(([label, value]) => (
+                <Table.Tr key={label}>
+                  <Table.Th>{label}</Table.Th>
+                  <Table.Td>{value}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Box>
+        {warning && (
+          <Alert color="yellow" variant="light" icon={<IconAlertTriangle size={16} />}>
+            {warning}
+          </Alert>
+        )}
+      </Stack>
+    </>
   );
 }
 

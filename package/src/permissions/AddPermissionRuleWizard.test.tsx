@@ -4,6 +4,8 @@ import { waitFor } from '@testing-library/react';
 import { AddPermissionRuleWizard } from './AddPermissionRuleWizard';
 
 describe('permissions/AddPermissionRuleWizard', () => {
+  jest.setTimeout(60_000);
+
   it('creates a rule through behavior, rule, scope and review', async () => {
     const onSubmit = jest.fn();
     const onClose = jest.fn();

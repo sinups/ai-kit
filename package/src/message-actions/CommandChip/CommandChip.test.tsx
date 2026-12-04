@@ -26,4 +26,9 @@ describe('message-actions/CommandChip', () => {
     expect(container.querySelectorAll('span')).not.toHaveLength(0);
     expect(screen.queryByText('undefined')).toBeNull();
   });
+
+  it('marks the arguments with the chip size', () => {
+    render(<CommandChip name="model" args="qwen-2.5-coder-32b" size="md" />);
+    expect(screen.getByText('qwen-2.5-coder-32b')).toHaveAttribute('data-size', 'md');
+  });
 });

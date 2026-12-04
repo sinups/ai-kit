@@ -12,6 +12,11 @@ export const FAM_SESSIONS_COMPONENT_TOKENS = {
     description:
       'Display of the pin glyph inside the Pinned date group, none hides the repeat of the group label',
   },
+  'session-list-actions-duration': {
+    component: 'SessionList',
+    kind: 'duration',
+    description: 'Fade-in time of the row actions button on hover or focus, 0ms shows it at once',
+  },
   'session-preview-padding': {
     component: 'SessionPreview',
     kind: 'length',

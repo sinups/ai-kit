@@ -2,8 +2,16 @@
   display: inline-flex;
   min-width: 0;
 
-  &:not([data-speaking]):focus {
+  &:not([data-speaking]):focus:not(:focus-visible) {
     outline: none;
+  }
+
+  &[data-holds-focus]:not([data-speaking]):focus-visible {
+    min-width: var(--ae-control-height-sm);
+    min-height: var(--ae-control-height-sm);
+    border-radius: var(--ae-control-radius);
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
   }
 }
 

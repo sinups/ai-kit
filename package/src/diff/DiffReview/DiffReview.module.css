@@ -133,7 +133,7 @@
   --ae-diff-review-meter-align: center;
   --ae-diff-review-meter-gap: var(--mantine-spacing-sm);
   --ae-diff-review-progress-width: rem(80px);
-  --ae-diff-review-decision-border: none;
+  --ae-diff-review-decision-border: rem(1px) solid transparent;
   --ae-diff-review-decision-bg: var(--ae-control-surface-bg);
   --ae-diff-review-decision-color: var(--ae-fg);
   --ae-diff-review-decision-shadow: var(--ae-control-surface-shadow);

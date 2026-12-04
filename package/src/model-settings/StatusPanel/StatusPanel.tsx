@@ -1,16 +1,16 @@
-import React, { memo } from 'react';
-import { Alert, Badge, Button, Code, DataList, Group, Stack, Text, Title } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
-import { IconAlertCircle } from '@tabler/icons-react';
-import { usePendingActions } from '../../hooks/use-pending-actions';
-import { ContextUsage, type ContextUsageSegment } from '../../ContextUsage/ContextUsage';
-import type { AgentUiStatus } from '../../primitives/StatusBadge/status-meta';
-import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
-import { formatTokens } from '../../utils/format-tokens';
-import { countMcpStatuses } from '../status-panel';
-import type { StatusAction, StatusMcpServer, StatusMemoryFile } from '../types';
-import { cx } from '../../utils/cx';
-import classes from './StatusPanel.module.css';
+import React, { memo } from "react";
+import { Alert, Badge, Button, Code, DataList, Group, Stack, Text, Title } from "@mantine/core";
+import { useElementSize } from "@mantine/hooks";
+import { IconAlertCircle } from "@tabler/icons-react";
+import { usePendingActions } from "../../hooks/use-pending-actions";
+import { ContextUsage, type ContextUsageSegment } from "../../ContextUsage/ContextUsage";
+import type { AgentUiStatus } from "../../primitives/StatusBadge/status-meta";
+import { StatusBadge } from "../../primitives/StatusBadge/StatusBadge";
+import { formatTokens } from "../../utils/format-tokens";
+import { countMcpStatuses } from "../status-panel";
+import type { StatusAction, StatusMcpServer, StatusMemoryFile } from "../types";
+import { cx } from "../../utils/cx";
+import classes from "./StatusPanel.module.css";
 
 export interface StatusPanelLabels {
   title: string;
@@ -30,29 +30,29 @@ export interface StatusPanelLabels {
 }
 
 export const DEFAULT_STATUS_PANEL_LABELS: StatusPanelLabels = {
-  title: 'Status',
-  version: 'Version',
-  model: 'Model',
-  account: 'Account',
-  organization: 'Organization',
-  cwd: 'Working directory',
-  mcpServers: 'MCP servers',
-  memory: 'Memory',
-  context: 'Context',
-  none: 'None',
+  title: "Status",
+  version: "Version",
+  model: "Model",
+  account: "Account",
+  organization: "Organization",
+  cwd: "Working directory",
+  mcpServers: "MCP servers",
+  memory: "Memory",
+  context: "Context",
+  none: "None",
   mcpStatus: {
-    success: 'connected',
-    running: 'connecting',
-    pending: 'pending',
-    'needs-auth': 'need auth',
-    warning: 'warning',
-    error: 'failed',
-    disabled: 'disabled',
-    idle: 'idle',
+    success: "connected",
+    running: "connecting",
+    pending: "pending",
+    "needs-auth": "need auth",
+    warning: "warning",
+    error: "failed",
+    disabled: "disabled",
+    idle: "idle",
   },
   tokens: (value) => `${value} tokens`,
   contextValue: (used, total) => `${used} / ${total} tokens`,
-  actionError: 'Action failed',
+  actionError: "Action failed",
 };
 
 export interface StatusPanelProps {
@@ -119,17 +119,17 @@ export const StatusPanel = memo(function StatusPanel({
   const rows: { key: string; label: React.ReactNode; value: React.ReactNode }[] = [];
   if (version) {
     rows.push({
-      key: 'version',
+      key: "version",
       label: labels.version,
       value: <Code className={classes.code}>{version}</Code>,
     });
   }
   if (model) {
-    rows.push({ key: 'model', label: labels.model, value: model });
+    rows.push({ key: "model", label: labels.model, value: model });
   }
   if (account) {
     rows.push({
-      key: 'account',
+      key: "account",
       label: labels.account,
       value: (
         <Group gap="xs" wrap="wrap">
@@ -146,11 +146,11 @@ export const StatusPanel = memo(function StatusPanel({
     });
   }
   if (organization) {
-    rows.push({ key: 'organization', label: labels.organization, value: organization });
+    rows.push({ key: "organization", label: labels.organization, value: organization });
   }
   if (cwd) {
     rows.push({
-      key: 'cwd',
+      key: "cwd",
       label: labels.cwd,
       value: (
         <Code title={cwd} className={cx(classes.code, classes.path)}>
@@ -162,7 +162,7 @@ export const StatusPanel = memo(function StatusPanel({
   if (mcpServers) {
     const counts = countMcpStatuses(mcpServers);
     rows.push({
-      key: 'mcp',
+      key: "mcp",
       label: labels.mcpServers,
       value:
         counts.length === 0 ? (
@@ -175,7 +175,7 @@ export const StatusPanel = memo(function StatusPanel({
               <StatusBadge
                 key={status}
                 status={status}
-                withIcon={status !== 'running' && status !== 'pending'}
+                withIcon={status !== "running" && status !== "pending"}
                 label={`${count} ${labels.mcpStatus[status]}`}
               />
             ))}
@@ -185,7 +185,7 @@ export const StatusPanel = memo(function StatusPanel({
   }
   if (memoryFiles) {
     rows.push({
-      key: 'memory',
+      key: "memory",
       label: labels.memory,
       value:
         memoryFiles.length === 0 ? (
@@ -210,7 +210,7 @@ export const StatusPanel = memo(function StatusPanel({
   }
   if (context) {
     rows.push({
-      key: 'context',
+      key: "context",
       label: labels.context,
       value: (
         <Group gap="xs" wrap="nowrap">
@@ -240,8 +240,9 @@ export const StatusPanel = memo(function StatusPanel({
         </Title>
       )}
       <DataList
-        orientation={width > 0 && width < 400 ? 'vertical' : 'horizontal'}
+        orientation={width > 0 && width < 400 ? "vertical" : "horizontal"}
         labelWidth="160px"
+        classNames={{ root: classes.list, item: classes.row }}
       >
         {rows.map((row) => (
           <DataList.Item key={row.key}>
@@ -256,7 +257,7 @@ export const StatusPanel = memo(function StatusPanel({
         </Alert>
       )}
       {actions.length > 0 && (
-        <Group gap="xs">
+        <Group gap="xs" className={classes.footer}>
           {actions.map((action) => (
             <Button
               key={action.label}
@@ -276,4 +277,4 @@ export const StatusPanel = memo(function StatusPanel({
   );
 });
 
-StatusPanel.displayName = 'StatusPanel';
+StatusPanel.displayName = "StatusPanel";

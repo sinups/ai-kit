@@ -1,4 +1,4 @@
-:global(.ae-kit) .create {
+:global(.ae-kit) .create[data-variant] {
   background: var(--ae-memory-panel-create-bg, var(--button-bg));
   color: var(--ae-memory-panel-create-color, var(--button-color));
 

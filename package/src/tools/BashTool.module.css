@@ -18,9 +18,18 @@
 .headerContent {
   display: flex;
   align-items: center;
-  gap: rem(6px);
+  gap: var(--ae-bash-tool-header-gap, rem(6px));
   min-width: 0;
   overflow: hidden;
+}
+
+.icon {
+  display: var(--ae-bash-tool-icon-display, none);
+  flex: none;
+  width: var(--ae-bash-tool-icon-size, rem(14px));
+  height: var(--ae-bash-tool-icon-size, rem(14px));
+  color: var(--ae-bash-tool-icon-color, var(--ae-fg-muted));
+  stroke-width: var(--ae-bash-tool-icon-stroke, 2);
 }
 
 .shimmer {
@@ -37,8 +46,9 @@
 
 .title {
   font-size: var(--ae-tool-call-header-font-size, var(--ae-font-size-xs));
+  font-weight: var(--ae-bash-tool-title-weight, inherit);
   line-height: var(--ae-tool-call-header-line-height, var(--ae-line-height-xs));
-  color: var(--ae-fg-muted);
+  color: var(--ae-bash-tool-title-color, var(--ae-fg-muted));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -98,6 +108,13 @@
   --ae-bash-tool-body-line-height: var(--ae-line-height-sm);
   --ae-bash-tool-prompt-color: var(--ae-fg-subtle);
   --ae-bash-tool-output-max-height: rem(120px);
+  --ae-bash-tool-header-gap: rem(10px);
+  --ae-bash-tool-icon-display: block;
+  --ae-bash-tool-icon-size: rem(16px);
+  --ae-bash-tool-icon-color: var(--ae-fg-subtle);
+  --ae-bash-tool-icon-stroke: 1.4;
+  --ae-bash-tool-title-color: var(--ae-fg);
+  --ae-bash-tool-title-weight: 500;
 
   & .shimmer:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
     color: var(--ae-fg-muted);

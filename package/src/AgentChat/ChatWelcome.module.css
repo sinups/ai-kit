@@ -116,9 +116,9 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-chat-welcome-avatar-shadow: var(--ae-tile-shadow);
+  --ae-chat-welcome-avatar-shadow: none;
   --ae-chat-welcome-avatar-border-color: transparent;
-  --ae-chat-welcome-avatar-bg: var(--ae-tool-bg);
+  --ae-chat-welcome-avatar-bg: transparent;
   --ae-chat-welcome-avatar-size: var(--ae-empty-tile-size);
   --ae-chat-welcome-avatar-radius: var(--ae-empty-tile-radius);
   --ae-chat-welcome-avatar-tile-bg: var(--ae-empty-tile-bg);

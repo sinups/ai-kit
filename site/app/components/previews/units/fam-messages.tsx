@@ -24,24 +24,34 @@ function State({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function PressedOnMount({ selectors, children }: { selectors: string[]; children: ReactNode }) {
+function findControl(root: HTMLElement, name: string) {
+  return [...root.querySelectorAll<HTMLElement>("button, label")].find(
+    (element) =>
+      element.textContent?.trim() === name &&
+      !(element instanceof HTMLButtonElement && element.disabled),
+  );
+}
+
+function PressedOnMount({ names, children }: { names: string[]; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timers = selectors.map((selector, index) =>
-      setTimeout(() => {
-        const targets = ref.current?.querySelectorAll<HTMLElement>(selector);
-        targets?.[targets.length - 1]?.click();
-      }, index * 50),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [selectors]);
+    let step = 0;
+    const timer = setInterval(() => {
+      const control = ref.current && findControl(ref.current, names[step]);
+      if (!control) return;
+      (control instanceof HTMLLabelElement ? (control.control ?? control) : control).click();
+      step += 1;
+      if (step === names.length) clearInterval(timer);
+    }, 50);
+    return () => clearInterval(timer);
+  }, [names]);
 
   return <Box ref={ref}>{children}</Box>;
 }
 
-const PRESS_SEND = ['input[type="checkbox"]', "button:not(:disabled)"];
-const PRESS_SAVE = ["button:not(:disabled)"];
+const PRESS_SEND = ["Inaccurate", "Send feedback"];
+const PRESS_SAVE = ["Save & resend"];
 
 const QUESTION: ChatMessage = {
   id: "u1",
@@ -79,7 +89,7 @@ function EditComposerStates() {
     <NarrowFrame className="p-3">
       <Stack gap="md">
         <State label="Failed to save">
-          <PressedOnMount selectors={PRESS_SAVE}>
+          <PressedOnMount names={PRESS_SAVE}>
             <EditMessageComposer
               defaultValue="Store the session token in an httpOnly cookie."
               onSubmit={async () => {
@@ -107,7 +117,7 @@ function FeedbackFormStates() {
     <NarrowFrame className="p-3">
       <Stack gap="md">
         <State label="Failed to send">
-          <PressedOnMount selectors={PRESS_SEND}>
+          <PressedOnMount names={PRESS_SEND}>
             <FeedbackForm
               value="down"
               onSubmit={async () => {

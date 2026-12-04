@@ -55,6 +55,15 @@ export const guides: UnitGuides = {
     ],
   },
 
+  AgentList: {
+    responsive: [
+      "The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column",
+      "The source filter is a segmented control when the list is at least 480 px wide, a select otherwise",
+      "In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the right column only holds the actions menu. An agent without a description keeps the model in the right column",
+      PROVIDER_LOOK,
+    ],
+  },
+
   AgentDetail: {
     accessibility: [
       "The agent name is an `h2`, clamped to one line with the full name in its `title`",
@@ -139,6 +148,11 @@ export const changelog: UnitChangelog = {
         "Modern look: a white tile with a hairline ring, 500-weight initials of at least 10 px, a smaller scale (`sm` 20, `md` 24, `lg` 40 px) and a radius that grows with the size (6, 8 at `lg`, 10 at `xl`) through `--ae-agent-avatar-*`. Default is unchanged",
     },
     {
+      name: "AgentList",
+      description:
+        "Modern look: the model moves from the right column into the second line (`model · description`, one line with an ellipsis), so rows are an even 44 px and long names are no longer cut by the model column. Default is unchanged",
+    },
+    {
       name: "AgentDetail",
       description:
         "Modern look: the agent name is 15/24 and hairlines separate the header and each section. In both looks the clamped name keeps the full text in its `title`",
@@ -167,6 +181,7 @@ export const changelog: UnitChangelog = {
   ],
   components: [
     "AgentAvatar",
+    "AgentList",
     "AgentDetail",
     "ToolSelector",
     "SkillCatalog",

@@ -25,6 +25,16 @@ function Controlled({
 }
 
 describe('primitives/KeyValueEditor', () => {
+  it('marks the editor empty only while it has no rows', async () => {
+    render(<Controlled initial={[]} addLabel="Add variable" />);
+    const add = screen.getByRole('button', { name: 'Add variable' });
+    const root = add.closest('[data-empty]');
+    expect(root).not.toBeNull();
+
+    await userEvent.click(add);
+    expect(root).not.toHaveAttribute('data-empty');
+  });
+
   it('adds a row, focuses its key and edits it', async () => {
     const onPairs = jest.fn();
     render(<Controlled initial={[]} onPairs={onPairs} addLabel="Add variable" />);

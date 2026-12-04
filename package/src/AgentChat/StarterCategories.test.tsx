@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { AgentChat } from './AgentChat';
 import { ChatWelcome } from './ChatWelcome';
@@ -157,5 +157,38 @@ describe('AgentChat/StarterCategories categories that arrive later', () => {
     await user.click(screen.getByRole('button', { name: 'Docs' }));
     await user.click(screen.getByRole('button', { name: 'Docs' }));
     expect(onChange.mock.calls).toEqual([['docs'], [null]]);
+  });
+
+  it('reports the first category it picks itself and forgets the id the list lost', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onChange = jest.fn();
+    const withoutDocs = categories.filter((category) => category.id !== 'docs');
+    function Host() {
+      const [list, setList] = useState<typeof categories>([]);
+      return (
+        <>
+          <button type="button" onClick={() => setList(categories)}>
+            full
+          </button>
+          <button type="button" onClick={() => setList(withoutDocs)}>
+            short
+          </button>
+          <StarterCategories categories={list} onChange={onChange} onSelect={() => {}} />
+        </>
+      );
+    }
+    render(<Host />);
+    await user.click(screen.getByRole('button', { name: 'full' }));
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true');
+    expect(onChange.mock.calls).toEqual([['code']]);
+
+    await user.click(screen.getByRole('button', { name: 'Docs' }));
+    await user.click(screen.getByRole('button', { name: 'short' }));
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true');
+    expect(onChange.mock.calls).toEqual([['code'], ['docs'], ['code']]);
+
+    await user.click(screen.getByRole('button', { name: 'full' }));
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Docs' })).toHaveAttribute('aria-pressed', 'false');
   });
 });

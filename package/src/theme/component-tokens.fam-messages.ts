@@ -96,6 +96,11 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Font size of the command name in its badge, size md',
   },
+  'command-chip-md-args-font-size': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Font size of the arguments next to a command chip of size md',
+  },
   'command-chip-icon-display': {
     component: 'CommandChip',
     kind: 'other',
@@ -315,6 +320,21 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     component: 'MemoryNotice',
     kind: 'other',
     description: 'Turn of the chevron of a memory notice when it opens or closes',
+  },
+  'memory-notice-unfold-duration': {
+    component: 'MemoryNotice',
+    kind: 'duration',
+    description: 'Time the saved text of a memory notice takes to unfold or fold',
+  },
+  'memory-notice-fade-duration': {
+    component: 'MemoryNotice',
+    kind: 'duration',
+    description: 'Time the saved text of a memory notice takes to fade in or out',
+  },
+  'memory-notice-unfold-ease': {
+    component: 'MemoryNotice',
+    kind: 'other',
+    description: 'Easing of the unfold and fade of the saved text of a memory notice',
   },
   'media-part-video-border-color': {
     component: 'MediaPart',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { act } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { DEFAULT_SPEAKING_INDICATOR_LABELS, SpeakingIndicator } from './SpeakingIndicator';
 
@@ -67,5 +68,48 @@ describe('voice/SpeakingIndicator', () => {
     const captions = screen.getAllByText('Speaking', { selector: '[aria-hidden="true"]' });
     expect(captions).toHaveLength(2);
     expect(screen.getByRole('status')).toHaveTextContent('Speaking');
+  });
+
+  it('names the group only while it speaks or holds focus after stop', async () => {
+    const user = userEvent.setup({ delay: null });
+    function Host() {
+      const [speaking, setSpeaking] = React.useState(false);
+      return (
+        <>
+          <SpeakingIndicator speaking={speaking} onStop={() => setSpeaking(false)} />
+          <button type="button" onClick={() => setSpeaking(true)}>
+            Play
+          </button>
+        </>
+      );
+    }
+    render(<Host />);
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('group', { name: 'Assistant voice' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Stop speaking' }));
+    const group = screen.getByRole('group', { name: 'Assistant voice' });
+    expect(group).toHaveFocus();
+    await user.tab();
+    expect(group).not.toHaveFocus();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it('forgets an ignored stop once focus leaves the button', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onStop = jest.fn();
+    let endSpeech = () => {};
+    function Host() {
+      const [speaking, setSpeaking] = React.useState(true);
+      endSpeech = () => setSpeaking(false);
+      return <SpeakingIndicator speaking={speaking} onStop={onStop} />;
+    }
+    render(<Host />);
+    await user.click(screen.getByRole('button', { name: 'Stop speaking' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+    await user.click(document.body);
+    act(() => endSpeech());
+    expect(document.body).toHaveFocus();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 });

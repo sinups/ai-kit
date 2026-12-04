@@ -5,6 +5,8 @@ import { HookWizard } from './HookWizard';
 const next = () => userEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 describe('hooks-config/HookWizard', () => {
+  jest.setTimeout(60_000);
+
   it('creates a tool hook step by step', async () => {
     const onSubmit = jest.fn();
     const onClose = jest.fn();

@@ -44,6 +44,26 @@ describe('diff/DiffFileView', () => {
     expect(focused.closest('tr')?.getAttribute('data-type')).toBe('context');
   });
 
+  it.each([
+    ['Show content', 'remove', byPath('fetch-totals.ts')],
+    ['Show content', 'add', DIFF_EXTRA_FIXTURES[0]],
+    ['Show anyway', 'context', DIFF_EXTRA_FIXTURES[1]],
+  ])(
+    'moves focus to the first line after %s reveals a hidden %s file',
+    async (name, type, change) => {
+      const { container } = render(<DiffFileView change={change} />);
+      const button = screen.getByRole('button', { name });
+      button.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(button).not.toBeInTheDocument();
+      const focused = document.activeElement as HTMLElement;
+      expect(focused.tagName).toBe('TD');
+      expect(focused.closest('tr')).toBe(container.querySelector('tbody tr[data-type]'));
+      expect(focused.closest('tr')?.getAttribute('data-type')).toBe(type);
+    }
+  );
+
   it('collapses unchanged lines again when the content of the same path changes', async () => {
     const change = byPath('invoice.ts');
     const gapName = /Show \d+ unchanged lines?/;

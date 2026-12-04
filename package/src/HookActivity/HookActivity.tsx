@@ -66,7 +66,7 @@ export const HookActivity = memo(function HookActivity({
     if (isProblem && !wasProblem && defaultExpanded === undefined && !open) {
       setOpen(true);
     }
-  }, [status]);
+  }, [status, isProblem, defaultExpanded, open, setOpen]);
 
   let icon: React.ReactNode = <IconWebhook size={12} aria-hidden className={classes.icon} />;
   if (status === 'running') {

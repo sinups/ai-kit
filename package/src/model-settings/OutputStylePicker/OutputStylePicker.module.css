@@ -27,6 +27,13 @@
   white-space: pre-wrap;
 }
 
+:global(.ae-kit) .card[data-checked] .example {
+  background-color: var(
+    --ae-output-style-picker-example-checked-bg,
+    var(--ae-output-style-picker-example-bg, transparent)
+  );
+}
+
 :global(.ae-look-modern) {
   --ae-output-style-picker-card-padding: var(--mantine-spacing-md);
   --ae-output-style-picker-example-gap: rem(4px);
@@ -35,6 +42,7 @@
   --ae-output-style-picker-example-edge: 0 solid transparent;
   --ae-output-style-picker-example-radius: var(--ae-field-radius);
   --ae-output-style-picker-example-bg: var(--ae-bg-secondary);
+  --ae-output-style-picker-example-checked-bg: var(--ae-tool-bg);
   --ae-output-style-picker-example-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-output-style-picker-example-font-style: normal;
   --ae-output-style-picker-example-line-height: var(--ae-line-height-xs);

@@ -40,4 +40,32 @@
   --ae-memory-file-detail-title-line-height: rem(24px);
   --ae-memory-file-detail-title-font-weight: 500;
   --ae-memory-file-detail-title-color: var(--ae-fg);
+  --ae-memory-file-detail-markdown-h1-font-size: rem(14px);
+  --ae-memory-file-detail-markdown-h2-font-size: var(--ae-font-size-sm);
+  --ae-memory-file-detail-markdown-h3-font-size: var(--ae-font-size-sm);
+  --ae-memory-file-detail-markdown-heading-font-weight: 600;
+
+  &
+    .root:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-markdown-h1-font-size: var(
+      --ae-memory-file-detail-markdown-h1-font-size,
+      var(--mantine-font-size-lg)
+    );
+    --ae-markdown-h2-font-size: var(
+      --ae-memory-file-detail-markdown-h2-font-size,
+      var(--ae-font-size-md)
+    );
+    --ae-markdown-h3-font-size: var(
+      --ae-memory-file-detail-markdown-h3-font-size,
+      var(--ae-font-size-sm)
+    );
+    --ae-markdown-heading-font-weight: var(
+      --ae-memory-file-detail-markdown-heading-font-weight,
+      600
+    );
+  }
 }

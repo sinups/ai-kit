@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { ContextEventRow } from './ContextEventRow';
@@ -39,6 +41,17 @@ describe('ContextEventRow/ContextEventRow', () => {
       "TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'";
     render(<ContextEventRow kind="diagnostics" label="retry.ts" items={[long]} defaultExpanded />);
     expect(screen.getByText(long)).toHaveAttribute('title', long);
+  });
+
+  it('lets diagnostics messages wrap in every look', () => {
+    const css = readFileSync(join(__dirname, 'ContextEventRow.module.css'), 'utf8');
+    expect(css).toMatch(
+      /\.root\[data-context-kind='diagnostics'\] \{\s*--ae-context-event-row-item-overflow: auto;\s*--ae-context-event-row-item-white-space: normal;/
+    );
+    const { container } = render(
+      <ContextEventRow kind="diagnostics" label="retry.ts" items={['TS2345: long message']} />
+    );
+    expect(container.querySelector('[data-context-kind="diagnostics"]')).not.toBeNull();
   });
 
   it('starts open with defaultExpanded', () => {

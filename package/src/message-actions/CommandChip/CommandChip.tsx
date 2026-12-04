@@ -64,7 +64,7 @@ export const CommandChip = memo(function CommandChip({
         badge
       )}
       {args && (
-        <Text component="span" size={size} className={classes.args}>
+        <Text component="span" size={size} mod={{ size }} className={classes.args}>
           {args}
         </Text>
       )}

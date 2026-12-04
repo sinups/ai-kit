@@ -31,6 +31,12 @@ describe('primitives/SchemaView', () => {
     expect(screen.getByText('No inputs')).toBeInTheDocument();
   });
 
+  it('lets the type move under the name in stacked rows instead of squeezing the name', () => {
+    const { container } = render(<SchemaView schema={SCHEMA} />);
+    const head = container.querySelector('[data-path="query"]')?.firstElementChild;
+    expect(head).toHaveStyle({ '--group-wrap': 'wrap' });
+  });
+
   it('renders stacked rows when narrow and toggles nested objects', async () => {
     render(<SchemaView schema={SCHEMA} />);
 

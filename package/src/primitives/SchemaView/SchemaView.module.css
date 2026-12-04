@@ -29,6 +29,10 @@
   }
 }
 
+.stackedHead > .name + * {
+  margin-inline-start: auto;
+}
+
 .toggleSpace {
   flex-shrink: 0;
   width: var(--ae-control-height-sm);

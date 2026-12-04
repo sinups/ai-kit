@@ -128,7 +128,10 @@ export const McpSettingsPanel = memo(function McpSettingsPanel({
   const presentIdRef = useRef<string | null>(null);
   const isPresent = server !== null;
   useEffect(() => {
-    if (!isPresent && currentId !== null && presentIdRef.current === currentId && !loading) {
+    if (loading) {
+      return;
+    }
+    if (!isPresent && currentId !== null && presentIdRef.current === currentId) {
       presentIdRef.current = null;
       select(null);
       return;

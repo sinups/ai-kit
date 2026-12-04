@@ -10,6 +10,7 @@
   margin-inline-start: var(--ae-context-event-row-rail-offset, 0);
   padding-block: var(--ae-context-event-row-items-padding-block, 0);
   padding-inline-start: var(--ae-context-event-row-items-indent, rem(20px));
+  padding-inline-end: var(--ae-context-event-row-items-padding-end, 0);
   border-inline-start: var(--ae-context-event-row-rail, none);
 }
 
@@ -30,6 +31,11 @@
   text-overflow: ellipsis;
 }
 
+.root[data-context-kind='diagnostics'] {
+  --ae-context-event-row-item-overflow: auto;
+  --ae-context-event-row-item-white-space: normal;
+}
+
 @media (forced-colors: active) {
   .root .items .item {
     outline: var(--ae-context-event-row-item-forced-outline, none);
@@ -42,8 +48,9 @@
   --ae-context-event-row-items-gap: rem(6px);
   --ae-context-event-row-items-padding-block: rem(2px) rem(4px);
   --ae-context-event-row-rail-offset: rem(15px);
-  --ae-context-event-row-rail: rem(1px) solid var(--ae-border);
+  --ae-context-event-row-rail: rem(1px) solid var(--ae-divider);
   --ae-context-event-row-items-indent: rem(18px);
+  --ae-context-event-row-items-padding-end: rem(8px);
   --ae-context-event-row-item-padding: rem(5px) rem(8px);
   --ae-context-event-row-item-overflow: hidden;
   --ae-context-event-row-item-white-space: nowrap;
@@ -69,5 +76,7 @@
     --ae-tool-row-base-chevron-opacity: 0;
     --ae-tool-row-base-chevron-color: var(--ae-fg-subtle);
     --ae-tool-row-base-chevron-hover-color: var(--ae-fg-muted);
+    --ae-tool-row-base-label-font-weight: 400;
+    --ae-tool-label-color: var(--ae-fg-muted);
   }
 }

@@ -37,6 +37,12 @@ export const FAM_MCP_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the server name in the server detail',
   },
+  'mcp-server-detail-transport-glyph-display': {
+    component: 'McpServerDetail',
+    kind: 'other',
+    description:
+      'Display of the transport glyph inside the transport badge under the server name, none when the tile already shows it',
+  },
   'mcp-tool-detail-title-font-size': {
     component: 'McpToolDetail',
     kind: 'length',
@@ -188,6 +194,36 @@ export const FAM_MCP_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding of the footer with the selection count and the buttons',
   },
+  'mcp-discovered-servers-reject-border': {
+    component: 'McpDiscoveredServers',
+    kind: 'other',
+    description: 'Border of the Reject button',
+  },
+  'mcp-discovered-servers-reject-bg': {
+    component: 'McpDiscoveredServers',
+    kind: 'color',
+    description: 'Background of the Reject button',
+  },
+  'mcp-discovered-servers-reject-color': {
+    component: 'McpDiscoveredServers',
+    kind: 'color',
+    description: 'Text and icon color of the Reject button',
+  },
+  'mcp-discovered-servers-reject-hover-bg': {
+    component: 'McpDiscoveredServers',
+    kind: 'color',
+    description: 'Background of the Reject button on hover and press',
+  },
+  'mcp-discovered-servers-reject-shadow': {
+    component: 'McpDiscoveredServers',
+    kind: 'shadow',
+    description: 'Shadow of the Reject button',
+  },
+  'mcp-discovered-servers-reject-shadow-hover': {
+    component: 'McpDiscoveredServers',
+    kind: 'shadow',
+    description: 'Shadow of the Reject button on hover',
+  },
   'mcp-config-warnings-title-color': {
     component: 'McpConfigWarnings',
     kind: 'color',
@@ -222,6 +258,16 @@ export const FAM_MCP_COMPONENT_TOKENS = {
     component: 'McpConfigWarnings',
     kind: 'shadow',
     description: 'Inset ring around the group of warnings of one file',
+  },
+  'mcp-config-warnings-badge-bg': {
+    component: 'McpConfigWarnings',
+    kind: 'color',
+    description: 'Background of the warning count and warning kind badges',
+  },
+  'mcp-config-warnings-badge-color': {
+    component: 'McpConfigWarnings',
+    kind: 'color',
+    description: 'Text color of the warning count and warning kind badges',
   },
   'mcp-annotation-read-only-bg': {
     component: 'McpToolAnnotationBadges',

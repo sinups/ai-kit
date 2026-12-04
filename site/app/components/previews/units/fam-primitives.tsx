@@ -1,9 +1,29 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { SegmentedControl, Stack, Text } from "@mantine/core";
-import { KeyValueEditor, headerKeyValidator, type KeyValuePair } from "@sinups/ai-kit";
-import { PreviewControls } from "@/app/components/previews/frames";
+import { useEffect, useState, type ReactNode } from "react";
+import { Badge, Box, Button, MantineThemeProvider, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import { IconBrain, IconPlugConnected, IconSettings, IconShieldLock } from "@tabler/icons-react";
+import {
+  AgentChat,
+  BackgroundTasksPanel,
+  ChatInspectorLayout,
+  DiffReview,
+  KeyValueEditor,
+  SettingRow,
+  SettingsModal,
+  SettingsSection,
+  ValidationErrorsList,
+  headerKeyValidator,
+  type FileDecision,
+  type KeyValuePair,
+  type SettingsNavItem,
+  type SettingsValidationError,
+} from "@sinups/ai-kit";
+import { DIFF_FIXTURES } from "@/app/components/previews/diff";
+import { PreviewControls, ResultBlock, WideFrame, noop } from "@/app/components/previews/frames";
+import { SESSION_MESSAGES } from "@/app/components/previews/sessions";
+import { createTasks } from "@/app/components/previews/tasks";
 
 type KeyValueState = "empty" | "invalid" | "full" | "disabled";
 
@@ -72,10 +92,181 @@ function KeyValueStatesPreview() {
   );
 }
 
+const SETTINGS_SECTIONS: SettingsNavItem[] = [
+  { id: "general", label: "General", icon: <IconSettings size={16} /> },
+  {
+    id: "models",
+    label: "Models",
+    description: "Default model and limits",
+    icon: <IconBrain size={16} />,
+    group: "Agent",
+  },
+  { id: "permissions", label: "Permissions", icon: <IconShieldLock size={16} />, group: "Agent" },
+  {
+    id: "mcp",
+    label: "MCP servers",
+    description: "Connected tools",
+    icon: <IconPlugConnected size={16} />,
+    badge: (
+      <Badge size="xs" variant="light">
+        3
+      </Badge>
+    ),
+    group: "Integrations",
+  },
+];
+
+const SECTION_TITLES: Record<string, string> = {
+  general: "Conversations",
+  models: "Defaults",
+  permissions: "Approvals",
+  mcp: "Servers",
+};
+
+function SettingsModalPreview() {
+  const [opened, setOpened] = useState(false);
+  const [activeId, setActiveId] = useState("general");
+  return (
+    <Stack align="center" className="w-full">
+      <Button onClick={() => setOpened(true)}>Open settings</Button>
+      <SettingsModal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        sections={SETTINGS_SECTIONS}
+        activeId={activeId}
+        onActiveIdChange={setActiveId}
+        withSearch
+      >
+        <SettingsSection title={SECTION_TITLES[activeId]}>
+          <SettingRow
+            label="Default model"
+            description="Used for new conversations"
+            control={
+              <Select data={["Qwen3 Coder", "Llama 4 Scout", "DeepSeek V3"]} defaultValue="Qwen3 Coder" w={200} />
+            }
+          />
+          <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
+        </SettingsSection>
+      </SettingsModal>
+    </Stack>
+  );
+}
+
+const VALIDATION_ERRORS: SettingsValidationError[] = [
+  {
+    file: ".agent/settings.json",
+    path: "permissions.allow[2]",
+    message: 'Unknown tool "Shell(npm test)"',
+    suggestion: 'Did you mean "Bash(npm test)"?',
+    docsUrl: "https://example.com/docs/permissions",
+  },
+  { file: ".agent/settings.json", path: "model", message: "Expected a string, received a number" },
+  {
+    file: ".agent/settings.json",
+    path: "hooks.PreToolUse[0].matcher",
+    message: "The matcher is an invalid regular expression",
+  },
+  {
+    file: ".agent/settings.local.json",
+    path: "env.EDITOR",
+    message: "Overrides the value from the project settings",
+    severity: "warning",
+  },
+];
+
+function ValidationErrorsListPreview({ narrow = false }: { narrow?: boolean }) {
+  const [opened, setOpened] = useState<string | null>(null);
+  return (
+    <Box w="100%" maw={narrow ? 360 : undefined} mx="auto">
+      <ValidationErrorsList errors={VALIDATION_ERRORS} maxItems={2} onOpenFile={setOpened} />
+      <ResultBlock value={opened && `Open ${opened}`} />
+    </Box>
+  );
+}
+
+function ContainedOverlays({ children }: { children: ReactNode }) {
+  const [target, setTarget] = useState<HTMLDivElement | null>(null);
+  return (
+    <Box pos="relative" h="100%" style={{ transform: "translateZ(0)", overflow: "hidden" }}>
+      <MantineThemeProvider theme={{ components: { Portal: { defaultProps: { target: target ?? undefined } } } }}>
+        {target && children}
+      </MantineThemeProvider>
+      <div ref={setTarget} />
+    </Box>
+  );
+}
+
+function ChatInspectorWidePreview() {
+  const phone = useMediaQuery("(max-width: 40em)");
+  const [opened, setOpened] = useState(true);
+  const [decisions, setDecisions] = useState<Record<string, FileDecision>>({});
+  const [tasks] = useState(() => createTasks());
+  useEffect(() => {
+    if (phone) setOpened(false);
+  }, [phone]);
+  return (
+    <Stack gap="sm" className="w-full">
+      <Switch
+        size="xs"
+        label="Inspector opened"
+        checked={opened}
+        onChange={(event) => setOpened(event.currentTarget.checked)}
+      />
+      <WideFrame height={520}>
+        <ContainedOverlays>
+          <ChatInspectorLayout
+            style={{ height: "100%" }}
+            breakpoint={600}
+            opened={opened}
+            onOpenedChange={setOpened}
+            minChatWidth="280px"
+            minInspectorWidth="260px"
+            panels={[
+              {
+                id: "changes",
+                label: "Changes",
+                content: (
+                  <DiffReview
+                    changes={DIFF_FIXTURES}
+                    decisions={decisions}
+                    onAccept={(change) => setDecisions((current) => ({ ...current, [change.path]: "accepted" }))}
+                    onReject={(change) => setDecisions((current) => ({ ...current, [change.path]: "rejected" }))}
+                    withHotkeys={false}
+                  />
+                ),
+              },
+              { id: "tasks", label: "Tasks", content: <BackgroundTasksPanel tasks={tasks} /> },
+            ]}
+          >
+            <AgentChat
+              messages={SESSION_MESSAGES}
+              status="ready"
+              onSend={noop}
+              onStop={noop}
+              contentWidth="100%"
+              wrapLines
+              alignComposer
+            />
+          </ChatInspectorLayout>
+        </ContainedOverlays>
+      </WideFrame>
+    </Stack>
+  );
+}
+
 export function renderFamPrimitivesPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "KeyValueEditor/states":
       return <KeyValueStatesPreview />;
+    case "SettingsModal/basic":
+      return <SettingsModalPreview />;
+    case "ValidationErrorsList/wide":
+      return <ValidationErrorsListPreview />;
+    case "ValidationErrorsList/narrow":
+      return <ValidationErrorsListPreview narrow />;
+    case "ChatInspectorLayout":
+    case "ChatInspectorLayout/wide":
+      return <ChatInspectorWidePreview />;
     default:
       return undefined;
   }

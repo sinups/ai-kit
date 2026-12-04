@@ -137,7 +137,12 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   };
 
   return (
-    <Stack gap="sm" className={cx(classes.root, className)} style={style}>
+    <Stack
+      gap="sm"
+      className={cx(classes.root, className)}
+      style={style}
+      data-empty={value.length === 0 || undefined}
+    >
       {value.map((pair, index) => {
         const valueProps = {
           size: 'sm' as const,

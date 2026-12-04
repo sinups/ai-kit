@@ -200,6 +200,7 @@ export const guides: UnitGuides = {
     keyboard: [
       { keys: ["Tab"], action: "Moves through Copy path, the layout switch, your header actions and the Show unchanged lines buttons" },
       { keys: ["Enter", "Space"], action: "On Show N unchanged lines: reveals them and focuses the first revealed line" },
+      { keys: ["Enter", "Space"], action: "On Show content or Show anyway: reveals the file and focuses its first line" },
       { keys: ["ArrowLeft", "ArrowRight"], action: "In the layout switch: Unified or Split" },
     ],
     accessibility: [
@@ -207,11 +208,11 @@ export const guides: UnitGuides = {
       "Word changes use `ins` and `del` elements",
       "The Copy path button changes its label to `labels.pathCopied` after copying",
       "The layout switch is a segmented control: arrow keys move between Unified and Split",
-      "After `Show N unchanged lines` focus moves to the first revealed line, so it does not fall to the page",
+      "After `Show N unchanged lines`, `Show content` or `Show anyway` focus moves to the first revealed line, so it does not fall to the page",
     ],
     responsive: [
       "The split layout is offered only from `splitMinWidth` (720 px) of its own width; narrower it falls back to unified",
-      "The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`",
+      "The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`. Modern lets the path give way to 10rem before wrapping, so the header of a file in a 500px review pane stays one 36px row",
       "Long lines wrap instead of scrolling sideways",
       "Default: a bordered panel with 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well",
       "Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark",
@@ -231,12 +232,12 @@ export const changelog: UnitChangelog = {
     {
       name: "DiffFileView",
       description:
-        "Modern look: the file is a card on the tool surface with the soft card ring instead of a border and the tool radius, a 36px header, 20px code rows with 8px above the first row, line numbers in the secondary text color, collapsed unchanged lines and the empty half of a split row on a soft well with the button in the body font, 4px word highlights and a hairline between the split sides. Unchanged runs you expanded now collapse again when the content of the same path changes, instead of keeping stale positions. In forced colors the card keeps a border. In both looks: after Show N unchanged lines focus moves to the first revealed line instead of falling to the page",
+        "Modern look: the file is a card on the tool surface with the soft card ring instead of a border and the tool radius, a 36px header, 20px code rows with 8px above the first row, line numbers in the secondary text color, collapsed unchanged lines and the empty half of a split row on a soft well with the button in the body font, 4px word highlights and a hairline between the split sides. Unchanged runs you expanded now collapse again when the content of the same path changes, instead of keeping stale positions. In forced colors the card keeps a border; the path gives way before the header wraps, so a file in a 500px review pane keeps a one-row header. In both looks: after Show N unchanged lines, Show content or Show anyway focus moves to the first revealed line instead of falling to the page",
     },
     {
       name: "DiffReview",
       description:
-        "Modern look: a 48px toolbar with an 80px bar of viewed files before the count, as in a review queue. In both looks: mounting the review no longer scrolls the page to the diff, only opening another file does; while Accept or Reject of a file is pending the other one is disabled; Accept and Reject expose the decision with `aria-pressed`; opening a file from the narrow list scrolls its diff into view again. Modern: Accept and Reject of the open file are neutral surface buttons until decided, compact Accept all is filled ink like the wide one, and the compact toolbar keeps the count above its bar",
+        "Modern look: a 48px toolbar with an 80px bar of viewed files before the count, as in a review queue. In both looks: mounting the review no longer scrolls the page to the diff, only opening another file does; while Accept or Reject of a file is pending the other one is disabled; Accept and Reject expose the decision with `aria-pressed`; opening a file from the narrow list scrolls its diff into view again. Modern: Accept and Reject of the open file are neutral surface buttons until decided and keep the same width when one of them is locked, compact Accept all is filled ink like the wide one, and the compact toolbar keeps the count above its bar",
     },
   ],
   components: ["DiffFileView", "DiffReview"],

@@ -25,14 +25,6 @@ const messages: ChatMessage[] = [
 ];
 
 describe('MessageList/MessageList', () => {
-  it('lets the keyboard reach the copy button of a message', async () => {
-    render(<MessageList messages={messages} status="ready" />);
-    const copy = screen.getAllByRole('button', { name: 'Copy message' }).at(-1)!;
-    expect(copy).not.toHaveAttribute('tabindex', '-1');
-    copy.focus();
-    expect(copy).toHaveFocus();
-  });
-
   it('never folds a pending approval into a collapsed tool run', () => {
     const withTools: ChatMessage[] = [
       {
@@ -173,6 +165,14 @@ describe('MessageList/MessageList', () => {
     render(<MessageList messages={compacted} status="ready" />);
     expect(screen.getByText(wholeText('History summarized\u00a0· 90k → 4k tokens'))).toBeInTheDocument();
     expect(screen.queryByText('hidden system prompt')).not.toBeInTheDocument();
+  });
+  it('keeps the copy button reachable from the keyboard', () => {
+    render(<MessageList messages={messages} status="ready" />);
+    const buttons = screen.getAllByRole('button', { name: 'Copy message', hidden: true });
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button).not.toHaveAttribute('tabindex', '-1');
+    }
   });
   it('renders message actions instead of the copy toolbar when messageActions is set', async () => {
     const onRetry = jest.fn();

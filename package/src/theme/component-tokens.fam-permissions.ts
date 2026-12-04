@@ -64,6 +64,36 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding of the summary line under the lists of the permission rules panel',
   },
+  'permission-rules-allow-border': {
+    component: 'PermissionRulesPanel',
+    kind: 'other',
+    description:
+      'Border of the "Allow this" button on a recent denial in the permission rules panel',
+  },
+  'permission-rules-allow-bg': {
+    component: 'PermissionRulesPanel',
+    kind: 'color',
+    description:
+      'Background of the "Allow this" button on a recent denial in the permission rules panel',
+  },
+  'permission-rules-allow-color': {
+    component: 'PermissionRulesPanel',
+    kind: 'color',
+    description:
+      'Text color of the "Allow this" button on a recent denial in the permission rules panel',
+  },
+  'permission-rules-allow-shadow': {
+    component: 'PermissionRulesPanel',
+    kind: 'shadow',
+    description:
+      'Shadow of the "Allow this" button on a recent denial in the permission rules panel',
+  },
+  'permission-rules-allow-hover-bg': {
+    component: 'PermissionRulesPanel',
+    kind: 'color',
+    description:
+      'Hover background of the "Allow this" button on a recent denial in the permission rules panel',
+  },
   'permission-rule-wizard-example-radius': {
     component: 'AddPermissionRuleWizard',
     kind: 'length',
@@ -130,6 +160,11 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: 'HooksPanel',
     kind: 'color',
     description: 'Color of the zero count of an event without hooks in the hooks panel',
+  },
+  'hooks-panel-event-count-empty-bg': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Background of the zero count of an event without hooks in the hooks panel',
   },
   'hooks-panel-empty-event-padding': {
     component: 'HooksPanel',
@@ -280,6 +315,16 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: 'HookWizard',
     kind: 'length',
     description: 'Padding of the cells of the review of the hook wizard',
+  },
+  'hook-wizard-code-padding': {
+    component: 'HookWizard',
+    kind: 'length',
+    description: 'Padding around the command or prompt in the review of the hook wizard',
+  },
+  'hook-wizard-code-bg': {
+    component: 'HookWizard',
+    kind: 'color',
+    description: 'Background behind the command or prompt in the review of the hook wizard',
   },
   'hooks-panel-disabled-opacity': {
     component: 'HooksPanel',

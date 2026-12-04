@@ -109,9 +109,13 @@
   color: var(--ae-settings-layout-section-title-color, var(--ae-fg-muted));
 }
 
-:global(.ae-kit) .section:only-of-type .sectionTitle[data-order] {
+:global(.ae-kit) .section:not(.section ~ .section):not(:has(~ .section)) .sectionTitle[data-order] {
   font-size: var(--ae-settings-layout-lone-section-title-font-size, var(--title-fz));
   line-height: var(--ae-settings-layout-lone-section-title-line-height, var(--title-lh));
+}
+
+:where(.section) ~ .section {
+  padding-top: var(--ae-settings-layout-section-gap, 0);
 }
 
 .section .sectionDescription {
@@ -234,4 +238,5 @@
   --ae-settings-layout-section-row-gap: var(--mantine-spacing-md);
   --ae-settings-layout-modal-rule-width: var(--ae-divider-width);
   --ae-settings-layout-modal-rule-color: var(--ae-divider);
+  --ae-settings-layout-section-gap: var(--mantine-spacing-xl);
 }

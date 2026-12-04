@@ -462,6 +462,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
               <Button
                 size="compact-xs"
                 variant="light"
+                className={classes.allow}
                 onClick={(event: React.MouseEvent) => {
                   event.stopPropagation();
                   openWizard({ behavior: 'allow', ...suggestRuleFromDenial(denial) });

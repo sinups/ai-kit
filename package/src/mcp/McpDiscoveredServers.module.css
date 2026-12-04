@@ -71,6 +71,34 @@
   }
 }
 
+.reject.reject:where(:not(:disabled, [data-disabled])) {
+  border: var(
+    --ae-mcp-discovered-servers-reject-border,
+    var(--button-bd, rem(1px) solid transparent)
+  );
+  background: var(--ae-mcp-discovered-servers-reject-bg, var(--button-bg));
+  color: var(--ae-mcp-discovered-servers-reject-color, var(--button-color));
+  box-shadow: var(--ae-mcp-discovered-servers-reject-shadow, none);
+
+  &:active:where(:not([data-loading])) {
+    background-color: var(--ae-mcp-discovered-servers-reject-hover-bg, var(--button-hover));
+  }
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading])) {
+      background-color: var(--ae-mcp-discovered-servers-reject-hover-bg, var(--button-hover));
+      color: var(
+        --ae-mcp-discovered-servers-reject-color,
+        var(--button-hover-color, var(--button-color))
+      );
+      box-shadow: var(
+        --ae-mcp-discovered-servers-reject-shadow-hover,
+        var(--ae-mcp-discovered-servers-reject-shadow, none)
+      );
+    }
+  }
+}
+
 :global(.ae-look-modern) {
   --ae-mcp-discovered-servers-padding: 0;
   --ae-mcp-discovered-servers-radius: var(--ae-tool-radius);
@@ -87,4 +115,10 @@
   --ae-mcp-discovered-servers-foot-min-height: rem(44px);
   --ae-mcp-discovered-servers-foot-min-height-touch: rem(52px);
   --ae-mcp-discovered-servers-foot-padding: rem(8px) rem(12px) rem(8px) rem(16px);
+  --ae-mcp-discovered-servers-reject-border: rem(1px) solid var(--mantine-color-default-border);
+  --ae-mcp-discovered-servers-reject-bg: var(--mantine-color-default);
+  --ae-mcp-discovered-servers-reject-color: var(--mantine-color-default-color);
+  --ae-mcp-discovered-servers-reject-hover-bg: var(--mantine-color-default-hover);
+  --ae-mcp-discovered-servers-reject-shadow: var(--ae-control-surface-shadow);
+  --ae-mcp-discovered-servers-reject-shadow-hover: var(--ae-control-surface-shadow-hover);
 }

@@ -13,7 +13,7 @@ export interface TextShimmerProps extends BoxProps, ElementProps<'span', 'childr
   duration?: number;
   /** Delay before the animation starts in seconds, `0` by default */
   delay?: number;
-  /** Width of the highlight in px exposed as `--ae-shimmer-spread`; without it the highlight takes about a quarter of the sweep */
+  /** Width of the highlight in px exposed as `--ae-shimmer-spread`, `100` by default */
   spread?: number;
 }
 
@@ -24,7 +24,7 @@ export const TextShimmer = React.memo(function TextShimmer({
   className,
   duration = 2,
   delay = 0,
-  spread,
+  spread = 100,
   style,
   ...others
 }: TextShimmerProps) {
@@ -38,7 +38,7 @@ export const TextShimmer = React.memo(function TextShimmer({
       data-static={reducedMotion || undefined}
       style={{
         '--ae-shimmer-duration': `${duration}s`,
-        '--ae-shimmer-spread': spread === undefined ? undefined : `${spread}px`,
+        '--ae-shimmer-spread': `${spread}px`,
         animationDelay: delay > 0 ? `${delay}s` : phaseDelay,
         ...style,
       }}

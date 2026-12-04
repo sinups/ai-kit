@@ -35,12 +35,11 @@ describe('TextShimmer/TextShimmer', () => {
     expect(node.style.getPropertyValue('--ae-shimmer-spread')).toBe('80px');
   });
 
-  it('sizes the highlight from spread and leaves it unset without the prop', () => {
+  it('exposes spread as a variable that the built-in band does not read', () => {
     const css = readFileSync(join(__dirname, 'TextShimmer.module.css'), 'utf8');
-    expect(css).toContain('calc(50% - var(--ae-shimmer-spread, 24%) / 2)');
-    expect(css).toContain('calc(50% + var(--ae-shimmer-spread, 24%) / 2)');
+    expect(css).not.toContain('--ae-shimmer-spread');
     render(<TextShimmer>Idle</TextShimmer>);
-    expect(screen.getByText('Idle').style.getPropertyValue('--ae-shimmer-spread')).toBe('');
+    expect(screen.getByText('Idle').style.getPropertyValue('--ae-shimmer-spread')).toBe('100px');
   });
 
   it('renders another element with as', () => {

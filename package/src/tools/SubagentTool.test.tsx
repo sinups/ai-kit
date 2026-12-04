@@ -1,4 +1,5 @@
 import React from 'react';
+import { fireEvent } from '@testing-library/react';
 import { render, screen } from '@mantine-tests/core';
 import { ChatLabelsProvider } from '../labels/chat-labels';
 import { SubagentTool } from './SubagentTool';
@@ -83,6 +84,44 @@ describe('tools/SubagentTool', () => {
     const list = container.querySelector('[data-stream]') as HTMLElement;
     expect(list.scrollTop).toBe(480);
     scrollHeight.mockRestore();
+  });
+
+  it('stops following new calls once the person scrolls the list up', () => {
+    const scrollHeight = jest
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockReturnValue(480);
+    const clientHeight = jest
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockReturnValue(200);
+    const running = { ...done, state: 'input-available' as const, output: undefined };
+    const tools = ['a', 'b', 'c', 'd', 'e', 'f'].map(read);
+    const { container, rerender } = render(
+      <SubagentTool part={running} nestedTools={tools} chatStatus="streaming" />
+    );
+    const list = container.querySelector('[data-stream]') as HTMLElement;
+    list.scrollTop = 40;
+    fireEvent.scroll(list);
+    rerender(
+      <>
+        <SubagentTool part={running} nestedTools={[...tools, read('g')]} chatStatus="streaming" />
+      </>
+    );
+    expect(list.scrollTop).toBe(40);
+    list.scrollTop = 280;
+    fireEvent.scroll(list);
+    rerender(
+      <>
+        <SubagentTool
+          part={running}
+          nestedTools={[...tools, read('g'), read('h')]}
+          chatStatus="streaming"
+        />
+      </>
+    );
+    expect(container.querySelector('[data-stream]')).toBe(list);
+    expect(list.scrollTop).toBe(480);
+    scrollHeight.mockRestore();
+    clientHeight.mockRestore();
   });
 
   it('lists a nested MCP or custom tool by its readable name', () => {

@@ -2,6 +2,73 @@ import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/dat
 
 export const docs: UnitDocs = [
   {
+    name: "SettingsModal",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `"use client";
+
+import { useState } from "react";
+import { Button, Switch } from "@mantine/core";
+import { SettingRow, SettingsModal, SettingsSection, type SettingsNavItem } from "@sinups/ai-kit";
+
+const sections: SettingsNavItem[] = [
+  { id: "general", label: "General" },
+  { id: "models", label: "Models", description: "Default model and limits", group: "Agent" },
+  { id: "mcp", label: "MCP servers", group: "Integrations", fill: true },
+];
+
+export function Example() {
+  const [opened, setOpened] = useState(false);
+  const [activeId, setActiveId] = useState("general");
+
+  return (
+    <>
+      <Button onClick={() => setOpened(true)}>Settings</Button>
+      <SettingsModal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        sections={sections}
+        activeId={activeId}
+        onActiveIdChange={setActiveId}
+        withSearch
+      >
+        <SettingsSection title="Conversations">
+          <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
+        </SettingsSection>
+      </SettingsModal>
+    </>
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Use SettingsModal when settings open over the current screen instead of on their own route. It renders SettingsLayout inside a Mantine Modal with a fixed height, so switching sections does not resize the dialog. It accepts every SettingsLayout prop except `title`, which becomes the modal title (`Settings` by default). `size` sets the width (`70rem` by default); below `fullScreenQuery` (`(max-width: 48em)` by default) the modal goes full screen and the layout switches to its narrow form with a section picker. Sections with `fill: true` get the full height without the layout scroll area, which suits panels that scroll themselves, such as McpSettingsPanel or MemoryPanel. The navigation already names the open section, so a `SettingsSection` title inside names the group of rows (`Conversations`), not the section again.",
+      },
+      {
+        type: "example",
+        title: "Modal",
+        previewId: "SettingsModal/basic",
+        code: `<SettingsModal
+  opened={opened}
+  onClose={close}
+  sections={sections}
+  activeId={activeId}
+  onActiveIdChange={setActiveId}
+  withSearch
+>
+  <SettingsSection title="Defaults">
+    <SettingRow label="Default model" description="Used for new conversations" control={<Select data={models} />} />
+    <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
+  </SettingsSection>
+</SettingsModal>`,
+      },
+    ],
+  },
+  {
     name: "KeyValueEditor",
     blocks: [
       {
@@ -72,14 +139,12 @@ export function Example() {
 
 export const guides: UnitGuides = {
   SettingsLayout: {
-    motion: [
-      "It has no motion of its own; the narrow section picker opens with the theme's menu motion",
-    ],
+    motion: ["It has no motion of its own; the narrow section picker opens with the theme's menu motion"],
     responsive: [
       "Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content",
       "It stays hidden until the first measurement, so the layout doesn't jump",
       "`SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall",
-      "Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when the section is the only one on the page), and the description sits right under each row label; Default keeps its sizes",
+      "Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when no other `SettingsSection` stands beside it), every section after the first starts 24 px lower so its heading reads as a new group rather than another row, and the description sits right under each row label; Default keeps its sizes",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -133,7 +198,7 @@ export const guides: UnitGuides = {
     motion: ["It has no motion of its own; errors appear with the theme's field message motion"],
     responsive: [
       "Key and value sit side by side from 440 px of container width and stack below it (container grid)",
-      "Modern: the rows sit in a 3% well with a hairline edge, 12 px apart so stacked pairs stay distinct, and the add action is a quiet full-width row; Default keeps the tinted add button",
+      "Modern: the rows sit in a 3% well with a hairline edge, 12 px apart so stacked pairs stay distinct, and the add action is a quiet full-width row; an empty editor drops the well and shows only that row; Default keeps the tinted add button",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -154,7 +219,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows",
-      "In the table a parameter name wraps only between words, so short names never break letter by letter",
+      "In the table a parameter name wraps only between words; in stacked rows a long type moves under the name instead of squeezing it, so short names never break letter by letter",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -170,7 +235,7 @@ export const guides: UnitGuides = {
     responsive: [
       "Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows",
       "Values longer than `maxValueLength` (160 characters) are cut behind Show more",
-      "In the table a field name wraps only between words",
+      "In the table a field name wraps only between words; in stacked rows a long type moves under the name instead of squeezing it",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -206,22 +271,22 @@ export const changelog: UnitChangelog = {
     {
       name: "SettingsLayout",
       description:
-        "Modern: the title and navigation group labels are eyebrows, section headings are 13/20 medium labels (15/24 for a lone section) and row descriptions sit right under their labels; the SettingsModal header line is a 0.5px hairline",
+        "Modern: the title and navigation group labels are eyebrows, section headings are 13/20 medium labels (15/24 for a lone section), sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal header line is a 0.5px hairline",
     },
     {
       name: "KeyValueEditor",
       description:
-        "Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. Modern: rows sit in a light well and Add is a quiet full-width row",
+        "Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. Modern: rows sit in a light well (none while the list is empty) and Add is a quiet full-width row",
     },
     {
       name: "SchemaValues",
       description:
-        "Revealed secrets are masked again when different values arrive, while an equal object passed again keeps them revealed; Show more and Show less answer in a 40 px area on touch screens; reveal and Show more buttons report their state; short field names no longer break letter by letter in the table; the chevron turns over 360ms on the kit curve",
+        "Revealed secrets are masked again when different values arrive, while an equal object passed again keeps them revealed; Show more and Show less answer in a 40 px area on touch screens; reveal and Show more buttons report their state; short field names no longer break letter by letter, in the table and in stacked rows; the chevron turns over 360ms on the kit curve",
     },
     {
       name: "SchemaView",
       description:
-        "Short parameter names no longer break letter by letter in the table; the chevron turns over 360ms on the kit curve",
+        "Short parameter names no longer break letter by letter, in the table and in stacked rows; the chevron turns over 360ms on the kit curve",
     },
     {
       name: "InvalidSettingsNotice",
@@ -230,7 +295,8 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "ChatInspectorLayout",
-      description: "Modern: the tab line and the splitter are 0.5px hairlines like the chat header",
+      description:
+        "Modern: the tab line and the splitter are 0.5px hairlines like the chat header. The docs example moves the inspector into a drawer on a phone instead of squeezing the chat",
     },
     {
       name: "ValidationErrorsList",

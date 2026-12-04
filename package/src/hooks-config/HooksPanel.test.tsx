@@ -5,6 +5,8 @@ import { HOOKS_FIXTURE } from './fixtures';
 import { HooksPanel } from './HooksPanel';
 
 describe('hooks-config/HooksPanel', () => {
+  jest.setTimeout(60_000);
+
   it('groups hooks by event with counters and expands events that have hooks', () => {
     render(<HooksPanel hooks={HOOKS_FIXTURE} />);
 

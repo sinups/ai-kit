@@ -49,14 +49,12 @@ export const FAM_PRIMITIVES_COMPONENT_TOKENS = {
   'settings-layout-lone-section-title-font-size': {
     component: 'SettingsLayout',
     kind: 'length',
-    description:
-      'Font size of the heading of a settings section that is the only section on the page',
+    description: 'Font size of the heading of a settings section with no other section beside it',
   },
   'settings-layout-lone-section-title-line-height': {
     component: 'SettingsLayout',
     kind: 'length',
-    description:
-      'Line height of the heading of a settings section that is the only section on the page',
+    description: 'Line height of the heading of a settings section with no other section beside it',
   },
   'settings-layout-section-description-line-height': {
     component: 'SettingsLayout',
@@ -72,6 +70,12 @@ export const FAM_PRIMITIVES_COMPONENT_TOKENS = {
     component: 'SettingsLayout',
     kind: 'length',
     description: 'Space between the label of a settings row and its description',
+  },
+  'settings-layout-section-gap': {
+    component: 'SettingsLayout',
+    kind: 'length',
+    description:
+      'Extra space above a settings section that follows another section, so its heading starts a new group',
   },
   'settings-layout-modal-rule-width': {
     component: 'SettingsLayout',

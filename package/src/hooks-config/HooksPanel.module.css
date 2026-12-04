@@ -55,6 +55,7 @@
 }
 
 :global(.ae-kit) .eventCount[data-empty] {
+  background: var(--ae-hooks-panel-event-count-empty-bg, var(--badge-bg));
   color: var(--ae-hooks-panel-event-count-empty-color, var(--badge-color));
 }
 
@@ -100,6 +101,7 @@
   --ae-hooks-panel-code-font-size: var(--ae-font-size-xs);
   --ae-hooks-panel-code-line-height: var(--ae-line-height-sm);
   --ae-hooks-panel-event-count-empty-color: var(--ae-fg-muted);
+  --ae-hooks-panel-event-count-empty-bg: transparent;
   --ae-hooks-panel-disabled-opacity: 1;
   --ae-hooks-panel-empty-event-padding: rem(4px) rem(8px);
   --ae-hooks-panel-empty-event-font-size: var(--ae-font-size-xs);

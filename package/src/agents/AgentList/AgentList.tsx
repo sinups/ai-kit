@@ -18,6 +18,7 @@ import { getAgentModelLabel } from '../agent-display';
 import { AgentAvatar } from '../AgentAvatar/AgentAvatar';
 import type { AgentDefinition, AgentSource } from '../types';
 import { AGENT_SOURCE_ORDER, matchesAgentQuery } from '../validate-agent';
+import classes from './AgentList.module.css';
 
 export interface AgentListLabels {
   list: string;
@@ -222,31 +223,46 @@ export const AgentList = memo(function AgentList({
       }
       className={className}
       style={style}
-      renderItem={(agent: AgentDefinition, { selected }: EntityListItemState) => (
-        <EntityListItem
-          selected={selected}
-          icon={<AgentAvatar agent={agent} size="md" />}
-          title={agent.displayName || agent.name}
-          description={agent.description}
-          actions={getActions(agent)}
-          labels={{ actions: `${labels.actions}: ${agent.displayName || agent.name}` }}
-          badges={
-            <Group gap={4} wrap="nowrap">
-              {!groupBySource && (
-                <Badge size="xs" variant="light" color="gray">
-                  {labels.sources[agent.source]}
-                </Badge>
-              )}
-              {agent.readOnly && <IconLock size={12} aria-label={labels.readOnly} role="img" />}
-            </Group>
-          }
-          meta={
-            <Text component="span" size="xs" c="dimmed">
-              {getAgentModelLabel(agent.model, models, labels.inheritModel)}
-            </Text>
-          }
-        />
-      )}
+      renderItem={(agent: AgentDefinition, { selected }: EntityListItemState) => {
+        const modelLabel = getAgentModelLabel(agent.model, models, labels.inheritModel);
+        return (
+          <EntityListItem
+            selected={selected}
+            icon={<AgentAvatar agent={agent} size="md" />}
+            title={agent.displayName || agent.name}
+            description={
+              agent.description ? (
+                <span className={classes.secondLine}>
+                  <span className={classes.inlineMeta}>{modelLabel}</span>
+                  {agent.description}
+                </span>
+              ) : undefined
+            }
+            actions={getActions(agent)}
+            labels={{ actions: `${labels.actions}: ${agent.displayName || agent.name}` }}
+            badges={
+              <Group gap={4} wrap="nowrap">
+                {!groupBySource && (
+                  <Badge size="xs" variant="light" color="gray">
+                    {labels.sources[agent.source]}
+                  </Badge>
+                )}
+                {agent.readOnly && <IconLock size={12} aria-label={labels.readOnly} role="img" />}
+              </Group>
+            }
+            meta={
+              <Text
+                component="span"
+                size="xs"
+                c="dimmed"
+                className={agent.description ? classes.columnMeta : undefined}
+              >
+                {modelLabel}
+              </Text>
+            }
+          />
+        );
+      }}
     />
   );
 });

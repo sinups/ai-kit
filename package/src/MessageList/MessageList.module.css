@@ -60,11 +60,6 @@
       pointer-events: auto;
     }
   }
-
-  &:focus-within .toolbar {
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
 /* A question nobody answered keeps no room for its hidden actions: two questions in a row met a
@@ -129,6 +124,12 @@
   .appear {
     animation: none;
   }
+
+  .copyButton,
+  .copyIcon,
+  .checkIcon {
+    transition-property: opacity, background-color;
+  }
 }
 
 .workingRow [data-part='row'] {
@@ -174,7 +175,8 @@
     justify-content: flex-start;
   }
 
-  &[data-visible] {
+  &[data-visible],
+  &:focus-within {
     opacity: 1;
     pointer-events: auto;
   }
@@ -186,17 +188,17 @@
   justify-content: center;
   width: rem(24px);
   height: rem(24px);
-  border-radius: var(--ae-message-list-copy-radius, var(--ae-row-radius));
-  opacity: var(--ae-message-list-copy-opacity, 0.5);
+  border-radius: var(--ae-row-radius);
+  opacity: 0.5;
   background-color: transparent;
   transition:
-    background-color 150ms var(--ae-ease),
-    opacity 150ms var(--ae-ease),
+    background-color 150ms ease-out,
+    opacity 150ms ease-out,
     transform 150ms var(--ae-ease);
 
   @mixin hover {
     opacity: 1;
-    background-color: var(--ae-message-list-copy-hover-bg, alpha(var(--ae-fg), 0.1));
+    background-color: alpha(var(--ae-fg), 0.1);
   }
 
   &:focus-visible {
@@ -205,14 +207,6 @@
 
   &:active {
     transform: scale(0.97);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-property: background-color, opacity;
-
-    &:active {
-      transform: none;
-    }
   }
 }
 
@@ -239,14 +233,10 @@
   inset: 0;
   width: rem(14px);
   height: rem(14px);
-  color: var(--ae-message-list-copy-icon-color, var(--ae-fg-muted));
+  color: var(--ae-fg-muted);
   transition:
-    opacity 150ms var(--ae-ease),
+    opacity 150ms ease-out,
     transform 150ms var(--ae-ease);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-property: opacity;
-  }
 }
 
 .copyIcon {
@@ -353,11 +343,4 @@
   max-width: 100%;
   max-height: rem(320px);
   object-fit: contain;
-}
-
-:global(.ae-look-modern) {
-  --ae-message-list-copy-radius: var(--ae-control-radius);
-  --ae-message-list-copy-opacity: 1;
-  --ae-message-list-copy-hover-bg: var(--ae-hover);
-  --ae-message-list-copy-icon-color: var(--ae-icon-idle);
 }

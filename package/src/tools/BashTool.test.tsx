@@ -20,6 +20,24 @@ describe('tools/BashTool', () => {
     expect(screen.getByText('src/')).toBeInTheDocument();
   });
 
+  it('prints plain output without ANSI escape codes', () => {
+    render(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-ansi',
+          state: 'output-available',
+          input: { command: 'pnpm test' },
+          output: {
+            stdout: '\x1b[32m✓\x1b[39m src/client.test.ts \x1b[2m(12 tests)\x1b[22m',
+            exitCode: 0,
+          },
+        }}
+      />
+    );
+    expect(screen.getByText('✓ src/client.test.ts (12 tests)')).toBeInTheDocument();
+  });
+
   it('shows the running label while pending and hides output', () => {
     render(
       <BashTool

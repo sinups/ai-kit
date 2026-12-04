@@ -17,7 +17,7 @@ function revise(name: string, usage: string, examples: ComponentBlock[] = []): C
 export const docs: UnitDocs = [
   revise(
     "McpSettingsPanel",
-    "Drop in a complete MCP settings screen. It combines `McpServerList`, `McpServerDetail`, `McpToolDetail` and the add/edit `McpServerWizardModal` inside `MasterDetail`: list and detail side by side from 720px of its own width, one pane with back navigation below. Everything is data and callbacks: pass `servers` from your MCP client, return promises from actions to show pending states and errors; omit a callback to hide its action. States: `loading` shows skeleton rows in the list, `error` replaces the list with an alert and a Retry button (`onRetry`), no servers shows the empty list with Add server, and nothing selected on a wide screen shows a \"Select a server\" placeholder. Selection is uncontrolled or controlled with `selectedId` and `onSelectedIdChange`; an open tool closes when the selection moves to another server, and when the selected server leaves `servers` (removed in the panel or by the host) the selection clears and `onSelectedIdChange(null)` is called; a controlled id that is not in the list yet is kept until it arrives. `withSummary` adds a \"2 of 4 connected\" line under the list; left unset it follows the look: shown in Modern as the hairline footer of the list, hidden in Default. `getRowProps` reaches the rows of the list and `labels.masterDetail` covers the back button and the empty detail. The panel is part of a host surface (a settings modal or page), so it draws no card of its own; in the Modern look the list pane gets 8px 4px and the detail 12px 16px 16px of padding, the server name reads 15px and its transport sits on a tile. Fills the parent height.",
+    "Drop in a complete MCP settings screen. It combines `McpServerList`, `McpServerDetail`, `McpToolDetail` and the add/edit `McpServerWizardModal` inside `MasterDetail`: list and detail side by side from 720px of its own width, one pane with back navigation below. Everything is data and callbacks: pass `servers` from your MCP client, return promises from actions to show pending states and errors; omit a callback to hide its action. States: `loading` shows skeleton rows in the list, `error` replaces the list with an alert and a Retry button (`onRetry`), no servers shows the empty list with Add server, and nothing selected on a wide screen shows a \"Select a server\" placeholder. Selection is uncontrolled or controlled with `selectedId` and `onSelectedIdChange`; an open tool closes when the selection moves to another server, and when the selected server leaves `servers` (removed in the panel or by the host, also during a refetch with `loading`) the selection clears and `onSelectedIdChange(null)` is called once loading ends; a controlled id that is not in the list yet is kept until it arrives. `withSummary` adds a \"2 of 4 connected\" line under the list; left unset it follows the look: shown in Modern as the hairline footer of the list, hidden in Default. `getRowProps` reaches the rows of the list and `labels.masterDetail` covers the back button and the empty detail. The panel is part of a host surface (a settings modal or page), so it draws no card of its own; in the Modern look the list pane gets 8px 4px and the detail 12px 16px 16px of padding, the server name reads 15px and its transport sits on a tile. Fills the parent height.",
     [
       {
         type: "example",
@@ -32,7 +32,7 @@ export const docs: UnitDocs = [
   ),
   revise(
     "McpServerDetail",
-    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon, the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.",
+    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon (the transport badge then drops its own icon), the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.",
     [
       {
         type: "example",
@@ -62,11 +62,11 @@ export const docs: UnitDocs = [
   ),
   revise(
     "McpDiscoveredServers",
-    "Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the \"N selected\" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert. It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count and the buttons. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.",
+    "Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the \"N selected\" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert. It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count, a ringed surface Reject button and the ink Approve button. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.",
   ),
   revise(
     "McpConfigWarnings",
-    "List problems found while reading MCP configuration files, usually above McpServerList. Warnings are grouped by file with the field path, a kind badge and the message; exact duplicates are shown once. Known kinds are `duplicate-name`, `unknown-field` and `invalid-value`; any other string is accepted and shown as is unless you add a label for it in `labels.kinds`. With no warnings nothing renders. `onOpenFile` adds an Open file button to each group; on narrow widths it moves under the file name. In Default each file group has a warning-colored edge and the count line is warning-colored; in Modern the count line reads in the text color next to the warning icon and each file group sits in a light well with a hairline ring. The grouping is exported as `groupConfigWarnings`.",
+    "List problems found while reading MCP configuration files, usually above McpServerList. Warnings are grouped by file with the field path, a kind badge and the message; exact duplicates are shown once. Known kinds are `duplicate-name`, `unknown-field` and `invalid-value`; any other string is accepted and shown as is unless you add a label for it in `labels.kinds`. With no warnings nothing renders. `onOpenFile` adds an Open file button to each group; on narrow widths it moves under the file name. In Default each file group has a warning-colored edge and the count line is warning-colored; in Modern the count line reads in the text color next to the warning icon, each file group sits in a light well with a hairline ring, and the count and kind badges take the warning tone of the kit at 4.5:1 or more. The grouping is exported as `groupConfigWarnings`.",
   ),
   revise(
     "McpToolAnnotationBadges",
@@ -90,7 +90,7 @@ export const guides: UnitGuides = {
       "Each action appears only with its handler: `onAdd`, `onUpdate`, `onReconnect`, `onAuthenticate`, `onEnable`, `onDisable`, `onRemove`",
       "`onAdd` and `onUpdate` receive an `McpServerDraft`; resolve to close the wizard, reject to show the message",
       "Feed live `status`, `tools`, `resources` and `prompts` from your MCP client – the panel doesn't connect to servers itself",
-      "When the selected server leaves `servers` the selection clears and `onSelectedIdChange(null)` is called; a controlled `selectedId` that moves to another server closes an open tool",
+      "When the selected server leaves `servers`, also during a refetch with `loading`, the selection clears and `onSelectedIdChange(null)` is called once loading ends; a controlled `selectedId` that moves to another server closes an open tool",
       "`withSummary` unset follows the look (summary line in Modern only); `true` or `false` forces it in both looks",
       "Put the panel in a container with a height and on the host surface – it draws no card of its own",
     ],
@@ -98,7 +98,7 @@ export const guides: UnitGuides = {
   McpServerDetail: {
     motion: [
       "The schema chevron turns over 360 ms on the kit easing in both looks (Default used 150 ms ease before); under `prefers-reduced-motion` it flips without turning",
-      "On touch screens the schema toggle is a 40 px target",
+      "On touch screens the schema toggle is a 40 px target, and the secret reveal toggle and the tabs keep a 40 px hit area",
       "Action buttons show a loader while their promise runs; a connecting server shows a spinning loader in its badge",
     ],
     responsive: [
@@ -167,6 +167,7 @@ export const guides: UnitGuides = {
     accessibility: [
       "Each file is a `section` labelled with the file path",
       "The kind of every warning is written in a badge; icons are `aria-hidden`",
+      "In Modern the badge text keeps at least 4.5:1 against its tint in light and dark",
       "The warning is carried by the icon and the words, not by color alone",
     ],
     responsive: [
@@ -189,7 +190,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerDetail",
       description:
-        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server",
+        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server",
     },
     {
       name: "McpToolDetail",
@@ -199,17 +200,17 @@ export const changelog: UnitChangelog = {
     {
       name: "McpSettingsPanel",
       description:
-        "Modern look: the list pane has 8px 4px of padding and the detail 12px 16px 16px. In both looks an open tool closes when a controlled `selectedId` moves to another server, instead of showing the same-named tool of the new server; when the selected server leaves `servers` the selection clears and `onSelectedIdChange(null)` is called. New optional prop `withSummary`; unset, Modern shows the connected count under the list",
+        "Modern look: the list pane has 8px 4px of padding and the detail 12px 16px 16px. In both looks an open tool closes when a controlled `selectedId` moves to another server, instead of showing the same-named tool of the new server; when the selected server leaves `servers` the selection clears and `onSelectedIdChange(null)` is called, also when it left during a refetch with `loading`. New optional prop `withSummary`; unset, Modern shows the connected count under the list",
     },
     {
       name: "McpDiscoveredServers",
       description:
-        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target",
+        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target",
     },
     {
       name: "McpConfigWarnings",
       description:
-        "Modern look: the count line reads in the text color next to the warning icon and each file group sits in a light well with a hairline ring instead of a warning-colored edge. In both looks Open file moves under the file name on narrow widths instead of being clipped",
+        "Modern look: the count line reads in the text color next to the warning icon and each file group sits in a light well with a hairline ring instead of a warning-colored edge, and the count and kind badges take the warning tone at 4.5:1 or more. In both looks Open file moves under the file name on narrow widths instead of being clipped",
     },
     {
       name: "McpToolAnnotationBadges",

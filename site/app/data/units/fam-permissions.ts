@@ -29,7 +29,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Manage tool permission rules like `Bash(npm run test:*)`. Tabs split rules into Allow, Ask and Deny with counts, show recently denied tool calls (Allow this opens the rule wizard prefilled from the denial) and additional working directories. Inside a tab rules are grouped by scope (session, local, project, user, read-only policy), and each rule shows a plain-words effect under it. Rules are added or edited in `AddPermissionRuleWizard`, moved between scopes and deleted after a confirmation; omit a callback to hide its action. The panel has no card of its own: put it on a settings page or inside `SettingsModal`. In the Modern look the heading carries the total number of rules, rule patterns are plain monospace text and a summary line closes the panel (\"6 rules · 1 managed by policy\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, an empty tab an empty state with Add rule, and a failed row action a dismissible alert.",
+          "Manage tool permission rules like `Bash(npm run test:*)`. Tabs split rules into Allow, Ask and Deny with counts, show recently denied tool calls (Allow this opens the rule wizard prefilled from the denial) and additional working directories. Inside a tab rules are grouped by scope (session, local, project, user, read-only policy), and each rule shows a plain-words effect under it. Rules are added or edited in `AddPermissionRuleWizard`, moved between scopes and deleted after a confirmation; omit a callback to hide its action. The panel has no card of its own: put it on a settings page or inside `SettingsModal`. In the Modern look the heading carries the total number of rules, rule patterns are plain monospace text, Allow this on a denial is a quiet secondary button and a summary line closes the panel (\"6 rules · 1 managed by policy\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, an empty tab an empty state with Add rule, and a failed row action a dismissible alert.",
       },
       {
         type: "example",
@@ -121,7 +121,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Every event is a collapsible section with its label, raw event name and the number of hooks; events with hooks start open. Each hook shows its matcher (or its type for events without matchers), the command or prompt, and its scope, and can be switched on and off, edited in `HookWizard` or deleted after a confirmation; each action appears only when its handler is passed. The panel has no card of its own. In the Modern look the heading carries the total number of hooks, zero counts stay readable at the muted text color, a switched-off hook keeps full contrast and shows its state by the switch, matchers are plain monospace text and a summary line closes the panel (\"4 hooks · 1 off\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, no hooks an empty state with Add hook, and a failed toggle or delete a dismissible alert.",
+          "Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Every event is a collapsible section with its label, raw event name and the number of hooks; events with hooks start open. Each hook shows its matcher (or its type for events without matchers), the command or prompt, and its scope, and can be switched on and off, edited in `HookWizard` or deleted after a confirmation; each action appears only when its handler is passed. The panel has no card of its own. In the Modern look the heading carries the total number of hooks, zero counts lose their chip and stay readable at the muted text color, a switched-off hook keeps full contrast and shows its state by the switch, matchers are plain monospace text and a summary line closes the panel (\"4 hooks · 1 off\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, no hooks an empty state with Add hook, and a failed toggle or delete a dismissible alert.",
       },
       {
         type: "example",
@@ -211,22 +211,22 @@ export const changelog: UnitChangelog = {
     {
       name: "PermissionRulesPanel",
       description:
-        "Modern look on the affectUI memory panel: a 15px heading with the number of rules (hidden when there are none), a 12px description, rule patterns as plain monospace text and a summary line under the lists. In both looks: the close button of the action error now dismisses it and is named by the new label `dismiss`; a `tab` or `defaultTab` that points to a hidden tab falls back to Allow instead of showing nothing. New labels `dismiss`, `summaryRule`, `summaryRules`, `summaryPolicy`",
+        "Modern look on the affectUI memory panel: a 15px heading with the number of rules (hidden when there are none), a 12px description, rule patterns as plain monospace text, Allow this on a denial as a secondary surface button instead of a blue tint, and a summary line under the lists. In both looks: the close button of the action error now dismisses it and is named by the new label `dismiss`; a `tab` or `defaultTab` that points to a hidden tab falls back to Allow instead of showing nothing. New labels `dismiss`, `summaryRule`, `summaryRules`, `summaryPolicy`",
     },
     {
       name: "HooksPanel",
       description:
-        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a faint zero count, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. In both looks the close button of the action error now dismisses it. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`",
+        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a zero count without a chip at the muted text color, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. In both looks the close button of the action error now dismisses it. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`",
     },
     {
       name: "AddPermissionRuleWizard",
       description:
-        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, the selected behavior is marked by the primary radio instead of a green, yellow or red one, the review is a card with a 96 px label column, rule pattern in plain monospace and rows divided by hairlines, and rule examples have the control radius. New labels `behaviorHeading`, `behaviorDescription`, `ruleHeading`, `ruleDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`. When `defaultScope` is not among `scopes`, the first offered scope is preselected instead of a scope the step does not show",
+        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, the selected behavior is marked by the primary radio instead of a green, yellow or red one, the review is a card with a 96 px label column, rule pattern in plain monospace and rows divided by hairlines, and rule examples have the control radius. A step heading sits one content gap above the first field. New labels `behaviorHeading`, `behaviorDescription`, `ruleHeading`, `ruleDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`. When `defaultScope` is not among `scopes`, the first offered scope is preselected instead of a scope the step does not show",
     },
     {
       name: "HookWizard",
       description:
-        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, and the review is a card with a 96 px label column and no grey label background. New labels `eventHeading`, `eventDescription`, `matcherHeading`, `matcherDescription`, `actionHeading`, `actionDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`",
+        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, and the review is a card with a 96 px label column, no grey label background and the command or prompt in plain monospace. A step heading sits one content gap above the first field. New labels `eventHeading`, `eventDescription`, `matcherHeading`, `matcherDescription`, `actionHeading`, `actionDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`",
     },
     {
       name: "PermissionRuleInput",

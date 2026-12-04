@@ -458,6 +458,7 @@ function McpServerDetailView({
                 size="sm"
                 variant="light"
                 color="gray"
+                classNames={{ section: classes.transportGlyph }}
                 leftSection={<McpTransportIcon transport={server.transport} size={12} />}
               >
                 {labels.transports[server.transport]}

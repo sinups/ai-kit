@@ -4,6 +4,10 @@
   container-type: inline-size;
   border-radius: var(--ae-tool-radius);
   color: var(--ae-fg-muted);
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
 }
 
 .icon {
@@ -47,13 +51,40 @@
   }
 }
 
+.disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(var(--stack-gap, 0px) * -1);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--ae-memory-notice-unfold-duration, 150ms)
+      var(--ae-memory-notice-unfold-ease, ease),
+    opacity var(--ae-memory-notice-fade-duration, 150ms) var(--ae-memory-notice-unfold-ease, ease),
+    visibility 0s linear var(--ae-memory-notice-unfold-duration, 150ms);
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+.disclosureContent {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .content {
+  padding-top: var(--stack-gap, 0px);
   padding-inline-start: rem(20px);
   font-size: var(--ae-font-size-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron {
+  .chevron,
+  .disclosure {
     transition: none;
   }
 }
@@ -62,4 +93,7 @@
   --ae-memory-notice-icon-color: var(--ae-icon-idle);
   --ae-memory-notice-title-color: var(--ae-fg);
   --ae-memory-notice-chevron-transition: transform 360ms var(--ae-ease);
+  --ae-memory-notice-unfold-duration: 380ms;
+  --ae-memory-notice-fade-duration: 240ms;
+  --ae-memory-notice-unfold-ease: var(--ae-ease);
 }

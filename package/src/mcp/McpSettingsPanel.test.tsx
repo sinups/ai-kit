@@ -96,6 +96,45 @@ describe('mcp/McpSettingsPanel', () => {
     expect(screen.getByRole('textbox', { name: 'Search servers' })).toBeInTheDocument();
   });
 
+  it('clears the selection when the selected server is gone after a refetch', async () => {
+    const onSelectedIdChange = jest.fn();
+    const withoutGit = MCP_SERVERS.filter((item) => item.id !== 'git');
+    function Host() {
+      const [state, setState] = React.useState({ servers: MCP_SERVERS, loading: false });
+      return (
+        <>
+          <button type="button" onClick={() => setState({ servers: withoutGit, loading: true })}>
+            refetch
+          </button>
+          <button type="button" onClick={() => setState({ servers: withoutGit, loading: false })}>
+            loaded
+          </button>
+          <button type="button" onClick={() => setState({ servers: MCP_SERVERS, loading: false })}>
+            restore git
+          </button>
+          <McpSettingsPanel
+            servers={state.servers}
+            loading={state.loading}
+            onSelectedIdChange={onSelectedIdChange}
+          />
+        </>
+      );
+    }
+    render(<Host />);
+
+    await userEvent.click(screen.getByText('git'));
+    expect(onSelectedIdChange).toHaveBeenLastCalledWith('git');
+
+    await userEvent.click(screen.getByRole('button', { name: 'refetch' }));
+    expect(onSelectedIdChange).toHaveBeenLastCalledWith('git');
+
+    await userEvent.click(screen.getByRole('button', { name: 'loaded' }));
+    expect(onSelectedIdChange).toHaveBeenLastCalledWith(null);
+
+    await userEvent.click(screen.getByRole('button', { name: 'restore git' }));
+    expect(screen.queryByRole('heading', { name: 'git' })).not.toBeInTheDocument();
+  });
+
   it('keeps a controlled id that has not arrived yet', async () => {
     const onSelectedIdChange = jest.fn();
     function Host() {

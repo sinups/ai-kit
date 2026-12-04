@@ -260,7 +260,13 @@ export const SchemaView = memo(function SchemaView({
           <Fragment key={row.path}>
             {index > 0 && <Divider />}
             <Stack gap={4} py="xs" data-path={row.path}>
-              <Group justify="space-between" gap="xs" wrap="nowrap" align="flex-start">
+              <Group
+                justify="space-between"
+                gap="xs"
+                wrap="wrap"
+                align="flex-start"
+                className={classes.stackedHead}
+              >
                 {nameCell(row)}
                 <TypeCell row={row} />
               </Group>

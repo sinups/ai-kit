@@ -19,8 +19,19 @@ describe('agents/AgentList', () => {
       );
     expect(groupLabels).toEqual(['Project', 'User', 'Plugin', 'Built-in']);
     const reviewer = screen.getByRole('option', { name: /Code reviewer/ });
-    expect(within(reviewer).getByText('Qwen 2.5 Coder 32B')).toBeInTheDocument();
+    const model = within(reviewer).getAllByText('Qwen 2.5 Coder 32B');
+    expect(model.map((node) => node.className)).toEqual([
+      expect.stringContaining('inlineMeta'),
+      expect.stringContaining('columnMeta'),
+    ]);
     expect(screen.getAllByRole('img', { name: 'Read-only' })).toHaveLength(2);
+  });
+
+  it('keeps the model in the right column when an agent has no description', () => {
+    render(<AgentList agents={[{ ...AGENTS[0], description: '' }]} models={AGENT_MODELS} />);
+
+    const model = screen.getByText('Qwen 2.5 Coder 32B');
+    expect(model.className).not.toContain('columnMeta');
   });
 
   it('selects an agent and filters with search', async () => {

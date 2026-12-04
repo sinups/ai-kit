@@ -98,6 +98,11 @@
 
 .cardIcon {
   flex-shrink: 0;
+  color: var(--ae-fg-muted);
+
+  & > svg {
+    flex-shrink: 0;
+  }
 }
 
 :global(.ae-kit) .root .cardDescription {

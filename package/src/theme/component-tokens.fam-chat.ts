@@ -1,16 +1,6 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
 export const FAM_CHAT_COMPONENT_TOKENS = {
-  'chat-header-border-color': {
-    component: 'ChatHeader',
-    kind: 'color',
-    description: 'Color of the line under the chat header',
-  },
-  'chat-header-border-width': {
-    component: 'ChatHeader',
-    kind: 'length',
-    description: 'Thickness of the line under the chat header',
-  },
   'chat-welcome-action-hover-bg': {
     component: 'ChatWelcome',
     kind: 'color',
@@ -81,25 +71,10 @@ export const FAM_CHAT_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Size of the icon before a starter action of the chat welcome screen',
   },
-  'message-list-copy-hover-bg': {
-    component: 'MessageList',
-    kind: 'color',
-    description: 'Background of the copy button under a message under the pointer',
-  },
-  'message-list-copy-icon-color': {
-    component: 'MessageList',
-    kind: 'color',
-    description: 'Color of the copy icon under a message',
-  },
-  'message-list-copy-opacity': {
-    component: 'MessageList',
-    kind: 'number',
-    description: 'Opacity of the copy button under a message at rest',
-  },
-  'message-list-copy-radius': {
-    component: 'MessageList',
-    kind: 'length',
-    description: 'Corner radius of the copy button under a message',
+  'starter-categories-ease': {
+    component: 'StarterCategories',
+    kind: 'other',
+    description: 'Timing function of the hover and pick fade of a category button',
   },
   'starter-categories-font-size': {
     component: 'StarterCategories',
@@ -146,6 +121,11 @@ export const FAM_CHAT_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Background of the picked category button',
   },
+  'starter-categories-selected-ring': {
+    component: 'StarterCategories',
+    kind: 'shadow',
+    description: 'Inset ring of the picked category button, the ring of every button when unset',
+  },
   'transcript-search-bg': {
     component: 'TranscriptSearch',
     kind: 'color',
@@ -160,31 +140,6 @@ export const FAM_CHAT_COMPONENT_TOKENS = {
     component: 'TranscriptSearch',
     kind: 'color',
     description: 'Color of the text caret in the transcript find bar',
-  },
-  'transcript-search-close-color': {
-    component: 'TranscriptSearch',
-    kind: 'color',
-    description: 'Icon color of the close button of the transcript find bar',
-  },
-  'transcript-search-close-hover-bg': {
-    component: 'TranscriptSearch',
-    kind: 'color',
-    description: 'Background of the close button of the transcript find bar under the pointer',
-  },
-  'transcript-search-close-icon-size': {
-    component: 'TranscriptSearch',
-    kind: 'length',
-    description: 'Size of the cross icon of the close button of the transcript find bar',
-  },
-  'transcript-search-close-radius': {
-    component: 'TranscriptSearch',
-    kind: 'length',
-    description: 'Corner radius of the close button of the transcript find bar',
-  },
-  'transcript-search-close-size': {
-    component: 'TranscriptSearch',
-    kind: 'length',
-    description: 'Width and height of the close button of the transcript find bar',
   },
   'transcript-search-count-numeric': {
     component: 'TranscriptSearch',
@@ -219,17 +174,9 @@ export const FAM_CHAT_COMPONENT_TOKENS = {
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const FAM_CHAT_TOKEN_FILES: AeComponentTokenFiles = {
-  ChatHeader: {
-    prefix: 'chat-header-',
-    files: ['ChatHeader/ChatHeader.module.css', 'ChatHeader/ChatHeader.tsx'],
-  },
   ChatWelcome: {
     prefix: 'chat-welcome-',
     files: ['AgentChat/ChatWelcome.module.css', 'AgentChat/ChatWelcome.tsx'],
-  },
-  MessageList: {
-    prefix: 'message-list-',
-    files: ['MessageList/MessageList.module.css', 'MessageList/MessageList.tsx'],
   },
   StarterCategories: {
     prefix: 'starter-categories-',

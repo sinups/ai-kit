@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { Box } from '@mantine/core';
+import { IconTerminal2 } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import { IconThinSpinner } from '../icons';
 import { TextShimmer } from '../TextShimmer/TextShimmer';
@@ -9,6 +10,7 @@ import { useChatLabels } from '../labels/chat-labels';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
 import { getPartInput } from '../utils/format-tool';
+import { stripAnsi } from '../utils/ansi';
 import { getBashRunInfo, type BashRunInfo } from './bash-output';
 import { ShellOutput, type ShellOutputLabels } from './ShellOutput';
 import { ToolApprovalFooter, type ToolApproval } from './ToolApprovalFooter';
@@ -106,6 +108,7 @@ export function BashToolTerminalCard({
           className={classes.headerContent}
           title={commandSummary === 'full' ? summary : undefined}
         >
+          <IconTerminal2 className={classes.icon} aria-hidden="true" />
           {isPending ? (
             <TextShimmer as="span" duration={1.2} className={classes.shimmer}>
               {fillTemplate(labels.running, { command: summary })}
@@ -140,7 +143,7 @@ export function BashToolTerminalCard({
                 sizeBytes={run?.sizeBytes}
               />
             )
-          : output && <div className={classes.output}>{output}</div>}
+          : output && <div className={classes.output}>{stripAnsi(output)}</div>}
       </div>
       {approval && (
         <ToolApprovalFooter

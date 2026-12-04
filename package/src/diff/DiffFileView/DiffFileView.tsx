@@ -119,7 +119,7 @@ interface RevealState {
   oldContent?: string;
   newContent?: string;
   gaps: ReadonlySet<number>;
-  focusRow?: number;
+  focusRow?: number | 'first';
   deleted: boolean;
   large: boolean;
   untracked: boolean;
@@ -323,7 +323,10 @@ export const DiffFileView = memo(function DiffFileView({
   const updateReveal = (patch: Partial<Omit<RevealState, 'path' | 'oldContent' | 'newContent'>>) =>
     setRevealState({ ...reveal, focusRow: undefined, ...patch });
   const focusRevealed = useCallback<FocusCellRef>((node) => node?.focus(), []);
-  const focusRefFor = (index: number) => (index === reveal.focusRow ? focusRevealed : undefined);
+  const focusRefFor = (index: number, firstIndex: number | undefined) =>
+    index === reveal.focusRow || (reveal.focusRow === 'first' && index === firstIndex)
+      ? focusRevealed
+      : undefined;
 
   const canSplit = width >= splitMinWidth;
   const measuring = width === 0 && (modeProp ?? innerMode) === 'split';
@@ -389,6 +392,9 @@ export const DiffFileView = memo(function DiffFileView({
     [collapsible, splitRows, contextLines, expandedGaps]
   );
 
+  const firstSplitIndex = splitItems.find((item) => item.kind === 'row')?.index;
+  const firstUnifiedIndex = unifiedItems.find((item) => item.kind === 'row')?.index;
+
   const digits = String(
     Math.max(countLines(change.oldContent), countLines(change.newContent), 1)
   ).length;
@@ -423,7 +429,11 @@ export const DiffFileView = memo(function DiffFileView({
         description={labels.fileTooLargeDescription(formatBytes(size), formatBytes(maxBytes))}
       >
         <EmptyState.Actions>
-          <Button size="xs" variant="default" onClick={() => updateReveal({ large: true })}>
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => updateReveal({ large: true, focusRow: 'first' })}
+          >
             {labels.showAnyway}
           </Button>
         </EmptyState.Actions>
@@ -440,7 +450,11 @@ export const DiffFileView = memo(function DiffFileView({
       >
         {change.newContent && (
           <EmptyState.Actions>
-            <Button size="xs" variant="default" onClick={() => updateReveal({ untracked: true })}>
+            <Button
+              size="xs"
+              variant="default"
+              onClick={() => updateReveal({ untracked: true, focusRow: 'first' })}
+            >
               {labels.showContent}
             </Button>
           </EmptyState.Actions>
@@ -469,7 +483,11 @@ export const DiffFileView = memo(function DiffFileView({
       >
         {change.oldContent && (
           <EmptyState.Actions>
-            <Button size="xs" variant="default" onClick={() => updateReveal({ deleted: true })}>
+            <Button
+              size="xs"
+              variant="default"
+              onClick={() => updateReveal({ deleted: true, focusRow: 'first' })}
+            >
               {labels.showContent}
             </Button>
           </EmptyState.Actions>
@@ -524,7 +542,7 @@ export const DiffFileView = memo(function DiffFileView({
                     row={item.row}
                     code={code}
                     labels={labels}
-                    focusRef={focusRefFor(item.index)}
+                    focusRef={focusRefFor(item.index, firstSplitIndex)}
                   />
                 )
               )
@@ -543,7 +561,7 @@ export const DiffFileView = memo(function DiffFileView({
                     row={item.row}
                     code={code}
                     labels={labels}
-                    focusRef={focusRefFor(item.index)}
+                    focusRef={focusRefFor(item.index, firstUnifiedIndex)}
                   />
                 )
               )}
@@ -562,7 +580,7 @@ export const DiffFileView = memo(function DiffFileView({
       data-mode={mode}
     >
       <Group gap="xs" justify="space-between" wrap="wrap" className={classes.header}>
-        <Group gap={6} wrap="nowrap" miw={0} flex="1 1 16rem">
+        <Group gap={6} wrap="nowrap" miw={0} className={classes.title}>
           <FileIcon path={change.path} />
           <FileStatusBadge
             status={change.status}

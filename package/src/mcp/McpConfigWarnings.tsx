@@ -76,7 +76,13 @@ export const McpConfigWarnings = memo(function McpConfigWarnings({
             <Group gap={6} wrap="nowrap" className={classes.header}>
               <IconFileAlert size={14} className={classes.warningFileIcon} aria-hidden />
               <Code className={classes.breakAll}>{group.file}</Code>
-              <Badge size="xs" variant="light" color="yellow" circle={group.warnings.length < 10}>
+              <Badge
+                size="xs"
+                variant="light"
+                color="yellow"
+                circle={group.warnings.length < 10}
+                className={classes.kindBadge}
+              >
                 {group.warnings.length}
               </Badge>
             </Group>
@@ -96,7 +102,7 @@ export const McpConfigWarnings = memo(function McpConfigWarnings({
           {group.warnings.map((warning, index) => (
             <Stack key={warning.id ?? `${warning.path ?? ''}:${warning.kind}:${index}`} gap={4}>
               <Group gap={6} wrap="wrap">
-                <Badge size="xs" variant="light" color="yellow">
+                <Badge size="xs" variant="light" color="yellow" className={classes.kindBadge}>
                   {labels.kinds[warning.kind] ?? warning.kind}
                 </Badge>
                 {warning.path && <Code className={classes.breakAll}>{warning.path}</Code>}

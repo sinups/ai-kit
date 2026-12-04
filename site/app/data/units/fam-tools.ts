@@ -137,7 +137,7 @@ export const docs: UnitDocs = [
         type: 'usage',
         title: 'Usage',
         content:
-          'Render one sub-agent call with the tools it ran. While it runs the row reads `Running Subagent` with a shimmer, names its newest nested tool and counts the elapsed time; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top. Finished, it reads `Completed Subagent` and the description from `part.input.description`; stopped before a result, `Subagent interrupted`. `labels` translates the three row labels, `defaultOpen` opens the list on first render. In Modern each nested call is a 44px card in the same stack as `ToolGroup`; in Default they are plain rows.',
+          'Render one sub-agent call with the tools it ran. While it runs the row reads `Running Subagent` with a shimmer, names its newest nested tool and counts the elapsed time; past five nested tools the open list is held at a fixed height and follows the newest call until the person scrolls it up, with a fade at the top. Finished, it reads `Completed Subagent` and the description from `part.input.description`; stopped before a result, `Subagent interrupted`. `labels` translates the three row labels, `defaultOpen` opens the list on first render. In Modern each nested call is a 44px card in the same stack as `ToolGroup`; in Default they are plain rows.',
       },
       {
         type: 'example',
@@ -323,7 +323,7 @@ export const guides: UnitGuides = {
       "State is carried by the label text (`labels.running`, `labels.completed`, `labels.interrupted`); failed nested rows also get a heavier label, not only red",
     ],
     motion: [
-      "The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top",
+      "The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height and follows the newest call until the person scrolls it up, with a fade at the top",
       "The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text",
     ],
     responsive: [
@@ -397,7 +397,7 @@ export const changelog: UnitChangelog = {
     {
       name: "SubagentTool",
       description:
-        "New `labels` (`running`, `completed`, `interrupted`) and `defaultOpen` props. A long streaming list keeps the newest nested call in view. While the run streams, a custom newest call names the row instead of the description. A nested call without a registry entry reads as its tool name (`List Issues` instead of `mcp__github__list_issues`) with a generic tool icon and shows its running and failed states like the other rows. Modern: nested calls are 44px cards 8px apart like `ToolGroup`, and the elapsed time is 61% ink",
+        "New `labels` (`running`, `completed`, `interrupted`) and `defaultOpen` props. A long streaming list keeps the newest nested call in view until the person scrolls it up, and follows again once they scroll back to the bottom. While the run streams, a custom newest call names the row instead of the description. A nested call without a registry entry reads as its tool name (`List Issues` instead of `mcp__github__list_issues`) with a generic tool icon and shows its running and failed states like the other rows. Modern: nested calls are 44px cards 8px apart like `ToolGroup`, and the elapsed time is 61% ink",
     },
     {
       name: "SearchTool",
@@ -412,8 +412,13 @@ export const changelog: UnitChangelog = {
       name: "GenericTool",
       description: "Modern: the icon takes the idle icon color, 45% ink",
     },
+    {
+      name: "BashTool",
+      description:
+        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink",
+    },
   ],
-  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool"],
+  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool"],
 };
 
 export const heights: UnitHeights = {
@@ -422,4 +427,11 @@ export const heights: UnitHeights = {
   "ToolGroup/mixed": "360px",
   "SubagentTool/open": "360px",
   "SubagentTool/labels": "200px",
+  "elicitation-form": "500px",
+  "ElicitationForm/form": "500px",
+  "ElicitationForm/disabled": "500px",
+  "shell-output": "540px",
+  "ShellOutput/basic": "540px",
+  "tool-renderer": "580px",
+  "ToolRenderer/built-in": "580px",
 };

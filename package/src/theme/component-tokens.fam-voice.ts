@@ -1,6 +1,11 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
 export const FAM_VOICE_COMPONENT_TOKENS = {
+  'mic-button-size': {
+    component: 'MicButton',
+    kind: 'length',
+    description: 'Width and height of the microphone button',
+  },
   'mic-button-radius': {
     component: 'MicButton',
     kind: 'length',
@@ -41,16 +46,6 @@ export const FAM_VOICE_COMPONENT_TOKENS = {
     component: 'MicButton',
     kind: 'color',
     description: 'Background of the idle microphone button on hover',
-  },
-  'mic-button-hover-duration': {
-    component: 'MicButton',
-    kind: 'duration',
-    description: 'Duration of the background and color change of the microphone button',
-  },
-  'mic-button-hover-easing': {
-    component: 'MicButton',
-    kind: 'other',
-    description: 'Timing function of the background and color change of the microphone button',
   },
   'voice-level-user-color': {
     component: 'VoiceLevel',

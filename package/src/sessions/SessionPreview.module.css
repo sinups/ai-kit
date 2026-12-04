@@ -23,15 +23,15 @@
 .metaItem {
   font-variant-numeric: var(--ae-session-preview-meta-numeric, normal);
 
-  & + &::before {
+  &:not(:last-child)::after {
     content: var(--ae-session-preview-meta-separator, none);
-    margin-inline-end: var(--mantine-spacing-xs);
+    margin-inline-start: var(--mantine-spacing-xs);
     color: var(--ae-fg-faint);
   }
 }
 
-.metaItem + .metaGroup::before {
-  margin-inline-end: calc(var(--mantine-spacing-xs) - var(--group-gap, 0rem));
+.metaGroup:not(:last-child)::after {
+  margin-inline-start: calc(var(--mantine-spacing-xs) - var(--group-gap, 0rem));
 }
 
 .metaIcon {

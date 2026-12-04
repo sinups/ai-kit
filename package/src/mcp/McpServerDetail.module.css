@@ -45,6 +45,14 @@
 
 .tab {
   flex-shrink: 0;
+
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+  }
+}
+
+.transportGlyph.transportGlyph {
+  display: var(--ae-mcp-server-detail-transport-glyph-display, inline-flex);
 }
 
 .rowIcon {
@@ -77,6 +85,7 @@
 
 :global(.ae-look-modern) {
   --ae-mcp-server-detail-tile-display: inline-flex;
+  --ae-mcp-server-detail-transport-glyph-display: none;
   --ae-mcp-server-detail-tile-size: rem(40px);
   --ae-mcp-server-detail-tile-radius: var(--ae-tool-radius);
   --ae-mcp-server-detail-tile-icon-size: rem(20px);

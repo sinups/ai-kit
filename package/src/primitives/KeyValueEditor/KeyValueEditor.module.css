@@ -1,4 +1,4 @@
-.root {
+.root:not([data-empty]) {
   padding: var(--ae-key-value-editor-padding, 0);
   border-radius: var(--ae-key-value-editor-radius, 0);
   background-color: var(--ae-key-value-editor-bg, transparent);

@@ -1,0 +1,27 @@
+.secondLine {
+  display: var(--ae-agent-list-second-line-display, inline);
+  overflow: hidden;
+  white-space: var(--ae-agent-list-second-line-white-space, normal);
+  text-overflow: ellipsis;
+}
+
+.inlineMeta {
+  display: var(--ae-agent-list-meta-inline-display, none);
+
+  &::after {
+    content: '·';
+    margin-inline: var(--ae-space-2xs);
+    color: var(--ae-fg-faint);
+  }
+}
+
+.columnMeta {
+  display: var(--ae-agent-list-meta-column-display, inline);
+}
+
+:global(.ae-look-modern) {
+  --ae-agent-list-second-line-display: block;
+  --ae-agent-list-second-line-white-space: nowrap;
+  --ae-agent-list-meta-inline-display: inline;
+  --ae-agent-list-meta-column-display: none;
+}

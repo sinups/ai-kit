@@ -2,7 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Stack } from '@mantine/core';
-import { ContextEventRow, HookActivity, type HookActivityStatus } from '@sinups/ai-kit';
+import {
+  ContextEventRow,
+  HookActivity,
+  TextShimmer,
+  type HookActivityStatus,
+} from '@sinups/ai-kit';
 import { NarrowFrame, PreviewControls } from '@/app/components/previews/frames';
 
 const DIAGNOSTICS = [
@@ -80,6 +85,31 @@ export function renderFamStatusPreview(previewId: string): ReactNode | undefined
       return <ContextDiagnosticsPreview />;
     case 'HookActivity/live':
       return <HookActivityLivePreview />;
+    case 'TextShimmer/inline':
+      return (
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-foreground/70">Status</span>
+          <TextShimmer as="span" duration={1.4}>
+            Syncing metadata
+          </TextShimmer>
+        </div>
+      );
+    case 'TextShimmer/delayed':
+      return (
+        <div className="text-sm">
+          <TextShimmer as="span" duration={2.2} delay={0.6}>
+            Calculating risk score
+          </TextShimmer>
+        </div>
+      );
+    case 'TextShimmer/fast':
+      return (
+        <div className="text-sm">
+          <TextShimmer as="span" duration={0.9}>
+            Rapid sync
+          </TextShimmer>
+        </div>
+      );
     default:
       return undefined;
   }

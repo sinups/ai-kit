@@ -1,5 +1,5 @@
-import React, { memo, useState } from 'react';
-import { Box, Button, Collapse, Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import React, { memo, useId, useState } from 'react';
+import { Box, Button, Group, Stack, Text, UnstyledButton } from '@mantine/core';
 import { IconBookmark, IconChevronRight } from '@tabler/icons-react';
 import { Markdown } from '../../Markdown/Markdown';
 import { usePendingActions } from '../../hooks/use-pending-actions';
@@ -57,6 +57,7 @@ export const MemoryNotice = memo(function MemoryNotice({
   const [undone, setUndone] = useState(false);
   const { isPending: actionPending, error, tryRun } = usePendingActions(labels.error);
   const title = undone ? labels.undone : labels.saved;
+  const bodyId = useId();
 
   return (
     <Stack gap={4} className={className} style={style} data-undone={undone || undefined}>
@@ -64,6 +65,7 @@ export const MemoryNotice = memo(function MemoryNotice({
         <UnstyledButton
           className={classes.toggle}
           aria-expanded={expanded}
+          aria-controls={bodyId}
           onClick={() => setExpanded((value) => !value)}
         >
           <Group gap={8} wrap="nowrap" miw={0} preventGrowOverflow={false}>
@@ -112,11 +114,19 @@ export const MemoryNotice = memo(function MemoryNotice({
           {error}
         </Text>
       )}
-      <Collapse expanded={expanded} transitionDuration={150}>
-        <Box className={classes.content}>
-          <Markdown content={content} />
+      <Box
+        id={bodyId}
+        className={classes.disclosure}
+        data-open={expanded || undefined}
+        aria-hidden={!expanded}
+        inert={!expanded}
+      >
+        <Box className={classes.disclosureContent}>
+          <Box className={classes.content}>
+            <Markdown content={content} />
+          </Box>
         </Box>
-      </Collapse>
+      </Box>
     </Stack>
   );
 });

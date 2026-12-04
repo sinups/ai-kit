@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
-import { ActionIcon, CloseButton, Group, Paper, Text, TextInput } from '@mantine/core';
-import { IconChevronDown, IconChevronUp, IconSearch } from '@tabler/icons-react';
+import { ActionIcon, Group, Paper, Text, TextInput } from '@mantine/core';
+import { IconChevronDown, IconChevronUp, IconSearch, IconX } from '@tabler/icons-react';
 import { cx } from '../utils/cx';
 import classes from './TranscriptSearch.module.css';
 
@@ -123,12 +123,15 @@ export const TranscriptSearch = memo(function TranscriptSearch({
         >
           <IconChevronDown size={14} />
         </ActionIcon>
-        <CloseButton
+        <ActionIcon
+          variant="subtle"
+          color="gray"
           size="sm"
           aria-label={labels.close}
-          className={classes.close}
           onClick={onClose}
-        />
+        >
+          <IconX size={14} />
+        </ActionIcon>
       </Group>
     </Paper>
   );

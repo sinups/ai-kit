@@ -54,7 +54,8 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
   'agent-detail-rule-display': {
     component: 'AgentDetail',
     kind: 'other',
-    description: 'Display of the line under the detail header, `none` hides it',
+    description:
+      'Display of the hairlines between the detail sections (header, when to use, configuration, system prompt), `none` hides them',
   },
   'agent-detail-title-font-size': {
     component: 'AgentDetail',
@@ -65,6 +66,30 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
     component: 'AgentDetail',
     kind: 'length',
     description: 'Line height of the agent name in the detail header',
+  },
+  'agent-list-meta-column-display': {
+    component: 'AgentList',
+    kind: 'other',
+    description:
+      'Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line',
+  },
+  'agent-list-meta-inline-display': {
+    component: 'AgentList',
+    kind: 'other',
+    description:
+      'Display of the model name at the start of the second line of an agent row, before a `·` and the description; `none` by default',
+  },
+  'agent-list-second-line-display': {
+    component: 'AgentList',
+    kind: 'other',
+    description:
+      'Display of the second line of an agent row, `block` lets it end with an ellipsis on one line',
+  },
+  'agent-list-second-line-white-space': {
+    component: 'AgentList',
+    kind: 'other',
+    description:
+      'White space of the second line of an agent row, `nowrap` keeps the row at two lines',
   },
   'skill-card-bg': {
     component: 'SkillCatalog',
@@ -143,6 +168,10 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
   AgentAvatar: {
     prefix: 'agent-avatar-',
     files: ['agents/AgentAvatar/AgentAvatar.module.css', 'agents/AgentAvatar/AgentAvatar.tsx'],
+  },
+  AgentList: {
+    prefix: 'agent-list-',
+    files: ['agents/AgentList/AgentList.module.css', 'agents/AgentList/AgentList.tsx'],
   },
   AgentDetail: {
     prefix: 'agent-detail-',

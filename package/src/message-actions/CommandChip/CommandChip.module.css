@@ -33,6 +33,10 @@
   overflow-wrap: anywhere;
 }
 
+.root .args[data-size='md'] {
+  font-size: var(--ae-command-chip-md-args-font-size, var(--text-fz, var(--mantine-font-size-md)));
+}
+
 :global(.ae-look-modern) {
   --ae-command-chip-height: var(--ae-badge-height-xs);
   --ae-command-chip-padding: 0 rem(5px);
@@ -45,6 +49,7 @@
   --ae-command-chip-md-height: rem(22px);
   --ae-command-chip-md-padding: 0 rem(6px);
   --ae-command-chip-md-font-size: var(--ae-font-size-sm);
+  --ae-command-chip-md-args-font-size: var(--ae-font-size-sm);
   --ae-command-chip-icon-display: none;
   --ae-command-chip-slash-display: inline;
 }

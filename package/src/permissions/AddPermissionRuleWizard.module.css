@@ -5,7 +5,6 @@
 .intro {
   display: var(--ae-permission-rule-wizard-intro-display, none);
   flex-direction: column;
-  margin-bottom: var(--mantine-spacing-lg);
 }
 
 .intro .introHeading {

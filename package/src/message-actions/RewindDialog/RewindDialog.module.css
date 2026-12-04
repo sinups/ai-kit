@@ -22,11 +22,6 @@
     --ae-rewind-dialog-close-color,
     light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))
   );
-
-  @media (pointer: coarse) {
-    min-width: rem(40px);
-    min-height: rem(40px);
-  }
 }
 
 .content .body {

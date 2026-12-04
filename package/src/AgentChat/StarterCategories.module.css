@@ -13,8 +13,8 @@
   line-height: rem(16px);
   color: var(--ae-fg-muted);
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color 150ms var(--ae-starter-categories-ease, ease),
+    color 150ms var(--ae-starter-categories-ease, ease);
 
   @mixin hover {
     background-color: var(--ae-starter-categories-hover-bg, alpha(var(--ae-fg), 0.06));
@@ -22,6 +22,7 @@
 
   &[aria-pressed='true'] {
     background-color: var(--ae-starter-categories-selected-bg, alpha(var(--ae-fg), 0.06));
+    box-shadow: var(--ae-starter-categories-selected-ring, var(--ae-starter-categories-ring, none));
     color: var(--ae-fg);
   }
 }
@@ -63,4 +64,6 @@
   --ae-starter-categories-hover-bg: var(--ae-hover);
   --ae-starter-categories-selected-bg: var(--ae-row-selected-bg);
   --ae-starter-categories-icon-color: var(--ae-icon-idle);
+  --ae-starter-categories-selected-ring: none;
+  --ae-starter-categories-ease: var(--ae-ease);
 }

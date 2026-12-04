@@ -173,36 +173,38 @@ function HookSummary({
   ];
 
   return (
-    <Stack gap="md">
+    <>
       <StepIntro heading={labels.reviewHeading} description={labels.reviewDescription} />
-      <Box className={classes.reviewCard}>
-        <Table
-          variant="vertical"
-          layout="fixed"
-          classNames={{
-            th: classes.reviewLabel,
-            td: classes.reviewValue,
-          }}
-        >
-          <Table.Tbody>
-            {rows.map(([label, value]) => (
-              <Table.Tr key={label}>
-                <Table.Th>{label}</Table.Th>
-                <Table.Td>{value}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Box>
-      <Stack gap={6}>
-        <Text size="sm" fw={500}>
-          {labels.exampleInput}
-        </Text>
-        <Code block className={classes.payload}>
-          {getHookPayloadExample(values.event, values.matcher)}
-        </Code>
+      <Stack gap="md">
+        <Box className={classes.reviewCard}>
+          <Table
+            variant="vertical"
+            layout="fixed"
+            classNames={{
+              th: classes.reviewLabel,
+              td: classes.reviewValue,
+            }}
+          >
+            <Table.Tbody>
+              {rows.map(([label, value]) => (
+                <Table.Tr key={label}>
+                  <Table.Th>{label}</Table.Th>
+                  <Table.Td>{value}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Box>
+        <Stack gap={6}>
+          <Text size="sm" fw={500}>
+            {labels.exampleInput}
+          </Text>
+          <Code block className={classes.payload}>
+            {getHookPayloadExample(values.event, values.matcher)}
+          </Code>
+        </Stack>
       </Stack>
-    </Stack>
+    </>
   );
 }
 

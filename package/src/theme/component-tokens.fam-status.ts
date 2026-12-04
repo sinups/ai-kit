@@ -22,6 +22,12 @@ export const FAM_STATUS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Space above and below the expanded items of a context event row',
   },
+  'context-event-row-items-padding-end': {
+    component: 'ContextEventRow',
+    kind: 'length',
+    description:
+      'Space after the expanded items of a context event row, keeps the ring of a long chip inside the row',
+  },
   'context-event-row-rail-offset': {
     component: 'ContextEventRow',
     kind: 'length',
@@ -132,7 +138,7 @@ export const FAM_STATUS_TOKEN_FILES: AeComponentTokenFiles = {
   ContextEventRow: {
     prefix: 'context-event-row-',
     files: ['ContextEventRow/ContextEventRow.module.css'],
-    shared: TOOL_ROW_BASE_ROW,
+    shared: [...TOOL_ROW_BASE_ROW, 'tool-row-base-label-font-weight', 'tool-label-color'],
   },
   HookActivity: {
     prefix: 'hook-activity-',

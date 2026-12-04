@@ -1,4 +1,4 @@
-import React, { memo, useId, useState } from 'react';
+import React, { memo, useEffect, useId, useState } from 'react';
 import { Button, Group, Stack } from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
 import { Suggestions, type SuggestionItem } from '../input/Suggestions';
@@ -69,6 +69,12 @@ export const StarterCategories = memo(function StarterCategories({
     value === undefined && defaultValue === undefined && (active === null ? !picked : !known);
   const activeId = firstByDefault ? (categories[0]?.id ?? null) : active;
   const current = categories.find((category) => category.id === activeId);
+
+  useEffect(() => {
+    if (firstByDefault && activeId !== null && activeId !== active) {
+      setActive(activeId);
+    }
+  }, [firstByDefault, activeId, active, setActive]);
 
   return (
     <Stack gap="sm" className={cx(classes.root, className)} style={style} data-align={align}>

@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { ActionIcon, Box, Group, Text } from '@mantine/core';
 import { IconPlayerStopFilled } from '@tabler/icons-react';
 import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
@@ -49,21 +49,41 @@ export const SpeakingIndicator = memo(function SpeakingIndicator({
   const labels = { ...DEFAULT_SPEAKING_INDICATOR_LABELS, ...labelsProp };
   const rootRef = useRef<HTMLDivElement>(null);
   const stoppedFromButton = useRef(false);
+  const speakingNow = useRef(speaking);
+  speakingNow.current = speaking;
+  const [holdsFocus, setHoldsFocus] = useState(false);
 
   useEffect(() => {
-    if (!speaking && stoppedFromButton.current) {
+    if (speaking) {
+      return;
+    }
+    if (stoppedFromButton.current) {
       const active = document.activeElement;
       if (!active || active === document.body) {
-        rootRef.current?.focus({ preventScroll: true });
+        setHoldsFocus(true);
       }
     }
     stoppedFromButton.current = false;
   }, [speaking]);
 
+  useEffect(() => {
+    if (holdsFocus) {
+      rootRef.current?.focus({ preventScroll: true });
+    }
+  }, [holdsFocus]);
+
   const stop = () => {
     stoppedFromButton.current = true;
     onStop?.();
   };
+
+  const leaveStop = () => {
+    if (speakingNow.current) {
+      stoppedFromButton.current = false;
+    }
+  };
+
+  const named = speaking || holdsFocus;
 
   return (
     <Box
@@ -71,9 +91,11 @@ export const SpeakingIndicator = memo(function SpeakingIndicator({
       className={cx(classes.root, className)}
       style={style}
       tabIndex={-1}
-      role="group"
-      aria-label={labels.region}
+      role={named ? 'group' : undefined}
+      aria-label={named ? labels.region : undefined}
       data-speaking={speaking || undefined}
+      data-holds-focus={holdsFocus || undefined}
+      onBlur={holdsFocus ? () => setHoldsFocus(false) : undefined}
     >
       {speaking && (
         <Group gap="var(--ae-space-sm)" wrap="nowrap" className={classes.line}>
@@ -92,6 +114,7 @@ export const SpeakingIndicator = memo(function SpeakingIndicator({
               radius="xl"
               className={classes.stop}
               onClick={stop}
+              onBlur={leaveStop}
               aria-label={labels.stop}
             >
               <IconPlayerStopFilled size={12} />

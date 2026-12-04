@@ -45,6 +45,7 @@ export interface SubagentToolProps {
 }
 
 const MAX_VISIBLE_TOOLS = 5;
+const FOLLOW_THRESHOLD = 8;
 
 /** "Running Subagent" row that expands into the list of nested tool calls */
 export const SubagentTool = memo(function SubagentTool({
@@ -59,6 +60,7 @@ export const SubagentTool = memo(function SubagentTool({
   const contextLabels = useChatLabels('subagentTool');
   const labels = { ...DEFAULT_SUBAGENT_TOOL_LABELS, ...contextLabels, ...labelsProp };
   const listRef = useRef<HTMLDivElement | null>(null);
+  const followingRef = useRef(true);
   const { isPending, isInterrupted } = getToolStatus(part, chatStatus);
   const input = getPartInput(part);
   const description: string = input.description || '';
@@ -88,10 +90,22 @@ export const SubagentTool = memo(function SubagentTool({
   const isStreamingList = isPending && nestedTools.length > MAX_VISIBLE_TOOLS;
 
   useEffect(() => {
-    if (isStreamingList && listRef.current) {
+    if (!isStreamingList) {
+      followingRef.current = true;
+    }
+  }, [isStreamingList]);
+
+  useEffect(() => {
+    if (isStreamingList && listRef.current && followingRef.current) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [isStreamingList, nestedTools.length]);
+
+  const handleListScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const list = event.currentTarget;
+    followingRef.current =
+      list.scrollHeight - list.clientHeight - list.scrollTop <= FOLLOW_THRESHOLD;
+  };
 
   if (isInterrupted && !part.output) {
     return (
@@ -123,6 +137,7 @@ export const SubagentTool = memo(function SubagentTool({
           {isStreamingList && <div className={classes.mask} />}
           <div
             ref={listRef}
+            onScroll={isStreamingList ? handleListScroll : undefined}
             className={classes.list}
             data-multi={nestedTools.length > 1 || undefined}
             data-stream={isStreamingList || undefined}

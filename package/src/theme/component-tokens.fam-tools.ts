@@ -152,6 +152,41 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the tool icon before the title of a generic tool row',
   },
+  'bash-tool-header-gap': {
+    component: 'BashTool',
+    kind: 'length',
+    description: 'Gap between the terminal icon and the title in the command card header',
+  },
+  'bash-tool-icon-display': {
+    component: 'BashTool',
+    kind: 'other',
+    description: 'Display of the terminal icon before the title, none by default',
+  },
+  'bash-tool-icon-size': {
+    component: 'BashTool',
+    kind: 'length',
+    description: 'Size of the terminal icon before the title',
+  },
+  'bash-tool-icon-color': {
+    component: 'BashTool',
+    kind: 'color',
+    description: 'Color of the terminal icon before the title',
+  },
+  'bash-tool-icon-stroke': {
+    component: 'BashTool',
+    kind: 'number',
+    description: 'Stroke width of the terminal icon before the title',
+  },
+  'bash-tool-title-color': {
+    component: 'BashTool',
+    kind: 'color',
+    description: 'Color of the finished command title, Ran command: ls',
+  },
+  'bash-tool-title-weight': {
+    component: 'BashTool',
+    kind: 'number',
+    description: 'Font weight of the finished command title',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 const TOOL_ROW_BASE_CARD = ['tool-row-base-icon-size', 'tool-row-base-gap'];

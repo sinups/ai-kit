@@ -51,6 +51,20 @@ describe('message-actions/MemoryNotice', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
   });
 
+  it('hides the folded saved text from assistive tech and focus', async () => {
+    render(<MemoryNotice content="See [the guide](https://example.com)" />);
+    const toggle = screen.getByRole('button', { expanded: false });
+    const body = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    expect(body).toHaveAttribute('aria-hidden', 'true');
+    expect(body).toHaveAttribute('inert');
+    expect(screen.queryByRole('link', { name: 'the guide' })).not.toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(body).toHaveAttribute('aria-hidden', 'false');
+    expect(body).not.toHaveAttribute('inert');
+    expect(screen.getByRole('link', { name: 'the guide' })).toBeInTheDocument();
+  });
+
   it('toggles the saved text with the keyboard and starts open on request', async () => {
     render(<MemoryNotice content="Use yarn" defaultExpanded />);
     const toggle = screen.getByRole('button', { expanded: true });
