@@ -183,7 +183,7 @@ describe('approval-queue/ApprovalQueue', () => {
     expect(screen.getByRole('group', { name: 'Coder asks for Edit' })).toBeInTheDocument();
   });
 
-  it('heads the card with the title as written and lets the card list the arguments before the meta and the reason', () => {
+  it('heads the card with the meta, the title as written and the reason above the arguments', () => {
     render(
       <ApprovalQueue
         items={[
@@ -198,9 +198,13 @@ describe('approval-queue/ApprovalQueue', () => {
     );
     const card = screen.getByRole('group', { name: 'Ask {tool} for {agent}' });
     const text = card.textContent ?? '';
-    const order = ['src/billing/pricing.ts', 'Coder', 'Changes what customers pay from Monday'].map(
-      (part) => text.indexOf(part)
-    );
+    const order = [
+      'Coder',
+      '1m ago',
+      'Ask {tool} for {agent}',
+      'Changes what customers pay from Monday',
+      'src/billing/pricing.ts',
+    ].map((part) => text.indexOf(part));
     expect(within(card).getByRole('button', { name: 'Arguments of the call' })).toHaveAttribute(
       'aria-expanded',
       'true'
@@ -320,7 +324,10 @@ describe('approval-queue/ApprovalQueue', () => {
     expect(screen.getByText('Not loaded')).toBeInTheDocument();
     expect(screen.queryByText('Done')).not.toBeInTheDocument();
     expect(screen.queryByText('Nothing waits on you')).not.toBeInTheDocument();
-    expect(screen.getAllByText('–')).toHaveLength(3);
+    const dashes = screen.getAllByText('–');
+    expect(dashes).toHaveLength(3);
+    dashes.forEach((dash) => expect(dash).toHaveAttribute('aria-hidden', 'true'));
+    expect(screen.getAllByText('Unknown')).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: /Retry/ }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });

@@ -7,6 +7,7 @@ import {
   Paper,
   Skeleton,
   UnstyledButton,
+  VisuallyHidden,
   rem,
 } from '@mantine/core';
 import { useElementSize, useUncontrolled } from '@mantine/hooks';
@@ -100,8 +101,6 @@ const STATUS: Record<ApprovalQueueStatus, AgentUiStatus> = {
 
 const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
-const TITLE_SENTENCE = '{agent}';
-
 const EMPTY_ITEMS: ApprovalQueueItem[] = [];
 const EMPTY_PARTS: ToolPart[] = [];
 
@@ -119,17 +118,8 @@ function isTitled(
 function labelsForCard(
   item: ApprovalQueueItem,
   cardLabels: Partial<ToolApprovalCardLabels> | undefined
-): Partial<ToolApprovalCardLabels> {
-  const own: Partial<ToolApprovalCardLabels> = { ...cardLabels };
-  if (item.agent) {
-    own.agent = item.agent;
-  }
-  if (isTitled(item, cardLabels) && item.title) {
-    own.sentence = TITLE_SENTENCE;
-    own.sentenceWithoutServer = TITLE_SENTENCE;
-    own.agent = item.title;
-  }
-  return own;
+): Partial<ToolApprovalCardLabels> | undefined {
+  return item.agent ? { ...cardLabels, agent: item.agent } : cardLabels;
 }
 
 function DecidedRow({
@@ -397,19 +387,25 @@ export const ApprovalQueue = memo(function ApprovalQueue({
     meta.push(<span key="at">{current.at}</span>);
   }
 
+  const unknown = (
+    <>
+      <span aria-hidden>{labels.unknown}</span>
+      <VisuallyHidden>{labels.unknownSpoken}</VisuallyHidden>
+    </>
+  );
   const failed = status === 'error';
   const stats = [
     {
       key: 'waiting',
       label: labels.waitingStat,
-      value: failed ? labels.unknown : String(pending.length),
+      value: failed ? unknown : String(pending.length),
     },
     {
       key: 'decided',
       label: labels.decidedStat,
-      value: failed ? labels.unknown : labels.decidedOf(decided.length, items.length),
+      value: failed ? unknown : labels.decidedOf(decided.length, items.length),
     },
-    { key: 'run', label: labels.runStat, value: getRunSummary(summary, labels) },
+    { key: 'run', label: labels.runStat, value: failed ? unknown : getRunSummary(summary, labels) },
   ];
 
   let stage: React.ReactNode;
@@ -466,7 +462,12 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                   aria-hidden
                 />
               ))}
-              <div key={current.id} className={classes.current} data-motion={motion ?? undefined}>
+              <div
+                key={current.id}
+                className={classes.current}
+                data-motion={motion ?? undefined}
+                data-titled={titled || undefined}
+              >
                 <ToolApprovalCard
                   tool={current.tool}
                   server={current.server}
@@ -476,6 +477,9 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                   locale={locale}
                   shortcuts={shortcuts}
                   decision={null}
+                  title={titled ? current.title : undefined}
+                  meta={meta.length > 0 ? <span className={classes.meta}>{meta}</span> : undefined}
+                  description={current.reason}
                   labels={labelsForCard(current, cardLabels)}
                   onDecline={answer(current, 'declined')}
                   onAllowOnce={answer(current, 'once')}
@@ -483,13 +487,7 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                     current.allowAlways === false ? undefined : answer(current, 'always')
                   }
                 >
-                  {(current.reason || current.details || meta.length > 0) && (
-                    <div className={classes.cardExtra}>
-                      {meta.length > 0 && <div className={classes.meta}>{meta}</div>}
-                      {current.reason && <div className={classes.reason}>{current.reason}</div>}
-                      {current.details}
-                    </div>
-                  )}
+                  {current.details}
                 </ToolApprovalCard>
               </div>
             </Box>

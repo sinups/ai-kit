@@ -70,6 +70,16 @@ export const TOOL_APPROVAL_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the words of the request sentence around the names',
   },
+  'tool-approval-sentence-font-weight': {
+    component: 'ToolApprovalCard',
+    kind: 'number',
+    description: 'Font weight of the words of the request sentence around the names',
+  },
+  'tool-approval-description-color': {
+    component: 'ToolApprovalCard',
+    kind: 'color',
+    description: 'Color of the reason shown under the request sentence of the approval card',
+  },
   'tool-approval-name-font-weight': {
     component: 'ToolApprovalCard',
     kind: 'number',

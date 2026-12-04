@@ -55,6 +55,8 @@ export interface ApprovalQueueLabels {
   failed: string;
   /** Value of every counter when the requests could not be loaded, `–` by default */
   unknown: string;
+  /** What a screen reader says for a counter that could not be loaded, `Unknown` by default */
+  unknownSpoken: string;
   /** Counter of open requests, `Waiting on you` by default */
   waitingStat: string;
   /** Counter of decided requests, `Decided` by default */
@@ -116,6 +118,7 @@ export const DEFAULT_APPROVAL_QUEUE_LABELS: ApprovalQueueLabels = {
   done: 'Done',
   failed: 'Not loaded',
   unknown: '–',
+  unknownSpoken: 'Unknown',
   waitingStat: 'Waiting on you',
   decidedStat: 'Decided',
   runStat: 'Run',

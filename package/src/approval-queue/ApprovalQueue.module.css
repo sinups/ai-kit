@@ -149,21 +149,22 @@
   &[data-motion='rise'] {
     animation: approval-queue-rise 260ms var(--ae-ease) both;
   }
-}
 
-.cardExtra {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ae-space-sm);
-  min-width: 0;
-
-  &:not(:first-child) {
-    margin-top: var(--ae-space-sm);
+  &[data-titled] {
+    --ae-tool-approval-sentence-color: var(--ae-fg);
+    --ae-tool-approval-sentence-font-size: var(
+      --ae-approval-queue-card-title-font-size,
+      var(--ae-font-size-sm)
+    );
+    --ae-tool-approval-sentence-line-height: var(
+      --ae-approval-queue-card-title-line-height,
+      var(--ae-line-height-sm)
+    );
   }
 }
 
 .meta {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   gap: 0 rem(4px);
   min-width: 0;
@@ -339,6 +340,15 @@
   --ae-status-mark-success-color: var(--ae-approval-queue-mark-success-color, var(--ae-success));
 
   flex: none;
+
+  &[data-status='declined'] {
+    border-radius: 50%;
+    background-color: var(--ae-approval-queue-mark-declined-fill, transparent);
+
+    & svg {
+      scale: var(--ae-approval-queue-mark-declined-scale, 1);
+    }
+  }
 }
 
 .rowTitle {
@@ -484,6 +494,10 @@
   --ae-approval-queue-empty-icon-gap: rem(8px);
   --ae-approval-queue-mark-success-fill: var(--ae-hover);
   --ae-approval-queue-mark-success-color: var(--ae-fg-muted);
+  --ae-approval-queue-mark-declined-fill: var(--ae-error-bg);
+  --ae-approval-queue-mark-declined-scale: 0.75;
+  --ae-approval-queue-card-title-font-size: var(--ae-font-size-md);
+  --ae-approval-queue-card-title-line-height: rem(22px);
   --ae-approval-queue-row-gap: rem(3px);
   --ae-approval-queue-row-title-weight: 500;
   --ae-approval-queue-decided-offset: rem(-6px);

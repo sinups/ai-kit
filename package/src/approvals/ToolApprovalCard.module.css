@@ -127,6 +127,7 @@
   font-size: var(--ae-tool-approval-sentence-font-size, var(--ae-font-size-sm));
   line-height: var(--ae-tool-approval-sentence-line-height, var(--ae-line-height-sm));
   color: var(--ae-tool-approval-sentence-color, var(--ae-fg));
+  font-weight: var(--ae-tool-approval-sentence-font-weight, inherit);
   overflow-wrap: anywhere;
 }
 
@@ -148,7 +149,7 @@
 
 .description {
   margin: 0;
-  color: var(--ae-fg);
+  color: var(--ae-tool-approval-description-color, var(--ae-fg));
   font-size: var(--ae-tool-approval-params-font-size, var(--ae-font-size-xs));
   line-height: var(--ae-tool-approval-params-line-height, var(--ae-line-height-xs));
   overflow-wrap: anywhere;
@@ -456,7 +457,8 @@
     margin-inline-end: var(--ae-tool-approval-header-gap, var(--ae-space-sm));
   }
 
-  .header:has(.risk) .sentence {
+  .header:has(.risk) .sentence,
+  .header:has(.risk) .heading {
     grid-column: 2;
     grid-row: 1;
   }

@@ -55,6 +55,28 @@ export const NEW_APPROVAL_QUEUE_COMPONENT_TOKENS = {
     description:
       'Disc behind the check of an allowed request in the decided list of an approval queue',
   },
+  'approval-queue-mark-declined-fill': {
+    component: 'ApprovalQueue',
+    kind: 'color',
+    description:
+      'Disc behind the cross of a declined request in the decided list of an approval queue',
+  },
+  'approval-queue-mark-declined-scale': {
+    component: 'ApprovalQueue',
+    kind: 'number',
+    description:
+      'Size of the cross of a declined request against its disc in the decided list of an approval queue',
+  },
+  'approval-queue-card-title-font-size': {
+    component: 'ApprovalQueue',
+    kind: 'length',
+    description: 'Text size of the title of the request on top of the approval stack',
+  },
+  'approval-queue-card-title-line-height': {
+    component: 'ApprovalQueue',
+    kind: 'length',
+    description: 'Line height of the title of the request on top of the approval stack',
+  },
   'approval-queue-gap': {
     component: 'ApprovalQueue',
     kind: 'length',
@@ -139,6 +161,9 @@ export const NEW_APPROVAL_QUEUE_TOKEN_FILES: AeComponentTokenFiles = {
       'empty-icon-gap',
       'status-mark-success-fill',
       'status-mark-success-color',
+      'tool-approval-sentence-color',
+      'tool-approval-sentence-font-size',
+      'tool-approval-sentence-line-height',
     ],
   },
 };

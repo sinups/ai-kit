@@ -143,13 +143,13 @@ export const guides: UnitGuides = {
     notesForAi: [
       'Add an item as open (`decision: null`) the moment the agent asks, with `holds` for the steps of the run that wait for it; set `decision` when your backend confirms the answer',
       'Never remove a decided item: the Decided list is the record of what the person allowed or declined',
-      'Keep `title` to what exactly happens (`Email 1,284 trial users`) and `reason` to why it needs a person, in one line each. The title heads the card on top as written, in place of the sentence `Agent wants to use tool`; under it the card lists `params` itself, as `ToolApprovalCard` does, and after them come a muted line with the agent, the tool and `at`, then `reason` and `details`. A `cardLabels.sentence` of the host wins over the title',
+      'Keep `title` to what exactly happens (`Email 1,284 trial users`) and `reason` to why it needs a person, in one line each. The card on top reads like the request itself: a muted line with the agent, the tool and `at`, the title as written in place of the sentence `Agent wants to use tool`, then `reason`, the `params` and `details`. They go to the `meta`, `title` and `description` of `ToolApprovalCard`. A `cardLabels.sentence` of the host wins over the title; the line above it then keeps only `at`',
       'The pager shows only while two or more requests are open',
       'Put the change itself in `details`: a `DiffView` for a file, a `Markdown` block for a message; `params` are read like in `ToolApprovalCard`',
       'Return the request promise from `onDecide` so the button waits; do not fake the wait with a timer',
       'With `ToolApprovalsProvider` pass `parts` instead of `items`; Always allow is offered only when the request has an `always` approve option',
       '`live` says the run goes on: with nothing open the block then reads Running instead of Done',
-      'With `error` the status reads `labels.failed` (Not loaded) and every counter reads `labels.unknown` (–): the block never claims Done or Nothing waits on you about requests it could not load. `loading` wins over `error`',
+      'With `error` the status reads `labels.failed` (Not loaded) and every counter reads `labels.unknown` (–), which screen readers hear as `labels.unknownSpoken` (Unknown): the block never claims Done or Nothing waits on you about requests it could not load. `loading` wins over `error`',
       'How far the cards behind peek out is `--ae-approval-queue-peek`, how much narrower each is `--ae-approval-queue-peek-inset`',
     ],
   },
@@ -167,13 +167,13 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  'approval-queue': 'clamp(740px, calc(1365px - 104.2vw), 990px)',
-  'ApprovalQueue/one': 'clamp(580px, calc(855px - 45.8vw), 690px)',
+  'approval-queue': 'clamp(740px, calc(1375px - 104.2vw), 1000px)',
+  'ApprovalQueue/one': 'clamp(580px, calc(895px - 45.8vw), 730px)',
   'ApprovalQueue/decided': 'clamp(560px, calc(710px - 25vw), 620px)',
   'ApprovalQueue/provider': 'clamp(470px, calc(795px - 54.2vw), 600px)',
-  'ApprovalQueue/empty': 'clamp(360px, calc(460px - 16.7vw), 400px)',
-  'ApprovalQueue/loading': 'clamp(390px, calc(490px - 16.7vw), 430px)',
-  'ApprovalQueue/error': 'clamp(310px, calc(485px - 29.2vw), 380px)',
-  'ApprovalQueue/long': 'clamp(820px, calc(1470px - 108.3vw), 1080px)',
-  'ApprovalQueue/narrow': 'clamp(860px, calc(1185px - 54.2vw), 990px)',
+  'ApprovalQueue/empty': 'clamp(375px, calc(480px - 16.7vw), 420px)',
+  'ApprovalQueue/loading': 'clamp(405px, calc(510px - 16.7vw), 450px)',
+  'ApprovalQueue/error': 'clamp(325px, calc(500px - 29.2vw), 395px)',
+  'ApprovalQueue/long': 'clamp(820px, calc(1520px - 108.3vw), 1130px)',
+  'ApprovalQueue/narrow': 'clamp(860px, calc(1195px - 54.2vw), 1000px)',
 };
