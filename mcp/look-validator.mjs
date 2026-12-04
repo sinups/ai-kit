@@ -5257,6 +5257,768 @@ var WIZARD_COMPONENT_TOKENS = {
   }
 };
 
+// package/src/theme/component-tokens.new-ledger.ts
+var NEW_LEDGER_COMPONENT_TOKENS = {
+  "change-ledger-header-gap": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Space between the header and the card of a change ledger"
+  },
+  "change-ledger-mark-color": {
+    component: "ChangeLedger",
+    kind: "color",
+    description: "Color of the ledger icon before the title of a change ledger"
+  },
+  "change-ledger-title-font-size": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Text size of the title, the agent and the header row of a change ledger"
+  },
+  "change-ledger-title-line-height": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Line height of the header row of a change ledger"
+  },
+  "change-ledger-title-color": {
+    component: "ChangeLedger",
+    kind: "color",
+    description: "Text color of the title of a change ledger"
+  },
+  "change-ledger-row-height": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Fixed height of a change row of a change ledger"
+  },
+  "change-ledger-row-padding": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Padding of a change row of a change ledger"
+  },
+  "change-ledger-row-gap": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Space between the icon, the text and the time of a change row"
+  },
+  "change-ledger-row-radius": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Corner radius of the highlight behind a change row of a change ledger"
+  },
+  "change-ledger-row-hover-bg": {
+    component: "ChangeLedger",
+    kind: "color",
+    description: "Background of a change row under the mouse pointer"
+  },
+  "change-ledger-icon-size": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Size of the tile with the logo of the system on a change row"
+  },
+  "change-ledger-icon-radius": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Corner radius of the tile with the logo of the system on a change row"
+  },
+  "change-ledger-rule-display": {
+    component: "ChangeLedger",
+    kind: "other",
+    description: "CSS display of the hairline between change rows; none hides the lines"
+  },
+  "change-ledger-end-min-width": {
+    component: "ChangeLedger",
+    kind: "length",
+    description: "Minimum width of the slot that holds the time, Undo and the flags of a change row"
+  }
+};
+
+// package/src/theme/component-tokens.new-approval-queue.ts
+var NEW_APPROVAL_QUEUE_COMPONENT_TOKENS = {
+  "approval-queue-after-padding": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Space above the line with the held steps and the pager under the approval stack"
+  },
+  "approval-queue-bar-padding": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Padding of the heading row of the approval queue summary"
+  },
+  "approval-queue-empty-bg": {
+    component: "ApprovalQueue",
+    kind: "color",
+    description: "Background of the approval queue area when nothing is open"
+  },
+  "approval-queue-empty-icon-gap": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Space between the mark and the text of the approval queue area when nothing is open"
+  },
+  "approval-queue-empty-icon-size": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Size of the mark of the approval queue area when nothing is open"
+  },
+  "approval-queue-empty-min-height": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Minimum height of the approval queue area when nothing is open"
+  },
+  "approval-queue-empty-tile-bg": {
+    component: "ApprovalQueue",
+    kind: "color",
+    description: "Background of the tile behind the mark of the approval queue area when nothing is open"
+  },
+  "approval-queue-empty-tile-size": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Size of the tile behind the mark of the approval queue area when nothing is open"
+  },
+  "approval-queue-mark-success-color": {
+    component: "ApprovalQueue",
+    kind: "color",
+    description: "Colour of the check of an allowed request in the decided list of an approval queue"
+  },
+  "approval-queue-mark-success-fill": {
+    component: "ApprovalQueue",
+    kind: "color",
+    description: "Disc behind the check of an allowed request in the decided list of an approval queue"
+  },
+  "approval-queue-gap": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Space between the summary, the stack and the decided list of an approval queue"
+  },
+  "approval-queue-mark-display": {
+    component: "ApprovalQueue",
+    kind: "other",
+    description: "Whether the stack icon before the approval queue heading is shown"
+  },
+  "approval-queue-max-width": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Widest the approval queue grows in its container"
+  },
+  "approval-queue-peek": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "How far each waiting card behind the top one peeks out of the approval stack"
+  },
+  "approval-queue-peek-inset": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "How much narrower each waiting card behind the top one is on either side"
+  },
+  "approval-queue-row-gap": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Space between the rows of decided requests in an approval queue"
+  },
+  "approval-queue-row-height": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Minimum height of a decided request row in an approval queue"
+  },
+  "approval-queue-row-indent": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Left padding of the opened details of a decided request, aligned with its title"
+  },
+  "approval-queue-row-padding": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Padding of the head of a decided request row in an approval queue"
+  },
+  "approval-queue-stats-padding": {
+    component: "ApprovalQueue",
+    kind: "length",
+    description: "Padding of the counters row of the approval queue summary"
+  },
+  "approval-queue-well-bg": {
+    component: "ApprovalQueue",
+    kind: "color",
+    description: "Background of the arguments well of a decided request"
+  },
+  "approval-queue-well-shadow": {
+    component: "ApprovalQueue",
+    kind: "shadow",
+    description: "Inner edge of the arguments well of a decided request"
+  }
+};
+
+// package/src/theme/component-tokens.new-research.ts
+var NEW_RESEARCH_COMPONENT_TOKENS = {
+  "research-progress-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Surface of the research card, also the ring around cite tiles and the fill of the wire ports"
+  },
+  "research-progress-body-padding": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Padding around the two columns of the research card"
+  },
+  "research-progress-cite-overlap": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Space between the cite tiles of a section; a negative value stacks them"
+  },
+  "research-progress-column-gap": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Space between the source column and the report column, where the wire runs"
+  },
+  "research-progress-column-head-inline": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Side padding of the Sources and Report heads"
+  },
+  "research-progress-columns": {
+    component: "ResearchProgress",
+    kind: "other",
+    description: "Grid columns of the source and report columns on a wide card"
+  },
+  "research-progress-done-check-size": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Size of the check of a written section"
+  },
+  "research-progress-done-check-stroke": {
+    component: "ResearchProgress",
+    kind: "number",
+    description: "Stroke width of the check of a written section"
+  },
+  "research-progress-done-mark-color": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Color of the check of a written section"
+  },
+  "research-progress-done-mark-fill": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Fill of the disc behind the check of a written section"
+  },
+  "research-progress-done-mark-size": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Side of the disc that holds the check of a written section"
+  },
+  "research-progress-done-time-display": {
+    component: "ResearchProgress",
+    kind: "other",
+    description: "CSS display of the elapsed time once the run is done; none hides it"
+  },
+  "research-progress-foot-height": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Minimum height of the footer with the counters"
+  },
+  "research-progress-foot-padding": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Padding of the footer with the counters"
+  },
+  "research-progress-head-height": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Minimum height of the header with the agent, the time and Stop"
+  },
+  "research-progress-head-padding": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Padding of the header with the agent, the time and Stop"
+  },
+  "research-progress-inline": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Side padding of the error row under the header"
+  },
+  "research-progress-model-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of the model chip after the agent name"
+  },
+  "research-progress-model-radius": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Corner radius of the model chip after the agent name"
+  },
+  "research-progress-number-color": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Color of the numbers in the footer counters"
+  },
+  "research-progress-queued-opacity": {
+    component: "ResearchProgress",
+    kind: "number",
+    description: "Opacity of the logo tile of queued and skipped sources"
+  },
+  "research-progress-quote-radius": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Corner radius of the quoted passage in the source card"
+  },
+  "research-progress-quote-shadow": {
+    component: "ResearchProgress",
+    kind: "shadow",
+    description: "Edge of the quoted passage in the source card"
+  },
+  "research-progress-radius": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Corner radius of the research card"
+  },
+  "research-progress-ring-color": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Color of the written part of the sections ring in the footer"
+  },
+  "research-progress-ring-track": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Color of the track of the sections ring in the footer"
+  },
+  "research-progress-section-active-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of the section being written"
+  },
+  "research-progress-section-active-shadow": {
+    component: "ResearchProgress",
+    kind: "shadow",
+    description: "Edge of the section being written"
+  },
+  "research-progress-section-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of a report section"
+  },
+  "research-progress-section-border": {
+    component: "ResearchProgress",
+    kind: "other",
+    description: "Border of a report section"
+  },
+  "research-progress-section-gap": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Space between the report sections"
+  },
+  "research-progress-section-padding": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Padding of a report section"
+  },
+  "research-progress-section-queued-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of a section waiting for sources"
+  },
+  "research-progress-section-queued-shadow": {
+    component: "ResearchProgress",
+    kind: "shadow",
+    description: "Edge of a section waiting for sources"
+  },
+  "research-progress-section-radius": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Corner radius of a report section"
+  },
+  "research-progress-section-shadow": {
+    component: "ResearchProgress",
+    kind: "shadow",
+    description: "Edge of a report section"
+  },
+  "research-progress-section-text-gap": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Space between the state mark and the text of a report section"
+  },
+  "research-progress-source-active-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of the source being read"
+  },
+  "research-progress-source-gap": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Space between the logo, the text and the state of a source row"
+  },
+  "research-progress-source-height": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Height of a source row; the source list is a whole number of rows tall"
+  },
+  "research-progress-source-hover-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of a source row under the pointer"
+  },
+  "research-progress-source-line-height": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Line height of the source title"
+  },
+  "research-progress-source-open-bg": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Background of the source row whose card is open"
+  },
+  "research-progress-source-open-shadow": {
+    component: "ResearchProgress",
+    kind: "shadow",
+    description: "Edge of the source row whose card is open"
+  },
+  "research-progress-source-padding": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Padding of a source row"
+  },
+  "research-progress-source-radius": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Corner radius of a source row"
+  },
+  "research-progress-spinner-color": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Color of the ring of the source being read and the mark of the section being written"
+  },
+  "research-progress-stat-gap": {
+    component: "ResearchProgress",
+    kind: "length",
+    description: "Space between the counters in the footer"
+  },
+  "research-progress-wire-color": {
+    component: "ResearchProgress",
+    kind: "color",
+    description: "Color of the wire from the source being read to the section being written"
+  },
+  "research-progress-wire-display": {
+    component: "ResearchProgress",
+    kind: "other",
+    description: "CSS display of the wire between the columns; none hides it"
+  }
+};
+
+// package/src/theme/component-tokens.new-sources.ts
+var NEW_SOURCES_COMPONENT_TOKENS = {
+  "source-list-card-bg": {
+    component: "SourceList",
+    kind: "color",
+    description: "Background of a source card in a source list"
+  },
+  "source-list-card-radius": {
+    component: "SourceList",
+    kind: "length",
+    description: "Corner radius of a source card and of the +N tile in a source list"
+  },
+  "source-list-card-padding": {
+    component: "SourceList",
+    kind: "length",
+    description: "Padding of a source card and of the +N tile in a source list"
+  },
+  "source-list-card-active-bg": {
+    component: "SourceList",
+    kind: "color",
+    description: "Background of a source card that is pointed at or lit by its citation"
+  },
+  "source-list-card-active-shadow": {
+    component: "SourceList",
+    kind: "shadow",
+    description: "Shadow of a source card that is pointed at or lit by its citation"
+  },
+  "source-list-number-font-size": {
+    component: "SourceList",
+    kind: "length",
+    description: "Text size of the number in the corner of a source card"
+  },
+  "source-list-number-letter-spacing": {
+    component: "SourceList",
+    kind: "length",
+    description: "Letter spacing of the number in the corner of a source card"
+  },
+  "source-list-tile-width": {
+    component: "SourceList",
+    kind: "length",
+    description: "Width of the +N tile that holds the sources which do not fit the row"
+  },
+  "source-list-chip-height": {
+    component: "SourceList",
+    kind: "length",
+    description: "Height of a source chip in the chips layout"
+  },
+  "source-list-chip-border": {
+    component: "SourceList",
+    kind: "color",
+    description: "Border color of a source chip in the chips layout"
+  },
+  "source-list-chip-shadow": {
+    component: "SourceList",
+    kind: "shadow",
+    description: "Inset edge of a source chip in the chips layout"
+  },
+  "source-list-chip-radius": {
+    component: "SourceList",
+    kind: "length",
+    description: "Corner radius of a source chip in the chips layout"
+  },
+  "source-list-chip-active-bg": {
+    component: "SourceList",
+    kind: "color",
+    description: "Background of a source chip that is pointed at or lit by its citation"
+  },
+  "source-list-dim-opacity": {
+    component: "SourceList",
+    kind: "number",
+    description: "Opacity of the favicon of a source that is not lit while another one is"
+  },
+  "source-list-summary-overlap": {
+    component: "SourceList",
+    kind: "length",
+    description: "Space between the icons of the summary head; a negative value stacks them"
+  },
+  "source-list-summary-ring": {
+    component: "SourceList",
+    kind: "length",
+    description: "Width of the surface ring that separates stacked icons in the summary head"
+  },
+  "citation-chip-bg": {
+    component: "CitationChip",
+    kind: "color",
+    description: "Background of an inline citation chip at rest"
+  },
+  "citation-chip-shadow": {
+    component: "CitationChip",
+    kind: "shadow",
+    description: "Inset edge of an inline citation chip"
+  },
+  "citation-chip-radius": {
+    component: "CitationChip",
+    kind: "length",
+    description: "Corner radius of an inline citation chip"
+  },
+  "citation-chip-number-size": {
+    component: "CitationChip",
+    kind: "length",
+    description: "Height and minimum width of a numbered citation marker"
+  },
+  "citation-chip-number-font-size": {
+    component: "CitationChip",
+    kind: "length",
+    description: "Text size of the number in a numbered citation marker"
+  },
+  "citation-chip-dim-bg": {
+    component: "CitationChip",
+    kind: "color",
+    description: "Background of a citation chip whose sources are not lit while another source is"
+  },
+  "cited-text-gap": {
+    component: "CitedText",
+    kind: "length",
+    description: "Space between the cited answer, its head line and its source cards"
+  },
+  "cited-text-line-height": {
+    component: "CitedText",
+    kind: "length",
+    description: "Line height of the text of a cited answer"
+  },
+  "cited-text-tint": {
+    component: "CitedText",
+    kind: "color",
+    description: "Tint behind a sentence whose citation or source is pointed at"
+  }
+};
+
+// package/src/theme/component-tokens.new-compaction.ts
+var compaction = (kind, description) => ({ component: "ContextCompaction", kind, description });
+var NEW_COMPACTION_COMPONENT_TOKENS = {
+  "context-compaction-padding": compaction(
+    "length",
+    "Padding inside the card of the context compaction panel"
+  ),
+  "context-compaction-header-gap": compaction(
+    "length",
+    "Space between the header and the usage bar of the context compaction panel"
+  ),
+  "context-compaction-bar-size": compaction(
+    "length",
+    "Height of the segmented usage bar of the context compaction panel"
+  ),
+  "context-compaction-meta-gap": compaction(
+    "length",
+    "Space between the line with the token counts and the list of entries of the context compaction panel"
+  ),
+  "context-compaction-row-height": compaction(
+    "length",
+    "Height of an entry row of the context compaction panel"
+  ),
+  "context-compaction-icon-size": compaction(
+    "length",
+    "Size of the kind icon in an entry row of the context compaction panel"
+  ),
+  "context-compaction-footer-padding": compaction(
+    "length",
+    "Padding of the footer with the colors and the Compact now button of the context compaction panel"
+  ),
+  "context-compaction-swatch-radius": compaction(
+    "length",
+    "Corner radius of the color squares in the legend of the context compaction panel"
+  ),
+  "context-compaction-swatch-size": compaction(
+    "length",
+    "Size of the color squares in the legend of the context compaction panel"
+  ),
+  "context-compaction-bar-gap": compaction(
+    "length",
+    "Gap between the slices of the usage bar of the context compaction panel"
+  ),
+  "context-compaction-user-icon-color": compaction(
+    "color",
+    "Color of the icon of the person's messages in the list of the context compaction panel, the color of the person's messages by default"
+  ),
+  "context-compaction-system-color": compaction(
+    "color",
+    "Color of system prompt entries in the bar, the icons and the legend of the context compaction panel"
+  ),
+  "context-compaction-tools-color": compaction(
+    "color",
+    "Color of tool definition entries in the bar and the icons of the context compaction panel"
+  ),
+  "context-compaction-user-color": compaction(
+    "color",
+    "Color of the person's messages in the bar, the icons and the legend of the context compaction panel"
+  ),
+  "context-compaction-assistant-color": compaction(
+    "color",
+    "Color of the agent's messages in the bar, the icons and the legend of the context compaction panel"
+  ),
+  "context-compaction-tool-color": compaction(
+    "color",
+    "Color of tool results in the bar, the icons and the legend of the context compaction panel"
+  ),
+  "context-compaction-file-color": compaction(
+    "color",
+    "Color of files in the bar, the icons and the legend of the context compaction panel"
+  ),
+  "context-compaction-summary-color": compaction(
+    "color",
+    "Color of summaries in the bar, the icons and the legend of the context compaction panel"
+  )
+};
+
+// package/src/theme/component-tokens.new-reasoning.ts
+var NEW_REASONING_COMPONENT_TOKENS = {
+  "reasoning-summary-block-padding": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Padding of each section of a reasoning summary card"
+  },
+  "reasoning-summary-block-gap": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Space between the header, the bar and the kinds of a reasoning summary"
+  },
+  "reasoning-summary-title-font-size": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Font size of the header and the total time of a reasoning summary"
+  },
+  "reasoning-summary-title-line-height": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Line height of the header and the total time of a reasoning summary"
+  },
+  "reasoning-summary-bar-height": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Height of the bar with one segment per step of a reasoning summary"
+  },
+  "reasoning-summary-rest-bg": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Track at the end of the bar that shows the time likely left while it reasons"
+  },
+  "reasoning-summary-swatch-display": {
+    component: "ReasoningSummary",
+    kind: "other",
+    description: "Display of the small colour square in front of a kind of step"
+  },
+  "reasoning-summary-kind-icon-display": {
+    component: "ReasoningSummary",
+    kind: "other",
+    description: "Display of the tinted icon tile in front of a kind of step"
+  },
+  "reasoning-summary-models-padding": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Padding of the list of models in a reasoning summary"
+  },
+  "reasoning-summary-model-height": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Minimum height of a model row in a reasoning summary"
+  },
+  "reasoning-summary-effort-off": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of the unlit bars of the effort meter of a model"
+  },
+  "reasoning-summary-footer-padding": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Padding of the footer with the sources and the Steps toggle"
+  },
+  "reasoning-summary-stack-offset": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Offset between the stacked source logos in the footer, negative to overlap"
+  },
+  "reasoning-summary-list-padding": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Padding of the Sources and Steps lists under the footer"
+  },
+  "reasoning-summary-row-height": {
+    component: "ReasoningSummary",
+    kind: "length",
+    description: "Minimum height of a row in the Sources and Steps lists"
+  },
+  "reasoning-summary-search-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of search steps in the bar, the kinds and the lists"
+  },
+  "reasoning-summary-read-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of read steps in the bar, the kinds and the lists"
+  },
+  "reasoning-summary-analyze-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of analyze steps in the bar, the kinds and the lists"
+  },
+  "reasoning-summary-plan-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of plan steps in the bar, the kinds and the lists"
+  },
+  "reasoning-summary-code-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of code steps in the bar, the kinds and the lists"
+  },
+  "reasoning-summary-test-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of test steps in the bar, the kinds and the lists"
+  },
+  "reasoning-summary-other-color": {
+    component: "ReasoningSummary",
+    kind: "color",
+    description: "Colour of steps of a kind without a colour of its own"
+  }
+};
+
 // package/src/theme/component-tokens.fam-settings.ts
 var FAM_SETTINGS_COMPONENT_TOKENS = {
   "commands-help-body-align": {
@@ -10969,6 +11731,12 @@ var AE_COMPONENT_TOKENS = {
   ...MODEL_PICKER_COMPONENT_TOKENS,
   ...MARKDOWN_COMPONENT_TOKENS,
   ...WIZARD_COMPONENT_TOKENS,
+  ...NEW_LEDGER_COMPONENT_TOKENS,
+  ...NEW_APPROVAL_QUEUE_COMPONENT_TOKENS,
+  ...NEW_RESEARCH_COMPONENT_TOKENS,
+  ...NEW_SOURCES_COMPONENT_TOKENS,
+  ...NEW_COMPACTION_COMPONENT_TOKENS,
+  ...NEW_REASONING_COMPONENT_TOKENS,
   ...FAM_SETTINGS_COMPONENT_TOKENS,
   ...FAM_DIFF_COMPONENT_TOKENS,
   ...FAM_SESSIONS_COMPONENT_TOKENS,

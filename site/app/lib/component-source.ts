@@ -98,6 +98,7 @@ const COMPONENT_PRIMARY_FILE: Record<string, string> = {
   "task-list": "tasks/TaskList/TaskList.tsx",
   "task-detail": "tasks/TaskDetail/TaskDetail.tsx",
   "agent-tree": "tasks/AgentTree/AgentTree.tsx",
+  "research-progress": "ResearchProgress/ResearchProgress.tsx",
   "task-status-pill": "tasks/TaskStatusPill/TaskStatusPill.tsx",
   "diff-review": "diff/DiffReview/DiffReview.tsx",
   "diff-file-list": "diff/DiffFileList/DiffFileList.tsx",

@@ -1294,6 +1294,157 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `change-ledger-header-gap` | length | ChangeLedger | no |  | Space between the header and the card of a change ledger |
+| `change-ledger-mark-color` | color | ChangeLedger | no |  | Color of the ledger icon before the title of a change ledger |
+| `change-ledger-title-font-size` | length | ChangeLedger | no |  | Text size of the title, the agent and the header row of a change ledger |
+| `change-ledger-title-line-height` | length | ChangeLedger | no |  | Line height of the header row of a change ledger |
+| `change-ledger-title-color` | color | ChangeLedger | no |  | Text color of the title of a change ledger |
+| `change-ledger-row-height` | length | ChangeLedger | no |  | Fixed height of a change row of a change ledger |
+| `change-ledger-row-padding` | length | ChangeLedger | no |  | Padding of a change row of a change ledger |
+| `change-ledger-row-gap` | length | ChangeLedger | no |  | Space between the icon, the text and the time of a change row |
+| `change-ledger-row-radius` | length | ChangeLedger | no |  | Corner radius of the highlight behind a change row of a change ledger |
+| `change-ledger-row-hover-bg` | color | ChangeLedger | no |  | Background of a change row under the mouse pointer |
+| `change-ledger-icon-size` | length | ChangeLedger | no |  | Size of the tile with the logo of the system on a change row |
+| `change-ledger-icon-radius` | length | ChangeLedger | no |  | Corner radius of the tile with the logo of the system on a change row |
+| `change-ledger-rule-display` | other | ChangeLedger | no |  | CSS display of the hairline between change rows; none hides the lines |
+| `change-ledger-end-min-width` | length | ChangeLedger | no |  | Minimum width of the slot that holds the time, Undo and the flags of a change row |
+| `approval-queue-after-padding` | length | ApprovalQueue | no |  | Space above the line with the held steps and the pager under the approval stack |
+| `approval-queue-bar-padding` | length | ApprovalQueue | no |  | Padding of the heading row of the approval queue summary |
+| `approval-queue-empty-bg` | color | ApprovalQueue | no |  | Background of the approval queue area when nothing is open |
+| `approval-queue-empty-icon-gap` | length | ApprovalQueue | no |  | Space between the mark and the text of the approval queue area when nothing is open |
+| `approval-queue-empty-icon-size` | length | ApprovalQueue | no |  | Size of the mark of the approval queue area when nothing is open |
+| `approval-queue-empty-min-height` | length | ApprovalQueue | no |  | Minimum height of the approval queue area when nothing is open |
+| `approval-queue-empty-tile-bg` | color | ApprovalQueue | no |  | Background of the tile behind the mark of the approval queue area when nothing is open |
+| `approval-queue-empty-tile-size` | length | ApprovalQueue | no |  | Size of the tile behind the mark of the approval queue area when nothing is open |
+| `approval-queue-mark-success-color` | color | ApprovalQueue | no |  | Colour of the check of an allowed request in the decided list of an approval queue |
+| `approval-queue-mark-success-fill` | color | ApprovalQueue | no |  | Disc behind the check of an allowed request in the decided list of an approval queue |
+| `approval-queue-gap` | length | ApprovalQueue | no |  | Space between the summary, the stack and the decided list of an approval queue |
+| `approval-queue-mark-display` | other | ApprovalQueue | no |  | Whether the stack icon before the approval queue heading is shown |
+| `approval-queue-max-width` | length | ApprovalQueue | no |  | Widest the approval queue grows in its container |
+| `approval-queue-peek` | length | ApprovalQueue | no |  | How far each waiting card behind the top one peeks out of the approval stack |
+| `approval-queue-peek-inset` | length | ApprovalQueue | no |  | How much narrower each waiting card behind the top one is on either side |
+| `approval-queue-row-gap` | length | ApprovalQueue | no |  | Space between the rows of decided requests in an approval queue |
+| `approval-queue-row-height` | length | ApprovalQueue | no |  | Minimum height of a decided request row in an approval queue |
+| `approval-queue-row-indent` | length | ApprovalQueue | no |  | Left padding of the opened details of a decided request, aligned with its title |
+| `approval-queue-row-padding` | length | ApprovalQueue | no |  | Padding of the head of a decided request row in an approval queue |
+| `approval-queue-stats-padding` | length | ApprovalQueue | no |  | Padding of the counters row of the approval queue summary |
+| `approval-queue-well-bg` | color | ApprovalQueue | no |  | Background of the arguments well of a decided request |
+| `approval-queue-well-shadow` | shadow | ApprovalQueue | no |  | Inner edge of the arguments well of a decided request |
+| `research-progress-bg` | color | ResearchProgress | no |  | Surface of the research card, also the ring around cite tiles and the fill of the wire ports |
+| `research-progress-body-padding` | length | ResearchProgress | no |  | Padding around the two columns of the research card |
+| `research-progress-cite-overlap` | length | ResearchProgress | no |  | Space between the cite tiles of a section; a negative value stacks them |
+| `research-progress-column-gap` | length | ResearchProgress | no |  | Space between the source column and the report column, where the wire runs |
+| `research-progress-column-head-inline` | length | ResearchProgress | no |  | Side padding of the Sources and Report heads |
+| `research-progress-columns` | other | ResearchProgress | no |  | Grid columns of the source and report columns on a wide card |
+| `research-progress-done-check-size` | length | ResearchProgress | no |  | Size of the check of a written section |
+| `research-progress-done-check-stroke` | number | ResearchProgress | no |  | Stroke width of the check of a written section |
+| `research-progress-done-mark-color` | color | ResearchProgress | no |  | Color of the check of a written section |
+| `research-progress-done-mark-fill` | color | ResearchProgress | no |  | Fill of the disc behind the check of a written section |
+| `research-progress-done-mark-size` | length | ResearchProgress | no |  | Side of the disc that holds the check of a written section |
+| `research-progress-done-time-display` | other | ResearchProgress | no |  | CSS display of the elapsed time once the run is done; none hides it |
+| `research-progress-foot-height` | length | ResearchProgress | no |  | Minimum height of the footer with the counters |
+| `research-progress-foot-padding` | length | ResearchProgress | no |  | Padding of the footer with the counters |
+| `research-progress-head-height` | length | ResearchProgress | no |  | Minimum height of the header with the agent, the time and Stop |
+| `research-progress-head-padding` | length | ResearchProgress | no |  | Padding of the header with the agent, the time and Stop |
+| `research-progress-inline` | length | ResearchProgress | no |  | Side padding of the error row under the header |
+| `research-progress-model-bg` | color | ResearchProgress | no |  | Background of the model chip after the agent name |
+| `research-progress-model-radius` | length | ResearchProgress | no |  | Corner radius of the model chip after the agent name |
+| `research-progress-number-color` | color | ResearchProgress | no |  | Color of the numbers in the footer counters |
+| `research-progress-queued-opacity` | number | ResearchProgress | no |  | Opacity of the logo tile of queued and skipped sources |
+| `research-progress-quote-radius` | length | ResearchProgress | no |  | Corner radius of the quoted passage in the source card |
+| `research-progress-quote-shadow` | shadow | ResearchProgress | no |  | Edge of the quoted passage in the source card |
+| `research-progress-radius` | length | ResearchProgress | no |  | Corner radius of the research card |
+| `research-progress-ring-color` | color | ResearchProgress | no |  | Color of the written part of the sections ring in the footer |
+| `research-progress-ring-track` | color | ResearchProgress | no |  | Color of the track of the sections ring in the footer |
+| `research-progress-section-active-bg` | color | ResearchProgress | no |  | Background of the section being written |
+| `research-progress-section-active-shadow` | shadow | ResearchProgress | no |  | Edge of the section being written |
+| `research-progress-section-bg` | color | ResearchProgress | no |  | Background of a report section |
+| `research-progress-section-border` | other | ResearchProgress | no |  | Border of a report section |
+| `research-progress-section-gap` | length | ResearchProgress | no |  | Space between the report sections |
+| `research-progress-section-padding` | length | ResearchProgress | no |  | Padding of a report section |
+| `research-progress-section-queued-bg` | color | ResearchProgress | no |  | Background of a section waiting for sources |
+| `research-progress-section-queued-shadow` | shadow | ResearchProgress | no |  | Edge of a section waiting for sources |
+| `research-progress-section-radius` | length | ResearchProgress | no |  | Corner radius of a report section |
+| `research-progress-section-shadow` | shadow | ResearchProgress | no |  | Edge of a report section |
+| `research-progress-section-text-gap` | length | ResearchProgress | no |  | Space between the state mark and the text of a report section |
+| `research-progress-source-active-bg` | color | ResearchProgress | no |  | Background of the source being read |
+| `research-progress-source-gap` | length | ResearchProgress | no |  | Space between the logo, the text and the state of a source row |
+| `research-progress-source-height` | length | ResearchProgress | no |  | Height of a source row; the source list is a whole number of rows tall |
+| `research-progress-source-hover-bg` | color | ResearchProgress | no |  | Background of a source row under the pointer |
+| `research-progress-source-line-height` | length | ResearchProgress | no |  | Line height of the source title |
+| `research-progress-source-open-bg` | color | ResearchProgress | no |  | Background of the source row whose card is open |
+| `research-progress-source-open-shadow` | shadow | ResearchProgress | no |  | Edge of the source row whose card is open |
+| `research-progress-source-padding` | length | ResearchProgress | no |  | Padding of a source row |
+| `research-progress-source-radius` | length | ResearchProgress | no |  | Corner radius of a source row |
+| `research-progress-spinner-color` | color | ResearchProgress | no |  | Color of the ring of the source being read and the mark of the section being written |
+| `research-progress-stat-gap` | length | ResearchProgress | no |  | Space between the counters in the footer |
+| `research-progress-wire-color` | color | ResearchProgress | no |  | Color of the wire from the source being read to the section being written |
+| `research-progress-wire-display` | other | ResearchProgress | no |  | CSS display of the wire between the columns; none hides it |
+| `source-list-card-bg` | color | SourceList | no |  | Background of a source card in a source list |
+| `source-list-card-radius` | length | SourceList | no |  | Corner radius of a source card and of the +N tile in a source list |
+| `source-list-card-padding` | length | SourceList | no |  | Padding of a source card and of the +N tile in a source list |
+| `source-list-card-active-bg` | color | SourceList | no |  | Background of a source card that is pointed at or lit by its citation |
+| `source-list-card-active-shadow` | shadow | SourceList | no |  | Shadow of a source card that is pointed at or lit by its citation |
+| `source-list-number-font-size` | length | SourceList | no |  | Text size of the number in the corner of a source card |
+| `source-list-number-letter-spacing` | length | SourceList | no |  | Letter spacing of the number in the corner of a source card |
+| `source-list-tile-width` | length | SourceList | no |  | Width of the +N tile that holds the sources which do not fit the row |
+| `source-list-chip-height` | length | SourceList | no |  | Height of a source chip in the chips layout |
+| `source-list-chip-border` | color | SourceList | no |  | Border color of a source chip in the chips layout |
+| `source-list-chip-shadow` | shadow | SourceList | no |  | Inset edge of a source chip in the chips layout |
+| `source-list-chip-radius` | length | SourceList | no |  | Corner radius of a source chip in the chips layout |
+| `source-list-chip-active-bg` | color | SourceList | no |  | Background of a source chip that is pointed at or lit by its citation |
+| `source-list-dim-opacity` | number | SourceList | no |  | Opacity of the favicon of a source that is not lit while another one is |
+| `source-list-summary-overlap` | length | SourceList | no |  | Space between the icons of the summary head; a negative value stacks them |
+| `source-list-summary-ring` | length | SourceList | no |  | Width of the surface ring that separates stacked icons in the summary head |
+| `citation-chip-bg` | color | CitationChip | no |  | Background of an inline citation chip at rest |
+| `citation-chip-shadow` | shadow | CitationChip | no |  | Inset edge of an inline citation chip |
+| `citation-chip-radius` | length | CitationChip | no |  | Corner radius of an inline citation chip |
+| `citation-chip-number-size` | length | CitationChip | no |  | Height and minimum width of a numbered citation marker |
+| `citation-chip-number-font-size` | length | CitationChip | no |  | Text size of the number in a numbered citation marker |
+| `citation-chip-dim-bg` | color | CitationChip | no |  | Background of a citation chip whose sources are not lit while another source is |
+| `cited-text-gap` | length | CitedText | no |  | Space between the cited answer, its head line and its source cards |
+| `cited-text-line-height` | length | CitedText | no |  | Line height of the text of a cited answer |
+| `cited-text-tint` | color | CitedText | no |  | Tint behind a sentence whose citation or source is pointed at |
+| `context-compaction-padding` | length | ContextCompaction | no |  | Padding inside the card of the context compaction panel |
+| `context-compaction-header-gap` | length | ContextCompaction | no |  | Space between the header and the usage bar of the context compaction panel |
+| `context-compaction-bar-size` | length | ContextCompaction | no |  | Height of the segmented usage bar of the context compaction panel |
+| `context-compaction-meta-gap` | length | ContextCompaction | no |  | Space between the line with the token counts and the list of entries of the context compaction panel |
+| `context-compaction-row-height` | length | ContextCompaction | no |  | Height of an entry row of the context compaction panel |
+| `context-compaction-icon-size` | length | ContextCompaction | no |  | Size of the kind icon in an entry row of the context compaction panel |
+| `context-compaction-footer-padding` | length | ContextCompaction | no |  | Padding of the footer with the colors and the Compact now button of the context compaction panel |
+| `context-compaction-swatch-radius` | length | ContextCompaction | no |  | Corner radius of the color squares in the legend of the context compaction panel |
+| `context-compaction-swatch-size` | length | ContextCompaction | no |  | Size of the color squares in the legend of the context compaction panel |
+| `context-compaction-bar-gap` | length | ContextCompaction | no |  | Gap between the slices of the usage bar of the context compaction panel |
+| `context-compaction-user-icon-color` | color | ContextCompaction | no |  | Color of the icon of the person's messages in the list of the context compaction panel, the color of the person's messages by default |
+| `context-compaction-system-color` | color | ContextCompaction | no |  | Color of system prompt entries in the bar, the icons and the legend of the context compaction panel |
+| `context-compaction-tools-color` | color | ContextCompaction | no |  | Color of tool definition entries in the bar and the icons of the context compaction panel |
+| `context-compaction-user-color` | color | ContextCompaction | no |  | Color of the person's messages in the bar, the icons and the legend of the context compaction panel |
+| `context-compaction-assistant-color` | color | ContextCompaction | no |  | Color of the agent's messages in the bar, the icons and the legend of the context compaction panel |
+| `context-compaction-tool-color` | color | ContextCompaction | no |  | Color of tool results in the bar, the icons and the legend of the context compaction panel |
+| `context-compaction-file-color` | color | ContextCompaction | no |  | Color of files in the bar, the icons and the legend of the context compaction panel |
+| `context-compaction-summary-color` | color | ContextCompaction | no |  | Color of summaries in the bar, the icons and the legend of the context compaction panel |
+| `reasoning-summary-block-padding` | length | ReasoningSummary | no |  | Padding of each section of a reasoning summary card |
+| `reasoning-summary-block-gap` | length | ReasoningSummary | no |  | Space between the header, the bar and the kinds of a reasoning summary |
+| `reasoning-summary-title-font-size` | length | ReasoningSummary | no |  | Font size of the header and the total time of a reasoning summary |
+| `reasoning-summary-title-line-height` | length | ReasoningSummary | no |  | Line height of the header and the total time of a reasoning summary |
+| `reasoning-summary-bar-height` | length | ReasoningSummary | no |  | Height of the bar with one segment per step of a reasoning summary |
+| `reasoning-summary-rest-bg` | color | ReasoningSummary | no |  | Track at the end of the bar that shows the time likely left while it reasons |
+| `reasoning-summary-swatch-display` | other | ReasoningSummary | no |  | Display of the small colour square in front of a kind of step |
+| `reasoning-summary-kind-icon-display` | other | ReasoningSummary | no |  | Display of the tinted icon tile in front of a kind of step |
+| `reasoning-summary-models-padding` | length | ReasoningSummary | no |  | Padding of the list of models in a reasoning summary |
+| `reasoning-summary-model-height` | length | ReasoningSummary | no |  | Minimum height of a model row in a reasoning summary |
+| `reasoning-summary-effort-off` | color | ReasoningSummary | no |  | Colour of the unlit bars of the effort meter of a model |
+| `reasoning-summary-footer-padding` | length | ReasoningSummary | no |  | Padding of the footer with the sources and the Steps toggle |
+| `reasoning-summary-stack-offset` | length | ReasoningSummary | no |  | Offset between the stacked source logos in the footer, negative to overlap |
+| `reasoning-summary-list-padding` | length | ReasoningSummary | no |  | Padding of the Sources and Steps lists under the footer |
+| `reasoning-summary-row-height` | length | ReasoningSummary | no |  | Minimum height of a row in the Sources and Steps lists |
+| `reasoning-summary-search-color` | color | ReasoningSummary | no |  | Colour of search steps in the bar, the kinds and the lists |
+| `reasoning-summary-read-color` | color | ReasoningSummary | no |  | Colour of read steps in the bar, the kinds and the lists |
+| `reasoning-summary-analyze-color` | color | ReasoningSummary | no |  | Colour of analyze steps in the bar, the kinds and the lists |
+| `reasoning-summary-plan-color` | color | ReasoningSummary | no |  | Colour of plan steps in the bar, the kinds and the lists |
+| `reasoning-summary-code-color` | color | ReasoningSummary | no |  | Colour of code steps in the bar, the kinds and the lists |
+| `reasoning-summary-test-color` | color | ReasoningSummary | no |  | Colour of test steps in the bar, the kinds and the lists |
+| `reasoning-summary-other-color` | color | ReasoningSummary | no |  | Colour of steps of a kind without a colour of its own |
 | `commands-help-body-align` | other | CommandsHelp | no |  | Vertical alignment of the command usage and its shortcut in a command row |
 | `commands-help-body-column-gap` | length | CommandsHelp | no |  | Space between the command usage and its shortcut when the shortcut sits on the right |
 | `commands-help-body-display` | other | CommandsHelp | no |  | Layout of a command row, grid to put the shortcut in its own right column |

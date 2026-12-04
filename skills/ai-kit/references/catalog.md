@@ -25,6 +25,9 @@ using one. Everything imports from `@sinups/ai-kit`.
 | CodeBlock | `code-block` | A code block with a header (the `title`, or the language), a copy button, optional line numbers, marked lines and collapsing. |
 | ImageLightbox | `image-lightbox` | A fullscreen image viewer rendered into `document.body`. |
 | MediaPart | `media-part` | A picture reaches the transcript from both sides, and both sides work without you: `UserMessage` draws the `file` parts of a question as thumbnails in the bubble, and the list draws the ones that come with an answer the same way — an image that opens fullscreen, anything else a file chip. |
+| SourceList | `source-list` | SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. |
+| CitationChip | `citation-chip` | CitationChip is the inline mark after a claim. |
+| CitedText | `cited-text` | CitedText renders a finished answer where every claim is tied to its sources. |
 | ArtifactPanel | `artifact-panel` | Opens a document, code file, table or image the answer produced next to the chat. |
 | ErrorMessage | `error-message` | ErrorMessage renders a failed assistant turn with an optional live retry countdown, a retry button, and a warning variant for usage limits. |
 | MessageActions | `message-actions` | MessageActions adds copy, edit, retry, rewind, branch and feedback actions under chat messages, built into MessageList through messageActions. |
@@ -45,8 +48,10 @@ using one. Everything imports from `@sinups/ai-kit`.
 | Spinner | `spinner` | Spinner is a small ring for work with a clear subject: saving, uploading or running a tool. It takes the text colour and stands still under reduced motion. |
 | TextShimmer | `text-shimmer` | TextShimmer is a lightweight loading state for text while the agent is thinking or a tool is still streaming. |
 | TurnSummary | `turn-summary` | Close a turn with one muted line: how long the agent worked, tokens used (against a budget when `tokenBudget` is set) and how many background tasks are still running. |
+| ReasoningSummary | `reasoning-summary` | Use ReasoningSummary above or below an answer to show where it came from: how long the agent reasoned, a bar with one segment per step as wide as its share of the time, the time per kind of step (search, read, analyze, plan, code, test or kinds of your own), the models that took part with an effort meter, their role and time, the sources it searched and the list of steps. |
 | ContextUsage | `context-usage` | ContextUsage is a compact ring showing how full the context window is, with a per-segment breakdown and a compact action near the limit. |
 | ContextBreakdown | `context-breakdown` | Shows what fills the context window, group by group. |
+| ContextCompaction | `context-compaction` | A card of an agent's context window: what sits in it, how close it is to compacting, and what a compaction folded. |
 | CompactBoundary | `compact-boundary` | CompactBoundary marks where earlier conversation history was replaced with a summary, with token counts and an expandable summary. |
 | ContextEventRow | `context-event-row` | Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. |
 | HookActivity | `hook-activity` | Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. |
@@ -70,6 +75,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | GenericTool | `generic-tool` | GenericTool is the fallback renderer for any tool call - shows name, input JSON, output, and status. Use it before you add a custom renderer. |
 | ToolApprovalFooter | `tool-approval-footer` | ToolApprovalFooter asks the user to confirm a tool call, with approval scopes (once, session, always), a reason line, and rejection with feedback for the agent. |
 | ToolApprovalCard | `tool-approval-card` | Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. |
+| ApprovalQueue | `approval-queue` | Every approval request of one agent run in one block. |
+| ChangeLedger | `change-ledger` | Use ChangeLedger to list what an agent changed outside the chat – a merged pull request, a deploy, a new price, a sent email – and to take those changes back one by one. |
 | ElicitationForm | `elicitation-form` | ElicitationForm answers MCP elicitation requests: it builds a validated Mantine form from the server's JSON Schema or asks the user to open a link. |
 | ShellOutput | `shell-output` | Terminal output as a log: ANSI colors and styles, clickable links, pretty-printed JSON (when the whole output is a JSON object or array and has no ANSI codes), a copy button that strips ANSI codes, and a meta line with exit code (green for 0, red otherwise), duration, timeout and size. |
 | DiffView | `diff-view` | A unified line diff of two strings. |
@@ -187,6 +194,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |
+| ResearchProgress | `research-progress` | ResearchProgress shows a deep research run: the sources an agent finds, the report it writes section by section with citations, and live totals. |
 | TaskStatusPill | `task-status-pill` | TaskStatusPill is a compact background task indicator for a status bar, such as 2 running · 1 failed, that opens the task panel. |
 | TaskElapsed | `task-elapsed` | Small pieces of task metadata for your own task rows. |
 | AgentMessage | `agent-message` | Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. |

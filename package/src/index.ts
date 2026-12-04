@@ -1236,6 +1236,102 @@ export { TurnSummary } from './TurnSummary/TurnSummary';
 export type { TurnSummaryProps } from './TurnSummary/TurnSummary';
 export { DEFAULT_TURN_SUMMARY_LABELS, getTurnSummarySegments } from './TurnSummary/turn-summary';
 export type { TurnSummaryLabels } from './TurnSummary/turn-summary';
+export { ReasoningSummary } from './ReasoningSummary/ReasoningSummary';
+export type { ReasoningSummaryProps } from './ReasoningSummary/ReasoningSummary';
+export {
+  DEFAULT_REASONING_SUMMARY_LABELS,
+  formatReasoningTime,
+} from './ReasoningSummary/reasoning-summary';
+export type {
+  ReasoningSummaryLabels,
+  ReasoningSummaryLabelsInput,
+  ReasoningStep,
+  ReasoningStepKind,
+  ReasoningModel,
+  ReasoningSource,
+  ReasoningKind,
+  ReasoningPanel,
+  ReasoningEffort,
+} from './ReasoningSummary/reasoning-summary';
+export {
+  ContextCompaction,
+  DEFAULT_CONTEXT_COMPACTION_LABELS,
+} from './ContextCompaction/ContextCompaction';
+export type {
+  ContextCompactionProps,
+  ContextCompactionLabels,
+} from './ContextCompaction/ContextCompaction';
+export type {
+  ContextCompactionEntry,
+  ContextCompactionFoldedEntry,
+  ContextCompactionEntryKind,
+  ContextCompactionFoldedKind,
+} from './ContextCompaction/context-compaction';
+export { SourceList, SourceSummary } from './sources/SourceList/SourceList';
+export type {
+  SourceListProps,
+  SourceSummaryProps,
+  SourceListLayout,
+} from './sources/SourceList/SourceList';
+export { CitationChip } from './sources/CitationChip/CitationChip';
+export type { CitationChipProps } from './sources/CitationChip/CitationChip';
+export { CitedText } from './sources/CitedText/CitedText';
+export type { CitedTextProps } from './sources/CitedText/CitedText';
+export { DEFAULT_SOURCES_LABELS, resolveSourcesLabels } from './sources/labels';
+export {
+  getMessageSources,
+  parseCitedText,
+  resolveCitations,
+  getSourceSite,
+} from './sources/sources';
+export type { Source, CitedSegment, SourcesPart, SourcesLabels } from './sources/types';
+export { ResearchProgress } from './ResearchProgress/ResearchProgress';
+export type { ResearchProgressProps } from './ResearchProgress/ResearchProgress';
+export {
+  DEFAULT_RESEARCH_PROGRESS_LABELS,
+  getResearchTotals,
+} from './ResearchProgress/research-progress';
+export type {
+  ResearchProgressLabels,
+  ResearchProgressLabelOverrides,
+  ResearchSource,
+  ResearchSourceStatus,
+  ResearchSourceStateLabels,
+  ResearchSection,
+  ResearchSectionStatus,
+  ResearchStatus,
+  ResearchTotals,
+} from './ResearchProgress/research-progress';
+export { ApprovalQueue } from './approval-queue/ApprovalQueue';
+export type { ApprovalQueueProps } from './approval-queue/ApprovalQueue';
+export {
+  DEFAULT_APPROVAL_QUEUE_LABELS,
+  getApprovalQueueItems,
+  answerApprovalRequest,
+  summarizeApprovalQueue,
+} from './approval-queue/approval-queue';
+export type {
+  ApprovalQueueItem,
+  ApprovalQueueDecision,
+  ApprovalQueueLabels,
+  ApprovalQueueStatus,
+  ApprovalQueueSummary,
+} from './approval-queue/approval-queue';
+export { ChangeLedger } from './ChangeLedger/ChangeLedger';
+export type { ChangeLedgerProps } from './ChangeLedger/ChangeLedger';
+export {
+  DEFAULT_CHANGE_LEDGER_LABELS,
+  planUndo,
+  planRedo,
+  sortChangeLedgerEntries,
+  formatChangeTime,
+} from './ChangeLedger/change-ledger';
+export type {
+  ChangeLedgerEntry,
+  ChangeLedgerLabels,
+  ChangeLedgerUndoPlan,
+  ChangeLedgerChain,
+} from './ChangeLedger/change-ledger';
 export type { LongTextThreshold, CollapsedText } from './UserMessage/long-text';
 export {
   DEFAULT_PASTED_TEXT_ATTACHMENT_LABELS,
