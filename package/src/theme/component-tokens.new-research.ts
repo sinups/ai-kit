@@ -87,6 +87,26 @@ export const NEW_RESEARCH_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Side padding of the error row under the header',
   },
+  'research-progress-mark-bg': {
+    component: 'ResearchProgress',
+    kind: 'color',
+    description: 'Background of the highlighted words in the quoted passage of the source card',
+  },
+  'research-progress-mark-color': {
+    component: 'ResearchProgress',
+    kind: 'color',
+    description: 'Text color of the highlighted words in the quoted passage',
+  },
+  'research-progress-mark-padding': {
+    component: 'ResearchProgress',
+    kind: 'length',
+    description: 'Padding around the highlighted words in the quoted passage',
+  },
+  'research-progress-mark-radius': {
+    component: 'ResearchProgress',
+    kind: 'length',
+    description: 'Corner radius of the highlighted words in the quoted passage',
+  },
   'research-progress-model-bg': {
     component: 'ResearchProgress',
     kind: 'color',

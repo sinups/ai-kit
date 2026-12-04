@@ -223,6 +223,10 @@ export const ResearchProgress = memo(function ResearchProgress({
     () => new Set(sections.filter((section) => section.status === 'done').map((s) => s.id))
   );
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [trapId, setTrapId] = useState<string | null>(null);
+  if (trapId !== null && opened !== trapId) {
+    setTrapId(null);
+  }
   const { ref: rootRef, width } = useElementSize<HTMLElement>();
   const bodyRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -270,6 +274,25 @@ export const ResearchProgress = memo(function ResearchProgress({
     const y2 = Math.round(b.top - box.top + Math.min(20, b.height / 2));
     setWire({ d: wirePath(x1, y1, x2, y2), x1, y1, x2, y2 });
   }, [active.source, active.section]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const column = list?.parentElement;
+    const row = list?.firstElementChild as HTMLElement | null | undefined;
+    if (!list || !column) {
+      return;
+    }
+    list.style.maxHeight = '';
+    const unit = row?.offsetHeight ?? 0;
+    if (unit === 0 || getComputedStyle(list).flexGrow === '0') {
+      return;
+    }
+    const room = column.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+    const whole = Math.floor(room / unit + 0.01) * unit;
+    if (whole > 0 && whole < room - 0.5) {
+      list.style.maxHeight = `${whole}px`;
+    }
+  }, [width, sources, sections, error, status]);
 
   useLayoutEffect(() => {
     measureWire();
@@ -372,6 +395,7 @@ export const ResearchProgress = memo(function ResearchProgress({
               variant="default"
               size="sm"
               className={classes.stop}
+              classNames={{ section: classes.stopSection, label: classes.stopLabel }}
               leftSection={<IconPlayerStopFilled className={classes.stopIcon} aria-hidden />}
               onClick={onStop}
             >
@@ -437,7 +461,7 @@ export const ResearchProgress = memo(function ResearchProgress({
                       offset={4}
                       width="target"
                       returnFocus
-                      trapFocus
+                      trapFocus={isOpen && trapId === source.id}
                       shadow="md"
                     >
                       <Popover.Target>
@@ -466,7 +490,10 @@ export const ResearchProgress = memo(function ResearchProgress({
                             }
                             moveFocus(event);
                           }}
-                          onClick={() => setOpened(isOpen ? null : source.id)}
+                          onClick={() => {
+                            setTrapId(source.id);
+                            setOpened(isOpen ? null : source.id);
+                          }}
                         >
                           <SourceTile source={source} />
                           <span className={classes.sourceText}>

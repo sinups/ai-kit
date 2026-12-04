@@ -136,6 +136,15 @@ describe('ResearchProgress', () => {
     await waitFor(() => expect(source).toHaveFocus());
   });
 
+  it('leaves focus in place when the card is opened from code', async () => {
+    render(<ResearchProgress {...base} defaultOpenSource="stripe" />);
+    const card = await screen.findByRole('dialog');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(card).not.toContainElement(document.activeElement as HTMLElement);
+  });
+
   it('closes the open card on Escape from its row', () => {
     const onOpenSourceChange = jest.fn();
     render(

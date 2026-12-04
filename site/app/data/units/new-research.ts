@@ -135,11 +135,10 @@ export const guides: UnitGuides = {
       "Progress through a setup checklist – use `ProgressTracker` or `SetupGuide`",
     ],
     keyboard: [
-      { keys: ["Tab"], action: "Stop, then one stop for the source list, then Dig deeper on each open section, then Open report" },
+      { keys: ["Tab"], action: "Stop, then one stop for the source list, then Dig deeper on each open section, then Open report; inside a source card opened from its row, moves between the card's links and stays in the card until it closes" },
       { keys: ["ArrowUp", "ArrowDown"], action: "The previous or next source" },
       { keys: ["Home", "End"], action: "The first or the last source" },
       { keys: ["Enter", "Space"], action: "Opens the card of the focused source and moves focus into it" },
-      { keys: ["Tab"], action: "Inside an open source card: moves between its links; focus stays in the card until it closes" },
       { keys: ["Escape"], action: "Closes the source card and returns focus to its row" },
     ],
     accessibility: [
@@ -153,7 +152,7 @@ export const guides: UnitGuides = {
     ],
     motion: [
       "A source found after the card mounts and a new citation on a section appear with the kit appear motion: 150ms in Default, a soft 380ms rise in Modern",
-      "The tint of the source being read and of the section being written changes in 160ms",
+      "The tint of the source being read and of the section being written changes in 150ms",
       "Footer numbers and word counts swap in 160ms when they change",
       "Modern: the wire glides to the new pair of source and section in 320ms",
       "The list scrolls by whole rows to keep the source being read in view, so no row is cut at the top; smoothly unless reduced motion is on",
@@ -161,7 +160,7 @@ export const guides: UnitGuides = {
       "With `prefers-reduced-motion` every movement is off and the ring stands",
     ],
     responsive: [
-      "Default: a bordered card with quiet section boxes and neutral highlights, like the other kit cards; hover, the source being read and the source whose card is open get three distinct fills, the open one also an edge. Modern: a raised card on the tool surface, a model chip, sources on white tiles, the reading row and the writing section tinted with the accent, a thin accent wire between them, raised section cards with soft green checks once written, an accent ring in the footer",
+      "Default: a bordered card with quiet section boxes and neutral highlights, like the other kit cards; hover, the source being read and the source whose card is open get three distinct fills, the open one also an edge. Modern: a raised card on the tool surface, a model chip, sources on white tiles, the reading row and the writing section tinted with the accent, a thin accent wire between them, raised section cards with soft green checks once written, an accent ring in the footer, and a soft amber wash on the quoted words in the source card",
       "Fills its container; at 560px and wider sources and report sit side by side and the source list is as tall as the report, never shorter than `rows` rows",
       "Below 560px the report goes under the sources, the source list shows `rows` and a half rows and scrolls, the wire hides, section word counts hide so titles keep their room, and footer counters keep only their icons",
       "Below 360px the model chip hides",
@@ -176,7 +175,7 @@ export const guides: UnitGuides = {
       "Pass `startedAt` (and `endedAt` once the run ends) as timestamps; the card counts the time itself, so there is no timer to drive",
       "Wire `onStop` to cancelling the run and then set `status` to `stopped`; `onOpen` opens the finished report; `onDeeper(sectionId)` asks the agent for more on one section",
       "Give each source an `icon` (a site logo or an icon from your set) so the tiles and citations read at a glance; without it a globe is shown",
-      "Control the source card with `openSource` and `onOpenSourceChange` when another part of the screen should open it",
+      "Control the source card with `openSource` and `onOpenSourceChange` when another part of the screen should open it; a card opened from code does not take focus, only one opened from its row does",
       "Translate with `labels`; `labels.formatNumber` formats every count",
     ],
   },
@@ -194,12 +193,12 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "research-progress": "920px",
-  "ResearchProgress/reading": "880px",
-  "ResearchProgress/finished": "880px",
-  "ResearchProgress/planning": "560px",
-  "ResearchProgress/stopped": "880px",
-  "ResearchProgress/error": "940px",
-  "ResearchProgress/long": "900px",
-  "ResearchProgress/narrow": "880px",
+  "research-progress": "clamp(656px, calc(656px + (760px - 100vw) * 1000), 900px)",
+  "ResearchProgress/reading": "clamp(620px, calc(620px + (760px - 100vw) * 1000), 848px)",
+  "ResearchProgress/finished": "clamp(620px, calc(620px + (760px - 100vw) * 1000), 864px)",
+  "ResearchProgress/planning": "clamp(413px, calc(413px + (760px - 100vw) * 1000), 557px)",
+  "ResearchProgress/stopped": "clamp(620px, calc(620px + (760px - 100vw) * 1000), 836px)",
+  "ResearchProgress/error": "clamp(676px, calc(676px + (760px - 100vw) * 1000), 948px)",
+  "ResearchProgress/long": "clamp(551px, calc(551px + (760px - 100vw) * 1000), 875px)",
+  "ResearchProgress/narrow": "848px",
 };

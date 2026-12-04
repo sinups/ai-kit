@@ -137,7 +137,7 @@
   gap: var(--ae-space-sm);
   min-height: rem(24px);
   margin-bottom: var(--ae-space-2xs);
-  padding: 0 var(--ae-research-progress-column-head-inline, rem(6px));
+  padding: 0 var(--ae-research-progress-column-head-inline, var(--ae-space-xs));
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);
@@ -172,7 +172,7 @@
 
 .sourceItem {
   &[data-new] {
-    animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-ease) both;
+    animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-appear-ease) both;
   }
 }
 
@@ -182,11 +182,11 @@
   gap: var(--ae-research-progress-source-gap, var(--ae-space-sm));
   width: 100%;
   min-height: var(--rp-row);
-  padding: var(--ae-research-progress-source-padding, 0 var(--ae-space-sm) 0 rem(6px));
+  padding: var(--ae-research-progress-source-padding, 0 var(--ae-space-sm) 0 var(--ae-space-xs));
   border-radius: var(--ae-research-progress-source-radius, var(--ae-row-radius));
   color: var(--ae-fg);
   text-align: start;
-  transition: background-color 160ms ease;
+  transition: background-color 150ms ease;
 
   &[data-status='queued'] .tile,
   &[data-status='skipped'] .tile {
@@ -295,7 +295,7 @@
 }
 
 .empty {
-  padding: var(--ae-space-sm) rem(6px);
+  padding: var(--ae-space-sm) var(--ae-space-xs);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);
@@ -319,7 +319,7 @@
 }
 
 .planning {
-  padding: 0 rem(6px);
+  padding: 0 var(--ae-space-xs);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);
@@ -347,8 +347,8 @@
   box-shadow: var(--ae-research-progress-section-shadow, none);
   background-color: var(--ae-research-progress-section-bg, transparent);
   transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease;
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 
   &[data-status='queued'] {
     box-shadow: var(--ae-research-progress-section-queued-shadow, none);
@@ -402,7 +402,7 @@
   color: var(--ae-research-progress-done-mark-color, var(--ae-success));
 
   &[data-new] {
-    animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-ease) both;
+    animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-appear-ease) both;
   }
 
   @media (forced-colors: active) {
@@ -537,7 +537,7 @@
   }
 
   &[data-new] {
-    animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-ease) both;
+    animation: var(--ae-anim-appear) var(--ae-appear-duration) var(--ae-appear-ease) both;
   }
 }
 
@@ -648,6 +648,17 @@
 .quoteText {
   font-size: inherit;
   line-height: inherit;
+
+  & mark {
+    padding: var(--ae-research-progress-mark-padding, 0);
+    border-radius: var(--ae-research-progress-mark-radius, 0);
+    background-color: var(
+      --ae-research-progress-mark-bg,
+      light-dark(var(--mark-bg-light), var(--mark-bg-dark))
+    );
+    color: var(--ae-research-progress-mark-color, var(--mantine-color-black));
+    box-decoration-break: clone;
+  }
 }
 
 .citedIn {
@@ -715,6 +726,41 @@
 @container ae-research-progress (max-width: 359px) {
   .model {
     display: none;
+  }
+}
+
+@container ae-research-progress (max-width: 299px) {
+  .root .stop {
+    min-width: var(--button-height);
+    padding-inline: 0;
+
+    @media (pointer: coarse) {
+      min-width: rem(40px);
+    }
+  }
+
+  .root .stopSection {
+    margin: 0;
+  }
+
+  .foot {
+    flex-wrap: wrap;
+    row-gap: var(--ae-space-sm);
+  }
+
+  .open {
+    flex: 1 0 100%;
+  }
+
+  .stopLabel,
+  .of,
+  .progress .statLabel {
+    position: absolute;
+    width: rem(1px);
+    height: rem(1px);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -799,4 +845,11 @@
   --ae-research-progress-ring-track: var(--ae-divider);
   --ae-research-progress-quote-radius: var(--ae-field-radius);
   --ae-research-progress-quote-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-research-progress-mark-bg: light-dark(
+    alpha(var(--mantine-color-yellow-4), 0.4),
+    alpha(var(--mantine-color-yellow-6), 0.24)
+  );
+  --ae-research-progress-mark-color: var(--ae-fg);
+  --ae-research-progress-mark-padding: 0 rem(3px);
+  --ae-research-progress-mark-radius: var(--ae-badge-radius-xs);
 }
