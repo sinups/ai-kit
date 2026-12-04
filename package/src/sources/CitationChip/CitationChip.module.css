@@ -138,7 +138,7 @@
 
 .previewNumber {
   flex: none;
-  color: var(--ae-fg-subtle);
+  color: var(--ae-citation-chip-number-color, var(--ae-fg-muted));
   font-size: var(--ae-font-size-2xs);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -183,5 +183,6 @@
   --ae-citation-chip-radius: var(--ae-badge-radius);
   --ae-citation-chip-number-size: rem(16px);
   --ae-citation-chip-number-font-size: var(--ae-font-size-2xs);
+  --ae-citation-chip-number-color: var(--ae-fg-subtle);
   --ae-citation-chip-dim-bg: transparent;
 }

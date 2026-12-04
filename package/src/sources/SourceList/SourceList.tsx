@@ -12,7 +12,7 @@ import type { Source, SourcesLabels } from '../types';
 import classes from './SourceList.module.css';
 
 const WIDE = 480;
-const NARROW = 280;
+const NARROW = 240;
 const LIST_NARROW = 320;
 const SUMMARY_ICONS = 3;
 
@@ -23,7 +23,7 @@ export interface SourceListProps {
   sources: Source[];
   /** `row` shows numbered cards side by side and a `+N` tile with the rest; `chips` shows one line of compact chips with the site and number, and the chips that do not fit go into `+N`; `list` shows every source as a row. Default `row` */
   layout?: SourceListLayout;
-  /** Most cards in a row or chips before the `+N` tile; in a row fewer fit under 480px and 280px of width, and chips that do not fit the width go into `+N`. Default `3` */
+  /** Most cards in a row or chips before the `+N` tile; in a row fewer fit under 480px and 240px of width, and chips that do not fit the width go into `+N`. Default `3` */
   maxVisible?: number;
   /** Ids of the sources to light, for example the ones the pointed citation cites */
   activeIds?: string[];

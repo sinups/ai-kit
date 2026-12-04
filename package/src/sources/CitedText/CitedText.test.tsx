@@ -156,4 +156,29 @@ describe('sources/CitedText', () => {
     rerender(<CitedText sources={SOURCES} segments={SEGMENTS} sourcesPosition="none" />);
     expect(screen.queryByRole('list')).toBeNull();
   });
+
+  it('groups consecutive items into one bulleted list with bold leads under the heading', () => {
+    render(
+      <CitedText
+        sources={SOURCES}
+        sourcesPosition="none"
+        heading="Answer"
+        segments={[
+          { text: 'Caching wins.', cite: ['tw'] },
+          { item: true, lead: 'Order:', text: 'system prompt first.', cite: ['ln'] },
+          { item: true, lead: 'Cache:', text: 'a semantic cache in front.', cite: ['iw'] },
+          { paragraph: true, text: 'Stream the rest.' },
+        ]}
+      />
+    );
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0].closest('ul')).toBe(items[1].closest('ul'));
+    expect(within(items[0]).getByText('Order:').tagName).toBe('STRONG');
+    expect(within(items[1]).getByRole('button', { name: /Source 3/ })).toBeInTheDocument();
+    const heading = screen.getByText('Answer');
+    expect(
+      heading.compareDocumentPosition(items[0]) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
 });

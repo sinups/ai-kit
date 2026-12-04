@@ -26,7 +26,7 @@ export function AnswerSources() {
         type: "usage",
         title: "Usage",
         content:
-          'SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 280px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows one line of compact chips with the favicon, the site and the number, for the foot of a cited answer: chips that do not fit the measured width go into a `+N more` chip, at most `maxVisible` show; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site; under 320px of width the trailing site is hidden. A card is a link that opens a safe `http(s)` url in a new tab, and screen readers hear "opens in a new tab" (`labels.newTab`); pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, with the `+N` tile, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.',
+          'SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 240px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows one line of compact chips with the favicon, the site and the number, for the foot of a cited answer: chips that do not fit the measured width go into a `+N more` chip, at most `maxVisible` show; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site; under 320px of width the trailing site is hidden. A card is a link that opens a safe `http(s)` url in a new tab, and screen readers hear "opens in a new tab" (`labels.newTab`); pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, and the `+N` tile too when `loadingCount` (the number of sources you expect) is more than fit, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.',
       },
       {
         type: "example",
@@ -46,7 +46,7 @@ export function AnswerSources() {
         type: "example",
         title: "Loading, empty and error",
         previewId: "SourceList/states",
-        code: `<SourceList sources={[]} loading />
+        code: `<SourceList sources={[]} loading loadingCount={6} />
 <SourceList sources={[]} />
 <SourceList sources={sources} error="Search failed. Try again in a minute." />`,
       },
@@ -126,6 +126,8 @@ export function Claim({ sources }: { sources: Source[] }) {
         title: "Code",
         content: `"use client";
 
+import { useState } from "react";
+import { Box, Button, Divider, Group, Paper, Text } from "@mantine/core";
 import { CitedText, type Source } from "@sinups/ai-kit";
 
 const sources: Source[] = [
@@ -138,35 +140,82 @@ const text =
   "The biggest win is prompt caching: a long system prompt isn't recomputed on every call [1]. Put the system prompt first and anything that changes last [2, 1].\\n\\nFor repeated questions, add a semantic cache in front of the model [3].";
 
 export function CachingAnswer() {
-  return <CitedText sources={sources} text={text} withSummary pagesRead={12} />;
+  const [active, setActive] = useState<string | null>(null);
+  const source = sources.find((item) => item.id === active);
+  return (
+    <Paper withBorder w={440} maw="100%">
+      <Box px="lg" py="md">
+        <CitedText
+          sources={sources}
+          text={text}
+          withSummary
+          pagesRead={12}
+          activeSourceId={active}
+          onActiveSourceChange={setActive}
+        />
+      </Box>
+      <Divider />
+      <Group justify="space-between" wrap="nowrap" px="lg" py="xs">
+        <Text size="xs" c="var(--ae-fg-muted)" truncate aria-live="polite">
+          {source ? \`\${source.site} · cited here\` : "Point at a source to see what it backs"}
+        </Text>
+        <Button size="xs" variant="default" onClick={followUp}>
+          Follow up
+        </Button>
+      </Group>
+    </Paper>
+  );
 }`,
       },
       {
         type: "usage",
         title: "Usage",
         content:
-          'CitedText renders a finished answer where every claim is tied to its sources. Pass `segments` – `{ text, cite?, paragraph? }` in order, `cite` holding source ids – or `text` with `[1]` and `[1, 3]` markers, which `parseCitedText` turns into segments (punctuation right after a marker joins the claim, a blank line starts a paragraph). Each cited claim ends with `CitationChip`s: one numbered marker per source by default (on touch screens one marker with `+N` per claim, so every marker keeps a 40px target), or one chip with the site and `+N` with `display="name"`, placed before the closing punctuation. The last word of a claim stays on the line with its markers; a word longer than 20 characters (a URL, a file name) may break and keeps only its tail with them. Pointing at or focusing a marker tints its sentence and lights its sources; pointing at a source tints every sentence that cites it and mutes the rest of the answer, and in Modern the other sources and markers quiet down. `sourcesPosition` puts the `SourceList` under the text (default), above it, or nowhere when you render sources yourself; `sourcesLayout` draws it as compact `chips` (default), a `row` of cards or a numbered `list`. `activeSourceId` with `onActiveSourceChange` controls the lit source from outside, `defaultActiveSourceId` starts with one lit. `withSummary` adds the "3 sources · 12 pages read" head. The text is plain; for an answer with Markdown, render `Markdown` and place `CitationChip`s yourself.',
+          'CitedText renders a finished answer where every claim is tied to its sources. Pass `segments` – `{ text, cite?, paragraph?, item?, lead? }` in order, `cite` holding source ids, `item` starting a bulleted item (consecutive items form one list) and `lead` adding bold words such as `Dates:` before the text – or `text` with `[1]` and `[1, 3]` markers, which `parseCitedText` turns into segments (punctuation right after a marker joins the claim, a blank line starts a paragraph). Each cited claim ends with `CitationChip`s: one numbered marker per source by default (on touch screens one marker with `+N` per claim, so every marker keeps a 40px target), or one chip with the site and `+N` with `display="name"`, placed before the closing punctuation. The last word of a claim stays on the line with its markers; a word longer than 20 characters (a URL, a file name) may break and keeps only its tail with them. Pointing at or focusing a marker tints its sentence and lights its sources; pointing at a source tints every sentence that cites it and mutes the rest of the answer, and in Modern the other sources and markers quiet down. `sourcesPosition` puts the `SourceList` under the text (default), above it, or nowhere when you render sources yourself; `sourcesLayout` draws it as compact `chips` (default), a `row` of cards or a numbered `list`. `activeSourceId` with `onActiveSourceChange` controls the lit source from outside, `defaultActiveSourceId` starts with one lit. `withSummary` adds the "3 sources · 12 pages read" head, and `heading` puts a label such as "Answer" right above the text, under sources on top. The text is plain apart from paragraphs, bulleted items and bold leads; for an answer with tables, code or headings, render `Markdown` and place `CitationChip`s yourself. CitedText draws no card: put it on the message surface or in a `Paper withBorder`, as the examples do, and add the footer of the answer (actions, a caption, a follow-up button) around it.',
       },
       {
         type: "example",
-        title: "Answer with sources on top and actions",
+        title: "Answer card: sources on top, bullets, related and footer",
         previewId: "CitedText/answer",
-        code: `<Stack gap="md">
-  <Text size="sm" fw={500}>Where should we hold the team offsite in Lisbon?</Text>
-  <CitedText
-    sources={sources}
-    segments={segments}
-    display="name"
-    sourcesPosition="top"
-    sourcesLayout="row"
-  />
-  <MessageActions
-    messageRole="assistant"
-    text={answerText}
-    visibility="always"
-    onFeedback={sendFeedback}
-  />
-</Stack>`,
+        code: `const segments: CitedSegment[] = [
+  { text: "Alfama is the best fit for the 12-person offsite.", cite: ["notion", "wiki"] },
+  { item: true, lead: "Dates:", text: "14–16 May works for everyone.", cite: ["slack"] },
+  { item: true, lead: "Stay:", text: "two linked houses come to €2,880.", cite: ["airbnb", "hotel"] },
+  { paragraph: true, text: "Book the houses this week.", cite: ["airbnb"] },
+];
+
+<Paper withBorder w={640} maw="100%">
+  <Stack gap="md" px="lg" pt="lg" pb="md">
+    <Text size="sm" fw={500}>Where should we hold the team offsite in Lisbon?</Text>
+    <CitedText
+      sources={sources}
+      segments={segments}
+      display="name"
+      sourcesPosition="top"
+      sourcesLayout="row"
+      heading={
+        <Group gap="xs">
+          <IconSparkles size={16} stroke={1.5} color="var(--ae-accent)" aria-hidden />
+          <Text size="xs" c="var(--ae-fg-muted)">Answer</Text>
+        </Group>
+      }
+    />
+    <Stack gap={0}>
+      <Text size="xs" fw={500} c="var(--ae-fg-muted)" pb="xs">Related</Text>
+      {related.map((question) => (
+        <Box key={question}>
+          <Divider />
+          <NavLink label={question} rightSection={<IconChevronRight size={14} />} onClick={() => ask(question)} />
+        </Box>
+      ))}
+    </Stack>
+  </Stack>
+  <Divider />
+  <Group justify="space-between" wrap="nowrap" px="sm" py="xs">
+    <MessageActions messageRole="assistant" text={answerText} visibility="always" onRetry={retry} onFeedback={sendFeedback} />
+    <Text size="xs" c="var(--ae-fg-muted)">Answered in 3.4s</Text>
+  </Group>
+</Paper>`,
       },
       {
         type: "example",
@@ -221,7 +270,7 @@ export const guides: UnitGuides = {
       "With `prefers-reduced-motion` the cards appear at once; colors still change",
     ],
     responsive: [
-      "Uses the width of the list, not the viewport: three cards from 480px, two from 280px, one below; the rest go into the +N tile",
+      "Uses the width of the list, not the viewport: three cards from 480px, two from 240px, one below; the rest go into the +N tile",
       "Titles take two lines and end with an ellipsis",
       "Chips stay on one line: those that do not fit the width go into the `+N more` chip. On touch screens a chip keeps its 28px (Modern) or 24px (Default) look and gets a 40px hit area",
       "In the list layout the trailing site is hidden under 320px of width, so the title keeps the row",
@@ -232,7 +281,7 @@ export const guides: UnitGuides = {
       "Pass sources in citation order: the number on a card is its position in `sources`, starting at 1",
       "Build `sources` from the message with `getMessageSources(message.parts)`: it reads `{ type: 'sources', sources }` parts and the AI SDK `source-url` and `source-document` parts",
       'Set `site` to a short name ("Notion", "Slack"); without it the host of `url` is shown. Pass `icon` as a favicon URL you already have; the component never fetches one',
-      "Show `loading` while retrieval runs and pass `error` when it fails instead of an empty list",
+      "Show `loading` while retrieval runs, with `loadingCount` set to the number of sources you expect, and pass `error` when it fails instead of an empty list",
       "Use `CitedText` to tie the cards to the sentences that cite them; use SourceList alone when the answer has no inline citations",
     ],
   },
@@ -286,7 +335,7 @@ export const guides: UnitGuides = {
     ],
     whenNotToUse: [
       "An answer that is still streaming – render `Markdown` until it is done, then switch to CitedText",
-      "Answers with Markdown structure (lists, tables, code) – render `Markdown` and place `CitationChip`s yourself",
+      "Answers with tables, code or headings – render `Markdown` and place `CitationChip`s yourself; paragraphs, bulleted items and bold leads are covered by `segments`",
       "Casual chat without sources – a plain message is lighter",
       'Long reports with dozens of sources – use `SourceList` with `layout="list"` at the end',
     ],
@@ -321,7 +370,9 @@ export const guides: UnitGuides = {
       "Ids in `cite` that are not in `sources` are skipped, so a hallucinated citation never shows a broken marker",
       "Numbers come from the order of `sources`: reorder sources to renumber, never edit the text",
       'Use `sourcesPosition="top"` with `display="name"` and `sourcesLayout="row"` for a chat answer, the defaults for a research answer',
-      'The answer-level caption that names the pointed source ("Tokenwise · cited in 3 sentences") is not part of CitedText; read `onActiveSourceChange` and render it yourself',
+      'The answer-level caption that names the pointed source ("Tokenwise · cited in 3 sentences") is not part of CitedText; read `onActiveSourceChange` and render it in your footer, as the main example does',
+      "For a chat answer card, compose: a `Paper withBorder` (440px for a cited answer, 640px for an answer with a question), the question as `Text`, CitedText with `heading` for the Answer label, `NavLink` rows for related follow-ups, and a footer with `Divider`, `MessageActions` and a caption. The kit has no Markdown renderer with citations, no related-questions component and no answer footer component yet",
+      "Use `item: true` with `lead` for claims that read as a list of findings; keep `cite` on each item so every bullet keeps its own sources",
       "A click on a marker pins the same preview as hover. There is no inline quote card with the highlighted passage and Open / Copy quote actions yet; to offer them, handle `onSourceClick` and show the source in your own panel",
       "Control the lit source with `activeSourceId` when another panel (a document viewer) shows the same source",
     ],
@@ -343,7 +394,7 @@ export const changelog: UnitChangelog = {
     {
       name: "CitedText",
       description:
-        "New. Answer text tied to its sources: pointing at a citation tints its sentence and lights its cards, pointing at a card tints every sentence that cites it; `parseCitedText` turns `[1]` markers into segments",
+        "New. Answer text tied to its sources: pointing at a citation tints its sentence and lights its cards, pointing at a card tints every sentence that cites it; `parseCitedText` turns `[1]` markers into segments; `item` and `lead` on segments give bulleted claims with bold leads, `heading` puts a label above the text",
     },
   ],
   components: ["SourceList", "CitationChip", "CitedText"],
@@ -359,7 +410,7 @@ export const heights: UnitHeights = {
   "SourceList/from-message": "clamp(226px, calc(260px - 2.9vw), 250px)",
   "citation-chip": "clamp(152px, calc(209px - 4.8vw), 192px)",
   "CitationChip/numbers": "clamp(172px, calc(201px - 2.4vw), 192px)",
-  "cited-text": "clamp(326px, calc(575px - 20.7vw), 500px)",
-  "CitedText/answer": "clamp(396px, calc(662px - 22.1vw), 582px)",
-  "CitedText/controlled": "clamp(302px, calc(556px - 21.2vw), 480px)",
+  "cited-text": "clamp(452px, calc(692px - 20vw), 620px)",
+  "CitedText/answer": "clamp(716px, calc(1093px - 31.4vw), 980px)",
+  "CitedText/controlled": "clamp(324px, calc(578px - 21.2vw), 500px)",
 };

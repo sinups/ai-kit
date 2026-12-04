@@ -38,13 +38,13 @@ describe('sources/SourceList', () => {
     );
   });
 
-  it('fits two cards under 480px and one under 280px', async () => {
+  it('fits two cards under 480px and one under 240px', async () => {
     restore = setElementWidth(360);
     const { unmount } = render(<SourceList sources={SOURCES} />);
     expect(await screen.findByRole('button', { name: '+3 more sources' })).toBeInTheDocument();
     unmount();
     restore();
-    restore = setElementWidth(260);
+    restore = setElementWidth(230);
     render(<SourceList sources={SOURCES} />);
     expect(await screen.findByRole('button', { name: '+4 more sources' })).toBeInTheDocument();
   });

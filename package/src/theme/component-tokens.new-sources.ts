@@ -26,6 +26,11 @@ export const NEW_SOURCES_COMPONENT_TOKENS = {
     kind: 'shadow',
     description: 'Shadow of a source card that is pointed at or lit by its citation',
   },
+  'source-list-number-color': {
+    component: 'SourceList',
+    kind: 'color',
+    description: 'Color of the number in the corner of a source card',
+  },
   'source-list-number-font-size': {
     component: 'SourceList',
     kind: 'length',
@@ -105,6 +110,11 @@ export const NEW_SOURCES_COMPONENT_TOKENS = {
     component: 'CitationChip',
     kind: 'length',
     description: 'Text size of the number in a numbered citation marker',
+  },
+  'citation-chip-number-color': {
+    component: 'CitationChip',
+    kind: 'color',
+    description: 'Color of the source number in a citation preview',
   },
   'citation-chip-dim-bg': {
     component: 'CitationChip',

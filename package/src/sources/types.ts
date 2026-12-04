@@ -25,6 +25,10 @@ export type CitedSegment = {
   cite?: string[];
   /** Starts a new paragraph */
   paragraph?: boolean;
+  /** Starts a bulleted item; consecutive items form one list */
+  item?: boolean;
+  /** Bold words before the text, such as `Dates:` */
+  lead?: string;
 };
 
 /** Message part with the sources of an answer */

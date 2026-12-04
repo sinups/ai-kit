@@ -235,7 +235,7 @@
 
 .number {
   flex: none;
-  color: var(--ae-fg-subtle);
+  color: var(--ae-source-list-number-color, var(--ae-fg-muted));
   font-size: var(--ae-source-list-number-font-size, var(--ae-font-size-xs));
   font-weight: 500;
   letter-spacing: var(--ae-source-list-number-letter-spacing, 0);
@@ -353,6 +353,7 @@
   --ae-source-list-card-padding: rem(8px) rem(10px) rem(9px);
   --ae-source-list-card-active-bg: var(--ae-bg-tertiary);
   --ae-source-list-card-active-shadow: var(--ae-field-shadow-hover);
+  --ae-source-list-number-color: var(--ae-fg-subtle);
   --ae-source-list-number-font-size: var(--ae-font-size-2xs);
   --ae-source-list-number-letter-spacing: 0.5px;
   --ae-source-list-tile-width: rem(52px);

@@ -1,21 +1,34 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { SegmentedControl, Stack, Text } from "@mantine/core";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Box, Button, Chip, Divider, Group, NavLink, Paper, Stack, Text } from "@mantine/core";
+import {
+  IconArrowRight,
+  IconBrandAirbnb,
+  IconBrandGoogle,
+  IconBrandNotion,
+  IconBrandSlack,
+  IconBrandWikipedia,
+  IconChevronRight,
+  IconSparkles,
+} from "@tabler/icons-react";
 import {
   CitationChip,
   CitedText,
   MessageActions,
   SourceList,
   getMessageSources,
+  getSourceSite,
+  parseCitedText,
   type CitedSegment,
   type Source,
 } from "@sinups/ai-kit";
-import { NarrowFrame, PreviewControls } from "@/app/components/previews/frames";
+import { NarrowFrame, PreviewControls, noop } from "@/app/components/previews/frames";
 
 const OFFSITE: Source[] = [
   {
     id: "notion",
+    icon: <IconBrandNotion stroke={1.5} />,
     title: "Offsite plan – shortlist and budget",
     site: "Notion",
     url: "https://www.notion.so/offsite-plan",
@@ -23,12 +36,14 @@ const OFFSITE: Source[] = [
   },
   {
     id: "slack",
+    icon: <IconBrandSlack stroke={1.5} />,
     title: "#team-offsite – who can make which dates",
     site: "Slack",
     url: "https://app.slack.com/client/team-offsite",
   },
   {
     id: "wiki",
+    icon: <IconBrandWikipedia stroke={1.5} />,
     title: "Alfama – the oldest district of Lisbon",
     site: "Wikipedia",
     url: "https://en.wikipedia.org/wiki/Alfama",
@@ -37,6 +52,7 @@ const OFFSITE: Source[] = [
   },
   {
     id: "airbnb",
+    icon: <IconBrandAirbnb stroke={1.5} />,
     title: "Two linked houses in Alfama, sleeps 12",
     site: "Airbnb",
     url: "https://www.airbnb.com/rooms/alfama",
@@ -44,6 +60,7 @@ const OFFSITE: Source[] = [
   },
   {
     id: "flights",
+    icon: <IconBrandGoogle stroke={1.5} />,
     title: "Direct flights from Berlin and Munich to Lisbon",
     site: "Google Flights",
     url: "https://www.google.com/travel/flights",
@@ -61,14 +78,42 @@ const OFFSITE_ANSWER: CitedSegment[] = [
     text: "Alfama is the best fit for the 12-person offsite: walkable, quiet in the mornings and inside the budget you set.",
     cite: ["notion", "wiki"],
   },
-  { text: " 14–16 May works for everyone, Jonas joins on day two.", cite: ["slack"] },
   {
-    text: " Two linked houses come to €2,880 for three nights, about 20% less than the hotel.",
-    cite: ["airbnb", "hotel"],
-    paragraph: true,
+    item: true,
+    lead: "Dates:",
+    text: "14–16 May works for everyone, Jonas joins on day two.",
+    cite: ["slack"],
   },
-  { text: " Book the houses this week – only one May weekend is still free." },
+  {
+    item: true,
+    lead: "Stay:",
+    text: "two linked houses in Alfama come to €2,880 for three nights, about 20% less than the hotel.",
+    cite: ["airbnb", "hotel"],
+  },
+  {
+    item: true,
+    lead: "Flights:",
+    text: "direct flights from Berlin and Munich land before 10:30, so day one can start after lunch.",
+    cite: ["flights"],
+  },
+  {
+    paragraph: true,
+    text: "Book the houses this week – only one May weekend is still free.",
+    cite: ["airbnb"],
+  },
 ];
+
+const OFFSITE_ANSWER_TEXT = OFFSITE_ANSWER.map((segment) =>
+  segment.lead ? `${segment.lead} ${segment.text}` : segment.text
+).join("\n");
+
+const RELATED = ["Compare the houses with the hotel", "Draft a three-day agenda"];
+
+const EYEBROW = {
+  fontSize: "var(--ae-eyebrow-font-size)",
+  letterSpacing: "var(--ae-eyebrow-letter-spacing)",
+  textTransform: "var(--ae-eyebrow-transform)" as CSSProperties["textTransform"],
+} satisfies CSSProperties;
 
 const CACHING: Source[] = [
   {
@@ -133,11 +178,117 @@ const MESSAGE_PARTS = [
 
 function Frame({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
   return (
-    <div className="flex w-full flex-col px-4 py-4">
+    <div className="flex w-full flex-col px-4 py-4 max-sm:px-3">
       <div className={narrow ? "mx-auto w-full max-w-[360px]" : "mx-auto w-full max-w-[640px]"}>
         {children}
       </div>
     </div>
+  );
+}
+
+function AnswerCard({ children, width }: { children: ReactNode; width: 440 | 640 }) {
+  return (
+    <div className="flex w-full flex-col px-4 py-4 max-sm:px-3">
+      <Paper withBorder w={width} maw="100%" mx="auto">
+        {children}
+      </Paper>
+    </div>
+  );
+}
+
+function CachingAnswer() {
+  const [active, setActive] = useState<string | null>(null);
+  const segments = useMemo(() => parseCitedText(CACHING_TEXT, CACHING), []);
+  const source = CACHING.find((item) => item.id === active);
+  const count = source
+    ? segments.filter((segment) => segment.cite?.includes(source.id)).length
+    : 0;
+  return (
+    <AnswerCard width={440}>
+      <Box px="lg" py="md">
+        <CitedText
+          sources={CACHING}
+          segments={segments}
+          withSummary
+          pagesRead={12}
+          activeSourceId={active}
+          onActiveSourceChange={setActive}
+        />
+      </Box>
+      <Divider />
+      <Group justify="space-between" wrap="nowrap" gap="sm" px="lg" py="xs">
+        <Text size="xs" c="var(--ae-fg-muted)" truncate aria-live="polite">
+          {source
+            ? `${getSourceSite(source)} · cited in ${count} ${count === 1 ? "sentence" : "sentences"}`
+            : "Point at a source to see what it backs"}
+        </Text>
+        <Button
+          size="xs"
+          variant="default"
+          rightSection={<IconArrowRight size={14} stroke={1.5} aria-hidden />}
+          onClick={noop}
+        >
+          Follow up
+        </Button>
+      </Group>
+    </AnswerCard>
+  );
+}
+
+function OffsiteAnswer() {
+  return (
+    <AnswerCard width={640}>
+      <Stack gap="md" px="lg" pt="lg" pb="md">
+        <Text size="sm" fw={500}>
+          Where should we hold the team offsite in Lisbon?
+        </Text>
+        <CitedText
+          sources={OFFSITE}
+          segments={OFFSITE_ANSWER}
+          display="name"
+          sourcesPosition="top"
+          sourcesLayout="row"
+          heading={
+            <Group gap="xs" wrap="nowrap">
+              <IconSparkles size={16} stroke={1.5} color="var(--ae-accent)" aria-hidden />
+              <Text size="xs" c="var(--ae-fg-muted)">
+                Answer
+              </Text>
+            </Group>
+          }
+        />
+        <Stack gap={0}>
+          <Text size="xs" fw={500} c="var(--ae-fg-muted)" pb="xs" style={EYEBROW}>
+            Related
+          </Text>
+          {RELATED.map((question) => (
+            <Box key={question}>
+              <Divider />
+              <NavLink
+                label={question}
+                rightSection={<IconChevronRight size={14} stroke={1.5} aria-hidden />}
+                onClick={noop}
+              />
+            </Box>
+          ))}
+        </Stack>
+      </Stack>
+      <Divider />
+      <Group justify="space-between" wrap="nowrap" gap="sm" px="sm" py="xs">
+        <Box flex={1} miw={0}>
+          <MessageActions
+            messageRole="assistant"
+            text={OFFSITE_ANSWER_TEXT}
+            visibility="always"
+            onRetry={noop}
+            onFeedback={noop}
+          />
+        </Box>
+        <Text size="xs" c="var(--ae-fg-muted)" pe="xs" className="shrink-0">
+          Answered in 3.4s
+        </Text>
+      </Group>
+    </AnswerCard>
   );
 }
 
@@ -146,15 +297,21 @@ function ControlledCitedText() {
   return (
     <>
       <PreviewControls justify="flex-start">
-        <SegmentedControl
-          size="xs"
+        <Chip.Group
           value={active ?? "none"}
           onChange={(value) => setActive(value === "none" ? null : value)}
-          data={[
-            { value: "none", label: "None" },
-            ...CACHING.map((source) => ({ value: source.id, label: source.site ?? source.title })),
-          ]}
-        />
+        >
+          <Group gap="xs" wrap="wrap">
+            <Chip value="none" size="xs">
+              None
+            </Chip>
+            {CACHING.map((source) => (
+              <Chip key={source.id} value={source.id} size="xs">
+                {getSourceSite(source)}
+              </Chip>
+            ))}
+          </Group>
+        </Chip.Group>
       </PreviewControls>
       <Frame>
         <CitedText
@@ -193,7 +350,7 @@ export function renderNewSourcesPreview(previewId: string): ReactNode | undefine
       return (
         <Frame>
           <Stack gap="lg">
-            <SourceList sources={[]} loading />
+            <SourceList sources={[]} loading loadingCount={OFFSITE.length} />
             <SourceList sources={[]} />
             <SourceList sources={OFFSITE} error="Search failed. Try again in a minute." />
           </Stack>
@@ -251,34 +408,9 @@ export function renderNewSourcesPreview(previewId: string): ReactNode | undefine
         </Frame>
       );
     case "CitedText":
-      return (
-        <Frame>
-          <CitedText sources={CACHING} text={CACHING_TEXT} withSummary pagesRead={12} />
-        </Frame>
-      );
+      return <CachingAnswer />;
     case "CitedText/answer":
-      return (
-        <Frame>
-          <Stack gap="md">
-            <Text size="sm" fw={500}>
-              Where should we hold the team offsite in Lisbon?
-            </Text>
-            <CitedText
-              sources={OFFSITE}
-              segments={OFFSITE_ANSWER}
-              display="name"
-              sourcesPosition="top"
-              sourcesLayout="row"
-            />
-            <MessageActions
-              messageRole="assistant"
-              text={OFFSITE_ANSWER.map((segment) => segment.text).join("")}
-              visibility="always"
-              onFeedback={() => undefined}
-            />
-          </Stack>
-        </Frame>
-      );
+      return <OffsiteAnswer />;
     case "CitedText/controlled":
       return <ControlledCitedText />;
     default:

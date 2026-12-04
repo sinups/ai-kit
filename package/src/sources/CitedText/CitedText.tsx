@@ -25,6 +25,8 @@ export interface CitedTextProps {
   maxVisibleSources?: number;
   /** Shows a head line with the first icons and `3 sources · 12 pages read` above the text */
   withSummary?: boolean;
+  /** Shown right above the text, under the sources when they are on top, such as an `Answer` label */
+  heading?: React.ReactNode;
   /** Pages read while searching, added to the head line */
   pagesRead?: number;
   /** Id of the source whose sentences are lit, for a controlled component */
@@ -40,17 +42,32 @@ export interface CitedTextProps {
   style?: React.CSSProperties;
 }
 
-type Paragraph = { key: number; items: { segment: CitedSegment; index: number }[] };
+type Paragraph = {
+  key: number;
+  item: boolean;
+  items: { segment: CitedSegment; index: number }[];
+};
 
-function toParagraphs(segments: CitedSegment[]): Paragraph[] {
+type Block = { key: number; list: boolean; paragraphs: Paragraph[] };
+
+function toBlocks(segments: CitedSegment[]): Block[] {
   const paragraphs: Paragraph[] = [];
   segments.forEach((segment, index) => {
-    if (paragraphs.length === 0 || segment.paragraph) {
-      paragraphs.push({ key: index, items: [] });
+    if (paragraphs.length === 0 || segment.paragraph || segment.item) {
+      paragraphs.push({ key: index, item: Boolean(segment.item), items: [] });
     }
     paragraphs[paragraphs.length - 1].items.push({ segment, index });
   });
-  return paragraphs;
+  const blocks: Block[] = [];
+  paragraphs.forEach((paragraph) => {
+    const last = blocks[blocks.length - 1];
+    if (paragraph.item && last?.list) {
+      last.paragraphs.push(paragraph);
+    } else {
+      blocks.push({ key: paragraph.key, list: paragraph.item, paragraphs: [paragraph] });
+    }
+  });
+  return blocks;
 }
 
 const KEPT_WORD = 20;
@@ -87,6 +104,7 @@ export function CitedText({
   sourcesLayout = 'chips',
   maxVisibleSources = 3,
   withSummary = false,
+  heading,
   pagesRead,
   activeSourceId,
   defaultActiveSourceId = null,
@@ -100,7 +118,7 @@ export function CitedText({
     () => segmentsProp ?? (text ? parseCitedText(text, sources) : []),
     [segmentsProp, text, sources]
   );
-  const paragraphs = useMemo(() => toParagraphs(segments), [segments]);
+  const blocks = useMemo(() => toBlocks(segments), [segments]);
   const [pointedSegment, setPointedSegment] = useState<number | null>(null);
   const coarse = useMediaQuery('(pointer: coarse)');
   const [activeSource, setActiveSource] = useUncontrolled<string | null>({
@@ -160,40 +178,63 @@ export function CitedText({
     ));
   };
 
+  const renderSegment = ({ segment, index }: { segment: CitedSegment; index: number }) => {
+    const lead = segment.lead ? (
+      <>
+        <strong className={classes.lead}>{segment.lead}</strong>{' '}
+      </>
+    ) : null;
+    const chips = renderChips(segment, index);
+    if (!chips) {
+      return (
+        <React.Fragment key={index}>
+          {lead}
+          {segment.text}
+        </React.Fragment>
+      );
+    }
+    const { lead: space, body, last, punctuation, trail } = splitEdges(segment.text);
+    const before = display === 'name';
+    return (
+      <React.Fragment key={index}>
+        {lead}
+        {space}
+        <span className={classes.segment} data-active={isLit(segment, index) || undefined}>
+          {body}
+          <span className={classes.keep}>
+            {before ? `${last}${last ? ' ' : ''}` : `${last}${punctuation}`}
+            {chips}
+            {before && punctuation}
+          </span>
+        </span>
+        {trail}
+      </React.Fragment>
+    );
+  };
+
   return (
     <Box className={cx(classes.root, className)} style={style}>
       {withSummary && <SourceSummary sources={sources} pagesRead={pagesRead} labels={labels} />}
       {sourcesPosition === 'top' && list}
+      {heading !== undefined && heading !== null && (
+        <div className={classes.heading}>{heading}</div>
+      )}
       <div className={classes.text} data-dimmed={dimmed || undefined}>
-        {paragraphs.map((paragraph) => (
-          <div key={paragraph.key} className={classes.paragraph}>
-            {paragraph.items.map(({ segment, index }) => {
-              const chips = renderChips(segment, index);
-              if (!chips) {
-                return <React.Fragment key={index}>{segment.text}</React.Fragment>;
-              }
-              const { lead, body, last, punctuation, trail } = splitEdges(segment.text);
-              const before = display === 'name';
-              return (
-                <React.Fragment key={index}>
-                  {lead}
-                  <span
-                    className={classes.segment}
-                    data-active={isLit(segment, index) || undefined}
-                  >
-                    {body}
-                    <span className={classes.keep}>
-                      {before ? `${last}${last ? ' ' : ''}` : `${last}${punctuation}`}
-                      {chips}
-                      {before && punctuation}
-                    </span>
-                  </span>
-                  {trail}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        ))}
+        {blocks.map((block) =>
+          block.list ? (
+            <ul key={block.key} className={classes.list}>
+              {block.paragraphs.map((paragraph) => (
+                <li key={paragraph.key} className={classes.item}>
+                  {paragraph.items.map(renderSegment)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div key={block.key} className={classes.paragraph}>
+              {block.paragraphs[0].items.map(renderSegment)}
+            </div>
+          )
+        )}
       </div>
       {sourcesPosition === 'bottom' && list}
     </Box>

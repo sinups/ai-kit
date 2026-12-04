@@ -20,8 +20,35 @@
   }
 }
 
+.heading {
+  min-width: 0;
+  margin-block-end: rem(-4px);
+}
+
 .paragraph {
   min-width: 0;
+}
+
+.list {
+  display: grid;
+  gap: rem(4px);
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: rem(18px);
+  list-style-type: disc;
+}
+
+.item {
+  min-width: 0;
+  padding-inline-start: rem(2px);
+
+  &::marker {
+    color: var(--ae-fg-subtle);
+  }
+}
+
+.lead {
+  font-weight: 600;
 }
 
 .segment {
