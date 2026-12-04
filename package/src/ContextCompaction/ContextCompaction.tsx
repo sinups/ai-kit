@@ -259,6 +259,7 @@ export const ContextCompaction = memo(function ContextCompaction({
   const [focused, setFocused] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [dismissedId, setDismissedId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const initialIds = useRef<Set<string> | null>(null);
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
@@ -322,7 +323,8 @@ export const ContextCompaction = memo(function ContextCompaction({
     focused && currentEntry?.kind === 'summary' && currentEntry.folded?.length
       ? currentEntry.id
       : null;
-  const openId = pinnedId ?? hoverId ?? focusedSummaryId;
+  const peekId = hoverId ?? focusedSummaryId;
+  const openId = pinnedId ?? (peekId === dismissedId ? null : peekId);
   const usedText = formatTokens(usedTokens);
   const limitText = formatTokens(limit);
   const busy = isCompacting || pending || loading;
@@ -333,6 +335,7 @@ export const ContextCompaction = memo(function ContextCompaction({
       return;
     }
     setActiveIndex(index);
+    setDismissedId(null);
     rowRefs.current.get(entry.id)?.focus();
   };
 
@@ -355,12 +358,15 @@ export const ContextCompaction = memo(function ContextCompaction({
       setPinnedId(null);
       setHoverId(null);
       setFocused(false);
+      setDismissedId(null);
     }
   };
 
   const togglePinned = (id: string, index: number) => {
     setActiveIndex(index);
-    setPinnedId(pinnedId === id ? null : id);
+    const unpin = pinnedId === id;
+    setPinnedId(unpin ? null : id);
+    setDismissedId(unpin ? id : null);
   };
 
   const runCompact = () => {
@@ -396,7 +402,7 @@ export const ContextCompaction = memo(function ContextCompaction({
     const tokensText = formatTokens(entry.tokens);
     const entryCompacting = compactingIds.has(entry.id);
     const name = [
-      kindLabel,
+      entry.label.trim().toLowerCase() === kindLabel.trim().toLowerCase() ? null : kindLabel,
       entry.label,
       fillTemplate(labels.tokens, { tokens: tokensText }),
       before !== undefined ? fillTemplate(labels.was, { tokens: formatTokens(before) }) : null,
@@ -428,6 +434,9 @@ export const ContextCompaction = memo(function ContextCompaction({
         onFocus={() => {
           setActiveIndex(index);
           setFocused(true);
+          if (dismissedId !== entry.id) {
+            setDismissedId(null);
+          }
         }}
         onPointerEnter={(event) => {
           if (event.pointerType !== 'touch') {
@@ -632,6 +641,7 @@ export const ContextCompaction = memo(function ContextCompaction({
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                 setFocused(false);
                 setPinnedId(null);
+                setDismissedId(null);
               }
             }}
           >

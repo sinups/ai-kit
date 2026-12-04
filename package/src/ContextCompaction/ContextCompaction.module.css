@@ -182,6 +182,10 @@
   }
 }
 
+.root:not([data-with-card]) :is(.header, .meter, .meta, .footer) {
+  margin-inline: rem(8px);
+}
+
 .scroll .scrollContent {
   min-width: 0;
   width: 100%;
@@ -201,7 +205,7 @@
   padding-inline: rem(8px);
   border-radius: var(--ae-row-radius);
   color: var(--ae-fg-muted);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
 
   @mixin hover {
     background-color: var(--ae-row-hover-bg, var(--ae-hover));
@@ -244,9 +248,14 @@
   width: var(--ae-context-compaction-icon-size, rem(14px));
   height: var(--ae-line-height-sm);
   color: var(--context-compaction-color);
+  transition: opacity 200ms var(--ae-ease);
 
   &[data-kind='user'] {
     color: var(--ae-context-compaction-user-icon-color, var(--context-compaction-color));
+  }
+
+  .row[data-compacting] & {
+    opacity: 0.5;
   }
 }
 
@@ -263,7 +272,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ae-fg);
-  transition: color 150ms ease;
+  transition: color 150ms var(--ae-ease);
 
   .row:is([data-kind='system'], [data-kind='tools'], [data-compacting], [data-ghost]) & {
     color: var(--ae-fg-muted);
@@ -504,6 +513,7 @@
 @media (prefers-reduced-motion: reduce) {
   .bar .slice,
   .row,
+  .icon,
   .label,
   .percent {
     transition: none;
@@ -540,7 +550,7 @@
     var(--mantine-color-gray-5)
   );
   --ae-context-compaction-tools-color: light-dark(
-    var(--mantine-color-yellow-9),
+    color-mix(in srgb, var(--mantine-color-yellow-7) 80%, var(--mantine-color-black)),
     var(--mantine-color-yellow-5)
   );
   --ae-context-compaction-user-color: light-dark(

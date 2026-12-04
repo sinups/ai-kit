@@ -46,7 +46,7 @@ export function ContextPanel({ compacting, onCompact }: { compacting: string[]; 
         type: "usage",
         title: "Usage",
         content:
-          "A card of an agent's context window: what sits in it, how close it is to compacting, and what a compaction folded. Pass `entries` oldest first, each `{ id, kind, label, tokens }` with `kind` one of `system`, `tools`, `user`, `assistant`, `tool`, `file` or `summary`, and the window size as `limit`. The header shows `title` (`Context` by default), the `model` tag and the share of the window; the bar has a slice per entry as wide as its tokens, colored by kind, and a dashed mark at `threshold` (0.8 by default), where the agent compacts on its own. From the threshold on the percentage turns amber and a `Near the limit` status appears. `used` overrides the sum of `entries` when the host counts tokens itself. While the agent compacts, pass the ids in `compacting`: the header says `Compacting 11`, those rows and slices are dimmed and the button waits. When the result comes, replace those entries with one `summary` entry whose `folded` lists them (`{ id, kind, label, tokens }`); the rows that were on screen slide up into the summary and fade, their slices shrink, and a screen reader hears `11 entries folded into a summary, 119k → 3.6k`. The summary row shows the number of entries and the struck-through size before (`tokensBefore`, or the sum of `folded`), and opens a card with the folded entries on hover, keyboard focus or a tap. `onCompact` adds the footer with the colors and a Compact now button; a returned promise keeps the button busy, and `error` replaces the colors with the reason the last compaction failed. `loading` shows placeholders of the same height, an empty `entries` says `Nothing in the context yet`. `rows` sets how many rows show before the list scrolls (7); the list keeps that height and follows the newest entry. `withCard={false}` drops the card surface when the host panel already has one. All texts come from `labels`. In the Modern look the card, rows, type and colors follow the affectUI language: a 460px card with a hairline shadow, 32px rows, 13px text and one color per kind as on affectUI – system grey, tool definitions amber, your messages pink with an ink icon, the agent blue, tool results teal, files violet, summaries green – each at 3:1 or more on the card in both schemes, and 2px between the slices of the bar.",
+          "A card of an agent's context window: what sits in it, how close it is to compacting, and what a compaction folded. Pass `entries` oldest first, each `{ id, kind, label, tokens }` with `kind` one of `system`, `tools`, `user`, `assistant`, `tool`, `file` or `summary`, and the window size as `limit`. The header shows `title` (`Context` by default), the `model` tag and the share of the window; the bar has a slice per entry as wide as its tokens, colored by kind, and a dashed mark at `threshold` (0.8 by default), where the agent compacts on its own. From the threshold on the percentage turns amber and a `Near the limit` status appears. `used` overrides the sum of `entries` when the host counts tokens itself. While the agent compacts, pass the ids in `compacting`: the header says `Compacting 11`, those rows and slices are dimmed and the button waits. When the result comes, replace those entries with one `summary` entry whose `folded` lists them (`{ id, kind, label, tokens }`); the rows that were on screen slide up into the summary and fade, their slices shrink, and a screen reader hears `11 entries folded into a summary, 119k → 3.6k`. The summary row shows the number of entries and the struck-through size before (`tokensBefore`, or the sum of `folded`), and opens a card with the folded entries on hover, keyboard focus or a tap; a second click, tap or Enter closes it and it stays closed until focus moves to another row. `onCompact` adds the footer with the colors and a Compact now button; a returned promise keeps the button busy, and `error` replaces the colors with the reason the last compaction failed. `loading` shows placeholders of the same height, an empty `entries` says `Nothing in the context yet`. `rows` sets how many rows show before the list scrolls (7); the list keeps that height and follows the newest entry. `withCard={false}` drops the card surface when the host panel already has one; the rows keep their hover inset and the header, bar, meta and footer move in by the same 8px, so every column lines up. All texts come from `labels`. In the Modern look the card, rows, type and colors follow the affectUI language: a 460px card with a hairline shadow, 32px rows, 13px text and one color per kind as on affectUI – system grey, tool definitions amber, your messages pink with an ink icon, the agent blue, tool results teal, files violet, summaries green – each at 3:1 or more on the card in both schemes, and 2px between the slices of the bar.",
       },
       {
         type: "example",
@@ -155,7 +155,7 @@ async function compact() {
         type: "example",
         title: "Inside a panel",
         previewId: "ContextCompaction/in-panel",
-        code: `<Paper p="md">
+        code: `<Paper withBorder p="md">
   <ContextCompaction entries={entries} limit={200_000} withCard={false} rows={6} />
 </Paper>`,
       },
@@ -180,12 +180,12 @@ export const guides: UnitGuides = {
       { keys: ["Tab"], action: "One stop for the list (on the newest entry), then Compact now" },
       { keys: ["↑", "↓"], action: "The entry before or after; its slice lights up, a summary opens its card" },
       { keys: ["Home", "End"], action: "The first or the newest entry" },
-      { keys: ["Enter", "Space"], action: "On a summary: keeps its card open; on the button: Compact now" },
+      { keys: ["Enter", "Space"], action: "On a summary: keeps its card open, or closes it when it is kept open; on the button: Compact now" },
       { keys: ["Esc"], action: "Closes the card of a summary" },
     ],
     accessibility: [
       "The card is a region named by its title; the bar is a `meter` that reads `53.9k of 200k tokens`",
-      "The entries are a `list` with one tab stop that arrows move – nothing in it is selectable, so no `aria-selected`; every entry reads its kind, its text and its tokens – a summary also the size before and the number of entries, an entry being compacted says so",
+      "The entries are a `list` with one tab stop that arrows move – nothing in it is selectable, so no `aria-selected`; every entry reads its kind (left out when the text already names it), its text and its tokens – a summary also the size before and the number of entries, an entry being compacted says so",
       "A summary is described (`aria-describedby`) by every entry it folded, so the content of its card reaches screen readers without opening it",
       "Starting a compaction and folding entries into a summary are announced in a polite live region",
       "The Compact now button stays focusable while a compaction runs (`aria-disabled`), so focus is not lost",
@@ -194,8 +194,8 @@ export const guides: UnitGuides = {
     motion: [
       "A new entry rises in at the bottom in 260 ms and its slice grows in 420 ms, on the kit curve `--ae-ease`",
       "Folding: the rows slide up into the summary and fade, their slices shrink, in 420 ms",
-      "While compacting, the only moving thing is the ring of the status; rows and slices are dimmed, not shimmering – affectUI sweeps a sheen over them, the kit keeps one movement per area on purpose",
-      "Row highlights change in 150 ms, the other slices dim in 200 ms, the percentage turns amber in 300 ms; the summary card opens with the kit menu motion",
+      "While compacting, the only moving thing is the ring of the status; rows, their icons and slices are dimmed, not shimmering – affectUI sweeps a sheen over them, the kit keeps one movement per area on purpose",
+      "Row highlights change in 150 ms, the other slices and the icons of compacting rows dim in 200 ms, the percentage turns amber in 300 ms; the summary card opens with the kit menu motion",
       "Entries that come with the first data after `loading` do not animate; only later ones rise in",
       "With `prefers-reduced-motion` nothing moves: the summary simply takes the place of the entries",
     ],
@@ -234,5 +234,5 @@ export const heights: UnitHeights = {
   "ContextCompaction/compacting": "540px",
   "ContextCompaction/states": "560px",
   "ContextCompaction/narrow": "480px",
-  "ContextCompaction/in-panel": "400px",
+  "ContextCompaction/in-panel": "480px",
 };

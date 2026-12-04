@@ -188,6 +188,31 @@ describe('ContextCompaction', () => {
     expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
   });
 
+  it('closes the card of a summary on a second click while the row keeps focus', async () => {
+    const user = userEvent.setup({ delay: null });
+    render(<ContextCompaction entries={WITH_SUMMARY} limit={200_000} />);
+
+    const summary = screen.getByRole('listitem', { name: /^Summary, Summary – bug found/ });
+    await user.click(summary);
+    expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
+
+    await user.click(summary);
+    await user.unhover(summary);
+    expect(summary).toHaveFocus();
+    expect(screen.queryByText('10 entries in one summary')).not.toBeInTheDocument();
+
+    await user.keyboard('{ArrowDown}{ArrowUp}');
+    expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
+  });
+
+  it('does not repeat the kind when the label already names it', () => {
+    render(<ContextCompaction entries={ENTRIES} limit={200_000} />);
+
+    expect(
+      screen.getByRole('listitem', { name: 'System prompt, 3.2k tokens' })
+    ).toBeInTheDocument();
+  });
+
   it('folds entries into a new summary and announces it', () => {
     jest.useFakeTimers();
     const before: ContextCompactionEntry[] = [

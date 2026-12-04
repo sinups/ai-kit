@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Box, SegmentedControl, Stack } from "@mantine/core";
+import { Box, Paper, SegmentedControl, Stack } from "@mantine/core";
 import {
   ContextCompaction,
   type ContextCompactionEntry,
@@ -226,13 +226,15 @@ export function renderNewCompactionPreview(previewId: string): ReactNode | undef
     case "ContextCompaction/in-panel":
       return (
         <NarrowFrame className="p-4">
-          <ContextCompaction
-            entries={FULL.slice(0, 8)}
-            limit={LIMIT}
-            title="Context"
-            withCard={false}
-            rows={6}
-          />
+          <Paper withBorder p="md" bg="var(--ae-bg-secondary)">
+            <ContextCompaction
+              entries={FULL.slice(0, 8)}
+              limit={LIMIT}
+              title="Context"
+              withCard={false}
+              rows={6}
+            />
+          </Paper>
         </NarrowFrame>
       );
     default:
