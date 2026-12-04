@@ -1,0 +1,55 @@
+.root {
+  display: grid;
+  gap: var(--ae-cited-text-gap, rem(12px));
+  min-width: 0;
+  color: var(--ae-fg);
+}
+
+.text {
+  display: grid;
+  gap: rem(12px);
+  min-width: 0;
+  color: var(--ae-fg);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-cited-text-line-height, var(--ae-line-height-sm));
+  overflow-wrap: anywhere;
+  transition: color 150ms ease;
+
+  &[data-dimmed] {
+    color: var(--ae-fg-muted);
+  }
+}
+
+.paragraph {
+  min-width: 0;
+}
+
+.segment {
+  padding: rem(2px) 0;
+  border-radius: var(--ae-badge-radius-xs, var(--ae-control-radius));
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+  box-decoration-break: clone;
+
+  &[data-active] {
+    background-color: var(--ae-cited-text-tint, alpha(var(--ae-accent), 0.1));
+    color: var(--ae-fg);
+  }
+}
+
+.keep {
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .segment[data-active] {
+    outline: 1px solid Highlight;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-cited-text-line-height: rem(22px);
+  --ae-cited-text-gap: rem(14px);
+  --ae-cited-text-tint: alpha(var(--ae-accent), 0.07);
+}

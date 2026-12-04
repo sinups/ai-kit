@@ -1,0 +1,186 @@
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: rem(3px);
+  max-width: 100%;
+  height: rem(18px);
+  margin-inline: rem(2px);
+  padding: 0 rem(6px);
+  vertical-align: rem(1px);
+  border-radius: var(--ae-citation-chip-radius, var(--ae-control-radius));
+  background-color: var(--ae-citation-chip-bg, var(--ae-muted));
+  box-shadow: var(--ae-citation-chip-shadow, none);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xxs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &[data-display='number'] {
+    justify-content: center;
+    min-width: var(--ae-citation-chip-number-size, rem(18px));
+    height: var(--ae-citation-chip-number-size, rem(18px));
+    padding: 0 rem(4px);
+    font-size: var(--ae-citation-chip-number-font-size, var(--ae-font-size-xxs));
+    font-variant-numeric: tabular-nums;
+  }
+
+  &[data-dimmed] {
+    background-color: var(--ae-citation-chip-dim-bg, var(--ae-citation-chip-bg, var(--ae-muted)));
+  }
+
+  &[data-active] {
+    background-color: alpha(var(--ae-fg), 0.1);
+    color: var(--ae-fg);
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(1px);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: alpha(var(--ae-fg), 0.1);
+      color: var(--ae-fg);
+    }
+  }
+
+  @media (pointer: coarse) {
+    &::after {
+      position: absolute;
+      inset: min(0px, calc((100% - rem(40px)) / 2));
+      content: '';
+    }
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more {
+  flex: none;
+  font-weight: 400;
+}
+
+.number {
+  line-height: 1;
+}
+
+.dropdown {
+  max-width: calc(100vw - rem(16px));
+}
+
+.previewList {
+  display: grid;
+  gap: rem(2px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previewEntry {
+  min-width: 0;
+}
+
+.previewItem {
+  display: grid;
+  gap: rem(2px);
+  width: 100%;
+  padding: rem(8px) rem(10px) rem(9px);
+  border-radius: var(--ae-menu-item-radius, var(--ae-row-radius));
+  color: var(--ae-fg);
+  text-align: start;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+
+  @media (hover: hover) {
+    &:not([data-static]):hover {
+      background-color: var(--ae-hover);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.previewSite {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+}
+
+.previewHost {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewNumber {
+  flex: none;
+  color: var(--ae-fg-subtle);
+  font-size: var(--ae-font-size-2xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-size: var(--ae-font-size-sm);
+  font-weight: 500;
+  line-height: var(--ae-line-height-sm);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.previewSnippet {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@media (forced-colors: active) {
+  .chip {
+    border: 1px solid CanvasText;
+  }
+
+  .chip[data-active] {
+    outline: 2px solid Highlight;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-citation-chip-bg: var(--ae-chip-bg);
+  --ae-citation-chip-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-citation-chip-radius: var(--ae-badge-radius);
+  --ae-citation-chip-number-size: rem(16px);
+  --ae-citation-chip-number-font-size: var(--ae-font-size-2xs);
+  --ae-citation-chip-dim-bg: transparent;
+}

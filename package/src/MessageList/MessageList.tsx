@@ -78,8 +78,11 @@ import {
   isContextEventPart,
   isFeedPart,
   isHookActivityPart,
+  isSourcesPart,
   isTurnSummaryPart,
 } from './transcript-index';
+import { SourceList } from '../sources/SourceList/SourceList';
+import { useChatLabels } from '../labels/chat-labels';
 import { TranscriptSearch, type TranscriptSearchLabels } from './TranscriptSearch';
 import { useTranscriptSearch } from './use-transcript-search';
 import { useAppearanceTracker, type AppearanceTracker } from './appearance';
@@ -1561,6 +1564,7 @@ const AssistantParts = memo(function AssistantParts({
   );
 
   const approvals = useToolApprovals();
+  const sourcesLabels = useChatLabels('sources');
   const { catalog } = useToolPresentation();
   const liveLookups = useMemo(
     () => (hasUnresolvedToolCalls(parts) ? lookups : undefined),
@@ -1583,6 +1587,7 @@ const AssistantParts = memo(function AssistantParts({
         isErrorPart(part) ||
         isFeedPart(part) ||
         isFilePart(part) ||
+        isSourcesPart(part) ||
         findPartRenderer(partRenderers, part)
       ) {
         visible.push({ part, index });
@@ -1687,6 +1692,15 @@ const AssistantParts = memo(function AssistantParts({
             status={part.status}
             hooks={part.hooks}
             reason={part.reason}
+          />
+        );
+      }
+      if (isSourcesPart(part)) {
+        return (
+          <SourceList
+            key={`${msg.id}-sources-${index}`}
+            sources={part.sources}
+            labels={sourcesLabels}
           />
         );
       }
@@ -1813,6 +1827,7 @@ const AssistantParts = memo(function AssistantParts({
     toolRunOptions,
     appearance,
     liveLookups,
+    sourcesLabels,
     toolActivity,
     custom,
     runLabels,

@@ -1,3 +1,4 @@
+import type { SourcesPart } from '../sources/types';
 import type {
   ChatMessage,
   CompactionPart,
@@ -27,6 +28,11 @@ export function isContextEventPart(part: unknown): part is ContextEventPart {
 /** `{ type: 'hook-activity' }` */
 export function isHookActivityPart(part: unknown): part is HookActivityPart {
   return isRecord(part) && part.type === 'hook-activity';
+}
+
+/** `{ type: 'sources' }` */
+export function isSourcesPart(part: unknown): part is SourcesPart {
+  return isRecord(part) && part.type === 'sources' && Array.isArray(part.sources);
 }
 
 /** A part shown in the turn feed regardless of the role of its message */

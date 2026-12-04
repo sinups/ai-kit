@@ -8,6 +8,7 @@ import type { SyntaxHighlighter } from './utils/highlighter';
 import type { LongTextThreshold } from './UserMessage/long-text';
 import type { MarkdownTailGranularity } from './Markdown/Markdown';
 import type { ToolCallLookups, ToolCallState } from './tools/tool-call-state';
+import type { SourcesPart } from './sources/types';
 import type { CallToolResult, ToolOutputFormatters } from './rows/tool-output';
 import type { TranscriptPresentation } from './MessageList/transcript-presentation';
 import type { ToolArgsFormatters } from './tools/tool-args';
@@ -159,6 +160,7 @@ export type MessagePart =
   | ContextEventPart
   | HookActivityPart
   | ToolPart
+  | SourcesPart
   | { type: string; [key: string]: unknown };
 
 /** Chat message, structurally compatible with `UIMessage` from the Vercel AI SDK */

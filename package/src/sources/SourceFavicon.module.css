@@ -1,0 +1,36 @@
+.favicon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: rem(14px);
+  height: rem(14px);
+  overflow: hidden;
+  border-radius: var(--ae-badge-radius-xs, var(--ae-control-radius));
+  box-shadow: 0 0 0 0.5px var(--ae-chip-edge, transparent);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-2xs);
+  font-weight: 500;
+  line-height: 1;
+
+  &[data-letter] {
+    background-color: var(--ae-chip-bg, var(--ae-muted));
+  }
+
+  & svg {
+    width: rem(12px);
+    height: rem(12px);
+  }
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (forced-colors: active) {
+  .favicon[data-letter] {
+    border: 1px solid CanvasText;
+  }
+}

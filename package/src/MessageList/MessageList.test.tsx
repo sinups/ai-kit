@@ -4,6 +4,7 @@ import { act, fireEvent, waitFor } from '@testing-library/react';
 import type { ChatMessage, ToolRendererSlotProps } from '../types';
 import { MessageList } from './MessageList';
 import { ToolApprovalsProvider } from '../approvals/approval-context';
+import { ChatLabelsProvider } from '../labels/chat-labels';
 
 function wholeText(text: string) {
   return (_: string, element: Element | null) =>
@@ -344,6 +345,29 @@ describe('MessageList/MessageList', () => {
     expect(screen.getByText('Read')).toBeInTheDocument();
     expect(screen.getByText(wholeText('Took 2m 3s · 40k / 100k'))).toBeInTheDocument();
     expect(screen.getByText('Ran 1 Stop hook')).toBeInTheDocument();
+  });
+
+  it('renders a sources part in place with labels from ChatLabelsProvider', () => {
+    const withSources: ChatMessage[] = [
+      {
+        id: 'a-sources',
+        role: 'assistant',
+        parts: [
+          { type: 'text', text: 'Answer.' },
+          {
+            type: 'sources',
+            sources: [{ id: 's1', title: 'Guide', url: 'https://example.com/guide' }],
+          },
+        ],
+      },
+    ];
+    render(
+      <ChatLabelsProvider labels={{ sources: { sources: 'Fuentes' } }}>
+        <MessageList messages={withSources} status="ready" />
+      </ChatLabelsProvider>
+    );
+    expect(screen.getByText('Guide')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Fuentes' })).toBeInTheDocument();
   });
 
   describe('scrolling', () => {

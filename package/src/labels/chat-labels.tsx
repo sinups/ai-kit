@@ -17,6 +17,7 @@ import type { SubagentToolLabels } from '../tools/SubagentTool';
 import type { TurnSummaryLabels } from '../TurnSummary/turn-summary';
 import type { ThinkingToolLabels } from '../tools/ThinkingTool';
 import type { DurationUnits } from '../utils/format-elapsed';
+import type { SourcesLabels } from '../sources/types';
 
 /** Labels of the components the transcript renders deep inside its rows */
 export interface ChatComponentLabels {
@@ -54,6 +55,8 @@ export interface ChatComponentLabels {
   thinkingTool: Partial<ThinkingToolLabels>;
   /** Units of every duration in the transcript: turn summary, working line, running calls */
   durationUnits: Partial<DurationUnits>;
+  /** Sources of an answer: `{ type: 'sources' }` parts */
+  sources: Partial<SourcesLabels>;
 }
 
 const ChatLabelsContext = createContext<Partial<ChatComponentLabels>>({});

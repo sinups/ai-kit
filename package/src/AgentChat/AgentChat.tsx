@@ -439,6 +439,7 @@ const COMPONENT_LABEL_KEYS = {
   subagentTool: true,
   durationUnits: true,
   thinkingTool: true,
+  sources: true,
 } satisfies Record<keyof ChatComponentLabels, true>;
 
 function pickComponentLabels(labels: Partial<AgentChatLabels>): Partial<ChatComponentLabels> {

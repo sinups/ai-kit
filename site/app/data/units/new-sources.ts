@@ -1,12 +1,355 @@
 import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
 
-export const docs: UnitDocs = [];
+export const docs: UnitDocs = [
+  {
+    name: "SourceList",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `"use client";
 
-export const guides: UnitGuides = {};
+import { SourceList, type Source } from "@sinups/ai-kit";
 
-export const changelog: UnitChangelog = {
-  updates: [],
-  components: [],
+const sources: Source[] = [
+  { id: "notion", title: "Offsite plan – shortlist and budget", site: "Notion", url: "https://www.notion.so/offsite-plan" },
+  { id: "slack", title: "#team-offsite – who can make which dates", site: "Slack" },
+  { id: "wiki", title: "Alfama – the oldest district of Lisbon", url: "https://en.wikipedia.org/wiki/Alfama" },
+  { id: "airbnb", title: "Two linked houses in Alfama, sleeps 12", site: "Airbnb" },
+];
+
+export function AnswerSources() {
+  return <SourceList sources={sources} withSummary pagesRead={14} />;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          'SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 280px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows compact chips with the favicon, the site and the number that wrap onto more lines, for the foot of a cited answer; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site. A card is a link that opens a safe `http(s)` url in a new tab; pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, with the `+N` tile, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.',
+      },
+      {
+        type: "example",
+        title: "List layout",
+        previewId: "SourceList/list",
+        code: `<SourceList sources={sources} layout="list" withSummary />`,
+      },
+      {
+        type: "example",
+        title: "In a 360px widget",
+        previewId: "SourceList/narrow",
+        code: `<div style={{ width: 360 }}>
+  <SourceList sources={sources} />
+</div>`,
+      },
+      {
+        type: "example",
+        title: "Loading, empty and error",
+        previewId: "SourceList/states",
+        code: `<SourceList sources={[]} loading />
+<SourceList sources={[]} />
+<SourceList sources={sources} error="Search failed. Try again in a minute." />`,
+      },
+      {
+        type: "example",
+        title: "Long titles and no site",
+        previewId: "SourceList/long",
+        code: `<SourceList
+  sources={[
+    { id: "long", title: "A very long report title that keeps going…", url: "https://reports.internal.example.com/…" },
+    { id: "pdf", title: "board-minutes-2026-11-final-final-v3.pdf", site: "Drive" },
+    { id: "short", title: "Q3", site: "Sheets" },
+  ]}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Chips",
+        previewId: "SourceList/chips",
+        code: `<SourceList sources={sources} layout="chips" maxVisible={4} activeIds={["slack"]} />`,
+      },
+      {
+        type: "example",
+        title: "From message parts",
+        previewId: "SourceList/from-message",
+        code: `import { getMessageSources, SourceList } from "@sinups/ai-kit";
+
+<SourceList sources={getMessageSources(message.parts)} layout="list" />`,
+      },
+    ],
+  },
+  {
+    name: "CitationChip",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `"use client";
+
+import { CitationChip, type Source } from "@sinups/ai-kit";
+
+export function Claim({ sources }: { sources: Source[] }) {
+  return (
+    <div>
+      Alfama fits the budget you{" "}
+      <span style={{ whiteSpace: "nowrap" }}>
+        set <CitationChip sources={sources} ids={["notion", "wiki"]} />
+      </span>
+      .
+    </div>
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          'CitationChip is the inline mark after a claim. `sources` is the full list of the answer and `ids` the sources this claim cites; numbers come from the order of `sources`, unknown ids are skipped and a chip with no known id renders nothing, so a hallucinated citation never shows a broken mark. `display="name"` (default) shows the site of the first source and `+N`; `display="number"` shows its number as a small marker. Hover, focus or tap opens a preview with each cited source: favicon, host and date, the number, the title and the `snippet` your retrieval step used. Click or Enter pins the preview and moves focus into it; Escape closes it and returns focus to the chip. A source with a safe url is a link that opens in a new tab, or pass `onSourceClick`. `active` lights the chip from outside and `onActiveChange` reports when it is pointed at, focused or open, which is how `CitedText` lights the sentence and its source cards. `withPreview={false}` keeps only the mark.',
+      },
+      {
+        type: "example",
+        title: "Numbered markers",
+        previewId: "CitationChip/numbers",
+        code: `Caching cuts time to first token by up to{" "}
+<span style={{ whiteSpace: "nowrap" }}>
+  80%.
+  <CitationChip sources={sources} ids={["tokenwise", "latency"]} display="number" />
+</span>`,
+      },
+    ],
+  },
+  {
+    name: "CitedText",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `"use client";
+
+import { CitedText, type Source } from "@sinups/ai-kit";
+
+const sources: Source[] = [
+  { id: "tokenwise", title: "Prompt caching, explained", site: "Tokenwise", url: "https://tokenwise.dev/prompt-caching", snippet: "A cached prefix is read instead of recomputed." },
+  { id: "latency", title: "Ordering a prompt for cache hits", site: "Latency Notes" },
+  { id: "inference", title: "Semantic caches in production", site: "Inference Weekly" },
+];
+
+const text =
+  "The biggest win is prompt caching: a long system prompt isn't recomputed on every call [1]. Put the system prompt first and anything that changes last [2, 1].\\n\\nFor repeated questions, add a semantic cache in front of the model [3].";
+
+export function CachingAnswer() {
+  return <CitedText sources={sources} text={text} withSummary pagesRead={12} />;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          'CitedText renders a finished answer where every claim is tied to its sources. Pass `segments` – `{ text, cite?, paragraph? }` in order, `cite` holding source ids – or `text` with `[1]` and `[1, 3]` markers, which `parseCitedText` turns into segments (punctuation right after a marker joins the claim, a blank line starts a paragraph). Each cited claim ends with `CitationChip`s: one numbered marker per source by default (on touch screens one marker with `+N` per claim, so every marker keeps a 40px target), or one chip with the site and `+N` with `display="name"`, placed before the closing punctuation. The last word of a claim stays on the line with its markers; a word longer than 20 characters (a URL, a file name) may break and keeps only its tail with them. Pointing at or focusing a marker tints its sentence and lights its sources; pointing at a source tints every sentence that cites it and mutes the rest of the answer, and in Modern the other sources and markers quiet down. `sourcesPosition` puts the `SourceList` under the text (default), above it, or nowhere when you render sources yourself; `sourcesLayout` draws it as compact `chips` (default), a `row` of cards or a numbered `list`. `activeSourceId` with `onActiveSourceChange` controls the lit source from outside, `defaultActiveSourceId` starts with one lit. `withSummary` adds the "3 sources · 12 pages read" head. The text is plain; for an answer with Markdown, render `Markdown` and place `CitationChip`s yourself.',
+      },
+      {
+        type: "example",
+        title: "Answer with sources on top",
+        previewId: "CitedText/answer",
+        code: `<Stack gap="md">
+  <Text size="sm" fw={500}>Where should we hold the team offsite in Lisbon?</Text>
+  <CitedText
+    sources={sources}
+    segments={segments}
+    display="name"
+    sourcesPosition="top"
+    sourcesLayout="row"
+  />
+</Stack>`,
+      },
+      {
+        type: "example",
+        title: "Controlled source",
+        previewId: "CitedText/controlled",
+        code: `const [active, setActive] = useState<string | null>(null);
+
+<CitedText
+  sources={sources}
+  text={text}
+  activeSourceId={active}
+  onActiveSourceChange={setActive}
+  sourcesPosition="none"
+/>`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  SourceList: {
+    whenToUse: [
+      "Answers built from search, retrieval or connected tools, where people want to see what was read before they trust the answer",
+      "A sources row above or below an answer, or a numbered sources list at the end of a research report",
+    ],
+    whenNotToUse: [
+      "Search results people browse and act on one by one – use the result rows of `SearchTool`",
+      "Files the agent read or edited – use `ContextEventRow` or `DiffFileList`",
+      "Attachments of a message – use `FileAttachment`",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Moves through the source cards and the +N tile" },
+      {
+        keys: ["Enter"],
+        action: "Opens the focused source, or the popover with the rest on the +N tile",
+      },
+      { keys: ["Esc"], action: "Closes the +N popover and returns focus to the tile" },
+    ],
+    accessibility: [
+      "The cards are a list named by `labels.sources`; each card is a link or a button whose name is its site, number and title",
+      'The +N tile is a button named "Show 3 more sources"; its popover traps focus while open',
+      "A chip in the chips layout carries the title as visually hidden text, so its name is the site, number and title",
+      'An error is a Mantine `Alert` with an icon and `role="alert"`, so it is announced and recognisable without color',
+      "Focusing a card lights it and reports it through `onActiveChange`, like pointing at it",
+      'While loading the placeholders are hidden from screen readers and "Loading sources" is announced politely',
+    ],
+    motion: [
+      "Cards arrive with the kit appear motion (`--ae-anim-appear`), 40ms apart for the first five and together after that, only when they mount",
+      "A pointed or lit card changes its fill and edge in 150ms; nothing moves on hover",
+      "The +N popover grows from the tile with the menu motion of the theme",
+      "With `prefers-reduced-motion` the cards appear at once; colors still change",
+    ],
+    responsive: [
+      "Uses the width of the list, not the viewport: three cards from 480px, two from 280px, one below; the rest go into the +N tile",
+      "Titles take two lines and end with an ellipsis",
+      "Chips wrap onto more lines and grow to 40px on touch screens",
+      "Cards are taller than 40px, so they are touch targets as they are; hover tints apply only to a mouse",
+      "The Modern look draws the cards on the tool surface with a hairline shadow ring, 10px numbers and an 8px radius; Default draws them with a 1px border",
+    ],
+    notesForAi: [
+      "Pass sources in citation order: the number on a card is its position in `sources`, starting at 1",
+      "Build `sources` from the message with `getMessageSources(message.parts)`: it reads `{ type: 'sources', sources }` parts and the AI SDK `source-url` and `source-document` parts",
+      'Set `site` to a short name ("Notion", "Slack"); without it the host of `url` is shown. Pass `icon` as a favicon URL you already have; the component never fetches one',
+      "Show `loading` while retrieval runs and pass `error` when it fails instead of an empty list",
+      "Use `CitedText` to tie the cards to the sentences that cite them; use SourceList alone when the answer has no inline citations",
+    ],
+  },
+  CitationChip: {
+    whenToUse: [
+      "Inline citations after a claim in an answer you render yourself, for example next to `Markdown` paragraphs",
+      "A compact mark that previews its sources on hover or tap without leaving the text",
+    ],
+    whenNotToUse: [
+      "A whole answer with citations – use `CitedText`, which wires the chips to the sentences and the source cards",
+      "A link to one page in running text – a plain link reads better",
+      "A label or tag – use `Badge`",
+    ],
+    keyboard: [
+      {
+        keys: ["Tab"],
+        action: "Focuses the chip and lights its sources; the preview shows while it has focus",
+      },
+      { keys: ["Enter", "Space"], action: "Pins the preview and moves focus into it" },
+      { keys: ["Esc"], action: "Closes the preview and puts focus back on the chip" },
+    ],
+    accessibility: [
+      'The chip is a button named after its sources: "Source 1: Notion – Offsite plan, Source 3: …" (`labels.citation`)',
+      "It has `aria-expanded` and `aria-controls` pointing at the preview dialog",
+      "On touch screens the chip keeps its size and gets a 40px hit area",
+      "In forced colors the chip gets a real border and the lit chip an outline",
+    ],
+    motion: [
+      "Fill and text color change in 150ms when the chip is pointed at or lit",
+      "The preview grows from the chip with the menu motion of the theme and stops with `prefers-reduced-motion`",
+    ],
+    responsive: [
+      "Sits inline in text of any width; the preview is 300px wide and never wider than the screen",
+      "Tap opens the preview on touch screens, tap outside closes it",
+      "In Modern the chip is 18px on a 4.5% tint with a hairline inset edge and a 5px radius, the number marker 16px with 10px digits",
+    ],
+    notesForAi: [
+      "Pass the full `sources` of the answer and the cited `ids`; do not renumber – numbers follow the order of `sources`",
+      "Unknown ids are skipped and a chip without known ids renders nothing, so pass the model's citations as they are",
+      'Use `display="number"` for dense academic answers and the default `name` for chat answers',
+      "Put `snippet` on each source: it is the passage people check in the preview",
+      "In running text, keep the chip with the word before it: wrap the last word and the chip in a `white-space: nowrap` span and put the closing punctuation after the span, or use `CitedText`, which does this for you",
+      "On touch screens give each claim one chip with all its ids rather than several adjacent number markers, so every marker keeps its own 40px target",
+    ],
+  },
+  CitedText: {
+    whenToUse: [
+      "A finished answer from a RAG pipeline that already knows which sources back each sentence",
+      "Search, research and support answers where people check which sentence comes from which source before they act",
+    ],
+    whenNotToUse: [
+      "An answer that is still streaming – render `Markdown` until it is done, then switch to CitedText",
+      "Answers with Markdown structure (lists, tables, code) – render `Markdown` and place `CitationChip`s yourself",
+      "Casual chat without sources – a plain message is lighter",
+      'Long reports with dozens of sources – use `SourceList` with `layout="list"` at the end',
+    ],
+    keyboard: [
+      {
+        keys: ["Tab"],
+        action: "Moves through the citation markers in reading order, then the sources",
+      },
+      {
+        keys: ["Enter", "Space"],
+        action: "On a marker: pins its preview. On a card: opens the source",
+      },
+      { keys: ["Esc"], action: "Closes the preview and puts focus back on its marker" },
+    ],
+    accessibility: [
+      "Markers are buttons named after their sources; focusing one lights its sentence and cards as hovering does",
+      "Muted sentences keep a 4.5:1 contrast; only the tint and color show what is lit",
+      "The text is read in order with its markers; the tint is visual only",
+    ],
+    motion: [
+      "Pointing at a marker tints its sentence and lights its sources in 150ms",
+      "Pointing at a source tints every sentence that cites it and mutes the rest of the answer; in Modern the other sources and markers quiet down in 150ms",
+      "Sources appear with the kit appear motion when they mount; with `prefers-reduced-motion` they appear at once and only colors change",
+    ],
+    responsive: [
+      "Works from 240px of width: the text wraps, the last word of a claim stays with its markers (a word over 20 characters breaks and keeps only its tail), the source chips wrap",
+      "On touch screens the markers of one claim join into one marker with `+N`, each with a 40px target; a tap opens its preview and lights its sentence",
+      "The Modern look sets 13/22 text, a 14px gap, a 7% accent tint and an overlapping icon stack in the head; Default keeps the 20px line height and a 10% tint",
+    ],
+    notesForAi: [
+      "Prefer `segments` when your pipeline knows the span behind each citation; use `text` with `[1]` markers when the model writes them inline",
+      "Ids in `cite` that are not in `sources` are skipped, so a hallucinated citation never shows a broken marker",
+      "Numbers come from the order of `sources`: reorder sources to renumber, never edit the text",
+      'Use `sourcesPosition="top"` with `display="name"` and `sourcesLayout="row"` for a chat answer, the defaults for a research answer',
+      'The answer-level caption that names the pointed source ("Tokenwise · cited in 3 sentences") is not part of CitedText; read `onActiveSourceChange` and render it yourself',
+      "Control the lit source with `activeSourceId` when another panel (a document viewer) shows the same source",
+    ],
+  },
 };
 
-export const heights: UnitHeights = {};
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "SourceList",
+      description:
+        "New. Numbered source cards with favicon, site and a two-line title in a row with a `+N more` tile, or a numbered list, or compact chips; summary head with pages read; loading, empty and error states; `getMessageSources` reads `sources` parts and AI SDK `source-url` / `source-document` parts",
+    },
+    {
+      name: "CitationChip",
+      description:
+        "New. Inline citation chip by site name with `+N` or by number, with a hover, focus and tap preview of the cited sources",
+    },
+    {
+      name: "CitedText",
+      description:
+        "New. Answer text tied to its sources: pointing at a citation tints its sentence and lights its cards, pointing at a card tints every sentence that cites it; `parseCitedText` turns `[1]` markers into segments",
+    },
+  ],
+  components: ["SourceList", "CitationChip", "CitedText"],
+};
+
+export const heights: UnitHeights = {
+  "source-list": "220px",
+  "SourceList/list": "320px",
+  "SourceList/narrow": "200px",
+  "SourceList/states": "300px",
+  "SourceList/long": "200px",
+  "SourceList/chips": "160px",
+  "SourceList/from-message": "200px",
+  "citation-chip": "260px",
+  "CitationChip/numbers": "260px",
+  "cited-text": "620px",
+  "CitedText/answer": "640px",
+  "CitedText/controlled": "520px",
+};
