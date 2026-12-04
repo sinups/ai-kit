@@ -144,13 +144,11 @@ function LiveReasoning() {
       ? { ...step, durationMs: undefined, running: true, startedAt: state.startedAt }
       : step
   );
-  const usedModels = MODELS.filter((model) => steps.some((step) => step.modelId === model.id));
-
   return (
     <ReasoningSummary
       key={state.round}
       steps={steps}
-      models={usedModels}
+      models={MODELS}
       sources={steps.length > 1 ? SOURCES : []}
       sourceCount={steps.length > 1 ? 24 : 0}
       running={running}

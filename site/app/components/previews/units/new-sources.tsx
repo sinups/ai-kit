@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { Box, Button, Chip, Divider, Group, NavLink, Paper, Stack, Text } from "@mantine/core";
+import { Box, Button, Divider, Group, NavLink, Paper, Select, Stack, Text } from "@mantine/core";
 import {
   IconArrowRight,
   IconBrandAirbnb,
@@ -23,7 +23,7 @@ import {
   type CitedSegment,
   type Source,
 } from "@sinups/ai-kit";
-import { NarrowFrame, PreviewControls, noop } from "@/app/components/previews/frames";
+import { NarrowFrame, noop } from "@/app/components/previews/frames";
 
 const OFFSITE: Source[] = [
   {
@@ -109,11 +109,7 @@ const OFFSITE_ANSWER_TEXT = OFFSITE_ANSWER.map((segment) =>
 
 const RELATED = ["Compare the houses with the hotel", "Draft a three-day agenda"];
 
-const EYEBROW = {
-  fontSize: "var(--ae-eyebrow-font-size)",
-  letterSpacing: "var(--ae-eyebrow-letter-spacing)",
-  textTransform: "var(--ae-eyebrow-transform)" as CSSProperties["textTransform"],
-} satisfies CSSProperties;
+const EYEBROW_TRANSFORM = "var(--ae-eyebrow-transform)" as CSSProperties["textTransform"];
 
 const CACHING: Source[] = [
   {
@@ -186,9 +182,11 @@ function Frame({ children, narrow = false }: { children: ReactNode; narrow?: boo
   );
 }
 
+const CARD_PADDING = { base: "md", sm: "lg" };
+
 function AnswerCard({ children, width }: { children: ReactNode; width: 440 | 640 }) {
   return (
-    <div className="flex w-full flex-col px-4 py-4 max-sm:px-3">
+    <div className="flex w-full flex-col px-4 py-4 max-sm:px-0">
       <Paper withBorder w={width} maw="100%" mx="auto">
         {children}
       </Paper>
@@ -200,12 +198,10 @@ function CachingAnswer() {
   const [active, setActive] = useState<string | null>(null);
   const segments = useMemo(() => parseCitedText(CACHING_TEXT, CACHING), []);
   const source = CACHING.find((item) => item.id === active);
-  const count = source
-    ? segments.filter((segment) => segment.cite?.includes(source.id)).length
-    : 0;
+  const backed = segments.filter((segment) => segment.cite?.length).length;
   return (
     <AnswerCard width={440}>
-      <Box px="lg" py="md">
+      <Box px={CARD_PADDING} py="md">
         <CitedText
           sources={CACHING}
           segments={segments}
@@ -216,15 +212,16 @@ function CachingAnswer() {
         />
       </Box>
       <Divider />
-      <Group justify="space-between" wrap="nowrap" gap="sm" px="lg" py="xs">
+      <Group justify="space-between" wrap="nowrap" gap="sm" px={CARD_PADDING} py="xs">
         <Text size="xs" c="var(--ae-fg-muted)" truncate aria-live="polite">
           {source
-            ? `${getSourceSite(source)} · cited in ${count} ${count === 1 ? "sentence" : "sentences"}`
-            : "Point at a source to see what it backs"}
+            ? `${getSourceSite(source)} · ${source.title}`
+            : `${backed} of ${segments.length} sentences backed by ${CACHING.length} sources`}
         </Text>
         <Button
           size="xs"
           variant="default"
+          flex="none"
           rightSection={<IconArrowRight size={14} stroke={1.5} aria-hidden />}
           onClick={noop}
         >
@@ -238,8 +235,8 @@ function CachingAnswer() {
 function OffsiteAnswer() {
   return (
     <AnswerCard width={640}>
-      <Stack gap="md" px="lg" pt="lg" pb="md">
-        <Text size="sm" fw={500}>
+      <Stack gap="md" px={CARD_PADDING} pt={CARD_PADDING} pb="md">
+        <Text size="md" fw={500}>
           Where should we hold the team offsite in Lisbon?
         </Text>
         <CitedText
@@ -258,13 +255,23 @@ function OffsiteAnswer() {
           }
         />
         <Stack gap={0}>
-          <Text size="xs" fw={500} c="var(--ae-fg-muted)" pb="xs" style={EYEBROW}>
+          <Text
+            size="xs"
+            fw={500}
+            c="var(--ae-fg-muted)"
+            pb="xs"
+            fz="var(--ae-eyebrow-font-size)"
+            lts="var(--ae-eyebrow-letter-spacing)"
+            tt={EYEBROW_TRANSFORM}
+          >
             Related
           </Text>
           {RELATED.map((question) => (
             <Box key={question}>
               <Divider />
               <NavLink
+                px={0}
+                mih={40}
                 label={question}
                 rightSection={<IconChevronRight size={14} stroke={1.5} aria-hidden />}
                 onClick={noop}
@@ -292,28 +299,27 @@ function OffsiteAnswer() {
   );
 }
 
+const LIT_SOURCE_OPTIONS = CACHING.map((source) => ({
+  value: source.id,
+  label: getSourceSite(source),
+}));
+
 function ControlledCitedText() {
   const [active, setActive] = useState<string | null>(null);
   return (
-    <>
-      <PreviewControls justify="flex-start">
-        <Chip.Group
-          value={active ?? "none"}
-          onChange={(value) => setActive(value === "none" ? null : value)}
-        >
-          <Group gap="xs" wrap="wrap">
-            <Chip value="none" size="xs">
-              None
-            </Chip>
-            {CACHING.map((source) => (
-              <Chip key={source.id} value={source.id} size="xs">
-                {getSourceSite(source)}
-              </Chip>
-            ))}
-          </Group>
-        </Chip.Group>
-      </PreviewControls>
-      <Frame>
+    <Frame>
+      <Stack gap="md">
+        <Group>
+          <Select
+            size="xs"
+            label="Lit source"
+            placeholder="None"
+            data={LIT_SOURCE_OPTIONS}
+            value={active}
+            onChange={setActive}
+            clearable
+          />
+        </Group>
         <CitedText
           sources={CACHING}
           text={CACHING_TEXT}
@@ -321,8 +327,8 @@ function ControlledCitedText() {
           onActiveSourceChange={setActive}
           sourcesPosition="none"
         />
-      </Frame>
-    </>
+      </Stack>
+    </Frame>
   );
 }
 

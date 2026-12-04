@@ -137,7 +137,7 @@ export function PreviewCodeTabs({
               data-align={align}
               style={{ height }}
               className={cn(
-                "flex w-full justify-center overflow-auto p-[45px] data-[align=start]:items-start max-sm:px-6 max-[400px]:px-3",
+                "flex w-full justify-center overflow-auto p-[45px] data-[align=start]:items-start max-sm:px-6 max-[25rem]:px-3",
                 previewClassName,
               )}
             >

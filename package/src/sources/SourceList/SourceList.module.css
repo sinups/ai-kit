@@ -244,6 +244,16 @@
   [data-layout='list'] > & {
     min-width: 2ch;
   }
+
+  .card[data-active] & {
+    color: var(--ae-source-list-number-active-color, var(--ae-fg));
+  }
+
+  @media (hover: hover) {
+    .card:not([data-static], [data-placeholder]):hover & {
+      color: var(--ae-source-list-number-active-color, var(--ae-fg));
+    }
+  }
 }
 
 .title {
@@ -295,6 +305,10 @@
   color: var(--ae-fg-muted);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
+
+  [data-layout='chips'] > & {
+    display: var(--ae-source-list-chip-more-caption-display, inline);
+  }
 }
 
 .skeletonSite {
@@ -356,10 +370,12 @@
   --ae-source-list-number-color: var(--ae-fg-subtle);
   --ae-source-list-number-font-size: var(--ae-font-size-2xs);
   --ae-source-list-number-letter-spacing: 0.5px;
+  --ae-source-list-number-active-color: var(--ae-fg-muted);
   --ae-source-list-tile-width: rem(52px);
   --ae-source-list-chip-border: transparent;
   --ae-source-list-chip-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-source-list-chip-active-bg: alpha(var(--ae-fg), 0.03);
+  --ae-source-list-chip-more-caption-display: none;
   --ae-source-list-dim-opacity: 0.5;
   --ae-source-list-summary-overlap: rem(-3px);
   --ae-source-list-summary-ring: 1.5px;

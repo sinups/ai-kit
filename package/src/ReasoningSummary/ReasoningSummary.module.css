@@ -283,7 +283,7 @@
 
 .model {
   min-width: 0;
-  transition: opacity 240ms var(--ae-ease);
+  transition: opacity 200ms var(--ae-ease);
 
   &[data-dim] {
     opacity: 0.4;

@@ -36,6 +36,11 @@ export const NEW_SOURCES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Text size of the number in the corner of a source card',
   },
+  'source-list-number-active-color': {
+    component: 'SourceList',
+    kind: 'color',
+    description: 'Color of the number of a source card that is pointed at or lit by its citation',
+  },
   'source-list-number-letter-spacing': {
     component: 'SourceList',
     kind: 'length',
@@ -70,6 +75,11 @@ export const NEW_SOURCES_COMPONENT_TOKENS = {
     component: 'SourceList',
     kind: 'color',
     description: 'Background of a source chip that is pointed at or lit by its citation',
+  },
+  'source-list-chip-more-caption-display': {
+    component: 'SourceList',
+    kind: 'other',
+    description: 'Display of the word "more" after +N in the chips layout; none leaves only +N',
   },
   'source-list-dim-opacity': {
     component: 'SourceList',
