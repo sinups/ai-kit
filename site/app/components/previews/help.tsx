@@ -13,7 +13,7 @@ import { NarrowFrame, WideFrame } from "./frames";
 
 const COMMANDS: CommandHelpItem[] = [
   { name: "review", args: "<path> [--staged]", description: "Review changes in a path", group: "Code", shortcut: "mod+shift+R" },
-  { name: "init", description: "Create a AGENTS.md with project instructions", group: "Code" },
+  { name: "init", description: "Create an AGENTS.md with project instructions", group: "Code" },
   { name: "compact", args: "[instructions]", description: "Summarize the conversation to free context", group: "Session" },
   { name: "clear", description: "Start a new conversation", group: "Session", shortcut: "mod+L" },
   { name: "rewind", description: "Return to an earlier message", group: "Session" },

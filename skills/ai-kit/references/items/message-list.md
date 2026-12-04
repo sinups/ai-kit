@@ -241,12 +241,14 @@ const messages: ChatMessage[] = [
 - The list is a `log` with `aria-live="off"` and `aria-busy` while streaming, so tokens are not read one by one
 - When an answer ends, one polite hidden status reads `labels.answerReady`, `answerFailed` or, after `stopped`, `answerStopped`
 - The copy toolbar under a message is a `toolbar` named by `labels.messageActions`
+- The copy button is in the Tab order: the toolbar shows while focus is inside it, so a keyboard user can copy an answer without hovering
 
 ### Motion
 
 - `animateAppearance` fades new messages and parts in over 150 ms; the transcript present at mount does not animate
 - `frameBatched` releases streamed text in whole words once per frame
 - Both are off in a standalone `MessageList` until you pass `true`; with `prefers-reduced-motion` the fade is off and text commits at once
+- The copy button scales to 0.97 when pressed, over 150 ms on the kit curve; with `prefers-reduced-motion` it only fades
 
 ### Responsive behavior
 

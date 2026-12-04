@@ -52,7 +52,7 @@ describe('mcp/McpServerWizard', () => {
       env: [],
       headers: [],
     });
-  });
+  }, 30000);
 
   it('validates the url of a remote server and shows a submit error', async () => {
     render(

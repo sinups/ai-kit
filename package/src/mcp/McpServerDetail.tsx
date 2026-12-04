@@ -278,7 +278,9 @@ function ToolRow({
         description={tool.description}
         icon={<IconTool size={16} className={classes.rowIcon} />}
         badges={
-          <McpToolAnnotationBadges annotations={tool.annotations} labels={labels.annotations} />
+          <Box className={classes.toolBadges}>
+            <McpToolAnnotationBadges annotations={tool.annotations} labels={labels.annotations} />
+          </Box>
         }
         meta={
           expandable ? (

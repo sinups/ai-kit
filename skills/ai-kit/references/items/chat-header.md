@@ -34,7 +34,7 @@ export function Example({ toggleSidebar, toggleInspector }: { toggleSidebar: () 
           <IconLayoutSidebar size={18} />
         </ActionIcon>
       }
-      secondarySection={<Badge size="sm" variant="light" color="teal">3 servers</Badge>}
+      secondarySection={<Badge size="sm">3 servers</Badge>}
       rightSection={
         <Group gap="sm" wrap="nowrap">
           <ContextUsage used={128_000} total={200_000} />
@@ -50,7 +50,7 @@ export function Example({ toggleSidebar, toggleInspector }: { toggleSidebar: () 
 
 ### Notes
 
-Top bar of a chat surface, above `AgentChat`. `title` is the conversation name and truncates instead of wrapping; `subtitle` is the quiet second line, for example the model and the workspace. `leftSection` holds the leading controls (a sidebar toggle, a back button), `secondarySection` the badges and connection state, `rightSection` the panel buttons, menus and a `ContextUsage`. In a container narrower than 30rem the subtitle and the secondary section are hidden so the title and the right section keep their room; pass `collapseSecondary={false}` to keep them. The header takes its height from `--ae-panel-header-height`, so it lines up with the other panel headers of a layout, and `withBorder={false}` removes the line under it. `titleOrder` sets the heading level (`2` by default).
+Top bar of a chat surface, above `AgentChat`. `title` is the conversation name and truncates instead of wrapping; `subtitle` is the quiet second line, for example the model and the workspace. `leftSection` holds the leading controls (a sidebar toggle, a back button), `secondarySection` a quiet count or the connection state, `rightSection` the panel buttons, menus and a `ContextUsage`. Use the kit's neutral `Badge` for a count; keep colored badges for a state that needs attention. In a container narrower than 30rem the subtitle and the secondary section are hidden so the title and the right section keep their room; pass `collapseSecondary={false}` to keep them. The header takes its height from `--ae-panel-header-height`, so it lines up with the other panel headers of a layout. The line under it is the kit divider: 1px in the Default look, a 0.5px hairline in the Modern look; `withBorder={false}` removes it. `titleOrder` sets the heading level (`2` by default). Not for the header of a card or a settings section inside the chat: that is a heading in the block itself.
 
 ### Examples
 
@@ -61,7 +61,7 @@ Top bar of a chat surface, above `AgentChat`. `title` is the conversation name a
   title="Flaky upload test in the release pipeline"
   subtitle="claude-opus-5 · acme workspace"
   leftSection={sidebarToggle}
-  secondarySection={<Badge size="sm" variant="light" color="teal">3 servers</Badge>}
+  secondarySection={<Badge size="sm">3 servers</Badge>}
   rightSection={<Group gap="sm" wrap="nowrap"><ContextUsage used={128_000} total={200_000} />{inspectorToggle}</Group>}
 />
 ```
@@ -74,7 +74,7 @@ Top bar of a chat surface, above `AgentChat`. `title` is the conversation name a
     title="Flaky upload test in the release pipeline"
     subtitle="claude-opus-5 · acme workspace"
     leftSection={sidebarToggle}
-    secondarySection={<Badge size="sm" variant="light" color="teal">3 servers</Badge>}
+    secondarySection={<Badge size="sm">3 servers</Badge>}
     rightSection={inspectorToggle}
   />
 </div>
@@ -110,7 +110,7 @@ Top bar of a chat surface, above `AgentChat`. `title` is the conversation name a
 
 - In a container narrower than 30rem the subtitle and `secondarySection` are hidden; `collapseSecondary={false}` keeps them
 - The title truncates instead of wrapping; `rightSection` always stays at the end
-- Height comes from `--ae-panel-header-height`; `withBorder` draws a 1px line under the header in both looks
+- Height comes from `--ae-panel-header-height`; `withBorder` draws the kit divider under the header: 1px in the Default look, a 0.5px hairline in the Modern look
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

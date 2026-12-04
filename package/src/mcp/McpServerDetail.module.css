@@ -43,6 +43,42 @@
   scrollbar-width: none;
 }
 
+@supports (animation-timeline: scroll()) {
+  .tabsList {
+    animation-name: tabs-scroll-cue;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes tabs-scroll-cue {
+  0% {
+    mask-image: linear-gradient(to right, black calc(100% - rem(24px)), transparent);
+  }
+
+  2%,
+  98% {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black rem(24px),
+      black calc(100% - rem(24px)),
+      transparent
+    );
+  }
+
+  100% {
+    mask-image: linear-gradient(to right, transparent, black rem(24px));
+  }
+}
+
+.toolBadges {
+  @container (max-width: 20rem) {
+    max-width: var(--ae-mcp-server-detail-tool-badges-max-width, none);
+  }
+}
+
 .tab {
   flex-shrink: 0;
 
@@ -92,4 +128,5 @@
   --ae-mcp-server-detail-title-font-size: rem(15px);
   --ae-mcp-server-detail-title-line-height: rem(24px);
   --ae-mcp-server-detail-icon-color: var(--ae-icon-idle);
+  --ae-mcp-server-detail-tool-badges-max-width: 40cqi;
 }

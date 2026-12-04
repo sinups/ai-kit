@@ -104,7 +104,7 @@ List subagent definitions with avatar, description and model, grouped by source 
 
 - The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column
 - The source filter is a segmented control when the list is at least 480 px wide, a select otherwise
-- In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the right column only holds the actions menu. An agent without a description keeps the model in the right column
+- In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI

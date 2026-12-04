@@ -208,7 +208,7 @@ function ChatInspectorWidePreview() {
     <Stack gap="sm" className="w-full">
       <Switch
         size="xs"
-        label="Inspector opened"
+        label="Inspector"
         checked={opened}
         onChange={(event) => setOpened(event.currentTarget.checked)}
       />
@@ -258,8 +258,10 @@ export function renderFamPrimitivesPreview(previewId: string): ReactNode | undef
   switch (previewId) {
     case "KeyValueEditor/states":
       return <KeyValueStatesPreview />;
+    case "SettingsModal":
     case "SettingsModal/basic":
       return <SettingsModalPreview />;
+    case "ValidationErrorsList":
     case "ValidationErrorsList/wide":
       return <ValidationErrorsListPreview />;
     case "ValidationErrorsList/narrow":

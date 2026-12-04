@@ -1178,116 +1178,6 @@ var DIFF_COMPONENT_TOKENS = {
 // package/src/theme/component-tokens.onboarding.ts
 var ONBOARDING_COMPONENT_TOKENS = {};
 
-// package/src/theme/component-tokens.tools.ts
-var TOOL_CALL_HEADER_TOKENS = [
-  "tool-call-header-min-height",
-  "tool-call-header-padding",
-  "tool-call-header-font-size",
-  "tool-call-header-line-height"
-];
-var TOOLS_COMPONENT_TOKENS = {
-  "bash-tool-body-bg": {
-    component: "BashTool",
-    kind: "color",
-    description: "Background of the block with the command and its output"
-  },
-  "bash-tool-body-border-top": {
-    component: "BashTool",
-    kind: "other",
-    description: "Line between the header and the block with the command, as a border shorthand"
-  },
-  "bash-tool-body-line-height": {
-    component: "BashTool",
-    kind: "length",
-    description: "Line height of the command and its output"
-  },
-  "bash-tool-body-margin": {
-    component: "BashTool",
-    kind: "length",
-    description: "Space between the edges of the card and the block with the command"
-  },
-  "bash-tool-body-padding": {
-    component: "BashTool",
-    kind: "length",
-    description: "Padding inside the block with the command and its output"
-  },
-  "bash-tool-body-radius": {
-    component: "BashTool",
-    kind: "length",
-    description: "Corner radius of the block with the command and its output"
-  },
-  "bash-tool-body-shadow": {
-    component: "BashTool",
-    kind: "shadow",
-    description: "Shadow of the block with the command, used to draw its outline"
-  },
-  "bash-tool-header-height": {
-    component: "BashTool",
-    kind: "length",
-    description: "Height of the header of a command card; auto lets it grow from its minimum height"
-  },
-  "bash-tool-output-max-height": {
-    component: "BashTool",
-    kind: "length",
-    description: "Height after which the plain text output is cut off"
-  },
-  "bash-tool-prompt-color": {
-    component: "BashTool",
-    kind: "color",
-    description: "Color of the prompt sign before the command"
-  },
-  "search-tool-header-border-bottom": {
-    component: "SearchTool",
-    kind: "other",
-    description: "Line under the header of the results panel, as a border shorthand"
-  },
-  "search-tool-header-height": {
-    component: "SearchTool",
-    kind: "length",
-    description: "Height of the header of a search card; auto lets it grow from its minimum height"
-  },
-  "search-tool-header-shadow": {
-    component: "SearchTool",
-    kind: "shadow",
-    description: "Shadow of the header of a search card, used to draw the line under it"
-  },
-  "search-tool-item-radius": {
-    component: "SearchTool",
-    kind: "length",
-    description: "Corner radius of one result in the list"
-  },
-  "search-tool-list-bg": {
-    component: "SearchTool",
-    kind: "color",
-    description: "Background of the list of results"
-  },
-  "tool-group-elapsed-color": {
-    component: "ToolGroup",
-    kind: "color",
-    description: "Color of the elapsed time next to the group label"
-  },
-  "tool-group-list-gap": {
-    component: "ToolGroup",
-    kind: "length",
-    description: "Space between the rows of the group; a length with a unit, it is also used to compute the height of a streaming list"
-  },
-  "tool-group-list-padding": {
-    component: "ToolGroup",
-    kind: "length",
-    description: "Padding around the rows of the group"
-  },
-  "tool-group-list-padding-stream": {
-    component: "ToolGroup",
-    kind: "length",
-    description: "Padding around the rows while the group is a scrolling streaming list"
-  },
-  "tool-group-stream-row-height": {
-    component: "ToolGroup",
-    kind: "length",
-    description: "Height of one row used to compute the height of a streaming list"
-  }
-};
-
 // package/src/theme/component-tokens.entity-list.ts
 var ENTITY_LIST_COMPONENT_TOKENS = {
   "entity-list-gap": {
@@ -5564,6 +5454,16 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "number",
     description: "Font weight of the memory file name"
   },
+  "memory-file-detail-title-overflow": {
+    component: "MemoryFileDetail",
+    kind: "other",
+    description: "Overflow of the file name, hidden to cut a long name with an ellipsis"
+  },
+  "memory-file-detail-title-white-space": {
+    component: "MemoryFileDetail",
+    kind: "other",
+    description: "Wrapping of the file name, nowrap to keep it on one line"
+  },
   "memory-file-detail-title-line-height": {
     component: "MemoryFileDetail",
     kind: "length",
@@ -5779,15 +5679,10 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "number",
     description: "Font weight of first- to third-level headings in the file content"
   },
-  "status-panel-header-padding-bottom": {
-    component: "StatusPanel",
-    kind: "length",
-    description: "Space between the panel title and the line under it"
-  },
-  "status-panel-header-divider": {
+  "status-panel-header-rule-display": {
     component: "StatusPanel",
     kind: "other",
-    description: "Line under the panel title, a border shorthand or none"
+    description: "Display of the divider under the panel title, block to show it"
   },
   "status-panel-row-gap": {
     component: "StatusPanel",
@@ -5799,10 +5694,10 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Vertical padding of a summary row"
   },
-  "status-panel-row-divider": {
+  "status-panel-row-rule-style": {
     component: "StatusPanel",
     kind: "other",
-    description: "Line between two summary rows, a border shorthand or none"
+    description: "Style of the DataList line between two summary rows, solid to show it"
   },
   "status-panel-footer-min-height": {
     component: "StatusPanel",
@@ -5819,15 +5714,30 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "other",
     description: "Horizontal alignment of the actions in the footer, flex-end to put them on the right"
   },
-  "status-panel-footer-divider": {
+  "status-panel-footer-rule-display": {
     component: "StatusPanel",
     kind: "other",
-    description: "Line above the actions footer, a border shorthand or none"
+    description: "Display of the divider above the actions footer, block to show it"
   },
   "output-style-picker-example-checked-bg": {
     component: "OutputStylePicker",
     kind: "color",
     description: "Background of the sample well on the selected card"
+  },
+  "output-style-picker-disabled-opacity": {
+    component: "OutputStylePicker",
+    kind: "number",
+    description: "Opacity of a card while the picker is disabled"
+  },
+  "output-style-picker-disabled-cursor": {
+    component: "OutputStylePicker",
+    kind: "other",
+    description: "Pointer over a card while the picker is disabled"
+  },
+  "chat-launcher-press-overshoot": {
+    component: "ChatLauncher",
+    kind: "number",
+    description: "Scale the button springs to after a press, 1 for a press without overshoot"
   },
   "chat-launcher-title-line-height": {
     component: "ChatLauncher",
@@ -6022,6 +5932,11 @@ var FAM_SESSIONS_COMPONENT_TOKENS = {
     kind: "other",
     description: "Content drawn between the stats of a session preview, a quoted string such as a middle dot"
   },
+  "session-preview-meta-row-gap": {
+    component: "SessionPreview",
+    kind: "length",
+    description: "Gap between wrapped lines of the stats of a session preview"
+  },
   "session-preview-meta-icon-display": {
     component: "SessionPreview",
     kind: "other",
@@ -6051,6 +5966,11 @@ var FAM_SESSIONS_COMPONENT_TOKENS = {
     component: "ExportDialog",
     kind: "shadow",
     description: "Inset shadow that draws the edge of the export preview well"
+  },
+  "export-dialog-narrow-action-flex": {
+    component: "ExportDialog",
+    kind: "other",
+    description: "Flex of the Copy and Download buttons on a screen narrower than 36em, 1 1 0 splits the row between them"
   }
 };
 
@@ -6130,11 +6050,6 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: "PermissionRulesPanel",
     kind: "color",
     description: 'Text color of the "Allow this" button on a recent denial in the permission rules panel'
-  },
-  "permission-rules-allow-shadow": {
-    component: "PermissionRulesPanel",
-    kind: "shadow",
-    description: 'Shadow of the "Allow this" button on a recent denial in the permission rules panel'
   },
   "permission-rules-allow-hover-bg": {
     component: "PermissionRulesPanel",
@@ -6235,6 +6150,16 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: "HooksPanel",
     kind: "other",
     description: "CSS display of the summary line under the events of the hooks panel; none hides it"
+  },
+  "hooks-panel-skeleton-slabs-display": {
+    component: "HooksPanel",
+    kind: "other",
+    description: "CSS display of the full-width loading bars of the hooks panel; none hides them"
+  },
+  "hooks-panel-skeleton-rows-display": {
+    component: "HooksPanel",
+    kind: "other",
+    description: "CSS display of the loading rows with a circle and two lines in the hooks panel; none hides them"
   },
   "hooks-panel-summary-padding": {
     component: "HooksPanel",
@@ -6409,6 +6334,11 @@ var FAM_MCP_COMPONENT_TOKENS = {
     component: "McpServerDetail",
     kind: "other",
     description: "Display of the transport glyph inside the transport badge under the server name, none when the tile already shows it"
+  },
+  "mcp-server-detail-tool-badges-max-width": {
+    component: "McpServerDetail",
+    kind: "length",
+    description: "Maximum width of the annotation badges of a tool row in a row narrower than 20rem; the badges wrap inside it so the tool name keeps the rest, none keeps them on one line"
   },
   "mcp-tool-detail-title-font-size": {
     component: "McpToolDetail",
@@ -6744,6 +6674,16 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
     kind: "other",
     description: "Display of the model name at the start of the second line of an agent row, before a `\xB7` and the description; `none` by default"
   },
+  "agent-list-meta-inline-max-width": {
+    component: "AgentList",
+    kind: "length",
+    description: "Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists"
+  },
+  "agent-list-model-line-display": {
+    component: "AgentList",
+    kind: "other",
+    description: "Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column"
+  },
   "agent-list-second-line-display": {
     component: "AgentList",
     kind: "other",
@@ -6813,6 +6753,11 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
     component: "SkillCatalog",
     kind: "shadow",
     description: "Shadow of a skill card in the grid variant"
+  },
+  "skill-list-description-lines": {
+    component: "SkillCatalog",
+    kind: "number",
+    description: "Number of description lines in a skill row of the list variant, two by default; `1` keeps rows at the height of agent rows"
   },
   "skill-detail-title-font-size": {
     component: "SkillDetail",
@@ -7191,6 +7136,46 @@ var FAM_VOICE_COMPONENT_TOKENS = {
     component: "SpeakingIndicator",
     kind: "color",
     description: "Color of the square on the stop button of the speaking indicator on hover or press"
+  },
+  "speaking-indicator-stop-width": {
+    component: "SpeakingIndicator",
+    kind: "length",
+    description: "Width of the stop button of the speaking indicator; auto lets it grow to its caption"
+  },
+  "speaking-indicator-stop-padding": {
+    component: "SpeakingIndicator",
+    kind: "length",
+    description: "Padding of the stop button of the speaking indicator"
+  },
+  "speaking-indicator-stop-gap": {
+    component: "SpeakingIndicator",
+    kind: "length",
+    description: "Space between the square and the caption on the stop button of the speaking indicator"
+  },
+  "speaking-indicator-stop-bg": {
+    component: "SpeakingIndicator",
+    kind: "color",
+    description: "Background of the stop button of the speaking indicator"
+  },
+  "speaking-indicator-stop-hover-bg": {
+    component: "SpeakingIndicator",
+    kind: "color",
+    description: "Background of the stop button of the speaking indicator on hover or press"
+  },
+  "speaking-indicator-stop-shadow": {
+    component: "SpeakingIndicator",
+    kind: "shadow",
+    description: "Shadow ring of the stop button of the speaking indicator"
+  },
+  "speaking-indicator-stop-hover-shadow": {
+    component: "SpeakingIndicator",
+    kind: "shadow",
+    description: "Shadow ring of the stop button of the speaking indicator on hover"
+  },
+  "speaking-indicator-stop-caption-display": {
+    component: "SpeakingIndicator",
+    kind: "other",
+    description: "CSS display of the visible labels.stopCaption word on the stop button; none leaves only the square"
   }
 };
 
@@ -7258,6 +7243,14 @@ var FAM_INPUT_COMPONENT_TOKENS = {
     "Stroke width of the upload icon of the drop overlay"
   )
 };
+
+// package/src/theme/component-tokens.tools.ts
+var TOOL_CALL_HEADER_TOKENS = [
+  "tool-call-header-min-height",
+  "tool-call-header-padding",
+  "tool-call-header-font-size",
+  "tool-call-header-line-height"
+];
 
 // package/src/theme/component-tokens.fam-tools.ts
 var FAM_TOOLS_COMPONENT_TOKENS = {
@@ -7431,11 +7424,6 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     kind: "color",
     description: "Color of the terminal icon before the title"
   },
-  "bash-tool-icon-stroke": {
-    component: "BashTool",
-    kind: "number",
-    description: "Stroke width of the terminal icon before the title"
-  },
   "bash-tool-title-color": {
     component: "BashTool",
     kind: "color",
@@ -7445,6 +7433,106 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     component: "BashTool",
     kind: "number",
     description: "Font weight of the finished command title"
+  },
+  "bash-tool-body-bg": {
+    component: "BashTool",
+    kind: "color",
+    description: "Background of the block with the command and its output"
+  },
+  "bash-tool-body-border-top": {
+    component: "BashTool",
+    kind: "other",
+    description: "Line between the header and the block with the command, as a border shorthand"
+  },
+  "bash-tool-body-line-height": {
+    component: "BashTool",
+    kind: "length",
+    description: "Line height of the command and its output"
+  },
+  "bash-tool-body-margin": {
+    component: "BashTool",
+    kind: "length",
+    description: "Space between the edges of the card and the block with the command"
+  },
+  "bash-tool-body-padding": {
+    component: "BashTool",
+    kind: "length",
+    description: "Padding inside the block with the command and its output"
+  },
+  "bash-tool-body-radius": {
+    component: "BashTool",
+    kind: "length",
+    description: "Corner radius of the block with the command and its output"
+  },
+  "bash-tool-body-shadow": {
+    component: "BashTool",
+    kind: "shadow",
+    description: "Shadow of the block with the command, used to draw its outline"
+  },
+  "bash-tool-header-height": {
+    component: "BashTool",
+    kind: "length",
+    description: "Height of the header of a command card; auto lets it grow from its minimum height"
+  },
+  "bash-tool-output-max-height": {
+    component: "BashTool",
+    kind: "length",
+    description: "Height after which the plain text output is cut off"
+  },
+  "bash-tool-prompt-color": {
+    component: "BashTool",
+    kind: "color",
+    description: "Color of the prompt sign before the command"
+  },
+  "search-tool-header-border-bottom": {
+    component: "SearchTool",
+    kind: "other",
+    description: "Line under the header of the results panel, as a border shorthand"
+  },
+  "search-tool-header-height": {
+    component: "SearchTool",
+    kind: "length",
+    description: "Height of the header of a search card; auto lets it grow from its minimum height"
+  },
+  "search-tool-header-shadow": {
+    component: "SearchTool",
+    kind: "shadow",
+    description: "Shadow of the header of a search card, used to draw the line under it"
+  },
+  "search-tool-item-radius": {
+    component: "SearchTool",
+    kind: "length",
+    description: "Corner radius of one result in the list"
+  },
+  "search-tool-list-bg": {
+    component: "SearchTool",
+    kind: "color",
+    description: "Background of the list of results"
+  },
+  "tool-group-elapsed-color": {
+    component: "ToolGroup",
+    kind: "color",
+    description: "Color of the elapsed time next to the group label"
+  },
+  "tool-group-list-gap": {
+    component: "ToolGroup",
+    kind: "length",
+    description: "Space between the rows of the group; a length with a unit, it is also used to compute the height of a streaming list"
+  },
+  "tool-group-list-padding": {
+    component: "ToolGroup",
+    kind: "length",
+    description: "Padding around the rows of the group"
+  },
+  "tool-group-list-padding-stream": {
+    component: "ToolGroup",
+    kind: "length",
+    description: "Padding around the rows while the group is a scrolling streaming list"
+  },
+  "tool-group-stream-row-height": {
+    component: "ToolGroup",
+    kind: "length",
+    description: "Height of one row used to compute the height of a streaming list"
   }
 };
 var TOOL_ROW_BASE_CARD = ["tool-row-base-icon-size", "tool-row-base-gap"];
@@ -7462,6 +7550,16 @@ var FAM_TOOLS_TOKEN_FILES = {
     prefix: "generic-tool-",
     files: ["tools/GenericTool.module.css"],
     shared: ["tool-label-color", "tool-label-weight"]
+  },
+  BashTool: {
+    prefix: "bash-tool-",
+    files: ["tools/BashTool.module.css"],
+    shared: TOOL_CALL_HEADER_TOKENS
+  },
+  SearchTool: {
+    prefix: "search-tool-",
+    files: ["tools/SearchTool.module.css"],
+    shared: TOOL_CALL_HEADER_TOKENS
   },
   ToolGroup: {
     prefix: "tool-group-",
@@ -7581,6 +7679,11 @@ var FAM_STATUS_COMPONENT_TOKENS = {
     component: "HookActivity",
     kind: "other",
     description: "Numeric glyph variant of the hook duration, tabular figures keep columns even"
+  },
+  "hook-activity-duration-margin": {
+    component: "HookActivity",
+    kind: "length",
+    description: "Start margin of the hook duration, auto pushes it to the end of the row"
   }
 };
 var TOOL_ROW_BASE_ROW = [
@@ -7599,7 +7702,12 @@ var FAM_STATUS_TOKEN_FILES = {
   ContextEventRow: {
     prefix: "context-event-row-",
     files: ["ContextEventRow/ContextEventRow.module.css"],
-    shared: [...TOOL_ROW_BASE_ROW, "tool-row-base-label-font-weight", "tool-label-color"]
+    shared: [
+      ...TOOL_ROW_BASE_ROW,
+      "tool-row-base-label-font-weight",
+      "tool-label-color",
+      "tool-row-base-detail-color"
+    ]
   },
   HookActivity: {
     prefix: "hook-activity-",
@@ -7940,6 +8048,11 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: "duration",
     description: "Time the saved text of a memory notice takes to fade in or out"
   },
+  "memory-notice-fade-delay": {
+    component: "MemoryNotice",
+    kind: "duration",
+    description: "Pause before the saved text of a memory notice starts to fade in"
+  },
   "memory-notice-unfold-ease": {
     component: "MemoryNotice",
     kind: "other",
@@ -8094,20 +8207,10 @@ var FAM_CHAT_COMPONENT_TOKENS = {
     kind: "length",
     description: "Corner radius of a category button"
   },
-  "starter-categories-ring": {
-    component: "StarterCategories",
-    kind: "shadow",
-    description: "Inset ring that outlines every category button"
-  },
   "starter-categories-selected-bg": {
     component: "StarterCategories",
     kind: "color",
     description: "Background of the picked category button"
-  },
-  "starter-categories-selected-ring": {
-    component: "StarterCategories",
-    kind: "shadow",
-    description: "Inset ring of the picked category button, the ring of every button when unset"
   },
   "transcript-search-bg": {
     component: "TranscriptSearch",
@@ -10558,7 +10661,6 @@ var IDLE_RETURN_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.ts
 var AE_COMPONENT_TOKENS = {
-  ...TOOLS_COMPONENT_TOKENS,
   ...DIFF_COMPONENT_TOKENS,
   ...ONBOARDING_COMPONENT_TOKENS,
   "error-message-row-bg": {
@@ -11001,35 +11103,58 @@ var AI_KIT_PRIMARY_TOKENS = {
 function diff(host, kit) {
   return Object.fromEntries(Object.entries(kit).filter(([name, value]) => host[name] !== value));
 }
-var TINTED_SURFACE = "rgb(240, 240, 240)";
-var TINT_SHARE = 0.12;
-var DARKEN_STEP = 0.05;
-function tinted(color) {
-  const top = toRgba(color);
-  const bottom = toRgba(TINTED_SURFACE);
-  const mix = (over, under) => Math.round(over * TINT_SHARE + under * (1 - TINT_SHARE));
-  return `rgb(${mix(top.r, bottom.r)}, ${mix(top.g, bottom.g)}, ${mix(top.b, bottom.b)})`;
+var TINT = {
+  light: { surface: "rgb(240, 240, 240)", share: 0.15, toward: "rgb(0, 0, 0)" },
+  dark: { surface: "rgb(46, 46, 46)", share: 0.2, toward: "rgb(255, 255, 255)" }
+};
+var MIX_STEP = 0.05;
+var MANTINE_DARK_TEXT_SHADE = 4;
+function mixColors(from, to, share) {
+  const a = toRgba(from);
+  const b = toRgba(to);
+  const mix = (x, y) => Math.round(x + (y - x) * share);
+  return `rgb(${mix(a.r, b.r)}, ${mix(a.g, b.g)}, ${mix(a.b, b.b)})`;
 }
-function readsOnTint(color) {
-  return contrastRatio(color, tinted(color)) >= TEXT_CONTRAST;
+function readsOnTint(color, scheme) {
+  const { surface, share } = TINT[scheme];
+  return contrastRatio(color, mixColors(surface, color, share)) >= TEXT_CONTRAST;
+}
+function closestReadable(start, end, scheme) {
+  for (let share = MIX_STEP; share < 1; share += MIX_STEP) {
+    const color = mixColors(start, end, share);
+    if (readsOnTint(color, scheme)) {
+      return color;
+    }
+  }
+  return void 0;
+}
+function readableTextColor(name, shades, from, scheme) {
+  const step = scheme === "light" ? 1 : -1;
+  for (let index = from; index >= 0 && index <= 9; index += step) {
+    if (!readsOnTint(shades[index], scheme)) {
+      continue;
+    }
+    if (index === from) {
+      return void 0;
+    }
+    return closestReadable(shades[index - step], shades[index], scheme) ?? `var(--mantine-color-${name}-${index})`;
+  }
+  const last = shades[scheme === "light" ? 9 : 0];
+  return closestReadable(last, TINT[scheme].toward, scheme) ?? TINT[scheme].toward;
 }
 function getAiKitReadableTextColors(theme) {
-  const from = getPrimaryShade(theme, "light");
-  const result = {};
+  const result = { light: {}, dark: {} };
+  const from = { light: getPrimaryShade(theme, "light"), dark: MANTINE_DARK_TEXT_SHADE };
   for (const [name, shades] of Object.entries(theme.colors)) {
     if (name === "dark" || !shades) {
       continue;
     }
-    const shade = shades.findIndex((color, index) => index >= from && readsOnTint(color));
-    if (shade !== -1) {
-      result[`--mantine-color-${name}-text`] = `var(--mantine-color-${name}-${shade})`;
-      continue;
+    for (const scheme of ["light", "dark"]) {
+      const color = readableTextColor(name, shades, from[scheme], scheme);
+      if (color) {
+        result[scheme][`--mantine-color-${name}-text`] = color;
+      }
     }
-    let amount = DARKEN_STEP;
-    while (amount < 1 && !readsOnTint(darken(shades[9], amount))) {
-      amount += DARKEN_STEP;
-    }
-    result[`--mantine-color-${name}-text`] = darken(shades[9], amount);
   }
   return result;
 }
@@ -11059,16 +11184,19 @@ function getAiKitCssVariables(hostTheme, kitTheme, tokens) {
     });
   }
   const textColors = getAiKitReadableTextColors(kitTheme);
-  const anchor = textColors[`--mantine-color-${kitTheme.primaryColor}-text`];
-  const readable = anchor ? { ...textColors, "--mantine-color-anchor": anchor } : textColors;
+  const anchor = textColors.light[`--mantine-color-${kitTheme.primaryColor}-text`];
+  const readable = {
+    light: anchor ? { ...textColors.light, "--mantine-color-anchor": anchor } : textColors.light,
+    dark: textColors.dark
+  };
   const primaryAliases = primaryChanged ? Object.fromEntries(
     Object.entries(kit.variables).filter(([name]) => name.startsWith("--mantine-primary-color"))
   ) : {};
-  const light = { ...diff(host.light, kit.light), ...readable };
-  const dark = diff(host.dark, kit.dark);
+  const light = { ...diff(host.light, kit.light), ...readable.light };
+  const dark = { ...diff(host.dark, kit.dark), ...readable.dark };
   for (const name of Object.keys({ ...light, ...dark })) {
-    light[name] = readable[name] ?? kit.light[name];
-    dark[name] = kit.dark[name];
+    light[name] = readable.light[name] ?? kit.light[name];
+    dark[name] = readable.dark[name] ?? kit.dark[name];
   }
   if (primaryChanged && tokens?.["accent-contrast"] === void 0) {
     light["--ae-accent-contrast"] = kit.light["--mantine-primary-color-contrast"];
@@ -12112,6 +12240,18 @@ var AE_TOKEN_META = {
     false,
     "Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color"
   ),
+  "button-fill": token3(
+    "action",
+    "color",
+    false,
+    "Fill of a filled primary Button; unset by default, where it is the primary fill. In the Default look the kit sets a darker primary shade here when white text on the host shade is under 4.5:1"
+  ),
+  "button-fill-hover": token3(
+    "action",
+    "color",
+    false,
+    "Hover fill of a filled primary Button; unset by default, where it is the primary hover fill"
+  ),
   "tint-hover-mix": token3(
     "action",
     "length",
@@ -12697,6 +12837,8 @@ var AE_TOKENS = [
   "button-quiet-font-weight",
   "button-disabled-bg",
   "button-disabled-color",
+  "button-fill",
+  "button-fill-hover",
   "tint-hover-mix",
   "row-hover-bg",
   "row-selected-bg",

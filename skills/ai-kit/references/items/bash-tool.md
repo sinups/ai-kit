@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-Render a command tool card. Provide input.command and optional output.stdout; use input.approval for the footer.
+Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text clipped at 80px (120px in Modern) with no way to expand it, and ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.
 
 ### Examples
 
@@ -48,6 +48,20 @@ Render a command tool card. Provide input.command and optional output.stdout; us
 <BashTool
   part={part}
 />
+```
+
+#### Colors, exit code and copy
+
+```tsx
+const part = {
+  type: "tool-Bash",
+  toolCallId: "bash-rich",
+  state: "output-available",
+  input: { command: "yarn test src/upload" },
+  output: { stdout: testOutputWithAnsiColors, exitCode: 1, durationMs: 2410 },
+};
+
+<BashTool part={part} formatOutput withOutputMeta />
 ```
 
 #### Running state
@@ -72,7 +86,12 @@ const approvalPart = {
   state: "input-available",
   input: {
     command: "pnpm test --filter ./apps/web -- --runInBand",
-    approval: { labels: { approve: "Run", reject: "Skip" } },
+    approval: {
+      reason: "Runs the web test suite",
+      labels: { approve: "Run", reject: "Skip" },
+      onApprove: () => runCommand(),
+      onReject: () => skipCommand(),
+    },
   },
 };
 
@@ -105,16 +124,18 @@ const approvalPart = {
 ### Motion
 
 - While the command runs the header shimmers and a small spinner turns at the end of it
-- With `prefers-reduced-motion` the shimmer becomes plain muted text; the spinner is an inline animation and keeps turning
+- With `prefers-reduced-motion` the shimmer becomes plain muted text and the spinner stops
 
 ### Responsive behavior
 
 - The header is one line cut with an ellipsis; the command itself breaks anywhere so long paths never push the card wider
-- Plain output is clipped at 80px; rich output wraps and keeps the last `maxOutputLines` visible until expanded
+- Plain output is clipped at 80px (120px in Modern) and cannot be expanded; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all
+- Modern: a 16px terminal icon before the title and the command in an inset well
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - The command is read from `part.input.command`; output from `part.output` as a string or as `{ stdout, stderr, exitCode, durationMs }` (snake_case keys work too), `outputTail` while streaming
+- Plain output drops ANSI colors; pass `formatOutput` to keep them and `withOutputMeta` to show the exit code, so a failure reads at a glance
 - Set `commandSummary="full"` when the program names alone (`ls, grep`) are not enough to tell calls apart
-- Approval lives in `part.input.approval` with `onApprove` / `onReject` – it is host data, not something the model sends
+- Approval lives in `part.input.approval` with `onApprove` / `onReject` and a `reason` – it is host data, not something the model sends

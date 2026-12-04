@@ -1,6 +1,15 @@
 .root {
+  --skill-list-description-lines: var(
+    --ae-skill-list-description-lines,
+    var(--ae-entity-list-description-lines)
+  );
+
   width: 100%;
   min-width: 0;
+}
+
+.list {
+  --ae-entity-list-description-lines: var(--skill-list-description-lines);
 }
 
 .tag {
@@ -71,6 +80,7 @@
   --ae-skill-card-description-line-height: var(--ae-line-height-xs);
   --ae-skill-detail-title-font-size: rem(15px);
   --ae-skill-detail-title-line-height: rem(24px);
+  --ae-skill-list-description-lines: 1;
 }
 
 .cardTitle {

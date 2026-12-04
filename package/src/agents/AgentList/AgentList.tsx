@@ -234,9 +234,12 @@ export const AgentList = memo(function AgentList({
               agent.description ? (
                 <span className={classes.secondLine}>
                   <span className={classes.inlineMeta}>{modelLabel}</span>
+                  <span className={classes.separator} aria-hidden="true" />
                   {agent.description}
                 </span>
-              ) : undefined
+              ) : (
+                <span className={classes.modelLine}>{modelLabel}</span>
+              )
             }
             actions={getActions(agent)}
             labels={{ actions: `${labels.actions}: ${agent.displayName || agent.name}` }}
@@ -251,12 +254,7 @@ export const AgentList = memo(function AgentList({
               </Group>
             }
             meta={
-              <Text
-                component="span"
-                size="xs"
-                c="dimmed"
-                className={agent.description ? classes.columnMeta : undefined}
-              >
+              <Text component="span" size="xs" c="dimmed" className={classes.columnMeta}>
                 {modelLabel}
               </Text>
             }

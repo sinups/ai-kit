@@ -117,4 +117,11 @@ describe('ContextEventRow/ContextEventRow', () => {
     expect(screen.getByText('notebook')).toBeInTheDocument();
     expect(screen.getByText('analysis.ipynb')).toBeInTheDocument();
   });
+
+  it('keeps the object stronger than the muted verb in Modern', () => {
+    const css = readFileSync(join(__dirname, 'ContextEventRow.module.css'), 'utf8');
+    expect(css).toMatch(
+      /--ae-tool-label-color: var\(--ae-fg-muted\);\s*--ae-tool-row-base-detail-color: var\(--ae-fg\);/
+    );
+  });
 });

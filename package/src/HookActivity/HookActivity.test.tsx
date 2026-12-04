@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { HookActivity } from './HookActivity';
@@ -146,5 +148,24 @@ describe('HookActivity/HookActivity', () => {
       />
     );
     expect(screen.getByText('Stop: hook error')).toBeInTheDocument();
+  });
+
+  it('puts the duration at the end of the hook row in Modern only', () => {
+    const css = readFileSync(join(__dirname, 'HookActivity.module.css'), 'utf8');
+    expect(css).toMatch(
+      /\.duration \{[^}]*margin-inline-start: var\(--ae-hook-activity-duration-margin, 0\);/
+    );
+    expect(css).toMatch(
+      /:global\(\.ae-look-modern\) \{[^}]*--ae-hook-activity-duration-margin: auto;/
+    );
+    render(
+      <HookActivity
+        event="PostToolUse"
+        status="done"
+        hooks={[{ name: 'lint.sh', durationMs: 35 }]}
+        defaultExpanded
+      />
+    );
+    expect(screen.getByText('35ms').className).toMatch(/duration/);
   });
 });

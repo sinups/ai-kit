@@ -90,7 +90,7 @@ The detail pane of a past session before it is resumed: a title, a line of stats
 
 ### Accessibility
 
-- The title is a heading; the stats are plain text and read without their icons
+- The title is a heading; the stats are plain text and read without their icons, and the Modern middle dot between them is silent for screen readers
 - While loading, the skeleton container has `aria-busy`; an error is an `Alert` with a Retry button
 - Messages render through `MessageList`, so they keep the same structure as the live chat
 
@@ -101,7 +101,7 @@ The detail pane of a past session before it is resumed: a title, a line of stats
 ### Responsive behavior
 
 - Below 26rem of its own width the Resume and Export buttons move under the title, which keeps the full width
-- Stats wrap onto more lines in a narrow pane
+- Stats wrap onto more lines in a narrow pane; in the Modern look the wrapped lines sit 2px apart (`--ae-session-preview-meta-row-gap`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

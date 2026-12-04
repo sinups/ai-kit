@@ -119,6 +119,11 @@ export const FAM_STATUS_COMPONENT_TOKENS = {
     kind: 'other',
     description: 'Numeric glyph variant of the hook duration, tabular figures keep columns even',
   },
+  'hook-activity-duration-margin': {
+    component: 'HookActivity',
+    kind: 'length',
+    description: 'Start margin of the hook duration, auto pushes it to the end of the row',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 const TOOL_ROW_BASE_ROW = [
@@ -138,7 +143,12 @@ export const FAM_STATUS_TOKEN_FILES: AeComponentTokenFiles = {
   ContextEventRow: {
     prefix: 'context-event-row-',
     files: ['ContextEventRow/ContextEventRow.module.css'],
-    shared: [...TOOL_ROW_BASE_ROW, 'tool-row-base-label-font-weight', 'tool-label-color'],
+    shared: [
+      ...TOOL_ROW_BASE_ROW,
+      'tool-row-base-label-font-weight',
+      'tool-label-color',
+      'tool-row-base-detail-color',
+    ],
   },
   HookActivity: {
     prefix: 'hook-activity-',

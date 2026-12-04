@@ -1,8 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button } from "@mantine/core";
-import { ElicitationForm, SubagentTool, ToolGroup } from "@sinups/ai-kit";
+import { Button, Stack } from "@mantine/core";
+import {
+  BashTool,
+  ElicitationForm,
+  SubagentTool,
+  ToolGroup,
+  ToolRenderer,
+  type ToolPart,
+} from "@sinups/ai-kit";
 import { noop, PreviewControls } from "@/app/components/previews/frames";
 
 const nestedTools = [
@@ -77,6 +84,76 @@ const agentStopped = {
   input: { description: "Audit the tool rows" },
 };
 
+const failedTestOutput = [
+  " \u001b[32m✓\u001b[39m src/upload/client.test.ts \u001b[2m(12 tests)\u001b[22m",
+  " \u001b[31m✗\u001b[39m src/upload/retry.test.ts \u001b[2m(5 tests | 1 failed)\u001b[22m",
+  "",
+  " Tests  \u001b[31m1 failed\u001b[39m | \u001b[32m16 passed\u001b[39m (17)",
+].join("\n");
+
+const rendererParts: ToolPart[] = [
+  {
+    type: "tool-Grep",
+    toolCallId: "grep-1",
+    state: "output-available",
+    input: { pattern: "refreshToken", path: "src" },
+    output: { numFiles: 2, filenames: ["src/upload/client.ts", "src/auth/session.ts"] },
+  },
+  {
+    type: "tool-Bash",
+    toolCallId: "bash-1",
+    state: "output-available",
+    input: { command: "yarn test src/upload" },
+    output: { stdout: failedTestOutput, exitCode: 1, durationMs: 2_410 },
+  },
+  {
+    type: "tool-Edit",
+    toolCallId: "edit-1",
+    state: "output-available",
+    input: {
+      file_path: "src/upload/client.ts",
+      old_string: "const token = await api.refresh(session.refreshToken);",
+      new_string:
+        "const token = await withRetry(() => api.refresh(session.refreshToken), DEFAULT_RETRY);",
+    },
+    output: "File updated",
+  },
+  {
+    type: "tool-mcp__postgres__query",
+    toolCallId: "mcp-1",
+    state: "output-available",
+    input: { sql: "select count(*) from uploads where status = 'failed'" },
+    output: [{ type: "text", text: '[{"count": 17}]' }],
+  },
+  {
+    type: "tool-Deploy",
+    toolCallId: "deploy-1",
+    state: "input-available",
+    input: { environment: "staging" },
+  },
+];
+
+const bashRichPart: ToolPart = {
+  type: "tool-Bash",
+  toolCallId: "bash-rich",
+  state: "output-available",
+  input: { command: "yarn test src/upload" },
+  output: { stdout: failedTestOutput, exitCode: 1, durationMs: 2_410 },
+};
+
+const bashApprovalPart: ToolPart = {
+  type: "tool-Bash",
+  toolCallId: "bash-3",
+  state: "input-available",
+  input: {
+    command: "pnpm test --filter ./apps/web -- --runInBand",
+    approval: {
+      reason: "Runs the web test suite",
+      labels: { approve: "Run", reject: "Skip" },
+    },
+  },
+};
+
 const deploySchema = {
   type: "object" as const,
   properties: {
@@ -118,6 +195,23 @@ function ElicitationAnswerPreview() {
 
 export function renderFamToolsPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "ToolRenderer":
+    case "ToolRenderer/built-in":
+      return (
+        <Stack gap={4} className="w-full max-w-2xl">
+          {rendererParts.map((part) => (
+            <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
+          ))}
+        </Stack>
+      );
+    case "BashTool/approval":
+      return <BashTool part={bashApprovalPart} />;
+    case "BashTool/rich":
+      return (
+        <div className="w-full max-w-xl">
+          <BashTool part={bashRichPart} formatOutput withOutputMeta />
+        </div>
+      );
     case "ToolGroup/open":
       return (
         <ToolGroup

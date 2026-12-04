@@ -36,7 +36,7 @@ export function Example() {
 
 ### Notes
 
-Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. `status` is `running` (a spiral loader and a shimmering title, the row cannot be opened), `done`, `blocked` (shield icon and the reason in the warning color) or `error` (warning icon, the reason and per-hook errors in the danger color). A finished row with a `reason` or `hooks` is a button that unfolds them: each hook shows its name, cut with an ellipsis and a `title`, its duration and its error. Blocked and failed rows open on their own, also when the same row first rendered as `running` and then turned `blocked` or `error`; `defaultExpanded` overrides that, and `expanded` with `onExpandedChange` controls it. Titles come from function labels (`running`, `done`, `blocked`, `error`); with no `hooks` the finished title is `Ran Stop hooks` rather than a count of zero, and `getHookActivityTitle` returns the same text for use elsewhere. In the Modern look the row shares the grid of ThinkingTool and other tool rows (32px, 16px icon, chevron on hover or focus), the details line up with the title on a thin divider-colored rail that runs down from the hook icon, and each duration follows its hook name in tabular figures. MessageList renders it automatically for a `{ type: "hook-activity", event, status, hooks?, reason? }` part. To configure hooks rather than display their runs, use HooksPanel.
+Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. `status` is `running` (a spiral loader and a shimmering title, the row cannot be opened), `done`, `blocked` (shield icon and the reason in the warning color) or `error` (warning icon, the reason and per-hook errors in the danger color). A finished row with a `reason` or `hooks` is a button that unfolds them: each hook shows its name, cut with an ellipsis and a `title`, its duration and its error. Blocked and failed rows open on their own, also when the same row first rendered as `running` and then turned `blocked` or `error`; `defaultExpanded` overrides that, and `expanded` with `onExpandedChange` controls it. Titles come from function labels (`running`, `done`, `blocked`, `error`); with no `hooks` the finished title is `Ran Stop hooks` rather than a count of zero, and `getHookActivityTitle` returns the same text for use elsewhere. In the Modern look the row shares the grid of ThinkingTool and other tool rows (32px, 16px icon, chevron on hover or focus), the details line up with the title on a thin rail at 12% ink that runs down from the hook icon, and each duration sits at the end of its row in tabular figures. In Default the duration follows the hook name. MessageList renders it automatically for a `{ type: "hook-activity", event, status, hooks?, reason? }` part. To configure hooks rather than display their runs, use HooksPanel.
 
 ### Examples
 
@@ -44,27 +44,58 @@ Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `St
 
 ```tsx
 <HookActivity event="PreToolUse" status="running" />
-<HookActivity event="PostToolUse" status="done" hooks={[{ name: "npm run lint -- --fix", durationMs: 1_840 }]} />
-<HookActivity event="PreToolUse" status="blocked" reason="Writes outside the workspace are not allowed" />
-<HookActivity event="Stop" status="error" hooks={[{ name: "./hooks/notify.sh", error: "Command timed out after 5s" }]} />
+<HookActivity
+  event="PostToolUse"
+  status="done"
+  hooks={[
+    { name: "npm run lint -- --fix", durationMs: 1_840 },
+    { name: "./scripts/format.sh", durationMs: 420 },
+  ]}
+/>
+<HookActivity
+  event="PreToolUse"
+  status="blocked"
+  reason="Writes outside the workspace are not allowed: /etc/hosts"
+  hooks={[{ name: "./hooks/guard-paths.sh", durationMs: 35 }]}
+/>
+<HookActivity
+  event="Stop"
+  status="error"
+  hooks={[{ name: "./hooks/notify.sh", durationMs: 5_000, error: "Command timed out after 5s" }]}
+/>
 ```
 
 #### Running, then blocked
 
 ```tsx
+const [run, setRun] = useState(0);
 const [status, setStatus] = useState<HookActivityStatus>("running");
 
 useEffect(() => {
   const id = window.setTimeout(() => setStatus("blocked"), 1600);
   return () => window.clearTimeout(id);
-}, []);
+}, [run]);
 
-<HookActivity
-  event="PreToolUse"
-  status={status}
-  reason={status === "blocked" ? "Writes outside the workspace are not allowed: /etc/hosts" : undefined}
-  hooks={[{ name: "./hooks/guard-paths.sh", durationMs: 35 }]}
-/>
+<Stack gap="md">
+  <Button
+    size="compact-sm"
+    variant="default"
+    disabled={status === "running"}
+    onClick={() => {
+      setStatus("running");
+      setRun((value) => value + 1);
+    }}
+  >
+    Run the hook again
+  </Button>
+  <HookActivity
+    key={run}
+    event="PreToolUse"
+    status={status}
+    reason={status === "blocked" ? "Writes outside the workspace are not allowed: /etc/hosts" : undefined}
+    hooks={[{ name: "./hooks/guard-paths.sh", durationMs: 35 }]}
+  />
+</Stack>
 ```
 
 ### Props
@@ -92,7 +123,7 @@ useEffect(() => {
 - The outcome is in the title text (`Blocked by PreToolUse hook`), with an icon, not color alone
 - The row is a button with `aria-expanded` when it has details; closed details are `inert`
 - A cut hook name keeps the full name in its `title`
-- In Default the blocked reason uses the warning color, which is lighter than 4.5:1 on white; Modern uses a darker warning
+- The blocked reason uses the warning color and errors the danger color; both keep at least 4.5:1 on the surface in light and dark
 
 ### Motion
 

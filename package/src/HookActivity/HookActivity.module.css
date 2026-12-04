@@ -16,16 +16,19 @@
 }
 
 .duration {
+  flex-shrink: 0;
+  margin-inline-start: var(--ae-hook-activity-duration-margin, 0);
   font-variant-numeric: var(--ae-hook-activity-duration-numeric, normal);
 }
 
 :global(.ae-look-modern) {
   --ae-hook-activity-icon-color: var(--ae-icon-idle);
   --ae-hook-activity-rail-offset: rem(15px);
-  --ae-hook-activity-rail: rem(1px) solid var(--ae-divider);
+  --ae-hook-activity-rail: rem(1px) solid alpha(var(--ae-fg), 0.12);
   --ae-hook-activity-details-indent: rem(18px);
   --ae-hook-activity-details-padding-end: rem(4px);
   --ae-hook-activity-duration-numeric: tabular-nums;
+  --ae-hook-activity-duration-margin: auto;
 
   &
     .root:where(

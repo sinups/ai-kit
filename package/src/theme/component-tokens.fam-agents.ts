@@ -79,6 +79,18 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
     description:
       'Display of the model name at the start of the second line of an agent row, before a `·` and the description; `none` by default',
   },
+  'agent-list-meta-inline-max-width': {
+    component: 'AgentList',
+    kind: 'length',
+    description:
+      'Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists',
+  },
+  'agent-list-model-line-display': {
+    component: 'AgentList',
+    kind: 'other',
+    description:
+      'Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column',
+  },
   'agent-list-second-line-display': {
     component: 'AgentList',
     kind: 'other',
@@ -152,6 +164,12 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
     kind: 'shadow',
     description: 'Shadow of a skill card in the grid variant',
   },
+  'skill-list-description-lines': {
+    component: 'SkillCatalog',
+    kind: 'number',
+    description:
+      'Number of description lines in a skill row of the list variant, two by default; `1` keeps rows at the height of agent rows',
+  },
   'skill-detail-title-font-size': {
     component: 'SkillDetail',
     kind: 'length',
@@ -178,9 +196,13 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
     files: ['agents/AgentDetail/AgentDetail.module.css', 'agents/AgentDetail/AgentDetail.tsx'],
   },
   SkillCatalog: {
-    prefix: 'skill-card-',
+    prefix: 'skill-',
     files: ['skills/Skills.module.css', 'skills/SkillCatalog.tsx'],
-    shared: ['skill-detail-title-font-size', 'skill-detail-title-line-height'],
+    shared: [
+      'skill-detail-title-font-size',
+      'skill-detail-title-line-height',
+      'entity-list-description-lines',
+    ],
   },
   SkillDetail: {
     prefix: 'skill-detail-',
@@ -198,6 +220,8 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
       'skill-card-selected-tint',
       'skill-card-description-font-size',
       'skill-card-description-line-height',
+      'skill-list-description-lines',
+      'entity-list-description-lines',
     ],
   },
 };

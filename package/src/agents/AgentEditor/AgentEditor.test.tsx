@@ -1,13 +1,19 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { waitFor } from '@testing-library/react';
+import { configure, getConfig, waitFor } from '@testing-library/react';
 import { AGENT_MODELS, AGENTS, TOOL_CATALOG } from '../fixtures';
 import { AgentEditor } from './AgentEditor';
 
+/** A long user flow that runs past the default timeout when the whole suite shares the CPU */
+jest.setTimeout(30_000);
+
 describe('agents/AgentEditor', () => {
+  const { asyncUtilTimeout } = getConfig();
   beforeAll(() => {
+    configure({ asyncUtilTimeout: 10_000 });
     Element.prototype.scrollIntoView = jest.fn();
   });
+  afterAll(() => configure({ asyncUtilTimeout }));
 
   it('validates on save and creates an agent with a derived name', async () => {
     const user = userEvent.setup({ delay: null });

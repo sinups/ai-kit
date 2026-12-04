@@ -43,6 +43,12 @@ export const FAM_MCP_COMPONENT_TOKENS = {
     description:
       'Display of the transport glyph inside the transport badge under the server name, none when the tile already shows it',
   },
+  'mcp-server-detail-tool-badges-max-width': {
+    component: 'McpServerDetail',
+    kind: 'length',
+    description:
+      'Maximum width of the annotation badges of a tool row in a row narrower than 20rem; the badges wrap inside it so the tool name keeps the rest, none keeps them on one line',
+  },
   'mcp-tool-detail-title-font-size': {
     component: 'McpToolDetail',
     kind: 'length',

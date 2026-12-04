@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Button, Stack } from '@mantine/core';
+import { Button, Group, Stack, Text } from '@mantine/core';
 import {
   ContextEventRow,
   HookActivity,
@@ -48,7 +48,7 @@ function HookActivityLivePreview() {
   }, [run]);
 
   return (
-    <Stack gap="xs" className="w-full">
+    <Stack gap="md" className="w-full">
       <PreviewControls justify="flex-start">
         <Button
           size="compact-sm"
@@ -87,28 +87,32 @@ export function renderFamStatusPreview(previewId: string): ReactNode | undefined
       return <HookActivityLivePreview />;
     case 'TextShimmer/inline':
       return (
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-foreground/70">Status</span>
-          <TextShimmer as="span" duration={1.4}>
-            Syncing metadata
-          </TextShimmer>
-        </div>
+        <Group gap={8}>
+          <Text size="sm" c="dimmed">
+            Status
+          </Text>
+          <Text size="sm" span>
+            <TextShimmer as="span" duration={1.4}>
+              Syncing metadata
+            </TextShimmer>
+          </Text>
+        </Group>
       );
     case 'TextShimmer/delayed':
       return (
-        <div className="text-sm">
+        <Text size="sm">
           <TextShimmer as="span" duration={2.2} delay={0.6}>
             Calculating risk score
           </TextShimmer>
-        </div>
+        </Text>
       );
     case 'TextShimmer/fast':
       return (
-        <div className="text-sm">
+        <Text size="sm">
           <TextShimmer as="span" duration={0.9}>
             Rapid sync
           </TextShimmer>
-        </div>
+        </Text>
       );
     default:
       return undefined;

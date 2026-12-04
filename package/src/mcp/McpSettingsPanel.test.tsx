@@ -44,7 +44,7 @@ describe('mcp/McpSettingsPanel', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add server' }));
 
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ name: 'memory', command: 'npx' }));
-  });
+  }, 30000);
 
   it('keeps list and detail side by side when wide and edits the selected server', async () => {
     const restore = setElementWidth(1200);

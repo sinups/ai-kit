@@ -129,6 +129,7 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
 
   const updated = formatMemoryUpdatedAt(file.updatedAt, now ?? Date.now(), locale);
   const FileIcon = file.scope === 'agent' ? IconRobot : IconFileText;
+  const fileName = getMemoryFileName(file.path);
 
   return (
     <Stack
@@ -143,8 +144,13 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
             <span className={detailClasses.tile}>
               <FileIcon size={20} className={cx(classes.icon, detailClasses.icon)} />
             </span>
-            <Title order={3} size="h4" className={cx(classes.title, detailClasses.title)}>
-              {getMemoryFileName(file.path)}
+            <Title
+              order={3}
+              size="h4"
+              title={fileName}
+              className={cx(classes.title, detailClasses.title)}
+            >
+              {fileName}
             </Title>
           </Group>
           <Badge variant="light" color="gray" className={classes.badge}>

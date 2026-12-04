@@ -156,7 +156,7 @@ Pass `actions` to turn the first click into a fan of round buttons that leave th
 ### Motion
 
 - The panel scales and fades from its corner over 200 ms and closes over 150 ms; ease-out by default, the kit curve `--ae-ease` in the Modern look
-- The button shrinks slightly while pressed and its icon gives way to the close mark over 200 ms; in the Modern look both run on `--ae-ease`
+- The button shrinks slightly while pressed and its icon gives way to the close mark over 200 ms; in the Modern look both run on `--ae-ease` and the press settles back without springing past its size
 - Actions fan out one after another, or all at once with `actionsMotion="together"`; `pulse` and `iconAnimation` add looping effects on the closed button
 - With `prefers-reduced-motion` the panel, actions, pulse and icon animations switch instantly or stop
 

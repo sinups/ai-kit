@@ -121,7 +121,8 @@ Show one MCP server: name, transport, scope, version and status with Authenticat
 ### Responsive behavior
 
 - Below 480 px of its own width tab icons are hidden and the configuration switches to a vertical list
-- The tab bar scrolls sideways instead of wrapping; long names, commands, URLs and errors wrap anywhere
+- The tab bar scrolls sideways instead of wrapping and fades out at the edge that has more tabs behind it; long names, commands, URLs and errors wrap anywhere
+- In a tool row narrower than 20rem the Default look moves the annotation badges under the tool name; Modern keeps them on the right and wraps them inside 40% of the row, so the name keeps two readable lines
 - In Modern the name sits next to a 40 px transport tile and reads 15 px
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 

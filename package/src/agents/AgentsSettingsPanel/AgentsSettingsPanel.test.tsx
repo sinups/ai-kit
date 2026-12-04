@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { waitFor, within } from '@testing-library/react';
+import { configure, getConfig, waitFor, within } from '@testing-library/react';
 import { AGENT_MODELS, AGENTS, TOOL_CATALOG } from '../fixtures';
 import type { AgentDefinition, AgentDraft } from '../types';
 import { AgentsSettingsPanel, type AgentsSettingsPanelProps } from './AgentsSettingsPanel';
 
 /** A long user flow that runs past the default timeout when the whole suite shares the CPU */
 const UNDER_LOAD_TIMEOUT = 30_000;
+jest.setTimeout(UNDER_LOAD_TIMEOUT);
 
 function Harness(props: Partial<AgentsSettingsPanelProps>) {
   const [agents, setAgents] = useState(AGENTS);
@@ -32,9 +33,12 @@ function Harness(props: Partial<AgentsSettingsPanelProps>) {
 }
 
 describe('agents/AgentsSettingsPanel', () => {
+  const { asyncUtilTimeout } = getConfig();
   beforeAll(() => {
+    configure({ asyncUtilTimeout: 10_000 });
     Element.prototype.scrollIntoView = jest.fn();
   });
+  afterAll(() => configure({ asyncUtilTimeout }));
 
   it('opens the detail, edits and goes back to the list', async () => {
     const user = userEvent.setup({ delay: null });

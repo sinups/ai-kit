@@ -144,7 +144,7 @@ export const guides: UnitGuides = {
       "Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content",
       "It stays hidden until the first measurement, so the layout doesn't jump",
       "`SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall",
-      "Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when no other `SettingsSection` stands beside it), every section after the first starts 24 px lower so its heading reads as a new group rather than another row, and the description sits right under each row label; Default keeps its sizes",
+      "Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when no other `SettingsSection` stands beside it), every section after the first starts 24 px lower so its heading reads as a new group rather than another row (both rules see `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` counts as lone and gets no extra gap), and the description sits right under each row label; Default keeps its sizes",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -153,6 +153,7 @@ export const guides: UnitGuides = {
       "Use `fill` for sections that scroll themselves, such as a `MasterDetail` list",
       "The layout draws no card of its own – put it in a page, a `SettingsModal` or a host panel; give the parent a height",
       "One heading per section: don't add a `SettingsSection` title that repeats the navigation label of a section with a single group",
+      "Render `SettingsSection` elements as direct siblings; for conditional sections use `{cond && <SettingsSection …/>}` instead of wrapping each in a `div`, or Modern loses the gap between groups",
     ],
   },
   SettingsModal: {
@@ -167,7 +168,7 @@ export const guides: UnitGuides = {
     responsive: [
       "Measures its own width: below `breakpoint` (900 px), or with `compact`, the inspector moves into a drawer",
       "When wide, the inspector takes `defaultSize` percent of the width and can be dragged; dragging it below 240 px closes it",
-      "The line under the tabs and the splitter line follow the chat header: 1 px border in Default, 0.5 px hairline in Modern",
+      "The line under the tabs matches the chat header border: 1 px `--ae-border` in both looks. The splitter is 1 px in Default and the theme divider width (0.5 px) in Modern",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -296,7 +297,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ChatInspectorLayout",
       description:
-        "Modern: the tab line and the splitter are 0.5px hairlines like the chat header. The docs example moves the inspector into a drawer on a phone instead of squeezing the chat",
+        "Modern: the splitter is a 0.5px hairline; the tab line stays a 1px border like the chat header. The docs example moves the inspector into a drawer on a phone instead of squeezing the chat",
     },
     {
       name: "ValidationErrorsList",

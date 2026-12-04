@@ -103,7 +103,8 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "Below 480 px of its own width tab icons are hidden and the configuration switches to a vertical list",
-      "The tab bar scrolls sideways instead of wrapping; long names, commands, URLs and errors wrap anywhere",
+      "The tab bar scrolls sideways instead of wrapping and fades out at the edge that has more tabs behind it; long names, commands, URLs and errors wrap anywhere",
+      "In a tool row narrower than 20rem the Default look moves the annotation badges under the tool name; Modern keeps them on the right and wraps them inside 40% of the row, so the name keeps two readable lines",
       "In Modern the name sits next to a 40 px transport tile and reads 15 px",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -190,7 +191,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerDetail",
       description:
-        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server",
+        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server",
     },
     {
       name: "McpToolDetail",
@@ -205,7 +206,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpDiscoveredServers",
       description:
-        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target",
+        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button that keeps its surface while disabled or loading. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target",
     },
     {
       name: "McpConfigWarnings",
@@ -242,6 +243,7 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "McpSettingsPanel/states": "460px",
+  "mcp-server-detail": "480px",
   "McpServerDetail/loading": "380px",
   "McpServerDetail/expandable": "620px",
 };

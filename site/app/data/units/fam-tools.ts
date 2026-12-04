@@ -291,9 +291,120 @@ export function Example() {
       },
     ],
   },
+  {
+    name: 'BashTool',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content:
+          'import { BashTool } from "@sinups/ai-kit";\n\n' +
+          'const part = {\n' +
+          '  type: "tool-Bash",\n' +
+          '  toolCallId: "bash-1",\n' +
+          '  state: "output-available",\n' +
+          '  input: { command: "ls -la" },\n' +
+          '  output: { stdout: "app\\nlib\\nREADME.md" },\n' +
+          '};\n\n' +
+          'export function Example() {\n' +
+          '  return <BashTool part={part} />;\n' +
+          '}',
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text clipped at 80px (120px in Modern) with no way to expand it, and ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
+      },
+      {
+        type: 'example',
+        title: 'Terminal card',
+        previewId: 'BashTool/terminal',
+        code: `<BashTool
+  part={part}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Colors, exit code and copy',
+        previewId: 'BashTool/rich',
+        code:
+          'const part = {\n' +
+          '  type: "tool-Bash",\n' +
+          '  toolCallId: "bash-rich",\n' +
+          '  state: "output-available",\n' +
+          '  input: { command: "yarn test src/upload" },\n' +
+          '  output: { stdout: testOutputWithAnsiColors, exitCode: 1, durationMs: 2410 },\n' +
+          '};\n\n' +
+          '<BashTool part={part} formatOutput withOutputMeta />',
+      },
+      {
+        type: 'example',
+        title: 'Running state',
+        previewId: 'BashTool/pending',
+        code:
+          'const pendingPart = {\n' +
+          '  type: "tool-Bash",\n' +
+          '  toolCallId: "bash-2",\n' +
+          '  state: "input-streaming",\n' +
+          '  input: { command: "git status" },\n' +
+          '};\n\n' +
+          '<BashTool part={pendingPart} />',
+      },
+      {
+        type: 'example',
+        title: 'Approval footer',
+        previewId: 'BashTool/approval',
+        code:
+          'const approvalPart = {\n' +
+          '  type: "tool-Bash",\n' +
+          '  toolCallId: "bash-3",\n' +
+          '  state: "input-available",\n' +
+          '  input: {\n' +
+          '    command: "pnpm test --filter ./apps/web -- --runInBand",\n' +
+          '    approval: {\n' +
+          '      reason: "Runs the web test suite",\n' +
+          '      labels: { approve: "Run", reject: "Skip" },\n' +
+          '      onApprove: () => runCommand(),\n' +
+          '      onReject: () => skipCommand(),\n' +
+          '    },\n' +
+          '  },\n' +
+          '};\n\n' +
+          '<BashTool part={approvalPart} />',
+      },
+    ],
+  },
 ];
 
 export const guides: UnitGuides = {
+  BashTool: {
+    motion: [
+      "While the command runs the header shimmers and a small spinner turns at the end of it",
+      "With `prefers-reduced-motion` the shimmer becomes plain muted text and the spinner stops",
+    ],
+    responsive: [
+      "The header is one line cut with an ellipsis; the command itself breaks anywhere so long paths never push the card wider",
+      "Plain output is clipped at 80px (120px in Modern) and cannot be expanded; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all",
+      "Modern: a 16px terminal icon before the title and the command in an inset well",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "The command is read from `part.input.command`; output from `part.output` as a string or as `{ stdout, stderr, exitCode, durationMs }` (snake_case keys work too), `outputTail` while streaming",
+      "Plain output drops ANSI colors; pass `formatOutput` to keep them and `withOutputMeta` to show the exit code, so a failure reads at a glance",
+      "Set `commandSummary=\"full\"` when the program names alone (`ls, grep`) are not enough to tell calls apart",
+      "Approval lives in `part.input.approval` with `onApprove` / `onReject` and a `reason` – it is host data, not something the model sends",
+    ],
+  },
+  ToolRenderer: {
+    notesForAi: [
+      "Pass each tool part from `message.parts` as `part` in AI SDK v5 shape; `dynamic-tool` parts are routed as `tool-${toolName}` and string input is parsed as partial JSON",
+      "Pass `chatStatus` from `useChat()` and `lookups` from `createToolCallLookups(messages)` so stopped, queued and settled-elsewhere calls show the right state",
+      "Keys of `toolRenderers` are part types (`tool-Deploy`) or, for `mcp__user-tools__<name>`, the bare `<name>`; a custom renderer gets `input`, `output`, `result` (MCP `CallToolResult`), `status` and `onAction`, which reaches `onToolAction(toolCallId, action, payload)`",
+      "`tool-Task` and `tool-Agent` become a `ToolGroup` – pass their children as `nestedTools`, not as separate parts",
+      "The built-in `tool-Bash` card shows plain output without ANSI colors; for colors and the exit code register `\"tool-Bash\": ({ part }) => <BashTool part={part} formatOutput withOutputMeta />` in `toolRenderers`",
+      "The `tool-Grep` and `tool-Glob` rows count `output.numFiles`; an output without it reads as `No matches`",
+    ],
+  },
   ToolGroup: {
     motion: [
       "While the group runs, nested tools appear one at a time, 450 ms apart, and the list keeps the newest row in view",

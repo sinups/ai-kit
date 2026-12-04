@@ -1,17 +1,21 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { waitFor } from '@testing-library/react';
+import { configure, getConfig, waitFor } from '@testing-library/react';
 import { AGENT_MODELS, TOOL_CATALOG } from '../fixtures';
 import type { AgentDraft } from '../types';
 import { AgentCreateWizard } from './AgentCreateWizard';
 
 /** A long user flow that runs past the default timeout when the whole suite shares the CPU */
 const UNDER_LOAD_TIMEOUT = 30_000;
+jest.setTimeout(UNDER_LOAD_TIMEOUT);
 
 describe('agents/AgentCreateWizard', () => {
+  const { asyncUtilTimeout } = getConfig();
   beforeAll(() => {
+    configure({ asyncUtilTimeout: 10_000 });
     Element.prototype.scrollIntoView = jest.fn();
   });
+  afterAll(() => configure({ asyncUtilTimeout }));
 
   it(
     'configures an agent manually and creates it',

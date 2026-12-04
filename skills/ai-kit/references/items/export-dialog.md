@@ -85,8 +85,8 @@ Export a conversation as Markdown, JSON or plain text. The person picks the form
 
 ### Responsive behavior
 
-- Opens full screen below `36em`; the preview scrolls inside `previewHeight` (320 px by default)
-- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+- Below 36em the dialog opens full screen; in the Modern look Copy and Download then share the button row equally (`--ae-export-dialog-narrow-action-flex`), in the Default look they stay at the right
+- The preview keeps `previewHeight` (320 by default) and scrolls inside
 
 ### Notes for AI
 

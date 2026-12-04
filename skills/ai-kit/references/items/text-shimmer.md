@@ -42,32 +42,36 @@ Make a short label read as live: the text is drawn in the muted color and a ligh
 #### Inline status
 
 ```tsx
-<div className="flex items-center gap-2 text-sm">
-  <span className="text-foreground/70">Status</span>
-  <TextShimmer as="span" duration={1.4}>
-    Syncing metadata
-  </TextShimmer>
-</div>
+<Group gap={8}>
+  <Text size="sm" c="dimmed">
+    Status
+  </Text>
+  <Text size="sm" span>
+    <TextShimmer as="span" duration={1.4}>
+      Syncing metadata
+    </TextShimmer>
+  </Text>
+</Group>
 ```
 
 #### Delayed shimmer
 
 ```tsx
-<div className="text-sm">
+<Text size="sm">
   <TextShimmer as="span" duration={2.2} delay={0.6}>
     Calculating risk score
   </TextShimmer>
-</div>
+</Text>
 ```
 
 #### Fast shimmer
 
 ```tsx
-<div className="text-sm">
+<Text size="sm">
   <TextShimmer as="span" duration={0.9}>
     Rapid sync
   </TextShimmer>
-</div>
+</Text>
 ```
 
 ### Props

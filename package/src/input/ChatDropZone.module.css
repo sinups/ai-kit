@@ -62,7 +62,7 @@
   --ae-chat-drop-zone-overlay-inset: rem(8px);
   --ae-chat-drop-zone-overlay-border: rem(1px) dashed var(--ae-accent);
   --ae-chat-drop-zone-overlay-radius: var(--ae-tool-radius);
-  --ae-chat-drop-zone-overlay-bg: var(--ae-tool-bg);
+  --ae-chat-drop-zone-overlay-bg: var(--ae-bg);
   --ae-chat-drop-zone-overlay-tint: light-dark(
     color-mix(in srgb, var(--ae-accent) 5%, transparent),
     color-mix(in srgb, var(--ae-accent) 8%, transparent)

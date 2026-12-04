@@ -99,6 +99,12 @@
   }
 }
 
+:global(.ae-kit) .reject.reject:where(:disabled, [data-disabled]) {
+  background: var(--ae-mcp-discovered-servers-reject-bg, var(--button-bg));
+  color: var(--ae-mcp-discovered-servers-reject-color, var(--button-color));
+  box-shadow: var(--ae-mcp-discovered-servers-reject-shadow, none);
+}
+
 :global(.ae-look-modern) {
   --ae-mcp-discovered-servers-padding: 0;
   --ae-mcp-discovered-servers-radius: var(--ae-tool-radius);

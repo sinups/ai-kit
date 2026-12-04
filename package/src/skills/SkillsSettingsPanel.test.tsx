@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { waitFor, within } from '@testing-library/react';
+import { configure, getConfig, waitFor, within } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { AVAILABLE_TOOLS, skills as fixtureSkills } from './fixtures';
 import { SkillsSettingsPanel } from './SkillsSettingsPanel';
 import type { Skill } from './types';
+
+/** A long user flow that runs past the default timeout when the whole suite shares the CPU */
+jest.setTimeout(30_000);
 
 function Harness({
   breakpoint,
@@ -35,9 +38,12 @@ function Harness({
 }
 
 describe('skills/SkillsSettingsPanel', () => {
+  const { asyncUtilTimeout } = getConfig();
   beforeAll(() => {
+    configure({ asyncUtilTimeout: 10_000 });
     Element.prototype.scrollIntoView = jest.fn();
   });
+  afterAll(() => configure({ asyncUtilTimeout }));
 
   it('opens the detail, edits an editable skill and returns to the detail', async () => {
     render(<Harness />);

@@ -1,20 +1,54 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Stack, Text } from "@mantine/core";
-import { IconBook2, IconBug, IconCode } from "@tabler/icons-react";
-import { StarterCategories, TranscriptSearch, stepMatchIndex } from "@sinups/ai-kit";
-import { NarrowFrame, ResultBlock, noop } from "@/app/components/previews/frames";
+import { ActionIcon, Badge, Group, Stack, Text } from "@mantine/core";
+import {
+  IconBook2,
+  IconBug,
+  IconCode,
+  IconLayoutSidebar,
+  IconLayoutSidebarRight,
+} from "@tabler/icons-react";
+import {
+  ChatHeader,
+  ContextUsage,
+  StarterCategories,
+  TranscriptSearch,
+  stepMatchIndex,
+} from "@sinups/ai-kit";
+import { NarrowFrame, ResultBlock, WideFrame, noop } from "@/app/components/previews/frames";
 
-function SearchState({
-  label,
-  initial,
-  total,
-}: {
-  label: string;
-  initial: string;
-  total: number;
-}) {
+function ChatHeaderPreview({ narrow }: { narrow?: boolean }) {
+  const [inspector, setInspector] = useState(true);
+  const header = (
+    <ChatHeader
+      title="Flaky upload test in the release pipeline"
+      subtitle="claude-opus-5 · acme workspace"
+      leftSection={
+        <ActionIcon variant="subtle" color="gray" aria-label="Toggle the sidebar">
+          <IconLayoutSidebar size={18} />
+        </ActionIcon>
+      }
+      secondarySection={<Badge size="sm">3 servers</Badge>}
+      rightSection={
+        <Group gap="sm" wrap="nowrap">
+          <ContextUsage used={128_000} total={200_000} />
+          <ActionIcon
+            variant={inspector ? "light" : "subtle"}
+            color="gray"
+            aria-label="Toggle the inspector"
+            onClick={() => setInspector((open) => !open)}
+          >
+            <IconLayoutSidebarRight size={18} />
+          </ActionIcon>
+        </Group>
+      }
+    />
+  );
+  return narrow ? <NarrowFrame>{header}</NarrowFrame> : <WideFrame>{header}</WideFrame>;
+}
+
+function SearchState({ label, initial, total }: { label: string; initial: string; total: number }) {
   const [query, setQuery] = useState(initial);
   const [active, setActive] = useState(0);
   const count = query.trim() ? total : 0;
@@ -95,6 +129,11 @@ export function renderFamChatPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "TranscriptSearch/states":
       return <TranscriptSearchStates />;
+    case "ChatHeader":
+    case "ChatHeader/wide":
+      return <ChatHeaderPreview />;
+    case "ChatHeader/narrow":
+      return <ChatHeaderPreview narrow />;
     case "StarterCategories/none":
       return <StarterCategoriesNone />;
     default:

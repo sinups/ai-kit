@@ -28,6 +28,13 @@ describe('tools/ToolApprovalFooter', () => {
     expect(screen.queryByText('Runs yarn build')).not.toBeInTheDocument();
   });
 
+  it('does not show Starting before a decision when there is no reason', async () => {
+    render(<ToolApprovalFooter isPending />);
+    expect(screen.queryByText('Starting')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Next'));
+    expect(screen.getByText('Starting')).toBeInTheDocument();
+  });
+
   it('uses the decision and status labels', async () => {
     render(
       <ToolApprovalFooter

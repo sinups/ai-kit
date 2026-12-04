@@ -104,3 +104,5 @@ Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output
 - Pass `chatStatus` from `useChat()` and `lookups` from `createToolCallLookups(messages)` so stopped, queued and settled-elsewhere calls show the right state
 - Keys of `toolRenderers` are part types (`tool-Deploy`) or, for `mcp__user-tools__<name>`, the bare `<name>`; a custom renderer gets `input`, `output`, `result` (MCP `CallToolResult`), `status` and `onAction`, which reaches `onToolAction(toolCallId, action, payload)`
 - `tool-Task` and `tool-Agent` become a `ToolGroup` – pass their children as `nestedTools`, not as separate parts
+- The built-in `tool-Bash` card shows plain output without ANSI colors; for colors and the exit code register `"tool-Bash": ({ part }) => <BashTool part={part} formatOutput withOutputMeta />` in `toolRenderers`
+- The `tool-Grep` and `tool-Glob` rows count `output.numFiles`; an output without it reads as `No matches`

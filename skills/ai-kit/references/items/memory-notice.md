@@ -35,7 +35,7 @@ export function Example() {
 
 ### Notes
 
-Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves. In the Modern look the title takes the primary text color and the bookmark icon the idle icon color, so the row reads like a memory entry. When `onUndo` rejects, the notice stays saved and shows the error.
+Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves. It starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. In the Modern look the title takes the primary text color and the bookmark icon the idle icon color, so the row reads like a memory entry. When `onUndo` rejects, the notice stays saved and shows the error.
 
 ### Examples
 
@@ -62,7 +62,9 @@ Tell the user that the agent saved something to memory. The collapsed row previe
 | target | `string` |  | Where the memory was saved, for example `AGENTS.md` |
 | onOpen | `() => void` |  | Adds an open button, for example to show the memory file |
 | onUndo | `() => void \| Promise<void>` |  | Adds an undo button that removes the memory; the notice switches to the removed state when the promise resolves |
-| defaultExpanded | `boolean` | `false` | Initial expanded state, `false` by default |
+| defaultExpanded | `boolean` | `false` | Initial expanded state in uncontrolled mode, `false` by default |
+| expanded | `boolean` |  | Controlled expanded state |
+| onExpandedChange | `(expanded: boolean) => void` |  | Called when the person opens or closes the saved text |
 | labels | `Partial<MemoryNoticeLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -79,7 +81,7 @@ Tell the user that the agent saved something to memory. The collapsed row previe
 ### Motion
 
 - In the Default look the saved text unfolds and fades in over 150 ms and the chevron turns over 150 ms
-- In the Modern look the saved text unfolds over 380 ms and fades in over 240 ms, and the chevron turns over 360 ms, all on the kit curve
+- In the Modern look the saved text unfolds over 380 ms and fades in over 260 ms after an 80 ms pause, and the chevron turns over 360 ms, all on the kit curve
 - With `prefers-reduced-motion` the text opens and the chevron turns instantly
 
 ### Responsive behavior

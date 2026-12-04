@@ -111,20 +111,10 @@ export const FAM_CHAT_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Corner radius of a category button',
   },
-  'starter-categories-ring': {
-    component: 'StarterCategories',
-    kind: 'shadow',
-    description: 'Inset ring that outlines every category button',
-  },
   'starter-categories-selected-bg': {
     component: 'StarterCategories',
     kind: 'color',
     description: 'Background of the picked category button',
-  },
-  'starter-categories-selected-ring': {
-    component: 'StarterCategories',
-    kind: 'shadow',
-    description: 'Inset ring of the picked category button, the ring of every button when unset',
   },
   'transcript-search-bg': {
     component: 'TranscriptSearch',

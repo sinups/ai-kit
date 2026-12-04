@@ -83,4 +83,14 @@ describe('memory/MemoryFileDetail', () => {
     expect(screen.getByText('This file is empty.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
   });
+
+  it('names the file heading in full for a name cut with an ellipsis', () => {
+    const path = '.agent/memory/agents/a-very-long-agent-name-for-the-test-runner.md';
+    render(<MemoryFileDetail file={{ ...FILE, path }} now={MEMORY_NOW} />);
+
+    expect(screen.getByRole('heading', { level: 3 })).toHaveAttribute(
+      'title',
+      'a-very-long-agent-name-for-the-test-runner.md'
+    );
+  });
 });

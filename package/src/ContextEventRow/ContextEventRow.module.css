@@ -48,7 +48,7 @@
   --ae-context-event-row-items-gap: rem(6px);
   --ae-context-event-row-items-padding-block: rem(2px) rem(4px);
   --ae-context-event-row-rail-offset: rem(15px);
-  --ae-context-event-row-rail: rem(1px) solid var(--ae-divider);
+  --ae-context-event-row-rail: rem(1px) solid alpha(var(--ae-fg), 0.12);
   --ae-context-event-row-items-indent: rem(18px);
   --ae-context-event-row-items-padding-end: rem(8px);
   --ae-context-event-row-item-padding: rem(5px) rem(8px);
@@ -78,5 +78,6 @@
     --ae-tool-row-base-chevron-hover-color: var(--ae-fg-muted);
     --ae-tool-row-base-label-font-weight: 400;
     --ae-tool-label-color: var(--ae-fg-muted);
+    --ae-tool-row-base-detail-color: var(--ae-fg);
   }
 }

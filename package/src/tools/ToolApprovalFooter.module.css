@@ -108,15 +108,15 @@
 
 .approve {
   font-weight: 500;
-  background-color: var(--ae-primary);
+  background-color: var(--ae-button-fill, var(--ae-primary));
   color: var(--ae-send-button-color);
 
   @mixin hover {
-    background-color: alpha(var(--ae-primary), 0.9);
+    background-color: var(--ae-button-fill-hover, alpha(var(--ae-primary), 0.9));
   }
 
   &:disabled {
-    background-color: var(--ae-primary);
+    background-color: var(--ae-button-fill, var(--ae-primary));
   }
 }
 

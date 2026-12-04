@@ -29,7 +29,6 @@
   width: var(--ae-bash-tool-icon-size, rem(14px));
   height: var(--ae-bash-tool-icon-size, rem(14px));
   color: var(--ae-bash-tool-icon-color, var(--ae-fg-muted));
-  stroke-width: var(--ae-bash-tool-icon-stroke, 2);
 }
 
 .shimmer {
@@ -112,7 +111,6 @@
   --ae-bash-tool-icon-display: block;
   --ae-bash-tool-icon-size: rem(16px);
   --ae-bash-tool-icon-color: var(--ae-fg-subtle);
-  --ae-bash-tool-icon-stroke: 1.4;
   --ae-bash-tool-title-color: var(--ae-fg);
   --ae-bash-tool-title-weight: 500;
 

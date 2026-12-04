@@ -59,7 +59,7 @@ export const guides: UnitGuides = {
     responsive: [
       "The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column",
       "The source filter is a segmented control when the list is at least 480 px wide, a select otherwise",
-      "In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the right column only holds the actions menu. An agent without a description keeps the model in the right column",
+      "In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line",
       PROVIDER_LOOK,
     ],
   },
@@ -110,6 +110,7 @@ export const guides: UnitGuides = {
     responsive: [
       "Grid cards use one column, two from 520 px and three from 820 px of container width",
       "Search, source filter and New skill share one row from 35 rem of container width and stack below",
+      "In Modern a `list` row clamps its description to one line (`--ae-skill-list-description-lines`), so skill rows are 44 px like agent rows; Default keeps two lines",
       "In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface",
       PROVIDER_LOOK,
     ],
@@ -150,7 +151,7 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentList",
       description:
-        "Modern look: the model moves from the right column into the second line (`model · description`, one line with an ellipsis), so rows are an even 44 px and long names are no longer cut by the model column. Default is unchanged",
+        "Modern look: the model moves from the right column into the second line (`model · description`, one line with an ellipsis), so rows are an even 44 px and long names are no longer cut by the model column. The model takes at most half of the line, and an agent without a description shows the model alone on the second line. Default is unchanged",
     },
     {
       name: "AgentDetail",
@@ -164,7 +165,7 @@ export const changelog: UnitChangelog = {
     {
       name: "SkillCatalog",
       description:
-        "Modern look: grid cards are raised surfaces without a border whose shadow deepens on hover, the skill glyph sits on a 24 px tile, the description is 12/16 and the selected card gets the selection tint over its surface. In both looks the selected grid card is tinted and outlined again (the theme hid it), hover applies only to a mouse, forced colors outline the selected card, and the list is named `Skills` instead of repeating the search label. New optional label `list`",
+        "Modern look: grid cards are raised surfaces without a border whose shadow deepens on hover, the skill glyph sits on a 24 px tile, the description is 12/16 and the selected card gets the selection tint over its surface. In both looks the selected grid card is tinted and outlined again (the theme hid it), hover applies only to a mouse, forced colors outline the selected card, and the list is named `Skills` instead of repeating the search label. In Modern a `list` row clamps its description to one line, matching agent rows. New optional label `list`",
     },
     {
       name: "SkillDetail",

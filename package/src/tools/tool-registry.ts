@@ -186,6 +186,13 @@ function isPartPending(part: any): boolean {
   return part.state !== 'output-available' && part.state !== 'output-error';
 }
 
+function countFiles(output: any): number {
+  if (typeof output?.numFiles === 'number') {
+    return output.numFiles;
+  }
+  return Array.isArray(output?.filenames) ? output.filenames.length : 0;
+}
+
 function truncate(value: string, max: number): string {
   return value.length > max ? `${value.slice(0, max - 3)}...` : value;
 }
@@ -250,7 +257,7 @@ export const toolRegistry: Record<string, ToolMeta> = {
       if (isPartPending(part)) {
         return labels.grepping;
       }
-      const numFiles = part.output?.numFiles || 0;
+      const numFiles = countFiles(part.output);
       return numFiles > 0 ? fillTemplate(labels.grepped, { count: numFiles }) : labels.noMatches;
     },
     subtitle: (part, labels: Labels = L) => {
@@ -272,7 +279,7 @@ export const toolRegistry: Record<string, ToolMeta> = {
       if (isPartPending(part)) {
         return labels.exploringFiles;
       }
-      const numFiles = part.output?.numFiles || 0;
+      const numFiles = countFiles(part.output);
       return numFiles > 0
         ? fillTemplate(labels.foundFiles, { count: numFiles })
         : labels.noFilesFound;

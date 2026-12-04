@@ -232,6 +232,34 @@ describe('tools/ToolRenderer', () => {
     expect(screen.queryByText('Found 0 results')).toBeNull();
   });
 
+  it('counts filenames when the search output has no numFiles', () => {
+    render(
+      <>
+        <ToolRenderer
+          part={{
+            type: 'tool-Grep',
+            toolCallId: 'g2',
+            state: 'output-available',
+            input: { pattern: 'ToolRowBase' },
+            output: { filenames: ['a.ts', 'b.ts'] },
+          }}
+        />
+        <ToolRenderer
+          part={{
+            type: 'tool-Glob',
+            toolCallId: 'g3',
+            state: 'output-available',
+            input: { pattern: '**/*.ts' },
+            output: { filenames: ['a.ts', 'b.ts', 'c.ts'] },
+          }}
+        />
+      </>
+    );
+    expect(screen.getByText('Grepped 2 files')).toBeInTheDocument();
+    expect(screen.getByText('Found 3 files')).toBeInTheDocument();
+    expect(screen.queryByText('No matches')).toBeNull();
+  });
+
   it('renders nothing for a finished TodoWrite with an empty list', () => {
     const { container } = render(
       <ToolRenderer

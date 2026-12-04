@@ -92,21 +92,6 @@ const BASE_FILES: AeComponentTokenFiles = {
     files: ['tools/ToolCallCard.module.css', 'tools/ToolCallCard.tsx'],
     shared: TOOL_CALL_CODE_PANEL,
   },
-  BashTool: {
-    prefix: 'bash-tool-',
-    files: ['tools/BashTool.module.css'],
-    shared: TOOL_CALL_HEADER,
-  },
-  SearchTool: {
-    prefix: 'search-tool-',
-    files: ['tools/SearchTool.module.css'],
-    shared: TOOL_CALL_HEADER,
-  },
-  ToolGroup: {
-    prefix: 'tool-group-',
-    files: ['tools/ToolGroup.module.css'],
-    shared: ['stream-rows'],
-  },
   ErrorMessage: {
     prefix: 'error-message-',
     files: ['ErrorMessage/ErrorMessage.module.css'],
@@ -214,8 +199,13 @@ describe('theme/AE_COMPONENT_TOKENS', () => {
     const test = readFileSync(__filename, 'utf8');
     const constant = (unit: string) => unit.toUpperCase().replace(/-/g, '_');
     const grouped = ['tools', 'diff', 'onboarding'];
+    const registries = units.filter((unit) =>
+      readFileSync(join(__dirname, `component-tokens.${unit}.ts`), 'utf8').includes(
+        `export const ${constant(unit)}_COMPONENT_TOKENS =`,
+      ),
+    );
     expect(
-      units.filter((unit) => !list.includes(`...${constant(unit)}_COMPONENT_TOKENS,`)),
+      registries.filter((unit) => !list.includes(`...${constant(unit)}_COMPONENT_TOKENS,`)),
     ).toEqual([]);
     expect(
       units.filter(

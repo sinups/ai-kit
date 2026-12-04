@@ -114,6 +114,7 @@ Browse skills with search and a source filter. The `list` variant shows rows gro
 
 - Grid cards use one column, two from 520 px and three from 820 px of container width
 - Search, source filter and New skill share one row from 35 rem of container width and stack below
+- In Modern a `list` row clamps its description to one line (`--ae-skill-list-description-lines`), so skill rows are 44 px like agent rows; Default keeps two lines
 - In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 

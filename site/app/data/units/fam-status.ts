@@ -27,32 +27,36 @@ export function Example() {
         type: 'example',
         title: 'Inline status',
         previewId: 'TextShimmer/inline',
-        code: `<div className="flex items-center gap-2 text-sm">
-  <span className="text-foreground/70">Status</span>
-  <TextShimmer as="span" duration={1.4}>
-    Syncing metadata
-  </TextShimmer>
-</div>`,
+        code: `<Group gap={8}>
+  <Text size="sm" c="dimmed">
+    Status
+  </Text>
+  <Text size="sm" span>
+    <TextShimmer as="span" duration={1.4}>
+      Syncing metadata
+    </TextShimmer>
+  </Text>
+</Group>`,
       },
       {
         type: 'example',
         title: 'Delayed shimmer',
         previewId: 'TextShimmer/delayed',
-        code: `<div className="text-sm">
+        code: `<Text size="sm">
   <TextShimmer as="span" duration={2.2} delay={0.6}>
     Calculating risk score
   </TextShimmer>
-</div>`,
+</Text>`,
       },
       {
         type: 'example',
         title: 'Fast shimmer',
         previewId: 'TextShimmer/fast',
-        code: `<div className="text-sm">
+        code: `<Text size="sm">
   <TextShimmer as="span" duration={0.9}>
     Rapid sync
   </TextShimmer>
-</div>`,
+</Text>`,
       },
     ],
   },
@@ -82,7 +86,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. The row shows an icon per `kind`, a verb (`Read`, `Listed`, `Loaded memory`, `Attached`, `Loaded skill`, `Found diagnostics in`) and the label with an optional `detail` after a dot. With a non-empty `items` list the row becomes a button that unfolds the items; it starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. Without items it is a static line. Override verbs per kind with `labels`; an unknown kind falls back to the file icon and the kind itself as the verb. The row is one line and truncates its detail, so it fits any width. In the Modern look the row lines up with ThinkingTool and other tool rows (32px, 16px icon in the idle icon color, chevron shown on hover or focus), the verb is a regular-weight step label in the muted text color, and the items become chips on the tool surface with a hairline ring that flow into rows, hung on a thin rail in the divider color that runs down from the kind icon. A long name chip is cut to one line with an ellipsis and keeps its full text in a `title`; `diagnostics` items are messages, so they always wrap and are never cut. In Default the items are a column of code chips that wrap long text, and every item also carries its text in a `title`. MessageList renders it automatically for a `{ type: "context-event", kind, label, detail?, items? }` part.',
+          'Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. The row shows an icon per `kind`, a verb (`Read`, `Listed`, `Loaded memory`, `Attached`, `Loaded skill`, `Found diagnostics in`) and the label with an optional `detail` after a dot. With a non-empty `items` list the row becomes a button that unfolds the items; it starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. Without items it is a static line. Override verbs per kind with `labels`; an unknown kind falls back to the file icon and the kind itself as the verb. The row is one line and truncates its detail, so it fits any width. In the Modern look the row lines up with ThinkingTool and other tool rows (32px, 16px icon in the idle icon color, chevron shown on hover or focus), the verb is a regular-weight step label in the muted text color with the object after it in the main text color, and the items become chips on the tool surface with a hairline ring that flow into rows, hung on a thin rail at 12% ink that runs down from the kind icon. A long name chip is cut to one line with an ellipsis and keeps its full text in a `title`; `diagnostics` items are messages, so they always wrap and are never cut. In Default the items are a column of code chips that wrap long text, and every item also carries its text in a `title`. MessageList renders it automatically for a `{ type: "context-event", kind, label, detail?, items? }` part.',
       },
       {
         type: 'example',
@@ -140,34 +144,65 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. `status` is `running` (a spiral loader and a shimmering title, the row cannot be opened), `done`, `blocked` (shield icon and the reason in the warning color) or `error` (warning icon, the reason and per-hook errors in the danger color). A finished row with a `reason` or `hooks` is a button that unfolds them: each hook shows its name, cut with an ellipsis and a `title`, its duration and its error. Blocked and failed rows open on their own, also when the same row first rendered as `running` and then turned `blocked` or `error`; `defaultExpanded` overrides that, and `expanded` with `onExpandedChange` controls it. Titles come from function labels (`running`, `done`, `blocked`, `error`); with no `hooks` the finished title is `Ran Stop hooks` rather than a count of zero, and `getHookActivityTitle` returns the same text for use elsewhere. In the Modern look the row shares the grid of ThinkingTool and other tool rows (32px, 16px icon, chevron on hover or focus), the details line up with the title on a thin divider-colored rail that runs down from the hook icon, and each duration follows its hook name in tabular figures. MessageList renders it automatically for a `{ type: "hook-activity", event, status, hooks?, reason? }` part. To configure hooks rather than display their runs, use HooksPanel.',
+          'Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. `status` is `running` (a spiral loader and a shimmering title, the row cannot be opened), `done`, `blocked` (shield icon and the reason in the warning color) or `error` (warning icon, the reason and per-hook errors in the danger color). A finished row with a `reason` or `hooks` is a button that unfolds them: each hook shows its name, cut with an ellipsis and a `title`, its duration and its error. Blocked and failed rows open on their own, also when the same row first rendered as `running` and then turned `blocked` or `error`; `defaultExpanded` overrides that, and `expanded` with `onExpandedChange` controls it. Titles come from function labels (`running`, `done`, `blocked`, `error`); with no `hooks` the finished title is `Ran Stop hooks` rather than a count of zero, and `getHookActivityTitle` returns the same text for use elsewhere. In the Modern look the row shares the grid of ThinkingTool and other tool rows (32px, 16px icon, chevron on hover or focus), the details line up with the title on a thin rail at 12% ink that runs down from the hook icon, and each duration sits at the end of its row in tabular figures. In Default the duration follows the hook name. MessageList renders it automatically for a `{ type: "hook-activity", event, status, hooks?, reason? }` part. To configure hooks rather than display their runs, use HooksPanel.',
       },
       {
         type: 'example',
         title: 'Statuses',
         previewId: 'HookActivity/statuses',
         code: `<HookActivity event="PreToolUse" status="running" />
-<HookActivity event="PostToolUse" status="done" hooks={[{ name: "npm run lint -- --fix", durationMs: 1_840 }]} />
-<HookActivity event="PreToolUse" status="blocked" reason="Writes outside the workspace are not allowed" />
-<HookActivity event="Stop" status="error" hooks={[{ name: "./hooks/notify.sh", error: "Command timed out after 5s" }]} />`,
+<HookActivity
+  event="PostToolUse"
+  status="done"
+  hooks={[
+    { name: "npm run lint -- --fix", durationMs: 1_840 },
+    { name: "./scripts/format.sh", durationMs: 420 },
+  ]}
+/>
+<HookActivity
+  event="PreToolUse"
+  status="blocked"
+  reason="Writes outside the workspace are not allowed: /etc/hosts"
+  hooks={[{ name: "./hooks/guard-paths.sh", durationMs: 35 }]}
+/>
+<HookActivity
+  event="Stop"
+  status="error"
+  hooks={[{ name: "./hooks/notify.sh", durationMs: 5_000, error: "Command timed out after 5s" }]}
+/>`,
       },
       {
         type: 'example',
         title: 'Running, then blocked',
         previewId: 'HookActivity/live',
-        code: `const [status, setStatus] = useState<HookActivityStatus>("running");
+        code: `const [run, setRun] = useState(0);
+const [status, setStatus] = useState<HookActivityStatus>("running");
 
 useEffect(() => {
   const id = window.setTimeout(() => setStatus("blocked"), 1600);
   return () => window.clearTimeout(id);
-}, []);
+}, [run]);
 
-<HookActivity
-  event="PreToolUse"
-  status={status}
-  reason={status === "blocked" ? "Writes outside the workspace are not allowed: /etc/hosts" : undefined}
-  hooks={[{ name: "./hooks/guard-paths.sh", durationMs: 35 }]}
-/>`,
+<Stack gap="md">
+  <Button
+    size="compact-sm"
+    variant="default"
+    disabled={status === "running"}
+    onClick={() => {
+      setStatus("running");
+      setRun((value) => value + 1);
+    }}
+  >
+    Run the hook again
+  </Button>
+  <HookActivity
+    key={run}
+    event="PreToolUse"
+    status={status}
+    reason={status === "blocked" ? "Writes outside the workspace are not allowed: /etc/hosts" : undefined}
+    hooks={[{ name: "./hooks/guard-paths.sh", durationMs: 35 }]}
+  />
+</Stack>`,
       },
     ],
   },
@@ -267,7 +302,7 @@ export const guides: UnitGuides = {
       'The outcome is in the title text (`Blocked by PreToolUse hook`), with an icon, not color alone',
       'The row is a button with `aria-expanded` when it has details; closed details are `inert`',
       'A cut hook name keeps the full name in its `title`',
-      'In Default the blocked reason uses the warning color, which is lighter than 4.5:1 on white; Modern uses a darker warning',
+      'The blocked reason uses the warning color and errors the danger color; both keep at least 4.5:1 on the surface in light and dark',
     ],
     motion: [
       'While `running`, a spiral loader turns and the title shimmers',
@@ -293,12 +328,12 @@ export const changelog: UnitChangelog = {
     {
       name: 'ContextEventRow',
       description:
-        'Modern look: the row shares the grid of ThinkingTool (32px, 8px padding, 16px icon in the idle icon color, chevron on hover or focus), the verb is regular weight in the muted text color, and the items are chips on the tool surface with a hairline ring that flow into rows on a divider-colored rail from the kind icon; a long name is cut and keeps its text in a `title`, `diagnostics` messages wrap in full. Every item carries its text in a `title` in both looks. New optional props `expanded` and `onExpandedChange` for a controlled row. Item chips keep an outline in forced colors in Modern',
+        'Modern look: the row shares the grid of ThinkingTool (32px, 8px padding, 16px icon in the idle icon color, chevron on hover or focus), the verb is regular weight in the muted text color and the object follows in the main text color, and the items are chips on the tool surface with a hairline ring that flow into rows on a 12% ink rail from the kind icon; a long name is cut and keeps its text in a `title`, `diagnostics` messages wrap in full. Every item carries its text in a `title` in both looks. New optional props `expanded` and `onExpandedChange` for a controlled row. Item chips keep an outline in forced colors in Modern',
     },
     {
       name: 'HookActivity',
       description:
-        'A row that first rendered as `running` and then turned `blocked` or `error` now opens like one that arrived blocked. A finished row without `hooks` says `Ran Stop hooks` instead of `Ran 0 Stop hooks`. Cut hook names keep the full name in a `title`. New optional props `expanded` and `onExpandedChange`. Modern look: the ThinkingTool row grid, details aligned with the title on a rail from the hook icon, durations next to the names in tabular figures',
+        'A row that first rendered as `running` and then turned `blocked` or `error` now opens like one that arrived blocked. A finished row without `hooks` says `Ran Stop hooks` instead of `Ran 0 Stop hooks`. Cut hook names keep the full name in a `title`. New optional props `expanded` and `onExpandedChange`. Modern look: the ThinkingTool row grid, details aligned with the title on a 12% ink rail from the hook icon, durations at the end of each hook row in tabular figures',
     },
   ],
   components: ['ContextEventRow', 'HookActivity'],

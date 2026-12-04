@@ -27,11 +27,23 @@ describe('agents/AgentList', () => {
     expect(screen.getAllByRole('img', { name: 'Read-only' })).toHaveLength(2);
   });
 
-  it('keeps the model in the right column when an agent has no description', () => {
+  it('gives an agent without a description a model-only second line and a model column', () => {
     render(<AgentList agents={[{ ...AGENTS[0], description: '' }]} models={AGENT_MODELS} />);
 
-    const model = screen.getByText('Qwen 2.5 Coder 32B');
-    expect(model.className).not.toContain('columnMeta');
+    const model = screen.getAllByText('Qwen 2.5 Coder 32B');
+    expect(model.map((node) => node.className)).toEqual([
+      expect.stringContaining('modelLine'),
+      expect.stringContaining('columnMeta'),
+    ]);
+    expect(document.querySelector('[class*="separator"]')).toBeNull();
+  });
+
+  it('separates the inline model from the description with a hidden mark', () => {
+    render(<AgentList agents={[AGENTS[0]]} models={AGENT_MODELS} />);
+
+    const separator = document.querySelector('[class*="separator"]');
+    expect(separator).toHaveAttribute('aria-hidden', 'true');
+    expect(separator?.textContent).toBe('');
   });
 
   it('selects an agent and filters with search', async () => {

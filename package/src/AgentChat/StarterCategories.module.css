@@ -7,7 +7,7 @@
   padding: var(--ae-starter-categories-padding, 0 rem(8px));
   border-radius: var(--ae-starter-categories-radius, var(--ae-row-radius));
   background-color: transparent;
-  box-shadow: var(--ae-starter-categories-ring, none);
+  box-shadow: none;
   font-size: var(--ae-starter-categories-font-size, var(--ae-font-size-xs));
   font-weight: 500;
   line-height: rem(16px);
@@ -22,8 +22,12 @@
 
   &[aria-pressed='true'] {
     background-color: var(--ae-starter-categories-selected-bg, alpha(var(--ae-fg), 0.06));
-    box-shadow: var(--ae-starter-categories-selected-ring, var(--ae-starter-categories-ring, none));
     color: var(--ae-fg);
+
+    @media (forced-colors: active) {
+      outline: rem(2px) solid Highlight;
+      outline-offset: rem(-2px);
+    }
   }
 }
 
@@ -58,12 +62,10 @@
   --ae-starter-categories-height: var(--ae-control-height-sm);
   --ae-starter-categories-padding: 0 rem(10px);
   --ae-starter-categories-radius: var(--ae-control-radius);
-  --ae-starter-categories-ring: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-starter-categories-font-size: var(--ae-font-size-sm);
   --ae-starter-categories-line-height: var(--ae-line-height-sm);
   --ae-starter-categories-hover-bg: var(--ae-hover);
   --ae-starter-categories-selected-bg: var(--ae-row-selected-bg);
   --ae-starter-categories-icon-color: var(--ae-icon-idle);
-  --ae-starter-categories-selected-ring: none;
   --ae-starter-categories-ease: var(--ae-ease);
 }

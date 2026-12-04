@@ -25,6 +25,9 @@
   line-height: var(--ae-memory-file-detail-title-line-height, var(--title-lh));
   font-weight: var(--ae-memory-file-detail-title-font-weight, var(--title-fw));
   color: var(--ae-memory-file-detail-title-color, var(--ae-fg-muted));
+  overflow: var(--ae-memory-file-detail-title-overflow, visible);
+  white-space: var(--ae-memory-file-detail-title-white-space, normal);
+  text-overflow: ellipsis;
 }
 
 :global(.ae-look-modern) {
@@ -40,7 +43,9 @@
   --ae-memory-file-detail-title-line-height: rem(24px);
   --ae-memory-file-detail-title-font-weight: 500;
   --ae-memory-file-detail-title-color: var(--ae-fg);
-  --ae-memory-file-detail-markdown-h1-font-size: rem(14px);
+  --ae-memory-file-detail-title-overflow: hidden;
+  --ae-memory-file-detail-title-white-space: nowrap;
+  --ae-memory-file-detail-markdown-h1-font-size: var(--ae-font-size-sm);
   --ae-memory-file-detail-markdown-h2-font-size: var(--ae-font-size-sm);
   --ae-memory-file-detail-markdown-h3-font-size: var(--ae-font-size-sm);
   --ae-memory-file-detail-markdown-heading-font-weight: 600;

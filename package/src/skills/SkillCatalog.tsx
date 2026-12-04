@@ -320,6 +320,7 @@ export const SkillCatalog = memo(function SkillCatalog({
         groupBy={groupBySource && !query.trim() ? (skill) => text.sources[skill.source] : undefined}
         groupOrder={SKILL_SOURCES.map((value) => text.sources[value])}
         ariaLabel={text.list}
+        className={classes.list}
         renderItem={(skill, { selected }) => (
           <EntityListItem
             title={skill.name}

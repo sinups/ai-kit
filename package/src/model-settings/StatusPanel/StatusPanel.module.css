@@ -6,26 +6,32 @@
   font-size: var(--ae-status-panel-title-font-size, var(--title-fz));
   line-height: var(--ae-status-panel-title-line-height, var(--title-lh));
   color: var(--ae-status-panel-title-color, var(--ae-fg-muted));
-  padding-bottom: var(--ae-status-panel-header-padding-bottom, 0);
-  border-bottom: var(--ae-status-panel-header-divider, none);
 }
 
-:global(.ae-kit) .list {
+.headerRule {
+  display: var(--ae-status-panel-header-rule-display, none);
+}
+
+.footerRule {
+  display: var(--ae-status-panel-footer-rule-display, none);
+}
+
+.list[data-with-divider] {
   gap: var(--ae-status-panel-row-gap, var(--data-list-gap));
 }
 
-:global(.ae-kit) .list > .row {
+.list[data-with-divider] > .row {
   padding-block: var(--ae-status-panel-row-padding-block, 0);
 }
 
-:global(.ae-kit) .list > .row:where(:not(:first-of-type)) {
-  border-top: var(--ae-status-panel-row-divider, none);
+.list[data-with-divider] > .row:where(:not(:first-of-type)) {
+  margin-top: 0;
+  border-top-style: var(--ae-status-panel-row-rule-style, none);
 }
 
 :global(.ae-kit) .footer {
   min-height: var(--ae-status-panel-footer-min-height, auto);
   justify-content: var(--ae-status-panel-footer-justify, flex-start);
-  border-top: var(--ae-status-panel-footer-divider, none);
 
   @media (pointer: coarse) {
     min-height: var(--ae-status-panel-footer-min-height-touch, auto);
@@ -50,13 +56,12 @@
   --ae-status-panel-title-font-size: rem(15px);
   --ae-status-panel-title-line-height: rem(24px);
   --ae-status-panel-title-color: var(--ae-fg);
-  --ae-status-panel-header-padding-bottom: var(--mantine-spacing-md);
-  --ae-status-panel-header-divider: var(--ae-divider-width) solid var(--ae-divider);
+  --ae-status-panel-header-rule-display: block;
   --ae-status-panel-row-gap: 0;
   --ae-status-panel-row-padding-block: rem(6px);
-  --ae-status-panel-row-divider: var(--ae-divider-width) solid var(--ae-divider);
+  --ae-status-panel-row-rule-style: solid;
   --ae-status-panel-footer-min-height: rem(44px);
   --ae-status-panel-footer-min-height-touch: rem(52px);
   --ae-status-panel-footer-justify: flex-end;
-  --ae-status-panel-footer-divider: var(--ae-divider-width) solid var(--ae-divider);
+  --ae-status-panel-footer-rule-display: block;
 }

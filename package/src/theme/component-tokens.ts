@@ -1,6 +1,5 @@
 import { DIFF_COMPONENT_TOKENS } from './component-tokens.diff';
 import { ONBOARDING_COMPONENT_TOKENS } from './component-tokens.onboarding';
-import { TOOLS_COMPONENT_TOKENS } from './component-tokens.tools';
 import { ENTITY_LIST_COMPONENT_TOKENS } from './component-tokens.entity-list';
 import { STATUS_BADGE_COMPONENT_TOKENS } from './component-tokens.status-badge';
 import { SHORTCUT_HINT_COMPONENT_TOKENS } from './component-tokens.shortcut-hint';
@@ -77,7 +76,6 @@ export type AeComponentTokenFiles = Record<
  * changes the geometry of that component by setting them; nothing else in the kit reads them.
  */
 export const AE_COMPONENT_TOKENS = {
-  ...TOOLS_COMPONENT_TOKENS,
   ...DIFF_COMPONENT_TOKENS,
   ...ONBOARDING_COMPONENT_TOKENS,
   'error-message-row-bg': {

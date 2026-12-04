@@ -62,4 +62,12 @@ describe('model-settings/OutputStylePicker', () => {
       screen.getAllByRole('radio').every((card) => card.getAttribute('aria-checked') === 'false')
     ).toBe(true);
   });
+
+  it('disables every card and keeps the selection readable', () => {
+    render(<OutputStylePicker styles={styles} value="explanatory" onChange={() => {}} disabled />);
+
+    const cards = screen.getAllByRole('radio');
+    expect(cards.every((card) => (card as HTMLButtonElement).disabled)).toBe(true);
+    expect(cards[1]).toHaveAttribute('aria-checked', 'true');
+  });
 });

@@ -198,9 +198,6 @@ function getStatus(decision: Decision, isPending: boolean | undefined, labels: S
   if (decision === 'rejected') {
     return { label: labels.canceled, dots: false };
   }
-  if (isPending) {
-    return { label: labels.starting, dots: true };
-  }
   return null;
 }
 

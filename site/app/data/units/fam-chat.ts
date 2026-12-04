@@ -2,6 +2,73 @@ import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from '@/app/dat
 
 export const docs: UnitDocs = [
   {
+    name: 'ChatHeader',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content: `import { ChatHeader, ContextUsage } from "@sinups/ai-kit";
+import { ActionIcon, Badge, Group } from "@mantine/core";
+import { IconLayoutSidebar, IconLayoutSidebarRight } from "@tabler/icons-react";
+
+export function Example({ toggleSidebar, toggleInspector }: { toggleSidebar: () => void; toggleInspector: () => void }) {
+  return (
+    <ChatHeader
+      title="Flaky upload test in the release pipeline"
+      subtitle="claude-opus-5 · acme workspace"
+      leftSection={
+        <ActionIcon variant="subtle" color="gray" aria-label="Toggle the sidebar" onClick={toggleSidebar}>
+          <IconLayoutSidebar size={18} />
+        </ActionIcon>
+      }
+      secondarySection={<Badge size="sm">3 servers</Badge>}
+      rightSection={
+        <Group gap="sm" wrap="nowrap">
+          <ContextUsage used={128_000} total={200_000} />
+          <ActionIcon variant="subtle" color="gray" aria-label="Toggle the inspector" onClick={toggleInspector}>
+            <IconLayoutSidebarRight size={18} />
+          </ActionIcon>
+        </Group>
+      }
+    />
+  );
+}`,
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          "Top bar of a chat surface, above `AgentChat`. `title` is the conversation name and truncates instead of wrapping; `subtitle` is the quiet second line, for example the model and the workspace. `leftSection` holds the leading controls (a sidebar toggle, a back button), `secondarySection` a quiet count or the connection state, `rightSection` the panel buttons, menus and a `ContextUsage`. Use the kit's neutral `Badge` for a count; keep colored badges for a state that needs attention. In a container narrower than 30rem the subtitle and the secondary section are hidden so the title and the right section keep their room; pass `collapseSecondary={false}` to keep them. The header takes its height from `--ae-panel-header-height`, so it lines up with the other panel headers of a layout. The line under it is the kit divider: 1px in the Default look, a 0.5px hairline in the Modern look; `withBorder={false}` removes it. `titleOrder` sets the heading level (`2` by default). Not for the header of a card or a settings section inside the chat: that is a heading in the block itself.",
+      },
+      {
+        type: 'example',
+        title: 'Wide',
+        previewId: 'ChatHeader/wide',
+        code: `<ChatHeader
+  title="Flaky upload test in the release pipeline"
+  subtitle="claude-opus-5 · acme workspace"
+  leftSection={sidebarToggle}
+  secondarySection={<Badge size="sm">3 servers</Badge>}
+  rightSection={<Group gap="sm" wrap="nowrap"><ContextUsage used={128_000} total={200_000} />{inspectorToggle}</Group>}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Narrow',
+        previewId: 'ChatHeader/narrow',
+        code: `<div style={{ width: 360 }}>
+  <ChatHeader
+    title="Flaky upload test in the release pipeline"
+    subtitle="claude-opus-5 · acme workspace"
+    leftSection={sidebarToggle}
+    secondarySection={<Badge size="sm">3 servers</Badge>}
+    rightSection={inspectorToggle}
+  />
+</div>`,
+      },
+    ],
+  },
+  {
     name: 'TranscriptSearch',
     blocks: [
       {
@@ -109,7 +176,7 @@ export function Example({
         type: 'usage',
         title: 'Usage',
         content:
-          'Starter questions grouped by category for an empty chat. The category row is a group of buttons with `aria-pressed` that control the list under it; the starters are `Suggestions` chips. The first category is picked by default, also when `categories` arrive after the first render (an empty list or a placeholder first, the loaded list later) and when a new list no longer has the picked id; `defaultValue={null}` starts with none, and a category the person cleared stays cleared. When the component picks the first category itself in these cases, an uncontrolled `onChange` hears about it too. Pass `value` and `onChange` to control it; a second click on the picked category calls `onChange(null)`. Put it in `emptyState.content` of `AgentChat`, which renders host content under the greeting in both the `welcome` and `center` layouts, and fill the composer with the picked starter through `draft`. In the Modern look the categories are separate 28px pills with a hairline ring, 13px labels and muted icons; the picked one is a flat tint without the ring, hover is a lighter tint. On touch screens every category button is 40px tall.',
+          'Starter questions grouped by category for an empty chat. The category row is a group of buttons with `aria-pressed` that control the list under it; the starters are `Suggestions` chips. The first category is picked by default, also when `categories` arrive after the first render (an empty list or a placeholder first, the loaded list later) and when a new list no longer has the picked id; `defaultValue={null}` starts with none, and a category the person cleared stays cleared. When the component picks the first category itself in these cases, an uncontrolled `onChange` hears about it too. Pass `value` and `onChange` to control it; a second click on the picked category calls `onChange(null)`. Put it in `emptyState.content` of `AgentChat`, which renders host content under the greeting in both the `welcome` and `center` layouts, and fill the composer with the picked starter through `draft`. In the Modern look the categories are quiet 28px pills without a ring, 13px labels and muted icons, a level above the outlined starter chips; the picked one is a flat 6% tint, hover a lighter 3% tint. In Windows high contrast the picked category gets a highlight outline. On touch screens every category button is 40px tall.',
       },
       {
         type: 'example',
@@ -141,6 +208,20 @@ export function Example({
 ];
 
 export const guides: UnitGuides = {
+  MessageList: {
+    accessibility: [
+      'The list is a `log` with `aria-live="off"` and `aria-busy` while streaming, so tokens are not read one by one',
+      'When an answer ends, one polite hidden status reads `labels.answerReady`, `answerFailed` or, after `stopped`, `answerStopped`',
+      'The copy toolbar under a message is a `toolbar` named by `labels.messageActions`',
+      'The copy button is in the Tab order: the toolbar shows while focus is inside it, so a keyboard user can copy an answer without hovering',
+    ],
+    motion: [
+      '`animateAppearance` fades new messages and parts in over 150 ms; the transcript present at mount does not animate',
+      '`frameBatched` releases streamed text in whole words once per frame',
+      'Both are off in a standalone `MessageList` until you pass `true`; with `prefers-reduced-motion` the fade is off and text commits at once',
+      'The copy button scales to 0.97 when pressed, over 150 ms on the kit curve; with `prefers-reduced-motion` it only fades',
+    ],
+  },
   AgentChat: {
     motion: [
       '`animateAppearance` fades a newly arrived message or part in over 150 ms; the transcript on screen at mount never animates',
@@ -166,7 +247,7 @@ export const guides: UnitGuides = {
     responsive: [
       'In a container narrower than 30rem the subtitle and `secondarySection` are hidden; `collapseSecondary={false}` keeps them',
       'The title truncates instead of wrapping; `rightSection` always stays at the end',
-      'Height comes from `--ae-panel-header-height`; `withBorder` draws a 1px line under the header in both looks',
+      'Height comes from `--ae-panel-header-height`; `withBorder` draws the kit divider under the header: 1px in the Default look, a 0.5px hairline in the Modern look',
       'Colors, radius and density follow the nearest `AiKitProvider`, in light and dark',
     ],
   },
@@ -199,7 +280,7 @@ export const guides: UnitGuides = {
       'Takes the full width; the category row and the starter chips wrap onto more lines',
       '`align="center"` centers both rows for the centered empty-state layout',
       'Category buttons are 40px tall on touch screens',
-      'In the Modern look categories are 28px pills with a hairline ring, 13px labels and muted icons; the picked one is a flat 6% tint without the ring, hover 3%, fades on the kit curve',
+      'In the Modern look categories are quiet 28px pills without a ring, 13px labels and muted icons; the picked one is a flat 6% tint, hover 3%, fades on the kit curve',
       'Colors, radius and density follow the nearest `AiKitProvider`, in light and dark',
     ],
     notesForAi: [
@@ -213,19 +294,24 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: 'MessageList',
+      description:
+        'In both looks the copy button under a message is reachable with Tab (it had `tabIndex={-1}`), the toolbar shows while focus is inside it, the press scale runs on the kit curve instead of `ease-out`, and with `prefers-reduced-motion` the button and its icons no longer scale',
+    },
+    {
       name: 'StarterCategories',
       description:
-        'In the Modern look categories are 28px pills with a hairline ring, 13px labels, muted icons, a flat 6% tint without the ring when picked, a 3% hover on the kit curve. In both looks the first category is picked when `categories` arrive after the first render, or when the list is replaced by one without the picked id, instead of none, and an uncontrolled `onChange` is called with it',
+        'In the Modern look categories are quiet 28px pills without a ring, 13px labels, muted icons, a flat 6% tint when picked, a 3% hover on the kit curve. In Windows high contrast the picked category gets a highlight outline. In both looks the first category is picked when `categories` arrive after the first render, or when the list is replaced by one without the picked id, instead of none, and an uncontrolled `onChange` is called with it',
     },
     {
       name: 'TranscriptSearch',
       description:
-        'In the Modern look the bar floats like a popover with the tool radius, a 13px query, an accent caret, a muted magnifier, tabular digits in the counter . In both looks Enter and Escape no longer jump or close while an input method composes text, and close is now the same subtle 24px icon button with a 14px cross as the arrows (it was a 22px Mantine close button), so it also gets their hover and 40px touch zone; on touch screens the query is 16px instead of 12px',
+        'In the Modern look the bar floats like a popover with the tool radius, a 13px query, an accent caret, a muted magnifier, tabular digits in the counter. In both looks Enter and Escape no longer jump or close while an input method composes text, and close is now the same subtle 24px icon button with a 14px cross as the arrows (it was a 22px Mantine close button), so it also gets their hover and 40px touch zone; on touch screens the query is 16px instead of 12px',
     },
     {
       name: 'ChatHeader',
       description:
-        'In both looks a string title or subtitle shows its full text as a `title` tooltip when cut',
+        "In both looks a string title or subtitle shows its full text as a `title` tooltip when cut. The line under the header is now the kit divider: unchanged 1px in the Default look, a 0.5px hairline in the Modern look. The docs example shows the server count as the kit's neutral badge instead of a teal one",
     },
     {
       name: 'AgentChat',
@@ -239,4 +325,5 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   'TranscriptSearch/states': 'clamp(300px, calc(420px - 10vw), 340px)',
   'StarterCategories/none': 'clamp(220px, calc(360px - 15vw), 300px)',
+  'StarterCategories/basic': '520px',
 };

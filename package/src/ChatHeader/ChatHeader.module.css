@@ -10,7 +10,7 @@
   color: var(--ae-fg);
 
   &[data-with-border] {
-    border-bottom: rem(1px) solid var(--ae-border);
+    border-bottom: var(--ae-divider-width) solid var(--ae-divider, var(--ae-border));
   }
 }
 

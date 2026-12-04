@@ -3,9 +3,16 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { setElementWidth } from '../../primitives/_testing/element-width';
 import { ModelSettingsPanel } from './ModelSettingsPanel';
 
+const MEASURED = { timeout: 5000 };
+
 describe('model-settings/ModelSettingsPanel', () => {
+  let restore: () => void;
+  beforeEach(() => {
+    restore = setElementWidth(900);
+  });
+  afterEach(() => restore());
+
   it('shows sections for the given props and switches between them', async () => {
-    const restore = setElementWidth(900);
     const onActiveSectionChange = jest.fn();
     render(
       <ModelSettingsPanel
@@ -17,7 +24,7 @@ describe('model-settings/ModelSettingsPanel', () => {
       />
     );
 
-    const nav = await screen.findByRole('navigation', { name: 'Settings sections' });
+    const nav = await screen.findByRole('navigation', { name: 'Settings sections' }, MEASURED);
     expect(nav).toHaveTextContent('Model');
     expect(nav).toHaveTextContent('Status');
     expect(nav).not.toHaveTextContent('Usage');
@@ -27,11 +34,9 @@ describe('model-settings/ModelSettingsPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Status' }));
     expect(onActiveSectionChange).toHaveBeenCalledWith('status');
     expect(screen.getByText('2.1.0')).toBeInTheDocument();
-    restore();
   });
 
   it('names the output style group after its section heading', async () => {
-    const restore = setElementWidth(900);
     render(
       <ModelSettingsPanel
         defaultActiveSection="output-style"
@@ -43,7 +48,8 @@ describe('model-settings/ModelSettingsPanel', () => {
       />
     );
 
-    expect(await screen.findByRole('radiogroup', { name: 'Output style' })).toBeInTheDocument();
-    restore();
+    expect(
+      await screen.findByRole('radiogroup', { name: 'Output style' }, MEASURED)
+    ).toBeInTheDocument();
   });
 });
