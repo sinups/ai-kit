@@ -213,7 +213,7 @@
 }
 
 [data-actions-opened] .button {
-  animation: launcher-press 400ms ease-out;
+  animation: launcher-press 400ms var(--ae-chat-launcher-control-ease, ease-out);
 }
 
 [data-opened] .faces,
@@ -307,7 +307,7 @@
   }
 
   70% {
-    transform: scale(1.06);
+    transform: scale(var(--ae-chat-launcher-press-overshoot, 1.06));
   }
 
   100% {
@@ -337,6 +337,7 @@
   --ae-chat-launcher-panel-shadow: var(--ae-dialog-shadow);
   --ae-chat-launcher-panel-ease: var(--ae-ease);
   --ae-chat-launcher-control-ease: var(--ae-ease);
+  --ae-chat-launcher-press-overshoot: 1;
   --ae-chat-launcher-title-font-size: rem(15px);
   --ae-chat-launcher-title-line-height: rem(22px);
 }

@@ -130,3 +130,41 @@ describe('theme/palette Modern dark surface', () => {
     );
   });
 });
+
+const CODE = ['code-keyword', 'code-string', 'code-function', 'code-number'];
+
+describe.each(['default', 'modern'] as const)('theme/palette %s diff highlights', (look) => {
+  describe.each(['light', 'dark'] as const)('%s scheme', (scheme) => {
+    it.each([
+      ['added', 'diff-added-bg', 'diff-added-highlight', 'diff-added-text'],
+      ['removed', 'diff-removed-bg', 'diff-removed-highlight', 'diff-removed-text'],
+    ])('keeps code and %s text at 4.5:1 on a changed word', (_side, line, highlight, text) => {
+      for (const surface of [PAGE[scheme], resolve(look, scheme, 'tool-bg', PAGE[scheme])]) {
+        const row = resolve(look, scheme, line, surface);
+        const word = resolve(look, scheme, highlight, row);
+        for (const name of [...CODE, text]) {
+          const ratio = contrastRatio(resolve(look, scheme, name, word), word);
+          expect({ surface, name, ratio: ratio >= TEXT_CONTRAST }).toEqual({
+            surface,
+            name,
+            ratio: true,
+          });
+        }
+      }
+    });
+  });
+});
+
+describe('theme/palette modern status tints', () => {
+  const look = 'modern';
+  it.each(['light', 'dark'] as const)(
+    'keeps --ae-danger at 4.5:1 on the error tint (%s)',
+    (scheme) => {
+      for (const surface of [PAGE[scheme], resolve(look, scheme, 'tool-bg', PAGE[scheme])]) {
+        const tint = resolve(look, scheme, 'error-bg', surface);
+        const ratio = contrastRatio(resolve(look, scheme, 'danger', tint), tint);
+        expect(ratio).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+      }
+    }
+  );
+});

@@ -112,7 +112,7 @@
 .link {
   color: var(
     --ae-markdown-link-color,
-    light-dark(var(--ae-primary), var(--mantine-primary-color-4))
+    light-dark(var(--mantine-color-anchor), var(--mantine-primary-color-4))
   );
   text-decoration: var(--ae-markdown-link-decoration, none);
   text-decoration-color: var(--ae-markdown-link-decoration-color, currentColor);

@@ -125,17 +125,37 @@ describe('theme/AiKitProvider', () => {
     expect(css).not.toContain('--mantine-primary-color-filled');
   });
 
-  it('darkens a host primary whose fill does not carry white text at 4.5:1', () => {
+  it('gives a filled primary Button a darker shade when white text on the host shade is under 4.5:1', () => {
     const { container } = render(
       <AiKitProvider>
-        <span>content</span>
+        <Button>Save</Button>
       </AiKitProvider>,
     );
     const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
     expect(css).toMatch(
-      /\[data-mantine-color-scheme='light'\] \.[\w-]+\{[^}]*--mantine-color-blue-filled:var\(--mantine-color-blue-8\);/,
+      /\[data-mantine-color-scheme='light'\] \.[\w-]+\{[^}]*--ae-button-fill:var\(--mantine-color-blue-8\);[^}]*--ae-button-fill-hover:var\(--mantine-color-blue-9\);/
     );
-    expect(css).toContain('--ae-primary:var(--mantine-primary-color-filled);');
+    expect(css).not.toMatch(/--mantine-color-[a-z]+-filled:/);
+    expect(css).not.toContain('--mantine-primary-color-filled:');
+    expect(screen.getByRole('button', { name: 'Save' }).getAttribute('style')).toContain(
+      '--button-bg: var(--ae-button-fill, var(--mantine-primary-color-filled))'
+    );
+  });
+
+  it('leaves the fill of other colors and variants and of the Modern look alone', () => {
+    const { container } = render(
+      <AiKitProvider look="modern">
+        <Button color="green">Green</Button>
+        <Button variant="light">Light</Button>
+      </AiKitProvider>
+    );
+    const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
+    expect(css).not.toContain('--ae-button-fill');
+    for (const name of ['Green', 'Light']) {
+      expect(screen.getByRole('button', { name }).getAttribute('style') ?? '').not.toContain(
+        '--ae-button-fill'
+      );
+    }
   });
 
   it('keeps a primaryShade given through the theme prop', () => {
@@ -145,10 +165,10 @@ describe('theme/AiKitProvider', () => {
       </AiKitProvider>,
     );
     const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
-    expect(css).not.toContain('--mantine-color-blue-filled:var(--mantine-color-blue-8)');
+    expect(css).not.toContain('--ae-button-fill');
   });
 
-  it('gives palette text colors a light shade that reads on their own tint', () => {
+  it('gives palette text colors the nearest shade that reads on their own tint in each scheme', () => {
     const { container } = render(
       <MantineProvider theme={READABLE_HOST}>
         <AiKitProvider>
@@ -158,8 +178,20 @@ describe('theme/AiKitProvider', () => {
     );
     const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
     const light = css.slice(css.indexOf("[data-mantine-color-scheme='light']"));
-    expect(light).toMatch(/--mantine-color-blue-text:var\(--mantine-color-blue-9\);/);
-    expect(light).toMatch(/--mantine-color-green-text:rgba\(/);
+    const dark = css.slice(css.indexOf("[data-mantine-color-scheme='dark']"));
+    expect(light).toMatch(/--mantine-color-blue-text:rgb\(23, 95, 162\);/);
+    expect(light).toMatch(/--mantine-color-green-text:rgb\(/);
+    expect(dark).toMatch(/--mantine-color-violet-text:rgb\(/);
+  });
+
+  it('keeps gray text muted: the lightest gray that reads, not the darkest shade', () => {
+    const { container } = render(
+      <AiKitProvider>
+        <span>content</span>
+      </AiKitProvider>
+    );
+    const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
+    expect(css).toContain('--mantine-color-gray-text:rgb(88, 96, 103);');
   });
 
   it('writes accent, radius and token overrides to the scoped stylesheet', () => {

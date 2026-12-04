@@ -224,6 +224,20 @@ export function getAiKitButtonVars(size: string | number | undefined): CssVars {
   };
 }
 
+export function getAiKitButtonFillVars(
+  theme: MantineTheme,
+  props: { variant?: string; color?: string }
+): CssVars {
+  const filled = (props.variant ?? 'filled') === 'filled';
+  const primary = props.color === undefined || props.color === theme.primaryColor;
+  return filled && primary
+    ? {
+        '--button-bg': 'var(--ae-button-fill, var(--mantine-primary-color-filled))',
+        '--button-hover': 'var(--ae-button-fill-hover, var(--mantine-primary-color-filled-hover))',
+      }
+    : {};
+}
+
 export function getAiKitActionIconVars(size: string | number | undefined): CssVars {
   const key = normalizeAiKitSize(size);
   return {
@@ -334,9 +348,14 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
           inner: classes.buttonInner,
           loader: classes.buttonLoader,
         }),
-        vars: bareVars((props) =>
-          withoutRadius(getAiKitButtonVars(props.size), props, '--button-radius')
-        ),
+        vars: (theme, props) => ({
+          root: isAiKitThemed(props)
+            ? {
+                ...withoutRadius(getAiKitButtonVars(props.size), props, '--button-radius'),
+                ...getAiKitButtonFillVars(theme, props),
+              }
+            : {},
+        }),
       }),
       ActionIcon: ActionIcon.extend({
         classNames: bare({
@@ -352,7 +371,9 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
       Badge: Badge.extend({
         defaultProps: { variant: 'light', color: 'gray' },
         classNames: bare({ root: classes.badge }),
-        vars: bareVars((props) => withoutRadius(getAiKitBadgeVars(props.size), props, '--badge-radius')),
+        vars: bareVars((props) =>
+          withoutRadius(getAiKitBadgeVars(props.size), props, '--badge-radius')
+        ),
       }),
       Paper: Paper.extend({
         classNames: bare({ root: classes.paper }),
@@ -512,7 +533,9 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
           ...(props.size === undefined ? { '--checkbox-size': rem(16) } : {}),
         })),
       }),
-      Chip: Chip.extend({ classNames: bare({ input: classes.chipInput, label: classes.chipLabel }) }),
+      Chip: Chip.extend({
+        classNames: bare({ input: classes.chipInput, label: classes.chipLabel }),
+      }),
       Radio: Radio.extend({
         classNames: bare({
           radio: classes.choiceInput,

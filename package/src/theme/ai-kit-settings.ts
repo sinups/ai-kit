@@ -1,9 +1,7 @@
 import {
-  darken,
   defaultCssVariablesResolver,
   getPrimaryContrastColor,
   getPrimaryShade,
-  mergeMantineTheme,
   toRgba,
   type MantineColorScheme,
   type MantineColorShade,
@@ -284,48 +282,80 @@ function diff(host: Record<string, string>, kit: Record<string, string>) {
   return Object.fromEntries(Object.entries(kit).filter(([name, value]) => host[name] !== value));
 }
 
-const TINTED_SURFACE = 'rgb(240, 240, 240)';
-const TINT_SHARE = 0.12;
-const DARKEN_STEP = 0.05;
+const TINT = {
+  light: { surface: 'rgb(240, 240, 240)', share: 0.15, toward: 'rgb(0, 0, 0)' },
+  dark: { surface: 'rgb(46, 46, 46)', share: 0.2, toward: 'rgb(255, 255, 255)' },
+} as const;
+const MIX_STEP = 0.05;
+const MANTINE_DARK_TEXT_SHADE = 4;
 
-function tinted(color: string): string {
-  const top = toRgba(color);
-  const bottom = toRgba(TINTED_SURFACE);
-  const mix = (over: number, under: number) => Math.round(over * TINT_SHARE + under * (1 - TINT_SHARE));
-  return `rgb(${mix(top.r, bottom.r)}, ${mix(top.g, bottom.g)}, ${mix(top.b, bottom.b)})`;
+type Scheme = 'light' | 'dark';
+
+function mixColors(from: string, to: string, share: number): string {
+  const a = toRgba(from);
+  const b = toRgba(to);
+  const mix = (x: number, y: number) => Math.round(x + (y - x) * share);
+  return `rgb(${mix(a.r, b.r)}, ${mix(a.g, b.g)}, ${mix(a.b, b.b)})`;
 }
 
-function readsOnTint(color: string): boolean {
-  return contrastRatio(color, tinted(color)) >= TEXT_CONTRAST;
+function readsOnTint(color: string, scheme: Scheme): boolean {
+  const { surface, share } = TINT[scheme];
+  return contrastRatio(color, mixColors(surface, color, share)) >= TEXT_CONTRAST;
+}
+
+function closestReadable(start: string, end: string, scheme: Scheme): string | undefined {
+  for (let share = MIX_STEP; share < 1; share += MIX_STEP) {
+    const color = mixColors(start, end, share);
+    if (readsOnTint(color, scheme)) {
+      return color;
+    }
+  }
+  return undefined;
+}
+
+function readableTextColor(name: string, shades: readonly string[], from: number, scheme: Scheme) {
+  const step = scheme === 'light' ? 1 : -1;
+  for (let index = from; index >= 0 && index <= 9; index += step) {
+    if (!readsOnTint(shades[index], scheme)) {
+      continue;
+    }
+    if (index === from) {
+      return undefined;
+    }
+    return (
+      closestReadable(shades[index - step], shades[index], scheme) ??
+      `var(--mantine-color-${name}-${index})`
+    );
+  }
+  const last = shades[scheme === 'light' ? 9 : 0];
+  return closestReadable(last, TINT[scheme].toward, scheme) ?? TINT[scheme].toward;
 }
 
 /**
- * Light-scheme `--mantine-color-{name}-text` of every palette color, darkened until it reads at
- * 4.5:1 on a grey surface tinted with the same color: badges, `light` buttons and `c="green"` text.
- * Mantine points it at the filled shade, which for green, teal, orange and yellow is near 2:1.
+ * `--mantine-color-{name}-text` of every palette color in each scheme, moved from the Mantine
+ * shade only as far as it takes to read at 4.5:1 on a surface tinted with the same color: badges,
+ * `light` buttons and `c="green"` text. Colors that already read are left out.
  */
-export function getAiKitReadableTextColors(theme: MantineTheme): Record<string, string> {
-  const from = getPrimaryShade(theme, 'light');
-  const result: Record<string, string> = {};
+export function getAiKitReadableTextColors(
+  theme: MantineTheme
+): Record<Scheme, Record<string, string>> {
+  const result: Record<Scheme, Record<string, string>> = { light: {}, dark: {} };
+  const from = { light: getPrimaryShade(theme, 'light'), dark: MANTINE_DARK_TEXT_SHADE };
   for (const [name, shades] of Object.entries(theme.colors)) {
     if (name === 'dark' || !shades) {
       continue;
     }
-    const shade = shades.findIndex((color, index) => index >= from && readsOnTint(color));
-    if (shade !== -1) {
-      result[`--mantine-color-${name}-text`] = `var(--mantine-color-${name}-${shade})`;
-      continue;
+    for (const scheme of ['light', 'dark'] as const) {
+      const color = readableTextColor(name, shades, from[scheme], scheme);
+      if (color) {
+        result[scheme][`--mantine-color-${name}-text`] = color;
+      }
     }
-    let amount = DARKEN_STEP;
-    while (amount < 1 && !readsOnTint(darken(shades[9], amount))) {
-      amount += DARKEN_STEP;
-    }
-    result[`--mantine-color-${name}-text`] = darken(shades[9], amount);
   }
   return result;
 }
 
-function readableFillShade(theme: MantineTheme, scheme: 'light' | 'dark'): MantineColorShade {
+function readableFillShade(theme: MantineTheme, scheme: Scheme): MantineColorShade {
   const shade = getPrimaryShade(theme, scheme);
   if (getPrimaryContrastColor(theme, scheme) !== 'var(--mantine-color-white)') {
     return shade;
@@ -342,22 +372,23 @@ function readableFillShade(theme: MantineTheme, scheme: 'light' | 'dark'): Manti
 }
 
 /**
- * Adds a darker `primaryShade` when white text on the host primary fill and on its hover shade is
- * under 4.5:1, as with the Mantine default blue-6. An explicit `primaryShade` is kept as given.
+ * `--ae-button-fill` and its hover for a primary shade that does not carry white text at 4.5:1,
+ * as with the Mantine default blue-6. Only a filled primary Button reads them, so status dots,
+ * switches, loaders and progress keep the host shade.
  */
-export function withReadablePrimaryShade(
-  hostTheme: MantineTheme,
-  override: MantineThemeOverride,
-): MantineThemeOverride {
-  if (override.primaryShade !== undefined) {
-    return override;
+export function getAiKitReadableButtonFill(
+  theme: MantineTheme
+): Record<Scheme, Record<string, string>> {
+  const result: Record<Scheme, Record<string, string>> = { light: {}, dark: {} };
+  for (const scheme of ['light', 'dark'] as const) {
+    const shade = readableFillShade(theme, scheme);
+    if (shade !== getPrimaryShade(theme, scheme)) {
+      const color = (index: number) => `var(--mantine-color-${theme.primaryColor}-${index})`;
+      result[scheme]['--ae-button-fill'] = color(shade);
+      result[scheme]['--ae-button-fill-hover'] = color(shade === 9 ? 8 : shade + 1);
+    }
   }
-  const theme = mergeMantineTheme(hostTheme, override);
-  const current = { light: getPrimaryShade(theme, 'light'), dark: getPrimaryShade(theme, 'dark') };
-  const readable = { light: readableFillShade(theme, 'light'), dark: readableFillShade(theme, 'dark') };
-  return readable.light === current.light && readable.dark === current.dark
-    ? override
-    : { ...override, primaryShade: readable };
+  return result;
 }
 
 /**
@@ -399,20 +430,21 @@ export function getAiKitCssVariables(
     });
   }
   const textColors = getAiKitReadableTextColors(kitTheme);
-  const anchor = textColors[`--mantine-color-${kitTheme.primaryColor}-text`];
-  const readable: Record<string, string> = anchor
-    ? { ...textColors, '--mantine-color-anchor': anchor }
-    : textColors;
+  const anchor = textColors.light[`--mantine-color-${kitTheme.primaryColor}-text`];
+  const readable = {
+    light: anchor ? { ...textColors.light, '--mantine-color-anchor': anchor } : textColors.light,
+    dark: textColors.dark,
+  };
   const primaryAliases = primaryChanged
     ? Object.fromEntries(
         Object.entries(kit.variables).filter(([name]) => name.startsWith('--mantine-primary-color')),
       )
     : {};
-  const light = { ...diff(host.light, kit.light), ...readable };
-  const dark = diff(host.dark, kit.dark);
+  const light = { ...diff(host.light, kit.light), ...readable.light };
+  const dark = { ...diff(host.dark, kit.dark), ...readable.dark };
   for (const name of Object.keys({ ...light, ...dark })) {
-    light[name] = readable[name] ?? kit.light[name];
-    dark[name] = kit.dark[name];
+    light[name] = readable.light[name] ?? kit.light[name];
+    dark[name] = readable.dark[name] ?? kit.dark[name];
   }
   if (primaryChanged && tokens?.['accent-contrast'] === undefined) {
     light['--ae-accent-contrast'] = kit.light['--mantine-primary-color-contrast'];

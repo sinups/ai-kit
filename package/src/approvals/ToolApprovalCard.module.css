@@ -334,17 +334,17 @@
 }
 
 .primary {
-  background-color: var(--ae-primary);
+  background-color: var(--ae-button-fill, var(--ae-primary));
   box-shadow: none;
   color: var(--ae-send-button-color);
 
   @mixin hover {
-    background-color: alpha(var(--ae-primary), 0.9);
+    background-color: var(--ae-button-fill-hover, alpha(var(--ae-primary), 0.9));
   }
 
   &:disabled,
   &[aria-disabled='true'] {
-    background-color: var(--ae-primary);
+    background-color: var(--ae-button-fill, var(--ae-primary));
   }
 }
 
@@ -374,6 +374,10 @@
 
 .keys {
   opacity: var(--ae-tool-approval-keys-opacity, 0.85);
+
+  [data-variant='filled'] & {
+    opacity: 1;
+  }
 }
 
 .keySlot {

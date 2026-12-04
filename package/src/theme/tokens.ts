@@ -192,6 +192,8 @@ export const AE_TOKENS = [
   'button-quiet-font-weight',
   'button-disabled-bg',
   'button-disabled-color',
+  'button-fill',
+  'button-fill-hover',
   'tint-hover-mix',
   'row-hover-bg',
   'row-selected-bg',

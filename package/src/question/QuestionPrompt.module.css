@@ -108,8 +108,8 @@
   transition: var(--ae-question-state-transition, none);
 
   &[data-checked] {
-    border-color: var(--ae-question-key-checked-bg, var(--ae-primary));
-    background-color: var(--ae-question-key-checked-bg, var(--ae-primary));
+    border-color: var(--ae-question-key-checked-bg, var(--ae-button-fill, var(--ae-primary)));
+    background-color: var(--ae-question-key-checked-bg, var(--ae-button-fill, var(--ae-primary)));
     color: var(--ae-question-key-checked-color, var(--ae-send-button-color));
   }
 }
@@ -295,7 +295,7 @@
   height: var(--ae-control-height-sm);
   padding: 0 rem(10px);
   border-radius: var(--ae-control-radius);
-  background-color: var(--ae-primary);
+  background-color: var(--ae-button-fill, var(--ae-primary));
   font-size: var(--ae-font-size-sm);
   font-weight: 500;
   color: var(--ae-send-button-color);
@@ -304,7 +304,7 @@
     transform 120ms var(--ae-ease);
 
   @mixin hover {
-    background-color: alpha(var(--ae-primary), 0.9);
+    background-color: var(--ae-button-fill-hover, alpha(var(--ae-primary), 0.9));
   }
 
   &:active {
@@ -313,7 +313,7 @@
 
   &:disabled {
     opacity: 0.6;
-    background-color: var(--ae-primary);
+    background-color: var(--ae-button-fill, var(--ae-primary));
     cursor: not-allowed;
     transform: none;
   }

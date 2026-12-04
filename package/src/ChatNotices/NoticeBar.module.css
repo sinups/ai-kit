@@ -73,12 +73,15 @@
   }
 
   &[data-primary] {
-    background-color: var(--ae-notice-bar-primary-bg, var(--ae-primary));
+    background-color: var(--ae-notice-bar-primary-bg, var(--ae-button-fill, var(--ae-primary)));
     box-shadow: var(--ae-notice-bar-primary-shadow, none);
     color: var(--ae-notice-bar-primary-color, var(--ae-send-button-color));
 
     @mixin hover {
-      background-color: var(--ae-notice-bar-primary-hover-bg, alpha(var(--ae-primary), 0.9));
+      background-color: var(
+        --ae-notice-bar-primary-hover-bg,
+        var(--ae-button-fill-hover, alpha(var(--ae-primary), 0.9))
+      );
       box-shadow: var(--ae-notice-bar-primary-hover-shadow, none);
     }
   }

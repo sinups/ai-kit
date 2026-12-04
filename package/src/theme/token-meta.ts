@@ -1052,7 +1052,19 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     'text',
     'color',
     false,
-    'Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color',
+    'Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color'
+  ),
+  'button-fill': token(
+    'action',
+    'color',
+    false,
+    'Fill of a filled primary Button; unset by default, where it is the primary fill. In the Default look the kit sets a darker primary shade here when white text on the host shade is under 4.5:1'
+  ),
+  'button-fill-hover': token(
+    'action',
+    'color',
+    false,
+    'Hover fill of a filled primary Button; unset by default, where it is the primary hover fill'
   ),
   'tint-hover-mix': token(
     'action',

@@ -25,6 +25,7 @@ import {
   getAiKitCssVariables,
   getAiKitHostCssVariables,
   getAiKitOther,
+  getAiKitReadableButtonFill,
   getAiKitSettingsTheme,
   AI_KIT_LOOK_DEFAULT_CLASS,
   AI_KIT_LOOK_MODERN_CLASS,
@@ -33,7 +34,6 @@ import {
   buildAiKitComponentTokenResetCss,
   changesMantineScales,
   readAiKitSettings,
-  withReadablePrimaryShade,
   writeAiKitSettings,
   type AiKitCssVariables,
   type AiKitThemeOther,
@@ -380,14 +380,18 @@ function AiKitProviderRoot({
       delete lookTheme.primaryColor;
       delete lookTheme.primaryShade;
     }
-    const override = mergeThemeOverrides(getAiKitSettingsTheme(lookSettings), lookTheme, theme ?? {});
-    return modern ? override : withReadablePrimaryShade(hostTheme, override);
-  }, [settings, theme, customLook, hostTheme, modern]);
+    return mergeThemeOverrides(getAiKitSettingsTheme(lookSettings), lookTheme, theme ?? {});
+  }, [settings, theme, customLook]);
 
   const { css, scales } = useMemo(() => {
     const kitTheme = mergeMantineTheme(hostTheme, createAiKitTheme(lookOverride));
+    const buttonFill =
+      modern || lookOverride.primaryShade !== undefined
+        ? EMPTY_VARIABLES
+        : { variables: {}, ...getAiKitReadableButtonFill(kitTheme) };
     const variables = layerVariables(
       getAiKitCssVariables(hostTheme, kitTheme),
+      buttonFill,
       customLook ? getAiKitLookCssVariables(customLook) : EMPTY_VARIABLES,
       getAiKitLookCssVariables({ name: 'tokens', tokens: { variables: tokens } }),
     );

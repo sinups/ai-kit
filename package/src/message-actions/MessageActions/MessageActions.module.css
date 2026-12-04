@@ -327,7 +327,7 @@
 }
 
 .panel .row .send[data-sending] {
-  background: var(--ae-message-actions-send-sending-bg, var(--ae-primary));
+  background: var(--ae-message-actions-send-sending-bg, var(--ae-button-fill, var(--ae-primary)));
   color: var(--ae-message-actions-send-sending-color, var(--ae-primary-contrast));
   opacity: 1;
   cursor: progress;
