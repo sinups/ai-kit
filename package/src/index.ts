@@ -483,6 +483,7 @@ export {
 export type {
   CommandPaletteProps,
   CommandPaletteLabels,
+  CommandPaletteModalProps,
 } from './primitives/CommandPalette/CommandPalette';
 
 export type {
@@ -1359,6 +1360,8 @@ export type {
   ShikiHighlighterLike,
   ShikiFontStyle,
 } from './utils/highlighter';
+export { AI_KIT_CODE_THEME } from './theme/ai-kit-code-theme';
+export type { AiKitCodeTheme, AiKitCodeThemeRule } from './theme/ai-kit-code-theme';
 export {
   byteLength,
   formatBytes,

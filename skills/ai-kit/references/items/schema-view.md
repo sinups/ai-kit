@@ -87,7 +87,7 @@ Show a JSON Schema, such as an MCP tool `inputSchema`, as a parameter reference.
 ### Responsive behavior
 
 - Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows
-- In the table a parameter name wraps only between words, so short names never break letter by letter
+- In the table a parameter name wraps only between words; in stacked rows a long type moves under the name instead of squeezing it, so short names never break letter by letter
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

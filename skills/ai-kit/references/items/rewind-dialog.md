@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, a quiet close button with a 16px cross in the muted text color and tighter padding. The close button, Escape and Cancel close the dialog; while an action is in progress the dialog cannot be closed. On touch screens the close button is at least 40px.
+Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, a quiet close button with a 16px cross in the muted text color and tighter padding. The close button, Escape and Cancel close the dialog; while an action is in progress the dialog cannot be closed. On touch screens the close button keeps the kit's 40px touch area around its 28px box.
 
 ### Examples
 
@@ -83,8 +83,8 @@ Return the conversation to an earlier user message. User messages become rewind 
 
 - A large modal; a search field appears above the list when there are more than five points
 - Each point shows one line of the message and the number of later messages
-- On touch screens the close button is at least 40px
-- In the Modern look the title is 15px, the close button is a quiet 16px cross in the muted text color, and the header and body padding is 20px
+- On touch screens the close button keeps the kit's 40px touch area around its 28px box
+- In the Modern look the title is 15px, the close button is a quiet 16px cross in the muted text color, the header padding is 16px top, 14px right and 20px left, and the body padding is 4px top, 20px sides and 16px bottom
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -46,7 +46,7 @@ export function Example() {
         onActiveIdChange={setActiveId}
         withSearch
       >
-        <SettingsSection title="General">
+        <SettingsSection title="Conversations">
           <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
         </SettingsSection>
       </SettingsModal>
@@ -57,7 +57,7 @@ export function Example() {
 
 ### Notes
 
-Use SettingsModal when settings open over the current screen instead of on their own route. It renders SettingsLayout inside a Mantine Modal with a fixed height, so switching sections does not resize the dialog. It accepts every SettingsLayout prop except `title`, which becomes the modal title (`Settings` by default). `size` sets the width (`70rem` by default); below `fullScreenQuery` (`(max-width: 48em)` by default) the modal goes full screen and the layout switches to its narrow form with a section picker. Sections with `fill: true` get the full height without the layout scroll area, which suits panels that scroll themselves, such as McpSettingsPanel or MemoryPanel.
+Use SettingsModal when settings open over the current screen instead of on their own route. It renders SettingsLayout inside a Mantine Modal with a fixed height, so switching sections does not resize the dialog. It accepts every SettingsLayout prop except `title`, which becomes the modal title (`Settings` by default). `size` sets the width (`70rem` by default); below `fullScreenQuery` (`(max-width: 48em)` by default) the modal goes full screen and the layout switches to its narrow form with a section picker. Sections with `fill: true` get the full height without the layout scroll area, which suits panels that scroll themselves, such as McpSettingsPanel or MemoryPanel. The navigation already names the open section, so a `SettingsSection` title inside names the group of rows (`Conversations`), not the section again.
 
 ### Examples
 
@@ -72,7 +72,7 @@ Use SettingsModal when settings open over the current screen instead of on their
   onActiveIdChange={setActiveId}
   withSearch
 >
-  <SettingsSection title="Models">
+  <SettingsSection title="Defaults">
     <SettingRow label="Default model" description="Used for new conversations" control={<Select data={models} />} />
     <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
   </SettingsSection>

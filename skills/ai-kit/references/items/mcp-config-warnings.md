@@ -34,7 +34,7 @@ export function Example({ openFile }: { openFile: (file: string) => void }) {
 
 ### Notes
 
-List problems found while reading MCP configuration files, usually above McpServerList. Warnings are grouped by file with the field path, a kind badge and the message; exact duplicates are shown once. Known kinds are `duplicate-name`, `unknown-field` and `invalid-value`; any other string is accepted and shown as is unless you add a label for it in `labels.kinds`. With no warnings nothing renders. `onOpenFile` adds an Open file button to each group; on narrow widths it moves under the file name. In Default each file group has a warning-colored edge and the count line is warning-colored; in Modern the count line reads in the text color next to the warning icon and each file group sits in a light well with a hairline ring. The grouping is exported as `groupConfigWarnings`.
+List problems found while reading MCP configuration files, usually above McpServerList. Warnings are grouped by file with the field path, a kind badge and the message; exact duplicates are shown once. Known kinds are `duplicate-name`, `unknown-field` and `invalid-value`; any other string is accepted and shown as is unless you add a label for it in `labels.kinds`. With no warnings nothing renders. `onOpenFile` adds an Open file button to each group; on narrow widths it moves under the file name. In Default each file group has a warning-colored edge and the count line is warning-colored; in Modern the count line reads in the text color next to the warning icon, each file group sits in a light well with a hairline ring, and the count and kind badges take the warning tone of the kit at 4.5:1 or more. The grouping is exported as `groupConfigWarnings`.
 
 ### Examples
 
@@ -70,6 +70,7 @@ List problems found while reading MCP configuration files, usually above McpServ
 
 - Each file is a `section` labelled with the file path
 - The kind of every warning is written in a badge; icons are `aria-hidden`
+- In Modern the badge text keeps at least 4.5:1 against its tint in light and dark
 - The warning is carried by the icon and the words, not by color alone
 
 ### Motion

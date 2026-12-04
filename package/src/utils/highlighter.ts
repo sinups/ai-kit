@@ -72,7 +72,7 @@ export function getTokenStyle(token: HighlightToken): CSSProperties | undefined 
     return undefined;
   }
   const style: CSSProperties = {};
-  if (token.color && token.darkColor) {
+  if (token.color && token.darkColor && token.color !== token.darkColor) {
     style.color = `light-dark(${token.color}, ${token.darkColor})`;
   } else if (token.color || token.darkColor) {
     style.color = token.color ?? token.darkColor;

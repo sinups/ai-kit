@@ -41,10 +41,17 @@ Choose how the agent writes its answers. Each style is a radio card with its nam
 
 ### Examples
 
-#### Wide
+#### Disabled while a session runs
 
 ```tsx
-<OutputStylePicker styles={outputStyles} value={style} onChange={setStyle} label="Output style" description="How the agent writes its answers" />
+<OutputStylePicker
+  styles={outputStyles}
+  value="explanatory"
+  onChange={setStyle}
+  label="Output style"
+  description="Applies from the next session"
+  disabled
+/>
 ```
 
 #### Narrow without examples
@@ -86,7 +93,7 @@ Choose how the agent writes its answers. Each style is a radio card with its nam
 ### Responsive behavior
 
 - One column by default, two from 440 px and three from 760 px of the container's width
-- In the Modern look the cards have more padding and each sample sits in a quiet well with upright text instead of an italic quote with a side rule
+- In the Modern look the cards have more padding and each sample sits in a quiet well with upright text instead of an italic quote with a side rule; on the selected card the well takes the card surface so it stays visible on the tint
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

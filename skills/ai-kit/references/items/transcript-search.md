@@ -115,7 +115,8 @@ const total = perMessage.reduce((sum, ranges) => sum + ranges.length, 0);
 
 - One row that never wraps; the input shrinks first, so the bar fits a 360px widget
 - Previous, next and close have a 40px touch zone on touch screens, in both looks; the visible buttons keep their size
-- In the Modern look the bar floats like a popover: no border, the popover shadow and the tool radius; the query is 13px and close matches the arrows (28px, muted icon, 14px cross)
+- On touch screens the query is 16px in both looks, so mobile browsers do not zoom in on focus
+- In the Modern look the bar floats like a popover: no border, the popover shadow and the tool radius; the query is 13px; close is the same subtle icon button as the arrows, in both looks
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -197,7 +197,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `code-bg` | color | code | yes |  | Surface of the EditTool card and its diff in the dark scheme |
 | `code-block-bg` | color | code | yes |  | Tint laid over the surface of CodeBlock; transparent in the light scheme |
 | `code-color` | color | code | yes |  | Text of code in CodeBlock |
+| `code-comment` | color | code | yes | `bg` | Comments in code highlighted with AI_KIT_CODE_THEME |
+| `code-function` | color | code | yes | `bg` | Function and type names in code highlighted with AI_KIT_CODE_THEME |
 | `code-header-bg` | color | code | yes |  | Header bar of CodeBlock |
+| `code-keyword` | color | code | yes | `bg` | Keywords and operators in code highlighted with AI_KIT_CODE_THEME |
+| `code-number` | color | code | yes | `bg` | Numbers, booleans and constants in code highlighted with AI_KIT_CODE_THEME |
+| `code-string` | color | code | yes | `bg` | Strings in code highlighted with AI_KIT_CODE_THEME |
 | `column-inset` | length | spacing | no |  | Horizontal padding of the chat column: MessageList, the welcome screen and the composer row |
 | `column-pad-x` | length | spacing | no |  | Horizontal padding of inspector panels and of the SettingsLayout content |
 | `column-pad-y` | length | spacing | no |  | Vertical padding of a content column; reserved, no kit component reads it yet |
@@ -213,12 +218,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-added-border` | color | diff | yes |  | Gutter stripe of an added line in the inline diff of EditTool |
 | `diff-added-highlight` | color | diff | yes |  | Highlight of the changed words inside an added line |
 | `diff-added-line` | color | diff | yes |  | Added lines in charts and bars: the diff stat meter and DiffTimeline |
-| `diff-added-text` | color | diff | yes |  | Text of added-line counts and plus markers |
+| `diff-added-text` | color | diff | yes | `bg` | Text of added-line counts and plus markers |
 | `diff-removed-bg` | color | diff | yes |  | Background of a removed line in a diff |
 | `diff-removed-border` | color | diff | yes |  | Gutter stripe of a removed line in the inline diff of EditTool |
 | `diff-removed-highlight` | color | diff | yes |  | Highlight of the changed words inside a removed line |
 | `diff-removed-line` | color | diff | yes |  | Removed lines in charts and bars: the diff stat meter and DiffTimeline |
-| `diff-removed-text` | color | diff | yes |  | Text of removed-line counts and minus markers |
+| `diff-removed-text` | color | diff | yes | `bg` | Text of removed-line counts and minus markers |
 | `duration-unfold` | duration | motion | no |  | How long the collapsible composer and the SetupGuide panel take to unfold |
 | `ease` | easing | motion | no |  | The one easing curve of the kit: disclosures, dropdowns, copy and approval transitions |
 | `error-bg` | color | status | yes |  | Fill of an error card and of the error alert |
@@ -226,7 +231,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `fade-in-duration` | duration | motion | no |  | How long a new word of a streaming answer takes to fade in |
 | `fg` | color | text | yes | `bg` | Main text and icons |
 | `fg-muted` | color | text | yes | `bg` | Secondary text: labels, descriptions and timestamps |
-| `fg-subtle` | color | text | yes |  | Least emphasized text and marks: hints, idle step dots and separators |
+| `fg-subtle` | color | text | yes | `bg` | Least emphasized text that still reads at 4.5:1: hints, counters and idle step labels; idle icons take icon-idle |
 | `field-danger-edge` | color | status | yes |  | Outline of an invalid field in the Modern style |
 | `field-shadow` | shadow | shadow | yes |  | Shadow that outlines inputs and choice cards in the Modern style, in place of a border |
 | `field-shadow-focus` | shadow | shadow | yes |  | Shadow of a focused field in the Modern style |
@@ -243,7 +248,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `glow-3` | color | glow | no |  | Third color of the glow under the composer |
 | `glow-4` | color | glow | no |  | Fourth color of the glow under the composer |
 | `hover` | color | action | yes |  | Fill of a row or a ghost button under the pointer: message actions, tool rows and composer buttons |
-| `icon-idle` | color | text | yes |  | Icons of the composer buttons at rest: attach, microphone and the disabled send button |
+| `icon-idle` | color | text | yes |  | Idle icons and chevrons that carry no text, lighter than fg-subtle: composer buttons at rest, row chevrons and tile glyphs |
 | `info` | color | status | yes |  | Informational accents: the stripe of a plan note and a segment of the context breakdown |
 | `input-bg` | color | surface | yes |  | Surface of the composer |
 | `input-border` | color | border | yes |  | Border color of the composer; reserved, the kit outlines the composer with --ae-input-shadow and does not read this token |
@@ -296,9 +301,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `space-xl` | length | spacing | no |  | Spacing step, 24px |
 | `space-xs` | length | spacing | no |  | Spacing step, 6px |
 | `status-row-height` | length | size | no |  | Least height of the agent status row and of the working row in MessageList |
-| `success` | color | status | yes |  | Success text and marks: the copied check, approved tools and finished tasks |
+| `success` | color | status | yes | `bg` | Success text and marks: the copied check, approved tools and finished tasks |
 | `surface-pad` | length | spacing | no |  | Horizontal padding of the artifact, diff review and background task panels |
-| `terminal-prompt` | color | code | yes |  | The prompt sign in front of a BashTool command |
+| `terminal-prompt` | color | code | yes | `bg` | The prompt sign in front of a BashTool command |
 | `tool-bg` | color | surface | yes |  | Surface of tool cards, code blocks, inline code and onboarding cards |
 | `tool-border` | color | border | yes |  | Dividers inside tool cards and the default color of the card border |
 | `tool-color` | color | text | yes | `tool-bg` | Main text inside tool cards, questions and plans |
@@ -419,7 +424,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `segmented-item-shadow` | shadow | shadow | yes |  | Inset hairline around every SegmentedControl option in the Modern style; none by default |
 | `segmented-label-line-height` | length | typography | no |  | Line height of a SegmentedControl option, which with its padding sets the height of the pill |
 | `segmented-label-padding` | other | spacing | no |  | Padding of a SegmentedControl option; 4px 8px when unset |
-| `warning` | color | status | yes |  | Warning text, icons and stripes: rejected hooks, MCP warnings and validation notes |
+| `warning` | color | status | yes | `bg` | Warning text, icons and stripes: rejected hooks, MCP warnings and validation notes |
 | `warning-bg` | color | status | yes |  | Fill of a warning card and of the warning alert |
 | `warning-border` | color | status | no |  | Border of a warning card |
 | `bash-tool-body-bg` | color | BashTool | no |  | Background of the block with the command and its output |
@@ -1385,6 +1390,20 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `chat-launcher-panel-radius` | length | ChatLauncher | no |  | Corner radius of the floating chat panel |
 | `chat-launcher-panel-shadow` | shadow | ChatLauncher | no |  | Shadow of the floating chat panel in light and dark |
 | `chat-launcher-title-font-size` | length | ChatLauncher | no |  | Font size of the chat panel title |
+| `memory-file-detail-markdown-h1-font-size` | length | MemoryFileDetail | no |  | Font size of a first-level heading in the file content, kept below the file title |
+| `memory-file-detail-markdown-h2-font-size` | length | MemoryFileDetail | no |  | Font size of a second-level heading in the file content |
+| `memory-file-detail-markdown-h3-font-size` | length | MemoryFileDetail | no |  | Font size of a third-level heading in the file content |
+| `memory-file-detail-markdown-heading-font-weight` | number | MemoryFileDetail | no |  | Font weight of first- to third-level headings in the file content |
+| `status-panel-header-padding-bottom` | length | StatusPanel | no |  | Space between the panel title and the line under it |
+| `status-panel-header-divider` | other | StatusPanel | no |  | Line under the panel title, a border shorthand or none |
+| `status-panel-row-gap` | length | StatusPanel | no |  | Space between two summary rows |
+| `status-panel-row-padding-block` | length | StatusPanel | no |  | Vertical padding of a summary row |
+| `status-panel-row-divider` | other | StatusPanel | no |  | Line between two summary rows, a border shorthand or none |
+| `status-panel-footer-min-height` | length | StatusPanel | no |  | Minimum height of the actions footer |
+| `status-panel-footer-min-height-touch` | length | StatusPanel | no |  | Minimum height of the actions footer on coarse pointers |
+| `status-panel-footer-justify` | other | StatusPanel | no |  | Horizontal alignment of the actions in the footer, flex-end to put them on the right |
+| `status-panel-footer-divider` | other | StatusPanel | no |  | Line above the actions footer, a border shorthand or none |
+| `output-style-picker-example-checked-bg` | color | OutputStylePicker | no |  | Background of the sample well on the selected card |
 | `chat-launcher-title-line-height` | length | ChatLauncher | no |  | Line height of the chat panel title |
 | `diff-file-view-bg` | color | DiffFileView | no |  | Background of the card of a file diff |
 | `diff-file-view-border-color` | color | DiffFileView | no |  | Color of the border of the card of a file diff |
@@ -1392,6 +1411,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-file-view-shadow` | shadow | DiffFileView | no |  | Shadow of the card of a file diff |
 | `diff-file-view-header-min-height` | length | DiffFileView | no |  | Minimum height of the header with the path of a file diff |
 | `diff-file-view-header-padding` | length | DiffFileView | no |  | Padding of the header with the path of a file diff |
+| `diff-file-view-title-basis` | length | DiffFileView | no |  | Width the icon, status and path of a file diff header keep before the counts and actions wrap to a second row |
 | `diff-file-view-body-padding-block` | length | DiffFileView | no |  | Space above and below the rows of code of a file diff |
 | `diff-file-view-line-height` | length | DiffFileView | no |  | Line height of a row of code of a file diff |
 | `diff-file-view-number-color` | color | DiffFileView | no |  | Color of the line numbers of unchanged rows of a file diff |
@@ -1418,6 +1438,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-review-compact-primary-hover-bg` | color | DiffReview | no |  | Hover background of Accept all in a compact review |
 | `session-list-pin-color` | color | SessionList | no |  | Color of the pin glyph next to the title of a pinned session |
 | `session-list-grouped-pin-display` | other | SessionList | no |  | Display of the pin glyph inside the Pinned date group, none hides the repeat of the group label |
+| `session-list-actions-duration` | duration | SessionList | no |  | Fade-in time of the row actions button on hover or focus, 0ms shows it at once |
 | `session-preview-padding` | length | SessionPreview | no |  | Padding around the header and the messages of a session preview |
 | `session-preview-meta-separator` | other | SessionPreview | no |  | Content drawn between the stats of a session preview, a quoted string such as a middle dot |
 | `session-preview-meta-icon-display` | other | SessionPreview | no |  | Display of the small icons before the message count and the branch of a session preview |
@@ -1438,6 +1459,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `permission-rules-code-line-height` | length | PermissionRulesPanel | no |  | Line height of a rule pattern and a denied input in the permission rules panel |
 | `permission-rules-summary-display` | other | PermissionRulesPanel | no |  | CSS display of the summary line under the lists of the permission rules panel; none hides it |
 | `permission-rules-summary-padding` | length | PermissionRulesPanel | no |  | Padding of the summary line under the lists of the permission rules panel |
+| `permission-rules-allow-border` | other | PermissionRulesPanel | no |  | Border of the "Allow this" button on a recent denial in the permission rules panel |
+| `permission-rules-allow-bg` | color | PermissionRulesPanel | no |  | Background of the "Allow this" button on a recent denial in the permission rules panel |
+| `permission-rules-allow-color` | color | PermissionRulesPanel | no |  | Text color of the "Allow this" button on a recent denial in the permission rules panel |
+| `permission-rules-allow-shadow` | shadow | PermissionRulesPanel | no |  | Shadow of the "Allow this" button on a recent denial in the permission rules panel |
+| `permission-rules-allow-hover-bg` | color | PermissionRulesPanel | no |  | Hover background of the "Allow this" button on a recent denial in the permission rules panel |
 | `permission-rule-wizard-example-radius` | length | AddPermissionRuleWizard | no |  | Corner radius of the rule example buttons in the add permission rule wizard |
 | `permission-rule-input-warning-color` | color | PermissionRuleInput | no |  | Text color of the unknown tool and broad rule warning under the permission rule field |
 | `permission-mode-description-line-height` | length | PermissionModeSelector | no |  | Line height of the description of the selected permission mode |
@@ -1451,6 +1477,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hooks-panel-code-font-size` | length | HooksPanel | no |  | Font size of the tool matcher of a hook in the hooks panel |
 | `hooks-panel-code-line-height` | length | HooksPanel | no |  | Line height of the tool matcher of a hook in the hooks panel |
 | `hooks-panel-event-count-empty-color` | color | HooksPanel | no |  | Color of the zero count of an event without hooks in the hooks panel |
+| `hooks-panel-event-count-empty-bg` | color | HooksPanel | no |  | Background of the zero count of an event without hooks in the hooks panel |
 | `hooks-panel-empty-event-padding` | length | HooksPanel | no |  | Padding of the "No hooks for this event" line in the hooks panel |
 | `hooks-panel-empty-event-font-size` | length | HooksPanel | no |  | Font size of the "No hooks for this event" line in the hooks panel |
 | `hooks-panel-empty-event-line-height` | length | HooksPanel | no |  | Line height of the "No hooks for this event" line in the hooks panel |
@@ -1479,6 +1506,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hook-wizard-review-shadow` | shadow | HookWizard | no |  | Shadow of the review card of the hook wizard |
 | `hook-wizard-review-label-width` | length | HookWizard | no |  | Width of the label column of the review of the hook wizard |
 | `hook-wizard-review-cell-padding` | length | HookWizard | no |  | Padding of the cells of the review of the hook wizard |
+| `hook-wizard-code-padding` | length | HookWizard | no |  | Padding around the command or prompt in the review of the hook wizard |
+| `hook-wizard-code-bg` | color | HookWizard | no |  | Background behind the command or prompt in the review of the hook wizard |
 | `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of a switched-off hook row in the hooks panel |
 | `mcp-server-detail-tile-display` | other | McpServerDetail | no |  | Display of the transport tile next to the server name, none to hide it |
 | `mcp-server-detail-tile-icon-size` | length | McpServerDetail | no |  | Size of the transport glyph on the tile next to the server name |
@@ -1487,6 +1516,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mcp-server-detail-tile-radius` | length | McpServerDetail | no |  | Corner radius of the transport tile next to the server name |
 | `mcp-server-detail-title-font-size` | length | McpServerDetail | no |  | Font size of the server name in the server detail |
 | `mcp-server-detail-title-line-height` | length | McpServerDetail | no |  | Line height of the server name in the server detail |
+| `mcp-server-detail-transport-glyph-display` | other | McpServerDetail | no |  | Display of the transport glyph inside the transport badge under the server name, none when the tile already shows it |
 | `mcp-tool-detail-title-font-size` | length | McpToolDetail | no |  | Font size of the tool name in the tool detail |
 | `mcp-tool-detail-title-line-height` | length | McpToolDetail | no |  | Line height of the tool name in the tool detail |
 | `mcp-tool-detail-section-font-size` | length | McpToolDetail | no |  | Font size of the Input and Output headings of the tool detail |
@@ -1517,6 +1547,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mcp-discovered-servers-foot-min-height` | length | McpDiscoveredServers | no |  | Minimum height of the footer with the selection count and the buttons |
 | `mcp-discovered-servers-foot-min-height-touch` | length | McpDiscoveredServers | no |  | Minimum height of the footer of the discovered servers card on touch screens |
 | `mcp-discovered-servers-foot-padding` | length | McpDiscoveredServers | no |  | Padding of the footer with the selection count and the buttons |
+| `mcp-discovered-servers-reject-border` | other | McpDiscoveredServers | no |  | Border of the Reject button |
+| `mcp-discovered-servers-reject-bg` | color | McpDiscoveredServers | no |  | Background of the Reject button |
+| `mcp-discovered-servers-reject-color` | color | McpDiscoveredServers | no |  | Text and icon color of the Reject button |
+| `mcp-discovered-servers-reject-hover-bg` | color | McpDiscoveredServers | no |  | Background of the Reject button on hover and press |
+| `mcp-discovered-servers-reject-shadow` | shadow | McpDiscoveredServers | no |  | Shadow of the Reject button |
+| `mcp-discovered-servers-reject-shadow-hover` | shadow | McpDiscoveredServers | no |  | Shadow of the Reject button on hover |
 | `mcp-config-warnings-title-color` | color | McpConfigWarnings | no |  | Color of the line that counts configuration warnings |
 | `mcp-config-warnings-group-padding-block` | length | McpConfigWarnings | no |  | Top and bottom padding of the group of warnings of one file |
 | `mcp-config-warnings-group-padding-inline` | length | McpConfigWarnings | no |  | Start and end padding of the group of warnings of one file |
@@ -1524,6 +1560,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mcp-config-warnings-group-radius` | length | McpConfigWarnings | no |  | Corner radius of the group of warnings of one file |
 | `mcp-config-warnings-group-bg` | color | McpConfigWarnings | no |  | Background of the group of warnings of one file |
 | `mcp-config-warnings-group-shadow` | shadow | McpConfigWarnings | no |  | Inset ring around the group of warnings of one file |
+| `mcp-config-warnings-badge-bg` | color | McpConfigWarnings | no |  | Background of the warning count and warning kind badges |
+| `mcp-config-warnings-badge-color` | color | McpConfigWarnings | no |  | Text color of the warning count and warning kind badges |
 | `mcp-annotation-read-only-bg` | color | McpToolAnnotationBadges | no |  | Background of the read-only badge of an MCP tool |
 | `mcp-annotation-read-only-color` | color | McpToolAnnotationBadges | no |  | Text color of the read-only badge of an MCP tool |
 | `mcp-annotation-destructive-bg` | color | McpToolAnnotationBadges | no |  | Background of the destructive badge of an MCP tool |
@@ -1540,9 +1578,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-avatar-size-lg` | length | AgentAvatar | no |  | Side of the large (`lg`) agent avatar, used in the agent detail header |
 | `agent-avatar-size-md` | length | AgentAvatar | no |  | Side of the medium (`md`) agent avatar, used in agent list rows |
 | `agent-avatar-size-sm` | length | AgentAvatar | no |  | Side of the small (`sm`) agent avatar |
-| `agent-detail-rule-display` | other | AgentDetail | no |  | Display of the line under the detail header, `none` hides it |
+| `agent-detail-rule-display` | other | AgentDetail | no |  | Display of the hairlines between the detail sections (header, when to use, configuration, system prompt), `none` hides them |
 | `agent-detail-title-font-size` | length | AgentDetail | no |  | Font size of the agent name in the detail header |
 | `agent-detail-title-line-height` | length | AgentDetail | no |  | Line height of the agent name in the detail header |
+| `agent-list-meta-column-display` | other | AgentList | no |  | Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line |
+| `agent-list-meta-inline-display` | other | AgentList | no |  | Display of the model name at the start of the second line of an agent row, before a `·` and the description; `none` by default |
+| `agent-list-second-line-display` | other | AgentList | no |  | Display of the second line of an agent row, `block` lets it end with an ellipsis on one line |
+| `agent-list-second-line-white-space` | other | AgentList | no |  | White space of the second line of an agent row, `nowrap` keeps the row at two lines |
 | `skill-card-bg` | color | SkillCatalog | no |  | Background of a skill card in the grid variant |
 | `skill-card-border-color` | color | SkillCatalog | no |  | Border color of a skill card in the grid variant |
 | `skill-card-description-font-size` | length | SkillCatalog | no |  | Font size of the description on a skill card |
@@ -1566,11 +1608,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `settings-layout-section-title-line-height` | length | SettingsLayout | no |  | Line height of the heading of a settings section |
 | `settings-layout-section-title-color` | color | SettingsLayout | no |  | Text color of the heading of a settings section that is not marked as danger |
 | `settings-layout-section-title-font-weight` | number | SettingsLayout | no |  | Font weight of the heading of a settings section |
-| `settings-layout-lone-section-title-font-size` | length | SettingsLayout | no |  | Font size of the heading of a settings section that is the only section on the page |
-| `settings-layout-lone-section-title-line-height` | length | SettingsLayout | no |  | Line height of the heading of a settings section that is the only section on the page |
+| `settings-layout-lone-section-title-font-size` | length | SettingsLayout | no |  | Font size of the heading of a settings section with no other section beside it |
+| `settings-layout-lone-section-title-line-height` | length | SettingsLayout | no |  | Line height of the heading of a settings section with no other section beside it |
 | `settings-layout-section-description-line-height` | length | SettingsLayout | no |  | Line height of the description under the heading of a settings section |
 | `settings-layout-section-row-gap` | length | SettingsLayout | no |  | Space between the rows of a settings section and the dividers between them |
 | `settings-layout-row-label-gap` | length | SettingsLayout | no |  | Space between the label of a settings row and its description |
+| `settings-layout-section-gap` | length | SettingsLayout | no |  | Extra space above a settings section that follows another section, so its heading starts a new group |
 | `settings-layout-modal-rule-width` | length | SettingsLayout | no |  | Width of the line between the settings modal header and the layout |
 | `settings-layout-modal-rule-color` | color | SettingsLayout | no |  | Color of the line between the settings modal header and the layout |
 | `chat-inspector-layout-rule-width` | length | ChatInspectorLayout | no |  | Width of the line under the inspector tabs |
@@ -1606,6 +1649,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `validation-errors-list-action-bg` | color | ValidationErrorsList | no |  | Background of the Open file button of an invalid settings notice |
 | `validation-errors-list-action-color` | color | ValidationErrorsList | no |  | Text color of the Open file button of an invalid settings notice |
 | `validation-errors-list-action-hover-bg` | color | ValidationErrorsList | no |  | Background of the Open file button of an invalid settings notice under the pointer |
+| `mic-button-size` | length | MicButton | no |  | Width and height of the microphone button |
 | `mic-button-radius` | length | MicButton | no |  | Corner radius of the microphone button |
 | `mic-button-ring-radius` | length | MicButton | no |  | Corner radius of the level ring around the microphone button while it listens |
 | `mic-button-ring-bg` | color | MicButton | no |  | Color of the level ring around the microphone button while it listens |
@@ -1614,8 +1658,6 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mic-button-ring-scale` | number | MicButton | no |  | How much the level ring grows past the button at full level, as a share of its size |
 | `mic-button-pulse-easing` | other | MicButton | no |  | Timing function of the icon pulse while the microphone is requested |
 | `mic-button-hover-bg` | color | MicButton | no |  | Background of the idle microphone button on hover |
-| `mic-button-hover-duration` | duration | MicButton | no |  | Duration of the background and color change of the microphone button |
-| `mic-button-hover-easing` | other | MicButton | no |  | Timing function of the background and color change of the microphone button |
 | `voice-level-user-color` | color | VoiceLevel | no |  | Color of the level bars of the microphone (source user) |
 | `voice-level-assistant-color` | color | VoiceLevel | no |  | Color of the level bars of speech the app plays (source assistant) |
 | `voice-level-gap` | length | VoiceLevel | no |  | Space between the level bars |
@@ -1639,6 +1681,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `chat-drop-zone-overlay-border` | other | ChatDropZone | no |  | Border of the overlay shown while files are dragged over the chat |
 | `chat-drop-zone-overlay-radius` | length | ChatDropZone | no |  | Corner radius of the overlay shown while files are dragged over the chat |
 | `chat-drop-zone-overlay-bg` | color | ChatDropZone | no |  | Background of the overlay shown while files are dragged over the chat |
+| `chat-drop-zone-overlay-tint` | color | ChatDropZone | no |  | Tint laid over the overlay background, so a translucent accent still leaves the overlay opaque |
 | `chat-drop-zone-overlay-duration` | duration | ChatDropZone | no |  | How long the drop overlay takes to fade in; 0ms shows it at once |
 | `chat-drop-zone-gap` | length | ChatDropZone | no |  | Space between the upload icon and the text of the drop overlay |
 | `chat-drop-zone-text-gap` | length | ChatDropZone | no |  | Space between the heading and the hint of the drop overlay |
@@ -1678,10 +1721,18 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `subagent-tool-list-padding-stream` | length | SubagentTool | no |  | Padding around the nested tool rows while a long sub-agent run streams |
 | `subagent-tool-stream-max-height` | length | SubagentTool | no |  | Height the nested list is held at while more than five tools stream in |
 | `generic-tool-icon-color` | color | GenericTool | no |  | Color of the tool icon before the title of a generic tool row |
+| `bash-tool-header-gap` | length | BashTool | no |  | Gap between the terminal icon and the title in the command card header |
+| `bash-tool-icon-display` | other | BashTool | no |  | Display of the terminal icon before the title, none by default |
+| `bash-tool-icon-size` | length | BashTool | no |  | Size of the terminal icon before the title |
+| `bash-tool-icon-color` | color | BashTool | no |  | Color of the terminal icon before the title |
+| `bash-tool-icon-stroke` | number | BashTool | no |  | Stroke width of the terminal icon before the title |
+| `bash-tool-title-color` | color | BashTool | no |  | Color of the finished command title, Ran command: ls |
+| `bash-tool-title-weight` | number | BashTool | no |  | Font weight of the finished command title |
 | `context-event-row-icon-color` | color | ContextEventRow | no |  | Color of the kind icon before the verb of a context event row |
 | `context-event-row-items-flow` | other | ContextEventRow | no |  | Flex flow of the expanded items of a context event row, a column or a wrapping row of chips |
 | `context-event-row-items-gap` | length | ContextEventRow | no |  | Space between the expanded items of a context event row |
 | `context-event-row-items-padding-block` | length | ContextEventRow | no |  | Space above and below the expanded items of a context event row |
+| `context-event-row-items-padding-end` | length | ContextEventRow | no |  | Space after the expanded items of a context event row, keeps the ring of a long chip inside the row |
 | `context-event-row-rail-offset` | length | ContextEventRow | no |  | Start margin of the expanded items, puts the rail under the center of the kind icon |
 | `context-event-row-rail` | other | ContextEventRow | no |  | Border shorthand of the vertical rail that ties the expanded items to their row, none hides it |
 | `context-event-row-items-indent` | length | ContextEventRow | no |  | Indent of the expanded items from the rail, or from the row start without a rail |
@@ -1718,6 +1769,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `command-chip-md-height` | length | CommandChip | no |  | Height of the badge of a slash command, size md |
 | `command-chip-md-padding` | length | CommandChip | no |  | Padding of the badge of a slash command, size md |
 | `command-chip-md-font-size` | length | CommandChip | no |  | Font size of the command name in its badge, size md |
+| `command-chip-md-args-font-size` | length | CommandChip | no |  | Font size of the arguments next to a command chip of size md |
 | `command-chip-icon-display` | other | CommandChip | no |  | Display of the slash icon of a command badge without its own icon |
 | `command-chip-slash-display` | other | CommandChip | no |  | Display of the slash character drawn before the command name |
 | `error-message-card-border-width` | length | ErrorMessage | no |  | Border width of the error card |
@@ -1762,6 +1814,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `memory-notice-icon-color` | color | MemoryNotice | no |  | Color of the bookmark icon of a memory notice |
 | `memory-notice-title-color` | color | MemoryNotice | no |  | Text color of the title of a memory notice |
 | `memory-notice-chevron-transition` | other | MemoryNotice | no |  | Turn of the chevron of a memory notice when it opens or closes |
+| `memory-notice-unfold-duration` | duration | MemoryNotice | no |  | Time the saved text of a memory notice takes to unfold or fold |
+| `memory-notice-fade-duration` | duration | MemoryNotice | no |  | Time the saved text of a memory notice takes to fade in or out |
+| `memory-notice-unfold-ease` | other | MemoryNotice | no |  | Easing of the unfold and fade of the saved text of a memory notice |
 | `media-part-video-border-color` | color | MediaPart | no |  | Border color of a video in an answer |
 | `media-part-video-shadow` | shadow | MediaPart | no |  | Edge shadow of a video in an answer |
 | `media-part-file-hover-bg` | color | MediaPart | no |  | Hover background of a file chip in an answer |
@@ -1769,8 +1824,6 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `artifact-panel-header-rule-width` | length | ArtifactPanel | no |  | Width of the line under the header of the artifact panel |
 | `artifact-panel-header-rule-color` | color | ArtifactPanel | no |  | Color of the line under the header of the artifact panel |
 | `artifact-panel-focus-color` | color | ArtifactPanel | no |  | Focus ring color of the title of the artifact panel |
-| `chat-header-border-color` | color | ChatHeader | no |  | Color of the line under the chat header |
-| `chat-header-border-width` | length | ChatHeader | no |  | Thickness of the line under the chat header |
 | `chat-welcome-action-hover-bg` | color | ChatWelcome | no |  | Background of a starter action of the chat welcome screen under the pointer |
 | `chat-welcome-action-radius` | length | ChatWelcome | no |  | Corner radius of a starter action of the chat welcome screen |
 | `chat-welcome-avatar-bg` | color | ChatWelcome | no |  | Background of the avatar circle of the chat welcome screen |
@@ -1785,10 +1838,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `chat-welcome-focus` | color | ChatWelcome | no |  | Color of the focus outline of a starter action of the chat welcome screen |
 | `chat-welcome-icon-color` | color | ChatWelcome | no |  | Color of the icon before a starter action of the chat welcome screen |
 | `chat-welcome-icon-size` | length | ChatWelcome | no |  | Size of the icon before a starter action of the chat welcome screen |
-| `message-list-copy-hover-bg` | color | MessageList | no |  | Background of the copy button under a message under the pointer |
-| `message-list-copy-icon-color` | color | MessageList | no |  | Color of the copy icon under a message |
-| `message-list-copy-opacity` | number | MessageList | no |  | Opacity of the copy button under a message at rest |
-| `message-list-copy-radius` | length | MessageList | no |  | Corner radius of the copy button under a message |
+| `starter-categories-ease` | other | StarterCategories | no |  | Timing function of the hover and pick fade of a category button |
 | `starter-categories-font-size` | length | StarterCategories | no |  | Font size of a category button |
 | `starter-categories-height` | length | StarterCategories | no |  | Height of a category button |
 | `starter-categories-hover-bg` | color | StarterCategories | no |  | Background of a category button under the pointer |
@@ -1798,14 +1848,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `starter-categories-radius` | length | StarterCategories | no |  | Corner radius of a category button |
 | `starter-categories-ring` | shadow | StarterCategories | no |  | Inset ring that outlines every category button |
 | `starter-categories-selected-bg` | color | StarterCategories | no |  | Background of the picked category button |
+| `starter-categories-selected-ring` | shadow | StarterCategories | no |  | Inset ring of the picked category button, the ring of every button when unset |
 | `transcript-search-bg` | color | TranscriptSearch | no |  | Background of the transcript find bar |
 | `transcript-search-border-color` | color | TranscriptSearch | no |  | Color of the outline of the transcript find bar |
 | `transcript-search-caret` | color | TranscriptSearch | no |  | Color of the text caret in the transcript find bar |
-| `transcript-search-close-color` | color | TranscriptSearch | no |  | Icon color of the close button of the transcript find bar |
-| `transcript-search-close-hover-bg` | color | TranscriptSearch | no |  | Background of the close button of the transcript find bar under the pointer |
-| `transcript-search-close-icon-size` | length | TranscriptSearch | no |  | Size of the cross icon of the close button of the transcript find bar |
-| `transcript-search-close-radius` | length | TranscriptSearch | no |  | Corner radius of the close button of the transcript find bar |
-| `transcript-search-close-size` | length | TranscriptSearch | no |  | Width and height of the close button of the transcript find bar |
 | `transcript-search-count-numeric` | other | TranscriptSearch | no |  | Numeric glyph style of the match counter of the transcript find bar |
 | `transcript-search-font-size` | length | TranscriptSearch | no |  | Font size of the query typed into the transcript find bar |
 | `transcript-search-icon-color` | color | TranscriptSearch | no |  | Color of the magnifier icon of the transcript find bar |

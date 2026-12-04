@@ -20,6 +20,8 @@ const { renderToString } = jest.requireActual('react-dom/server.node') as {
   renderToString: typeof RenderToString;
 };
 
+const READABLE_HOST = { primaryShade: { light: 8, dark: 8 } } as const;
+
 function Probe() {
   const { settings, setSettings, reset } = useAiKitTheme();
   return (
@@ -111,14 +113,53 @@ describe('theme/AiKitProvider', () => {
 
   it('keeps kit tokens and primary color untouched for default settings', () => {
     const { container } = render(
-      <AiKitProvider radius="default" density="default">
-        <span>content</span>
-      </AiKitProvider>,
+      <MantineProvider theme={READABLE_HOST}>
+        <AiKitProvider radius="default" density="default">
+          <span>content</span>
+        </AiKitProvider>
+      </MantineProvider>,
     );
     const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
     expect(css).toContain('--mantine-font-weight-medium:500;');
     expect(css).not.toMatch(/--ae-[a-z-]+:/);
     expect(css).not.toContain('--mantine-primary-color-filled');
+  });
+
+  it('darkens a host primary whose fill does not carry white text at 4.5:1', () => {
+    const { container } = render(
+      <AiKitProvider>
+        <span>content</span>
+      </AiKitProvider>,
+    );
+    const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
+    expect(css).toMatch(
+      /\[data-mantine-color-scheme='light'\] \.[\w-]+\{[^}]*--mantine-color-blue-filled:var\(--mantine-color-blue-8\);/,
+    );
+    expect(css).toContain('--ae-primary:var(--mantine-primary-color-filled);');
+  });
+
+  it('keeps a primaryShade given through the theme prop', () => {
+    const { container } = render(
+      <AiKitProvider theme={{ primaryShade: { light: 6, dark: 8 } }}>
+        <span>content</span>
+      </AiKitProvider>,
+    );
+    const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
+    expect(css).not.toContain('--mantine-color-blue-filled:var(--mantine-color-blue-8)');
+  });
+
+  it('gives palette text colors a light shade that reads on their own tint', () => {
+    const { container } = render(
+      <MantineProvider theme={READABLE_HOST}>
+        <AiKitProvider>
+          <span>content</span>
+        </AiKitProvider>
+      </MantineProvider>,
+    );
+    const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
+    const light = css.slice(css.indexOf("[data-mantine-color-scheme='light']"));
+    expect(light).toMatch(/--mantine-color-blue-text:var\(--mantine-color-blue-9\);/);
+    expect(light).toMatch(/--mantine-color-green-text:rgba\(/);
   });
 
   it('writes accent, radius and token overrides to the scoped stylesheet', () => {
@@ -326,9 +367,11 @@ describe('theme/AiKitProvider', () => {
 
   it('does not restore the primary for host UI in the default look', () => {
     const { container } = render(
-      <AiKitProvider>
-        <span>content</span>
-      </AiKitProvider>,
+      <MantineProvider theme={READABLE_HOST}>
+        <AiKitProvider>
+          <span>content</span>
+        </AiKitProvider>
+      </MantineProvider>,
     );
     const css = container.querySelector('style[data-ae-theme]')?.textContent ?? '';
     expect(css).not.toContain('--mantine-primary-color-filled');
@@ -380,15 +423,17 @@ describe('theme/AiKitProvider', () => {
 
     it('gives an inner Default in an outer Modern the default look and the host primary', () => {
       render(
-        <AiKitProvider look="modern">
-          <span data-testid="outer" />
-          <AiKitProvider look="default">
-            <span data-testid="inner" />
-            <Portal>
-              <span>Inner portal</span>
-            </Portal>
+        <MantineProvider theme={READABLE_HOST}>
+          <AiKitProvider look="modern">
+            <span data-testid="outer" />
+            <AiKitProvider look="default">
+              <span data-testid="inner" />
+              <Portal>
+                <span>Inner portal</span>
+              </Portal>
+            </AiKitProvider>
           </AiKitProvider>
-        </AiKitProvider>,
+        </MantineProvider>,
       );
       expect(kitRoot('inner')).toHaveAttribute('data-ae-look', 'default');
       expect(kitRoot('inner')).toHaveClass('ae-look-default');
@@ -446,11 +491,11 @@ describe('theme/AiKitProvider', () => {
       const scope = scopeOf('inner');
       expect(kitRoot('inner')).toHaveAttribute('data-ae-look', 'paper');
       expect(kitRoot('inner')).toHaveClass('ae-look-default');
-      expect(kitCss('inner')).toContain(
-        `[data-mantine-color-scheme='light'] .${scope}{--ae-tool-bg:ivory;`,
+      expect(kitCss('inner')).toMatch(
+        new RegExp(`\\[data-mantine-color-scheme='light'\\] \\.${scope}\\{[^}]*--ae-tool-bg:ivory;`),
       );
-      expect(kitCss('inner')).toContain(
-        `[data-mantine-color-scheme='dark'] .${scope}{--ae-tool-bg:black;`,
+      expect(kitCss('inner')).toMatch(
+        new RegExp(`\\[data-mantine-color-scheme='dark'\\] \\.${scope}\\{[^}]*--ae-tool-bg:black;`),
       );
     });
 

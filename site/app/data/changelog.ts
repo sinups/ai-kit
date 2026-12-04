@@ -76,6 +76,13 @@ const RELEASES: ChangelogRelease[] = [
       "Modern focus and labels: the focus ring of a SegmentedControl segment and of a Chip uses the accent ring (--ae-focus), like menu items and fields; Menu.Label reads --ae-eyebrow-color, the muted text color in Modern, so group captions reach 4.5:1; a field label sits 6px above its field (--ae-field-label-gap). Default keeps its values",
       "An MCP server, @sinups/ai-kit-mcp, and one JSON address per component for coding assistants",
       "Accessibility and Using with AI pages; every doc page in a single column with breadcrumbs",
+      "Default palette reaches 4.5:1 for text. Light: --ae-fg-muted and --ae-tool-color-muted #737373 → #666, --ae-fg-subtle #a3a3a3 → #6b6b6b, --ae-danger red-6 → #b52626, --ae-success green-6 → #217031, --ae-warning orange-6 → #a83f09, --ae-info blue-6 → blue-9, --ae-diff-added-text #15803d → #167034, --ae-diff-removed-text #dc2626 → #b91c1c, --ae-terminal-prompt #d97706 → #b45309. Dark: --ae-fg-muted and --ae-tool-color-muted dark-2 → #a3a3a3, --ae-fg-subtle dark-3 → #969696, --ae-diff-removed-text #f87171 → #fb8b8b, --ae-diff-added-highlight 35% → 25%. Idle icons keep the lighter --ae-icon-idle",
+      "Colored text in the kit is readable in light: --mantine-color-{color}-text (badges, light and subtle buttons, Text c=\"green\") is darkened per color until it reads at 4.5:1 on its own tint, for example green #40c057 → rgb(34 110 50)",
+      "A host primary whose fill does not carry white text at 4.5:1 gets a darker primaryShade inside the kit: the Mantine default blue-6 becomes blue-8 in light, so filled buttons, the send button and links read at 5:1. A primaryShade given to AiKitProvider is kept",
+      "NavLink descriptions use --ae-fg-muted (were 40% of the text color) and the detail of ToolRowBase rows uses --ae-fg-muted (was 60% of it)",
+      "Code highlight palette: AI_KIT_CODE_THEME, a shiki theme on the new tokens --ae-code-keyword, --ae-code-string, --ae-code-function, --ae-code-number and --ae-code-comment: purple keywords, teal strings, blue functions, orange numbers and muted comments, each 4.5:1 or more in light and dark. The docs use it in both looks",
+      "Modern: --ae-fg-subtle 45% → 56% in light and 46% → 54% in dark; --ae-success, --ae-warning, --ae-info and --ae-accent-text darker in light; in dark --ae-tool-bg and --ae-input-bg rgb(28 28 30) → rgb(43 43 46) and --ae-popover-bg → rgb(48 48 52), so cards sit above the page",
+      "Modern: menu dividers are 0.5px hairlines in --ae-divider, like Divider, DataList and Table rows; Default keeps the 1px --ae-border line",
     ],
     components: ["SetupGuide", "ProgressTracker", "ToolCallCard"],
     updates: [

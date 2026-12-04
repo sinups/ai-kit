@@ -377,7 +377,7 @@ const labels: Partial<AgentChatLabels> = {
 - The welcome layout lifts the greeting less in containers narrower than 600px, keeping it close to the composer
 - `alignComposer` keeps the composer aligned with the transcript when a scrollbar takes width
 - Welcome starter actions are 36px tall, 40px on touch screens in both looks
-- In the Modern look the welcome avatar is a 42px rounded tile with a 4% fill and a ring, as in the empty state; starter actions use the control radius, a 3% hover and 16px muted icons, the focus ring takes the kit focus color and a text badge is an accent tint
+- In the Modern look the welcome avatar is one flat 42px rounded tile with a 4% fill, as in the empty state; starter actions use the control radius, a 3% hover and 16px muted icons, the focus ring takes the kit focus color and a text badge is an accent tint
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

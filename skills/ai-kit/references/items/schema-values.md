@@ -88,7 +88,7 @@ Show the arguments of a tool call the way its schema describes them, instead of 
 
 - Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows
 - Values longer than `maxValueLength` (160 characters) are cut behind Show more
-- In the table a field name wraps only between words
+- In the table a field name wraps only between words; in stacked rows a long type moves under the name instead of squeezing it
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -74,7 +74,7 @@ Show a slash command invocation as a badge followed by its arguments, with the d
 
 - Arguments wrap below the badge when space runs out
 - `size` is `xs`, `sm` or `md`; colors follow the nearest `AiKitProvider`, in light and dark
-- In the Modern look sizes `xs` and `sm` are an 18px chip in the interface font with a 6% fill, 5px corners and the slash as text; `md` is a 22px chip with a 13px name, to sit beside 14px arguments
+- In the Modern look sizes `xs` and `sm` are an 18px chip in the interface font with a 6% fill, 5px corners and the slash as text; `md` is a 22px chip with a 13px name, and its arguments are 13px too
 
 ### Notes for AI
 

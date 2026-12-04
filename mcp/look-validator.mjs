@@ -1074,6 +1074,58 @@ var defaultCssVariablesResolver = (theme) => {
   return result;
 };
 
+// package/src/theme/color-contrast.ts
+var TEXT_CONTRAST = 4.5;
+var NAMED = /* @__PURE__ */ new Map([
+  ["white", "rgb(255, 255, 255)"],
+  ["black", "rgb(0, 0, 0)"]
+]);
+var HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+var CHANNEL = "([0-9]+(?:\\.[0-9]+)?)";
+var RGB = new RegExp(
+  `^rgba?\\(\\s*${CHANNEL}\\s*[,\\s]\\s*${CHANNEL}\\s*[,\\s]\\s*${CHANNEL}\\s*(?:[,/]\\s*([0-9]*\\.?[0-9]+%?)\\s*)?\\)$`,
+  "i"
+);
+var HSL = /^hsla?\(\s*\d+\s*,\s*\d+%\s*,\s*\d+%\s*(,\s*(0?\.\d+|\d+(\.\d+)?))?\s*\)$/i;
+function alphaOf(value) {
+  if (value === void 0) {
+    return 1;
+  }
+  return value.endsWith("%") ? Number(value.slice(0, -1)) / 100 : Number(value);
+}
+function parseCssColor(value) {
+  const text = value.trim().toLowerCase();
+  const color = NAMED.get(text) ?? text;
+  if (HEX.test(color)) {
+    const digits = color.slice(1);
+    const full = digits.length === 4 ? [...digits].map((char) => char + char).join("") : digits;
+    return toRgba(`#${full}`);
+  }
+  const rgb = color.match(RGB);
+  if (rgb) {
+    const [r, g, b] = [rgb[1], rgb[2], rgb[3]].map(Number);
+    const a = alphaOf(rgb[4]);
+    return [r, g, b].every((channel) => channel <= 255) && a >= 0 && a <= 1 ? { r, g, b, a } : null;
+  }
+  return HSL.test(color) ? toRgba(color) : null;
+}
+function contrastRatio(a, b) {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+function literalContrast(text, background) {
+  const top = parseCssColor(text);
+  const bottom = parseCssColor(background);
+  if (!top || !bottom || bottom.a < 1) {
+    return null;
+  }
+  const blend = (over, under) => Math.round(over * top.a + under * (1 - top.a));
+  return contrastRatio(
+    `rgb(${blend(top.r, bottom.r)}, ${blend(top.g, bottom.g)}, ${blend(top.b, bottom.b)})`,
+    `rgb(${bottom.r}, ${bottom.g}, ${bottom.b})`
+  );
+}
+
 // package/src/theme/component-tokens.diff.ts
 var DIFF_COMPONENT_TOKENS = {
   "diff-file-view-path-font": {
@@ -5707,6 +5759,76 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Font size of the chat panel title"
   },
+  "memory-file-detail-markdown-h1-font-size": {
+    component: "MemoryFileDetail",
+    kind: "length",
+    description: "Font size of a first-level heading in the file content, kept below the file title"
+  },
+  "memory-file-detail-markdown-h2-font-size": {
+    component: "MemoryFileDetail",
+    kind: "length",
+    description: "Font size of a second-level heading in the file content"
+  },
+  "memory-file-detail-markdown-h3-font-size": {
+    component: "MemoryFileDetail",
+    kind: "length",
+    description: "Font size of a third-level heading in the file content"
+  },
+  "memory-file-detail-markdown-heading-font-weight": {
+    component: "MemoryFileDetail",
+    kind: "number",
+    description: "Font weight of first- to third-level headings in the file content"
+  },
+  "status-panel-header-padding-bottom": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Space between the panel title and the line under it"
+  },
+  "status-panel-header-divider": {
+    component: "StatusPanel",
+    kind: "other",
+    description: "Line under the panel title, a border shorthand or none"
+  },
+  "status-panel-row-gap": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Space between two summary rows"
+  },
+  "status-panel-row-padding-block": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Vertical padding of a summary row"
+  },
+  "status-panel-row-divider": {
+    component: "StatusPanel",
+    kind: "other",
+    description: "Line between two summary rows, a border shorthand or none"
+  },
+  "status-panel-footer-min-height": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Minimum height of the actions footer"
+  },
+  "status-panel-footer-min-height-touch": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Minimum height of the actions footer on coarse pointers"
+  },
+  "status-panel-footer-justify": {
+    component: "StatusPanel",
+    kind: "other",
+    description: "Horizontal alignment of the actions in the footer, flex-end to put them on the right"
+  },
+  "status-panel-footer-divider": {
+    component: "StatusPanel",
+    kind: "other",
+    description: "Line above the actions footer, a border shorthand or none"
+  },
+  "output-style-picker-example-checked-bg": {
+    component: "OutputStylePicker",
+    kind: "color",
+    description: "Background of the sample well on the selected card"
+  },
   "chat-launcher-title-line-height": {
     component: "ChatLauncher",
     kind: "length",
@@ -5745,6 +5867,11 @@ var FAM_DIFF_COMPONENT_TOKENS = {
     component: "DiffFileView",
     kind: "length",
     description: "Padding of the header with the path of a file diff"
+  },
+  "diff-file-view-title-basis": {
+    component: "DiffFileView",
+    kind: "length",
+    description: "Width the icon, status and path of a file diff header keep before the counts and actions wrap to a second row"
   },
   "diff-file-view-body-padding-block": {
     component: "DiffFileView",
@@ -5880,6 +6007,11 @@ var FAM_SESSIONS_COMPONENT_TOKENS = {
     kind: "other",
     description: "Display of the pin glyph inside the Pinned date group, none hides the repeat of the group label"
   },
+  "session-list-actions-duration": {
+    component: "SessionList",
+    kind: "duration",
+    description: "Fade-in time of the row actions button on hover or focus, 0ms shows it at once"
+  },
   "session-preview-padding": {
     component: "SessionPreview",
     kind: "length",
@@ -5984,6 +6116,31 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding of the summary line under the lists of the permission rules panel"
   },
+  "permission-rules-allow-border": {
+    component: "PermissionRulesPanel",
+    kind: "other",
+    description: 'Border of the "Allow this" button on a recent denial in the permission rules panel'
+  },
+  "permission-rules-allow-bg": {
+    component: "PermissionRulesPanel",
+    kind: "color",
+    description: 'Background of the "Allow this" button on a recent denial in the permission rules panel'
+  },
+  "permission-rules-allow-color": {
+    component: "PermissionRulesPanel",
+    kind: "color",
+    description: 'Text color of the "Allow this" button on a recent denial in the permission rules panel'
+  },
+  "permission-rules-allow-shadow": {
+    component: "PermissionRulesPanel",
+    kind: "shadow",
+    description: 'Shadow of the "Allow this" button on a recent denial in the permission rules panel'
+  },
+  "permission-rules-allow-hover-bg": {
+    component: "PermissionRulesPanel",
+    kind: "color",
+    description: 'Hover background of the "Allow this" button on a recent denial in the permission rules panel'
+  },
   "permission-rule-wizard-example-radius": {
     component: "AddPermissionRuleWizard",
     kind: "length",
@@ -6048,6 +6205,11 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: "HooksPanel",
     kind: "color",
     description: "Color of the zero count of an event without hooks in the hooks panel"
+  },
+  "hooks-panel-event-count-empty-bg": {
+    component: "HooksPanel",
+    kind: "color",
+    description: "Background of the zero count of an event without hooks in the hooks panel"
   },
   "hooks-panel-empty-event-padding": {
     component: "HooksPanel",
@@ -6189,6 +6351,16 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding of the cells of the review of the hook wizard"
   },
+  "hook-wizard-code-padding": {
+    component: "HookWizard",
+    kind: "length",
+    description: "Padding around the command or prompt in the review of the hook wizard"
+  },
+  "hook-wizard-code-bg": {
+    component: "HookWizard",
+    kind: "color",
+    description: "Background behind the command or prompt in the review of the hook wizard"
+  },
   "hooks-panel-disabled-opacity": {
     component: "HooksPanel",
     kind: "number",
@@ -6232,6 +6404,11 @@ var FAM_MCP_COMPONENT_TOKENS = {
     component: "McpServerDetail",
     kind: "length",
     description: "Line height of the server name in the server detail"
+  },
+  "mcp-server-detail-transport-glyph-display": {
+    component: "McpServerDetail",
+    kind: "other",
+    description: "Display of the transport glyph inside the transport badge under the server name, none when the tile already shows it"
   },
   "mcp-tool-detail-title-font-size": {
     component: "McpToolDetail",
@@ -6383,6 +6560,36 @@ var FAM_MCP_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding of the footer with the selection count and the buttons"
   },
+  "mcp-discovered-servers-reject-border": {
+    component: "McpDiscoveredServers",
+    kind: "other",
+    description: "Border of the Reject button"
+  },
+  "mcp-discovered-servers-reject-bg": {
+    component: "McpDiscoveredServers",
+    kind: "color",
+    description: "Background of the Reject button"
+  },
+  "mcp-discovered-servers-reject-color": {
+    component: "McpDiscoveredServers",
+    kind: "color",
+    description: "Text and icon color of the Reject button"
+  },
+  "mcp-discovered-servers-reject-hover-bg": {
+    component: "McpDiscoveredServers",
+    kind: "color",
+    description: "Background of the Reject button on hover and press"
+  },
+  "mcp-discovered-servers-reject-shadow": {
+    component: "McpDiscoveredServers",
+    kind: "shadow",
+    description: "Shadow of the Reject button"
+  },
+  "mcp-discovered-servers-reject-shadow-hover": {
+    component: "McpDiscoveredServers",
+    kind: "shadow",
+    description: "Shadow of the Reject button on hover"
+  },
   "mcp-config-warnings-title-color": {
     component: "McpConfigWarnings",
     kind: "color",
@@ -6417,6 +6624,16 @@ var FAM_MCP_COMPONENT_TOKENS = {
     component: "McpConfigWarnings",
     kind: "shadow",
     description: "Inset ring around the group of warnings of one file"
+  },
+  "mcp-config-warnings-badge-bg": {
+    component: "McpConfigWarnings",
+    kind: "color",
+    description: "Background of the warning count and warning kind badges"
+  },
+  "mcp-config-warnings-badge-color": {
+    component: "McpConfigWarnings",
+    kind: "color",
+    description: "Text color of the warning count and warning kind badges"
   },
   "mcp-annotation-read-only-bg": {
     component: "McpToolAnnotationBadges",
@@ -6505,7 +6722,7 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
   "agent-detail-rule-display": {
     component: "AgentDetail",
     kind: "other",
-    description: "Display of the line under the detail header, `none` hides it"
+    description: "Display of the hairlines between the detail sections (header, when to use, configuration, system prompt), `none` hides them"
   },
   "agent-detail-title-font-size": {
     component: "AgentDetail",
@@ -6516,6 +6733,26 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
     component: "AgentDetail",
     kind: "length",
     description: "Line height of the agent name in the detail header"
+  },
+  "agent-list-meta-column-display": {
+    component: "AgentList",
+    kind: "other",
+    description: "Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line"
+  },
+  "agent-list-meta-inline-display": {
+    component: "AgentList",
+    kind: "other",
+    description: "Display of the model name at the start of the second line of an agent row, before a `\xB7` and the description; `none` by default"
+  },
+  "agent-list-second-line-display": {
+    component: "AgentList",
+    kind: "other",
+    description: "Display of the second line of an agent row, `block` lets it end with an ellipsis on one line"
+  },
+  "agent-list-second-line-white-space": {
+    component: "AgentList",
+    kind: "other",
+    description: "White space of the second line of an agent row, `nowrap` keeps the row at two lines"
   },
   "skill-card-bg": {
     component: "SkillCatalog",
@@ -6639,12 +6876,12 @@ var FAM_PRIMITIVES_COMPONENT_TOKENS = {
   "settings-layout-lone-section-title-font-size": {
     component: "SettingsLayout",
     kind: "length",
-    description: "Font size of the heading of a settings section that is the only section on the page"
+    description: "Font size of the heading of a settings section with no other section beside it"
   },
   "settings-layout-lone-section-title-line-height": {
     component: "SettingsLayout",
     kind: "length",
-    description: "Line height of the heading of a settings section that is the only section on the page"
+    description: "Line height of the heading of a settings section with no other section beside it"
   },
   "settings-layout-section-description-line-height": {
     component: "SettingsLayout",
@@ -6660,6 +6897,11 @@ var FAM_PRIMITIVES_COMPONENT_TOKENS = {
     component: "SettingsLayout",
     kind: "length",
     description: "Space between the label of a settings row and its description"
+  },
+  "settings-layout-section-gap": {
+    component: "SettingsLayout",
+    kind: "length",
+    description: "Extra space above a settings section that follows another section, so its heading starts a new group"
   },
   "settings-layout-modal-rule-width": {
     component: "SettingsLayout",
@@ -6840,6 +7082,11 @@ var FAM_PRIMITIVES_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.fam-voice.ts
 var FAM_VOICE_COMPONENT_TOKENS = {
+  "mic-button-size": {
+    component: "MicButton",
+    kind: "length",
+    description: "Width and height of the microphone button"
+  },
   "mic-button-radius": {
     component: "MicButton",
     kind: "length",
@@ -6879,16 +7126,6 @@ var FAM_VOICE_COMPONENT_TOKENS = {
     component: "MicButton",
     kind: "color",
     description: "Background of the idle microphone button on hover"
-  },
-  "mic-button-hover-duration": {
-    component: "MicButton",
-    kind: "duration",
-    description: "Duration of the background and color change of the microphone button"
-  },
-  "mic-button-hover-easing": {
-    component: "MicButton",
-    kind: "other",
-    description: "Timing function of the background and color change of the microphone button"
   },
   "voice-level-user-color": {
     component: "VoiceLevel",
@@ -6982,6 +7219,10 @@ var FAM_INPUT_COMPONENT_TOKENS = {
   "chat-drop-zone-overlay-bg": dropZone(
     "color",
     "Background of the overlay shown while files are dragged over the chat"
+  ),
+  "chat-drop-zone-overlay-tint": dropZone(
+    "color",
+    "Tint laid over the overlay background, so a translucent accent still leaves the overlay opaque"
   ),
   "chat-drop-zone-overlay-duration": dropZone(
     "duration",
@@ -7169,6 +7410,41 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     component: "GenericTool",
     kind: "color",
     description: "Color of the tool icon before the title of a generic tool row"
+  },
+  "bash-tool-header-gap": {
+    component: "BashTool",
+    kind: "length",
+    description: "Gap between the terminal icon and the title in the command card header"
+  },
+  "bash-tool-icon-display": {
+    component: "BashTool",
+    kind: "other",
+    description: "Display of the terminal icon before the title, none by default"
+  },
+  "bash-tool-icon-size": {
+    component: "BashTool",
+    kind: "length",
+    description: "Size of the terminal icon before the title"
+  },
+  "bash-tool-icon-color": {
+    component: "BashTool",
+    kind: "color",
+    description: "Color of the terminal icon before the title"
+  },
+  "bash-tool-icon-stroke": {
+    component: "BashTool",
+    kind: "number",
+    description: "Stroke width of the terminal icon before the title"
+  },
+  "bash-tool-title-color": {
+    component: "BashTool",
+    kind: "color",
+    description: "Color of the finished command title, Ran command: ls"
+  },
+  "bash-tool-title-weight": {
+    component: "BashTool",
+    kind: "number",
+    description: "Font weight of the finished command title"
   }
 };
 var TOOL_ROW_BASE_CARD = ["tool-row-base-icon-size", "tool-row-base-gap"];
@@ -7215,6 +7491,11 @@ var FAM_STATUS_COMPONENT_TOKENS = {
     component: "ContextEventRow",
     kind: "length",
     description: "Space above and below the expanded items of a context event row"
+  },
+  "context-event-row-items-padding-end": {
+    component: "ContextEventRow",
+    kind: "length",
+    description: "Space after the expanded items of a context event row, keeps the ring of a long chip inside the row"
   },
   "context-event-row-rail-offset": {
     component: "ContextEventRow",
@@ -7300,6 +7581,30 @@ var FAM_STATUS_COMPONENT_TOKENS = {
     component: "HookActivity",
     kind: "other",
     description: "Numeric glyph variant of the hook duration, tabular figures keep columns even"
+  }
+};
+var TOOL_ROW_BASE_ROW = [
+  "tool-row-base-min-height",
+  "tool-row-base-padding-inline",
+  "tool-row-base-gap",
+  "tool-row-base-icon-size",
+  "tool-row-base-chevron-size",
+  "tool-row-base-chevron-stroke",
+  "tool-row-base-trigger-width",
+  "tool-row-base-chevron-opacity",
+  "tool-row-base-chevron-color",
+  "tool-row-base-chevron-hover-color"
+];
+var FAM_STATUS_TOKEN_FILES = {
+  ContextEventRow: {
+    prefix: "context-event-row-",
+    files: ["ContextEventRow/ContextEventRow.module.css"],
+    shared: [...TOOL_ROW_BASE_ROW, "tool-row-base-label-font-weight", "tool-label-color"]
+  },
+  HookActivity: {
+    prefix: "hook-activity-",
+    files: ["HookActivity/HookActivity.module.css"],
+    shared: TOOL_ROW_BASE_ROW
   }
 };
 
@@ -7399,6 +7704,11 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     component: "CommandChip",
     kind: "length",
     description: "Font size of the command name in its badge, size md"
+  },
+  "command-chip-md-args-font-size": {
+    component: "CommandChip",
+    kind: "length",
+    description: "Font size of the arguments next to a command chip of size md"
   },
   "command-chip-icon-display": {
     component: "CommandChip",
@@ -7620,6 +7930,21 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: "other",
     description: "Turn of the chevron of a memory notice when it opens or closes"
   },
+  "memory-notice-unfold-duration": {
+    component: "MemoryNotice",
+    kind: "duration",
+    description: "Time the saved text of a memory notice takes to unfold or fold"
+  },
+  "memory-notice-fade-duration": {
+    component: "MemoryNotice",
+    kind: "duration",
+    description: "Time the saved text of a memory notice takes to fade in or out"
+  },
+  "memory-notice-unfold-ease": {
+    component: "MemoryNotice",
+    kind: "other",
+    description: "Easing of the unfold and fade of the saved text of a memory notice"
+  },
   "media-part-video-border-color": {
     component: "MediaPart",
     kind: "color",
@@ -7659,16 +7984,6 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.fam-chat.ts
 var FAM_CHAT_COMPONENT_TOKENS = {
-  "chat-header-border-color": {
-    component: "ChatHeader",
-    kind: "color",
-    description: "Color of the line under the chat header"
-  },
-  "chat-header-border-width": {
-    component: "ChatHeader",
-    kind: "length",
-    description: "Thickness of the line under the chat header"
-  },
   "chat-welcome-action-hover-bg": {
     component: "ChatWelcome",
     kind: "color",
@@ -7739,25 +8054,10 @@ var FAM_CHAT_COMPONENT_TOKENS = {
     kind: "length",
     description: "Size of the icon before a starter action of the chat welcome screen"
   },
-  "message-list-copy-hover-bg": {
-    component: "MessageList",
-    kind: "color",
-    description: "Background of the copy button under a message under the pointer"
-  },
-  "message-list-copy-icon-color": {
-    component: "MessageList",
-    kind: "color",
-    description: "Color of the copy icon under a message"
-  },
-  "message-list-copy-opacity": {
-    component: "MessageList",
-    kind: "number",
-    description: "Opacity of the copy button under a message at rest"
-  },
-  "message-list-copy-radius": {
-    component: "MessageList",
-    kind: "length",
-    description: "Corner radius of the copy button under a message"
+  "starter-categories-ease": {
+    component: "StarterCategories",
+    kind: "other",
+    description: "Timing function of the hover and pick fade of a category button"
   },
   "starter-categories-font-size": {
     component: "StarterCategories",
@@ -7804,6 +8104,11 @@ var FAM_CHAT_COMPONENT_TOKENS = {
     kind: "color",
     description: "Background of the picked category button"
   },
+  "starter-categories-selected-ring": {
+    component: "StarterCategories",
+    kind: "shadow",
+    description: "Inset ring of the picked category button, the ring of every button when unset"
+  },
   "transcript-search-bg": {
     component: "TranscriptSearch",
     kind: "color",
@@ -7818,31 +8123,6 @@ var FAM_CHAT_COMPONENT_TOKENS = {
     component: "TranscriptSearch",
     kind: "color",
     description: "Color of the text caret in the transcript find bar"
-  },
-  "transcript-search-close-color": {
-    component: "TranscriptSearch",
-    kind: "color",
-    description: "Icon color of the close button of the transcript find bar"
-  },
-  "transcript-search-close-hover-bg": {
-    component: "TranscriptSearch",
-    kind: "color",
-    description: "Background of the close button of the transcript find bar under the pointer"
-  },
-  "transcript-search-close-icon-size": {
-    component: "TranscriptSearch",
-    kind: "length",
-    description: "Size of the cross icon of the close button of the transcript find bar"
-  },
-  "transcript-search-close-radius": {
-    component: "TranscriptSearch",
-    kind: "length",
-    description: "Corner radius of the close button of the transcript find bar"
-  },
-  "transcript-search-close-size": {
-    component: "TranscriptSearch",
-    kind: "length",
-    description: "Width and height of the close button of the transcript find bar"
   },
   "transcript-search-count-numeric": {
     component: "TranscriptSearch",
@@ -10721,6 +11001,38 @@ var AI_KIT_PRIMARY_TOKENS = {
 function diff(host, kit) {
   return Object.fromEntries(Object.entries(kit).filter(([name, value]) => host[name] !== value));
 }
+var TINTED_SURFACE = "rgb(240, 240, 240)";
+var TINT_SHARE = 0.12;
+var DARKEN_STEP = 0.05;
+function tinted(color) {
+  const top = toRgba(color);
+  const bottom = toRgba(TINTED_SURFACE);
+  const mix = (over, under) => Math.round(over * TINT_SHARE + under * (1 - TINT_SHARE));
+  return `rgb(${mix(top.r, bottom.r)}, ${mix(top.g, bottom.g)}, ${mix(top.b, bottom.b)})`;
+}
+function readsOnTint(color) {
+  return contrastRatio(color, tinted(color)) >= TEXT_CONTRAST;
+}
+function getAiKitReadableTextColors(theme) {
+  const from = getPrimaryShade(theme, "light");
+  const result = {};
+  for (const [name, shades] of Object.entries(theme.colors)) {
+    if (name === "dark" || !shades) {
+      continue;
+    }
+    const shade = shades.findIndex((color, index) => index >= from && readsOnTint(color));
+    if (shade !== -1) {
+      result[`--mantine-color-${name}-text`] = `var(--mantine-color-${name}-${shade})`;
+      continue;
+    }
+    let amount = DARKEN_STEP;
+    while (amount < 1 && !readsOnTint(darken(shades[9], amount))) {
+      amount += DARKEN_STEP;
+    }
+    result[`--mantine-color-${name}-text`] = darken(shades[9], amount);
+  }
+  return result;
+}
 function getAiKitCssVariables(hostTheme, kitTheme, tokens) {
   const host = defaultCssVariablesResolver(hostTheme);
   const kit = defaultCssVariablesResolver(kitTheme);
@@ -10736,7 +11048,9 @@ function getAiKitCssVariables(hostTheme, kitTheme, tokens) {
     ...diff(host.variables, kit.variables),
     ...diff(host.light, kit.light),
     ...diff(host.dark, kit.dark)
-  }).some((name) => name.startsWith("--mantine-primary-color"));
+  }).some(
+    (name) => name.startsWith("--mantine-primary-color") || name.startsWith(`--mantine-color-${kitTheme.primaryColor}-filled`)
+  );
   if (primaryChanged) {
     Object.assign(tokenVariables, {
       ...AI_KIT_PRIMARY_TOKENS,
@@ -10744,10 +11058,16 @@ function getAiKitCssVariables(hostTheme, kitTheme, tokens) {
       ...tokenVariables
     });
   }
-  const light = diff(host.light, kit.light);
+  const textColors = getAiKitReadableTextColors(kitTheme);
+  const anchor = textColors[`--mantine-color-${kitTheme.primaryColor}-text`];
+  const readable = anchor ? { ...textColors, "--mantine-color-anchor": anchor } : textColors;
+  const primaryAliases = primaryChanged ? Object.fromEntries(
+    Object.entries(kit.variables).filter(([name]) => name.startsWith("--mantine-primary-color"))
+  ) : {};
+  const light = { ...diff(host.light, kit.light), ...readable };
   const dark = diff(host.dark, kit.dark);
   for (const name of Object.keys({ ...light, ...dark })) {
-    light[name] = kit.light[name];
+    light[name] = readable[name] ?? kit.light[name];
     dark[name] = kit.dark[name];
   }
   if (primaryChanged && tokens?.["accent-contrast"] === void 0) {
@@ -10757,6 +11077,7 @@ function getAiKitCssVariables(hostTheme, kitTheme, tokens) {
   return {
     variables: {
       ...diff(host.variables, kit.variables),
+      ...primaryAliases,
       ...AI_KIT_SURFACE_VARIABLES,
       ...tokenVariables
     },
@@ -10794,58 +11115,6 @@ function buildAiKitScopedCss(scope, vars) {
     Object.keys(vars.light).length ? `[data-mantine-color-scheme='light'] .${scope}{${declarations(vars.light)}}` : "",
     Object.keys(vars.dark).length ? `[data-mantine-color-scheme='dark'] .${scope}{${declarations(vars.dark)}}` : ""
   ].join("");
-}
-
-// package/src/theme/color-contrast.ts
-var TEXT_CONTRAST = 4.5;
-var NAMED = /* @__PURE__ */ new Map([
-  ["white", "rgb(255, 255, 255)"],
-  ["black", "rgb(0, 0, 0)"]
-]);
-var HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-var CHANNEL = "([0-9]+(?:\\.[0-9]+)?)";
-var RGB = new RegExp(
-  `^rgba?\\(\\s*${CHANNEL}\\s*[,\\s]\\s*${CHANNEL}\\s*[,\\s]\\s*${CHANNEL}\\s*(?:[,/]\\s*([0-9]*\\.?[0-9]+%?)\\s*)?\\)$`,
-  "i"
-);
-var HSL = /^hsla?\(\s*\d+\s*,\s*\d+%\s*,\s*\d+%\s*(,\s*(0?\.\d+|\d+(\.\d+)?))?\s*\)$/i;
-function alphaOf(value) {
-  if (value === void 0) {
-    return 1;
-  }
-  return value.endsWith("%") ? Number(value.slice(0, -1)) / 100 : Number(value);
-}
-function parseCssColor(value) {
-  const text = value.trim().toLowerCase();
-  const color = NAMED.get(text) ?? text;
-  if (HEX.test(color)) {
-    const digits = color.slice(1);
-    const full = digits.length === 4 ? [...digits].map((char) => char + char).join("") : digits;
-    return toRgba(`#${full}`);
-  }
-  const rgb = color.match(RGB);
-  if (rgb) {
-    const [r, g, b] = [rgb[1], rgb[2], rgb[3]].map(Number);
-    const a = alphaOf(rgb[4]);
-    return [r, g, b].every((channel) => channel <= 255) && a >= 0 && a <= 1 ? { r, g, b, a } : null;
-  }
-  return HSL.test(color) ? toRgba(color) : null;
-}
-function contrastRatio(a, b) {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-}
-function literalContrast(text, background) {
-  const top = parseCssColor(text);
-  const bottom = parseCssColor(background);
-  if (!top || !bottom || bottom.a < 1) {
-    return null;
-  }
-  const blend = (over, under) => Math.round(over * top.a + under * (1 - top.a));
-  return contrastRatio(
-    `rgb(${blend(top.r, bottom.r)}, ${blend(top.g, bottom.g)}, ${blend(top.b, bottom.b)})`,
-    `rgb(${bottom.r}, ${bottom.g}, ${bottom.b})`
-  );
 }
 
 // package/src/theme/token-meta.ts
@@ -11006,7 +11275,42 @@ var AE_TOKEN_META = {
     "Tint laid over the surface of CodeBlock; transparent in the light scheme"
   ),
   "code-color": token3("code", "color", true, "Text of code in CodeBlock"),
+  "code-comment": token3(
+    "code",
+    "color",
+    true,
+    "Comments in code highlighted with AI_KIT_CODE_THEME",
+    "bg"
+  ),
+  "code-function": token3(
+    "code",
+    "color",
+    true,
+    "Function and type names in code highlighted with AI_KIT_CODE_THEME",
+    "bg"
+  ),
   "code-header-bg": token3("code", "color", true, "Header bar of CodeBlock"),
+  "code-keyword": token3(
+    "code",
+    "color",
+    true,
+    "Keywords and operators in code highlighted with AI_KIT_CODE_THEME",
+    "bg"
+  ),
+  "code-number": token3(
+    "code",
+    "color",
+    true,
+    "Numbers, booleans and constants in code highlighted with AI_KIT_CODE_THEME",
+    "bg"
+  ),
+  "code-string": token3(
+    "code",
+    "color",
+    true,
+    "Strings in code highlighted with AI_KIT_CODE_THEME",
+    "bg"
+  ),
   "column-inset": token3(
     "spacing",
     "length",
@@ -11092,7 +11396,13 @@ var AE_TOKEN_META = {
     true,
     "Added lines in charts and bars: the diff stat meter and DiffTimeline"
   ),
-  "diff-added-text": token3("diff", "color", true, "Text of added-line counts and plus markers"),
+  "diff-added-text": token3(
+    "diff",
+    "color",
+    true,
+    "Text of added-line counts and plus markers",
+    "bg"
+  ),
   "diff-removed-bg": token3("diff", "color", true, "Background of a removed line in a diff"),
   "diff-removed-border": token3(
     "diff",
@@ -11116,7 +11426,8 @@ var AE_TOKEN_META = {
     "diff",
     "color",
     true,
-    "Text of removed-line counts and minus markers"
+    "Text of removed-line counts and minus markers",
+    "bg"
   ),
   "duration-unfold": token3(
     "motion",
@@ -11155,7 +11466,8 @@ var AE_TOKEN_META = {
     "text",
     "color",
     true,
-    "Least emphasized text and marks: hints, idle step dots and separators"
+    "Least emphasized text that still reads at 4.5:1: hints, counters and idle step labels; idle icons take icon-idle",
+    "bg"
   ),
   "field-danger-edge": token3(
     "status",
@@ -11237,7 +11549,7 @@ var AE_TOKEN_META = {
     "text",
     "color",
     true,
-    "Icons of the composer buttons at rest: attach, microphone and the disabled send button"
+    "Idle icons and chevrons that carry no text, lighter than fg-subtle: composer buttons at rest, row chevrons and tile glyphs"
   ),
   info: token3(
     "status",
@@ -11487,7 +11799,8 @@ var AE_TOKEN_META = {
     "status",
     "color",
     true,
-    "Success text and marks: the copied check, approved tools and finished tasks"
+    "Success text and marks: the copied check, approved tools and finished tasks",
+    "bg"
   ),
   "surface-pad": token3(
     "spacing",
@@ -11495,7 +11808,13 @@ var AE_TOKEN_META = {
     false,
     "Horizontal padding of the artifact, diff review and background task panels"
   ),
-  "terminal-prompt": token3("code", "color", true, "The prompt sign in front of a BashTool command"),
+  "terminal-prompt": token3(
+    "code",
+    "color",
+    true,
+    "The prompt sign in front of a BashTool command",
+    "bg"
+  ),
   "tool-bg": token3(
     "surface",
     "color",
@@ -12112,7 +12431,8 @@ var AE_TOKEN_META = {
     "status",
     "color",
     true,
-    "Warning text, icons and stripes: rejected hooks, MCP warnings and validation notes"
+    "Warning text, icons and stripes: rejected hooks, MCP warnings and validation notes",
+    "bg"
   ),
   "warning-bg": token3("status", "color", true, "Fill of a warning card and of the warning alert"),
   "warning-border": token3("status", "color", false, "Border of a warning card")
@@ -12210,7 +12530,12 @@ var AE_TOKENS = [
   "code-bg",
   "code-block-bg",
   "code-color",
+  "code-comment",
+  "code-function",
   "code-header-bg",
+  "code-keyword",
+  "code-number",
+  "code-string",
   "column-inset",
   "column-pad-x",
   "column-pad-y",

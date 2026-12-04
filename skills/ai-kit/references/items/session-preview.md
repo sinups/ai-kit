@@ -39,7 +39,7 @@ export function Example() {
 
 ### Notes
 
-The detail pane of a past session before it is resumed: a title, a line of stats (relative time, message count, and `branch`, `tokenCount`, `cost`, `model` when set) and the first `maxMessages` messages (6 by default) with a "N more messages" line for the rest. Resume (the one filled button) and Export appear only when `onResume` and `onExport` are set. States: `loading` replaces the messages with skeletons, `error` with an alert that has Retry when `onRetry` is set. It is a body without its own card. In a pane narrower than 26rem the buttons move under the title instead of squeezing it. In the Modern look the padding grows to 16px and the stats lose their icons and are separated by a faint middle dot, with aligned digits.
+The detail pane of a past session before it is resumed: a title, a line of stats (relative time, message count, and `branch`, `tokenCount`, `cost`, `model` when set) and the first `maxMessages` messages (6 by default) with a "N more messages" line for the rest. Resume (the one filled button) and Export appear only when `onResume` and `onExport` are set. States: `loading` replaces the messages with skeletons, `error` with an alert that has Retry when `onRetry` is set. It is a body without its own card. In a pane narrower than 26rem the buttons move under the title instead of squeezing it. In the Modern look the padding grows to 16px and the stats lose their icons and are separated by a faint middle dot (the dot ends a stat, so a wrapped line never starts with one, and the model chip is preceded by one too), with aligned digits.
 
 ### Examples
 

@@ -56,7 +56,7 @@ export function Example({
 
 ### Notes
 
-Starter questions grouped by category for an empty chat. The category row is a group of buttons with `aria-pressed` that control the list under it; the starters are `Suggestions` chips. The first category is picked by default, also when `categories` arrive after the first render (an empty list or a placeholder first, the loaded list later) and when a new list no longer has the picked id; `defaultValue={null}` starts with none, and a category the person cleared stays cleared. Pass `value` and `onChange` to control it; a second click on the picked category calls `onChange(null)`. Put it in `emptyState.content` of `AgentChat`, which renders host content under the greeting in both the `welcome` and `center` layouts, and fill the composer with the picked starter through `draft`. In the Modern look the categories are separate 28px pills with a hairline ring, 13px labels and muted icons; the picked one is tinted, hover is a lighter tint. On touch screens every category button is 40px tall.
+Starter questions grouped by category for an empty chat. The category row is a group of buttons with `aria-pressed` that control the list under it; the starters are `Suggestions` chips. The first category is picked by default, also when `categories` arrive after the first render (an empty list or a placeholder first, the loaded list later) and when a new list no longer has the picked id; `defaultValue={null}` starts with none, and a category the person cleared stays cleared. When the component picks the first category itself in these cases, an uncontrolled `onChange` hears about it too. Pass `value` and `onChange` to control it; a second click on the picked category calls `onChange(null)`. Put it in `emptyState.content` of `AgentChat`, which renders host content under the greeting in both the `welcome` and `center` layouts, and fill the composer with the picked starter through `draft`. In the Modern look the categories are separate 28px pills with a hairline ring, 13px labels and muted icons; the picked one is a flat tint without the ring, hover is a lighter tint. On touch screens every category button is 40px tall.
 
 ### Examples
 
@@ -118,7 +118,7 @@ Starter questions grouped by category for an empty chat. The category row is a g
 - Takes the full width; the category row and the starter chips wrap onto more lines
 - `align="center"` centers both rows for the centered empty-state layout
 - Category buttons are 40px tall on touch screens
-- In the Modern look categories are 28px pills with a hairline ring, 13px labels and muted icons; the picked one is tinted 6%, hover 3%
+- In the Modern look categories are 28px pills with a hairline ring, 13px labels and muted icons; the picked one is a flat 6% tint without the ring, hover 3%, fades on the kit curve
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

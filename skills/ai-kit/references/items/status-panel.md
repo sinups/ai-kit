@@ -58,7 +58,7 @@ Summarize the agent environment, like a `/status` command: version, model, accou
 </div>
 ```
 
-#### Nothing connected and a failing action
+#### Nothing connected; press Run doctor to see a failed action
 
 ```tsx
 <StatusPanel
@@ -114,7 +114,8 @@ Summarize the agent environment, like a `/status` command: version, model, accou
 
 - Labels sit beside values, 160 px wide; below 400 px of the panel's width they stack above them
 - Long paths wrap instead of overflowing
-- In the Modern look the title is 15px, version and paths are plain monospace text without a chip, and numbers use tabular figures
+- In the Modern look the title is 15px with a hairline under it, rows are separated by hairlines, actions sit in a 44px footer on the right (52px on touch screens), version and paths are plain monospace text without a chip, and numbers use tabular figures
+- The panel has no surface of its own: put it inside a settings page, a card or `SettingsModal`
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -43,7 +43,7 @@ export function Example() {
 
 ### Notes
 
-Render one sub-agent call with the tools it ran. While it runs the row reads `Running Subagent` with a shimmer, names its newest nested tool and counts the elapsed time; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top. Finished, it reads `Completed Subagent` and the description from `part.input.description`; stopped before a result, `Subagent interrupted`. `labels` translates the three row labels, `defaultOpen` opens the list on first render. In Modern each nested call is a 44px card in the same stack as `ToolGroup`; in Default they are plain rows.
+Render one sub-agent call with the tools it ran. While it runs the row reads `Running Subagent` with a shimmer, names its newest nested tool and counts the elapsed time; past five nested tools the open list is held at a fixed height and follows the newest call until the person scrolls it up, with a fade at the top. Finished, it reads `Completed Subagent` and the description from `part.input.description`; stopped before a result, `Subagent interrupted`. `labels` translates the three row labels, `defaultOpen` opens the list on first render. In Modern each nested call is a 44px card in the same stack as `ToolGroup`; in Default they are plain rows.
 
 ### Examples
 
@@ -124,7 +124,7 @@ Render one sub-agent call with the tools it ran. While it runs the row reads `Ru
 
 ### Motion
 
-- The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top
+- The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height and follows the newest call until the person scrolls it up, with a fade at the top
 - The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text
 
 ### Responsive behavior

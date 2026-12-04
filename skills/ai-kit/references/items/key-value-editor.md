@@ -116,7 +116,7 @@ Edit environment variables or HTTP headers. The editor is controlled: `value` is
 ### Responsive behavior
 
 - Key and value sit side by side from 440 px of container width and stack below it (container grid)
-- Modern: the rows sit in a 3% well with a hairline edge, 12 px apart so stacked pairs stay distinct, and the add action is a quiet full-width row; Default keeps the tinted add button
+- Modern: the rows sit in a 3% well with a hairline edge, 12 px apart so stacked pairs stay distinct, and the add action is a quiet full-width row; an empty editor drops the well and shows only that row; Default keeps the tinted add button
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

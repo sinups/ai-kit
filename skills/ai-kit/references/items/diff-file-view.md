@@ -96,6 +96,7 @@ Show the diff of one file as unified or split rows with word-level highlights of
 
 - Tab: Moves through Copy path, the layout switch, your header actions and the Show unchanged lines buttons
 - Enter / Space: On Show N unchanged lines: reveals them and focuses the first revealed line
+- Enter / Space: On Show content or Show anyway: reveals the file and focuses its first line
 - ArrowLeft / ArrowRight: In the layout switch: Unified or Split
 
 ### Accessibility
@@ -104,7 +105,7 @@ Show the diff of one file as unified or split rows with word-level highlights of
 - Word changes use `ins` and `del` elements
 - The Copy path button changes its label to `labels.pathCopied` after copying
 - The layout switch is a segmented control: arrow keys move between Unified and Split
-- After `Show N unchanged lines` focus moves to the first revealed line, so it does not fall to the page
+- After `Show N unchanged lines`, `Show content` or `Show anyway` focus moves to the first revealed line, so it does not fall to the page
 
 ### Motion
 
@@ -113,7 +114,7 @@ Show the diff of one file as unified or split rows with word-level highlights of
 ### Responsive behavior
 
 - The split layout is offered only from `splitMinWidth` (720 px) of its own width; narrower it falls back to unified
-- The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`
+- The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`. Modern lets the path give way to 10rem before wrapping, so the header of a file in a 500px review pane stays one 36px row
 - Long lines wrap instead of scrolling sideways
 - Default: a bordered panel with 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well
 - Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark

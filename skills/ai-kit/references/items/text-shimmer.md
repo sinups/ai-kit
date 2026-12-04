@@ -35,33 +35,39 @@ export function Example() {
 
 ### Notes
 
-Make a short label read as live: the text is drawn in the muted color and a light band sweeps across it every `duration` seconds (`2` by default). It is the building block of in-progress labels in the kit: ToolRowBase, ToolCallCard, HookActivity and AgentStatus use it, so a custom status that uses it matches them. `as` renders another element (`span` by default), `delay` holds the first sweep back in seconds, and shimmers on one screen share a phase unless `delay` is set. The text stays real text, so it can be selected and is read normally by screen readers. With `prefers-reduced-motion` the sweep stops and the text stays in the muted color. `spread` is exposed as the `--ae-shimmer-spread` variable but the built-in band does not read it yet: the band is a fixed 24% of the text width. The same recipe is used in both looks, only the colors follow the theme.
+Make a short label read as live: the text is drawn in the muted color and a light band sweeps across it every `duration` seconds (`2` by default). It is the building block of in-progress labels in the kit: ToolRowBase, ToolCallCard, HookActivity and AgentStatus use it, so a custom status that uses it matches them. `as` renders another element (`span` by default), `delay` holds the first sweep back in seconds, and shimmers on one screen share a phase unless `delay` is set. The text stays real text, so it can be selected and is read normally by screen readers. With `prefers-reduced-motion` the sweep stops and the text stays in the muted color. `spread` (`100` by default) only sets the `--ae-shimmer-spread` variable on the element; the built-in band does not read it, so the highlight has a fixed width of about 60% of the text in every case. The same recipe is used in both looks, only the colors follow the theme.
 
 ### Examples
 
 #### Inline status
 
 ```tsx
-<Group gap="xs" wrap="nowrap">
-  <Text span c="dimmed">Status</Text>
-  <TextShimmer as="span" duration={1.4}>Syncing metadata</TextShimmer>
-</Group>
+<div className="flex items-center gap-2 text-sm">
+  <span className="text-foreground/70">Status</span>
+  <TextShimmer as="span" duration={1.4}>
+    Syncing metadata
+  </TextShimmer>
+</div>
 ```
 
 #### Delayed shimmer
 
 ```tsx
-<TextShimmer as="span" duration={2.2} delay={0.6}>
-  Calculating risk score
-</TextShimmer>
+<div className="text-sm">
+  <TextShimmer as="span" duration={2.2} delay={0.6}>
+    Calculating risk score
+  </TextShimmer>
+</div>
 ```
 
 #### Fast shimmer
 
 ```tsx
-<TextShimmer as="span" duration={0.9}>
-  Rapid sync
-</TextShimmer>
+<div className="text-sm">
+  <TextShimmer as="span" duration={0.9}>
+    Rapid sync
+  </TextShimmer>
+</div>
 ```
 
 ### Props
@@ -72,7 +78,7 @@ Make a short label read as live: the text is drawn in the muted color and a ligh
 | as | `React.ElementType` | `'span'` | Element to render, `'span'` by default |
 | duration | `number` | `2` | Duration of one shimmer sweep in seconds, `2` by default |
 | delay | `number` | `0` | Delay before the animation starts in seconds, `0` by default |
-| spread | `number` |  | Width of the highlight in px exposed as `--ae-shimmer-spread`; without it the highlight takes about a quarter of the sweep |
+| spread | `number` | `100` | Width of the highlight in px exposed as `--ae-shimmer-spread`, `100` by default |
 
 ### Accessibility
 
@@ -96,4 +102,4 @@ Make a short label read as live: the text is drawn in the muted color and a ligh
 
 - Use `as` to render a different element, for example inside a heading
 - Drive it from real work: render it while the request runs and swap it for plain text when it ends
-- `spread` is not read by the built-in band yet; tune the speed with `duration`
+- `spread` only sets `--ae-shimmer-spread` and does not change the band; tune the speed with `duration`

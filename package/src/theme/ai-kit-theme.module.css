@@ -149,6 +149,7 @@
   box-shadow: var(--ae-tile-shadow);
 
   & > svg {
+    flex-shrink: 0;
     width: var(--ae-tile-icon-size);
     height: var(--ae-tile-icon-size);
   }
@@ -215,7 +216,8 @@
 }
 
 :global(.ae-kit) .menuDivider {
-  border-color: var(--ae-border);
+  border-top-width: var(--ae-divider-width);
+  border-color: var(--ae-divider, var(--ae-border));
 }
 
 :global(.ae-kit) .tabsList {
@@ -336,7 +338,7 @@
 :global(.ae-kit) .navLinkDescription {
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-nav-link-description-line-height);
-  color: var(--ae-nav-link-description-color, alpha(var(--ae-fg), 0.4));
+  color: var(--ae-nav-link-description-color, var(--ae-fg-muted));
 }
 
 :global(.ae-kit)

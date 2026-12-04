@@ -49,7 +49,7 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
 
 ### Notes
 
-Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it takes the 6px control radius, the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above.
+Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it is 28px, like the other composer buttons, with the 8px field radius of the send button; the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above.
 
 ### Examples
 
@@ -92,13 +92,13 @@ Microphone button for the composer toolbar. It never touches the microphone: you
 ### Motion
 
 - While requesting, the icon pulses; while listening, the ring scales with `level`; while transcribing, a spiral loader turns
-- The Modern look moves the ring in 120ms and the hover background and color in 140ms, and pulses the requesting icon, all on `--ae-ease`; Default keeps 150ms `ease`
+- The hover background and color change in 150ms on `--ae-control-ease` from the theme, like every ActionIcon (`ease` in Default, `--ae-ease` in Modern). The Modern look moves the ring in 120ms and pulses the requesting icon on `--ae-ease`; Default keeps the ring at 80ms `linear` and the pulse on `ease-in-out`
 - With `prefers-reduced-motion` the pulse and the ring scaling stop, and so does the spiral loader
 
 ### Responsive behavior
 
 - Fixed-size `ActionIcon` of size `md`; the ring draws outside it without changing layout
-- Colors follow the nearest `AiKitProvider`, in light and dark; the Modern look sets the radius, the ring tint and the icon stroke through `--ae-mic-button-*` tokens
+- Colors follow the nearest `AiKitProvider`, in light and dark; the Modern look sets the size, the radius and the ring through `--ae-mic-button-*` tokens; the thin Modern icon stroke comes from the theme
 
 ### Notes for AI
 

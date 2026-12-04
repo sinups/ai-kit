@@ -133,7 +133,7 @@ History of past conversations for a sidebar or a history page. Pass every sessio
 
 ### Motion
 
-- The row actions button fades in over 160ms on `--ae-ease` on hover (mouse only) or focus; with `prefers-reduced-motion` it appears at once
+- The row actions button shows on hover (mouse only) or focus: at once in the Default look, faded in over 160ms on `--ae-ease` in the Modern look (`--ae-session-list-actions-duration`); with `prefers-reduced-motion` it appears at once in both
 - Relative times refresh once a minute while `now` is not passed
 
 ### Responsive behavior

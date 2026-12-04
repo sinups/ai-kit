@@ -27,7 +27,7 @@ import { SpeakingIndicator } from "@sinups/ai-kit";
 
 ### Notes
 
-Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. Playback stays with you: pass `speaking`, `levels` and `onStop`. While `speaking` is false nothing is visible, so keep it mounted and toggle the prop; screen readers hear `labels.speaking` once through a polite status region when speech starts. When the stop button is pressed and the speech ends, focus moves to the indicator itself, a group named `labels.region`, instead of being lost. In the Default look the caption shimmers. In the Modern look the caption is still 12px muted text, so only the level moves in that spot, the bars use the accent chart blue, and the stop button takes the 6px control radius with a muted square that darkens on hover. Put it where it fits, for example in `ChatHeader` or above the composer.
+Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. Playback stays with you: pass `speaking`, `levels` and `onStop`. While `speaking` is false nothing is visible, so keep it mounted and toggle the prop; screen readers hear `labels.speaking` once through a polite status region when speech starts. When the stop button is pressed and the speech ends, focus moves to the indicator itself, a group named `labels.region` with a visible focus ring for keyboard users, instead of being lost. The group role and name are only set while it speaks or holds that focus, so an idle indicator adds nothing to the accessibility tree. In the Default look the caption shimmers. In the Modern look the caption is still 12px muted text, so only the level moves in that spot, the bars use the accent chart blue, and the stop button takes the 6px control radius with a muted square that darkens on hover. Put it where it fits, for example in `ChatHeader` or above the composer.
 
 ### Examples
 
@@ -64,7 +64,7 @@ Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the
 
 - A visually hidden `role="status"` live region announces `labels.speaking` when playback starts
 - The stop button has an `aria-label` (`labels.stop`) and a 40px touch target on touch screens
-- The root is a `role="group"` named `labels.region` (`Assistant voice`); it is out of the Tab order and only takes focus after the stop button disappears
+- While speaking, and while it holds focus after stop, the root is a `role="group"` named `labels.region` (`Assistant voice`); idle it has no role. It is out of the Tab order, only takes focus when the focused stop button disappears, and shows a focus ring then
 - The visible caption and the level bars are hidden from assistive tech, so the state is announced once
 
 ### Motion

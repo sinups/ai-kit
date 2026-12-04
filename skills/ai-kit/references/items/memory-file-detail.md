@@ -123,7 +123,7 @@ One memory file on its own: file name, scope badge, path, relative update time a
 ### Responsive behavior
 
 - Long names and paths wrap instead of overflowing; the editor grows with its content
-- In the Modern look the file icon sits in a small framed tile beside a 15px title, and the pane has more padding
+- In the Modern look the file icon sits in a small framed tile beside a 15px title, the pane has more padding, and headings in the file content stay at 13–14px so they never outweigh the file title
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

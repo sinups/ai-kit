@@ -33,6 +33,7 @@ import {
   buildAiKitComponentTokenResetCss,
   changesMantineScales,
   readAiKitSettings,
+  withReadablePrimaryShade,
   writeAiKitSettings,
   type AiKitCssVariables,
   type AiKitThemeOther,
@@ -379,8 +380,9 @@ function AiKitProviderRoot({
       delete lookTheme.primaryColor;
       delete lookTheme.primaryShade;
     }
-    return mergeThemeOverrides(getAiKitSettingsTheme(lookSettings), lookTheme, theme ?? {});
-  }, [settings, theme, customLook]);
+    const override = mergeThemeOverrides(getAiKitSettingsTheme(lookSettings), lookTheme, theme ?? {});
+    return modern ? override : withReadablePrimaryShade(hostTheme, override);
+  }, [settings, theme, customLook, hostTheme, modern]);
 
   const { css, scales } = useMemo(() => {
     const kitTheme = mergeMantineTheme(hostTheme, createAiKitTheme(lookOverride));

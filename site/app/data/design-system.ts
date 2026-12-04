@@ -132,6 +132,18 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
         ],
       },
       {
+        title: "Code",
+        description: "Colors of highlighted code: AI_KIT_CODE_THEME maps shiki scopes to these tokens.",
+        rows: [
+          color("Code text", "code-color", "text"),
+          color("Keyword", "code-keyword", "text"),
+          color("String", "code-string", "text"),
+          color("Function", "code-function", "text"),
+          color("Number", "code-number", "text"),
+          color("Comment", "code-comment", "text"),
+        ],
+      },
+      {
         title: "Glow",
         description: "The colors of InputBar glow, which drift under the composer while the agent works.",
         rows: [
