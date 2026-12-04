@@ -4,7 +4,18 @@ import { waitFor, within } from '@testing-library/react';
 import { MCP_SERVERS } from './fixtures';
 import { McpServerList } from './McpServerList';
 
+const CONNECTED = MCP_SERVERS.find((server) => server.id === 'git')!;
+const FAILED = MCP_SERVERS.find((server) => server.id === 'errors')!;
+
+function filterInput(name = 'Filter servers') {
+  return screen.getAllByLabelText(name).find((element) => element.tagName === 'INPUT')!;
+}
+
 describe('mcp/McpServerList', () => {
+  beforeAll(() => {
+    Element.prototype.scrollIntoView = jest.fn();
+  });
+
   it('renders servers grouped by scope with status and tool counts', () => {
     render(<McpServerList servers={MCP_SERVERS} />);
 
@@ -26,7 +37,209 @@ describe('mcp/McpServerList', () => {
 
     await userEvent.clear(screen.getByRole('textbox', { name: 'Search servers' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Search servers' }), 'nothing');
-    expect(screen.getByText('No servers match')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('No servers match “nothing”');
+  });
+
+  it('shows every server when the controlled filter matches none of them', () => {
+    render(<McpServerList servers={[CONNECTED, FAILED]} filter="disabled" />);
+
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+  });
+
+  it('lets the host own the query and the filter', async () => {
+    const onQueryChange = jest.fn();
+    const onFilterChange = jest.fn();
+    render(
+      <McpServerList
+        servers={MCP_SERVERS}
+        query="post"
+        onQueryChange={onQueryChange}
+        filter="disabled"
+        onFilterChange={onFilterChange}
+      />
+    );
+
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByRole('textbox', { name: 'Search servers' })).toHaveValue('post');
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search servers' }), 'g');
+    expect(onQueryChange).toHaveBeenLastCalledWith('postg');
+    expect(screen.getByRole('textbox', { name: 'Search servers' })).toHaveValue('post');
+
+    await userEvent.click(filterInput());
+    await userEvent.click(await screen.findByRole('option', { name: /^Connected/ }));
+    expect(onFilterChange).toHaveBeenLastCalledWith('connected');
+    expect(screen.getAllByText('postgres').length).toBeGreaterThan(0);
+  });
+
+  it('starts from defaultQuery and defaultFilter', () => {
+    render(<McpServerList servers={MCP_SERVERS} defaultQuery="e" defaultFilter="attention" />);
+
+    expect(screen.getByRole('textbox', { name: 'Search servers' })).toHaveValue('e');
+    expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+      expect.stringContaining('errors'),
+      expect.stringContaining('issues'),
+    ]);
+  });
+
+  it('filters by scope and falls back to all when the option is gone', async () => {
+    const { rerender } = render(<McpServerList servers={MCP_SERVERS} />);
+
+    await userEvent.click(filterInput());
+    await userEvent.click(await screen.findByRole('option', { name: /^Local/ }));
+    expect(screen.getByText('postgres')).toBeInTheDocument();
+    expect(screen.queryByText('git')).not.toBeInTheDocument();
+
+    rerender(<McpServerList servers={MCP_SERVERS.filter((server) => server.scope !== 'local')} />);
+    expect(screen.getByText('git')).toBeInTheDocument();
+    expect(filterInput()).toHaveValue('All (4)');
+  });
+
+  it('lists servers without group headers when groupByScope is off', () => {
+    render(<McpServerList servers={MCP_SERVERS} groupByScope={false} />);
+
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('option')).toHaveLength(MCP_SERVERS.length);
+  });
+
+  it('puts the transport icon on a tile and keeps long text in title', () => {
+    const name = 'analytics-warehouse-read-replica-eu-central-1.internal.example';
+    const error =
+      'Connection closed: 502 Bad Gateway from https://warehouse.example/mcp after 3 tries';
+    render(<McpServerList servers={[{ ...FAILED, name, error }]} />);
+
+    const row = document.querySelector('[data-part="row"]') as HTMLElement;
+    expect(row.querySelector('[data-part="icon-tile"] svg')).toBeInTheDocument();
+    expect(within(row).getByText(name)).toHaveAttribute('data-truncate', 'end');
+    expect(within(row).getByText(error)).toHaveAttribute('title', error);
+    expect(within(row).getByText('16 tools')).toHaveAttribute('data-part', 'tools');
+  });
+
+  it('counts connected servers under the list only when asked', () => {
+    const { rerender } = render(<McpServerList servers={MCP_SERVERS} />);
+    expect(document.querySelector('[data-part="summary"]')).not.toBeInTheDocument();
+
+    rerender(<McpServerList servers={MCP_SERVERS} withSummary />);
+    expect(document.querySelector('[data-part="summary"]')).toHaveTextContent('2 of 5 connected');
+    expect(document.querySelector('[data-part="summary"] [data-status]')).toHaveAttribute(
+      'data-status',
+      'success'
+    );
+
+    rerender(
+      <McpServerList
+        servers={[FAILED]}
+        withSummary
+        labels={{ summary: '{connected}/{total} online' }}
+      />
+    );
+    expect(document.querySelector('[data-part="summary"]')).toHaveTextContent('0/1 online');
+    expect(document.querySelector('[data-part="summary"] [data-status]')).toHaveAttribute(
+      'data-status',
+      'idle'
+    );
+
+    rerender(<McpServerList servers={MCP_SERVERS} withSummary loading />);
+    expect(document.querySelector('[data-part="summary"]')).not.toBeInTheDocument();
+    rerender(<McpServerList servers={[]} withSummary />);
+    expect(document.querySelector('[data-part="summary"]')).not.toBeInTheDocument();
+  });
+
+  it('keeps one actions button in the Tab order', async () => {
+    render(<McpServerList servers={MCP_SERVERS} selectedId="git" onRemove={jest.fn()} />);
+
+    const buttons = screen.getAllByRole('button', { name: /Server actions/ });
+    expect(buttons.filter((button) => button.tabIndex !== -1)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Server actions: git' })).not.toHaveAttribute(
+      'tabindex',
+      '-1'
+    );
+
+    filterInput().focus();
+    await userEvent.tab();
+    expect(screen.getByRole('option', { name: /git/ })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Server actions: git' })).toHaveFocus();
+  });
+
+  it('shows a connecting server and blocks a second connect', async () => {
+    render(
+      <McpServerList
+        servers={[{ ...CONNECTED, status: 'connecting' }]}
+        onReconnect={jest.fn()}
+        onDisable={jest.fn()}
+        onRemove={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText('Connecting')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Server actions: git' }));
+    expect(await screen.findByRole('menuitem', { name: 'Reconnect' })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: 'Disable' })).toBeEnabled();
+    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeEnabled();
+  });
+
+  it('blocks the other actions of a server while one is running', async () => {
+    let finish = () => {};
+    const onReconnect = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    render(
+      <McpServerList
+        servers={[CONNECTED, FAILED]}
+        onReconnect={onReconnect}
+        onDisable={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Server actions: git' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Reconnect' }));
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Server actions: git' }));
+    expect(await screen.findByRole('menuitem', { name: 'Disable' })).toBeDisabled();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Server actions: errors' }));
+    expect(await screen.findByRole('menuitem', { name: 'Disable' })).toBeEnabled();
+    await userEvent.keyboard('{Escape}');
+
+    finish();
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole('button', { name: 'Server actions: git' }));
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Disable' })).toBeEnabled());
+  });
+
+  it('takes its texts from labels', async () => {
+    render(
+      <McpServerList
+        servers={MCP_SERVERS}
+        onAdd={jest.fn()}
+        onRemove={jest.fn()}
+        defaultQuery="zzz"
+        labels={{
+          addServer: 'Connect',
+          list: 'Servers',
+          search: 'Find a server',
+          filter: 'Show',
+          noResultsFor: 'Nothing for {query}',
+          clearSearch: 'Reset',
+          actions: 'More',
+        }}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument();
+    expect(filterInput('Show')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing for zzz');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByRole('textbox', { name: 'Find a server' })).toHaveValue('');
+    expect(screen.getByRole('listbox', { name: 'Servers' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More: git' })).toBeInTheDocument();
   });
 
   it('gives every row stable handles for tests of the host', async () => {
@@ -112,6 +325,9 @@ describe('mcp/McpServerList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Server actions: git' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Disable' }));
     expect(await screen.findByText('Server is locked by policy')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Server is locked by policy')).not.toBeInTheDocument();
   });
 
   it('confirms removal in a dialog', async () => {

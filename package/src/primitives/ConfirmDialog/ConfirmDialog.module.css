@@ -1,0 +1,134 @@
+.inner.inner {
+  align-items: var(--ae-confirm-dialog-align, var(--modal-inner-align, flex-start));
+  padding-block: var(
+    --ae-confirm-dialog-inset-block,
+    var(--modal-inner-y-offset, var(--modal-y-offset))
+  );
+  padding-inline: var(
+    --ae-confirm-dialog-inset-inline,
+    var(--modal-inner-x-offset, var(--modal-x-offset))
+  );
+}
+
+.content.content:where(:not([data-full-screen])) {
+  flex-basis: var(--ae-confirm-dialog-width, var(--modal-size));
+}
+
+:global(.ae-kit) .content.content:where(:not([data-full-screen])) {
+  border-radius: var(--ae-confirm-dialog-radius, var(--ae-dialog-radius, var(--ae-tool-radius)));
+}
+
+.content:focus {
+  outline: none;
+}
+
+.content .header {
+  min-height: var(--ae-confirm-dialog-header-min-height, 60px);
+  padding: var(
+    --ae-confirm-dialog-header-padding,
+    var(--mb-padding, var(--mantine-spacing-md))
+      calc(var(--mb-padding, var(--mantine-spacing-md)) - rem(5px))
+      var(--mb-padding, var(--mantine-spacing-md)) var(--mb-padding, var(--mantine-spacing-md))
+  );
+}
+
+:global(.ae-kit) .header .title.title {
+  min-width: 0;
+  font-size: var(--ae-confirm-dialog-title-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-confirm-dialog-title-line-height, var(--ae-line-height-sm));
+  letter-spacing: var(--ae-confirm-dialog-title-letter-spacing, normal);
+  overflow-wrap: anywhere;
+}
+
+.header .close {
+  display: var(--ae-confirm-dialog-close-display, inline-flex);
+
+  @media (pointer: coarse) {
+    --cb-size: rem(40px);
+    --cb-icon-size: rem(20px);
+
+    margin-block: rem(-6px);
+    margin-inline-end: rem(-6px);
+  }
+}
+
+.content .body {
+  padding: var(
+    --ae-confirm-dialog-body-padding,
+    0 var(--mb-padding, var(--mantine-spacing-md)) var(--mb-padding, var(--mantine-spacing-md))
+  );
+}
+
+.body .message {
+  padding-inline: var(--ae-confirm-dialog-message-padding-inline, 0);
+  color: var(--ae-confirm-dialog-message-color, inherit);
+  overflow-wrap: anywhere;
+}
+
+.errorBody {
+  min-width: 0;
+}
+
+.errorMessage {
+  overflow-wrap: anywhere;
+}
+
+.actions .action {
+  flex: var(--ae-confirm-dialog-action-flex, initial);
+}
+
+:global(.ae-kit) .actions .action[data-loading] {
+  opacity: var(--ae-confirm-dialog-pending-opacity, 0.6);
+}
+
+:global(.ae-kit) .actions .action[data-danger] {
+  background: var(--ae-confirm-dialog-danger-bg, var(--button-bg));
+  color: var(--ae-confirm-dialog-danger-color, var(--button-color));
+
+  @media (hover: hover) {
+    &:where(:not([data-loading], :disabled, [data-disabled])):hover {
+      background: var(--ae-confirm-dialog-danger-hover-bg, var(--button-hover));
+      color: var(--ae-confirm-dialog-danger-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+
+  @media (hover: none) {
+    &:where(:not([data-loading], :disabled, [data-disabled])):active {
+      background: var(--ae-confirm-dialog-danger-hover-bg, var(--button-hover));
+      color: var(--ae-confirm-dialog-danger-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-confirm-dialog-align: center;
+  --ae-confirm-dialog-width: rem(400px);
+  --ae-confirm-dialog-header-min-height: 0;
+  --ae-confirm-dialog-header-padding: rem(20px) rem(20px) 0;
+  --ae-confirm-dialog-title-font-size: rem(15px);
+  --ae-confirm-dialog-title-line-height: rem(22px);
+  --ae-confirm-dialog-title-letter-spacing: -0.005em;
+  --ae-confirm-dialog-close-display: none;
+  --ae-confirm-dialog-body-padding: rem(4px) rem(16px) rem(16px) rem(20px);
+  --ae-confirm-dialog-gap: rem(20px);
+  --ae-confirm-dialog-message-color: var(--ae-fg-muted);
+  --ae-confirm-dialog-actions-gap: var(--mantine-spacing-sm);
+  --ae-confirm-dialog-danger-bg: alpha(var(--ae-error-bg), 0.7);
+  --ae-confirm-dialog-danger-color: var(--ae-danger);
+  --ae-confirm-dialog-danger-hover-bg: color-mix(in srgb, var(--ae-error-bg), var(--ae-danger) 3%);
+  --ae-confirm-dialog-pending-opacity: 1;
+
+  @media (max-width: 32.5em) {
+    --ae-confirm-dialog-align: flex-end;
+    --ae-confirm-dialog-inset-block: 0;
+    --ae-confirm-dialog-inset-inline: 0;
+    --ae-confirm-dialog-width: 100%;
+    --ae-confirm-dialog-radius: var(--ae-dialog-radius) var(--ae-dialog-radius) 0 0;
+    --ae-confirm-dialog-body-padding: rem(4px) rem(16px)
+      calc(rem(16px) + env(safe-area-inset-bottom));
+    --ae-confirm-dialog-message-padding-inline: rem(4px);
+    --ae-confirm-dialog-action-flex: 1 1 0;
+    --ae-confirm-dialog-enter-offset: 100%;
+    --ae-confirm-dialog-enter-scale: 1;
+  }
+}

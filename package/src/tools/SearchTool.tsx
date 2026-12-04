@@ -5,6 +5,7 @@ import type { SourceType } from '../icons/source-icons';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import type { StepState, ToolCallStep } from '../types/timeline';
+import { formatCount } from '../utils/format-count';
 import { getPartOutput } from '../utils/format-tool';
 import { useChatLabels } from '../labels/chat-labels';
 import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
@@ -26,7 +27,7 @@ export interface SearchToolLabels {
 
 export const DEFAULT_SEARCH_TOOL_LABELS: SearchToolLabels = {
   searching: 'Searching...',
-  found: (count) => `Found ${count} results`,
+  found: (count) => `Found ${formatCount(count, 'result', 'results')}`,
   searchedFor: 'Searched for',
   unknownQuery: 'searching...',
 };
@@ -112,7 +113,7 @@ export function SearchGroupRich({
             <div className={classes.items}>
               {results.map((result, i) => (
                 <div key={i} className={classes.item}>
-                  <span className={classes.itemIcon}>
+                  <span className={classes.itemIcon} aria-hidden>
                     <IconFileText size={16} />
                   </span>
                   <span className={classes.title}>{result.title}</span>

@@ -266,7 +266,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. `MessageActions` opens it after a thumbs down.",
+          "Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. A standalone form; `MessageActions` has its own inline feedback row.",
       },
       {
         type: "example",

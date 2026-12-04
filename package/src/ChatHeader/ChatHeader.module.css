@@ -10,8 +10,14 @@
   color: var(--ae-fg);
 
   &[data-with-border] {
-    border-bottom: rem(1px) solid var(--ae-border);
+    border-bottom: var(--ae-chat-header-border-width, rem(1px)) solid
+      var(--ae-chat-header-border-color, var(--ae-border));
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-chat-header-border-width: var(--ae-divider-width);
+  --ae-chat-header-border-color: var(--ae-divider);
 }
 
 .left,

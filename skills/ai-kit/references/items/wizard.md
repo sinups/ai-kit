@@ -142,7 +142,7 @@ export function Onboarding() {
 
 ### Notes
 
-Use Wizard for multi-step flows: adding a server, creating a rule, configuring an agent. Every step validates before moving on (sync or async), `when` hides conditional steps, `review` appends a summary step, and a rejected `onComplete` is shown in an alert. Steps show as a row from 420px of wizard width and collapse into a compact "Step 2 of 4" header below that. `WizardTextInput`, `WizardTagsInput` and `WizardChoiceCards` bind a field to the values and errors by `name`, `WizardReview` lists the answers with Edit links back to their steps, and `success` replaces the steps with a `WizardSuccess` view once `onComplete` succeeds. `WizardModal` wraps the same flow in a modal that goes full screen on phones. Pass `nonLinear` when editing existing values: any step can be opened and Finish validates all steps, jumping to the first invalid one. `useWizard` exposes the state machine without the UI.
+Use Wizard for multi-step flows: adding a server, creating a rule, configuring an agent. Every step validates before moving on (sync or async), `when` hides conditional steps, `review` appends a summary step, and a rejected `onComplete` is shown in an alert under the step. Steps show as a row from 420px of wizard width and collapse into a compact "Step 2 of 4" header below that. `WizardTextInput`, `WizardTagsInput` and `WizardChoiceCards` bind a field to the values and errors by `name`, `WizardReview` lists the answers with Edit buttons back to their steps, and `success` replaces the steps with a `WizardSuccess` view once `onComplete` succeeds. States: at rest the main button says Next (or `labels.next`); a validation that takes longer than 150ms shows a small spinner in the main button without hiding its label; while `onComplete` runs the button keeps its color, shows the spinner and `labels.submitting`, stays focused and ignores clicks; a rejected `onComplete` shows its message and keeps the values; `busy` locks navigation and fields while the host saves; an `optional` step gets a Skip button; the success view replaces the steps. `WizardModal` wraps the same flow in a modal that goes full screen on phones. Pass `nonLinear` when editing existing values: any step can be opened and Finish validates all steps, jumping to the first invalid one. `useWizard` exposes the state machine without the UI.
 
 ### Examples
 
@@ -208,6 +208,80 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 />
 ```
 
+#### Choice cards open
+
+```tsx
+<Wizard
+  steps={steps}
+  initialStep="autonomy"
+  initialValues={{ name: "Northwind", slug: "northwind", emails: [], autonomy: "edits" }}
+  labels={{ next: "Continue", finish: "Create workspace", submitting: "Creating…" }}
+  onComplete={createWorkspace}
+/>
+```
+
+#### Creating and a rejected finish
+
+```tsx
+<Wizard
+  steps={steps}
+  initialStep="review"
+  initialValues={values}
+  labels={{ finish: "Create workspace", submitting: "Creating…" }}
+  onComplete={async (values) => {
+    await createWorkspace(values);
+  }}
+  success={(values, reset) => <WizardSuccess title={`${values.name} is ready`} />}
+/>
+```
+
+#### Empty optional field
+
+```tsx
+<Wizard
+  steps={steps}
+  initialStep="team"
+  initialValues={{ name: "Northwind", slug: "northwind", emails: [], autonomy: "edits" }}
+  labels={{ next: "Continue" }}
+  onComplete={createWorkspace}
+/>
+```
+
+#### Long values at 360px
+
+```tsx
+<div style={{ width: 360 }}>
+  <Wizard
+    steps={steps}
+    initialStep="review"
+    initialValues={{
+      name: "Northwind Platform Engineering and Developer Experience",
+      slug: "northwind-platform-engineering-developer-experience",
+      emails: ["maya.kowalczyk@northwind.studio", "li.wei@northwind.studio"],
+      autonomy: "full",
+    }}
+    onComplete={createWorkspace}
+  />
+</div>
+```
+
+#### Optional step, cancel and busy
+
+```tsx
+<Wizard
+  steps={[...steps, { id: "notes", label: "Notes", optional: true, render: () => <WizardTextInput name="notes" label="House rules" /> }]}
+  busy={savingDraft}
+  onCancel={close}
+  onComplete={createWorkspace}
+/>
+```
+
+#### Vertical
+
+```tsx
+<Wizard orientation="vertical" steps={steps} initialValues={initialValues} onComplete={createWorkspace} />
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -240,34 +314,39 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 
 ### Accessibility
 
-- The steps are an ordered list; the current one has `aria-current="step"`, reachable ones are buttons that jump back, the rest are disabled
-- In the compact layout the list stays for screen readers while "Step 2 of 4" shows on screen
-- When the step changes, focus moves to the first field of the new step, or to its heading, and "Step 2 of 4: Team" is announced in a polite status region
+- The steps are an ordered list; the current one has `aria-current="step"`, reachable ones are buttons that jump back, the rest are disabled; a completed step is read as "Workspace, completed" (`labels.completed`)
+- In the compact layout the list stays for screen readers, out of the tab order, while "Step 2 of 4" shows on screen
+- When the step changes, focus moves to the first field of the new step (an input, a chip field or the chosen card); a step without fields, like the review, focuses its heading, and "Step 2 of 4: Team" is announced in a polite status region
 - After a failed Continue, focus moves to the first field with `aria-invalid`; its message is linked by `aria-describedby`
+- While `onComplete` runs, the main button keeps the focus and is `aria-disabled` and `aria-busy` instead of disabled, so keyboard users do not lose their place
 - The step content is a `group` labeled by the step title; a failed `onComplete` is shown in an alert
-- While `busy` or saving, the step fields sit in a disabled `Fieldset` and the buttons are locked
+- While `busy`, the step fields sit in a disabled `Fieldset` and the buttons are locked
+- In forced colors the step bars keep their fill (`Highlight` on `GrayText`)
 
 ### Motion
 
-- A new step slides in from the side you are heading to with a short fade
+- A new step slides in from the side you are heading to with a short fade: 260ms and 16px in the default style, 360ms and 24px in the Modern style
 - The content glides to the height of each step; the row with Back and Continue is never clipped
 - A field that failed validation shakes once; chips of `WizardTagsInput` pop in
-- In the Clean style each step's thin bar fills in blue as you reach it and a finished step's number turns into a check that draws itself
-- The outline of `WizardChoiceCards` moves between cards; the `WizardSuccess` check pops in
-- With `prefers-reduced-motion` the animations are off and changes are instant
+- In the Modern style each step's thin bar fills in blue as you reach it and a finished step's number turns into a check that draws itself
+- The highlight of `WizardChoiceCards` glides between cards; the `WizardSuccess` check pops in
+- With `prefers-reduced-motion` the slides, the height change, the shake, the bar fill and the pending spinner stop; colors still change
 
 ### Responsive behavior
 
-- With `orientation="auto"` it shows the step row from 420 px wide and a compact "Step 2 of 4 · Team" header with step bars below that
+- With `orientation="auto"` it shows the step row from 420 px wide and a compact "Step 2 of 4 · Team" header with step bars below that; in the Modern style the bars sit above an uppercase counter
 - `orientation="vertical"` lists the steps beside the content
 - `scrollContent` keeps the steps and buttons fixed and scrolls only the step; the parent must limit the height, as `WizardModal` does
-- The default style puts a white card on a gray tray with the step row above it; the Clean style is one card with step bars on top and a line above the buttons
+- On touch screens the steps, fields, buttons and Edit buttons are at least 40px tall
+- `WizardChoiceCards` stack under 360px of width and sit in a row above it
+- The default style puts a white card on a gray tray with the step row above it; the Modern style is one card with step bars on top and a hairline above the buttons; inside `WizardModal` the Modern card drops its own edge because the modal already draws one
 
 ### Notes for AI
 
 - Each step is `{ id, label, heading?, description?, render, validate?, when?, optional? }`; `validate` returns field errors by name or `null` and may be async
 - Inside `render`, `WizardTextInput`, `WizardTagsInput` and `WizardChoiceCards` take a `name` and read the value and the error for it from the wizard; use them instead of wiring `value`, `onChange` and `error` by hand
-- `WizardReview` rows with `step` get an Edit link that returns to that step; `success` with `WizardSuccess` replaces the steps after `onComplete` succeeds
-- `onComplete` may return a promise; the main button shows `labels.submitting` until it settles and a rejection is shown in the wizard
-- `step` and `onStepChange` control the active step by id; `initialStep` only sets the first one
+- `WizardReview` rows with `step` get an Edit button that returns to that step; `success` with `WizardSuccess` replaces the steps after `onComplete` succeeds
+- `onComplete` may return a promise; the main button shows `labels.submitting` with a spinner until it settles and a rejection is shown in the wizard; throw an `Error` with a readable message
+- `step` and `onStepChange` control the active step by id; `initialStep` only sets the first one; `values` and `onValuesChange` control the answers
+- Pass `busy` while the host saves a draft; do not unmount the wizard for it
 - Use `WizardModal` for the modal version

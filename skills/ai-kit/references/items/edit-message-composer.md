@@ -34,7 +34,7 @@ export function Example() {
 
 ### Notes
 
-Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set.
+Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons; on touch screens the key hint is hidden, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.
 
 ### Examples
 
@@ -42,6 +42,13 @@ Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter a
 
 ```tsx
 <EditMessageComposer defaultValue={text} onSubmit={resend} onCancel={cancel} />
+```
+
+#### Failed save, no hint
+
+```tsx
+<EditMessageComposer defaultValue={text} onSubmit={resendThatFails} onCancel={cancel} />
+<EditMessageComposer defaultValue={text} withHint={false} onSubmit={resend} onCancel={cancel} />
 ```
 
 ### Props
@@ -76,7 +83,8 @@ Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter a
 ### Responsive behavior
 
 - The textarea grows up to `maxRows` (10 by default); the hint truncates first in narrow widths
-- `withHint={false}` drops the hint entirely
+- `withHint={false}` drops the hint entirely; on touch screens the hint is hidden but keeps its place
+- In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

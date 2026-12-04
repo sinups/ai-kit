@@ -43,7 +43,7 @@ export function Example() {
 
 ### Notes
 
-Render a task with nested tool calls. Shows elapsed time and the last nested tool while running.
+Render one sub-agent call with the tools it ran. While it runs the row reads `Running Subagent` with a shimmer, names its newest nested tool and counts the elapsed time; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top. Finished, it reads `Completed Subagent` and the description from `part.input.description`; stopped before a result, `Subagent interrupted`. `labels` translates the three row labels, `defaultOpen` opens the list on first render. In Modern each nested call is a 44px card in the same stack as `ToolGroup`; in Default they are plain rows.
 
 ### Examples
 
@@ -75,6 +75,30 @@ Render a task with nested tool calls. Shows elapsed time and the last nested too
 />
 ```
 
+#### Opened
+
+```tsx
+<SubagentTool
+  part={agentCompletedPart}
+  nestedTools={nestedTools}
+  defaultOpen
+/>
+```
+
+#### Labels
+
+```tsx
+<SubagentTool
+  part={agentInterruptedPart}
+  chatStatus="ready"
+  labels={{
+    running: "Субагент работает",
+    completed: "Субагент закончил",
+    interrupted: "Субагент остановлен",
+  }}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -82,6 +106,8 @@ Render a task with nested tool calls. Shows elapsed time and the last nested too
 | part (required) | `ToolPart` |  | Tool part in AI SDK v5 shape: `{ type, toolCallId, state, input, output }` |
 | nestedTools | `ToolPart[]` | `[]` | Tool parts executed by the subagent, rendered as nested rows |
 | chatStatus | `string` |  | Chat status from `useChat()`, used to tell a pending tool from an interrupted one |
+| defaultOpen | `boolean` |  | Opens the list of nested tools on first render, `false` by default |
+| labels | `Partial<SubagentToolLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -94,20 +120,23 @@ Render a task with nested tool calls. Shows elapsed time and the last nested too
 
 - The row is a real button with `aria-expanded` and `aria-controls` when there are nested tools
 - A closed list is `inert` and `aria-hidden`
-- State is carried by the label text ("Running Subagent", "Completed Subagent", "Subagent interrupted"); failed nested rows also get a heavier label, not only red
+- State is carried by the label text (`labels.running`, `labels.completed`, `labels.interrupted`); failed nested rows also get a heavier label, not only red
 
 ### Motion
 
-- The label shimmers while the sub-agent runs; past five nested tools the list is held at 120px with a fade at the top
-- The list unfolds and the chevron turns; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text
+- The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top
+- The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text
 
 ### Responsive behavior
 
 - The description after the label is cut to 60 characters; the elapsed time stays at the end of the row
+- Modern: each nested call is a 44px card with a 16px icon, 8px apart, like `ToolGroup`; the streaming list shows three cards; Default keeps plain rows 8px apart and 120px of streaming list
+- On touch screens the row grows to a 40px target
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Pass the sub-agent's tool part as `part` and its calls as `nestedTools`, both in AI SDK v5 tool-part shape
 - The subtitle is `part.input.description`; pass `chatStatus` so a stopped chat shows the interrupted row
-- The labels are fixed English strings – for another language use `ToolGroup`, which takes label props
+- Translate the row with `labels={{ running, completed, interrupted }}`; nested tool titles follow `AgentChat` `labels.toolTitles`
+- `defaultOpen` opens the nested list on first render; the person can still close it

@@ -1,0 +1,32 @@
+:global(.ae-kit) .badge[data-annotation='read-only'] {
+  background-color: var(--ae-mcp-annotation-read-only-bg, var(--badge-bg));
+  color: var(--ae-mcp-annotation-read-only-color, var(--badge-color));
+}
+
+:global(.ae-kit) .badge[data-annotation='destructive'] {
+  background-color: var(--ae-mcp-annotation-destructive-bg, var(--badge-bg));
+  color: var(--ae-mcp-annotation-destructive-color, var(--badge-color));
+}
+
+:global(.ae-kit) .badge[data-annotation='open-world'] {
+  background-color: var(--ae-mcp-annotation-open-world-bg, var(--badge-bg));
+  color: var(--ae-mcp-annotation-open-world-color, var(--badge-color));
+}
+
+:global(.ae-look-modern) {
+  --ae-mcp-annotation-read-only-bg: light-dark(
+    color-mix(in srgb, var(--ae-success) 10%, transparent),
+    color-mix(in srgb, var(--ae-success) 12%, transparent)
+  );
+  --ae-mcp-annotation-read-only-color: color-mix(in srgb, var(--ae-success) 80%, var(--ae-fg));
+  --ae-mcp-annotation-destructive-bg: light-dark(
+    var(--ae-error-bg),
+    color-mix(in srgb, var(--ae-danger) 17%, transparent)
+  );
+  --ae-mcp-annotation-destructive-color: color-mix(in srgb, var(--ae-danger) 86%, var(--ae-fg));
+  --ae-mcp-annotation-open-world-bg: light-dark(
+    color-mix(in srgb, var(--ae-info) 10%, transparent),
+    color-mix(in srgb, var(--ae-info) 22%, transparent)
+  );
+  --ae-mcp-annotation-open-world-color: color-mix(in srgb, var(--ae-info) 86%, var(--ae-fg));
+}

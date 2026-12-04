@@ -77,6 +77,14 @@ describe('memory/MemoryPanel', () => {
 
     expect(await screen.findByText('Tunnel moved to port 11500')).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Content' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toHaveFocus();
+  });
+
+  it('focuses the editor when Edit opens it', async () => {
+    await renderWide(<Stateful selectedId="local" />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(screen.getByRole('textbox', { name: 'Content' })).toHaveFocus();
   });
 
   it('keeps the editor open with the error when saving fails', async () => {

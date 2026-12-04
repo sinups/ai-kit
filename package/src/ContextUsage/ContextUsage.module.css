@@ -10,7 +10,12 @@
   width: var(--ae-control-height-md);
   height: var(--ae-control-height-md);
   border-radius: 50%;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
+
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
 
   @mixin hover {
     background-color: var(--ae-hover);
@@ -29,28 +34,60 @@
   font-variant-numeric: tabular-nums;
   color: var(--ae-fg-muted);
 
-  .root[data-level='warning'] & {
-    color: var(--mantine-color-yellow-6);
+  .root:not([data-level='normal']) & {
+    color: var(--context-usage-level-color);
   }
+}
 
-  .root[data-level='danger'] & {
-    color: var(--mantine-color-red-6);
-  }
+.root[data-level='warning'] {
+  --context-usage-level-color: var(
+    --ae-context-usage-warning-color,
+    light-dark(
+      color-mix(in srgb, var(--mantine-color-yellow-6), var(--mantine-color-black) 45%),
+      var(--mantine-color-yellow-6)
+    )
+  );
+}
+
+.dropdown[data-level='warning'] {
+  --context-usage-level-color: var(
+    --ae-context-usage-warning-color,
+    light-dark(
+      color-mix(in srgb, var(--mantine-color-yellow-6), var(--mantine-color-black) 45%),
+      var(--mantine-color-yellow-5)
+    )
+  );
+}
+
+.root[data-level='danger'] {
+  --context-usage-level-color: var(
+    --ae-context-usage-danger-color,
+    light-dark(var(--mantine-color-red-9), var(--mantine-color-red-6))
+  );
+}
+
+.dropdown[data-level='danger'] {
+  --context-usage-level-color: var(
+    --ae-context-usage-danger-color,
+    light-dark(var(--mantine-color-red-9), var(--mantine-color-red-5))
+  );
 }
 
 .dropdown {
   min-width: rem(180px);
   padding: rem(4px);
   border: rem(1px) solid var(--ae-border);
-  border-radius: rem(10px);
+  max-width: calc(100vw - rem(32px));
+  border-radius: var(--ae-tool-radius);
   background-color: var(--ae-bg);
   color: var(--ae-fg);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
 }
 
-.dropdownBreakdown {
-  width: min(rem(340px), calc(100vw - rem(32px)));
+.dropdown.dropdownBreakdown[data-level] {
+  min-width: min(var(--ae-context-usage-details-width, rem(340px)), calc(100vw - rem(32px)));
+  max-width: min(var(--ae-context-usage-details-width, rem(340px)), calc(100vw - rem(32px)));
 }
 
 .total {
@@ -95,6 +132,7 @@
 .compact {
   display: flex;
   align-items: center;
+  gap: rem(6px);
   width: 100%;
   height: var(--ae-control-height-sm);
   padding: 0 rem(8px);
@@ -102,17 +140,28 @@
   font-size: var(--ae-font-size-xs);
   font-weight: 500;
   color: var(--ae-fg);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
 
   @mixin hover {
     background-color: alpha(var(--ae-fg), 0.06);
   }
 
-  .dropdown[data-level='warning'] & {
-    color: light-dark(var(--mantine-color-yellow-8), var(--mantine-color-yellow-5));
+  .dropdown:not([data-level='normal']) & {
+    color: var(--context-usage-level-color);
   }
 
-  .dropdown[data-level='danger'] & {
-    color: light-dark(var(--mantine-color-red-7), var(--mantine-color-red-5));
+  &[data-busy] {
+    cursor: default;
   }
+
+  @media (pointer: coarse) {
+    height: auto;
+    min-height: rem(40px);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-context-usage-details-width: rem(360px);
+  --ae-context-usage-warning-color: var(--ae-warning);
+  --ae-context-usage-danger-color: var(--ae-danger);
 }

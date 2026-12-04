@@ -1,0 +1,49 @@
+.preWrap {
+  white-space: pre-wrap;
+}
+
+.title.title {
+  font-size: var(--ae-mcp-tool-detail-title-font-size, var(--text-fz));
+  line-height: var(--ae-mcp-tool-detail-title-line-height, var(--text-lh));
+  overflow-wrap: anywhere;
+}
+
+.section.section {
+  font-size: var(--ae-mcp-tool-detail-section-font-size, var(--title-fz));
+  line-height: var(--ae-mcp-tool-detail-section-line-height, var(--title-lh));
+  letter-spacing: var(--ae-mcp-tool-detail-section-letter-spacing, normal);
+  text-transform: var(--ae-mcp-tool-detail-section-transform, none);
+}
+
+.try.try {
+  border: var(--ae-mcp-tool-detail-try-border, var(--button-bd, rem(1px) solid transparent));
+  background: var(--ae-mcp-tool-detail-try-bg, var(--button-bg));
+  color: var(--ae-mcp-tool-detail-try-color, var(--button-color));
+  box-shadow: var(--ae-mcp-tool-detail-try-shadow, none);
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
+      background-color: var(--ae-mcp-tool-detail-try-hover-bg, var(--button-hover));
+      color: var(--ae-mcp-tool-detail-try-color, var(--button-hover-color, var(--button-color)));
+      box-shadow: var(
+        --ae-mcp-tool-detail-try-shadow-hover,
+        var(--ae-mcp-tool-detail-try-shadow, none)
+      );
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-mcp-tool-detail-try-border: rem(1px) solid var(--mantine-color-default-border);
+  --ae-mcp-tool-detail-try-bg: var(--mantine-color-default);
+  --ae-mcp-tool-detail-try-color: var(--mantine-color-default-color);
+  --ae-mcp-tool-detail-try-hover-bg: var(--mantine-color-default-hover);
+  --ae-mcp-tool-detail-try-shadow: var(--ae-control-surface-shadow);
+  --ae-mcp-tool-detail-try-shadow-hover: var(--ae-control-surface-shadow-hover);
+  --ae-mcp-tool-detail-title-font-size: rem(15px);
+  --ae-mcp-tool-detail-title-line-height: rem(24px);
+  --ae-mcp-tool-detail-section-font-size: var(--ae-eyebrow-font-size);
+  --ae-mcp-tool-detail-section-line-height: rem(16px);
+  --ae-mcp-tool-detail-section-letter-spacing: var(--ae-eyebrow-letter-spacing);
+  --ae-mcp-tool-detail-section-transform: var(--ae-eyebrow-transform);
+}

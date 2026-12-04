@@ -69,4 +69,51 @@ describe('permissions/AddPermissionRuleWizard', () => {
       scope: 'user',
     });
   });
+
+  it('preselects the first offered scope when the default scope is not offered', async () => {
+    const onSubmit = jest.fn();
+    render(
+      <AddPermissionRuleWizard
+        opened
+        onClose={jest.fn()}
+        onSubmit={onSubmit}
+        scopes={['project', 'user']}
+        createId={() => 'r2'}
+        initialRule={{ behavior: 'deny', toolName: 'Read', specifier: '.env*' }}
+      />
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('radio', { name: /Project/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add rule' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ id: 'r2', scope: 'project' }));
+  });
+
+  it('heads every step and keeps the behavior color on the selected radio unless a token overrides it', async () => {
+    render(
+      <AddPermissionRuleWizard
+        opened
+        onClose={jest.fn()}
+        onSubmit={jest.fn()}
+        labels={{ behaviorHeading: 'Pick a behavior' }}
+      />
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Pick a behavior' })
+    ).toBeInTheDocument();
+    const indicator = screen
+      .getByRole('radio', { name: /Allow/ })
+      .querySelector('.mantine-RadioIndicator-indicator') as HTMLElement;
+    expect(indicator.getAttribute('style')).toContain(
+      '--radio-color: var(--ae-permission-rule-wizard-indicator-color, var(--mantine-color-green-filled))'
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Which calls does it match?' })
+    ).toBeInTheDocument();
+  });
 });

@@ -1,6 +1,6 @@
 # SpeakingIndicator
 
-Shows that the assistant is speaking, with its level and a stop button.
+Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button.
 
 - Page: https://sinups.github.io/ai-kit/docs/speaking-indicator
 - Group: Voice
@@ -27,14 +27,22 @@ import { SpeakingIndicator } from "@sinups/ai-kit";
 
 ### Notes
 
-Shows that the assistant is speaking, with its level and a stop button. Playback stays with you: pass `speaking`, `levels` and `onStop`. Screen readers hear `labels.speaking` once when speech starts. Put it where it fits, for example in `ChatHeader` or above the composer.
+Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. Playback stays with you: pass `speaking`, `levels` and `onStop`. While `speaking` is false nothing is visible, so keep it mounted and toggle the prop; screen readers hear `labels.speaking` once through a polite status region when speech starts. When the stop button is pressed and the speech ends, focus moves to the indicator itself, a group named `labels.region`, instead of being lost. In the Default look the caption shimmers. In the Modern look the caption is still 12px muted text, so only the level moves in that spot, the bars use the accent chart blue, and the stop button takes the 6px control radius with a muted square that darkens on hover. Put it where it fits, for example in `ChatHeader` or above the composer.
 
 ### Examples
 
 #### Speaking
 
 ```tsx
+<SpeakingIndicator speaking={speaking} levels={levels} onStop={() => setSpeaking(false)} />
+```
+
+#### Variants
+
+```tsx
 <SpeakingIndicator speaking levels={levels} onStop={stop} />
+<SpeakingIndicator speaking levels={levels} />
+<SpeakingIndicator speaking levels={levels} onStop={stop} labels={{ speaking: "Говорит", stop: "Остановить", region: "Голос ассистента" }} />
 ```
 
 ### Props
@@ -50,22 +58,25 @@ Shows that the assistant is speaking, with its level and a stop button. Playback
 
 ### Keyboard
 
-- Enter / Space: On the stop button: calls `onStop`
+- Enter / Space: On the stop button: calls `onStop`; when speech ends, focus moves to the indicator group (`labels.region`) instead of the page
 
 ### Accessibility
 
 - A visually hidden `role="status"` live region announces `labels.speaking` when playback starts
-- The stop button has an `aria-label` (`labels.stop`)
+- The stop button has an `aria-label` (`labels.stop`) and a 40px touch target on touch screens
+- The root is a `role="group"` named `labels.region` (`Assistant voice`); it is out of the Tab order and only takes focus after the stop button disappears
 - The visible caption and the level bars are hidden from assistive tech, so the state is announced once
 
 ### Motion
 
-- The caption shimmers and the bars follow `levels`; with `prefers-reduced-motion` the shimmer is plain text and the bars jump without easing
+- Default: the caption shimmers and the bars follow `levels`
+- Modern: the caption is still, only the bars move – one moving element in the spot
+- With `prefers-reduced-motion` the shimmer is plain text and the bars jump without easing
 
 ### Responsive behavior
 
 - Inline; renders nothing visible while `speaking` is false, so it can stay mounted
-- Colors follow the nearest `AiKitProvider`, in light and dark
+- Colors follow the nearest `AiKitProvider`, in light and dark; the Modern look is set through `--ae-speaking-indicator-*` tokens
 
 ### Notes for AI
 

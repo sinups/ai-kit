@@ -4,9 +4,11 @@ import {
   Alert,
   Box,
   Button,
+  Divider,
   Fieldset,
   Group,
   Menu,
+  rem,
   Stack,
   Text,
   UnstyledButton,
@@ -14,11 +16,12 @@ import {
 } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { IconAlertCircle, IconCheck, IconChevronDown, IconChevronLeft } from '@tabler/icons-react';
+import { Spinner } from '../../Spinner/Spinner';
 import { cx } from '../../utils/cx';
 import { getErrorMessage } from '../../utils/error-message';
 import { VisuallyHiddenStatus } from '../VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { useWizard, type WizardNextResult } from './use-wizard';
-import { getFirstFocusable } from './wizard-focus';
+import { getFirstField } from './wizard-focus';
 import type { WizardStep } from './wizard-state';
 import { WizardFormContext, type WizardFormContextValue } from './WizardFields';
 import classes from './Wizard.module.css';
@@ -43,6 +46,8 @@ export interface WizardLabels {
   error: string;
   /** Accessible label of the step menu in the compact header of a non-linear wizard */
   goToStep: string;
+  /** Read by screen readers after the label of a completed step in the step list */
+  completed: string;
 }
 
 export interface WizardProps<V> {
@@ -98,11 +103,14 @@ export const DEFAULT_WIZARD_LABELS: WizardLabels = {
   stepAnnouncement: 'Step {current} of {total}: {label}',
   error: 'Something went wrong',
   goToStep: 'Go to step',
+  completed: 'completed',
 };
 
 export const WIZARD_REVIEW_STEP_ID = 'wizard-review';
 
 const ROW_MIN_WIDTH = 420;
+
+const PENDING_DELAY = 150;
 
 const SKIP_ENTER_SELECTOR =
   'textarea, select, button:not([role="radio"]), a, [contenteditable="true"]';
@@ -139,11 +147,13 @@ function WizardInner<V>({
   const [failure, setFailure] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  const [slowCheck, setSlowCheck] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const compactHeadingRef = useRef<HTMLParagraphElement>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusedStepIdRef = useRef<string | undefined>(undefined);
   const previousIndexRef = useRef(0);
+  const directionRef = useRef<'forward' | 'back'>('forward');
   const headingId = useId();
 
   const allSteps = useMemo<WizardStep<V>[]>(
@@ -176,14 +186,24 @@ function WizardInner<V>({
   const total = String(wizard.steps.length);
   const counter = fill(labels.stepCounter, { current: String(activeIndex + 1), total });
   const isPending = wizard.isSubmitting || isCompleting;
+  const showPending = isCompleting || slowCheck;
   const isLocked = isPending || busy;
   const layout =
     orientation === 'auto' ? (width >= ROW_MIN_WIDTH ? 'horizontal' : 'compact') : orientation;
-  const direction = activeIndex < previousIndexRef.current ? 'back' : 'forward';
+  if (activeIndex !== previousIndexRef.current) {
+    directionRef.current = activeIndex < previousIndexRef.current ? 'back' : 'forward';
+    previousIndexRef.current = activeIndex;
+  }
+  const direction = directionRef.current;
 
   useEffect(() => {
-    previousIndexRef.current = activeIndex;
-  }, [activeIndex]);
+    if (!wizard.isSubmitting) {
+      setSlowCheck(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setSlowCheck(true), PENDING_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [wizard.isSubmitting]);
 
   useEffect(() => {
     const stepId = activeStep?.id;
@@ -200,7 +220,7 @@ function WizardInner<V>({
       })
     );
     (
-      getFirstFocusable(contentRef.current) ??
+      getFirstField(contentRef.current) ??
       stepHeadingRef.current ??
       compactHeadingRef.current ??
       contentRef.current
@@ -315,7 +335,7 @@ function WizardInner<V>({
               <span className={classes.stepText}>
                 <span className={classes.stepMarker}>
                   {completed && !unverified ? (
-                    <IconCheck size={12} stroke={2.5} className={classes.stepCheck} />
+                    <IconCheck size={12} stroke={2.5} className={classes.stepCheck} aria-hidden />
                   ) : (
                     <>
                       {item.icon ?? index + 1}
@@ -323,7 +343,12 @@ function WizardInner<V>({
                     </>
                   )}
                 </span>
-                <span className={classes.stepLabel}>{item.label}</span>
+                <span className={classes.stepLabel}>
+                  {item.label}
+                  {completed && !unverified && (
+                    <VisuallyHidden component="span">{`, ${labels.completed}`}</VisuallyHidden>
+                  )}
+                </span>
               </span>
             </UnstyledButton>
           </li>
@@ -335,10 +360,10 @@ function WizardInner<V>({
   const compactHeader = layout === 'compact' && activeStep && !isDone && (
     <Stack gap={8} className={classes.compactHeader}>
       <Group gap={6} wrap="nowrap">
-        <Text size="xs" c="dimmed" className={classes.counter}>
+        <Text size="xs" c="dimmed" className={cx(classes.counter, classes.compactText)}>
           {counter}
         </Text>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" c="dimmed" className={classes.compactText}>
           ·
         </Text>
         <Text
@@ -348,7 +373,7 @@ function WizardInner<V>({
           size="sm"
           fw={500}
           truncate
-          className={classes.focusTarget}
+          className={cx(classes.focusTarget, classes.compactText, classes.compactLabel)}
         >
           {activeStep.label}
         </Text>
@@ -416,7 +441,7 @@ function WizardInner<V>({
             </Text>
           )}
           {(activeStep.description || activeStep.optional) && (
-            <Text size="sm" c="dimmed">
+            <Text size="sm" c="dimmed" className={classes.description}>
               {[activeStep.optional && labels.optional, activeStep.description]
                 .filter(Boolean)
                 .join(' · ')}
@@ -440,21 +465,22 @@ function WizardInner<V>({
             variant="subtle"
             color="gray"
             size="sm"
-            leftSection={<IconChevronLeft size={14} />}
+            leftSection={<IconChevronLeft size={14} className={classes.backIcon} />}
             onClick={handleBack}
             disabled={isLocked}
-            className={classes.back}
+            className={cx(classes.back, classes.secondary)}
           >
             {labels.back}
           </Button>
         )}
       </Box>
-      <Group gap="xs" wrap="nowrap">
+      <Group gap="xs" wrap="nowrap" className={classes.footerActions}>
         {onCancel && (
           <Button
             variant="subtle"
             color="gray"
             size="sm"
+            className={classes.secondary}
             onClick={onCancel}
             disabled={isCompleting || busy}
           >
@@ -466,6 +492,7 @@ function WizardInner<V>({
             variant="subtle"
             color="gray"
             size="sm"
+            className={classes.secondary}
             onClick={() => advance(wizard.skip)}
             disabled={isLocked}
           >
@@ -485,9 +512,15 @@ function WizardInner<V>({
         <Button
           size="sm"
           onClick={primaryMove}
-          loading={wizard.isSubmitting}
-          disabled={busy || isCompleting}
+          disabled={busy}
+          aria-disabled={(isPending && !busy) || undefined}
+          aria-busy={showPending || undefined}
+          data-pending={showPending || undefined}
           data-completing={isCompleting || undefined}
+          leftSection={
+            showPending ? <Spinner size={12} className={classes.primarySpinner} /> : undefined
+          }
+          className={classes.primary}
         >
           {isCompleting ? labels.submitting : nonLinear || isLast ? labels.finish : labels.next}
         </Button>
@@ -503,6 +536,7 @@ function WizardInner<V>({
       data-layout={layout}
       data-scroll-content={scrollContent || undefined}
       data-done={isDone || undefined}
+      data-pending={(isPending && !busy) || undefined}
     >
       <Box className={classes.frame}>
         {stepList}
@@ -513,7 +547,9 @@ function WizardInner<V>({
             style={
               scrollContent || contentHeight === 0
                 ? undefined
-                : { height: `calc(${contentHeight}px + 2 * var(--wizard-ring))` }
+                : {
+                    height: `calc(${contentHeight}px + 2 * var(--ae-wizard-ring-width, ${rem(3)}))`,
+                  }
             }
           >
             <Box ref={measureRef}>
@@ -531,6 +567,7 @@ function WizardInner<V>({
               )}
             </Box>
           </Box>
+          {!isDone && <Divider className={classes.footerRule} />}
           {!isDone && footer}
         </Box>
       </Box>

@@ -1,6 +1,10 @@
 .root {
   display: inline-flex;
   min-width: 0;
+
+  &:not([data-speaking]):focus {
+    outline: none;
+  }
 }
 
 .line {
@@ -10,4 +14,41 @@
 .caption {
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
+}
+
+.line .shimmer {
+  display: var(--ae-speaking-indicator-shimmer-display, inline-block);
+}
+
+.line .still {
+  display: var(--ae-speaking-indicator-caption-display, none);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+  white-space: nowrap;
+}
+
+.line .stop {
+  border-radius: var(--ae-speaking-indicator-stop-radius, var(--ai-radius));
+  color: var(--ae-speaking-indicator-stop-color, var(--ai-color));
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ae-speaking-indicator-stop-hover-color, var(--ai-hover-color, var(--ai-color)));
+    }
+  }
+
+  @media (hover: none) {
+    &:active {
+      color: var(--ae-speaking-indicator-stop-hover-color, var(--ai-hover-color, var(--ai-color)));
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-speaking-indicator-shimmer-display: none;
+  --ae-speaking-indicator-caption-display: inline;
+  --ae-speaking-indicator-stop-radius: var(--ae-control-radius);
+  --ae-speaking-indicator-stop-color: var(--ae-icon-idle);
+  --ae-speaking-indicator-stop-hover-color: var(--ae-fg);
 }

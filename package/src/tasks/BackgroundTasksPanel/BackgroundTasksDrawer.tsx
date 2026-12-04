@@ -73,7 +73,7 @@ export const BackgroundTasksDrawer = memo(function BackgroundTasksDrawer({
         </Box>
       )}
       <Box className={classes.drawerPanel}>
-        <BackgroundTasksPanel searchAutofocus {...panelProps} />
+        <BackgroundTasksPanel searchAutofocus announceChanges={false} {...panelProps} />
       </Box>
     </Drawer>
   );

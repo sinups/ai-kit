@@ -1,0 +1,163 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: "AgentMessage",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { AgentMessage, type AgentMessageData } from "@sinups/ai-kit";
+
+const message: AgentMessageData = {
+  id: "m1",
+  from: { name: "planner", color: "violet" },
+  to: { name: "test-runner", color: "teal" }, // omit for a message to everyone
+  summary: "Run the upload queue tests after the retry change",
+  content: "The retry logic moved into upload-queue.ts. Run yarn jest upload-queue and report failures.",
+  timestamp: Date.now(),
+};
+
+export function Example() {
+  return <AgentMessage message={message} withSurface />;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. `message` is an `AgentMessageData`: `id`, `from` and optional `to` as `{ name, color }` (`color` is a Mantine color such as `violet` or `teal`; use the same one for an agent everywhere), `summary`, optional `content` and optional `timestamp` (a number or a `Date`; `formatTime` changes the format, an invalid value shows no time). Without `to` the message is addressed to `labels.broadcast` (`everyone`). The `summary` is always visible; `content` that differs from it is revealed with a Show message button, open from the start with `defaultExpanded`, or controlled with `expanded` and `onExpandedChange` – for example to keep one message open in a list. In the Default look a message is a row: sender and recipient as dot badges with an arrow, the time on the right. In the Modern look the sender's name and the time head the message, the recipient sits in a chip under them, then the summary. Set `withSurface` when a message stands alone in a feed: in the Modern look it then becomes a bubble as wide as its visible text (up to 560px) that answers the pointer with a denser shadow. Leave it off inside a host card such as `TaskDetail`, so the message does not draw a card inside a card; in the Default look `withSurface` changes nothing. `labels` takes `showMessage`, `hideMessage` and `broadcast`. Put messages in a `Stack` with a gap – the message does not add space around itself.",
+      },
+      {
+        type: "example",
+        title: "Feed",
+        previewId: "AgentMessage/wide",
+        code: `<Stack gap="xs">
+  {messages.map((message) => (
+    <AgentMessage key={message.id} message={message} withSurface />
+  ))}
+</Stack>`,
+      },
+      {
+        type: "example",
+        title: "Open",
+        previewId: "AgentMessage/open",
+        code: `<AgentMessage message={message} defaultExpanded withSurface />`,
+      },
+      {
+        type: "example",
+        title: "One open at a time",
+        previewId: "AgentMessage/controlled",
+        code: `const [openId, setOpenId] = useState<string | null>(null);
+
+<Stack gap="xs">
+  {messages.map((message) => (
+    <AgentMessage
+      key={message.id}
+      message={message}
+      withSurface
+      expanded={openId === message.id}
+      onExpandedChange={(open) => setOpenId(open ? message.id : null)}
+    />
+  ))}
+</Stack>`,
+      },
+      {
+        type: "example",
+        title: "Long names and paths",
+        previewId: "AgentMessage/long",
+        code: `<AgentMessage
+  message={{
+    id: "l1",
+    from: { name: "competitor-pricing-researcher", color: "orange" },
+    to: { name: "pricing-launch-orchestrator", color: "blue" },
+    summary: "Saved to research/competitors/linear-notion-figma-per-seat-pricing-2026-final-v3.csv",
+    content: "Linear $10, Notion $12, Figma $15 per seat.\\nAll three keep a free tier.",
+  }}
+  defaultExpanded
+  withSurface
+/>`,
+      },
+      {
+        type: "example",
+        title: "Narrow",
+        previewId: "AgentMessage/narrow",
+        code: `<div style={{ width: 360 }}>
+  <Stack gap="xs">
+    {messages.map((message) => (
+      <AgentMessage key={message.id} message={message} withSurface />
+    ))}
+  </Stack>
+</div>`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  AgentMessage: {
+    whenToUse: [
+      "A message one agent sent to another, with sender and recipient colors and a short summary",
+      "The Messages tab of a task, or a log of coordination between sub-agents",
+    ],
+    whenNotToUse: [
+      "A message from the person – use `UserMessage`",
+      "The agent's answer to the person – render it in `MessageList` with `Markdown`",
+      "Who started whom and what each agent does now – use `AgentTree`",
+      "A tool call of one agent with its input and output – use `ToolCallCard`",
+      "A finished sub-agent's result inside the transcript – use `SubagentTool`",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Moves to the show or hide button of a message that has content" },
+      { keys: ["Enter", "Space"], action: "On the show or hide button: expands or collapses the full content" },
+    ],
+    accessibility: [
+      "The show or hide button carries `aria-expanded` and `aria-controls` pointing at the content, and its text switches between `labels.showMessage` and `labels.hideMessage`; focus stays on it after a press",
+      "Closed content is `inert` and `aria-hidden`, so it is out of the tab order and hidden from screen readers",
+      "Sender and recipient are named in text; the arrow between them is `aria-hidden`; a name cut with an ellipsis keeps the full name in `title`",
+      "A message without a recipient says `labels.broadcast` in words",
+      "The time is a `<time>` element with the moment in `dateTime`",
+      "Color identifies an agent but is never the only cue: the name is always next to the dot",
+    ],
+    motion: [
+      "The content unfolds by its height over 420 ms and fades in over 240 ms on the kit curve; the chevron turns over 360 ms",
+      "With `withSurface` in the Modern look the bubble's shadow deepens under the pointer over 150 ms, on devices with hover only",
+      "Under `prefers-reduced-motion` the content, the chevron and the shadow change at once",
+    ],
+    responsive: [
+      "In the Default look a message spans the row and names and time wrap onto a second line when narrow; in the Modern look with `withSurface` the bubble is as wide as its visible text up to 560px and spans the row on a narrow screen, with the recipient chip on its own line",
+      "Long names are cut with an ellipsis; a long path or hash without spaces in the summary or the content wraps instead of overflowing",
+      "On touch screens the show or hide button is 40px high",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "`message.from` and `message.to` are `{ name, color }`; `color` is a Mantine color name. Use the same color for an agent everywhere, the same one as in `AgentTree`",
+      "Omit `to` for a message to all agents; it reads `labels.broadcast`",
+      "`summary` is always shown; the button appears only when `content` is set and differs from it",
+      "`timestamp` is a number or `Date`; change its format with `formatTime`. A missing or invalid timestamp shows no time",
+      "To keep one message open in a list, store the open id and pass `expanded` and `onExpandedChange`",
+      "Render messages from real agent events in a `Stack` with `gap=\"xs\"` or more; do not add them with timers",
+      "Pass `withSurface` in a standalone feed; omit it when the messages already sit inside a card, panel or tab of a host (as in `TaskDetail`)",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "AgentMessage",
+      description:
+        "Modern look: with the new `withSurface` prop a message is a bubble as wide as its visible text (up to 560px); without it (inside `TaskDetail`) it keeps no card of its own. The sender's name is plain text, the time on the right, the recipient in a chip on its own line and the summary in the muted text color. Both looks: a long path or hash in the summary wraps instead of overflowing, the content unfolds over 420 ms and the chevron turns over 360 ms on the kit curve (were 200 ms and 150 ms `ease`), the button points at the content with `aria-controls`, the time is a `<time>` element and an invalid timestamp no longer shows Invalid Date, a cut name keeps the full name in `title`. New props: `expanded`, `onExpandedChange` and `withSurface`. Tokens `--ae-agent-message-*`",
+    },
+  ],
+  components: [],
+};
+
+export const heights: UnitHeights = {
+  "agent-message": "clamp(490px, calc(790px - 25vw), 700px)",
+  "AgentMessage/wide": "clamp(490px, calc(790px - 25vw), 700px)",
+  "AgentMessage/open": "clamp(540px, calc(840px - 25vw), 750px)",
+  "AgentMessage/controlled": "clamp(650px, calc(950px - 25vw), 860px)",
+  "AgentMessage/long": "clamp(436px, calc(736px - 25vw), 646px)",
+  "AgentMessage/narrow": "clamp(750px, calc(1050px - 25vw), 960px)",
+};

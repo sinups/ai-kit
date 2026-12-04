@@ -40,4 +40,23 @@ describe('message-actions/MemoryNotice', () => {
   ])('strips markdown from %j', (input, expected) => {
     expect(memoryPreview(input)).toBe(expected);
   });
+
+  it('keeps the saved state and shows an alert when undo fails', async () => {
+    const onUndo = jest.fn().mockRejectedValue(new Error('Memory file is read-only'));
+    render(<MemoryNotice content="Prefers tabs" onUndo={onUndo} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Memory file is read-only');
+    expect(screen.getByText('Saved to memory')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+  });
+
+  it('toggles the saved text with the keyboard and starts open on request', async () => {
+    render(<MemoryNotice content="Use yarn" defaultExpanded />);
+    const toggle = screen.getByRole('button', { expanded: true });
+    toggle.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'Open' })).not.toBeInTheDocument();
+  });
 });

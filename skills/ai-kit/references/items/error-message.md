@@ -82,6 +82,8 @@ Render a failed assistant turn. retry shows a live countdown to the next automat
 | resetsAt | `number \| Date` |  | When a usage limit resets; rendered as a local time |
 | collapsible | `boolean` | `false` | Collapses a message longer than 6 lines or 600 characters behind "Show more", `false` by default |
 | onRetry | `() => void` |  | Renders a retry button |
+| fullWidth | `boolean` | `false` | Stretches the card to the width of its container, `false` by default |
+| layout | `'card' \| 'row'` | `'card'` | `row` drops the title and puts a status mark, the message and the retry button on one line, for an error inside a card that already names it; `card` by default |
 | labels | `Partial<ErrorMessageLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 
@@ -102,7 +104,9 @@ Render a failed assistant turn. retry shows a live countdown to the next automat
 ### Responsive behavior
 
 - With `collapsible`, a message over 6 lines or 600 characters is cut behind Show more and long tokens break
-- `resetsAt` is shown in the local time format
+- `resetsAt` is shown in the local time format; an invalid date is left out instead of breaking the card
+- In the Modern look the card drops its 1px border for a hairline edge in the danger tint, a 5% danger fill, 12px × 14px padding and a 28px Retry; the row layout inside tool cards is unchanged
+- On touch screens Retry keeps a 40px target
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

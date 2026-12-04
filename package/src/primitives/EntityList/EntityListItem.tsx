@@ -1,5 +1,13 @@
 import React, { createContext, memo, useContext } from 'react';
-import { ActionIcon, Group, Menu, NavLink, Text, type MantineColor } from '@mantine/core';
+import {
+  ActionIcon,
+  Group,
+  Menu,
+  NavLink,
+  Text,
+  ThemeIcon,
+  type MantineColor,
+} from '@mantine/core';
 import { IconDots } from '@tabler/icons-react';
 import { cx } from '../../utils/cx';
 import classes from './EntityList.module.css';
@@ -42,10 +50,12 @@ export type EntityRowProps = {
 export interface EntityListItemProps {
   /** Main line of the row */
   title: React.ReactNode;
-  /** Secondary text, clamped to `descriptionLines` lines */
+  /** Secondary text, clamped to `descriptionLines` lines; one line is cut by width with an ellipsis */
   description?: React.ReactNode;
   /** Icon or avatar rendered on the left */
   icon?: React.ReactNode;
+  /** Puts `icon` on the tile of the current look: a 26px grey tile in Default, a 24px tile in Modern; `false` by default */
+  iconTile?: boolean;
   /** Status slot rendered next to the title, for example a status badge */
   status?: React.ReactNode;
   /** Content aligned to the right before the actions menu: time, counters */
@@ -76,10 +86,12 @@ export interface EntityListItemProps {
 
 export const EntityListOptionContext = createContext(false);
 
+export const EntityListCurrentRowContext = createContext(true);
+
 const SOFT_ACTIVE_VARS = {
   root: {
-    '--nl-bg': 'color-mix(in srgb, var(--ae-fg) 6%, transparent)',
-    '--nl-hover': 'color-mix(in srgb, var(--ae-fg) 6%, transparent)',
+    '--nl-bg': 'var(--ae-row-selected-bg, color-mix(in srgb, var(--ae-fg) 6%, transparent))',
+    '--nl-hover': 'var(--ae-row-selected-bg, color-mix(in srgb, var(--ae-fg) 6%, transparent))',
     '--nl-color': 'var(--ae-fg)',
   },
   children: {},
@@ -97,6 +109,7 @@ export const EntityListItem = memo(function EntityListItem({
   title,
   description,
   icon,
+  iconTile = false,
   status,
   meta,
   badges,
@@ -113,6 +126,7 @@ export const EntityListItem = memo(function EntityListItem({
 }: EntityListItemProps) {
   const labels = { ...DEFAULT_ENTITY_LIST_ITEM_LABELS, ...labelsProp };
   const insideList = useContext(EntityListOptionContext);
+  const currentRow = useContext(EntityListCurrentRowContext);
   const hasActions = !!actions && actions.length > 0;
   const interactive = !!onClick && !disabled && !insideList;
 
@@ -134,6 +148,7 @@ export const EntityListItem = memo(function EntityListItem({
                 data-part="actions"
                 aria-label={labels.actions}
                 disabled={disabled}
+                tabIndex={insideList && !currentRow ? -1 : undefined}
                 onClick={stopPropagation}
               >
                 <IconDots size={16} />
@@ -167,7 +182,15 @@ export const EntityListItem = memo(function EntityListItem({
       active={selected}
       vars={softActiveVars}
       disabled={disabled}
-      leftSection={icon}
+      leftSection={
+        iconTile && icon ? (
+          <ThemeIcon variant="tile" data-part="icon-tile" className={classes.iconTile}>
+            {icon}
+          </ThemeIcon>
+        ) : (
+          icon
+        )
+      }
       rightSection={rightSection}
       disableRightSectionRotation
       role={interactive ? 'button' : undefined}
@@ -188,13 +211,16 @@ export const EntityListItem = memo(function EntityListItem({
       }
       className={cx(classes.item, className, rowProps?.className)}
       style={style ?? rowProps?.style}
-      classNames={{ body: classes.itemBody, label: classes.itemLabel }}
+      classNames={{
+        body: classes.itemBody,
+        label: classes.itemLabel,
+        section: classes.itemSection,
+      }}
       label={
         <Group gap={6} wrap="nowrap" className={classes.labelRow}>
           <Text
             component="span"
             size="sm"
-            fw={500}
             truncate={titleLines > 1 ? undefined : 'end'}
             lineClamp={titleLines > 1 ? titleLines : undefined}
             data-lines={titleLines > 1 ? titleLines : undefined}
@@ -212,7 +238,14 @@ export const EntityListItem = memo(function EntityListItem({
       }
       description={
         description ? (
-          <Text component="span" size="xs" c="dimmed" lineClamp={descriptionLines}>
+          <Text
+            component="span"
+            size="xs"
+            c="dimmed"
+            truncate={descriptionLines === 1 ? 'end' : undefined}
+            lineClamp={descriptionLines === 1 ? undefined : descriptionLines}
+            className={classes.description}
+          >
             {description}
           </Text>
         ) : undefined

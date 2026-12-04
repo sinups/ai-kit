@@ -90,7 +90,12 @@ export const ChatWelcome = memo(function ChatWelcome({
       <div className={classes.content}>
         <Stack gap={6}>
           {avatar && (
-            <Avatar size={48} radius="xl" className={classes.avatar} mb={6}>
+            <Avatar
+              size={48}
+              radius="xl"
+              classNames={{ root: classes.avatar, placeholder: classes.avatarTile }}
+              mb={6}
+            >
               {avatar}
             </Avatar>
           )}

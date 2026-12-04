@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-Show the diff of one file as unified or split rows with word-level highlights of what changed inside a line. Unchanged runs longer than `contextLines` collapse and expand on click. The split layout is available from `splitMinWidth` (720px of width). Binary, deleted, empty and renamed-without-changes files get dedicated states. `headerActions` adds controls to the header, for example a Viewed checkbox.
+Show the diff of one file as unified or split rows with word-level highlights of what changed inside a line. The header carries the file icon, the status letter, the path (folder dimmed, name strong) with a Copy path button, the `+N −M` counts, the layout switch and your `headerActions`. Unchanged runs longer than `contextLines` collapse and expand on click; they collapse again when the content of the file changes. The split layout is available from `splitMinWidth` (720px of width). Binary, deleted, empty, untracked, too large and renamed-without-changes files get dedicated states; deleted, untracked and too large files can be revealed. In the Modern look the file is a card with a soft ring instead of a border, a 36px header, 20px code rows and collapsed lines on a soft well.
 
 ### Examples
 
@@ -66,6 +66,15 @@ Show the diff of one file as unified or split rows with word-level highlights of
 </>
 ```
 
+#### Too large and untracked files
+
+```tsx
+<>
+  <DiffFileView change={fixturesChange} maxBytes={200} />
+  <DiffFileView change={{ path: "src/discount.ts", status: "added", untracked: true, newContent }} />
+</>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -85,14 +94,17 @@ Show the diff of one file as unified or split rows with word-level highlights of
 
 ### Keyboard
 
-- Tab: Moves to Copy path, the layout switch and the Show unchanged lines buttons
-- Enter / Space: Activates the focused button
+- Tab: Moves through Copy path, the layout switch, your header actions and the Show unchanged lines buttons
+- Enter / Space: On Show N unchanged lines: reveals them and focuses the first revealed line
+- ArrowLeft / ArrowRight: In the layout switch: Unified or Split
 
 ### Accessibility
 
-- Added and removed lines carry hidden `Added line` and `Removed line` text, so the change is read, not only colored
+- Added and removed lines carry hidden `Added line` and `Removed line` text and the `+`/`−` signs are hidden from screen readers, so the change is read, not only colored
 - Word changes use `ins` and `del` elements
 - The Copy path button changes its label to `labels.pathCopied` after copying
+- The layout switch is a segmented control: arrow keys move between Unified and Split
+- After `Show N unchanged lines` focus moves to the first revealed line, so it does not fall to the page
 
 ### Motion
 
@@ -101,11 +113,15 @@ Show the diff of one file as unified or split rows with word-level highlights of
 ### Responsive behavior
 
 - The split layout is offered only from `splitMinWidth` (720 px) of its own width; narrower it falls back to unified
+- The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`
 - Long lines wrap instead of scrolling sideways
+- Default: a bordered panel with 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well
 - Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- Pass `oldContent` and `newContent`; leave one out for added or deleted files and set `binary` for binary files
-- Files over `maxBytes` (500 KB) show a stub with a Show anyway button
+- Pass `oldContent` and `newContent`; leave one out for added or deleted files and set `binary` for binary files and `untracked` for files not tracked yet
+- Files over `maxBytes` (500 KB) show a stub with a Show anyway button; deleted and untracked files show a stub with Show content
+- Expanded unchanged runs reset when the path or the content of the file changes
 - Pass a `highlighter` for syntax colors; the language comes from `change.language` or the file extension
+- `mode` and `onModeChange` control the layout; `defaultMode` sets the first one

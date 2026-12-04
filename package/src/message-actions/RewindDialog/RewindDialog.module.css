@@ -1,0 +1,47 @@
+.content .header {
+  min-height: var(--ae-rewind-dialog-header-min-height, rem(60px));
+  padding: var(
+    --ae-rewind-dialog-header-padding,
+    var(--mb-padding, var(--mantine-spacing-md))
+      calc(var(--mb-padding, var(--mantine-spacing-md)) - rem(5px))
+      var(--mb-padding, var(--mantine-spacing-md)) var(--mb-padding, var(--mantine-spacing-md))
+  );
+}
+
+:global(.ae-kit) .header .title.title {
+  min-width: 0;
+  font-size: var(--ae-rewind-dialog-title-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-rewind-dialog-title-line-height, var(--ae-line-height-sm));
+  overflow-wrap: anywhere;
+}
+
+.header .close {
+  --cb-icon-size: var(--ae-rewind-dialog-close-icon-size, 70%);
+
+  color: var(
+    --ae-rewind-dialog-close-color,
+    light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))
+  );
+
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
+.content .body {
+  padding: var(
+    --ae-rewind-dialog-body-padding,
+    0 var(--mb-padding, var(--mantine-spacing-md)) var(--mb-padding, var(--mantine-spacing-md))
+  );
+}
+
+:global(.ae-look-modern) {
+  --ae-rewind-dialog-header-min-height: 0;
+  --ae-rewind-dialog-header-padding: rem(16px) rem(14px) 0 rem(20px);
+  --ae-rewind-dialog-title-font-size: rem(15px);
+  --ae-rewind-dialog-title-line-height: rem(22px);
+  --ae-rewind-dialog-close-icon-size: rem(16px);
+  --ae-rewind-dialog-close-color: var(--ae-fg-muted);
+  --ae-rewind-dialog-body-padding: rem(4px) rem(20px) rem(16px);
+}

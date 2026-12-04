@@ -4,7 +4,7 @@ const DAY = 24 * HOUR;
 
 /** Coarse away duration: `45m`, `3h`, `2d`; under a minute is `1m` */
 export function formatAwayDuration(ms: number): string {
-  const safe = Math.max(0, ms);
+  const safe = Number.isFinite(ms) ? Math.max(0, ms) : 0;
   if (safe >= DAY) {
     return `${Math.floor(safe / DAY)}d`;
   }

@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useId, useState } from 'react';
 import { Box, Code, Modal, ScrollArea, UnstyledButton } from '@mantine/core';
 import { IconClipboardText, IconX } from '@tabler/icons-react';
 import { formatPasteLabel, type PastedText } from './pasted-text';
@@ -37,9 +37,10 @@ export const PastedTextAttachment = memo(function PastedTextAttachment({
   const labels = { ...DEFAULT_PASTED_TEXT_ATTACHMENT_LABELS, ...labelsProp };
   const [opened, setOpened] = useState(false);
   const name = formatPasteLabel(paste, labels.name);
+  const nameId = useId();
 
   return (
-    <Box className={classes.root}>
+    <Box className={classes.root} role="group" aria-label={name}>
       <div className={classes.iconBox}>
         <IconClipboardText size={16} className={classes.fileIcon} />
       </div>
@@ -51,7 +52,9 @@ export const PastedTextAttachment = memo(function PastedTextAttachment({
           setOpened(true);
         }}
       >
-        <span className={classes.name}>{name}</span>
+        <span id={nameId} className={classes.name}>
+          {name}
+        </span>
         <span className={classes.size}>{formatPasteLabel(paste, labels.lines)}</span>
       </UnstyledButton>
       {onRemove && (
@@ -62,8 +65,9 @@ export const PastedTextAttachment = memo(function PastedTextAttachment({
           }}
           className={classes.remove}
           aria-label={labels.remove}
+          aria-describedby={nameId}
         >
-          <IconX size={12} />
+          <IconX size={12} className={classes.removeIcon} />
         </UnstyledButton>
       )}
       <Modal opened={opened} onClose={() => setOpened(false)} title={name} size="xl">

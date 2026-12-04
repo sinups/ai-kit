@@ -4,7 +4,7 @@
 
 .panel {
   min-width: 0;
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--ae-shell-output-panel-radius, var(--mantine-radius-sm));
   background-color: var(--mantine-color-default-hover);
 
   [data-variant='compact'] & {
@@ -60,9 +60,34 @@
 }
 
 :global(.ae-kit) .panel:not([data-variant='compact'] *) {
-  background-color: var(--ae-bg-tertiary);
+  background-color: var(--ae-shell-output-panel-bg, var(--ae-bg-tertiary));
+  box-shadow: var(--ae-shell-output-panel-shadow, none);
+}
+
+:global(.ae-kit) .panel:not([data-variant='compact'] *) .log {
+  border-radius: var(--ae-shell-output-log-radius, var(--ae-row-radius));
+  background-color: var(--ae-shell-output-log-bg, var(--ae-bg-tertiary));
 }
 
 :global(.ae-kit) [data-variant='compact'] .log {
   background-color: transparent;
+}
+
+.loader {
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before,
+    &::after,
+    & * {
+      animation: none;
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-shell-output-panel-radius: rem(8px);
+  --ae-shell-output-panel-bg: var(--ae-bg-secondary);
+  --ae-shell-output-panel-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-shell-output-log-bg: transparent;
+  --ae-shell-output-log-radius: rem(8px);
 }

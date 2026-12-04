@@ -10,6 +10,12 @@ import { DocCodeBlock } from "@/app/components/doc-code-block";
 import { ComponentPreview } from "@/app/components/component-preview";
 import { COMPONENT_NAV_ITEMS, SIDEBAR_SECTIONS } from "@/app/data/sidebar";
 import Link from "next/link";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { RelatedCard } from "@/app/components/related-card";
+import { INSTALL_COMMAND, buildComponentPrompt } from "@/app/lib/component-prompt";
+import { BASE_PATH } from "@/app/lib/site";
+import { UNIT_HEIGHTS } from "@/app/data/units";
 
 /**
  * Per-component overrides for the detail preview pane height.
@@ -17,6 +23,7 @@ import Link from "next/link";
  * Keys are normalized component ids (kebab-case).
  */
 const PREVIEW_HEIGHTS: Record<string, string> = {
+  "diff-timeline": "740px",
   "model-picker": "140px",
   "mode-selector": "140px",
   "send-button": "140px",
@@ -24,7 +31,6 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   "spiral-loader": "140px",
   "text-shimmer": "140px",
   wizard: "560px",
-  "confirm-dialog": "200px",
   "settings-layout": "600px",
   "master-detail": "540px",
   "entity-list": "560px",
@@ -83,6 +89,7 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   "chat-inspector-layout": "600px",
   "diff-file-list": "560px",
   "diff-file-view": "720px",
+  ...UNIT_HEIGHTS,
 };
 
 /**
@@ -185,6 +192,11 @@ const EXAMPLE_HEIGHTS: Record<string, string> = {
   "ErrorMessage/basic": "220px",
   "ErrorMessage/retry": "220px",
   "ErrorMessage/limit": "220px",
+  "AgentStatus/phases": "220px",
+  "DiffTimeline/live": "740px",
+  "DiffTimeline/finished": "680px",
+  "DiffTimeline/moment": "740px",
+  "DiffTimeline/narrow": "760px",
   "AgentStatus/paused": "160px",
   "CompactBoundary/plain": "220px",
   "Wizard/modal": "200px",
@@ -214,6 +226,7 @@ const EXAMPLE_HEIGHTS: Record<string, string> = {
   "TaskList/states": "420px",
   "DiffReview/modal": "200px",
   "DiffFileView/stubs": "560px",
+  ...UNIT_HEIGHTS,
 };
 
 /**
@@ -225,6 +238,7 @@ const FULLWIDTH_EXAMPLE_IDS = new Set<string>([
   "ModelPicker/in-input-bar",
   "ModeSelector/in-input-bar",
   "ContextUsage/in-input-bar",
+  "QuestionTool/preview",
 ]);
 
 /**
@@ -262,7 +276,6 @@ import { cn } from "@/lib/utils";
 import { IconChevronRight } from "@tabler/icons-react";
 import { InstallLine } from "@/app/components/install-line";
 import { getComponentGuide } from "@/app/data/component-guides";
-import { SITE_URL } from "@/app/lib/site";
 import { buildPageMetadata } from "@/app/utils/page-metadata";
 import { getComponentSeo } from "@/app/utils/component-seo";
 
@@ -364,20 +377,25 @@ export default async function ComponentPage({
   const group = SIDEBAR_SECTIONS.find(
     (section) => section.components && section.items.some((item) => item.href === currentHref),
   );
-  const related = (group?.items ?? []).filter((item) => item.href !== currentHref);
+  const groupItems = group?.items ?? [];
+  const groupIndex = groupItems.findIndex((item) => item.href === currentHref);
+  const related = groupItems
+    .map((_, offset) => groupItems[(groupIndex + 1 + offset) % groupItems.length])
+    .filter((item) => item.href !== currentHref)
+    .slice(0, RELATED_LIMIT);
   const guide = getComponentGuide(component.name);
 
-  const installCommand = "npm install @sinups/ai-kit @mantine/core @mantine/hooks @tabler/icons-react";
-  const promptText = buildComponentPrompt({
-    name: component.name,
-    description,
-    url: `${SITE_URL}${currentHref}`,
-    installCommand,
+  const installCommand = INSTALL_COMMAND;
+  const promptText = buildComponentPrompt(component.name, description);
+  const relatedCards = related.map((item) => {
+    const slug = item.href.split("/").pop() ?? "";
+    return {
+      ...item,
+      description: getComponentSummary(item.href),
+      preview: hasPreviewImage(slug) ? `${BASE_PATH}/previews/${slug}` : undefined,
+      prompt: buildComponentPrompt(item.label),
+    };
   });
-  const relatedCards = related.map((item) => ({
-    ...item,
-    description: getComponentSummary(item.href),
-  }));
 
   return (
     <div className="mx-auto max-w-[894px] pt-5">
@@ -634,20 +652,16 @@ export default async function ComponentPage({
 
         {relatedCards.length > 0 && group && (
           <DocSection id="related" title="Related" lead={`Other components in the ${group.title} group.`}>
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {relatedCards.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <RelatedCard
                     href={item.href}
-                    className="flex h-full flex-col gap-1 rounded-xl p-4 ring-1 ring-doc-border/70 transition-colors hover:bg-muted/50 dark:ring-white/8"
-                  >
-                    <span className="text-sm font-medium text-an-foreground">{item.label}</span>
-                    {item.description && (
-                      <span className="line-clamp-2 text-sm text-muted-foreground">
-                        {item.description}
-                      </span>
-                    )}
-                  </Link>
+                    label={item.label}
+                    description={item.description}
+                    preview={item.preview}
+                    prompt={item.prompt}
+                  />
                 </li>
               ))}
             </ul>
@@ -754,28 +768,10 @@ function getComponentSummary(href: string): string | undefined {
   return usage?.content.replace(/\s+/g, " ").replace(/[`*]/g, "").trim();
 }
 
-function buildComponentPrompt({
-  name,
-  description,
-  url,
-  installCommand,
-}: {
-  name: string;
-  description: string;
-  url: string;
-  installCommand: string;
-}): string {
-  return [
-    `Add the ${name} component from @sinups/ai-kit to this project.`,
-    "",
-    `What it is: ${description.replace(/\s+/g, " ").trim()}`,
-    `Documentation: ${url}`,
-    `Full docs for agents: ${SITE_URL}/llms-full.txt`,
-    "",
-    `Install: ${installCommand}`,
-    "Render it inside the app's MantineProvider and an AiKitProvider.",
-    "Use only the props listed in the API reference, wire every status and label to real app state, and keep the kit's own styles.",
-  ].join("\n");
+const RELATED_LIMIT = 6;
+
+function hasPreviewImage(slug: string): boolean {
+  return existsSync(path.join(process.cwd(), "public", "previews", `${slug}-light.jpg`));
 }
 
 function getComponentDescription(

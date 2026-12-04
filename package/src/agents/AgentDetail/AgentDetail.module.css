@@ -1,0 +1,14 @@
+.root .title {
+  font-size: var(--ae-agent-detail-title-font-size, var(--text-fz));
+  line-height: var(--ae-agent-detail-title-line-height, var(--text-lh));
+}
+
+.root .rule {
+  display: var(--ae-agent-detail-rule-display, none);
+}
+
+:global(.ae-look-modern) {
+  --ae-agent-detail-title-font-size: rem(15px);
+  --ae-agent-detail-title-line-height: rem(24px);
+  --ae-agent-detail-rule-display: block;
+}

@@ -75,7 +75,7 @@ export const OutputStylePicker = memo(function OutputStylePicker({
                   {item.description}
                 </Text>
                 {item.example && withExamples && (
-                  <Text size="xs" fs="italic" className={classes.example}>
+                  <Text size="xs" className={classes.example}>
                     {item.example}
                   </Text>
                 )}

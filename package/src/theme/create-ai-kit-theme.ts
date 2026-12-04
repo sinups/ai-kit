@@ -9,6 +9,7 @@ import {
   Checkbox,
   CheckboxCard,
   Chip,
+  CloseButton,
   Code,
   Combobox,
   createTheme,
@@ -45,8 +46,10 @@ import {
   TagsInput,
   Textarea,
   TextInput,
+  ThemeIcon,
   Title,
   Tooltip,
+  type MantineTheme,
   type MantineThemeOverride,
   type VariantColorResolverResult,
   type VariantColorsResolver,
@@ -89,6 +92,9 @@ const WARNING_COLORS = new Set(['yellow', 'orange']);
 const NEUTRAL_COLORS = new Set(['gray', 'dark']);
 
 const fgAlpha = (percent: number) => `color-mix(in srgb, var(--ae-fg) ${percent}%, transparent)`;
+
+const hoverMix = (color: string) =>
+  `color-mix(in srgb, ${color}, var(--ae-fg) var(--ae-tint-hover-mix, 0%))`;
 
 /**
  * The theme applies to every stock component, and its own `className`, `classNames` and `vars`
@@ -155,7 +161,7 @@ export const aiKitVariantColorResolver: VariantColorsResolver = (input) => {
         return {
           ...base,
           background: 'var(--ae-danger-fill)',
-          hover: 'var(--ae-danger-fill)',
+          hover: hoverMix('var(--ae-danger-fill)'),
           color: 'var(--mantine-color-white)',
         };
       }
@@ -171,7 +177,7 @@ export const aiKitVariantColorResolver: VariantColorsResolver = (input) => {
             : tone === 'neutral'
               ? fgAlpha(8)
               : `color-mix(in srgb, ${text} 10%, transparent)`;
-      return result({ background: tint, hover: tint, color: text, border: none });
+      return result({ background: tint, hover: hoverMix(tint), color: text, border: none });
     }
     case 'outline':
       return result({
@@ -182,9 +188,16 @@ export const aiKitVariantColorResolver: VariantColorsResolver = (input) => {
       });
     case 'default':
       return result({
-        background: 'transparent',
-        hover: fgAlpha(8),
+        background: 'var(--ae-control-surface-bg, transparent)',
+        hover: `var(--ae-control-surface-bg, ${fgAlpha(8)})`,
         color: 'var(--ae-fg)',
+        border: none,
+      });
+    case 'tile':
+      return result({
+        background: 'var(--ae-tile-bg)',
+        hover: 'var(--ae-tile-bg)',
+        color: 'var(--ae-fg-muted)',
         border: none,
       });
     case 'subtle':
@@ -219,13 +232,38 @@ export function getAiKitActionIconVars(size: string | number | undefined): CssVa
   };
 }
 
-export function getAiKitBadgeVars(): CssVars {
+export function getAiKitBadgeVars(size?: string | number): CssVars {
+  const height = 'var(--ae-badge-height, var(--ae-control-height-xs))';
+  const fontSize = 'var(--ae-badge-font-size, var(--ae-font-size-xs))';
+  const radius = 'var(--ae-badge-radius, var(--ae-control-radius))';
+  const small = size === 'xs';
   return {
-    '--badge-height': 'var(--ae-control-height-xs)',
+    '--badge-height': small ? `var(--ae-badge-height-xs, ${height})` : height,
     '--badge-padding-x': rem(6),
-    '--badge-fz': 'var(--ae-font-size-xs)',
-    '--badge-radius': 'var(--ae-control-radius)',
+    '--badge-fz': small ? `var(--ae-badge-font-size-xs, ${fontSize})` : fontSize,
+    '--badge-radius': small ? `var(--ae-badge-radius-xs, ${radius})` : radius,
   };
+}
+
+export function getAiKitSwitchVars(size: string | number | undefined): CssVars {
+  const key = size ?? 'sm';
+  if (key !== 'sm' && key !== 'xs') {
+    return {};
+  }
+  const suffix = key === 'xs' ? '-xs' : '';
+  const vars: CssVars = {
+    '--switch-width': `var(--ae-switch-width${suffix}, var(--switch-width-${key}))`,
+    '--switch-height': `var(--ae-switch-height${suffix}, var(--switch-height-${key}))`,
+    '--switch-thumb-size': `var(--ae-switch-thumb-size${suffix}, var(--switch-thumb-size-${key}))`,
+    '--switch-track-label-padding': `var(--ae-switch-track-padding, var(--switch-track-label-padding-${key}))`,
+  };
+  return key === 'xs'
+    ? {
+        ...vars,
+        '--switch-track-radius': 'var(--ae-switch-radius-xs)',
+        '--switch-thumb-radius': 'var(--ae-switch-thumb-radius-xs)',
+      }
+    : vars;
 }
 
 export function getAiKitAlertVars(): CssVars {
@@ -291,21 +329,30 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
     variantColorResolver: aiKitVariantColorResolver,
     components: {
       Button: Button.extend({
-        classNames: bare({ root: classes.button }),
+        classNames: bare({
+          root: classes.button,
+          inner: classes.buttonInner,
+          loader: classes.buttonLoader,
+        }),
         vars: bareVars((props) =>
           withoutRadius(getAiKitButtonVars(props.size), props, '--button-radius')
         ),
       }),
       ActionIcon: ActionIcon.extend({
-        classNames: bare({ root: classes.actionIcon }),
+        classNames: bare({
+          root: classes.actionIcon,
+          icon: classes.actionIconIcon,
+          loader: classes.actionIconLoader,
+        }),
         vars: bareVars((props) =>
           withoutRadius(getAiKitActionIconVars(props.size), props, '--ai-radius')
         ),
       }),
+      CloseButton: CloseButton.extend({ classNames: bare({ root: classes.closeButton }) }),
       Badge: Badge.extend({
         defaultProps: { variant: 'light', color: 'gray' },
         classNames: bare({ root: classes.badge }),
-        vars: bareVars((props) => withoutRadius(getAiKitBadgeVars(), props, '--badge-radius')),
+        vars: bareVars((props) => withoutRadius(getAiKitBadgeVars(props.size), props, '--badge-radius')),
       }),
       Paper: Paper.extend({
         classNames: bare({ root: classes.paper }),
@@ -323,7 +370,9 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
             : ({} as CssVars)
         ),
       }),
-      Divider: Divider.extend({ classNames: bare({ root: classes.divider }) }),
+      Divider: Divider.extend({
+        classNames: bare({ root: classes.divider, label: classes.dividerLabel }),
+      }),
       FloatingIndicator: FloatingIndicator.extend({
         classNames: bare({ root: classes.floatingIndicator }),
         vars: bareVars(
@@ -352,24 +401,30 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
           control: classes.segmentedControl,
         }),
         defaultProps: { withItemsBorders: false },
-        vars: bareVars(() => ({
-          '--sc-radius': 'var(--ae-row-radius)',
-          '--sc-font-size': 'var(--ae-font-size-xs)',
-          '--sc-padding': `${rem(4)} ${rem(8)}`,
-          '--sc-shadow': 'none',
-        })),
+        vars: bareVars(
+          (props): CssVars => ({
+            '--sc-radius': 'var(--ae-segmented-radius, var(--ae-row-radius))',
+            '--sc-font-size': 'var(--ae-segmented-font-size, var(--ae-font-size-xs))',
+            '--sc-padding': `var(--ae-segmented-label-padding, ${rem(4)} ${rem(8)})`,
+            '--sc-shadow': 'none',
+            ...(props.transitionDuration === undefined
+              ? { '--sc-transition-duration': '320ms' }
+              : {}),
+          })
+        ),
       }),
       NavLink: NavLink.extend({
         classNames: bare({
           root: classes.navLink,
           label: classes.navLinkLabel,
           description: classes.navLinkDescription,
+          section: classes.navLinkSection,
         }),
         vars: (_theme, props) => ({
           root: isAiKitThemed(props)
             ? {
-                '--nl-bg': fgAlpha(6),
-                '--nl-hover': fgAlpha(6),
+                '--nl-bg': `var(--ae-row-selected-bg, ${fgAlpha(6)})`,
+                '--nl-hover': `var(--ae-row-hover-bg, ${fgAlpha(6)})`,
                 '--nl-color': 'var(--ae-fg)',
               }
             : {},
@@ -448,7 +503,7 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
       Checkbox: Checkbox.extend({
         classNames: bare({
           input: classes.choiceInput,
-          label: classes.choiceLabel,
+          label: `${classes.choiceLabel} ${classes.choiceTouchLabel}`,
           description: classes.inputDescription,
         }),
         vars: bareVars((props) => ({
@@ -457,11 +512,11 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
           ...(props.size === undefined ? { '--checkbox-size': rem(16) } : {}),
         })),
       }),
-      Chip: Chip.extend({ classNames: bare({ label: classes.chipLabel }) }),
+      Chip: Chip.extend({ classNames: bare({ input: classes.chipInput, label: classes.chipLabel }) }),
       Radio: Radio.extend({
         classNames: bare({
           radio: classes.choiceInput,
-          label: classes.choiceLabel,
+          label: `${classes.choiceLabel} ${classes.choiceTouchLabel}`,
           description: classes.inputDescription,
         }),
         vars: bareVars((props) => ({
@@ -491,11 +546,19 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
       }),
       Switch: Switch.extend({
         classNames: bare({
+          body: classes.switchBody,
           track: classes.switchTrack,
           thumb: classes.switchThumb,
           label: classes.choiceLabel,
           description: classes.inputDescription,
         }),
+        vars: bareVars((props) =>
+          withoutRadius(
+            withoutRadius(getAiKitSwitchVars(props.size), props, '--switch-track-radius'),
+            props,
+            '--switch-thumb-radius'
+          )
+        ),
       }),
       Title: Title.extend({
         classNames: bare({ root: classes.title }),
@@ -544,13 +607,25 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
       }),
       Progress: Progress.extend({
         classNames: bare({ root: classes.progress }),
-        vars: bareVars(() => ({ '--progress-size': rem(4) })),
+        vars: bareVars(() => ({ '--progress-size': `var(--ae-progress-size, ${rem(4)})` })),
       }),
+      ProgressSection: {
+        defaultProps: (theme: MantineTheme) => ({
+          color: `var(--ae-progress-fill, var(--mantine-color-${theme.primaryColor}-filled))`,
+        }),
+      },
       Loader: Loader.extend({
         vars: bareVars(() => ({ '--loader-color': 'var(--ae-fg-muted)' })),
       }),
       EmptyState: EmptyState.extend({
-        classNames: bare({ title: classes.emptyTitle, description: classes.emptyDescription }),
+        classNames: bare({
+          root: classes.emptyRoot,
+          body: classes.emptyBody,
+          indicator: classes.emptyIndicator,
+          title: classes.emptyTitle,
+          description: classes.emptyDescription,
+          actions: classes.emptyActions,
+        }),
         vars: bareVars(() => ({
           '--empty-state-indicator-size': rem(32),
           '--empty-state-indicator-color': 'var(--ae-fg-subtle)',
@@ -560,9 +635,23 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
         })),
       }),
       Kbd: Kbd.extend({ classNames: bare({ root: classes.kbd }) }),
+      ThemeIcon: ThemeIcon.extend({
+        classNames: bare({ root: classes.themeIcon }),
+        vars: bareVars(
+          (props): CssVars =>
+            props.variant === 'tile'
+              ? {
+                  ...(props.size === undefined ? { '--ti-size': 'var(--ae-tile-size)' } : {}),
+                  ...(props.radius === undefined ? { '--ti-radius': 'var(--ae-tile-radius)' } : {}),
+                }
+              : {}
+        ),
+      }),
       Code: Code.extend({ classNames: bare({ root: classes.code }) }),
       Skeleton: Skeleton.extend({ classNames: bare({ root: classes.skeleton }) }),
-      Tooltip: Tooltip.extend({ classNames: bare({ tooltip: classes.tooltip }) }),
+      Tooltip: Tooltip.extend({
+        classNames: bare({ tooltip: classes.tooltip, arrow: classes.tooltipArrow }),
+      }),
     },
   });
   return overrides ? mergeThemeOverrides(theme, overrides) : theme;

@@ -214,7 +214,7 @@ export const SettingsLayout = memo(function SettingsLayout({
               {groups.map(({ group, items }) => (
                 <Stack key={group ?? ''} gap={2}>
                   {group !== undefined && (
-                    <Text size="xs" fw={500} c="dimmed" className={classes.navGroupLabel}>
+                    <Text size="xs" fw={500} className={classes.navGroupLabel}>
                       {group}
                     </Text>
                   )}

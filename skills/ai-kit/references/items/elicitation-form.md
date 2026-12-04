@@ -94,6 +94,23 @@ Answer MCP elicitation requests. Pass the server's requestedSchema and the form 
 />
 ```
 
+#### Answer, then a new request
+
+```tsx
+const [round, setRound] = useState(0);
+
+<Button onClick={() => setRound((value) => value + 1)}>New request</Button>
+<ElicitationForm
+  key={round}
+  serverName="deploy-server"
+  message="Choose where to deploy the new build."
+  requestedSchema={deploySchema}
+  onAccept={(content) => respond({ action: "accept", content })}
+  onDecline={() => respond({ action: "decline" })}
+  onCancel={() => respond({ action: "cancel" })}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -117,20 +134,23 @@ Answer MCP elicitation requests. Pass the server's requestedSchema and the form 
 - Tab: Moves through the fields and the Cancel, Decline and Submit buttons
 - Enter: In a single-line field: submits the form
 - Arrow keys: In a select or radio group: moves between options
+- Space: On a switch or checkbox: toggles it
 
 ### Accessibility
 
 - Renders a real `<form>` with Mantine inputs, so every field has a label, description and error tied to it
-- Required fields carry an asterisk and are validated on blur and on submit, with the message shown under the field
-- After an answer the footer states it in text (`labels.accepted`, `labels.declined`, `labels.canceled`) and every control is disabled
+- Required fields carry an asterisk and are validated on blur and on submit, with the message shown under the field; a failed submit moves focus to the first invalid field
+- After an answer the footer states it in a `role="status"` line (`labels.accepted`, `labels.declined`, `labels.canceled`), every control is disabled and focus moves to that line instead of falling to the page
+- The form and link icons are hidden from screen readers; the server name is the header text
 
 ### Motion
 
-- No motion of its own
+- No motion of its own; fields, buttons and the switch move as the kit theme defines
 
 ### Responsive behavior
 
 - Fields sit in a container-query `Grid`: short fields (numbers, emails, dates, selects with many options) pair up from 520px of card width and stack below it
+- Modern: one card without a border on the card shadow, a 56px header with the icon on a 32px tile and a 15px server name that share the 14px left edge with the body, 13px option labels, 14px padding around the fields, a 44px footer (52px on touch screens) with 28px buttons: Cancel and Decline quiet and Submit filled
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -138,3 +158,4 @@ Answer MCP elicitation requests. Pass the server's requestedSchema and the form 
 - Pass the request's `message` and `requestedSchema` as they arrive – a flat object schema of string, number, integer, boolean, enum and enum-array properties, as the MCP spec allows
 - Answer the server with `{ action: 'accept', content }` from `onAccept`, `{ action: 'decline' }` from `onDecline`, `{ action: 'cancel' }` from `onCancel`
 - In `url` mode only `http` and `https` links are shown, and `onAccept` gets `{}` after the link opens
+- The form answers once: render a new request with a new `key` instead of reusing the answered form

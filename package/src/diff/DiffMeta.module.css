@@ -1,0 +1,93 @@
+.root {
+  flex-shrink: 0;
+}
+
+.statusBadge {
+  flex-shrink: 0;
+}
+
+.count {
+  font-family: var(--ae-diff-stats-count-font, var(--mantine-font-family-monospace));
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ae-diff-stats-count-font-weight, var(--mantine-font-weight-regular));
+
+  &[data-kind='add'] {
+    color: var(--ae-diff-added-text);
+  }
+
+  &[data-kind='del'] {
+    color: var(--ae-diff-removed-text);
+  }
+
+  &[data-kind='add'][data-zero] {
+    color: var(--ae-diff-stats-zero-color, var(--ae-diff-added-text));
+  }
+
+  &[data-kind='del'][data-zero] {
+    color: var(--ae-diff-stats-zero-color, var(--ae-diff-removed-text));
+  }
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  gap: var(--ae-diff-stats-bar-gap, 0);
+  width: rem(36px);
+  height: var(--ae-diff-stats-bar-height, rem(4px));
+  overflow: hidden;
+  border-radius: var(--ae-diff-stats-bar-radius, rem(2px));
+}
+
+.added,
+.removed {
+  height: 100%;
+  border-radius: var(--ae-diff-stats-segment-radius, 0);
+  transition: width 600ms var(--ae-ease);
+  animation: diff-stats-grow 600ms var(--ae-ease) both;
+}
+
+.added {
+  background-color: alpha(var(--ae-diff-added-line), 0.7);
+}
+
+.removed {
+  background-color: alpha(var(--ae-diff-removed-line), 0.75);
+}
+
+@container ae-diff-list (max-width: 18rem) {
+  .bar {
+    display: none;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-diff-stats-count-font-weight: 500;
+  --ae-diff-stats-zero-color: var(--ae-fg-muted);
+  --ae-diff-stats-bar-gap: rem(2px);
+  --ae-diff-stats-bar-height: rem(6px);
+  --ae-diff-stats-bar-radius: 0;
+  --ae-diff-stats-segment-radius: rem(2px);
+
+  &
+    .count:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    font-family: var(--ae-diff-stats-count-font, inherit);
+  }
+}
+
+@keyframes diff-stats-grow {
+  from {
+    width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .added,
+  .removed {
+    transition: none;
+    animation: none;
+  }
+}

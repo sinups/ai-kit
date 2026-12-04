@@ -1,7 +1,8 @@
 import React from 'react';
-import { Group, Paper, Stack, Text } from '@mantine/core';
+import { Box, Group, Paper, Stack, Text } from '@mantine/core';
 import { expect, within } from '@storybook/test';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame';
+import { AiKitProvider } from '../../theme/AiKitProvider';
 import { AGENT_UI_STATUSES, getStatusMeta } from './status-meta';
 import { StatusBadge } from './StatusBadge';
 
@@ -77,6 +78,50 @@ export function Wide() {
   );
 }
 
+function LookSample() {
+  return (
+    <Stack gap="md" p="md">
+      <Group gap="xs">
+        {AGENT_UI_STATUSES.map((status) => (
+          <StatusBadge key={status} status={status} />
+        ))}
+      </Group>
+      <Group gap="lg">
+        {AGENT_UI_STATUSES.map((status) => (
+          <StatusBadge key={status} status={status} variant="dot" />
+        ))}
+      </Group>
+      <Group gap="xs">
+        <StatusBadge status="running" size="xs" label="xs" />
+        <StatusBadge status="running" size="md" label="md" />
+        <StatusBadge status="success" withIcon={false} label="No sign" />
+        <StatusBadge status="success" label="3 connected" />
+        <StatusBadge status="running" variant="dot" size="xs" label="Dot xs" />
+        <Box w={120}>
+          <StatusBadge status="error" label="Failed to start the language server" />
+        </Box>
+      </Group>
+    </Stack>
+  );
+}
+
+export function Looks() {
+  return (
+    <Stack gap="lg" p="xl">
+      <AiKitProvider look="default">
+        <div data-testid="look-default">
+          <LookSample />
+        </div>
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <div data-testid="look-modern">
+          <LookSample />
+        </div>
+      </AiKitProvider>
+    </Stack>
+  );
+}
+
 export function RenderFlow() {
   return (
     <Stack p="xl" gap="lg">
@@ -109,7 +154,7 @@ RenderFlow.play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   }
   const badges = canvas.getByTestId('badges');
   await expect(badges.querySelector('[data-status="success"] svg')).toBeInTheDocument();
-  await expect(
-    canvas.getByTestId('dots').querySelectorAll('.mantine-ColorSwatch-root')
-  ).toHaveLength(AGENT_UI_STATUSES.filter((status) => !getStatusMeta(status).loading).length);
+  await expect(canvas.getByTestId('dots').querySelectorAll('[data-keep]')).toHaveLength(
+    AGENT_UI_STATUSES.filter((status) => !getStatusMeta(status).loading).length
+  );
 };

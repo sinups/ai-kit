@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button, Checkbox } from "@mantine/core";
+import { Button, Checkbox, Slider, Text } from "@mantine/core";
 import {
+  DIFF_TIMELINE_EDITS,
   DiffFileList,
+  DiffTimeline,
   DiffFileView,
   DiffReview,
   DiffReviewModal,
@@ -11,7 +13,7 @@ import {
   type FileChange,
   type FileDecision,
 } from "@sinups/ai-kit";
-import { NarrowFrame, WideFrame, wait } from "./frames";
+import { NarrowFrame, PreviewControls, WideFrame, wait } from "./frames";
 
 const INVOICE_BEFORE = `import { roundMoney } from './money';
 import type { Invoice, LineItem } from './types';
@@ -245,7 +247,11 @@ function useDecisions() {
   };
   const decideAll = (decision: FileDecision) => async () => {
     await wait(800);
-    setDecisions(Object.fromEntries(DIFF_FIXTURES.map((change) => [change.path, decision])));
+    setDecisions(
+      Object.fromEntries(
+        DIFF_FIXTURES.map((change) => [change.path, decision]),
+      ),
+    );
   };
   return {
     decisions,
@@ -258,14 +264,29 @@ function useDecisions() {
 
 function DiffReviewPreview({ narrow = false }: { narrow?: boolean }) {
   const decisions = useDecisions();
-  const review = <DiffReview changes={DIFF_FIXTURES} breakpoint={narrow ? undefined : 720} {...decisions} />;
-  return narrow ? <NarrowFrame height={640}>{review}</NarrowFrame> : <WideFrame height={640}>{review}</WideFrame>;
+  const review = (
+    <DiffReview
+      changes={DIFF_FIXTURES}
+      breakpoint={narrow ? undefined : 720}
+      {...decisions}
+    />
+  );
+  return narrow ? (
+    <NarrowFrame height={640}>{review}</NarrowFrame>
+  ) : (
+    <WideFrame height={640}>{review}</WideFrame>
+  );
 }
 
 function DiffReviewReadOnlyPreview() {
   return (
     <WideFrame height={640}>
-      <DiffReview changes={DIFF_FIXTURES} defaultViewedPaths={[DIFF_FIXTURES[0].path]} defaultMode="split" breakpoint={720} />
+      <DiffReview
+        changes={DIFF_FIXTURES}
+        defaultViewedPaths={[DIFF_FIXTURES[0].path]}
+        defaultMode="split"
+        breakpoint={720}
+      />
     </WideFrame>
   );
 }
@@ -275,14 +296,23 @@ function DiffReviewModalPreview() {
   const decisions = useDecisions();
   return (
     <div className="flex w-full justify-center">
-      <Button onClick={() => setOpened(true)}>Review {DIFF_FIXTURES.length} changed files</Button>
-      <DiffReviewModal opened={opened} onClose={() => setOpened(false)} changes={DIFF_FIXTURES} {...decisions} />
+      <Button onClick={() => setOpened(true)}>
+        Review {DIFF_FIXTURES.length} changed files
+      </Button>
+      <DiffReviewModal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        changes={DIFF_FIXTURES}
+        {...decisions}
+      />
     </div>
   );
 }
 
 function DiffFileListPreview({ tree = false }: { tree?: boolean }) {
-  const [selectedPath, setSelectedPath] = useState<string | null>(DIFF_FIXTURES[0].path);
+  const [selectedPath, setSelectedPath] = useState<string | null>(
+    DIFF_FIXTURES[0].path,
+  );
   const [view, setView] = useState<DiffFileListView>(tree ? "tree" : "list");
   return (
     <NarrowFrame className="p-3">
@@ -291,7 +321,10 @@ function DiffFileListPreview({ tree = false }: { tree?: boolean }) {
         selectedPath={selectedPath}
         onSelect={(change) => setSelectedPath(change.path)}
         viewedPaths={[DIFF_FIXTURES[1].path]}
-        decisions={{ [DIFF_FIXTURES[4].path]: "accepted", [DIFF_FIXTURES[3].path]: "rejected" }}
+        decisions={{
+          [DIFF_FIXTURES[4].path]: "accepted",
+          [DIFF_FIXTURES[3].path]: "rejected",
+        }}
         view={view}
         onViewChange={setView}
       />
@@ -299,19 +332,34 @@ function DiffFileListPreview({ tree = false }: { tree?: boolean }) {
   );
 }
 
-function DiffFileViewPreview({ index = 0, narrow = false }: { index?: number; narrow?: boolean }) {
+function DiffFileViewPreview({
+  index = 0,
+  narrow = false,
+}: {
+  index?: number;
+  narrow?: boolean;
+}) {
   const [viewed, setViewed] = useState(false);
   const view = (
     <div className="p-3">
       <DiffFileView
         change={DIFF_FIXTURES[index]}
         headerActions={
-          <Checkbox size="xs" label="Viewed" checked={viewed} onChange={(event) => setViewed(event.currentTarget.checked)} />
+          <Checkbox
+            size="xs"
+            label="Viewed"
+            checked={viewed}
+            onChange={(event) => setViewed(event.currentTarget.checked)}
+          />
         }
       />
     </div>
   );
-  return narrow ? <NarrowFrame>{view}</NarrowFrame> : <WideFrame>{view}</WideFrame>;
+  return narrow ? (
+    <NarrowFrame>{view}</NarrowFrame>
+  ) : (
+    <WideFrame>{view}</WideFrame>
+  );
 }
 
 function DiffFileViewStubsPreview() {
@@ -330,8 +378,117 @@ function DiffFileViewStubsPreview() {
   );
 }
 
-export function renderDiffPreview(previewId: string): React.ReactNode | undefined {
+const RUN_END = 226;
+const AGENT = { id: "billing-agent", name: "Billing agent" };
+
+function DiffTimelineLivePreview({ narrow = false }: { narrow?: boolean }) {
+  const [elapsed, setElapsed] = useState(0);
+  const [run, setRun] = useState(0);
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      setElapsed((value) => {
+        if (value >= RUN_END) {
+          window.clearInterval(timer);
+          return value;
+        }
+        return Math.min(value + 1.6, RUN_END);
+      });
+    }, 70);
+    return () => window.clearInterval(timer);
+  }, [run]);
+  const live = elapsed < RUN_END;
+  const timeline = (
+    <DiffTimeline
+      agent={AGENT}
+      context="PR #482"
+      edits={DIFF_TIMELINE_EDITS}
+      elapsed={elapsed}
+      duration={240}
+      live={live}
+    />
+  );
+  return (
+    <div className="flex w-full flex-col gap-3 pb-4">
+      <PreviewControls justify="flex-start">
+        <Button
+          variant="default"
+          size="xs"
+          disabled={live}
+          onClick={() => {
+            setElapsed(0);
+            setRun((count) => count + 1);
+          }}
+        >
+          Replay the run
+        </Button>
+      </PreviewControls>
+      <div
+        className={
+          narrow
+            ? "mx-auto w-full max-w-[360px]"
+            : "mx-auto w-full max-w-[640px]"
+        }
+      >
+        {timeline}
+      </div>
+    </div>
+  );
+}
+
+function DiffTimelineMomentPreview() {
+  const [elapsed, setElapsed] = useState(110);
+  return (
+    <div className="flex w-full flex-col gap-3 pb-4">
+      <PreviewControls justify="flex-start">
+        <Text size="xs" c="dimmed">
+          Moment
+        </Text>
+        <Slider
+          className="w-56"
+          min={0}
+          max={RUN_END}
+          value={elapsed}
+          onChange={setElapsed}
+          label={(value) =>
+            `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, "0")}`
+          }
+          aria-label="Moment of the run"
+        />
+      </PreviewControls>
+      <div className="mx-auto w-full max-w-[640px]">
+        <DiffTimeline
+          agent={AGENT}
+          context="PR #482"
+          edits={DIFF_TIMELINE_EDITS}
+          elapsed={elapsed}
+          duration={240}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function renderDiffPreview(
+  previewId: string,
+): React.ReactNode | undefined {
   switch (previewId) {
+    case "DiffTimeline":
+    case "DiffTimeline/live":
+      return <DiffTimelineLivePreview />;
+    case "DiffTimeline/finished":
+      return (
+        <div className="mx-auto w-full max-w-[640px]">
+          <DiffTimeline
+            agent={AGENT}
+            context="PR #482"
+            edits={DIFF_TIMELINE_EDITS}
+          />
+        </div>
+      );
+    case "DiffTimeline/moment":
+      return <DiffTimelineMomentPreview />;
+    case "DiffTimeline/narrow":
+      return <DiffTimelineLivePreview narrow />;
     case "DiffReview":
     case "DiffReview/wide":
       return <DiffReviewPreview />;

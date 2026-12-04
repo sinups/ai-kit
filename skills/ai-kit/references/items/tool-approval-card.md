@@ -1,6 +1,6 @@
 # ToolApprovalCard
 
-Ask before a call starts, in one card: the sentence names the tool and the server it comes from, the arguments sit under it, and the three answers carry their keyboard shortcuts — Esc declines, Mod+Enter allows once, Shift+Mod+Enter allows from now on (`shortcuts={false}` leaves the keyboard alone).
+Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts.
 
 - Page: https://sinups.github.io/ai-kit/docs/tool-approval-card
 - Group: Tools
@@ -10,13 +10,16 @@ Ask before a call starts, in one card: the sentence names the tool and the serve
 
 - Asking whether a tool may run before the call starts – one sentence naming the tool and the server, then the arguments
 - MCP tools, where the server name and icon matter for trust
-- Hosts that answer with Decline, Allow once or Always allow and want keyboard shortcuts for each
+- Hosts that answer with Decline, Allow once or Always allow and want a keyboard shortcut for each
+- Hosts that save the answer on a server – return the promise and the card waits for it
 
 ### When not to use
 
 - Buttons under a tool card that is already shown – use `ToolApprovalFooter`
+- Approving a plan of several steps – use `PlanApproval`
 - A form the server needs filled in – use `ElicitationForm`
 - A general "are you sure" dialog – use `ConfirmDialog`
+- A call that already runs or has finished – use `ToolCallCard`
 
 ### Usage
 
@@ -40,7 +43,7 @@ export function Example() {
 
 ### Notes
 
-Ask before a call starts, in one card: the sentence names the tool and the server it comes from, the arguments sit under it, and the three answers carry their keyboard shortcuts — Esc declines, Mod+Enter allows once, Shift+Mod+Enter allows from now on (`shortcuts={false}` leaves the keyboard alone). `params` takes the raw input of the call: nested objects unfold into `Params limit`-style lines, `schema` gives them the order and the titles of the tool, and a string is quoted only when it would read as a number or a flag. Pass ready lines instead when the host formats them itself. The card folds to the sentence and the buttons with `defaultExpanded={false}`, `children` adds anything under the arguments (the rule that caused the prompt, a warning), and `decision` marks the answer when the host owns it. Every word is in `labels`, including the sentence itself. Use `ToolApprovalFooter` where the call already has a card of its own and only the answer is missing.
+Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. `Allow once` is the main button; `Always allow` appears only with `onAlwaysAllow`. `params` takes the raw input of the call: nested objects unfold into `Params limit`-style lines, `schema` gives them the order and the titles of the tool, and a string is quoted only when it would read as a number or a flag. Pass ready lines (`{ path, label, value }`) when the host formats them itself. Arguments taller than 360px scroll inside the card. `defaultExpanded={false}` folds the card to the sentence and the buttons, `children` adds anything under the arguments (the rule that caused the prompt, a warning), and `risk` puts a `low`, `medium` or `high` badge in the header. An answer callback may return a promise: the pressed button shows a spinner until it settles, and a rejection gives the buttons back. `decision` marks the answer when the host owns it. After the answer the Modern look folds the card into one line with the outcome and the Default look keeps the whole card with the chosen button marked; `resolved="row"` or `resolved="card"` picks one for both looks. Every word is in `labels`, including the sentence, the outcomes and the risk names. Use `ToolApprovalFooter` where the call already has a card of its own and only the answer is missing.
 
 ### Examples
 
@@ -49,7 +52,7 @@ Ask before a call starts, in one card: the sentence names the tool and the serve
 ```tsx
 <ToolApprovalCard
   tool={{ name: "Find jobs" }}
-  server={{ name: "Jobs board", icon: <BriefcaseIcon /> }}
+  server={{ name: "Jobs board", icon: <IconBriefcase size={14} /> }}
   params={{ action: "smart_search", org_uid: "1106955086989844481", params: { limit: 10, mode: "best_match" } }}
   onDecline={decline}
   onAllowOnce={allowOnce}
@@ -57,13 +60,103 @@ Ask before a call starts, in one card: the sentence names the tool and the serve
 />
 ```
 
-#### Folded and answered
+#### Folded, and a tool without arguments
 
 ```tsx
 <>
-  <ToolApprovalCard tool={{ name: "Find jobs" }} server={{ name: "Jobs board" }} params={input} defaultExpanded={false} onDecline={decline} onAllowOnce={allowOnce} />
-  <ToolApprovalCard tool={{ name: "Find jobs" }} server={{ name: "Jobs board" }} params={input} decision="once" onDecline={decline} onAllowOnce={allowOnce} />
+  <ToolApprovalCard
+    tool={{ name: "Find jobs" }}
+    server={{ name: "Jobs board", icon: <IconBriefcase size={14} /> }}
+    params={input}
+    defaultExpanded={false}
+    shortcuts={false}
+    onDecline={decline}
+    onAllowOnce={allowOnce}
+    onAlwaysAllow={alwaysAllow}
+  />
+  <ToolApprovalCard tool={{ name: "Read the clock" }} shortcuts={false} onDecline={decline} onAllowOnce={allowOnce} />
 </>
+```
+
+#### Answered
+
+```tsx
+<>
+  <ToolApprovalCard {...call} decision="once" onDecline={decline} onAllowOnce={allowOnce} />
+  <ToolApprovalCard {...call} decision="declined" onDecline={decline} onAllowOnce={allowOnce} />
+  <ToolApprovalCard
+    {...call}
+    decision="always"
+    resolved="card"
+    onDecline={decline}
+    onAllowOnce={allowOnce}
+    onAlwaysAllow={alwaysAllow}
+  />
+</>
+```
+
+#### Waiting for the host, and a failed save
+
+```tsx
+<ToolApprovalCard
+  {...call}
+  shortcuts={false}
+  onDecline={decline}
+  onAllowOnce={() => saveAnswer("once")}
+  onAlwaysAllow={async () => {
+    await saveRule(call);
+  }}
+/>
+```
+
+#### Risk and the rule that asked
+
+```tsx
+<ToolApprovalCard
+  tool={{ name: "Run query", icon: <IconDatabase size={14} /> }}
+  params={{ statement: "delete from sessions where expires_at < now()", rows: 18240 }}
+  risk="high"
+  shortcuts={false}
+  labels={{ agent: "Aria" }}
+  onDecline={decline}
+  onAllowOnce={allowOnce}
+>
+  <Text size="xs" c="dimmed" mt="xs">
+    Asked because the rule allows writes of up to 100 rows
+  </Text>
+</ToolApprovalCard>
+```
+
+#### Long arguments
+
+```tsx
+<ToolApprovalCard
+  tool={{ name: "Create pull request" }}
+  server={{ name: "GitHub", icon: <IconBrandGithub size={14} /> }}
+  params={pullRequest}
+  risk="medium"
+  shortcuts={false}
+  onDecline={decline}
+  onAllowOnce={allowOnce}
+  onAlwaysAllow={alwaysAllow}
+/>
+```
+
+#### In a narrow column
+
+```tsx
+<Box w={360}>
+  <ToolApprovalCard
+    tool={{ name: "Create pull request" }}
+    server={{ name: "GitHub", icon: <IconBrandGithub size={14} /> }}
+    params={pullRequest}
+    defaultExpanded={false}
+    shortcuts={false}
+    onDecline={decline}
+    onAllowOnce={allowOnce}
+    onAlwaysAllow={alwaysAllow}
+  />
+</Box>
 ```
 
 ### Props
@@ -79,12 +172,14 @@ Ask before a call starts, in one card: the sentence names the tool and the serve
 | defaultExpanded | `boolean` | `true` | Arguments are open at mount, `true` by default |
 | expanded | `boolean` |  | Controlled state of the arguments |
 | onExpandedChange | `(expanded: boolean) => void` |  | Called when the reader opens or closes the arguments |
-| onDecline | `() => void` |  | Called when the call is refused |
-| onAllowOnce | `() => void` |  | Called when the call is allowed this one time |
-| onAlwaysAllow | `() => void` |  | Called when the call is allowed from now on; the button is left out without it |
+| onDecline | `Answer` |  | Called when the call is refused. Return a promise to keep the card waiting: the button shows a spinner until it settles, and a rejection gives the buttons back |
+| onAllowOnce | `Answer` |  | Called when the call is allowed this one time; a returned promise is awaited like in `onDecline` |
+| onAlwaysAllow | `Answer` |  | Called when the call is allowed from now on; the button is left out without it. A returned promise is awaited like in `onDecline` |
 | decision | `ToolApprovalCardDecision \| null` |  | Decision made elsewhere: the buttons stop responding and the chosen one stays marked |
 | disabled | `boolean` | `false` | Blocks the buttons while the host is busy with the answer |
-| shortcuts | `boolean` | `true` | Esc refuses, Mod+Enter allows once and Shift+Mod+Enter allows always, `true` by default |
+| shortcuts | `boolean` | `true` | Esc refuses, Mod+Enter allows once and Shift+Mod+Enter allows always, `true` by default. The keys go to the card that holds the focus; with the focus outside every card the last pending one on the page answers Mod+Enter, while Esc there is left to the page. Typing in a field, also one inside the card, an open menu or a dialog is left alone |
+| risk | `ToolApprovalRisk` |  | How risky the call is, shown as a badge in the header |
+| resolved | `'card' \| 'row'` |  | What stays after the answer: `card` keeps the whole request with the chosen button marked, `row` folds it into one line with the outcome. The look decides by default: `card` in Default, `row` in Modern |
 | labels | `Partial<ToolApprovalCardLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -94,26 +189,41 @@ Ask before a call starts, in one card: the sentence names the tool and the serve
 - Esc: Declines, when `onDecline` is set
 - Mod / Enter: Allows once
 - Shift / Mod / Enter: Always allows, when `onAlwaysAllow` is set
-- Enter / Space: On the chevron: opens or closes the arguments
+- Enter / Space: On a button: gives that answer. On the chevron: opens or closes the arguments
+- Tab: Chevron, Decline, Always allow, Allow once
 
 ### Accessibility
 
 - The card is a `role="group"` whose `aria-label` is the plain request sentence
-- The arguments toggle has `aria-label` (`labels.params`) and `aria-expanded`; arguments are a `<dl>` of names and values
-- Shortcut hints are rendered with `Kbd` and hidden from assistive tech once a decision is made; the chosen button stays marked while the others are disabled
+- The three shortcuts go to one card: the card that holds the focus, and with the focus outside every card the last pending one on the page. A key another handler already took (`defaultPrevented`), typing in a field, and keys pressed inside an open menu, listbox or dialog are left alone
+- After the answer the focus moves from the pressed button to the card itself, so it is not lost on a disabled button; an answer given from outside the card does not move the focus
+- The answer is announced by a polite `role="status"` region: the outcome (`labels.allowedOnce`, `labels.allowedAlways`, `labels.declined`) and the sentence
+- Buttons are named by their label only; the shortcut is in `aria-keyshortcuts` and the key chips are hidden from assistive tech
+- The chevron has `aria-label` (`labels.params`), `aria-expanded` and `aria-controls`; folded arguments are `inert`. Arguments are a `<dl>` of names and values
+- While a returned promise is pending the pressed button has `aria-busy` and all buttons are `aria-disabled`, so the focus stays where it was
+- Risk is a text badge, the outcome is text next to its mark – neither relies on color
 
 ### Motion
 
-- The arguments unfold with Mantine `Collapse` and the chevron turns; with `prefers-reduced-motion` the chevron turns instantly and the kit theme makes `Collapse` instant
-- Buttons ease their color on decision and press in slightly on click
+- Arguments unfold by height in 420 ms and the chevron turns in 360 ms, both on the kit curve
+- Buttons change color in 150 ms and press in to 98% in 120 ms
+- In the Modern look the answered card folds into the outcome line in 420 ms while the line fades in and rises 4 px in 260 ms
+- A spinner turns in the pressed button while the host saves the answer; the button keeps its width
+- With `prefers-reduced-motion` the folding, the chevron, the press and the appearance of the outcome are instant; colors still ease and the spinner stands still
 
 ### Responsive behavior
 
-- The sentence and the buttons wrap; tool and server chips break long names anywhere
+- Fills its container. Below 480px of its own width the buttons share the row in equal parts and the key chips are hidden; a button that does not fit moves to the next row at full width
+- On touch screens the buttons and the chevron are 40px high and the key chips are hidden
+- The sentence wraps; long tool and server names break anywhere. Argument names take at most 40% of the width, capped at 180px, so a long name never squeezes the value out
+- Arguments taller than 360px scroll inside the card
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Pass the tool input as `params` and the tool's `inputSchema` as `schema` – the schema gives argument titles and order
-- Shortcuts listen on `document` – with several cards on screen set `shortcuts={false}` on all but the active one
-- Pass `decision` when the answer came from elsewhere (another tab, a saved rule) so the card locks; `disabled` while the host is sending
+- Return the promise of the request from `onDecline`, `onAllowOnce` and `onAlwaysAllow`: the card shows the spinner and settles when it resolves; reject it to give the buttons back, and show the reason yourself
+- Pass `decision` when the answer came from elsewhere (another tab, a saved rule, a reload) so the card renders settled; `disabled` blocks the buttons without an answer
+- Several pending cards may be on screen: shortcuts answer the focused card, otherwise the last pending one. Set `shortcuts={false}` on cards that must be answered by pointer only
+- `resolved` is for hosts that need the same settled form in both looks; leave it unset to follow the look
+- Take `risk` from the host's own policy, not from the model's opinion of its call

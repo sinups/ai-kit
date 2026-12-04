@@ -5,6 +5,7 @@ import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame'
 import { useSimulatedTasks } from '../_stories/use-simulated-tasks';
 import { createTaskFixtures } from '../fixtures';
 import type { BackgroundTask } from '../types';
+import { AiKitProvider } from '../../theme/AiKitProvider';
 import { TaskList, type TaskListProps } from './TaskList';
 
 export default { title: 'Sessions & tasks/TaskList' };
@@ -80,6 +81,45 @@ export function MaxVisible() {
     <WidthFrame width={NARROW_WIDTH}>
       <Demo maxVisible={3} />
     </WidthFrame>
+  );
+}
+
+export function Modern() {
+  return (
+    <AiKitProvider look="modern">
+      <WidthFrame width={NARROW_WIDTH}>
+        <Demo />
+      </WidthFrame>
+    </AiKitProvider>
+  );
+}
+
+export function ModernWide() {
+  return (
+    <AiKitProvider look="modern">
+      <WidthFrame width={WIDE_WIDTH}>
+        <Demo />
+      </WidthFrame>
+    </AiKitProvider>
+  );
+}
+
+export function ModernLongTitles() {
+  const [tasks] = useState(() =>
+    createTaskFixtures().map((task) => ({
+      ...task,
+      title: `${task.title} for the billing service and every package that depends on it`,
+      lastActivity: `${task.lastActivity ?? ''} while the remaining batches wait for the staging database to come back`,
+    }))
+  );
+  return (
+    <AiKitProvider look="modern">
+      <WidthFrame width={NARROW_WIDTH}>
+        <Paper withBorder radius="md" p="sm">
+          <TaskList tasks={tasks} selectedId="migration" onStop={() => {}} onRemove={() => {}} />
+        </Paper>
+      </WidthFrame>
+    </AiKitProvider>
   );
 }
 

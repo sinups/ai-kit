@@ -52,7 +52,7 @@ export function QuestionHeader({
   return (
     <div className={cx(classes.root, className)}>
       <div className={classes.caption}>
-        <IconMessageCircleQuestion size={14} />
+        <IconMessageCircleQuestion size={14} className={classes.captionIcon} aria-hidden />
         {labels.caption}
       </div>
       {showNavigation && (
@@ -63,16 +63,16 @@ export function QuestionHeader({
             className={classes.navButton}
             aria-label={labels.previous}
           >
-            <IconChevronUp size={14} />
+            <IconChevronUp size={14} aria-hidden />
           </UnstyledButton>
-          <span>{labels.position(index, total)}</span>
+          <span aria-live="polite">{labels.position(index, total)}</span>
           <UnstyledButton
             onClick={onNext}
             disabled={!canGoNext}
             className={classes.navButton}
             aria-label={labels.next}
           >
-            <IconChevronDown size={14} />
+            <IconChevronDown size={14} aria-hidden />
           </UnstyledButton>
         </div>
       )}

@@ -1,6 +1,8 @@
-import React, { memo, useState } from 'react';
-import { Badge, Button, Collapse, Group, Stack, Text } from '@mantine/core';
+import React, { memo, useId } from 'react';
+import { Badge, Box, Button, Text } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
 import { IconArrowRight, IconChevronDown } from '@tabler/icons-react';
+import { Unfold } from '../../primitives/Unfold/Unfold';
 import { cx } from '../../utils/cx';
 import { DEFAULT_BACKGROUND_TASK_LABELS, toTimestamp } from '../task-utils';
 import type { AgentIdentity, AgentMessageData, BackgroundTaskLabels } from '../types';
@@ -9,12 +11,18 @@ import classes from './AgentMessage.module.css';
 export interface AgentMessageProps {
   /** Message between agents */
   message: AgentMessageData;
-  /** Shows the full content from the start */
+  /** Shows the full content from the start, when `expanded` is not controlled */
   defaultExpanded?: boolean;
+  /** Whether the full content is shown, for a controlled message */
+  expanded?: boolean;
+  /** Called with the new state when the show or hide button is pressed */
+  onExpandedChange?: (expanded: boolean) => void;
   /** Formats the timestamp, `HH:MM` in the user locale by default */
   formatTime?: (date: Date) => string;
-  /** Overrides of the default English labels */
+  /** Overrides of the default English labels: `showMessage`, `hideMessage` and `broadcast` are read */
   labels?: Partial<BackgroundTaskLabels>;
+  /** Draws the message on its own surface when it stands alone in a feed, not inside a host card; in the Modern look it is a bubble as wide as its text */
+  withSurface?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -24,14 +32,16 @@ export interface AgentMessageProps {
 const defaultFormatTime = (date: Date) =>
   date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
-function AgentName({ agent }: { agent: AgentIdentity }) {
+function AgentName({ agent, className }: { agent: AgentIdentity; className: string }) {
   return (
     <Badge
       size="sm"
       variant="dot"
       color={agent.color ?? 'gray'}
       tt="none"
-      className={classes.agent}
+      title={agent.name}
+      className={cx(classes.agent, className)}
+      classNames={{ label: classes.agentLabel }}
     >
       {agent.name}
     </Badge>
@@ -42,50 +52,69 @@ function AgentName({ agent }: { agent: AgentIdentity }) {
 export const AgentMessage = memo(function AgentMessage({
   message,
   defaultExpanded = false,
+  expanded: expandedProp,
+  onExpandedChange,
   formatTime = defaultFormatTime,
   labels: labelsProp,
+  withSurface = false,
   className,
   style,
 }: AgentMessageProps) {
   const labels = { ...DEFAULT_BACKGROUND_TASK_LABELS, ...labelsProp };
-  const [expanded, setExpanded] = useState(defaultExpanded);
-  const time = toTimestamp(message.timestamp);
+  const [expanded, setExpanded] = useUncontrolled({
+    value: expandedProp,
+    defaultValue: defaultExpanded,
+    finalValue: false,
+    onChange: onExpandedChange,
+  });
+  const contentId = useId();
+  const timestamp = toTimestamp(message.timestamp);
+  const time = timestamp !== undefined && Number.isFinite(timestamp) ? new Date(timestamp) : null;
   const hasContent = Boolean(message.content && message.content !== message.summary);
 
   return (
-    <Stack gap={6} className={cx(classes.root, className)} style={style}>
-      <Group gap={6} wrap="wrap" justify="space-between">
-        <Group gap={4} wrap="wrap" miw={0}>
-          <AgentName agent={message.from} />
-          <IconArrowRight size={12} className={classes.arrow} aria-hidden />
-          {message.to ? (
-            <AgentName agent={message.to} />
-          ) : (
-            <Text span size="xs" c="dimmed">
-              {labels.broadcast}
-            </Text>
-          )}
-        </Group>
-        {time !== undefined && (
-          <Text span size="xs" c="dimmed" className={classes.time}>
-            {formatTime(new Date(time))}
+    <Box
+      className={cx(classes.root, className)}
+      style={style}
+      data-with-surface={withSurface || undefined}
+    >
+      <div className={classes.header}>
+        <div className={classes.route}>
+          <AgentName agent={message.from} className={classes.sender} />
+          <span className={classes.to}>
+            <IconArrowRight size={12} className={classes.arrow} aria-hidden />
+            {message.to ? (
+              <AgentName agent={message.to} className={classes.recipient} />
+            ) : (
+              <Text span size="xs" className={classes.broadcast}>
+                {labels.broadcast}
+              </Text>
+            )}
+          </span>
+        </div>
+        {time && (
+          <Text component="time" size="xs" dateTime={time.toISOString()} className={classes.time}>
+            {formatTime(time)}
           </Text>
         )}
-      </Group>
-      <Text size="sm">{message.summary}</Text>
+      </div>
+      <Text size="sm" className={classes.summary}>
+        {message.summary}
+      </Text>
       {hasContent && (
         <>
-          <Collapse expanded={expanded}>
-            <Text size="sm" c="dimmed" className={classes.content}>
+          <Unfold id={contentId} open={expanded} className={classes.unfold}>
+            <Text size="sm" className={classes.content}>
               {message.content}
             </Text>
-          </Collapse>
+          </Unfold>
           <Button
             variant="subtle"
             color="gray"
             size="compact-xs"
             className={classes.toggle}
             aria-expanded={expanded}
+            aria-controls={contentId}
             rightSection={
               <IconChevronDown
                 size={12}
@@ -93,13 +122,13 @@ export const AgentMessage = memo(function AgentMessage({
                 data-expanded={expanded || undefined}
               />
             }
-            onClick={() => setExpanded((value) => !value)}
+            onClick={() => setExpanded(!expanded)}
           >
             {expanded ? labels.hideMessage : labels.showMessage}
           </Button>
         </>
       )}
-    </Stack>
+    </Box>
   );
 });
 

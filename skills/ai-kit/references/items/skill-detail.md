@@ -80,7 +80,8 @@ Show one skill: status, description, source, version, author, path, update date 
 ### Responsive behavior
 
 - Long names and paths wrap anywhere instead of overflowing
-- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+- In Modern the skill name is 15/24 (`--ae-skill-detail-title-*`), the same in `SkillEditor`
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI
 

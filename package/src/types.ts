@@ -273,6 +273,16 @@ export type ModelOption = {
   id: string;
   name: string;
   version?: string;
+  /** One line about what the model is good at, shown under its name */
+  description?: string;
+  /** Mark of the model or its vendor, shown in front of the name */
+  icon?: React.ReactNode;
+  /** Relative speed from 1 (slowest) to 5 (fastest) */
+  speed?: number;
+  /** Relative answer quality from 1 to 5 */
+  quality?: number;
+  /** Relative price from 1 (cheapest) to 5 */
+  cost?: number;
 };
 
 /** Upload state of a staged attachment; the host uploads, the kit only shows it */
@@ -399,8 +409,8 @@ export type AgentChatProps = {
    * Every label of the chat, grouped by the component that shows it: `messageList` (with `search`
    * and `toolRuns`), `inputBar`, `errorMessage`, `turnSummary`, `toolApproval`, `welcome`, the
    * tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`,
-   * `editTool`, `searchTool`, `todoTool`, `planTool`, `toolGroup`, plus `errorTitle` and
-   * `placeholder`. Sections are partial and merge key by key
+   * `editTool`, `diffView`, `searchTool`, `todoTool`, `planTool`, `toolGroup`, `subagentTool`,
+   * `thinkingTool`, `durationUnits`, plus `errorTitle` and `placeholder`. Sections are partial and merge key by key
    * with the English defaults; `inputBarProps.labels`, `emptyState.labels` and the `labels` of an
    * approval request win over the matching section.
    */

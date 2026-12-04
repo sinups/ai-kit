@@ -1,7 +1,9 @@
-import React, { memo, useState } from 'react';
-import { Box, Collapse, Divider, Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import React, { memo, useId, useState } from 'react';
+import { Box, Divider, Stack, Text, UnstyledButton } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
 import { IconChevronRight } from '@tabler/icons-react';
 import { Markdown } from '../Markdown/Markdown';
+import { Unfold } from '../primitives/Unfold/Unfold';
 import type { SyntaxHighlighter } from '../utils/highlighter';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
@@ -32,7 +34,7 @@ export const DEFAULT_COMPACT_BOUNDARY_LABELS: CompactBoundaryLabels = {
 export interface CompactBoundaryProps {
   /** Summary that replaced the compacted history, rendered as markdown when expanded */
   summary?: string;
-  /** Context size before compaction, in tokens */
+  /** Context size before compaction, in tokens; shown only together with `tokensAfter` */
   tokensBefore?: number;
   /** Context size after compaction, in tokens */
   tokensAfter?: number;
@@ -44,6 +46,10 @@ export interface CompactBoundaryProps {
   label?: string;
   /** Show the summary on mount, `false` by default */
   defaultExpanded?: boolean;
+  /** Controlled state of the summary; pair it with `onExpandedChange` */
+  expanded?: boolean;
+  /** Called when the person shows or hides the summary */
+  onExpandedChange?: (expanded: boolean) => void;
   /** Syntax highlighter for code blocks in the summary */
   highlighter?: SyntaxHighlighter;
   /** Overrides of the default English labels */
@@ -72,6 +78,8 @@ export const CompactBoundary = memo(function CompactBoundary({
   userContext,
   label: labelProp,
   defaultExpanded = false,
+  expanded: expandedProp,
+  onExpandedChange,
   highlighter,
   labels: labelsProp,
   className,
@@ -85,15 +93,33 @@ export const CompactBoundary = memo(function CompactBoundary({
         ? labels.summarizedUpTo
         : labels.summarized;
   const label = labelProp ?? directionLabel;
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [expanded, setExpanded] = useUncontrolled({
+    value: expandedProp,
+    defaultValue: defaultExpanded,
+    finalValue: false,
+    onChange: onExpandedChange,
+  });
+  const summaryId = useId();
+  const [mounted, setMounted] = useState(expanded);
+  if (expanded && !mounted) {
+    setMounted(true);
+  }
   const tokenChange = formatTokenChange(tokensBefore, tokensAfter);
   const context = userContext?.trim();
-  const hasSummary = Boolean(summary?.trim()) || Boolean(context);
+  const summaryText = summary?.trim();
+  const hasSummary = Boolean(summaryText) || Boolean(context);
 
   const text = (
-    <Text span size="xs" c="inherit" truncate="end" miw={0}>
-      {tokenChange ? `${label} · ${fillTemplate(labels.tokens, { tokens: tokenChange })}` : label}
-    </Text>
+    <Box component="span" className={classes.text}>
+      <Text span size="xs" c="inherit" truncate="end" miw={0}>
+        {label}
+      </Text>
+      {tokenChange && (
+        <Text span size="xs" className={classes.tokens}>
+          {`\u00a0· ${fillTemplate(labels.tokens, { tokens: tokenChange })}`}
+        </Text>
+      )}
+    </Box>
   );
 
   return (
@@ -110,17 +136,19 @@ export const CompactBoundary = memo(function CompactBoundary({
           hasSummary ? (
             <UnstyledButton
               className={classes.toggle}
-              onClick={() => setExpanded((prev) => !prev)}
+              onClick={() => setExpanded(!expanded)}
               aria-expanded={expanded}
+              aria-controls={summaryId}
             >
-              <Group gap={4} wrap="nowrap" miw={0}>
+              <Box component="span" className={classes.row}>
                 {text}
                 <IconChevronRight
                   size={12}
+                  aria-hidden
                   className={classes.chevron}
                   data-open={expanded || undefined}
                 />
-              </Group>
+              </Box>
             </UnstyledButton>
           ) : (
             text
@@ -128,16 +156,18 @@ export const CompactBoundary = memo(function CompactBoundary({
         }
       />
       {hasSummary && (
-        <Collapse expanded={expanded} transitionDuration={150}>
-          <Stack gap="xs" pt="xs">
-            {context && (
-              <Text size="xs" c="dimmed">
-                {labels.userContext}: {context}
-              </Text>
-            )}
-            {summary?.trim() && <Markdown content={summary} highlighter={highlighter} />}
-          </Stack>
-        </Collapse>
+        <Unfold id={summaryId} open={expanded}>
+          {mounted && (
+            <Stack gap="xs" className={cx(classes.body, classes.summary)}>
+              {context && (
+                <Text size="xs" c="dimmed">
+                  {labels.userContext}: {context}
+                </Text>
+              )}
+              {summaryText && <Markdown content={summaryText} highlighter={highlighter} />}
+            </Stack>
+          )}
+        </Unfold>
       )}
     </Box>
   );

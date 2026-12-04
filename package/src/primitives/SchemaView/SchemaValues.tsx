@@ -83,7 +83,7 @@ export const DEFAULT_SCHEMA_VALUES_LABELS: SchemaValuesLabels = {
 export interface SchemaValuesProps {
   /** JSON Schema that describes the values, for example a tool `inputSchema` */
   schema: JsonSchema;
-  /** Values to render, usually the arguments of a tool call */
+  /** Values to render, usually the arguments of a tool call; revealed secrets and open rows reset only when the rendered content changes */
   values: unknown;
   /** Nesting levels expanded initially, `2` by default */
   defaultExpandedDepth?: number;
@@ -109,6 +109,17 @@ const MASK = '••••••••';
 
 function defaultIsSecret(name: string): boolean {
   return isLikelySecretKey(name);
+}
+
+function getRowsSignature(rows: SchemaValueRow[]): string {
+  return JSON.stringify(
+    rows.map((row) => [
+      row.path,
+      row.present,
+      row.kind,
+      row.kind === 'leaf' ? formatSchemaValue(row.value) : row.size,
+    ])
+  );
 }
 
 type RowPartProps = {
@@ -225,6 +236,7 @@ function ValueCell({
             variant="subtle"
             color="gray"
             aria-label={revealLabel}
+            aria-pressed={revealed}
             onClick={onReveal}
           >
             {revealed ? <IconEyeOff size={14} /> : <IconEye size={14} />}
@@ -232,7 +244,11 @@ function ValueCell({
         )}
       </Group>
       {text.length > maxValueLength && (!secret || revealed) && (
-        <UnstyledButton className={classes.toggleText} onClick={onExpandText}>
+        <UnstyledButton
+          className={classes.toggleText}
+          aria-expanded={expandedText}
+          onClick={onExpandText}
+        >
           <Text size="xs" c="dimmed">
             {expandedText ? labels.less : labels.more}
           </Text>
@@ -264,14 +280,17 @@ export const SchemaValues = memo(function SchemaValues({
     () => (hideMissing ? allRows.filter((row) => row.present) : allRows),
     [allRows, hideMissing]
   );
+  const signature = useMemo(() => getRowsSignature(rows), [rows]);
   const [state, setState] = useState(() => ({
-    rows,
+    signature,
     expanded: getDefaultExpandedPaths(rows, defaultExpandedDepth),
   }));
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const [expandedText, setExpandedText] = useState<ReadonlySet<string>>(new Set());
-  if (state.rows !== rows) {
-    setState({ rows, expanded: getDefaultExpandedPaths(rows, defaultExpandedDepth) });
+  if (state.signature !== signature) {
+    setState({ signature, expanded: getDefaultExpandedPaths(rows, defaultExpandedDepth) });
+    setRevealed(new Set());
+    setExpandedText(new Set());
   }
 
   const visible = getVisibleSchemaRows(rows, state.expanded);

@@ -1,12 +1,19 @@
 .root {
   display: flex;
   justify-content: flex-start;
+
+  &[data-full-width] > .card {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 }
 
 .card {
-  border: rem(1px) solid var(--ae-error-border);
-  background-color: var(--ae-error-bg);
-  padding: rem(10px) rem(16px);
+  border: var(--ae-error-message-card-border-width, rem(1px)) solid var(--ae-error-border);
+  background-color: var(--ae-error-message-card-bg, var(--ae-error-bg));
+  box-shadow: inset 0 0 0 var(--ae-error-message-card-edge-width, 0)
+    var(--ae-error-message-card-edge-color, var(--ae-error-border));
+  padding: var(--ae-error-message-card-padding, rem(10px) rem(16px));
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
   color: var(--ae-fg);
@@ -36,6 +43,15 @@
 .card[data-variant='warning'] {
   border-color: var(--ae-warning-border);
   background-color: var(--ae-warning-bg);
+  box-shadow: inset 0 0 0 var(--ae-error-message-card-edge-width, 0) var(--ae-warning-border);
+}
+
+.footer .retry {
+  min-height: var(--ae-error-message-card-control-height, auto);
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
 }
 
 .footer {
@@ -52,4 +68,100 @@
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);
+}
+
+.retry,
+.toggle {
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.card[data-layout='row'] {
+  display: flex;
+  align-items: center;
+  gap: rem(8px);
+  padding: rem(8px) rem(8px) rem(8px) rem(12px);
+  border-width: var(--ae-error-message-row-border-width, rem(1px));
+  border-color: var(--ae-error-message-row-border-color, var(--ae-error-border));
+  border-radius: var(--ae-error-message-row-radius, var(--ae-notice-radius));
+  background-color: var(--ae-error-message-row-bg, var(--ae-error-bg));
+  box-shadow: inset 0 0 0 var(--ae-error-message-row-edge-width, 0)
+    var(--ae-error-message-row-border-color, var(--ae-error-border));
+
+  &[data-variant='warning'] {
+    border-color: var(--ae-warning-border);
+    background-color: var(--ae-warning-bg);
+    box-shadow: inset 0 0 0 var(--ae-error-message-row-edge-width, 0) var(--ae-warning-border);
+  }
+
+  & .message {
+    margin-top: 0;
+    color: var(--ae-error-message-row-color, var(--ae-fg));
+    font-size: var(--ae-error-message-row-font-size, inherit);
+    overflow-wrap: anywhere;
+  }
+
+  &[data-variant='warning'] .message {
+    color: var(--ae-fg);
+  }
+
+  & .retry {
+    flex: none;
+    min-height: var(--ae-error-message-row-control-height, var(--ae-control-height-sm));
+    box-shadow: var(--ae-error-message-row-control-shadow, none);
+
+    @media (pointer: coarse) {
+      min-height: rem(40px);
+    }
+  }
+
+  & .retry:not(:hover) {
+    background-color: var(--ae-error-message-row-control-bg, transparent);
+  }
+}
+
+.mark {
+  flex: none;
+  align-self: flex-start;
+  margin-top: var(--ae-error-message-row-mark-offset, rem(4px));
+  color: var(--ae-danger);
+
+  .card[data-variant='warning'] & {
+    color: var(--ae-warning);
+  }
+}
+
+.rowText {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-block: var(--ae-error-message-row-text-padding, rem(2px));
+}
+
+:global(.ae-look-modern) {
+  --ae-error-message-row-border-width: 0;
+  --ae-error-message-row-edge-width: 0.5px;
+  --ae-error-message-row-border-color: alpha(var(--ae-danger), 0.2);
+  --ae-error-message-row-font-size: rem(13px);
+  --ae-error-message-row-control-bg: var(--ae-tool-bg);
+  --ae-error-message-row-control-shadow: var(--ae-card-shadow);
+  --ae-error-message-row-radius: calc(var(--ae-control-radius) + rem(1px));
+  --ae-error-message-row-bg: alpha(var(--ae-danger), 0.05);
+  --ae-error-message-row-color: var(--ae-danger);
+  --ae-error-message-row-control-height: var(--ae-control-height-md);
+  --ae-error-message-row-mark-offset: rem(6px);
+  --ae-error-message-row-text-padding: rem(4px);
+  --ae-error-message-card-border-width: 0;
+  --ae-error-message-card-edge-width: 0.5px;
+  --ae-error-message-card-edge-color: alpha(var(--ae-danger), 0.2);
+  --ae-error-message-card-bg: alpha(var(--ae-danger), 0.05);
+  --ae-error-message-card-padding: rem(12px) rem(14px);
+  --ae-error-message-card-control-height: var(--ae-control-height-sm);
+}
+
+@media (forced-colors: active) {
+  .card,
+  .card[data-layout='row'] {
+    border: rem(1px) solid CanvasText;
+  }
 }

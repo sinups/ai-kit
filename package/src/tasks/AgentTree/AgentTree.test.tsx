@@ -1,48 +1,268 @@
-import React from 'react';
-import { render, screen, userEvent } from '@mantine-tests/core';
-import { createTaskFixtures } from '../fixtures';
-import { AgentTree } from './AgentTree';
+import React, { useState } from "react";
+import { within } from "@testing-library/react";
+import { render, screen, userEvent } from "@mantine-tests/core";
+import { createTaskFixtures } from "../fixtures";
+import type { BackgroundTask } from "../types";
+import { AgentTree } from "./AgentTree";
 
-const NOW = new Date('2026-09-17T12:00:00Z').getTime();
+const NOW = new Date("2026-09-17T12:00:00Z").getTime();
 const tree = createTaskFixtures(NOW).slice(0, 1);
 
-describe('tasks/AgentTree', () => {
-  it('renders nested agents expanded with status and last activity', () => {
+const mixed: BackgroundTask[] = [
+  {
+    id: "lead",
+    kind: "agent",
+    title: "Ship the pricing page",
+    status: "running",
+    startedAt: NOW - 60_000,
+    children: [
+      {
+        id: "copy",
+        kind: "agent",
+        title: "Write the copy for the three plans and every footnote under them",
+        status: "queued",
+      },
+      {
+        id: "build",
+        kind: "shell",
+        title: "yarn build",
+        status: "failed",
+        error: "Exit code 1: Cannot find module ./plans",
+        startedAt: NOW - 30_000,
+        endedAt: NOW - 10_000,
+      },
+      { id: "deploy", kind: "remote", title: "Deploy preview", status: "cancelled" },
+    ],
+  },
+];
+
+function item(id: string) {
+  return screen.getAllByRole("treeitem").find((node) => node.dataset.value === id)!;
+}
+
+function row(id: string) {
+  return item(id).firstElementChild as HTMLElement;
+}
+
+describe("tasks/AgentTree", () => {
+  it("renders nested agents expanded with status and last activity", () => {
     render(<AgentTree tasks={tree} selectedId="tests-agent" />);
 
-    expect(screen.getAllByRole('treeitem')).toHaveLength(4);
-    expect(screen.getByText('yarn jest src/billing')).toBeInTheDocument();
-    expect(screen.getByText('· No secrets or injection risks found')).toBeInTheDocument();
-    expect(screen.getAllByText('Completed')).toHaveLength(1);
+    expect(screen.getAllByRole("treeitem")).toHaveLength(4);
+    expect(screen.getByText("yarn jest src/billing")).toBeInTheDocument();
+    expect(screen.getByText("No secrets or injection risks found")).toBeInTheDocument();
+    expect(within(row("security-agent")).getAllByText("Completed").length).toBeGreaterThan(0);
     const selected = screen
-      .getAllByRole('treeitem')
-      .find((item) => item.getAttribute('aria-selected') === 'true');
-    expect(selected).toHaveAttribute('data-value', 'tests-agent');
+      .getAllByRole("treeitem")
+      .find((node) => node.getAttribute("aria-selected") === "true");
+    expect(selected).toHaveAttribute("data-value", "tests-agent");
   });
 
-  it('collapses and expands a node without selecting it', async () => {
-    const onSelect = jest.fn();
-    render(<AgentTree tasks={tree} onSelect={onSelect} />);
+  it("declares the expanded state and the name of every node", async () => {
+    render(<AgentTree tasks={tree} />);
 
-    const [rootToggle] = screen.getAllByRole('button', { name: 'Collapse' });
+    expect(item("review-agent")).toHaveAttribute("aria-expanded", "true");
+    expect(item("security-agent")).not.toHaveAttribute("aria-expanded");
+    expect(item("security-agent")).toHaveAccessibleName("Security scan");
+    expect(item("security-agent")).toHaveAccessibleDescription(/Completed/);
+    expect(item("review-agent")).toHaveAttribute("aria-level", "1");
+    expect(item("security-agent")).toHaveAttribute("aria-level", "2");
+
+    const [rootToggle] = screen.getAllByRole("button", { name: "Collapse" });
+    expect(rootToggle).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(rootToggle);
-    expect(screen.getAllByRole('treeitem')).toHaveLength(1);
-    expect(onSelect).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getAllByRole('button', { name: 'Expand' })[0]);
-    expect(screen.getAllByRole('treeitem')).toHaveLength(4);
+    expect(item("review-agent")).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 
-  it('selects on click and with Enter', async () => {
+  it("keeps every count whole so a narrow card drops a count instead of cutting it", () => {
+    render(<AgentTree tasks={tree} />);
+
+    const counts = Array.from(row("review-agent").querySelectorAll("span"))
+      .filter((span) => span.children.length === 0)
+      .map((span) => span.textContent);
+    expect(counts).toEqual(expect.arrayContaining(["48.2k tokens", "37 tool uses"]));
+  });
+
+  it("collapses and expands a node without selecting it", async () => {
     const onSelect = jest.fn();
     render(<AgentTree tasks={tree} onSelect={onSelect} />);
 
-    await userEvent.click(screen.getByText('Security scan'));
-    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'security-agent' }));
+    const [rootToggle] = screen.getAllByRole("button", { name: "Collapse" });
+    expect(rootToggle).toHaveTextContent("2");
+    await userEvent.click(rootToggle);
+    expect(screen.getAllByRole("treeitem")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Expand" })).toHaveTextContent("+3");
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(item(tree[0].id)).toHaveFocus();
 
-    const root = screen.getAllByRole('treeitem')[0];
+    await userEvent.click(screen.getAllByRole("button", { name: "Expand" })[0]);
+    expect(screen.getAllByRole("treeitem")).toHaveLength(4);
+    expect(row("tests-agent")).toHaveAttribute("data-enter");
+  });
+
+  it("selects on click and with Enter", async () => {
+    const onSelect = jest.fn();
+    render(<AgentTree tasks={tree} onSelect={onSelect} />);
+
+    await userEvent.click(screen.getByText("Security scan"));
+    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: "security-agent" }));
+
+    const root = screen.getAllByRole("treeitem")[0];
     root.focus();
-    await userEvent.keyboard('{Enter}');
-    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'review-agent' }));
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({ id: "review-agent" }));
+  });
+
+  it("moves with the arrow keys, Home and End, and folds with Left, Right and Space", async () => {
+    const onSelect = jest.fn();
+    render(<AgentTree tasks={tree} onSelect={onSelect} />);
+
+    item("review-agent").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(item("tests-agent")).toHaveFocus();
+
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(screen.getAllByRole("treeitem")).toHaveLength(3);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getAllByRole("treeitem")).toHaveLength(4);
+
+    await userEvent.keyboard("{End}");
+    expect(item("security-agent")).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    expect(item("review-agent")).toHaveFocus();
+
+    await userEvent.keyboard(" ");
+    expect(screen.getAllByRole("treeitem")).toHaveLength(1);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("starts with the nodes of defaultCollapsedIds collapsed", () => {
+    render(<AgentTree tasks={tree} defaultCollapsedIds={["tests-agent"]} />);
+
+    expect(screen.getAllByRole("treeitem")).toHaveLength(3);
+    expect(screen.queryByText("yarn jest src/billing")).not.toBeInTheDocument();
+    expect(item("tests-agent")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("follows collapsedIds and reports a change without applying it", async () => {
+    const onCollapsedChange = jest.fn();
+    const { rerender } = render(
+      <AgentTree tasks={tree} collapsedIds={[]} onCollapsedChange={onCollapsedChange} />,
+    );
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Collapse" })[1]);
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(["tests-agent"]);
+    expect(screen.getAllByRole("treeitem")).toHaveLength(4);
+
+    rerender(
+      <AgentTree
+        tasks={tree}
+        collapsedIds={["tests-agent"]}
+        onCollapsedChange={onCollapsedChange}
+      />,
+    );
+    expect(screen.getAllByRole("treeitem")).toHaveLength(3);
+  });
+
+  it("keeps a node collapsed when the tasks change", async () => {
+    function Live() {
+      const [tasks, setTasks] = useState(tree);
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => setTasks(createTaskFixtures(NOW + 5_000).slice(0, 1))}
+          >
+            tick
+          </button>
+          <AgentTree tasks={tasks} defaultCollapsedIds={["tests-agent"]} />
+        </>
+      );
+    }
+    render(<Live />);
+
+    await userEvent.click(screen.getByRole("button", { name: "tick" }));
+    expect(screen.getAllByRole("treeitem")).toHaveLength(3);
+  });
+
+  it("shows the failure of a node and marks queued and cancelled nodes as inactive", () => {
+    render(<AgentTree tasks={mixed} />);
+
+    expect(screen.getByText("Exit code 1: Cannot find module ./plans")).toBeInTheDocument();
+    expect(item("build")).toHaveAccessibleDescription(/Failed.*Exit code 1/);
+    expect(row("build")).toHaveAttribute("data-status", "failed");
+    expect(row("copy")).toHaveAttribute("data-inactive");
+    expect(row("deploy")).toHaveAttribute("data-inactive");
+    expect(row("lead")).not.toHaveAttribute("data-inactive");
+    expect(within(row("copy")).getAllByText("Queued").length).toBeGreaterThan(0);
+    expect(within(row("deploy")).getAllByText("Cancelled").length).toBeGreaterThan(0);
+  });
+
+  it("marks a collapsed node that hides a failed task", () => {
+    render(<AgentTree tasks={mixed} defaultCollapsedIds={["lead"]} />);
+
+    expect(screen.getByRole("button", { name: "Expand" })).toHaveAttribute("data-alert");
+    expect(screen.getByRole("button", { name: "Expand" })).toHaveTextContent("+3");
+  });
+
+  it("gives a long title a tooltip with the full text", () => {
+    render(<AgentTree tasks={mixed} />);
+
+    const title = "Write the copy for the three plans and every footnote under them";
+    expect(screen.getByText(title)).toHaveAttribute("title", title);
+  });
+
+  it("says that there are no tasks instead of an empty tree", () => {
+    render(<AgentTree tasks={[]} labels={{ emptyTitle: "Nothing runs" }} />);
+
+    expect(screen.getByText("Nothing runs")).toBeInTheDocument();
+    expect(screen.queryByRole("tree")).not.toBeInTheDocument();
+  });
+
+  it("selects nothing with selectedId={null}", () => {
+    render(<AgentTree tasks={tree} selectedId={null} />);
+
+    expect(
+      screen
+        .getAllByRole("treeitem")
+        .filter((node) => node.getAttribute("aria-selected") === "true"),
+    ).toHaveLength(0);
+  });
+
+  it("takes its words from labels", () => {
+    render(
+      <AgentTree
+        tasks={tree}
+        labels={{ subtasks: "Agents", collapse: "Fold", statusRunning: "Working" }}
+      />,
+    );
+
+    expect(screen.getByRole("tree", { name: "Agents" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Fold" })).toHaveLength(2);
+    expect(within(row("review-agent")).getAllByText("Working").length).toBeGreaterThan(0);
+  });
+
+  it("shows a task that waits for a person and counts it in the totals", () => {
+    render(
+      <AgentTree tasks={mixed} title="Agents" needsAttention={(task) => task.id === "lead"} />,
+    );
+
+    expect(row("lead")).toHaveAttribute("data-status", "attention");
+    expect(within(row("lead")).getAllByText("Needs you").length).toBeGreaterThan(0);
+    const totals = screen.getByRole("status");
+    expect(totals).toHaveTextContent("4 tasks");
+    expect(totals).toHaveTextContent("1 need you");
+    expect(totals).toHaveTextContent("1 failed");
+    expect(totals).not.toHaveTextContent("running");
+  });
+
+  it("announces the totals to screen readers when there is no heading", () => {
+    render(<AgentTree tasks={mixed} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("1 running, 1 failed");
   });
 });

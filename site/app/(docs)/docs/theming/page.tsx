@@ -10,7 +10,20 @@ import {
   GuideHeader,
   GuideSection,
   P,
+  Rich,
 } from "@/app/components/doc-guide";
+import {
+  LOOK_APPLY_CODE,
+  LOOK_APPLY_NOTES,
+  LOOK_AUTHORING_STEPS,
+  LOOK_FIELDS,
+  LOOK_PRECEDENCE,
+  LOOK_RULES,
+  LOOK_SUMMARY,
+  LOOK_UNSUPPORTED,
+  LOOK_VALIDATE_CODE,
+} from "@/app/data/looks";
+import { LOOK_EXAMPLE_JSON, LOOK_JSON_URL } from "@/app/lib/look-docs";
 import { getDocNav } from "@/app/utils/doc-nav";
 
 const PROVIDER = `import "@mantine/core/styles.css";
@@ -23,7 +36,7 @@ export function App() {
   return (
     <MantineProvider theme={appTheme}>
       <AppHeader />
-      <AiKitProvider accent="violet" radius="default" density="compact" look="clean">
+      <AiKitProvider accent="violet" radius="default" density="compact" look="modern">
         <McpSettingsPanel servers={servers} />
       </AiKitProvider>
     </MantineProvider>
@@ -148,7 +161,7 @@ const BRAND = `const theme = createTheme({
 });
 
 <MantineProvider theme={theme}>
-  <AiKitProvider look="clean" tokens={{ "user-message-bg": "var(--mantine-color-brand-light)" }}>
+  <AiKitProvider look="modern" tokens={{ "user-message-bg": "var(--mantine-color-brand-light)" }}>
     <AgentChat {...chat} />
   </AiKitProvider>
 </MantineProvider>`;
@@ -280,10 +293,10 @@ export default function ThemingPage() {
             [
               <C key="p">look</C>,
               <span key="v">
-                <C>default</C>, <C>clean</C>
+                <C>default</C>, <C>modern</C>
               </span>,
               <span key="e">
-                <C>clean</C> swaps borders for layered shadows, uses near-black ink for the primary
+                <C>modern</C> swaps borders for layered shadows, uses near-black ink for the primary
                 actions, a calmer blue focus ring and a softer, slower appearance of new content.
                 The default look is unchanged.
               </span>,
@@ -314,19 +327,19 @@ export default function ThemingPage() {
         <P>
           The tokens most people change, with their light values in each look. Dark values come
           from the Mantine dark scale in the default look and from white ink at the same opacities
-          in the Clean look. Every token, with its live value, is on the{" "}
+          in the Modern look. Every token, with its live value, is on the{" "}
           <Link href="/design-system" className={docLinkClass}>
             Design System
           </Link>{" "}
           pages.
         </P>
         <DocTable
-          columns={["Token", "Used for", "Default · Clean"]}
-          rows={TOKEN_ROWS.map(([token, usage, base, clean]) => [
+          columns={["Token", "Used for", "Default · Modern"]}
+          rows={TOKEN_ROWS.map(([token, usage, base, modern]) => [
             <C key="t">{token}</C>,
             <span key="u">{usage}</span>,
             <span key="v">
-              {base} · {clean}
+              {base} · {modern}
             </span>,
           ])}
         />
@@ -409,6 +422,76 @@ export default function ThemingPage() {
           ancestor of a kit component:
         </P>
         <DocCodeBlock code={CSS_TOKENS} language="css" />
+      </GuideSection>
+
+      <GuideSection id="custom-looks" title="Custom looks">
+        <P>
+          <Rich text={LOOK_SUMMARY} />
+        </P>
+        <DocTable
+          columns={["Field", "Type", "Description"]}
+          rows={LOOK_FIELDS.map((field) => [
+            <C key="f">{field.name}</C>,
+            <C key="t">{field.type}</C>,
+            <Rich key="d" text={field.description} />,
+          ])}
+        />
+        <P>A complete look. It passes the check as it is:</P>
+        <DocCodeBlock code={LOOK_EXAMPLE_JSON} language="json" filename="looks/paper.json" />
+        <P>Apply it:</P>
+        <DocCodeBlock code={LOOK_APPLY_CODE} language="tsx" />
+        <Bullets>
+          {LOOK_APPLY_NOTES.map((note) => (
+            <li key={note}>
+              <Rich text={note} />
+            </li>
+          ))}
+        </Bullets>
+        <DocCodeBlock code={LOOK_VALIDATE_CODE} language="ts" />
+        <P>The rules a look follows:</P>
+        <Bullets>
+          {LOOK_RULES.map((rule) => (
+            <li key={rule}>
+              <Rich text={rule} />
+            </li>
+          ))}
+        </Bullets>
+        <P>Which value wins, from the weakest to the strongest:</P>
+        <ol className="doc-list doc-list--ordered">
+          {LOOK_PRECEDENCE.map((item) => (
+            <li key={item}>
+              <Rich text={item} />
+            </li>
+          ))}
+        </ol>
+        <P>Writing a look, by hand or with a model:</P>
+        <ol className="doc-list doc-list--ordered">
+          {LOOK_AUTHORING_STEPS.map((step) => (
+            <li key={step}>
+              <Rich text={step} />
+            </li>
+          ))}
+        </ol>
+        <P>
+          The JSON Schema, every token with its kind and description, and the allowed values are published at{" "}
+          <a href={LOOK_JSON_URL} className={docLinkClass}>
+            /r/look.json
+          </a>
+          . The{" "}
+          <Link href="/docs/ai" className={docLinkClass}>
+            MCP server
+          </Link>{" "}
+          returns the same document from <C>get_look_schema</C>, checks a config with <C>validate_look</C> and gives
+          the whole task as the <C>create_look</C> prompt.
+        </P>
+        <P>Not supported:</P>
+        <Bullets>
+          {LOOK_UNSUPPORTED.map((item) => (
+            <li key={item}>
+              <Rich text={item} />
+            </li>
+          ))}
+        </Bullets>
       </GuideSection>
 
       <GuideSection id="nesting" title="Nesting in a host app">

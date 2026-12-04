@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { ActionIcon, Box, Group } from '@mantine/core';
+import React, { memo, useEffect, useRef } from 'react';
+import { ActionIcon, Box, Group, Text } from '@mantine/core';
 import { IconPlayerStopFilled } from '@tabler/icons-react';
 import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { TextShimmer } from '../../TextShimmer/TextShimmer';
@@ -12,11 +12,14 @@ export interface SpeakingIndicatorLabels {
   speaking: string;
   /** Accessible label of the stop button, `Stop speaking` by default */
   stop: string;
+  /** Accessible name of the indicator, which takes focus after the stop button, `Assistant voice` by default */
+  region: string;
 }
 
 export const DEFAULT_SPEAKING_INDICATOR_LABELS: SpeakingIndicatorLabels = {
   speaking: 'Speaking',
   stop: 'Stop speaking',
+  region: 'Assistant voice',
 };
 
 export interface SpeakingIndicatorProps {
@@ -44,26 +47,51 @@ export const SpeakingIndicator = memo(function SpeakingIndicator({
   style,
 }: SpeakingIndicatorProps) {
   const labels = { ...DEFAULT_SPEAKING_INDICATOR_LABELS, ...labelsProp };
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stoppedFromButton = useRef(false);
+
+  useEffect(() => {
+    if (!speaking && stoppedFromButton.current) {
+      const active = document.activeElement;
+      if (!active || active === document.body) {
+        rootRef.current?.focus({ preventScroll: true });
+      }
+    }
+    stoppedFromButton.current = false;
+  }, [speaking]);
+
+  const stop = () => {
+    stoppedFromButton.current = true;
+    onStop?.();
+  };
 
   return (
     <Box
+      ref={rootRef}
       className={cx(classes.root, className)}
       style={style}
+      tabIndex={-1}
+      role="group"
+      aria-label={labels.region}
       data-speaking={speaking || undefined}
     >
       {speaking && (
         <Group gap="var(--ae-space-sm)" wrap="nowrap" className={classes.line}>
           <VoiceLevel levels={levels} source="assistant" size="xs" />
-          <TextShimmer className={classes.caption} aria-hidden>
+          <TextShimmer className={cx(classes.caption, classes.shimmer)} aria-hidden>
             {labels.speaking}
           </TextShimmer>
+          <Text component="span" className={cx(classes.caption, classes.still)} aria-hidden>
+            {labels.speaking}
+          </Text>
           {onStop && (
             <ActionIcon
               variant="subtle"
               color="gray"
               size="sm"
               radius="xl"
-              onClick={onStop}
+              className={classes.stop}
+              onClick={stop}
               aria-label={labels.stop}
             >
               <IconPlayerStopFilled size={12} />

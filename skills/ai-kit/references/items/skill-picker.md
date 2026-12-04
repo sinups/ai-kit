@@ -42,6 +42,12 @@ Pick several skills by id in a form, for example the skills loaded for an agent.
 <SkillPicker skills={skills} value={value} onChange={setValue} label="Skills" description="Loaded for this agent" />
 ```
 
+#### Disabled
+
+```tsx
+<SkillPicker skills={skills} value={["code-review", "pdf"]} onChange={setValue} label="Skills" disabled />
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -71,6 +77,7 @@ Pick several skills by id in a form, for example the skills loaded for an agent.
 - Options carry `aria-selected` and a check mark for picked skills
 - The field is labelled by `label` when it's a string, by `placeholder` otherwise
 - Disabled skills stay pickable and carry a Disabled badge
+- A disabled picker does not open its options on click
 
 ### Motion
 

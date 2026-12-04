@@ -9,10 +9,12 @@ Record something the agent pulled into its context: a file it read, a directory 
 ### When to use
 
 - Recording what the agent pulled into its context: a file, a directory, memory, an MCP resource, a skill or diagnostics
+- A reasoning trail where each step should read as a short verb and an object
 
 ### When not to use
 
 - Calls that do work – use the tool components such as `SearchTool` or `GenericTool`
+- Many reads in a row – let MessageList collapse them with `collapseToolRuns`
 - A saved memory – use `MemoryNotice`
 - Context window usage – use `ContextUsage`
 
@@ -38,7 +40,7 @@ export function Example() {
 
 ### Notes
 
-Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. The row shows an icon per `kind`, a verb (`Read`, `Listed`, `Loaded memory`, `Attached`, `Loaded skill`, `Found diagnostics in`) and the label with an optional detail. With `items` the row expands to show them, closed unless `defaultExpanded`. Override verbs per kind with `labels`. MessageList renders it automatically for a `{ type: "context-event", kind, label, detail?, items? }` part, so in a chat you only emit the part. The row is one line and truncates its detail, so it works at any width.
+Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. The row shows an icon per `kind`, a verb (`Read`, `Listed`, `Loaded memory`, `Attached`, `Loaded skill`, `Found diagnostics in`) and the label with an optional `detail` after a dot. With a non-empty `items` list the row becomes a button that unfolds the items; it starts closed unless `defaultExpanded`, or is controlled with `expanded` and `onExpandedChange`. Without items it is a static line. Override verbs per kind with `labels`; an unknown kind falls back to the file icon and the kind itself as the verb. The row is one line and truncates its detail, so it fits any width. In the Modern look the row lines up with ThinkingTool and other tool rows (32px, 16px icon in the idle icon color, chevron shown on hover or focus) and the items become one-line chips on the tool surface with a hairline ring that wrap into rows, hung on a thin rail that runs down from the kind icon; a long item is cut with an ellipsis and keeps its full text in a `title`. In Default they are a column of code chips that wrap long text. MessageList renders it automatically for a `{ type: "context-event", kind, label, detail?, items? }` part.
 
 ### Examples
 
@@ -53,11 +55,33 @@ Record something the agent pulled into its context: a file it read, a directory 
 <ContextEventRow kind="diagnostics" label="src/upload/retry.ts" detail="2 errors" />
 ```
 
+#### Long items and a long path
+
+```tsx
+<ContextEventRow
+  kind="diagnostics"
+  label="src/upload/retry.ts"
+  detail="2 errors"
+  items={[
+    "TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'",
+    "TS7006: Parameter 'attempt' implicitly has an 'any' type",
+  ]}
+  defaultExpanded
+/>
+<ContextEventRow
+  kind="file"
+  label="packages/upload-queue/src/internal/persistence/indexed-db-store.ts"
+  detail="412 lines"
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | defaultExpanded | `boolean` | `false` | Initial expanded state when `items` are given, `false` by default |
+| expanded | `boolean` |  | Controlled expanded state when `items` are given |
+| onExpandedChange | `(expanded: boolean) => void` |  | Called with the new expanded state when the row is toggled |
 | labels | `Partial<ContextEventLabels>` |  | Verbs per kind, for example `{ file: 'Opened' }` |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -68,23 +92,31 @@ Record something the agent pulled into its context: a file it read, a directory 
 
 ### Keyboard
 
-- Enter / Space: With `items`: expands or collapses the list
+- Tab: With items: moves to the row
+- Enter / Space: With items: expands or collapses the list
 
 ### Accessibility
 
 - The verb (`Read`, `Listed`, `Loaded skill`, …) is text, and the kind icon is `aria-hidden`
-- With `items`, the row is a button with `aria-expanded`; closed items are `inert` and `aria-hidden`
+- With items, the row is a button with `aria-expanded` and `aria-controls`; closed items are `inert` and `aria-hidden`
+- In forced colors the item chips keep an outline in place of their shadow ring
 
 ### Motion
 
-- The items unfold and the chevron turns; with `prefers-reduced-motion` both switch instantly
+- The items unfold in 380ms and the chevron turns, both on `--ae-ease`
+- In Modern the chevron fades in on hover or keyboard focus and is always shown on touch
+- With `prefers-reduced-motion` the unfold and the turn are instant
 
 ### Responsive behavior
 
-- One line at any width; the detail is clamped
+- One line at any width; the detail is cut with an ellipsis
+- Items wrap inside the row: a column in Default where long items break, one-line chips that flow into rows in Modern where long items are cut with an ellipsis and keep a `title`
+- On touch screens an expandable row is at least 40px tall
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - In a chat, emit `{ type: "context-event", kind, label, detail?, items? }`
 - Override verbs per kind with `labels`, for example `{ file: "Opened" }`
+- Use `expanded` and `onExpandedChange` to keep the open state when the list re-renders or virtualizes
+- Put the count in `detail` (`5 entries`) and the names in `items`, not both in the label

@@ -72,6 +72,12 @@ export interface HooksPanelLabels {
   /** Delete confirmation text after the hook summary, `{event}` is replaced with the event label */
   deleteMessage: string;
   dismiss: string;
+  /** Word after the number of hooks in the summary, one hook */
+  summaryHook: string;
+  /** Word after the number of hooks in the summary, several hooks */
+  summaryHooks: string;
+  /** Text after the number of disabled hooks in the summary */
+  summaryDisabled: string;
   events: HookEventTextOverrides;
   scopes: HookScopeTextOverrides;
   messages: Partial<HookMessages>;
@@ -126,6 +132,9 @@ export const DEFAULT_HOOKS_PANEL_LABELS: HooksPanelLabels = {
   deleteTitle: 'Delete hook',
   deleteMessage: 'will no longer run on {event}.',
   dismiss: 'Dismiss',
+  summaryHook: 'hook',
+  summaryHooks: 'hooks',
+  summaryDisabled: 'off',
   events: {},
   scopes: {},
   messages: {},
@@ -166,6 +175,7 @@ export const HooksPanel = memo(function HooksPanel({
   const rowActions = usePendingActions(labels.error);
 
   const counts = useMemo(() => countHooksByEvent(hooks), [hooks]);
+  const disabledCount = hooks.filter((hook) => hook.enabled === false).length;
   const expandedEvents = expanded ?? HOOK_EVENT_ORDER.filter((event) => counts[event] > 0);
 
   const openWizard = (hook?: Partial<HookConfig>) => {
@@ -219,7 +229,7 @@ export const HooksPanel = memo(function HooksPanel({
       <EntityListItem
         title={
           supportsMatcher ? (
-            <Code className={classes.matcher}>{matcher}</Code>
+            <Code className={cx(classes.code, classes.matcher)}>{matcher}</Code>
           ) : (
             <Text component="span" size="sm" fw={500}>
               {hook.type === 'command' ? labels.command : labels.prompt}
@@ -324,14 +334,27 @@ export const HooksPanel = memo(function HooksPanel({
               <Accordion.Control>
                 <Group gap="xs" wrap="nowrap" justify="space-between" pr="xs">
                   <Stack gap={0} miw={0}>
-                    <Text size="sm" fw={500} truncate>
+                    <Text size="sm" fw={500} truncate className={classes.eventLabel}>
                       {event.label}
                     </Text>
-                    <Text size="xs" c="dimmed" ff="monospace" truncate>
+                    <Text
+                      size="xs"
+                      c="dimmed"
+                      ff="monospace"
+                      truncate
+                      className={classes.eventName}
+                    >
                       {eventName}
                     </Text>
                   </Stack>
-                  <Badge size="sm" variant="light" color="gray" circle>
+                  <Badge
+                    size="sm"
+                    variant="light"
+                    color="gray"
+                    circle
+                    className={classes.eventCount}
+                    data-empty={eventHooks.length === 0 || undefined}
+                  >
                     {eventHooks.length}
                   </Badge>
                 </Group>
@@ -339,7 +362,7 @@ export const HooksPanel = memo(function HooksPanel({
               <Accordion.Panel>
                 <Stack gap="xs">
                   <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-                    <Text size="xs" c="dimmed">
+                    <Text size="xs" c="dimmed" className={classes.eventDescription}>
                       {event.description}
                     </Text>
                     {onSave && (
@@ -362,7 +385,7 @@ export const HooksPanel = memo(function HooksPanel({
                       ariaLabel={event.label}
                     />
                   ) : (
-                    <Text size="sm" c="dimmed" ta="center" py="xs">
+                    <Text size="sm" c="dimmed" className={classes.emptyEvent}>
                       {labels.emptyEvent}
                     </Text>
                   )}
@@ -379,10 +402,17 @@ export const HooksPanel = memo(function HooksPanel({
     <Stack gap="md" className={cx(classes.root, className)} style={style}>
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
         <Stack gap={2} miw={0}>
-          <Text component="h3" size="sm" fw={500}>
-            {labels.title}
-          </Text>
-          <Text size="xs" c="dimmed">
+          <Group gap={6} wrap="nowrap">
+            <Text component="h3" size="sm" fw={500} className={classes.title}>
+              {labels.title}
+            </Text>
+            {!loading && !error && hooks.length > 0 && (
+              <Badge size="xs" className={classes.count} aria-hidden>
+                {hooks.length}
+              </Badge>
+            )}
+          </Group>
+          <Text size="xs" c="dimmed" className={classes.description}>
             {labels.description}
           </Text>
         </Stack>
@@ -395,12 +425,27 @@ export const HooksPanel = memo(function HooksPanel({
           icon={<IconAlertCircle size={18} />}
           withCloseButton
           closeButtonLabel={labels.dismiss}
-          onClose={rowActions.clearError}
+          onClose={() => rowActions.clearError()}
         >
           {rowActions.error}
         </Alert>
       )}
       <Box>{body}</Box>
+      {!loading && !error && hooks.length > 0 && (
+        <Box className={classes.summary}>
+          <Text size="xs" className={classes.summaryText}>
+            <span className={classes.summaryNumber}>{hooks.length}</span>{' '}
+            {hooks.length === 1 ? labels.summaryHook : labels.summaryHooks}
+            {disabledCount > 0 && (
+              <>
+                <span className={classes.summaryDot}> · </span>
+                <span className={classes.summaryNumber}>{disabledCount}</span>{' '}
+                {labels.summaryDisabled}
+              </>
+            )}
+          </Text>
+        </Box>
+      )}
       <ConfirmDialog
         opened={deleteOpened}
         onClose={() => setDeleteOpened(false)}

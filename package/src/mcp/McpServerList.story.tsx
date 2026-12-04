@@ -83,6 +83,67 @@ export function Empty() {
   );
 }
 
+const LONG_SERVERS: McpServer[] = [
+  {
+    id: 'warehouse',
+    name: 'analytics-warehouse-read-replica-eu-central-1.internal.example',
+    transport: 'stdio',
+    status: 'connecting',
+    scope: 'project',
+    command: 'npx',
+    args: [
+      '-y',
+      '@example/warehouse-mcp',
+      '--dsn',
+      'postgres://readonly@replica.internal/analytics',
+    ],
+    toolCount: 128,
+  },
+  {
+    id: 'tickets',
+    name: 'tickets',
+    transport: 'http',
+    status: 'error',
+    scope: 'project',
+    url: 'https://tickets.example.com/mcp',
+    error: 'Connection closed: 502 Bad Gateway from https://tickets.example.com/mcp after 3 tries',
+    toolCount: 16,
+  },
+];
+
+export function Summary() {
+  return (
+    <WidthFrame width={NARROW_WIDTH}>
+      <Demo withSummary />
+    </WidthFrame>
+  );
+}
+
+export function ConnectingAndLongNames() {
+  return (
+    <WidthFrame width={NARROW_WIDTH}>
+      <Demo servers={LONG_SERVERS} withSummary />
+    </WidthFrame>
+  );
+}
+
+export function SegmentedFilter() {
+  return (
+    <WidthFrame width={WIDE_WIDTH}>
+      <Demo servers={MCP_SERVERS.map((server) => ({ ...server, scope: 'user' }))} withSummary />
+    </WidthFrame>
+  );
+}
+
+export function ControlledQuery() {
+  const [query, setQuery] = useState('git');
+  return (
+    <WidthFrame width={NARROW_WIDTH}>
+      <Demo query={query} onQueryChange={setQuery} />
+    </WidthFrame>
+  );
+}
+
 type ServerCallback = (server: McpServer) => void | Promise<void>;
 
 interface ListFlowArgs {

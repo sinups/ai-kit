@@ -6,15 +6,116 @@
   color: var(--ae-tool-color);
 }
 
+:global(.ae-kit) .root.root {
+  background-color: var(--ae-elicitation-form-bg, var(--ae-bg));
+  box-shadow: var(--ae-elicitation-form-shadow, none);
+
+  &[data-with-border] {
+    border-color: var(--ae-elicitation-form-border-color, var(--ae-border));
+  }
+}
+
 .bar {
-  background-color: var(--ae-tool-bg);
+  background-color: var(--ae-elicitation-form-bar-bg, var(--ae-tool-bg));
+}
+
+.header {
+  min-height: var(--ae-elicitation-form-header-min-height, auto);
+  padding: var(--ae-elicitation-form-header-padding, rem(6px) var(--mantine-spacing-sm));
+}
+
+.body {
+  padding: var(--ae-elicitation-form-body-padding, var(--mantine-spacing-sm));
+}
+
+.footer {
+  min-height: var(--ae-elicitation-form-footer-min-height, auto);
+  padding: var(
+    --ae-elicitation-form-footer-padding,
+    rem(4px) rem(8px) rem(4px) var(--mantine-spacing-sm)
+  );
 }
 
 .icon {
+  display: var(--ae-elicitation-form-icon-display, block);
   flex-shrink: 0;
-  color: var(--ae-tool-color-muted);
+  width: var(--ae-elicitation-form-icon-size, rem(14px));
+  height: var(--ae-elicitation-form-icon-size, rem(14px));
+  color: var(--ae-elicitation-form-icon-color, var(--ae-tool-color-muted));
+  stroke-width: var(--ae-elicitation-form-icon-stroke, 2);
+}
+
+.root .tile {
+  display: var(--ae-elicitation-form-tile-display, none);
+  flex-shrink: 0;
+  width: var(--ae-elicitation-form-tile-size, var(--ti-size));
+  min-width: var(--ae-elicitation-form-tile-size, var(--ti-size));
+  height: var(--ae-elicitation-form-tile-size, var(--ti-size));
+  min-height: var(--ae-elicitation-form-tile-size, var(--ti-size));
+  color: var(--ae-icon-idle);
+}
+
+.root.root .tile.tile > svg {
+  width: var(--ae-elicitation-form-tile-icon-size, var(--ae-tile-icon-size));
+  height: var(--ae-elicitation-form-tile-icon-size, var(--ae-tile-icon-size));
+}
+
+.root .title {
+  font-size: var(--ae-elicitation-form-title-font-size, var(--text-fz));
+  line-height: var(--ae-elicitation-form-title-line-height, var(--text-lh));
+  color: var(--ae-elicitation-form-title-color, inherit);
+}
+
+.root .option.option {
+  font-size: var(--ae-elicitation-form-option-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-elicitation-form-option-line-height, var(--ae-line-height-xs));
+}
+
+.root .action.action {
+  height: var(--ae-elicitation-form-action-height, var(--button-height));
+  padding-inline: var(--ae-elicitation-form-action-padding-x, var(--button-padding-x));
+  font-size: var(--ae-elicitation-form-action-font-size, var(--button-fz));
 }
 
 .message {
   white-space: pre-wrap;
+}
+
+.status:focus {
+  outline: none;
+}
+
+.status:focus-visible {
+  outline: rem(2px) solid var(--ae-focus);
+  outline-offset: rem(2px);
+  border-radius: var(--ae-row-radius);
+}
+
+:global(.ae-look-modern) {
+  --ae-elicitation-form-bg: var(--ae-tool-bg);
+  --ae-elicitation-form-shadow: var(--ae-card-shadow);
+  --ae-elicitation-form-border-color: var(--ae-card-border);
+  --ae-elicitation-form-bar-bg: transparent;
+  --ae-elicitation-form-header-min-height: rem(44px);
+  --ae-elicitation-form-header-padding: rem(12px) rem(14px);
+  --ae-elicitation-form-body-padding: rem(14px);
+  --ae-elicitation-form-footer-min-height: rem(44px);
+  --ae-elicitation-form-footer-padding: rem(8px) rem(10px) rem(8px) rem(14px);
+  --ae-elicitation-form-icon-display: none;
+  --ae-elicitation-form-tile-display: inline-flex;
+  --ae-elicitation-form-title-font-size: rem(15px);
+  --ae-elicitation-form-title-line-height: rem(24px);
+  --ae-elicitation-form-tile-size: rem(32px);
+  --ae-elicitation-form-tile-icon-size: rem(16px);
+  --ae-elicitation-form-option-font-size: var(--ae-font-size-sm);
+  --ae-elicitation-form-option-line-height: var(--ae-line-height-sm);
+  --ae-elicitation-form-action-height: rem(28px);
+  --ae-elicitation-form-action-padding-x: rem(10px);
+  --ae-elicitation-form-action-font-size: var(--ae-font-size-sm);
+  --ae-elicitation-form-title-color: var(--ae-fg);
+
+  @media (pointer: coarse) {
+    --ae-elicitation-form-footer-min-height: rem(52px);
+    --ae-elicitation-form-footer-padding: rem(6px) rem(10px) rem(6px) rem(14px);
+  }
 }

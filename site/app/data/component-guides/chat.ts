@@ -331,32 +331,42 @@ export const CHAT_GUIDES: Record<string, ComponentGuide> = {
 
   CodeBlock: {
     whenToUse: [
-      "Code shown outside an answer, such as a file in `ArtifactPanel` or tool output",
-      "Code that needs line numbers, a file name in the header or collapsing",
+      "Code someone will copy: an install command, a config file, an API example, a snippet an agent wrote",
+      "Tool inputs and outputs, logs or JSON that must keep their exact spacing – `maxHeight` keeps a long payload inside its card",
+      "Pointing at a few lines – `highlightLines` marks them, `withLineNumbers` lets people refer to them",
     ],
     whenNotToUse: [
       "Code inside answer text – `Markdown` renders fenced code with this component already",
+      "A whole tool call with its arguments and result – use `ToolCallCard`",
       "Terminal output – use `ShellOutput`",
       "Changes between two versions – use `DiffView`",
     ],
     keyboard: [
+      { keys: ["Tab"], action: "Moves to the copy button, then into the code when it scrolls" },
       { keys: ["Enter", "Space"], action: "On the copy button: copies the code; on Show N more lines: expands or collapses" },
+      { keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"], action: "Scroll the code when it has the focus" },
     ],
     accessibility: [
-      "The copy button is named `Copy code` and becomes `Copied` for two seconds after a copy",
-      "The expand toggle has `aria-expanded`",
-      "The body is a real `pre` and `code` with a `lang-*` class",
+      "A `figure` with the header as its `figcaption`; the code is a real `pre` and `code` with a `lang-*` class",
+      "The copy button is named `Copy code`, then `Copied`; a polite status announces the copy",
+      "When the code scrolls it becomes a focusable region named after the file, so keyboard users can scroll it; when it fits it is not a tab stop",
+      "Line numbers are hidden from screen readers and cannot be selected, so copying by hand gives clean code",
+      "Code always runs left to right, also on right-to-left pages; the expand toggle has `aria-expanded`",
     ],
     motion: [
-      "The copy icon turns into a check with a short scale and fade; with `prefers-reduced-motion` it switches instantly",
+      "On copy the icon blurs into a green check and turns back after 1.4s",
+      "With `prefers-reduced-motion` it switches instantly",
     ],
     responsive: [
-      "Long lines scroll horizontally; `wrapLines` wraps them, which reads better in narrow widgets",
-      "The line-number gutter grows with the number of digits",
+      "Never wider than its container: long lines scroll inside the card, or wrap with `wrapLines`",
+      "Line numbers stay in place while long lines scroll sideways; the gutter grows with the number of digits",
+      "Touch screens get a 36px copy button",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; a shiki highlighter uses its light and dark theme",
     ],
     notesForAi: [
-      "Without `highlighter` the code is plain text; build one once with `createShikiHighlighter`",
+      "Without `highlighter` the code is plain text; build one once with `createShikiHighlighter` and pass it everywhere",
+      "`highlightLines` counts from `startLineNumber`, like the visible numbers",
+      "Prefer `maxHeight` for tool output people scan, `collapsedLines` for code people read from the top",
       "Set `streaming` while code arrives – highlighting and collapsing wait until it is complete",
       "`collapsedLines` only collapses when at least 5 lines would be hidden",
     ],
@@ -561,7 +571,7 @@ export const CHAT_GUIDES: Record<string, ComponentGuide> = {
       "A thank-you note after a positive rating",
     ],
     whenNotToUse: [
-      "Inside `MessageList` – `MessageActions` opens it after a thumbs down",
+      "Under a chat message – `MessageActions` unfolds its own inline feedback row after a thumbs down",
       "A general survey or settings form – build it with Mantine inputs",
     ],
     keyboard: [
@@ -576,7 +586,7 @@ export const CHAT_GUIDES: Record<string, ComponentGuide> = {
     ],
     motion: ["No motion of its own"],
     responsive: [
-      "Reason chips wrap; the form fits the 300px popover `MessageActions` opens",
+      "Reason chips wrap; the form fits a 300px popover or panel",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -745,30 +755,40 @@ export const CHAT_GUIDES: Record<string, ComponentGuide> = {
   AgentStatus: {
     whenToUse: [
       "The working line while the agent thinks or streams: label, elapsed time and tokens",
+      "Walking through real phases of a turn – thinking, a tool call, reading, writing – and settling on a check",
       "Telling people when nothing has arrived for a while, with Stop and your own actions",
     ],
     whenNotToUse: [
       "The summary after a turn – use `TurnSummary`",
       "A label that only needs to shimmer – use `TextShimmer`",
       "Status of background tasks – use `TaskStatusPill`",
+      "Progress with known steps the person should see all at once – use `ProgressTracker`",
     ],
     keyboard: [
       { keys: ["Enter", "Space"], action: "On Stop: calls `onStop`" },
     ],
     accessibility: [
-      "The label sits in a polite `role=\"status\"`; elapsed time and tokens are `aria-hidden`, so ticking seconds are not read",
+      "The label sits in a polite `role=\"status\"`: each new phase and the done label are read once; the label rolling out is `aria-hidden`",
+      "The spinner and the check are `aria-hidden`; elapsed time and tokens too, so ticking seconds are not read",
       "The stalled state shows a warning icon, a tinted plate and its own text in `labels.stalled`, not color alone",
     ],
     motion: [
-      "The label shimmers while working; several shimmers on screen share one phase",
+      "Eight rays fade one after another, so the spinner turns without rotating",
+      "A light sweeps over the label while it works; several shimmers on screen share one phase",
+      "A new label rolls up and blurs out the old one in 320–460ms on `--ae-ease`, and the line glides to its new width",
+      "Done: the spinner shrinks away, the check grows in and draws itself, the shimmer stops",
       "The plate fades its background when the status stalls",
-      "With `prefers-reduced-motion` the shimmer stops and the plate switches without transition",
+      "With `prefers-reduced-motion` labels switch instantly, the spinner and shimmer stand still and the check appears drawn",
     ],
     responsive: [
       "Keeps the height of `--ae-status-row-height`, so swapping the working line and the stalled plate doesn't move the transcript",
+      "Labels stay on one line and are cut with the full text in a tooltip; keep phases to two to four words",
+      "The pill sizes to its label and never grows past its container",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
+      "Map `label` to real events – tool calls, retrieval, the first token – not to a timer",
+      "Set `done` when the first token arrives, then swap the line for the streamed message shortly after",
       "Update `lastActivityAt` on every streamed chunk; `stallAfterMs` (3000 by default) is measured from it",
       "Set `paused` while tools run, since silence is expected then",
       "Pass it as `workingRow` of `AgentChat` to replace the default working line",

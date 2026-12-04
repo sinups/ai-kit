@@ -431,10 +431,12 @@ const COMPONENT_LABEL_KEYS = {
   toolRow: true,
   bashTool: true,
   editTool: true,
+  diffView: true,
   searchTool: true,
   todoTool: true,
   planTool: true,
   toolGroup: true,
+  subagentTool: true,
   durationUnits: true,
   thinkingTool: true,
 } satisfies Record<keyof ChatComponentLabels, true>;

@@ -4,6 +4,8 @@ export { TextShimmer } from './TextShimmer/TextShimmer';
 export type { TextShimmerProps } from './TextShimmer/TextShimmer';
 export { SpiralLoader } from './SpiralLoader/SpiralLoader';
 export type { SpiralLoaderProps } from './SpiralLoader/SpiralLoader';
+export { Spinner } from './Spinner/Spinner';
+export type { SpinnerProps, SpinnerClassNames } from './Spinner/Spinner';
 export { ToolRowBase } from './ToolRowBase/ToolRowBase';
 export type { ToolRowBaseProps } from './ToolRowBase/ToolRowBase';
 
@@ -101,7 +103,11 @@ export type {
   MarkdownLinkHandler,
   MarkdownLinksProviderProps,
 } from './Markdown/markdown-links';
-export type { MarkdownProps, MarkdownTailGranularity } from './Markdown/Markdown';
+export type {
+  MarkdownProps,
+  MarkdownTailGranularity,
+  MarkdownLabels,
+} from './Markdown/Markdown';
 export { ImageLightbox, DEFAULT_IMAGE_LIGHTBOX_LABELS } from './ImageLightbox/ImageLightbox';
 export type {
   ImageLightboxProps,
@@ -122,7 +128,11 @@ export type {
   AttachmentButtonLabels,
 } from './input/AttachmentButton';
 export { FileAttachment, DEFAULT_FILE_ATTACHMENT_LABELS } from './input/FileAttachment';
-export type { FileAttachmentProps, FileAttachmentLabels } from './input/FileAttachment';
+export type {
+  FileAttachmentProps,
+  FileAttachmentLabels,
+  FileAttachmentActionLabel,
+} from './input/FileAttachment';
 export { SendButton } from './input/SendButton';
 export type { SendButtonProps } from './input/SendButton';
 export { Suggestions } from './input/Suggestions';
@@ -188,8 +198,8 @@ export { DEFAULT_EDIT_TOOL_LABELS, EditTool, EditToolDiffCard } from './tools/Ed
 export type { EditToolDiffCardProps, EditToolLabels, EditToolProps } from './tools/EditTool';
 export { DEFAULT_TOOL_CARD_LABELS } from './tools/tool-card-labels';
 export type { ToolCardLabels } from './tools/tool-card-labels';
-export { DiffView } from './tools/DiffView';
-export type { DiffViewProps } from './tools/DiffView';
+export { DEFAULT_DIFF_VIEW_LABELS, DiffView } from './tools/DiffView';
+export type { DiffViewLabels, DiffViewProps } from './tools/DiffView';
 export { SearchTool, SearchGroupRich, DEFAULT_SEARCH_TOOL_LABELS } from './tools/SearchTool';
 export type {
   SearchToolProps,
@@ -203,8 +213,8 @@ export { PlanTool, DEFAULT_PLAN_TOOL_LABELS } from './tools/PlanTool';
 export type { PlanToolProps, PlanToolLabels, Plan } from './tools/PlanTool';
 export { ToolGroup, DEFAULT_TOOL_GROUP_LABELS } from './tools/ToolGroup';
 export type { ToolGroupProps, ToolGroupLabels } from './tools/ToolGroup';
-export { SubagentTool } from './tools/SubagentTool';
-export type { SubagentToolProps } from './tools/SubagentTool';
+export { SubagentTool, DEFAULT_SUBAGENT_TOOL_LABELS } from './tools/SubagentTool';
+export type { SubagentToolProps, SubagentToolLabels } from './tools/SubagentTool';
 export { DEFAULT_MCP_TOOL_LABELS, McpTool, unwrapMcpOutput } from './tools/McpTool';
 export type { McpToolLabels, McpToolProps } from './tools/McpTool';
 export {
@@ -217,9 +227,22 @@ export type {
   ThinkingCollapsedProps,
   ThinkingToolLabels,
 } from './tools/ThinkingTool';
+export {
+  DEFAULT_TOOL_CALL_CARD_LABELS,
+  DEFAULT_TOOL_CALL_GROUP_LABELS,
+  ToolCallCard,
+  ToolCallGroup,
+} from './tools/ToolCallCard';
+export type {
+  ToolCallCardLabels,
+  ToolCallCardProps,
+  ToolCallGroupLabels,
+  ToolCallGroupProps,
+  ToolCallStatus,
+} from './tools/ToolCallCard';
 export { GenericTool, GenericToolRow } from './tools/GenericTool';
 export type { GenericToolProps, GenericToolRowProps } from './tools/GenericTool';
-export { ActionRow } from './tools/ActionRow';
+export { ActionRow, DEFAULT_ACTION_ROW_LABELS } from './tools/ActionRow';
 export type { ActionRowProps } from './tools/ActionRow';
 export { ToolApprovalFooter, DEFAULT_TOOL_APPROVAL_LABELS } from './tools/ToolApprovalFooter';
 export type {
@@ -411,11 +434,24 @@ export type { WizardStep, WizardStepContext, WizardErrors } from './primitives/W
 export { StatusBadge } from './primitives/StatusBadge/StatusBadge';
 export type { StatusBadgeProps } from './primitives/StatusBadge/StatusBadge';
 export { AGENT_UI_STATUSES } from './primitives/StatusBadge/status-meta';
-export type { AgentUiStatus, StatusMeta } from './primitives/StatusBadge/status-meta';
+export type {
+  AgentUiStatus,
+  StatusMeta,
+  StatusTone,
+  StatusSign,
+} from './primitives/StatusBadge/status-meta';
+export { StatusMark, STATUS_MARK_STATUSES } from './primitives/StatusMark/StatusMark';
+export type { StatusMarkProps, StatusMarkStatus } from './primitives/StatusMark/StatusMark';
+export { Unfold } from './primitives/Unfold/Unfold';
+export type { UnfoldProps } from './primitives/Unfold/Unfold';
 
 export { ShortcutHint } from './primitives/ShortcutHint/ShortcutHint';
 export type { ShortcutHintProps } from './primitives/ShortcutHint/ShortcutHint';
-export { formatShortcut, detectShortcutPlatform } from './primitives/ShortcutHint/format-shortcut';
+export {
+  formatShortcut,
+  describeShortcut,
+  detectShortcutPlatform,
+} from './primitives/ShortcutHint/format-shortcut';
 export type { ShortcutPlatform } from './primitives/ShortcutHint/format-shortcut';
 
 export { EntityList, DEFAULT_ENTITY_LIST_LABELS } from './primitives/EntityList/EntityList';
@@ -970,8 +1006,13 @@ export {
   formatLimitValue,
   formatResetIn,
   formatUsageDay,
+  getDailyAverage,
+  getDisplayPercent,
+  getTightestLimit,
+  getUsageShares,
+  isUnlimited,
 } from './model-settings/usage';
-export type { UsageLevel } from './model-settings/usage';
+export type { UsageLevel, UsageShare } from './model-settings/usage';
 export { OutputStylePicker } from './model-settings/OutputStylePicker/OutputStylePicker';
 export type { OutputStylePickerProps } from './model-settings/OutputStylePicker/OutputStylePicker';
 export {
@@ -1037,17 +1078,22 @@ export type {
 } from './tasks/types';
 export { useNow } from './tasks/use-now';
 export { AgentTree } from './tasks/AgentTree/AgentTree';
-export type { AgentTreeProps } from './tasks/AgentTree/AgentTree';
+export type { AgentTreeProps, AgentTreeLabels } from './tasks/AgentTree/AgentTree';
+export { DEFAULT_AGENT_TREE_LABELS } from './tasks/AgentTree/AgentTree';
 export { BackgroundTasksDrawer } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export type { BackgroundTasksDrawerProps } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export { BackgroundTasksPanel } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';
 export type { BackgroundTasksPanelProps } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';
 export { TaskDetail } from './tasks/TaskDetail/TaskDetail';
-export type { TaskDetailProps } from './tasks/TaskDetail/TaskDetail';
+export type { TaskDetailProps, TaskDetailTab } from './tasks/TaskDetail/TaskDetail';
 export { TaskList } from './tasks/TaskList/TaskList';
 export type { TaskAction, TaskListProps } from './tasks/TaskList/TaskList';
 export { TaskStatusPill } from './tasks/TaskStatusPill/TaskStatusPill';
-export type { TaskStatusPillProps } from './tasks/TaskStatusPill/TaskStatusPill';
+export type {
+  TaskStatusPillProps,
+  TaskStatusPillLabels,
+} from './tasks/TaskStatusPill/TaskStatusPill';
+export { DEFAULT_TASK_STATUS_PILL_LABELS } from './tasks/TaskStatusPill/task-status-pill-parts';
 
 export { DiffStats, FileIcon, FileStatusBadge, getFileStatusLabel } from './diff/DiffMeta';
 export type { DiffStatsProps, FileIconProps, FileStatusBadgeProps } from './diff/DiffMeta';
@@ -1074,6 +1120,17 @@ export type {
 } from './diff/types';
 
 export { DiffFileList } from './diff/DiffFileList/DiffFileList';
+export {
+  DiffTimeline,
+  DEFAULT_DIFF_TIMELINE_LABELS,
+} from './diff/DiffTimeline/DiffTimeline';
+export { DIFF_TIMELINE_EDITS } from './diff/diff-timeline-fixture';
+export type {
+  DiffEdit,
+  DiffTimelineAgent,
+  DiffTimelineLabels,
+  DiffTimelineProps,
+} from './diff/DiffTimeline/DiffTimeline';
 export type { DiffFileListProps, DiffFileListView } from './diff/DiffFileList/DiffFileList';
 export { DiffFileView } from './diff/DiffFileView/DiffFileView';
 export type { DiffFileViewProps, DiffViewMode } from './diff/DiffFileView/DiffFileView';
@@ -1143,6 +1200,7 @@ export {
   DEFAULT_CONTEXT_BREAKDOWN_LABELS,
 } from './ContextUsage/ContextBreakdown';
 export type {
+  ContextBreakdownAction,
   ContextBreakdownLabels,
   ContextBreakdownProps,
 } from './ContextUsage/ContextBreakdown';
@@ -1152,10 +1210,13 @@ export {
   sortBreakdownItems,
   sortSuggestions,
   getGroupShade,
+  getGroupColor,
+  getGroupCells,
 } from './ContextUsage/context-breakdown';
 export type {
   ContextBreakdownItem,
   ContextBreakdownGroup,
+  ContextGroupAction,
   ContextSuggestionSeverity,
   ContextSuggestion,
 } from './ContextUsage/context-breakdown';
@@ -1269,8 +1330,9 @@ export {
   canSubmitQuestion,
   buildQuestionAnswer,
   formatQuestionAnswer,
+  DEFAULT_QUESTION_ANSWER_LABELS,
 } from './question/question-answer';
-export type { QuestionDraft } from './question/question-answer';
+export type { QuestionDraft, QuestionAnswerLabels } from './question/question-answer';
 export { OVERLAY_INNER_CLASS } from './styles/overlay';
 export { AgentMessage } from './tasks/AgentMessage/AgentMessage';
 export type { AgentMessageProps } from './tasks/AgentMessage/AgentMessage';
@@ -1352,6 +1414,8 @@ export type {
 export {
   getAiKitSettingsTheme,
   getAiKitCssVariables,
+  isAiKitLookName,
+  isSafeCssValue,
   readAiKitSettings,
   writeAiKitSettings,
   AI_KIT_ACCENT_SHADES,
@@ -1360,13 +1424,14 @@ export {
   AI_KIT_DENSITIES,
   AI_KIT_DEFAULT_DENSITY,
   AI_KIT_LOOKS,
-  AI_KIT_LOOK_CLEAN_CLASS,
+  AI_KIT_LOOK_MODERN_CLASS,
 } from './theme/ai-kit-settings';
 export type {
   AiKitAccent,
   AiKitRadius,
   AiKitDensity,
   AiKitLook,
+  AiKitLookName,
   AiKitThemeSettings,
   AiKitRadii,
   AiKitControlHeights,
@@ -1375,5 +1440,31 @@ export type {
 } from './theme/ai-kit-settings';
 export { createAiKitTheme, mergeAiKitTheme, AI_KIT_SCOPE_CLASS } from './theme/create-ai-kit-theme';
 export type { AiKitControlSize, StyledProps } from './theme/create-ai-kit-theme';
+export {
+  getAiKitLookCssVariables,
+  getAiKitLookJsonSchema,
+  getAiKitLookTheme,
+  parseAiKitLooks,
+  validateAiKitLook,
+} from './theme/ai-kit-look';
+export type {
+  AeComponentToken,
+  AiKitLookConfig,
+  AiKitTokenValues,
+  AiKitLooksParsed,
+  AiKitLookTokens,
+  AiKitLookValidation,
+  AiKitLookVirtualColor,
+} from './theme/ai-kit-look';
+export { AE_COMPONENT_TOKENS } from './theme/component-tokens';
+export type { AeComponentTokenKind, AeComponentTokenMeta } from './theme/component-tokens';
 export { AE_TOKENS } from './theme/tokens';
 export type { AeToken, AeTokenOverrides } from './theme/tokens';
+export {
+  AE_KEYFRAMES,
+  AE_TOKEN_GROUPS,
+  AE_TOKEN_KINDS,
+  AE_TOKEN_MAX_DURATION,
+  AE_TOKEN_META,
+} from './theme/token-meta';
+export type { AeTokenGroup, AeTokenKind, AeTokenMeta } from './theme/token-meta';

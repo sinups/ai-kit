@@ -85,7 +85,7 @@
   background-color: alpha(var(--mantine-color-white), 0.4);
   transition:
     background-color 150ms ease,
-    transform 150ms ease;
+    transform 150ms var(--ae-ease);
 
   @mixin hover {
     background-color: alpha(var(--mantine-color-white), 0.6);
@@ -101,6 +101,18 @@
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
   color: alpha(var(--mantine-color-white), 0.7);
+}
+
+@media (pointer: coarse) {
+  .close::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: rem(40px);
+    height: rem(40px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

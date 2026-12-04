@@ -63,4 +63,71 @@ describe('mcp/McpSettingsPanel', () => {
       restore();
     }
   });
+
+  it('clears the selection when the selected server leaves the list', async () => {
+    const onSelectedIdChange = jest.fn();
+    function Host() {
+      const [servers, setServers] = React.useState(MCP_SERVERS);
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => setServers(MCP_SERVERS.filter((item) => item.id !== 'git'))}
+          >
+            drop git
+          </button>
+          <button type="button" onClick={() => setServers(MCP_SERVERS)}>
+            restore git
+          </button>
+          <McpSettingsPanel servers={servers} onSelectedIdChange={onSelectedIdChange} />
+        </>
+      );
+    }
+    render(<Host />);
+
+    await userEvent.click(screen.getByText('git'));
+    expect(onSelectedIdChange).toHaveBeenLastCalledWith('git');
+
+    await userEvent.click(screen.getByRole('button', { name: 'drop git' }));
+    expect(onSelectedIdChange).toHaveBeenLastCalledWith(null);
+
+    await userEvent.click(screen.getByRole('button', { name: 'restore git' }));
+    expect(screen.queryByRole('heading', { name: 'git' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Search servers' })).toBeInTheDocument();
+  });
+
+  it('keeps a controlled id that has not arrived yet', async () => {
+    const onSelectedIdChange = jest.fn();
+    function Host() {
+      const [servers, setServers] = React.useState<typeof MCP_SERVERS>([]);
+      return (
+        <>
+          <button type="button" onClick={() => setServers(MCP_SERVERS)}>
+            load
+          </button>
+          <McpSettingsPanel
+            servers={servers}
+            selectedId="git"
+            onSelectedIdChange={onSelectedIdChange}
+          />
+        </>
+      );
+    }
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: 'load' }));
+    expect(onSelectedIdChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'git' })).toBeInTheDocument();
+  });
+
+  it('shows the connected summary only when the look asks or the prop is set', () => {
+    const { rerender } = render(<McpSettingsPanel servers={MCP_SERVERS} />);
+    expect(screen.getByText(/of \d+ connected/).closest('[data-summary]')).toHaveAttribute(
+      'data-summary',
+      'look'
+    );
+    rerender(<McpSettingsPanel servers={MCP_SERVERS} withSummary={false} />);
+    expect(screen.queryByText(/of \d+ connected/)).not.toBeInTheDocument();
+    rerender(<McpSettingsPanel servers={MCP_SERVERS} withSummary />);
+    expect(screen.getByText(/of \d+ connected/).closest('[data-summary]')).toBeNull();
+  });
 });

@@ -62,13 +62,14 @@ Apply the kit theme to a subtree. Render it inside your MantineProvider around t
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | theme | `MantineThemeOverride` |  | Overrides applied on top of the kit theme, for example `components.Button.defaultProps` |
-| tokens | `AeTokenOverrides` |  | `--ae-*` token values for this subtree, keys without the `--ae-` prefix; they win over settings |
+| tokens | `AiKitTokenValues` |  | `--ae-*` token values for this subtree, keys without the `--ae-` prefix; they win over settings |
+| looks | `readonly AiKitLookConfig[]` |  | Looks defined as data; the `look` setting selects one by its `name`. Each is checked with `validateAiKitLook` and a look with issues is ignored; an unknown name falls back to `default` |
 | persistKey | `string` |  | localStorage key; when set, changes made through `useAiKitTheme` are saved and restored |
 | children | `React.ReactNode` |  | Kit components; must be rendered inside the host `MantineProvider` |
 | accent | `AiKitAccent` |  | Sets `theme.primaryColor` and `theme.primaryShade`; unset keeps the host primary color |
 | radius | `AiKitRadius` |  | Sets `theme.defaultRadius` (`sharp` → xs, `default` → md, `round` → lg); kit radii follow it |
 | density | `AiKitDensity` |  | Kit control heights and paddings; `default` matches the original chat surface |
-| look | `AiKitLook` |  | `clean` draws cards with a hairline shadow instead of a border, uses translucent text colors and softer appear motion; `default` keeps the bordered look |
+| look | `AiKitLookName` |  | `modern` draws cards with a hairline shadow instead of a border, uses translucent text colors and softer appear motion; `default` keeps the bordered look; any other value selects a look from `AiKitProvider looks` by its `name` |
 | colorScheme | `MantineColorScheme` |  | Applied through Mantine `useMantineColorScheme`, so it changes the color scheme of the whole app |
 
 ### Accessibility

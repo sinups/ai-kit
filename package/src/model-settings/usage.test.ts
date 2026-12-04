@@ -2,9 +2,14 @@ import {
   formatCost,
   formatLimitValue,
   formatResetIn,
+  getDailyAverage,
+  getDisplayPercent,
   getRatio,
   getRelativePercents,
+  getTightestLimit,
   getUsageLevel,
+  getUsageShares,
+  isUnlimited,
   sortDailyUsage,
 } from './usage';
 
@@ -54,5 +59,58 @@ describe('model-settings/usage', () => {
       { date: new Date('2026-09-15'), tokens: 2 },
     ]);
     expect(days.map((day) => day.tokens)).toEqual([2, 1]);
+  });
+});
+
+describe('model-settings/usage shares and percents', () => {
+  it('keeps a whole percent away from the ends it has not reached', () => {
+    expect(getDisplayPercent(0)).toBe(0);
+    expect(getDisplayPercent(0.004)).toBe(1);
+    expect(getDisplayPercent(0.5)).toBe(50);
+    expect(getDisplayPercent(0.996)).toBe(99);
+    expect(getDisplayPercent(1)).toBe(100);
+    expect(getDisplayPercent(Number.NaN)).toBe(0);
+  });
+
+  it('picks the limit closest to its end and skips limits without one', () => {
+    const limits = [
+      { id: 'a', label: 'A', used: 10, limit: 100 },
+      { id: 'b', label: 'B', used: 9, limit: 10 },
+      { id: 'c', label: 'C', used: 500, limit: Infinity },
+      { id: 'd', label: 'D', used: 5, limit: 0 },
+    ];
+    expect(getTightestLimit(limits)?.id).toBe('b');
+    expect(getTightestLimit([limits[2]])).toBeNull();
+    expect(isUnlimited(Infinity)).toBe(true);
+    expect(isUnlimited(0)).toBe(false);
+  });
+
+  it('sorts models into shares of the total and folds the tail', () => {
+    const shares = getUsageShares(
+      [
+        { model: 'small', tokens: 10 },
+        { model: 'big', tokens: 70, cost: 7 },
+        { model: 'mid', tokens: 20, cost: 2 },
+      ],
+      'Other',
+      2
+    );
+    expect(shares.map((share) => [share.label, share.tokens, share.cost, share.rest])).toEqual([
+      ['big', 70, 7, false],
+      ['Other', 30, 2, true],
+    ]);
+    expect(shares.map((share) => share.ratio)).toEqual([0.7, 0.3]);
+    expect(getUsageShares([{ model: 'none', tokens: 0 }], 'Other')[0].ratio).toBe(0);
+    expect(getUsageShares([], 'Other')).toEqual([]);
+  });
+
+  it('averages tokens per day', () => {
+    expect(getDailyAverage([])).toBe(0);
+    expect(
+      getDailyAverage([
+        { date: '2026-09-15', tokens: 100 },
+        { date: '2026-09-16', tokens: 300 },
+      ])
+    ).toBe(200);
   });
 });

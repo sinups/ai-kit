@@ -1,4 +1,5 @@
 import React from 'react';
+import { act } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { PlanApproval } from './PlanApproval';
 
@@ -113,5 +114,113 @@ describe('message-actions/PlanApproval', () => {
       />
     );
     expect(screen.getByText('Approved · Manually approve edits')).toBeInTheDocument();
+  });
+
+  it('names the card by the plan title', () => {
+    render(<PlanApproval plan={plan} onApprove={() => {}} />);
+    expect(screen.getByRole('group', { name: 'Refactor auth' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Refactor auth' })).toBeInTheDocument();
+  });
+
+  it('returns focus to the button that opened the field on Escape and on Back', async () => {
+    render(
+      <PlanApproval
+        plan={plan}
+        onApprove={() => {}}
+        onApproveWithEdits={() => {}}
+        onReject={() => {}}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Approve with edits' }));
+    expect(screen.getByLabelText('Edits to the plan')).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: 'Approve with edits' })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reject with feedback' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: 'Reject with feedback' })).toHaveFocus();
+  });
+
+  it('keeps what was typed when the field is closed with Escape and opened again', async () => {
+    render(<PlanApproval plan={plan} onApprove={() => {}} onApproveWithEdits={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve with edits' }));
+    await userEvent.type(screen.getByLabelText('Edits to the plan'), 'Skip step 2');
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Approve with edits' }));
+    expect(screen.getByLabelText('Edits to the plan')).toHaveValue('Skip step 2');
+  });
+
+  it('sends the field with Ctrl+Enter and ignores a note of spaces', async () => {
+    const onReject = jest.fn();
+    render(<PlanApproval plan={plan} onApprove={() => {}} onReject={onReject} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Reject with feedback' }));
+    await userEvent.type(screen.getByLabelText('Why is the plan rejected?'), '   ');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    expect(onReject).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText('Why is the plan rejected?'), 'Too broad');
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    expect(onReject).toHaveBeenCalledWith('Too broad');
+    expect(await screen.findByText('Rejected')).toBeInTheDocument();
+  });
+
+  it('moves focus to the final state after a decision', async () => {
+    render(<PlanApproval plan={plan} onApprove={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const badge = await screen.findByText('Approved');
+    expect(badge.closest('[tabindex="-1"]')).toHaveFocus();
+  });
+
+  it('keeps focus on Approve while it runs and after it fails, and runs it once', async () => {
+    let fail: (reason: Error) => void = () => {};
+    const onApprove = jest.fn(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          fail = reject;
+        })
+    );
+    render(<PlanApproval plan={plan} onApprove={onApprove} onReject={() => {}} />);
+    const approve = screen.getByRole('button', { name: 'Approve' });
+
+    await userEvent.click(approve);
+    expect(approve).toHaveFocus();
+    expect(approve).toHaveAttribute('aria-disabled', 'true');
+    expect(approve).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject with feedback' })).toBeDisabled();
+    expect(screen.getByRole('group', { name: 'Refactor auth' })).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Sending the decision');
+
+    await userEvent.click(approve);
+    expect(onApprove).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      fail(new Error('Session ended'));
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Session ended');
+    expect(screen.getByRole('button', { name: 'Approve' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Approve' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('shows the empty text and the labels passed in', () => {
+    render(
+      <PlanApproval
+        plan={{ title: 'Empty' }}
+        onApprove={() => {}}
+        labels={{ empty: 'Nada', approve: 'Aprobar' }}
+      />
+    );
+    expect(screen.getByText('Nada')).toBeInTheDocument();
+    expect(screen.getByText('plan-working.md')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aprobar' })).toBeInTheDocument();
+  });
+
+  it('shows the actions when the controlled decision is null', () => {
+    render(<PlanApproval plan={plan} onApprove={() => {}} decision={null} />);
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
   });
 });

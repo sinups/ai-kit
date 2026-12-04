@@ -61,10 +61,13 @@ Show an agent in lists, headers and chat. The avatar uses the agent `icon` when 
 ### Responsive behavior
 
 - Fixed size set by `size`, `md` by default, or a number in px
-- Colors and radius follow the nearest `AiKitProvider`, in light and dark
+- In Modern the avatar is a white tile with a hairline ring and 500-weight initials in the agent color: `sm` 20 px, `md` 24 px, `lg` 40 px, set by `--ae-agent-avatar-size-*`; a numeric `size` keeps its px value
+- In Modern the radius grows with the tile – 6 px up to `md`, 8 px at `lg`, 10 px at `xl` (`--ae-agent-avatar-radius*`) – and initials never go below 10 px (`--ae-agent-avatar-min-font-size`)
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI
 
 - Pass any object with `name`, and optionally `displayName`, `color` and `icon` – a full `AgentDefinition` works
 - `icon` wins over initials; initials come from `displayName` or `name` with hyphens read as spaces
 - `color` is a Mantine color name, `gray` when omitted
+- The avatar is decorative (`aria-hidden`): its initials do not have to meet text contrast, the name next to it does

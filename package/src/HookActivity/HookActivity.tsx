@@ -1,9 +1,11 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import { Group, Stack, Text } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
 import { IconAlertTriangle, IconShieldX, IconWebhook } from '@tabler/icons-react';
 import { SpiralLoader } from '../SpiralLoader/SpiralLoader';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
-import type { HookActivityPart } from '../types';
+import type { HookActivityPart, HookActivityStatus } from '../types';
+import { cx } from '../utils/cx';
 import { formatDuration } from '../utils/format-elapsed';
 import {
   DEFAULT_HOOK_ACTIVITY_LABELS,
@@ -15,12 +17,20 @@ import classes from './HookActivity.module.css';
 export interface HookActivityProps extends Omit<HookActivityPart, 'type'> {
   /** Initial expanded state, `true` for blocked and failed hooks by default */
   defaultExpanded?: boolean;
+  /** Controlled expanded state */
+  expanded?: boolean;
+  /** Called with the new expanded state when the row is toggled or opens on a block or failure */
+  onExpandedChange?: (expanded: boolean) => void;
   /** Overrides of the default English labels */
   labels?: Partial<HookActivityLabels>;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
   style?: React.CSSProperties;
+}
+
+function isProblemStatus(status: HookActivityStatus) {
+  return status === 'blocked' || status === 'error';
 }
 
 /** Hooks run for an event: running, finished, blocked with a reason, or failed */
@@ -30,6 +40,8 @@ export const HookActivity = memo(function HookActivity({
   hooks = [],
   reason,
   defaultExpanded,
+  expanded,
+  onExpandedChange,
   labels,
   className,
   style,
@@ -38,16 +50,33 @@ export const HookActivity = memo(function HookActivity({
     ...DEFAULT_HOOK_ACTIVITY_LABELS,
     ...labels,
   });
-  const isProblem = status === 'blocked' || status === 'error';
+  const isProblem = isProblemStatus(status);
   const hasDetails = Boolean(reason) || hooks.length > 0;
+  const [open, setOpen] = useUncontrolled({
+    value: expanded,
+    defaultValue: defaultExpanded ?? isProblem,
+    finalValue: false,
+    onChange: onExpandedChange,
+  });
+  const previousStatus = useRef(status);
 
-  let icon: React.ReactNode = <IconWebhook size={12} aria-hidden />;
+  useEffect(() => {
+    const wasProblem = isProblemStatus(previousStatus.current);
+    previousStatus.current = status;
+    if (isProblem && !wasProblem && defaultExpanded === undefined && !open) {
+      setOpen(true);
+    }
+  }, [status]);
+
+  let icon: React.ReactNode = <IconWebhook size={12} aria-hidden className={classes.icon} />;
   if (status === 'running') {
     icon = <SpiralLoader size={12} />;
   } else if (status === 'blocked') {
-    icon = <IconShieldX size={12} color="var(--ae-warning)" aria-hidden />;
+    icon = <IconShieldX size={12} color="var(--ae-warning)" aria-hidden className={classes.icon} />;
   } else if (status === 'error') {
-    icon = <IconAlertTriangle size={12} color="var(--ae-danger)" aria-hidden />;
+    icon = (
+      <IconAlertTriangle size={12} color="var(--ae-danger)" aria-hidden className={classes.icon} />
+    );
   }
 
   return (
@@ -57,8 +86,9 @@ export const HookActivity = memo(function HookActivity({
       completeLabel={title}
       isAnimating={status === 'running'}
       expandable={hasDetails && status !== 'running'}
-      defaultOpen={defaultExpanded ?? isProblem}
-      className={className}
+      expanded={open}
+      onToggleExpand={() => setOpen(!open)}
+      className={cx(classes.root, className)}
       style={style}
       data-hook-status={status}
     >
@@ -75,11 +105,11 @@ export const HookActivity = memo(function HookActivity({
         {hooks.map((hook, index) => (
           <Stack key={`${hook.name}-${index}`} gap={0}>
             <Group gap="xs" wrap="nowrap">
-              <Text size="xs" ff="monospace" truncate="end" miw={0}>
+              <Text size="xs" ff="monospace" truncate="end" miw={0} title={hook.name}>
                 {hook.name}
               </Text>
               {hook.durationMs !== undefined && (
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="dimmed" className={classes.duration}>
                   {formatDuration(hook.durationMs)}
                 </Text>
               )}

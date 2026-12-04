@@ -96,6 +96,8 @@ const message: ChatMessage = {
 
 - The bubble is right-aligned and takes up to 95% of the column; long words break
 - Thumbnails are capped at 184 × 120px
+- In the Modern look the bubble is a quiet well: 8px corners, 6px × 10px padding and a hairline ring; attached images lose the grey frame and sit on the card shadow with 8px corners
+- In forced colors the bubble keeps an outline, so it stays visible without its fill
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -103,4 +105,4 @@ const message: ChatMessage = {
 - Pass a `ChatMessage` with `text` and `file` parts; legacy `experimental_attachments` images are read too
 - `longMessageThreshold` collapses long pasted text to its head and tail; `true` uses 2000 characters or 30 lines
 - Pass `commands` so `/review src/auth` shows as a chip; unknown `/…` text stays plain
-- Renders nothing when the message has no text, images or files
+- Renders nothing when the message has no text, images or files; text of only spaces counts as no text

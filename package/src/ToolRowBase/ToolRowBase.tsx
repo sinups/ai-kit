@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { Box, BoxProps, ElementProps, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import { useMinDisplayTime } from '../hooks/use-min-display-time';
+import { VisuallyHiddenStatus } from '../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { TextShimmer } from '../TextShimmer/TextShimmer';
 import { cx } from '../utils/cx';
 import classes from './ToolRowBase.module.css';
@@ -29,6 +30,8 @@ export interface ToolRowBaseProps extends BoxProps, ElementProps<'div', 'childre
   /** Initial expanded state in uncontrolled mode */
   defaultOpen?: boolean;
   onToggleExpand?: () => void;
+  /** Text a screen reader announces politely when it changes, such as the finished label; an empty string stays silent */
+  announcement?: string;
   children?: React.ReactNode;
 }
 
@@ -46,6 +49,7 @@ export function ToolRowBase({
   expanded,
   defaultOpen = false,
   onToggleExpand,
+  announcement,
   children,
   className,
   ...others
@@ -84,6 +88,7 @@ export function ToolRowBase({
         {detail && (
           <span
             className={classes.detail}
+            title={detail}
             data-lines={detailLines > 1 ? detailLines : undefined}
             style={
               detailLines > 1
@@ -104,10 +109,14 @@ export function ToolRowBase({
     </div>
   );
 
+  const liveRegion =
+    announcement === undefined ? null : <VisuallyHiddenStatus>{announcement}</VisuallyHiddenStatus>;
+
   if (!expandable) {
     return (
       <Box className={cx(classes.root, className)} {...others}>
         {row}
+        {liveRegion}
       </Box>
     );
   }
@@ -136,6 +145,7 @@ export function ToolRowBase({
       >
         <div className={classes.disclosureContent}>{children}</div>
       </div>
+      {liveRegion}
     </Box>
   );
 }

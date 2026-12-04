@@ -128,13 +128,16 @@ InlineFlow.play = async ({
   const page = within(canvasElement.ownerDocument.body);
 
   await userEvent.click(canvas.getByRole('button', { name: 'Reasoning effort: Medium' }));
-  await userEvent.click(await page.findByRole('menuitem', { name: /Extended thinking/ }));
+  await userEvent.click(await page.findByRole('menuitemcheckbox', { name: /Extended thinking/ }));
   await expect(args.onThinkingChange).toHaveBeenCalledWith(true);
   await waitFor(() =>
-    expect(page.getByRole('switch', { name: 'Extended thinking' })).toBeChecked()
+    expect(page.getByRole('menuitemcheckbox', { name: /Extended thinking/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
   );
 
-  await userEvent.click(page.getByRole('menuitem', { name: /High/ }));
+  await userEvent.click(page.getByRole('menuitemradio', { name: /High/ }));
   await expect(args.onChange).toHaveBeenCalledWith('high');
   await expect(
     await canvas.findByRole('button', { name: 'Reasoning effort: High' })

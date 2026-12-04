@@ -5,6 +5,12 @@ import type { ChatMessage, ToolRendererSlotProps } from '../types';
 import { MessageList } from './MessageList';
 import { ToolApprovalsProvider } from '../approvals/approval-context';
 
+function wholeText(text: string) {
+  return (_: string, element: Element | null) =>
+    element?.textContent === text &&
+    !Array.from(element.children).some((child) => child.textContent === text);
+}
+
 const messages: ChatMessage[] = [
   {
     id: 'u1',
@@ -19,6 +25,14 @@ const messages: ChatMessage[] = [
 ];
 
 describe('MessageList/MessageList', () => {
+  it('lets the keyboard reach the copy button of a message', async () => {
+    render(<MessageList messages={messages} status="ready" />);
+    const copy = screen.getAllByRole('button', { name: 'Copy message' }).at(-1)!;
+    expect(copy).not.toHaveAttribute('tabindex', '-1');
+    copy.focus();
+    expect(copy).toHaveFocus();
+  });
+
   it('never folds a pending approval into a collapsed tool run', () => {
     const withTools: ChatMessage[] = [
       {
@@ -157,7 +171,7 @@ describe('MessageList/MessageList', () => {
       ...messages,
     ];
     render(<MessageList messages={compacted} status="ready" />);
-    expect(screen.getByText('History summarized · 90k → 4k tokens')).toBeInTheDocument();
+    expect(screen.getByText(wholeText('History summarized\u00a0· 90k → 4k tokens'))).toBeInTheDocument();
     expect(screen.queryByText('hidden system prompt')).not.toBeInTheDocument();
   });
   it('renders message actions instead of the copy toolbar when messageActions is set', async () => {
@@ -328,7 +342,7 @@ describe('MessageList/MessageList', () => {
     ];
     render(<MessageList messages={feed} status="ready" />);
     expect(screen.getByText('Read')).toBeInTheDocument();
-    expect(screen.getByText('Took 2m 3s · 40k / 100k')).toBeInTheDocument();
+    expect(screen.getByText(wholeText('Took 2m 3s · 40k / 100k'))).toBeInTheDocument();
     expect(screen.getByText('Ran 1 Stop hook')).toBeInTheDocument();
   });
 

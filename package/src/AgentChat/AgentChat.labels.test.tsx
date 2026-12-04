@@ -172,11 +172,24 @@ const RUSSIAN_TOOLS: Partial<AgentChatLabels> = {
     expand: 'Показать всё',
     collapse: 'Свернуть',
   },
+  diffView: {
+    added: 'Добавлено',
+    removed: 'Удалено',
+    changes: 'Изменения',
+    noChanges: 'Без изменений',
+  },
   searchTool: {
     searching: 'Ищу…',
     found: (count) => `Найдено: ${count}`,
     searchedFor: 'Искали',
     unknownQuery: 'поиск…',
+  },
+  todoTool: {
+    listLabel: 'Задачи',
+    statusCompleted: 'Готово',
+    statusInProgress: 'В работе',
+    statusPending: 'Не начато',
+    progress: (completed, total) => `${completed} из ${total} готово`,
   },
 };
 

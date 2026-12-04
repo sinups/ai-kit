@@ -70,4 +70,116 @@ describe('Markdown/Markdown', () => {
     );
     expect(container.querySelector('pre')).toHaveAttribute('data-wrap', 'true');
   });
+
+  it('renders headings of six levels, a quote, a rule and inline code', () => {
+    const { container } = render(
+      <Markdown
+        content={
+          '# One\n\n## Two\n\n##### Five\n\n###### Six\n\n> Quoted\n\n---\n\nRun `yarn test` now'
+        }
+      />
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'One' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Two' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 5, name: 'Five' }).className).not.toBe('');
+    expect(screen.getByRole('heading', { level: 6, name: 'Six' }).className).not.toBe('');
+    expect(container.querySelector('blockquote')).toHaveTextContent('Quoted');
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+    expect(screen.getByText('yarn test').tagName).toBe('CODE');
+  });
+
+  it('keeps nested lists inside their item', () => {
+    render(<Markdown content={'- parent\n  - child one\n  - child two\n- sibling'} />);
+    const lists = screen.getAllByRole('list');
+    expect(lists).toHaveLength(2);
+    expect(lists[1].closest('li')).toHaveTextContent('parent');
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('gives an image a class that keeps it inside the answer', () => {
+    render(<Markdown content="![Chart](https://example.com/chart.png)" />);
+    const image = screen.getByRole('img', { name: 'Chart' });
+    expect(image).toHaveAttribute('src', 'https://example.com/chart.png');
+    expect(image.className).not.toBe('');
+  });
+
+  it('renders task list marks that cannot be toggled from the keyboard', () => {
+    render(<Markdown content={'- [x] done\n- [ ] todo'} />);
+    const marks = screen.getAllByRole('checkbox');
+    expect(marks).toHaveLength(2);
+    expect(marks[0]).toBeChecked();
+    expect(marks[1]).not.toBeChecked();
+    expect(marks[0]).toHaveAttribute('tabindex', '-1');
+    expect(marks[0]).toHaveAttribute('readonly');
+  });
+
+  it('hides the copy button with controls.code set to false', () => {
+    render(<Markdown content={'```ts\nconst a = 1;\n```'} controls={{ code: false }} />);
+    expect(screen.getByText('const a = 1;')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy code' })).toBeNull();
+  });
+
+  it('reports a click on an ordinary link and lets the handler cancel it', async () => {
+    const onLinkClick = jest.fn((_href: string, event: React.MouseEvent) => event.preventDefault());
+    render(<Markdown content="Read the [guide](/guide)" onLinkClick={onLinkClick} />);
+    await userEvent.click(screen.getByRole('link', { name: 'guide' }));
+    expect(onLinkClick).toHaveBeenCalledTimes(1);
+    expect(onLinkClick.mock.calls[0][0]).toBe('/guide');
+    expect(onLinkClick.mock.calls[0][1].defaultPrevented).toBe(true);
+  });
+
+  it('marks the root for high text contrast only when asked', () => {
+    const { container, rerender } = render(<Markdown content="Text" />);
+    expect(container.querySelector('[data-contrast]')).toBeNull();
+    rerender(
+      <>
+        <Markdown content="Text" textContrast="high" />
+      </>
+    );
+    expect(container.querySelector('[data-contrast="high"]')).toHaveTextContent('Text');
+  });
+
+  it('sets neither aria-busy nor a caret on a finished answer', () => {
+    const { container } = render(<Markdown content="Text" streamingCaret />);
+    expect(container.querySelector('[aria-busy], [data-caret], [data-streaming]')).toBeNull();
+  });
+
+  describe('a table wider than the answer', () => {
+    const scrollWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollWidth');
+    const clientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth');
+
+    beforeEach(() => {
+      Object.defineProperty(Element.prototype, 'scrollWidth', {
+        configurable: true,
+        get: () => 640,
+      });
+      Object.defineProperty(Element.prototype, 'clientWidth', {
+        configurable: true,
+        get: () => 320,
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(Element.prototype, 'scrollWidth', scrollWidth!);
+      Object.defineProperty(Element.prototype, 'clientWidth', clientWidth!);
+    });
+
+    it('becomes a named region that takes focus', () => {
+      render(<Markdown content={WIDE_TABLE} />);
+      const region = screen.getByRole('region', { name: 'Table' });
+      expect(region).toHaveAttribute('tabindex', '0');
+      expect(region.querySelector('table')).toBeInTheDocument();
+    });
+
+    it('takes its name from labels.table', () => {
+      render(<Markdown content={WIDE_TABLE} labels={{ table: 'Таблица' }} />);
+      expect(screen.getByRole('region', { name: 'Таблица' })).toBeInTheDocument();
+    });
+  });
+
+  it('leaves a table that fits out of the tab order', () => {
+    const { container } = render(<Markdown content={WIDE_TABLE} />);
+    expect(container.querySelector('[tabindex]')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
+  });
 });

@@ -136,11 +136,17 @@ function ExportDialogBody({
         {toggle('includeTimestamps', text.includeTimestamps)}
       </Stack>
       <Stack gap={4}>
-        <Text size="xs" fw={500} c="dimmed">
+        <Text size="xs" fw={500} className={classes.label}>
           {text.preview}
         </Text>
-        <ScrollArea.Autosize mah={previewHeight} type="auto">
-          <Code block aria-label={text.preview} className={classes.preview}>
+        <ScrollArea.Autosize mah={previewHeight} type="auto" className={classes.previewFrame}>
+          <Code
+            block
+            role="region"
+            tabIndex={0}
+            aria-label={text.preview}
+            className={classes.preview}
+          >
             {result.content}
           </Code>
         </ScrollArea.Autosize>

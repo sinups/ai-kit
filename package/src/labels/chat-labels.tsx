@@ -3,6 +3,7 @@ import { mergeLabels, sameLabels } from '../utils/merge-labels';
 import type { ErrorMessageLabels } from '../ErrorMessage/ErrorMessage';
 import type { ToolPartRowLabels } from '../rows/ToolPartRow';
 import type { BashToolLabels } from '../tools/BashTool';
+import type { DiffViewLabels } from '../tools/DiffView';
 import type { EditToolLabels } from '../tools/EditTool';
 import type { McpToolLabels } from '../tools/McpTool';
 import type { PlanToolLabels } from '../tools/PlanTool';
@@ -12,6 +13,7 @@ import type { ToolCardLabels } from '../tools/tool-card-labels';
 import type { ToolTitleLabels } from '../tools/tool-registry';
 import type { TodoToolLabels } from '../tools/todo-utils';
 import type { ToolGroupLabels } from '../tools/ToolGroup';
+import type { SubagentToolLabels } from '../tools/SubagentTool';
 import type { TurnSummaryLabels } from '../TurnSummary/turn-summary';
 import type { ThinkingToolLabels } from '../tools/ThinkingTool';
 import type { DurationUnits } from '../utils/format-elapsed';
@@ -36,6 +38,8 @@ export interface ChatComponentLabels {
   bashTool: Partial<BashToolLabels>;
   /** Diff card of `Edit` and `Write` */
   editTool: Partial<EditToolLabels>;
+  /** Line diff inside the `Edit` and `Write` cards: hidden prefixes of added and removed lines */
+  diffView: Partial<DiffViewLabels>;
   /** Result rows of `WebSearch`, `Grep` and `Glob` */
   searchTool: Partial<SearchToolLabels>;
   /** Checklist of `TodoWrite` */
@@ -44,6 +48,8 @@ export interface ChatComponentLabels {
   planTool: Partial<PlanToolLabels>;
   /** Nested steps of `Task` and `Agent` groups */
   toolGroup: Partial<ToolGroupLabels>;
+  /** Row label of `SubagentTool`: running, completed, interrupted */
+  subagentTool: Partial<SubagentToolLabels>;
   /** Thinking row: while the model thinks and once it is done, `Thought for 4s` */
   thinkingTool: Partial<ThinkingToolLabels>;
   /** Units of every duration in the transcript: turn summary, working line, running calls */

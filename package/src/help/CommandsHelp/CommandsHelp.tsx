@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
 import {
   Box,
   CloseButton,
@@ -21,6 +21,7 @@ import {
   SHORTCUT_SEARCH_KEYS,
 } from '../commands-help';
 import type { CommandHelpItem, ShortcutHelpItem } from '../types';
+import classes from './CommandsHelp.module.css';
 
 export interface CommandsHelpLabels {
   commands: string;
@@ -61,7 +62,7 @@ export interface CommandsHelpProps {
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
   return (
-    <Text size="xs" fw={500} c="dimmed" px="sm">
+    <Text size="xs" fw={500} className={classes.groupTitle}>
       {children}
     </Text>
   );
@@ -69,12 +70,16 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
 
 function CommandBody({ command }: { command: CommandHelpItem }) {
   return (
-    <Stack gap={2} miw={0}>
-      <Group gap="xs" wrap="wrap">
-        <Code>{formatCommandUsage(command)}</Code>
-        {command.shortcut && <ShortcutHint keys={command.shortcut} />}
+    <Stack gap={2} miw={0} className={classes.body}>
+      <Group gap="xs" wrap="wrap" className={classes.head}>
+        <Code className={classes.usage}>{formatCommandUsage(command)}</Code>
+        {command.shortcut && (
+          <span className={classes.hint}>
+            <ShortcutHint keys={command.shortcut} />
+          </span>
+        )}
       </Group>
-      <Text size="sm" c="dimmed">
+      <Text size="sm" c="dimmed" className={classes.description}>
         {command.description}
       </Text>
     </Stack>
@@ -94,6 +99,7 @@ export const CommandsHelp = memo(function CommandsHelp({
   const labels = { ...DEFAULT_COMMANDS_HELP_LABELS, ...labelsProp };
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<HelpTab>(defaultTab);
+  const searchRef = useRef<HTMLInputElement>(null);
   const commandResults = useFuzzySearch({ items: commands, keys: COMMAND_SEARCH_KEYS, query });
   const shortcutResults = useFuzzySearch({ items: shortcuts, keys: SHORTCUT_SEARCH_KEYS, query });
   const isSearching = query.trim().length > 0;
@@ -113,7 +119,7 @@ export const CommandsHelp = memo(function CommandsHelp({
     commandItems.length === 0 ? (
       noResults
     ) : (
-      <Stack gap="md">
+      <Stack gap="md" className={classes.groups}>
         {(isSearching
           ? [{ group: undefined, items: commandItems }]
           : groupHelpItems(commandItems)
@@ -130,7 +136,7 @@ export const CommandsHelp = memo(function CommandsHelp({
                   onClick={() => onCommandSelect(command)}
                 />
               ) : (
-                <Box key={command.name} px="sm" py={6}>
+                <Box key={command.name} className={classes.row}>
                   <CommandBody command={command} />
                 </Box>
               )
@@ -145,7 +151,7 @@ export const CommandsHelp = memo(function CommandsHelp({
     shortcutItems.length === 0 ? (
       noResults
     ) : (
-      <Stack gap="md">
+      <Stack gap="md" className={classes.groups}>
         {(isSearching
           ? [{ group: undefined, items: shortcutItems }]
           : groupHelpItems(shortcutItems)
@@ -158,10 +164,9 @@ export const CommandsHelp = memo(function CommandsHelp({
                 justify="space-between"
                 wrap="nowrap"
                 gap="sm"
-                px="sm"
-                py={6}
+                className={classes.row}
               >
-                <Text size="sm" miw={0}>
+                <Text size="sm" miw={0} className={classes.shortcutLabel}>
                   {shortcut.description}
                 </Text>
                 <ShortcutHint keys={shortcut.keys} />
@@ -174,13 +179,21 @@ export const CommandsHelp = memo(function CommandsHelp({
 
   const search = (
     <TextInput
+      ref={searchRef}
       aria-label={labels.search}
       placeholder={labels.search}
       value={query}
       leftSection={<IconSearch size={16} />}
       rightSection={
         query ? (
-          <CloseButton size="sm" aria-label={labels.clearSearch} onClick={() => setQuery('')} />
+          <CloseButton
+            size="sm"
+            aria-label={labels.clearSearch}
+            onClick={() => {
+              setQuery('');
+              searchRef.current?.focus();
+            }}
+          />
         ) : undefined
       }
       onChange={(event) => setQuery(event.currentTarget.value)}
@@ -202,10 +215,20 @@ export const CommandsHelp = memo(function CommandsHelp({
       <Tabs value={tab} onChange={(value) => value && setTab(value as HelpTab)}>
         <Tabs.List>
           <Tabs.Tab value="commands" leftSection={<IconSlash size={14} />}>
-            {labels.commands} ({commandItems.length})
+            {labels.commands}{' '}
+            <span className={classes.count}>
+              <span className={classes.countParen}>(</span>
+              {commandItems.length}
+              <span className={classes.countParen}>)</span>
+            </span>
           </Tabs.Tab>
           <Tabs.Tab value="shortcuts" leftSection={<IconKeyboard size={14} />}>
-            {labels.shortcuts} ({shortcutItems.length})
+            {labels.shortcuts}{' '}
+            <span className={classes.count}>
+              <span className={classes.countParen}>(</span>
+              {shortcutItems.length}
+              <span className={classes.countParen}>)</span>
+            </span>
           </Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="commands" pt="xs">

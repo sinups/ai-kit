@@ -145,4 +145,16 @@ describe('skills/SkillsSettingsPanel', () => {
       expect(screen.getByRole('heading', { name: 'code-review' })).toBeInTheDocument()
     );
   });
+
+  it('starts from defaultSelectedId and formats dates in the given locale', () => {
+    const skill = fixtureSkills.find((item) => item.updatedAt !== undefined)!;
+    render(
+      <SkillsSettingsPanel skills={fixtureSkills} defaultSelectedId={skill.id} locale="de-DE" />
+    );
+    expect(screen.getByRole('heading', { name: skill.name })).toBeInTheDocument();
+    const expected = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' }).format(
+      new Date(skill.updatedAt!)
+    );
+    expect(screen.getByText(expected)).toBeInTheDocument();
+  });
 });

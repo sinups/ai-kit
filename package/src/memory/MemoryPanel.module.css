@@ -1,0 +1,17 @@
+:global(.ae-kit) .create {
+  background: var(--ae-memory-panel-create-bg, var(--button-bg));
+  color: var(--ae-memory-panel-create-color, var(--button-color));
+
+  @mixin hover {
+    &:where(:not([data-loading], :disabled, [data-disabled])) {
+      background: var(--ae-memory-panel-create-hover-bg, var(--button-hover));
+      color: var(--ae-memory-panel-create-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-memory-panel-create-bg: transparent;
+  --ae-memory-panel-create-color: var(--ae-fg-muted);
+  --ae-memory-panel-create-hover-bg: var(--ae-hover);
+}

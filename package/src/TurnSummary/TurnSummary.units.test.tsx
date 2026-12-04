@@ -16,6 +16,6 @@ describe('TurnSummary units', () => {
       </ChatLabelsProvider>
     );
 
-    expect(screen.getByText('Заняло 11 с')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Заняло 11 с$/);
   });
 });

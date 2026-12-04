@@ -1,0 +1,43 @@
+.root {
+  padding: var(--ae-memory-file-detail-padding, var(--mantine-spacing-md));
+}
+
+.tile {
+  display: var(--ae-memory-file-detail-tile-display, contents);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--ae-memory-file-detail-tile-size, auto);
+  height: var(--ae-memory-file-detail-tile-size, auto);
+  border-radius: var(--ae-memory-file-detail-tile-radius, 0);
+  background-color: var(--ae-memory-file-detail-tile-bg, transparent);
+  box-shadow: var(--ae-memory-file-detail-tile-shadow, none);
+}
+
+:global(.ae-kit) .icon {
+  width: var(--ae-memory-file-detail-icon-size, rem(20px));
+  height: var(--ae-memory-file-detail-icon-size, rem(20px));
+  color: var(--ae-memory-file-detail-icon-color, var(--mantine-color-dimmed));
+}
+
+:global(.ae-kit) .root .title {
+  font-size: var(--ae-memory-file-detail-title-font-size, var(--title-fz));
+  line-height: var(--ae-memory-file-detail-title-line-height, var(--title-lh));
+  font-weight: var(--ae-memory-file-detail-title-font-weight, var(--title-fw));
+  color: var(--ae-memory-file-detail-title-color, var(--ae-fg-muted));
+}
+
+:global(.ae-look-modern) {
+  --ae-memory-file-detail-padding: var(--mantine-spacing-lg);
+  --ae-memory-file-detail-tile-display: inline-flex;
+  --ae-memory-file-detail-tile-size: var(--ae-tile-size);
+  --ae-memory-file-detail-tile-radius: var(--ae-tile-radius);
+  --ae-memory-file-detail-tile-bg: var(--ae-tile-bg);
+  --ae-memory-file-detail-tile-shadow: var(--ae-tile-shadow);
+  --ae-memory-file-detail-icon-size: var(--ae-tile-icon-size);
+  --ae-memory-file-detail-icon-color: var(--ae-icon-idle);
+  --ae-memory-file-detail-title-font-size: rem(15px);
+  --ae-memory-file-detail-title-line-height: rem(24px);
+  --ae-memory-file-detail-title-font-weight: 500;
+  --ae-memory-file-detail-title-color: var(--ae-fg);
+}

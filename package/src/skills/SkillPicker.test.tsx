@@ -46,4 +46,20 @@ describe('skills/SkillPicker', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Skills' }), 'qqqq');
     expect(await screen.findByText('No skills found')).toBeInTheDocument();
   });
+
+  it('opens the options on click when enabled', async () => {
+    const { container } = render(
+      <SkillPicker label="Skills" skills={skills} value={[]} onChange={() => {}} />
+    );
+    await userEvent.click(container.querySelector('.mantine-PillsInput-input')!);
+    expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  });
+
+  it('does not open the options when disabled', async () => {
+    const { container } = render(
+      <SkillPicker label="Skills" skills={skills} value={[]} onChange={() => {}} disabled />
+    );
+    await userEvent.click(container.querySelector('.mantine-PillsInput-input')!);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
 });

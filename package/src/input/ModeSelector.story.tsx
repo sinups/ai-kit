@@ -72,7 +72,7 @@ export const PickByDigitFlow = {
   render: () => <Demo />,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Select mode' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Select mode: Ask before edits' }));
     await userEvent.keyboard('3');
     await expect(canvas.getByText('Selected: plan')).toBeInTheDocument();
   },

@@ -98,6 +98,7 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 ### Responsive behavior
 
 - The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis
+- Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

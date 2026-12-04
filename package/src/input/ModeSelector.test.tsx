@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import { ModeSelector } from './ModeSelector';
 
 const modes = [
@@ -11,10 +11,10 @@ const modes = [
 describe('input/ModeSelector', () => {
   it('takes the trigger name from labels', () => {
     const { rerender } = render(<ModeSelector modes={modes} defaultValue="agent" />);
-    expect(screen.getByRole('button', { name: 'Select mode' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Select mode: Agent' })).toBeInTheDocument();
 
     rerender(<ModeSelector modes={modes} defaultValue="agent" labels={{ trigger: 'Modus' }} />);
-    expect(screen.getByRole('button', { name: 'Modus' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Modus: Agent' })).toBeInTheDocument();
   });
 
   it('shrinks to an icon button that names the mode it stands for', async () => {
@@ -41,14 +41,14 @@ describe('input/ModeSelector', () => {
   it('keeps the name on the button when the mode has no icon', () => {
     render(<ModeSelector modes={modes} defaultValue="agent" trigger="icon" />);
 
-    const button = screen.getByRole('button', { name: 'Select mode' });
+    const button = screen.getByRole('button', { name: 'Select mode: Agent' });
     expect(button).not.toHaveAttribute('data-compact');
     expect(button).toHaveTextContent('Agent');
   });
 
   it('keeps the plain menu unless a title, badges or shortcuts are asked for', async () => {
     render(<ModeSelector modes={modes} defaultValue="agent" />);
-    await userEvent.click(screen.getByRole('button', { name: 'Select mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Select mode: Agent' }));
 
     expect(screen.getByText('Plan')).toBeInTheDocument();
     expect(screen.queryByText('1')).toBeNull();
@@ -73,7 +73,7 @@ describe('input/ModeSelector', () => {
         labels={{ title: 'Режим' }}
       />
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Select mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Select mode: Спрашивать' }));
 
     expect(screen.getByText('Режим')).toBeInTheDocument();
     expect(screen.getByText('По умолчанию')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('input/ModeSelector', () => {
     const onChange = jest.fn();
     render(<ModeSelector modes={modes} defaultValue="agent" shortcuts onChange={onChange} />);
 
-    const trigger = screen.getByRole('button', { name: 'Select mode' });
+    const trigger = screen.getByRole('button', { name: 'Select mode: Agent' });
     fireEvent.keyDown(trigger, { key: '2' });
     expect(onChange).not.toHaveBeenCalled();
 
@@ -104,7 +104,7 @@ describe('input/ModeSelector', () => {
   it('picks a mode by its digit from inside the menu and names the shortcut', async () => {
     const onChange = jest.fn();
     render(<ModeSelector modes={modes} defaultValue="agent" shortcuts onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Select mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Select mode: Agent' }));
     const option = screen.getByRole('button', { name: /Plan/ });
     expect(option).toHaveAttribute('aria-keyshortcuts', '2');
 
@@ -123,7 +123,7 @@ describe('input/ModeSelector', () => {
         <ModeSelector modes={modes} defaultValue="agent" shortcuts onChange={onChange} />
       </>
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Select mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Select mode: Agent' }));
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'editor' }), { key: '2' });
     fireEvent.keyDown(screen.getByRole('combobox', { name: 'size' }), { key: '2' });
     expect(onChange).not.toHaveBeenCalled();
@@ -137,9 +137,31 @@ describe('input/ModeSelector', () => {
         <ModeSelector modes={modes} defaultValue="agent" shortcuts onChange={onChange} />
       </>
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Select mode' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Select mode: Agent' }));
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'composer' }), { key: '2' });
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('walks the modes with the arrow keys and marks the current one', async () => {
+    const onChange = jest.fn();
+    render(<ModeSelector modes={modes} defaultValue="agent" onChange={onChange} />);
+    const trigger = screen.getByRole('button', { name: 'Select mode: Agent' });
+
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const agent = await screen.findByRole('button', { name: 'Agent' });
+    expect(agent).toHaveAttribute('aria-current', 'true');
+    await waitFor(() => expect(agent).toHaveFocus());
+
+    await userEvent.keyboard('{ArrowDown}');
+    const plan = screen.getByRole('button', { name: 'Plan' });
+    expect(plan).toHaveFocus();
+    expect(plan).not.toHaveAttribute('aria-current');
+
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('plan');
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 });

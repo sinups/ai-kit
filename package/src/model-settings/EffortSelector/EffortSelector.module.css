@@ -1,3 +1,38 @@
 .measured[data-measuring] {
   visibility: hidden;
 }
+
+.measured[data-segments] {
+  width: var(--ae-effort-selector-control-width, auto);
+  max-width: 100%;
+}
+
+.measured[data-segments] .segment {
+  flex: var(--ae-effort-selector-segment-flex, 1);
+}
+
+.measured + .description {
+  margin-top: var(--ae-effort-selector-description-gap, rem(6px));
+  line-height: var(--ae-effort-selector-description-line-height, var(--mantine-line-height-xs));
+}
+
+.measured + .description:empty {
+  margin-top: 0;
+}
+
+.menuDropdown {
+  --_menu-width: var(--ae-effort-selector-menu-width, rem(260px));
+
+  max-width: calc(100vw - var(--mantine-spacing-md));
+}
+
+.menuIndicator[data-checked] {
+  display: none;
+}
+
+:global(.ae-look-modern) {
+  --ae-effort-selector-control-width: fit-content;
+  --ae-effort-selector-segment-flex: 0 0 auto;
+  --ae-effort-selector-menu-width: max-content;
+  --ae-effort-selector-description-line-height: var(--ae-line-height-xs);
+}

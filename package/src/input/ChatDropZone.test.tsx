@@ -72,6 +72,47 @@ describe('input/ChatDropZone', () => {
   });
 });
 
+describe('input/ChatDropZone disabled', () => {
+  it('keeps the browser from opening a file dropped on a disabled chat', () => {
+    const { onFiles } = renderZone({ disabled: true });
+    const chat = screen.getByTestId('chat');
+    const over = files(png);
+    expect(fireEvent.dragOver(chat, over)).toBe(false);
+    expect(over.dataTransfer.dropEffect).toBe('none');
+    expect(fireEvent.drop(chat, files(png))).toBe(false);
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(fireEvent.dragOver(chat, { dataTransfer: { types: ['text/plain'], files: [] } })).toBe(
+      true
+    );
+  });
+});
+
+describe('input/ChatDropZone disabled with a drop target inside', () => {
+  it('leaves the drop to a child that accepted it', () => {
+    const onFiles = jest.fn();
+    const onChildDrop = jest.fn((event: React.DragEvent) => event.preventDefault());
+    render(
+      <ChatDropZone onFiles={onFiles} disabled>
+        <div
+          data-testid="own-zone"
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+          }}
+          onDrop={onChildDrop}
+        />
+      </ChatDropZone>
+    );
+    const zone = screen.getByTestId('own-zone');
+    const over = files(png);
+    fireEvent.dragOver(zone, over);
+    expect(over.dataTransfer.dropEffect).toBe('copy');
+    fireEvent.drop(zone, files(png));
+    expect(onChildDrop).toHaveBeenCalledTimes(1);
+    expect(onFiles).not.toHaveBeenCalled();
+  });
+});
+
 describe('input/ChatDropZone reset', () => {
   it('drops the overlay when it gets disabled mid-drag', () => {
     const onFiles = jest.fn();

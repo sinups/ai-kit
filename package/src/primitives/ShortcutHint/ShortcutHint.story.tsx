@@ -78,11 +78,11 @@ RenderFlow.play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   const canvas = within(canvasElement);
   const keysOf = (label: string) => {
     const row = canvas.getByText(label).parentElement as HTMLElement;
-    return Array.from(row.querySelectorAll('kbd')).map((node) => node.textContent);
+    return Array.from(row.querySelectorAll('kbd kbd')).map((node) => node.textContent);
   };
   const separatorsOf = (label: string) =>
     within(canvas.getByText(label).parentElement as HTMLElement).queryAllByText('+', {
-      selector: 'p, span',
+      selector: 'span[aria-hidden]',
     }).length;
 
   await expect(keysOf('macOS')).toEqual(['⌘', '⇧', 'P']);

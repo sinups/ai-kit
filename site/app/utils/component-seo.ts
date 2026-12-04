@@ -129,12 +129,17 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
       "shimmer UI",
     ],
   },
+  Spinner: {
+    description:
+      "Spinner is a small ring for work with a clear subject: saving, uploading or running a tool. It takes the text colour and stands still under reduced motion.",
+    keywords: ["spinner component React", "loading ring", "Mantine loader alternative"],
+  },
   SpiralLoader: {
     description:
-      "SpiralLoader is a Lottie-based waiting animation tuned for agent pauses - tool prep, long plans, or approval gates.",
+      "SpiralLoader is the mark of a thinking assistant: a short squiggle that runs along a curve. Put it before a word such as Thinking while the agent prepares a tool, a long plan or an approval.",
     keywords: [
       "SpiralLoader component",
-      "Lottie loader React",
+      "thinking indicator React",
       "agent loading animation",
     ],
   },
@@ -182,7 +187,7 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
   },
   PlanTool: {
     description:
-      "PlanTool renders an agent's plan with a summary, numbered steps, and an explicit approve/reject interaction - gate risky rollouts behind human review.",
+      "PlanTool is the plan file card for tool-PlanWrite parts: title, collapsible Markdown summary and one Approve button - gate risky rollouts behind human review.",
     keywords: [
       "PlanTool component",
       "agent plan UI",
@@ -239,6 +244,16 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
       "LLM reasoning UI",
       "chain of thought UI",
       "LLM thinking block",
+    ],
+  },
+  ToolCallCard: {
+    description:
+      "ToolCallCard shows one agent tool call on one line – name, summary, live timer and status – and opens to the arguments and result with copy, retry on errors and a group that sums the calls up.",
+    keywords: [
+      "ToolCallCard component",
+      "tool call card React",
+      "agent tool call UI",
+      "function call log",
     ],
   },
   GenericTool: {
@@ -325,6 +340,16 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
     description:
       "StatusBadge shows one status vocabulary for servers, agents, tasks and tools: idle, pending, running, success, warning, error, disabled and needs-auth.",
     keywords: ["status badge component", "connection status indicator", "agent status badge"],
+  },
+  StatusMark: {
+    description:
+      "StatusMark is a 12 or 14px status sign without a badge: done, failed, running, waiting, queued and cancelled, with an optional word next to it.",
+    keywords: ["status mark component", "task status icon React", "agent step status"],
+  },
+  Unfold: {
+    description:
+      "Unfold opens and closes a block by animating grid rows, keeps hidden content inert and stops moving under reduced motion.",
+    keywords: ["collapse component React", "grid rows disclosure", "accessible expand panel"],
   },
   ShortcutHint: {
     description:
@@ -431,6 +456,7 @@ export const COMPONENT_SEO: Record<string, ComponentSeo> = {
   AgentTree: { description: "AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time.", keywords: ["agent tree view", "subagent hierarchy", "Mantine Tree tasks"] },
   TaskStatusPill: { description: "TaskStatusPill is a compact background task indicator for a status bar, such as 2 running · 1 failed, that opens the task panel.", keywords: ["task status pill", "status bar indicator", "running tasks badge"] },
   DiffReview: { description: "DiffReview reviews agent file changes: file list and diff side by side, j/k navigation, viewed marks and accept or reject per file or all.", keywords: ["code review UI React", "diff review component", "accept reject changes", "agent file changes"] },
+  DiffTimeline: { description: "DiffTimeline shows what a coding agent changed in a pull request, edit by edit: lines added and removed over time, a diff bar per file and every edit's diff on hover or with the arrow keys.", keywords: ["agent diff timeline", "pull request activity chart", "code change replay"] },
   DiffFileList: { description: "DiffFileList lists changed files as a list or folder tree with status, line counts, viewed marks, decisions, search and a status filter.", keywords: ["changed files list", "diff file tree", "git status UI"] },
   DiffFileView: { description: "DiffFileView renders one file diff in unified or split layout with word highlights, collapsible unchanged lines and states for binary, deleted and renamed files.", keywords: ["diff viewer React", "split diff view", "word level diff", "unified diff component"] },
 };

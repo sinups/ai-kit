@@ -1,33 +1,125 @@
 .root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-agent-message-gap, rem(6px));
   min-width: 0;
 }
 
-.agent {
+.root[data-with-surface] {
+  width: var(--ae-agent-message-width, auto);
+  max-width: var(--ae-agent-message-max-width, none);
+  padding: var(--ae-agent-message-padding, 0);
+  border-radius: var(--ae-agent-message-radius, 0);
+  background-color: var(--ae-agent-message-bg, transparent);
+  box-shadow: var(--ae-agent-message-shadow, none);
+  transition: box-shadow 150ms var(--ae-ease);
+
+  & .unfold {
+    contain: inline-size;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--ae-agent-message-shadow-hover, var(--ae-agent-message-shadow, none));
+    }
+  }
+}
+
+.header {
+  display: var(--ae-agent-message-header-display, flex);
+  flex-wrap: wrap;
+  grid-template-areas: var(--ae-agent-message-header-areas, none);
+  grid-template-columns: var(--ae-agent-message-header-columns, none);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ae-agent-message-header-gap, rem(6px));
+  min-width: 0;
+}
+
+.route {
+  display: var(--ae-agent-message-route-display, flex);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px);
+  min-width: 0;
+}
+
+.to {
+  display: var(--ae-agent-message-to-display, contents);
+  grid-area: to;
+  align-items: center;
+  justify-self: start;
+  gap: rem(4px);
+  min-width: 0;
   max-width: 100%;
+  padding: var(--ae-agent-message-to-padding, 0);
+  border-radius: var(--ae-agent-message-to-radius, 0);
+  background-color: var(--ae-agent-message-to-bg, transparent);
+}
+
+.root .agent {
+  max-width: 100%;
+  padding-inline: var(--ae-agent-message-name-padding, var(--badge-padding-x));
   border-color: transparent;
-  background-color: var(--ae-bg-secondary);
+  background-color: var(--ae-agent-message-name-bg, var(--ae-bg-secondary));
+}
+
+.sender {
+  grid-area: sender;
+  justify-self: start;
+}
+
+.sender .agentLabel {
+  color: var(--ae-agent-message-sender-color, inherit);
+  font-size: var(--ae-agent-message-sender-font-size, inherit);
+}
+
+.recipient .agentLabel {
+  color: var(--ae-agent-message-recipient-color, inherit);
 }
 
 .arrow {
   flex-shrink: 0;
-  color: var(--mantine-color-dimmed);
+  color: var(--ae-agent-message-arrow-color, var(--ae-fg-muted));
+}
+
+.broadcast {
+  color: var(--ae-fg-muted);
 }
 
 .time {
+  grid-area: time;
+  color: var(--ae-fg-muted);
   font-variant-numeric: tabular-nums;
 }
 
+.root .summary {
+  color: var(--ae-agent-message-summary-color, inherit);
+  overflow-wrap: anywhere;
+}
+
+.unfold {
+  margin-top: calc(var(--ae-agent-message-gap, rem(6px)) * -1);
+}
+
 .content {
+  padding-top: rem(6px);
+  color: var(--ae-fg-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.toggle {
+.root .toggle {
   align-self: flex-start;
+  margin-inline-start: calc(var(--ae-agent-message-toggle-shift, 0) * var(--button-padding-x) * -1);
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
 }
 
 .chevron {
-  transition: transform 150ms ease;
+  transition: transform 360ms var(--ae-ease);
 
   &[data-expanded] {
     transform: rotate(180deg);
@@ -35,7 +127,36 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron {
+  .chevron,
+  .root[data-with-surface] {
     transition: none;
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-agent-message-width: fit-content;
+  --ae-agent-message-max-width: min(100%, rem(560px));
+  --ae-agent-message-padding: rem(10px) rem(12px) rem(11px);
+  --ae-agent-message-radius: var(--ae-tool-radius);
+  --ae-agent-message-bg: var(--ae-tool-bg);
+  --ae-agent-message-shadow: var(--ae-card-shadow);
+  --ae-agent-message-shadow-hover: var(--ae-field-shadow-hover);
+  --ae-agent-message-gap: rem(7px);
+  --ae-agent-message-header-display: grid;
+  --ae-agent-message-header-areas: 'sender time' 'to to';
+  --ae-agent-message-header-columns: minmax(0, 1fr) auto;
+  --ae-agent-message-header-gap: rem(6px) rem(8px);
+  --ae-agent-message-route-display: contents;
+  --ae-agent-message-to-display: inline-flex;
+  --ae-agent-message-to-padding: rem(2px) rem(10px) rem(2px) rem(8px);
+  --ae-agent-message-to-radius: var(--ae-field-radius);
+  --ae-agent-message-to-bg: var(--ae-bg-secondary);
+  --ae-agent-message-name-padding: 0;
+  --ae-agent-message-name-bg: transparent;
+  --ae-agent-message-sender-color: var(--ae-fg);
+  --ae-agent-message-sender-font-size: var(--ae-font-size-sm);
+  --ae-agent-message-recipient-color: var(--ae-fg-muted);
+  --ae-agent-message-arrow-color: var(--ae-fg-subtle);
+  --ae-agent-message-summary-color: var(--ae-fg-muted);
+  --ae-agent-message-toggle-shift: 1;
 }

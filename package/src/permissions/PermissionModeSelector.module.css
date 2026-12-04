@@ -5,3 +5,11 @@
     visibility: hidden;
   }
 }
+
+:global(.ae-kit) .description {
+  line-height: var(--ae-permission-mode-description-line-height, var(--text-lh));
+}
+
+:global(.ae-look-modern) {
+  --ae-permission-mode-description-line-height: var(--ae-line-height-xs);
+}

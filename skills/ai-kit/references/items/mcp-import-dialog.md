@@ -51,7 +51,7 @@ export function Example({ save }: { save: (servers: McpServerCandidate[]) => Pro
 
 ### Notes
 
-Import MCP servers found in another client's configuration. Every candidate is selected initially and shows its transport and target (command or URL). Names that collide with `existingNames` (case-insensitive) get a `_1`, `_2` suffix, marked Renamed, and stay editable; invalid, taken or duplicate names block the Import button with a message under the field. `onImport` receives the selected servers with their final names. While its promise is pending the button shows a loader and the inputs are disabled; a rejection keeps the dialog open with the message in an alert; on success the dialog closes. With an empty `servers` list the dialog shows an empty state. The rename and validation rules are exported as `resolveImportNames` and `validateImportNames`, so you can apply the same rules on the server side.
+Import MCP servers found in another client's configuration. Every candidate is selected initially and shows its transport and target (command or URL). Names that collide with `existingNames` (case-insensitive) get a `_1`, `_2` suffix, marked Renamed, and stay editable; invalid, taken or duplicate names block the Import button with a message under the field. `onImport` receives the selected servers with their final names. While its promise is pending the button shows a loader and the inputs are disabled; a rejection keeps the dialog open with the message in an alert; on success the dialog closes. With an empty `servers` list the dialog shows an empty state. When `servers` changes while the dialog is open, names and selection are worked out again for the new list. The rename and validation rules are exported as `resolveImportNames` and `validateImportNames`, so you can apply the same rules on the server side. The modal, fields and buttons take both looks from the theme.
 
 ### Examples
 
@@ -111,3 +111,4 @@ Import MCP servers found in another client's configuration. Every candidate is s
 - Every server starts selected; names that collide with `existingNames` become `name_1`, `name_2`
 - `onImport` receives the selected candidates with their final names
 - `sourceLabel` names the other client in the title and description
+- A new `servers` list while the dialog is open resets names and selection for that list

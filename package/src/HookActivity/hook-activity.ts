@@ -9,7 +9,8 @@ export type HookActivityLabels = {
 
 export const DEFAULT_HOOK_ACTIVITY_LABELS: HookActivityLabels = {
   running: (event) => `Running ${event} hooks…`,
-  done: (event, count) => `Ran ${count} ${event} ${count === 1 ? 'hook' : 'hooks'}`,
+  done: (event, count) =>
+    count === 0 ? `Ran ${event} hooks` : `Ran ${count} ${event} ${count === 1 ? 'hook' : 'hooks'}`,
   blocked: (event) => `Blocked by ${event} hook`,
   error: (event) => `${event} hook failed`,
 };

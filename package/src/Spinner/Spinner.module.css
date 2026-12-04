@@ -1,0 +1,79 @@
+:where(.root) {
+  flex: none;
+  fill: none;
+  stroke: var(--ae-spinner-color, currentColor);
+  stroke-width: var(--ae-spinner-stroke, 1.8);
+  animation: var(--ae-anim-spin) var(--ae-spinner-duration, 800ms) linear infinite;
+}
+
+svg:where(.root) {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+:where(.ring) {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+:where(.track) {
+  stroke-opacity: var(--ae-spinner-track-opacity, 0.18);
+}
+
+:where(.arc) {
+  transform: rotate(var(--ae-spinner-arc-start, -90deg));
+  transform-box: view-box;
+  transform-origin: center;
+  stroke-dasharray: var(--ae-spinner-arc, 9.42 28.28);
+  stroke-linecap: round;
+}
+
+:where(.root[data-variant='thin']) {
+  stroke-width: var(--ae-spinner-thin-stroke, 1.5);
+  animation-duration: var(--ae-spinner-thin-duration, 1s);
+}
+
+:where(.root[data-variant='thin'] .track) {
+  stroke-opacity: var(--ae-spinner-thin-track-opacity, 0);
+}
+
+:where(.root[data-variant='thin'] .arc) {
+  transform: rotate(var(--ae-spinner-thin-start, 0deg));
+  stroke-dasharray: var(--ae-spinner-thin-arc, 21 16.7);
+}
+
+:where(.root[data-variant='bold']) {
+  stroke-width: var(--ae-spinner-bold-stroke, 1.8);
+  animation-duration: var(--ae-spinner-bold-duration, 1s);
+}
+
+:where(.root[data-variant='bold'] .ring) {
+  transform: scale(var(--ae-spinner-bold-scale, 1.1111));
+}
+
+:where(.root[data-variant='bold'] .arc) {
+  transform: rotate(var(--ae-spinner-bold-start, 180deg));
+}
+
+:where(.root[data-variant='bold'] .track) {
+  stroke-opacity: var(--ae-spinner-bold-track-opacity, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.root) {
+    animation: none;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-spinner-thin-stroke: 1.8;
+  --ae-spinner-thin-duration: 800ms;
+  --ae-spinner-thin-track-opacity: 0.18;
+  --ae-spinner-thin-arc: 9.42 28.28;
+  --ae-spinner-thin-start: -90deg;
+  --ae-spinner-bold-stroke: 1.8;
+  --ae-spinner-bold-duration: 800ms;
+  --ae-spinner-bold-scale: 1;
+  --ae-spinner-bold-track-opacity: 0.18;
+  --ae-spinner-bold-start: -90deg;
+}

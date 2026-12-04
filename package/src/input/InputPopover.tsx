@@ -10,7 +10,7 @@ export type PopoverAlign = 'start' | 'center' | 'end';
 export interface InputPopoverProps {
   /** Element that toggles the popover */
   trigger: React.ReactNode;
-  /** Dropdown content */
+  /** Dropdown content; rows marked with `data-popover-item` are walked with the arrow keys, Home and End */
   children: React.ReactNode;
   /** Controlled opened state */
   open?: boolean;
@@ -21,7 +21,6 @@ export interface InputPopoverProps {
   side?: PopoverSide;
   /** Alignment along the chosen side, `'start'` by default */
   align?: PopoverAlign;
-  /** Gap between trigger and dropdown in px, `6` by default */
   /** Distance between the trigger and the panel in px, `8` by default */
   sideOffset?: number;
   /** Class name applied to the dropdown */
@@ -33,6 +32,44 @@ type TriggerProps = {
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
 };
+
+const ITEM_SELECTOR = '[data-popover-item]:not(:disabled, [aria-disabled="true"])';
+
+function hasModifier(event: React.KeyboardEvent<HTMLElement>): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing;
+}
+
+function nextItemIndex(key: string, current: number, count: number): number | undefined {
+  switch (key) {
+    case 'ArrowDown':
+      return current === -1 ? 0 : (current + 1) % count;
+    case 'ArrowUp':
+      return current === -1 ? count - 1 : (current - 1 + count) % count;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return undefined;
+  }
+}
+
+function moveBetweenItems(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.defaultPrevented || hasModifier(event)) {
+    return;
+  }
+  const origin = event.target as HTMLElement;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(ITEM_SELECTOR));
+  const current = items.indexOf(origin);
+  if (items.length === 0 || (current === -1 && origin !== event.currentTarget)) {
+    return;
+  }
+  const next = nextItemIndex(event.key, current, items.length);
+  if (next !== undefined) {
+    event.preventDefault();
+    items[next].focus();
+  }
+}
 
 function toPosition(side: PopoverSide, align: PopoverAlign): FloatingPosition {
   return align === 'center' ? side : (`${side}-${align}` as FloatingPosition);
@@ -72,8 +109,19 @@ export function InputPopover({
       setOpened(false);
     }
   };
+  const openOnArrow = (event: React.KeyboardEvent<HTMLElement>) => {
+    const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
+    if (arrow && !opened && !event.defaultPrevented && !hasModifier(event)) {
+      event.preventDefault();
+      setOpened(true);
+    }
+  };
+  const handleTargetKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    closeOnEscape(event);
+    openOnArrow(event);
+  };
   const targetProps = {
-    onKeyDown: closeOnEscape,
+    onKeyDown: handleTargetKeyDown,
     'data-mantine-stop-propagation': opened || undefined,
   };
 
@@ -85,8 +133,8 @@ export function InputPopover({
       offset={sideOffset}
       withinPortal
       returnFocus
+      trapFocus
       shadow="lg"
-      radius={10}
       classNames={{ dropdown: cx(classes.dropdown, className) }}
       styles={{ dropdown: style }}
     >
@@ -96,7 +144,7 @@ export function InputPopover({
             ...targetProps,
             onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
               trigger.props.onKeyDown?.(event);
-              closeOnEscape(event);
+              handleTargetKeyDown(event);
             },
             onClick: (event: React.MouseEvent<HTMLElement>) => {
               trigger.props.onClick?.(event);
@@ -110,6 +158,7 @@ export function InputPopover({
         )}
       </Popover.Target>
       <Popover.Dropdown
+        onKeyDown={moveBetweenItems}
         onFocusCapture={(event) =>
           (event.target as HTMLElement).setAttribute('data-mantine-stop-propagation', 'true')
         }

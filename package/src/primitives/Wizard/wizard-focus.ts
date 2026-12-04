@@ -8,6 +8,18 @@ const FOCUSABLE_SELECTOR = [
   '[contenteditable="true"]',
 ].join(',');
 
+const FIELD_SELECTOR = [
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  '[contenteditable="true"]',
+  '[role="radio"]',
+  '[role="checkbox"]',
+  '[role="switch"]',
+  '[role="combobox"]',
+  '[role="slider"]',
+].join(',');
+
 export function getFirstFocusable(root: HTMLElement | null): HTMLElement | null {
   if (!root) {
     return null;
@@ -15,6 +27,23 @@ export function getFirstFocusable(root: HTMLElement | null): HTMLElement | null 
   const candidates = root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
   for (const element of Array.from(candidates)) {
     if (!element.matches(':disabled') && element.getAttribute('aria-hidden') !== 'true') {
+      return element;
+    }
+  }
+  return null;
+}
+
+export function getFirstField(root: HTMLElement | null): HTMLElement | null {
+  if (!root) {
+    return null;
+  }
+  const candidates = root.querySelectorAll<HTMLElement>(FIELD_SELECTOR);
+  for (const element of Array.from(candidates)) {
+    if (
+      !element.matches(':disabled') &&
+      element.getAttribute('aria-hidden') !== 'true' &&
+      element.getAttribute('tabindex') !== '-1'
+    ) {
       return element;
     }
   }

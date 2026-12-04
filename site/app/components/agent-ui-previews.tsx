@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Button, SegmentedControl } from "@mantine/core";
 import {
   AgentChat,
   AgentStatus,
@@ -42,6 +43,8 @@ import { renderSessionsPreview } from "./previews/sessions";
 import { renderSettingsPreview } from "./previews/settings";
 import { renderSkillsPreview } from "./previews/skills";
 import { renderTasksPreview } from "./previews/tasks";
+import { renderToolCallPreview } from "./previews/tool-call";
+import { renderUnitPreview } from "./previews/units";
 
 const noop = () => {};
 
@@ -251,6 +254,58 @@ function AgentStatusRun({ onRestart }: { onRestart: () => void }) {
       <p className="text-xs text-muted-foreground">
         Tokens stop after 5 seconds; 3 seconds later the line turns stalled.
       </p>
+    </div>
+  );
+}
+
+const STATUS_PHASES = ["Thinking", "Searching the web", "Reading sources", "Writing response"];
+
+function AgentStatusPhasesPreview() {
+  const [run, setRun] = useState(0);
+  const [variant, setVariant] = useState<"pill" | "plain">("pill");
+  return (
+    <div className="flex w-full max-w-xl flex-col items-start gap-4">
+      <SegmentedControl
+        size="xs"
+        value={variant}
+        onChange={(value) => setVariant(value as "pill" | "plain")}
+        data={[
+          { value: "pill", label: "pill" },
+          { value: "plain", label: "plain" },
+        ]}
+      />
+      <AgentStatusPhases key={run} variant={variant} onRestart={() => setRun((value) => value + 1)} />
+    </div>
+  );
+}
+
+function AgentStatusPhases({
+  variant,
+  onRestart,
+}: {
+  variant: "pill" | "plain";
+  onRestart: () => void;
+}) {
+  const [startedAt] = useState(() => Date.now());
+  const [phase, setPhase] = useState(0);
+  const done = phase >= STATUS_PHASES.length;
+  useEffect(() => {
+    if (done) return;
+    const id = window.setTimeout(() => setPhase((value) => value + 1), 1800);
+    return () => window.clearTimeout(id);
+  }, [phase, done]);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <AgentStatus
+        variant={variant}
+        label={STATUS_PHASES[Math.min(phase, STATUS_PHASES.length - 1)]}
+        startedAt={startedAt}
+        paused
+        done={done}
+      />
+      <Button size="compact-xs" variant="default" onClick={onRestart} disabled={!done}>
+        Run again
+      </Button>
     </div>
   );
 }
@@ -698,6 +753,9 @@ function AgentChatFullPagePreview() {
 const ARTIFACT_PREVIEW_TEXT = `## Release 2.4\n\nThe upload queue now retries failed parts three times with a growing delay.\n\n- Retries stop after the third attempt\n- Progress survives a page reload\n- Errors name the file that failed`;
 
 export function renderAgentUiPreview(previewId: string): React.ReactNode | undefined {
+  const unitPreview = renderUnitPreview(previewId);
+  if (unitPreview !== undefined) return unitPreview;
+
   switch (previewId) {
     case "ArtifactPanel":
       return (
@@ -728,6 +786,8 @@ export function renderAgentUiPreview(previewId: string): React.ReactNode | undef
     case "AgentStatus":
     case "AgentStatus/live":
       return <AgentStatusPreview />;
+    case "AgentStatus/phases":
+      return <AgentStatusPhasesPreview />;
     case "AgentStatus/paused":
       return <AgentStatusPausedPreview />;
     case "ContextUsage":
@@ -812,6 +872,7 @@ export function renderAgentUiPreview(previewId: string): React.ReactNode | undef
     default:
       return (
         renderPrimitivePreview(previewId) ??
+        renderToolCallPreview(previewId) ??
         renderOnboardingPreview(previewId) ??
         renderMcpPreview(previewId) ??
         renderPermissionsPreview(previewId) ??

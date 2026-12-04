@@ -9,6 +9,7 @@ import {
   LLMS_FULL_URL,
   LLMS_URL,
   MCP_JSON_CONFIG,
+  MCP_PROMPTS,
   MCP_TOOLS,
   PROJECT_INSTRUCTIONS,
   REGISTRY_INDEX_URL,
@@ -51,6 +52,14 @@ export default function UsingWithAiPage() {
           {MCP_TOOLS.map((tool) => (
             <li key={tool.name}>
               <C>{tool.name}</C> – {tool.description}
+            </li>
+          ))}
+        </Bullets>
+        <P>The prompts – your client lists them, often as slash commands:</P>
+        <Bullets>
+          {MCP_PROMPTS.map((prompt) => (
+            <li key={prompt.name}>
+              <C>{prompt.name}</C> – {prompt.description}
             </li>
           ))}
         </Bullets>

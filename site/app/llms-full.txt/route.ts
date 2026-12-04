@@ -1,5 +1,10 @@
 import { getComponentProps } from "@/app/components/[id]/api-reference";
-import { COMPONENT_DOCS, componentIdFromName, type ComponentBlock } from "@/app/data/component-docs";
+import {
+  COMPONENT_DOCS,
+  componentIdFromName,
+  componentImportLine,
+  type ComponentBlock,
+} from "@/app/data/component-docs";
 import { RECIPES } from "@/app/data/recipes";
 import { SIDEBAR_SECTIONS } from "@/app/data/sidebar";
 import { DOC_PAGE_DESCRIPTIONS, INTRODUCTION_DESCRIPTION, summarizeUsage } from "@/app/lib/doc-pages";
@@ -10,6 +15,7 @@ import {
   LLMS_FULL_URL,
   LLMS_URL,
   MCP_JSON_CONFIG,
+  MCP_PROMPTS,
   MCP_TOOLS,
   PROJECT_INSTRUCTIONS,
   REGISTRY_INDEX_URL,
@@ -22,6 +28,7 @@ import { getUtilityGroups } from "@/app/lib/utility-exports";
 import { SKILL_URL } from "@/app/lib/agent-setup";
 import { CHANGELOG } from "@/app/data/changelog";
 import { DESIGN_SYSTEM_PAGES } from "@/app/data/design-system";
+import { LOOK_JSON_URL, renderLookMarkdown } from "@/app/lib/look-docs";
 
 export const dynamic = "force-static";
 
@@ -173,6 +180,10 @@ function renderTheming(): string {
     "- `useAiKitTheme()` returns `settings`, `defaults`, `setSettings`, `reset`, `hostTheme`, `aiKit`; `useOptionalAiKitTheme()` returns `null` outside a provider. `AiKitHostScope` renders host UI with the host theme inside a kit subtree.",
     "- Global setup: `<MantineProvider theme={mergeAiKitTheme(appTheme)}>` with the `ae-kit` class (`AI_KIT_SCOPE_CLASS`) on the app root.",
     "- Opt a stock component out of kit styles with `unstyled`, `variant=\"unstyled\"` or `data-ai-kit-unstyled`.",
+    "",
+    "## Custom looks",
+    "",
+    ...renderLookMarkdown({ level: 3 }),
   ]);
 }
 
@@ -250,6 +261,10 @@ function renderMcp(): string {
     "",
     ...MCP_TOOLS.map((tool) => `- \`${tool.name}\`: ${tool.description}`),
     "",
+    "Prompts:",
+    "",
+    ...MCP_PROMPTS.map((prompt) => `- \`${prompt.name}\`: ${prompt.description}`),
+    "",
     "## llms.txt",
     "",
     `- Index: ${LLMS_URL}`,
@@ -259,6 +274,7 @@ function renderMcp(): string {
     "",
     `- Every component: ${REGISTRY_INDEX_URL}`,
     `- One component, with its docs, props and source: ${REGISTRY_ITEM_EXAMPLE_URL}`,
+    `- Custom looks, with the JSON Schema and every token: ${LOOK_JSON_URL}`,
     "",
     "## Without MCP",
     "",
@@ -302,7 +318,7 @@ function renderComponent(name: string, group: string): string {
     `- Page: ${SITE_URL}/docs/${componentIdFromName(name)}`,
     `- Section: ${group}`,
     `- Install: \`${INSTALL_COMMAND}\``,
-    `- Import: \`import { ${name} } from "${PACKAGE_NAME}";\``,
+    `- Import: \`${componentImportLine(name)}\``,
     `- JSON: ${SITE_URL}/r/${componentIdFromName(name)}.json`,
     "",
   );

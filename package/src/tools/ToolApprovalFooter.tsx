@@ -584,7 +584,8 @@ export const ToolApprovalFooter = memo(function ToolApprovalFooter({
                     size="xs"
                     variant="light"
                     color={RISK_COLORS[explanation.risk]}
-                    className={classes.noShrink}
+                    className={cx(classes.noShrink, classes.risk)}
+                    data-risk={explanation.risk}
                   >
                     {labels.risk[explanation.risk]}
                   </Badge>

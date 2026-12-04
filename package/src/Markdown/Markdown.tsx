@@ -1,4 +1,12 @@
-import React, { memo, useEffect, useMemo, useRef } from 'react';
+import React, {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { compiler, MarkdownToJSX, RuleType } from 'markdown-to-jsx';
 import { Box, Table as MantineTable, Stack } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
@@ -11,6 +19,7 @@ import {
   closeUnfinishedMarkdown,
   createMarkdownStreamReader,
   cutTailToLastLine,
+  cutTailToLastWord,
   hasOpenFence,
   type MarkdownStreamReader,
 } from './markdown-stream';
@@ -53,13 +62,23 @@ function normalizeCodeFenceLanguages(text: string): string {
 }
 
 /** How the growing tail of a streamed answer is revealed */
-export type MarkdownTailGranularity = 'char' | 'line';
+export type MarkdownTailGranularity = 'char' | 'word' | 'line';
+
+export type MarkdownLabels = {
+  /** Name of a table that scrolls sideways, read when it takes focus */
+  table: string;
+};
+
+const DEFAULT_LABELS: MarkdownLabels = { table: 'Table' };
+
+const MarkdownLabelsContext = createContext<MarkdownLabels>(DEFAULT_LABELS);
 
 export type MarkdownProps = {
   /** Markdown source */
   content: string;
   /** Class name added to the root element */
   className?: string;
+  /** `'high'` gives paragraphs, lists and table cells the full text color instead of the softened one, `'normal'` by default */
   textContrast?: 'normal' | 'high';
   /** Controls rendered in code blocks, `{ code: true }` by default */
   controls?: { code?: boolean };
@@ -74,12 +93,14 @@ export type MarkdownProps = {
    * A stream that ends, a hidden tab and `prefers-reduced-motion` commit right away.
    */
   frameBatched?: boolean;
-  /** Reveals the growing tail by character (`'char'`, the default) or by finished line (`'line'`) */
+  /** Reveals the growing tail by character (`'char'`, the default), by finished word (`'word'`) or by finished line (`'line'`) */
   tailGranularity?: MarkdownTailGranularity;
   /** Shows tables with too many columns for the available width as one card per row, `false` by default */
   responsiveTables?: boolean;
   /** Shows a caret after the growing text while `streaming`, `false` by default */
   streamingCaret?: boolean;
+  /** Overrides of the default English labels */
+  labels?: Partial<MarkdownLabels>;
 } & MarkdownLinks;
 
 function Anchor({
@@ -121,8 +142,34 @@ function Anchor({
 }
 
 function Table({ children, className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
+  const labels = useContext(MarkdownLabelsContext);
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) {
+      return undefined;
+    }
+    const measure = () => setScrollable(node.scrollWidth > node.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    if (node.firstElementChild) {
+      observer.observe(node.firstElementChild);
+    }
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className={classes.tableWrapper}>
+    <div
+      ref={ref}
+      className={classes.tableWrapper}
+      tabIndex={scrollable ? 0 : undefined}
+      role={scrollable ? 'region' : undefined}
+      aria-label={scrollable ? labels.table : undefined}
+    >
       <table {...props} className={cx(classes.table, className)}>
         {children}
       </table>
@@ -170,11 +217,17 @@ function ResponsiveTable({
   );
 }
 
+function TaskMark(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} tabIndex={-1} className={classes.task} />;
+}
+
 const OVERRIDES: MarkdownToJSX.Overrides = {
   h1: { props: { className: classes.h1 } },
   h2: { props: { className: classes.h2 } },
   h3: { props: { className: classes.h3 } },
   h4: { props: { className: classes.h4 } },
+  h5: { props: { className: classes.h5 } },
+  h6: { props: { className: classes.h6 } },
   p: { props: { className: classes.p } },
   ul: { props: { className: classes.ul } },
   ol: { props: { className: classes.ol } },
@@ -187,6 +240,8 @@ const OVERRIDES: MarkdownToJSX.Overrides = {
   th: { props: { className: classes.th } },
   td: { props: { className: classes.td } },
   code: { props: { className: classes.inlineCode } },
+  img: { props: { className: classes.image } },
+  input: TaskMark,
 };
 
 interface RenderOptions {
@@ -275,6 +330,13 @@ function normalizeMarkdown(content: string): string {
   return normalizeGfmAlerts(normalizeCodeFenceLanguages(fixNumberedListBreaks(content)));
 }
 
+function cutTail(tail: string, granularity: MarkdownTailGranularity): string {
+  if (granularity === 'line') {
+    return cutTailToLastLine(tail);
+  }
+  return granularity === 'word' ? cutTailToLastWord(tail) : tail;
+}
+
 const MarkdownChunk = memo(function MarkdownChunk({
   content,
   options,
@@ -297,6 +359,8 @@ export const Markdown = memo(function Markdown({
   frameBatched = false,
   tailGranularity = 'char',
   streamingCaret = false,
+  textContrast = 'normal',
+  labels,
   onLinkClick,
   linkSchemes,
 }: MarkdownProps) {
@@ -374,25 +438,38 @@ export const Markdown = memo(function Markdown({
     }
   });
 
-  const withLinks = (node: React.ReactElement) =>
-    onLinkClick || linkSchemes ? (
-      <MarkdownLinksProvider onLinkClick={onLinkClick} linkSchemes={linkSchemes}>
-        {node}
-      </MarkdownLinksProvider>
+  const tableLabel = labels?.table;
+  const mergedLabels = useMemo(
+    () => (tableLabel === undefined ? null : { ...DEFAULT_LABELS, table: tableLabel }),
+    [tableLabel]
+  );
+  const contrast = textContrast === 'high' ? 'high' : undefined;
+
+  const withLinks = (node: React.ReactElement) => {
+    const labelled = mergedLabels ? (
+      <MarkdownLabelsContext.Provider value={mergedLabels}>{node}</MarkdownLabelsContext.Provider>
     ) : (
       node
     );
+    return onLinkClick || linkSchemes ? (
+      <MarkdownLinksProvider onLinkClick={onLinkClick} linkSchemes={linkSchemes}>
+        {labelled}
+      </MarkdownLinksProvider>
+    ) : (
+      labelled
+    );
+  };
 
   if (!streamed) {
     return withLinks(
-      <Box className={cx(classes.root, className)}>
+      <Box className={cx(classes.root, className)} data-contrast={contrast}>
         <MarkdownChunk content={normalized} options={options} />
       </Box>
     );
   }
 
   const { stable, tail } = readerRef.current(shownContent);
-  const shownTail = streaming && tailGranularity === 'line' ? cutTailToLastLine(tail) : tail;
+  const shownTail = streaming ? cutTail(tail, tailGranularity) : tail;
   if (streaming && shownTail !== tailShownRef.current) {
     tailShownRef.current = shownTail;
     fade.start();
@@ -400,7 +477,9 @@ export const Markdown = memo(function Markdown({
   return withLinks(
     <Box
       className={cx(classes.root, className)}
+      data-contrast={contrast}
       data-streaming={streaming || undefined}
+      aria-busy={streaming || undefined}
       data-caret={(streaming && streamingCaret) || undefined}
     >
       {stable.map((block, index) => (

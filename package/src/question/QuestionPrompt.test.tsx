@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { waitFor } from '@testing-library/react';
 import { setElementWidth } from '../primitives/_testing/element-width';
 import { QuestionConfig, QuestionPrompt } from './QuestionPrompt';
 
@@ -257,5 +258,143 @@ describe('question/options as boxes', () => {
 
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByRole('button', { name: /Tests/ })).toBeInTheDocument();
+  });
+});
+
+describe('question/QuestionPrompt keyboard and names', () => {
+  const CUSTOM: QuestionConfig = {
+    ...SINGLE,
+    description: 'The service keeps user sessions',
+    allowCustom: true,
+    options: [
+      { id: 'postgres', label: 'PostgreSQL', recommended: true },
+      { id: 'sqlite', label: 'SQLite', description: 'One file' },
+    ],
+  };
+
+  it('picks an option with its letter and moves focus to it', async () => {
+    render(<QuestionPrompt questions={[CUSTOM]} onSubmit={() => {}} />);
+
+    screen.getByRole('button', { name: /PostgreSQL/ }).focus();
+    await userEvent.keyboard('b');
+    const sqlite = screen.getByRole('button', { name: /SQLite/ });
+    expect(sqlite).toHaveAttribute('aria-pressed', 'true');
+    expect(sqlite).toHaveFocus();
+    expect(sqlite).toHaveAttribute('aria-keyshortcuts', 'B');
+
+    await userEvent.keyboard('c');
+    expect(screen.getByRole('textbox', { name: 'Your own answer' })).toHaveFocus();
+  });
+
+  it('moves focus through the options with the arrow keys, Home and End', async () => {
+    render(<QuestionPrompt questions={[CUSTOM]} onSubmit={() => {}} />);
+    const first = screen.getByRole('button', { name: /PostgreSQL/ });
+    const second = screen.getByRole('button', { name: /SQLite/ });
+    const custom = screen.getByRole('textbox', { name: 'Your own answer' });
+
+    first.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(second).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    expect(custom).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(second).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(first).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps letters typed into the custom answer as text and sends it on Enter', async () => {
+    const onSubmit = jest.fn();
+    render(<QuestionPrompt questions={[CUSTOM]} onSubmit={onSubmit} />);
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your own answer' }), 'ab{Enter}');
+    expect(screen.getByRole('button', { name: /PostgreSQL/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'single', selectedIds: [], text: 'ab' });
+  });
+
+  it('does not send an empty custom answer on Enter', async () => {
+    const onSubmit = jest.fn();
+    render(<QuestionPrompt questions={[CUSTOM]} onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your own answer' }), '{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('sends a free-text answer with Ctrl+Enter and keeps Enter for a new line', async () => {
+    const onSubmit = jest.fn();
+    render(<QuestionPrompt questions={[{ kind: 'text', title: 'Why?' }]} onSubmit={onSubmit} />);
+
+    const field = screen.getByRole('textbox', { name: 'Why?' });
+    await userEvent.type(field, 'Because{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'text', text: 'Because' });
+  });
+
+  it('names the options by the question and shows its description and the recommended chip', () => {
+    render(<QuestionPrompt questions={[CUSTOM]} onSubmit={() => {}} />);
+
+    expect(screen.getByRole('heading', { name: 'Pick a database' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Pick a database' })).toBeInTheDocument();
+    expect(screen.getByText('The service keeps user sessions')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /PostgreSQL/ })).toHaveTextContent('Recommended');
+    expect(screen.getByRole('button', { name: /SQLite/ })).not.toHaveTextContent('Recommended');
+    expect(screen.getByRole('button', { name: /PostgreSQL/ })).toHaveAttribute('data-recommended');
+    expect(screen.getByRole('button', { name: /SQLite/ })).not.toHaveAttribute('data-recommended');
+  });
+
+  it('keeps the recommended chip beside the option until the form is narrower than a phone card', async () => {
+    const restoreNarrow = setElementWidth(240);
+    const narrow = render(<QuestionPrompt questions={[CUSTOM]} onSubmit={() => {}} />);
+    await waitFor(() => expect(narrow.container.querySelector('[data-narrow]')).not.toBeNull());
+    narrow.unmount();
+    restoreNarrow();
+
+    const restoreWide = setElementWidth(300);
+    const wide = render(<QuestionPrompt questions={[CUSTOM]} onSubmit={() => {}} />);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(wide.container.querySelector('[data-narrow]')).toBeNull();
+    wide.unmount();
+    restoreWide();
+  });
+
+  it('focuses the chosen option on mount with autoFocus, else the first control', () => {
+    const { unmount } = render(
+      <QuestionPrompt
+        autoFocus
+        questions={[CUSTOM]}
+        initialAnswer={{ kind: 'single', selectedIds: ['sqlite'] }}
+        onSubmit={() => {}}
+      />
+    );
+    expect(screen.getByRole('button', { name: /SQLite/ })).toHaveFocus();
+    unmount();
+
+    render(<QuestionPrompt autoFocus questions={[CUSTOM]} onSubmit={() => {}} />);
+    expect(screen.getByRole('button', { name: /PostgreSQL/ })).toHaveFocus();
+  });
+
+  it('shows the preview of the option under the pointer', async () => {
+    const withPreview: QuestionConfig = {
+      ...SINGLE,
+      options: [
+        { id: 'postgres', label: 'PostgreSQL', preview: { kind: 'markdown', content: 'Rows' } },
+        { id: 'sqlite', label: 'SQLite', preview: { kind: 'markdown', content: 'One file' } },
+      ],
+    };
+    const restore = setElementWidth(800);
+    const { container } = render(<QuestionPrompt questions={[withPreview]} onSubmit={() => {}} />);
+
+    expect(await screen.findByText('Rows')).toBeInTheDocument();
+    expect(container.querySelector('[data-preview="postgres"]')).toBeInTheDocument();
+    await userEvent.hover(screen.getByRole('button', { name: /SQLite/ }));
+    expect(await screen.findByText('One file')).toBeInTheDocument();
+    expect(container.querySelector('[data-preview="sqlite"]')).toBeInTheDocument();
+    restore();
   });
 });

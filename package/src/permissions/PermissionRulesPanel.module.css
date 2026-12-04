@@ -38,3 +38,61 @@
 .measured[data-measuring] {
   visibility: hidden;
 }
+
+:global(.ae-kit) .title.title {
+  font-size: var(--ae-permission-rules-title-font-size, var(--title-fz));
+  line-height: var(--ae-permission-rules-title-line-height, var(--title-lh));
+  color: var(--ae-permission-rules-title-color, var(--ae-fg-muted));
+}
+
+.count {
+  display: var(--ae-permission-rules-count-display, none);
+  flex-shrink: 0;
+}
+
+:global(.ae-kit) .description {
+  font-size: var(--ae-permission-rules-description-font-size, var(--text-fz));
+  line-height: var(--ae-permission-rules-description-line-height, var(--text-lh));
+}
+
+:global(.ae-kit) .code.code {
+  padding: var(--ae-permission-rules-code-padding, rem(2px) calc(var(--mantine-spacing-xs) / 2));
+  background-color: var(--ae-permission-rules-code-bg, alpha(var(--ae-fg), 0.06));
+  font-size: var(--ae-permission-rules-code-font-size, var(--ae-font-size-xxs));
+  line-height: var(--ae-permission-rules-code-line-height, var(--mantine-line-height));
+}
+
+.summary {
+  display: var(--ae-permission-rules-summary-display, none);
+}
+
+.summaryText {
+  padding: var(--ae-permission-rules-summary-padding, 0);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryNumber {
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.summaryDot {
+  color: var(--ae-fg-faint);
+}
+
+:global(.ae-look-modern) {
+  --ae-permission-rules-title-font-size: rem(15px);
+  --ae-permission-rules-title-line-height: rem(24px);
+  --ae-permission-rules-title-color: var(--ae-fg);
+  --ae-permission-rules-count-display: inline-flex;
+  --ae-permission-rules-description-font-size: var(--ae-font-size-xs);
+  --ae-permission-rules-description-line-height: var(--ae-line-height-xs);
+  --ae-permission-rules-code-padding: 0;
+  --ae-permission-rules-code-bg: transparent;
+  --ae-permission-rules-code-font-size: var(--ae-font-size-xs);
+  --ae-permission-rules-code-line-height: var(--ae-line-height-sm);
+  --ae-permission-rules-summary-display: block;
+  --ae-permission-rules-summary-padding: rem(12px) rem(8px) 0;
+}

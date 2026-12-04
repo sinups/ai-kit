@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { DocNavButton } from "@/app/components/doc-nav-button";
 import { componentIdFromName } from "@/app/data/component-docs";
 
@@ -58,6 +58,13 @@ export function P({ children }: { children: ReactNode }) {
 
 export function C({ children }: { children: ReactNode }) {
   return <code className="code-doc">{children}</code>;
+}
+
+/** Text with `backticks` rendered as inline code, for copy kept as plain strings in `app/data` */
+export function Rich({ text }: { text: string }) {
+  return text
+    .split("`")
+    .map((part, index) => (index % 2 === 1 ? <C key={index}>{part}</C> : <Fragment key={index}>{part}</Fragment>));
 }
 
 export function Bullets({ children }: { children: ReactNode }) {

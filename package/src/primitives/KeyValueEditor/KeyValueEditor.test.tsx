@@ -133,4 +133,39 @@ describe('primitives/KeyValueEditor', () => {
     expect(screen.getByRole('textbox', { name: 'Key 1' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled();
   });
+
+  it('keeps focus in the editor after removing a row', async () => {
+    render(
+      <Controlled
+        initial={[
+          { id: 'a', key: 'A', value: '1' },
+          { id: 'b', key: 'B', value: '2' },
+        ]}
+        addLabel="Add variable"
+      />
+    );
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Remove' })[0]);
+    expect(screen.getByRole('textbox', { name: 'Key 1' })).toHaveValue('B');
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveFocus();
+    expect(screen.getByRole('textbox', { name: 'Key 1' })).not.toHaveFocus();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.queryByRole('textbox', { name: 'Key 1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add variable' })).toHaveFocus();
+  });
+
+  it('moves focus to the previous row when the last row is removed', async () => {
+    render(
+      <Controlled
+        initial={[
+          { id: 'a', key: 'A', value: '1' },
+          { id: 'b', key: 'B', value: '2' },
+        ]}
+      />
+    );
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Remove' })[1]);
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveFocus();
+  });
 });

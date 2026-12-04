@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { Badge, Group, Tooltip } from '@mantine/core';
 import { getMcpToolAnnotationKinds, type McpToolAnnotationKind } from './mcp-server';
+import classes from './McpToolAnnotationBadges.module.css';
 import type { McpToolAnnotations } from './types';
 
 export type McpToolAnnotationLabels = Record<
@@ -44,7 +45,14 @@ export const McpToolAnnotationBadges = memo(function McpToolAnnotationBadges({
     <Group gap={4} wrap="wrap">
       {kinds.map((kind) => {
         const badge = (
-          <Badge key={kind} size="xs" variant="light" color={COLORS[kind]} data-annotation={kind}>
+          <Badge
+            key={kind}
+            size="xs"
+            variant="light"
+            color={COLORS[kind]}
+            className={classes.badge}
+            data-annotation={kind}
+          >
             {labels[kind].label}
           </Badge>
         );

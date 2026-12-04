@@ -15,6 +15,7 @@ SessionPreview shows a past conversation with its model, branch, token count and
 
 - Continuing the conversation itself – render it in `AgentChat`
 - Choosing an export format and downloading – use `ExportDialog`
+- A list of sessions – use `SessionList`
 
 ### Usage
 
@@ -27,6 +28,8 @@ export function Example() {
       session={session}
       messages={messages}
       loading={isLoading}
+      error={loadError}
+      onRetry={reload}
       onResume={(session) => openChat(session.id)}
       onExport={(session) => setExporting(session)}
     />
@@ -36,7 +39,7 @@ export function Example() {
 
 ### Notes
 
-Preview a past conversation before resuming it: the header shows the title, relative time, model, branch, token count and cost when present, followed by the first `maxMessages` messages (6 by default). Resume and Export buttons render only when their callbacks are set; `loading` and `error` replace the messages.
+The detail pane of a past session before it is resumed: a title, a line of stats (relative time, message count, and `branch`, `tokenCount`, `cost`, `model` when set) and the first `maxMessages` messages (6 by default) with a "N more messages" line for the rest. Resume (the one filled button) and Export appear only when `onResume` and `onExport` are set. States: `loading` replaces the messages with skeletons, `error` with an alert that has Retry when `onRetry` is set. It is a body without its own card. In a pane narrower than 26rem the buttons move under the title instead of squeezing it. In the Modern look the padding grows to 16px and the stats lose their icons and are separated by a faint middle dot, with aligned digits.
 
 ### Examples
 
@@ -46,10 +49,21 @@ Preview a past conversation before resuming it: the header shows the title, rela
 <SessionPreview session={session} messages={messages} onResume={resume} onExport={exportSession} />
 ```
 
-#### Loading
+#### Loading and error
 
 ```tsx
-<SessionPreview session={session} loading onResume={resume} />
+<>
+  <SessionPreview session={session} loading onResume={resume} />
+  <SessionPreview session={session} error="Could not load the conversation" onRetry={reload} onResume={resume} />
+</>
+```
+
+#### Narrow pane
+
+```tsx
+<div style={{ width: 360 }}>
+  <SessionPreview session={session} messages={messages} maxMessages={2} onResume={resume} onExport={exportSession} />
+</div>
 ```
 
 ### Props
@@ -76,22 +90,24 @@ Preview a past conversation before resuming it: the header shows the title, rela
 
 ### Accessibility
 
-- The title is a heading, and stats are plain text with icons, readable without the icons
+- The title is a heading; the stats are plain text and read without their icons
 - While loading, the skeleton container has `aria-busy`; an error is an `Alert` with a Retry button
 - Messages render through `MessageList`, so they keep the same structure as the live chat
 
 ### Motion
 
-- No motion of its own
+- No motion of its own; the skeleton pulse stops with `prefers-reduced-motion`
 
 ### Responsive behavior
 
-- The title wraps instead of overflowing; stats wrap onto more lines in a narrow pane
+- Below 26rem of its own width the Resume and Export buttons move under the title, which keeps the full width
+- Stats wrap onto more lines in a narrow pane
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - `session` is the same `SessionSummary` you pass to `SessionList`; load `messages` separately when a session is selected
-- Only the first `maxMessages` messages render, with a "N more messages" line for the rest
+- Only the first `maxMessages` messages render (negative values count as 0), with a "N more messages" line for the rest
 - Resume and Export buttons appear only when `onResume` and `onExport` are passed
 - Optional fields – `branch`, `tokenCount`, `cost`, `model` – are shown only when set
+- Pass `now` in tests and screenshots so the relative time is stable

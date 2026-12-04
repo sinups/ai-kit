@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Box, Group, MantineThemeProvider, SegmentedControl, Stack, Switch } from "@mantine/core";
+import { Box, MantineThemeProvider, SegmentedControl, Stack, Switch } from "@mantine/core";
 import {
   AgentChat,
   AgentStatus,
@@ -20,7 +20,7 @@ import {
   type ToolPart,
 } from "@sinups/ai-kit";
 import { DIFF_FIXTURES } from "./diff";
-import { WideFrame, noop } from "./frames";
+import { PreviewControls, WideFrame, noop } from "./frames";
 import { SESSION_MESSAGES } from "./sessions";
 import { createTasks } from "./tasks";
 
@@ -140,7 +140,7 @@ function PresentationPreview({ standalone = false }: { standalone?: boolean }) {
   };
   return (
     <Stack gap="sm" className="w-full">
-      <Group justify="space-between" gap="xs" wrap="wrap">
+      <PreviewControls>
         <SegmentedControl
           size="xs"
           value={presentation}
@@ -157,7 +157,7 @@ function PresentationPreview({ standalone = false }: { standalone?: boolean }) {
           checked={evenSpacing}
           onChange={(event) => setEvenSpacing(event.currentTarget.checked)}
         />
-      </Group>
+      </PreviewControls>
       <WideFrame height={440}>
         {standalone ? (
           <MessageList {...common} className="h-full" />
@@ -183,7 +183,7 @@ function ToolCatalogPreview() {
   const [withCatalog, setWithCatalog] = useState(true);
   return (
     <Stack gap="sm" className="w-full">
-      <Group justify="space-between" gap="xs" wrap="wrap">
+      <PreviewControls>
         <Switch
           size="xs"
           label="toolCatalog, toolArgs, toolOutputs"
@@ -199,7 +199,7 @@ function ToolCatalogPreview() {
             { value: "de-DE", label: "de-DE" },
           ]}
         />
-      </Group>
+      </PreviewControls>
       <WideFrame height={360}>
         <AgentChat
           messages={TRANSCRIPT}
@@ -273,12 +273,14 @@ function LabelsPreview() {
   const [decision, setDecision] = useState<string | null>(null);
   return (
     <Stack gap="sm" className="w-full">
-      <Switch
-        size="xs"
-        label="German labels"
-        checked={german}
-        onChange={(event) => setGerman(event.currentTarget.checked)}
-      />
+      <PreviewControls justify="flex-start">
+        <Switch
+          size="xs"
+          label="German labels"
+          checked={german}
+          onChange={(event) => setGerman(event.currentTarget.checked)}
+        />
+      </PreviewControls>
       <WideFrame height={460}>
         <AgentChat
           messages={APPROVAL_TRANSCRIPT}
@@ -330,7 +332,7 @@ function WorkingRowPreview() {
   const [startedAt] = useState(() => Date.now());
   return (
     <Stack gap="sm" className="w-full">
-      <Group gap="md" wrap="wrap">
+      <PreviewControls justify="flex-start">
         <Switch
           size="xs"
           label="AgentStatus as workingRow"
@@ -343,7 +345,7 @@ function WorkingRowPreview() {
           checked={toolActivity}
           onChange={(event) => setToolActivity(event.currentTarget.checked)}
         />
-      </Group>
+      </PreviewControls>
       <WideFrame height={320}>
         <AgentChat
           messages={RUNNING_TRANSCRIPT}

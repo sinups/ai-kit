@@ -1,6 +1,8 @@
 import React, { memo } from 'react';
 import { ActionIcon, CloseButton, Group, Paper, Text, TextInput } from '@mantine/core';
 import { IconChevronDown, IconChevronUp, IconSearch } from '@tabler/icons-react';
+import { cx } from '../utils/cx';
+import classes from './TranscriptSearch.module.css';
 
 export interface TranscriptSearchLabels {
   input: string;
@@ -63,16 +65,7 @@ export const TranscriptSearch = memo(function TranscriptSearch({
   const hasQuery = value.trim().length > 0;
 
   return (
-    <Paper
-      withBorder
-      shadow="sm"
-      radius="md"
-      p={4}
-      className={className}
-      style={style}
-      role="search"
-      data-search-ignore
-    >
+    <Paper className={cx(classes.root, className)} style={style} role="search" data-search-ignore>
       <Group gap={4} wrap="nowrap">
         <TextInput
           ref={inputRef}
@@ -84,9 +77,13 @@ export const TranscriptSearch = memo(function TranscriptSearch({
           placeholder={labels.placeholder}
           value={value}
           autoFocus
-          leftSection={<IconSearch size={14} />}
+          classNames={{ input: classes.input }}
+          leftSection={<IconSearch size={14} className={classes.searchIcon} />}
           onChange={(event) => onChange(event.currentTarget.value)}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) {
+              return;
+            }
             if (event.key === 'Escape') {
               event.preventDefault();
               event.stopPropagation();
@@ -102,7 +99,7 @@ export const TranscriptSearch = memo(function TranscriptSearch({
           }}
         />
         {hasQuery && (
-          <Text size="xs" c="dimmed" aria-live="polite" px={4}>
+          <Text size="xs" c="dimmed" aria-live="polite" px={4} className={classes.count}>
             {total > 0 ? `${activeIndex + 1}/${total}` : labels.noResults}
           </Text>
         )}
@@ -126,7 +123,12 @@ export const TranscriptSearch = memo(function TranscriptSearch({
         >
           <IconChevronDown size={14} />
         </ActionIcon>
-        <CloseButton size="sm" aria-label={labels.close} onClick={onClose} />
+        <CloseButton
+          size="sm"
+          aria-label={labels.close}
+          className={classes.close}
+          onClick={onClose}
+        />
       </Group>
     </Paper>
   );

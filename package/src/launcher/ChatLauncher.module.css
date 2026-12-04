@@ -29,12 +29,14 @@
   width: var(--launcher-panel-width);
   height: var(--launcher-panel-height);
   overflow: hidden;
-  border-radius: var(--ae-radius);
+  border-radius: var(--ae-chat-launcher-panel-radius, var(--ae-radius));
   background-color: var(--ae-bg);
   color: var(--ae-fg);
-  box-shadow:
+  box-shadow: var(
+    --ae-chat-launcher-panel-shadow,
     0 rem(1px) rem(2px) alpha(var(--mantine-color-black), 0.06),
-    0 rem(12px) rem(40px) alpha(var(--mantine-color-black), 0.14);
+    0 rem(12px) rem(40px) alpha(var(--mantine-color-black), 0.14)
+  );
 
   &:focus {
     outline: none;
@@ -46,9 +48,11 @@
   }
 
   [data-mantine-color-scheme='dark'] & {
-    box-shadow:
+    box-shadow: var(
+      --ae-chat-launcher-panel-shadow,
       0 0 0 rem(1px) var(--ae-border),
-      0 rem(12px) rem(40px) alpha(var(--mantine-color-black), 0.5);
+      0 rem(12px) rem(40px) alpha(var(--mantine-color-black), 0.5)
+    );
   }
 
   [data-mode='fullscreen'] > & {
@@ -77,8 +81,8 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: var(--ae-font-size-sm);
-  line-height: var(--ae-line-height-sm);
+  font-size: var(--ae-chat-launcher-title-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-chat-launcher-title-line-height, var(--ae-line-height-sm));
   font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -105,7 +109,7 @@
   display: block;
   transition:
     opacity 150ms ease,
-    transform 200ms ease-out,
+    transform 200ms var(--ae-chat-launcher-control-ease, ease-out),
     visibility 0ms linear 0ms;
 
   [data-opened] > & {
@@ -115,7 +119,7 @@
     pointer-events: none;
     transition:
       opacity 150ms ease,
-      transform 200ms ease-out,
+      transform 200ms var(--ae-chat-launcher-control-ease, ease-out),
       visibility 0ms linear 200ms;
   }
 }
@@ -140,7 +144,7 @@
     0 rem(8px) rem(24px) alpha(var(--mantine-color-black), 0.16);
   transition:
     background-color 150ms ease,
-    transform 150ms ease;
+    transform 150ms var(--ae-chat-launcher-control-ease, ease);
 
   @mixin hover {
     background-color: alpha(var(--ae-primary), 0.9);
@@ -326,6 +330,15 @@
   100% {
     transform: rotateY(0deg);
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-chat-launcher-panel-radius: var(--ae-dialog-radius);
+  --ae-chat-launcher-panel-shadow: var(--ae-dialog-shadow);
+  --ae-chat-launcher-panel-ease: var(--ae-ease);
+  --ae-chat-launcher-control-ease: var(--ae-ease);
+  --ae-chat-launcher-title-font-size: rem(15px);
+  --ae-chat-launcher-title-line-height: rem(22px);
 }
 
 @media (prefers-reduced-motion: reduce) {

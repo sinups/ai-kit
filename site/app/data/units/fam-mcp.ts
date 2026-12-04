@@ -1,0 +1,246 @@
+import type { ComponentBlock, ComponentDoc } from "@/app/data/component-docs";
+import { CONFIG_EXTRA_COMPONENT_DOCS } from "@/app/data/component-docs-config";
+import { MCP_COMPONENT_DOCS } from "@/app/data/component-docs-settings";
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+const BASE = [...MCP_COMPONENT_DOCS, ...CONFIG_EXTRA_COMPONENT_DOCS];
+
+function revise(name: string, usage: string, examples: ComponentBlock[] = []): ComponentDoc {
+  const base = BASE.find((doc) => doc.name === name);
+  if (!base) throw new Error(`No base docs for ${name}`);
+  const blocks = (base.blocks ?? []).map((block) =>
+    block.type === "usage" ? { ...block, content: usage } : block,
+  );
+  return { ...base, blocks: [...blocks, ...examples] };
+}
+
+export const docs: UnitDocs = [
+  revise(
+    "McpSettingsPanel",
+    "Drop in a complete MCP settings screen. It combines `McpServerList`, `McpServerDetail`, `McpToolDetail` and the add/edit `McpServerWizardModal` inside `MasterDetail`: list and detail side by side from 720px of its own width, one pane with back navigation below. Everything is data and callbacks: pass `servers` from your MCP client, return promises from actions to show pending states and errors; omit a callback to hide its action. States: `loading` shows skeleton rows in the list, `error` replaces the list with an alert and a Retry button (`onRetry`), no servers shows the empty list with Add server, and nothing selected on a wide screen shows a \"Select a server\" placeholder. Selection is uncontrolled or controlled with `selectedId` and `onSelectedIdChange`; an open tool closes when the selection moves to another server, and when the selected server leaves `servers` (removed in the panel or by the host) the selection clears and `onSelectedIdChange(null)` is called; a controlled id that is not in the list yet is kept until it arrives. `withSummary` adds a \"2 of 4 connected\" line under the list; left unset it follows the look: shown in Modern as the hairline footer of the list, hidden in Default. `getRowProps` reaches the rows of the list and `labels.masterDetail` covers the back button and the empty detail. The panel is part of a host surface (a settings modal or page), so it draws no card of its own; in the Modern look the list pane gets 8px 4px and the detail 12px 16px 16px of padding, the server name reads 15px and its transport sits on a tile. Fills the parent height.",
+    [
+      {
+        type: "example",
+        title: "Loading and error",
+        previewId: "McpSettingsPanel/states",
+        code: `<>
+  <McpSettingsPanel servers={[]} loading />
+  <McpSettingsPanel servers={[]} error="Could not read ~/.agent/mcp.json" onRetry={reload} />
+</>`,
+      },
+    ],
+  ),
+  revise(
+    "McpServerDetail",
+    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon, the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.",
+    [
+      {
+        type: "example",
+        title: "Loading",
+        previewId: "McpServerDetail/loading",
+        code: `<McpServerDetail server={git} loading onReconnect={reconnect} onDisable={disable} />`,
+      },
+      {
+        type: "example",
+        title: "Schemas in the list",
+        previewId: "McpServerDetail/expandable",
+        code: `<McpServerDetail server={git} expandableTools onSelectTool={openTool} />`,
+      },
+    ],
+  ),
+  revise(
+    "McpToolDetail",
+    "Document one MCP tool from `tools/list`: title and raw name, the server it comes from, behavior annotations with explanations in tooltips, the description with its line breaks, and `SchemaView` tables for `inputSchema` and `outputSchema`. A tool without `inputSchema` reads \"This tool takes no arguments\"; the Output section appears only with `outputSchema`. Add `onTry` to offer running the tool and `onBack` to return to the server. In the Modern look the tool name reads 15/24 medium and Input and Output become small uppercase labels, so the name stays the largest text, and Try tool is a quiet surface button with a ring instead of an accent tint; in Default they keep the 12px heading style of the kit. Long names without spaces wrap instead of running out of the panel.",
+  ),
+  revise(
+    "McpServerWizard",
+    "Add or edit an MCP server in four steps: Basics (unique name, scope, transport), Connection (command and arguments for stdio, validated URL for HTTP and SSE), Environment or Headers with secrets, and Review. Pasting a full command line into an empty Command field, or over the whole selected command, splits it into the command and its arguments and replaces the arguments with the pasted ones. `onSubmit` receives a normalized `McpServerDraft`; while it runs the main button shows the submitting state, and a rejected promise is shown under the step with the values kept. With `initialServer` the wizard edits: every step can be opened directly and Save validates them all. Use `McpServerWizard` inline or `McpServerWizardModal`, which closes after a successful submit. The look of the steps, fields and footer comes from `Wizard` and the theme in both looks; the wizard draws no card of its own, so place the inline form on a `Paper` or in a modal.",
+  ),
+  revise(
+    "McpImportDialog",
+    "Import MCP servers found in another client's configuration. Every candidate is selected initially and shows its transport and target (command or URL). Names that collide with `existingNames` (case-insensitive) get a `_1`, `_2` suffix, marked Renamed, and stay editable; invalid, taken or duplicate names block the Import button with a message under the field. `onImport` receives the selected servers with their final names. While its promise is pending the button shows a loader and the inputs are disabled; a rejection keeps the dialog open with the message in an alert; on success the dialog closes. With an empty `servers` list the dialog shows an empty state. When `servers` changes while the dialog is open, names and selection are worked out again for the new list. The rename and validation rules are exported as `resolveImportNames` and `validateImportNames`, so you can apply the same rules on the server side. The modal, fields and buttons take both looks from the theme.",
+  ),
+  revise(
+    "McpDiscoveredServers",
+    "Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the \"N selected\" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert. It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count and the buttons. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.",
+  ),
+  revise(
+    "McpConfigWarnings",
+    "List problems found while reading MCP configuration files, usually above McpServerList. Warnings are grouped by file with the field path, a kind badge and the message; exact duplicates are shown once. Known kinds are `duplicate-name`, `unknown-field` and `invalid-value`; any other string is accepted and shown as is unless you add a label for it in `labels.kinds`. With no warnings nothing renders. `onOpenFile` adds an Open file button to each group; on narrow widths it moves under the file name. In Default each file group has a warning-colored edge and the count line is warning-colored; in Modern the count line reads in the text color next to the warning icon and each file group sits in a light well with a hairline ring. The grouping is exported as `groupConfigWarnings`.",
+  ),
+  revise(
+    "McpToolAnnotationBadges",
+    "Show the behavior hints an MCP server declares for a tool: read-only, destructive, idempotent and open world, mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` with the defaults of the MCP specification. A tool is read-only only when `readOnlyHint` is true; otherwise it is destructive unless `destructiveHint` is false and idempotent only when `idempotentHint` is true. Open world shows unless `openWorldHint` is false, so a tool without annotations shows destructive and open world. In Default the badges are Mantine light badges in teal, red, gray and blue; in Modern they take the status tones of the kit: read-only green, destructive red and open world blue, while idempotent keeps the gray badge. Every badge carries `data-annotation` with its kind. `withTooltips` adds a one-line explanation to each badge; `labels` replaces the label and description of every kind (defaults are in `DEFAULT_MCP_TOOL_ANNOTATION_LABELS`). McpToolDetail and McpServerDetail use it; use it in your own tool lists and approval prompts. `getMcpToolAnnotationKinds` returns the kinds without rendering.",
+  ),
+  revise(
+    "McpTransportIcon",
+    "Icon for an MCP transport: a terminal for `stdio`, a globe for `http` and a broadcast icon for `sse`. `size` is in px, 16 by default; it takes the current text color, and in the Modern look the theme draws it with the thinner kit stroke. The icon is decorative (`aria-hidden`), so put the transport name next to it. The MCP list, detail, wizard, import and discovery components use it; `McpServerDetail` puts it on a tile next to the server name in Modern.",
+  ),
+];
+
+export const guides: UnitGuides = {
+  McpSettingsPanel: {
+    accessibility: [
+      "Server status is written in a status badge next to the name, with an icon",
+      "Every row action and Remove go through labelled buttons; Remove asks in a dialog that names the server",
+      "Secret environment values and headers are masked until revealed with a labelled toggle",
+      "The transport tile next to the server name in Modern is decorative and hidden from assistive technology",
+    ],
+    notesForAi: [
+      "Each action appears only with its handler: `onAdd`, `onUpdate`, `onReconnect`, `onAuthenticate`, `onEnable`, `onDisable`, `onRemove`",
+      "`onAdd` and `onUpdate` receive an `McpServerDraft`; resolve to close the wizard, reject to show the message",
+      "Feed live `status`, `tools`, `resources` and `prompts` from your MCP client – the panel doesn't connect to servers itself",
+      "When the selected server leaves `servers` the selection clears and `onSelectedIdChange(null)` is called; a controlled `selectedId` that moves to another server closes an open tool",
+      "`withSummary` unset follows the look (summary line in Modern only); `true` or `false` forces it in both looks",
+      "Put the panel in a container with a height and on the host surface – it draws no card of its own",
+    ],
+  },
+  McpServerDetail: {
+    motion: [
+      "The schema chevron turns over 360 ms on the kit easing in both looks (Default used 150 ms ease before); under `prefers-reduced-motion` it flips without turning",
+      "On touch screens the schema toggle is a 40 px target",
+      "Action buttons show a loader while their promise runs; a connecting server shows a spinning loader in its badge",
+    ],
+    responsive: [
+      "Below 480 px of its own width tab icons are hidden and the configuration switches to a vertical list",
+      "The tab bar scrolls sideways instead of wrapping; long names, commands, URLs and errors wrap anywhere",
+      "In Modern the name sits next to a 40 px transport tile and reads 15 px",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Tool badges follow the MCP specification defaults: no annotations means destructive and open world",
+      "stdio servers show `command`, `args` and `env`; Streamable HTTP and SSE servers show `url` and `headers`",
+      "When a tab has nothing loaded and the server isn't `connected`, it says why instead of showing an empty list",
+      "Leave `tools` undefined and set `toolCount` while tools load – the tab shows skeletons",
+      "Switching to a server with another `id` starts fresh: Tools tab, no search, no open schemas, no pending action",
+    ],
+  },
+  McpToolDetail: {
+    accessibility: [
+      "The tool name is an `h3`; Input and Output are `h4` headings, shown as small uppercase labels in Modern",
+      "Annotations are text badges; their descriptions appear in tooltips on hover and focus",
+      "The raw tool name is shown in code when it differs from `title`",
+    ],
+    responsive: [
+      "Fills its container; long descriptions keep their line breaks and long names wrap",
+      "Schema tables come from `SchemaView` and scroll sideways when narrow",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  McpServerWizard: {
+    responsive: [
+      "Steps show as a row from 420 px of wizard width and collapse into a compact \"Step 2 of 4\" header below",
+      "`McpServerWizardModal` goes full screen on phones",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Transports are the MCP ones: `stdio` asks for a command, `http` (Streamable HTTP) and `sse` for an http(s) URL",
+      "Pasting a whole command line into an empty Command field, or over the whole selected command, splits it and replaces the arguments",
+      "`onSubmit` receives a normalized draft: stdio keeps `env` and drops `url` and headers, remote transports the reverse",
+      "Pass `existingNames` – names are compared without case, the edited server's own name is ignored",
+    ],
+  },
+  McpImportDialog: {
+    notesForAi: [
+      "Every server starts selected; names that collide with `existingNames` become `name_1`, `name_2`",
+      "`onImport` receives the selected candidates with their final names",
+      "`sourceLabel` names the other client in the title and description",
+      "A new `servers` list while the dialog is open resets names and selection for that list",
+    ],
+  },
+  McpDiscoveredServers: {
+    accessibility: [
+      "The rows sit in a `group` labelled with the title; each checkbox is labelled with the server name",
+      "Select all is `indeterminate` when only some servers are selected",
+      "The \"N selected\" count is a polite live region",
+      "The description warns that project servers can run commands on the machine",
+    ],
+    responsive: [
+      "Fills its container; each row shows the command or URL and the source file on two lines",
+      "In Modern the footer is at least 44 px tall, with the count on the left and the buttons on the right",
+      "When the count and the buttons do not fit on one line the buttons move to their own line on the right, in both looks",
+      "On touch screens the checkbox of every row has a 40 px target",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  McpConfigWarnings: {
+    accessibility: [
+      "Each file is a `section` labelled with the file path",
+      "The kind of every warning is written in a badge; icons are `aria-hidden`",
+      "The warning is carried by the icon and the words, not by color alone",
+    ],
+    responsive: [
+      "When the file name and Open file do not fit on one line, Open file moves under the name on the right, in both looks",
+      "Very long paths wrap anywhere instead of running out of the group",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  McpToolAnnotationBadges: {
+    accessibility: [
+      "Every badge is a word, not only a color",
+      "With `withTooltips` a description appears on hover and focus",
+      "In Modern the badge text keeps at least 4.5:1 against its tint in light and dark",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "McpServerDetail",
+      description:
+        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server",
+    },
+    {
+      name: "McpToolDetail",
+      description:
+        "Modern look: the tool name reads 15/24 medium, Input and Output become small uppercase labels and Try tool becomes a quiet surface button. In both looks a long tool name without spaces wraps instead of running out of the panel",
+    },
+    {
+      name: "McpSettingsPanel",
+      description:
+        "Modern look: the list pane has 8px 4px of padding and the detail 12px 16px 16px. In both looks an open tool closes when a controlled `selectedId` moves to another server, instead of showing the same-named tool of the new server; when the selected server leaves `servers` the selection clears and `onSelectedIdChange(null)` is called. New optional prop `withSummary`; unset, Modern shows the connected count under the list",
+    },
+    {
+      name: "McpDiscoveredServers",
+      description:
+        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target",
+    },
+    {
+      name: "McpConfigWarnings",
+      description:
+        "Modern look: the count line reads in the text color next to the warning icon and each file group sits in a light well with a hairline ring instead of a warning-colored edge. In both looks Open file moves under the file name on narrow widths instead of being clipped",
+    },
+    {
+      name: "McpToolAnnotationBadges",
+      description:
+        "Modern look: read-only, destructive and open world take the green, red and blue status tones of the kit; every badge carries `data-annotation`",
+    },
+    {
+      name: "McpImportDialog",
+      description:
+        "A new `servers` list while the dialog is open now resets names and selection for that list, so servers that arrive later are selected and renamed like the first ones",
+    },
+    {
+      name: "McpServerWizard",
+      description:
+        "Pasting a full command line over the whole selected command now replaces the arguments instead of appending the pasted ones to the old arguments",
+    },
+  ],
+  components: [
+    "McpServerDetail",
+    "McpToolDetail",
+    "McpSettingsPanel",
+    "McpDiscoveredServers",
+    "McpConfigWarnings",
+    "McpToolAnnotationBadges",
+    "McpImportDialog",
+    "McpServerWizard",
+  ],
+};
+
+export const heights: UnitHeights = {
+  "McpSettingsPanel/states": "460px",
+  "McpServerDetail/loading": "380px",
+  "McpServerDetail/expandable": "620px",
+};

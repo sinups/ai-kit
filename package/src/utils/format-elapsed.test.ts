@@ -16,4 +16,15 @@ describe('utils/format-elapsed', () => {
     expect(formatElapsedTime(5_000, { seconds: ' с' })).toBe('5 с');
     expect(formatElapsedTime(400, ru)).toBe('');
   });
+
+  it('prints nothing for a duration that is not a finite number', () => {
+    expect(formatDuration(Number.NaN)).toBe('');
+    expect(formatDuration(Number.POSITIVE_INFINITY)).toBe('');
+    expect(formatDuration(undefined as unknown as number)).toBe('');
+    expect(formatElapsedTime(Number.NaN)).toBe('');
+  });
+
+  it('never prints a negative duration', () => {
+    expect(formatDuration(-500)).toBe('0ms');
+  });
 });

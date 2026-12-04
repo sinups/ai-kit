@@ -105,3 +105,57 @@ describe('AgentChat emptyState.content spacing', () => {
     expect(screen.getByText('Pick a topic').parentElement).toHaveClass('hostContent');
   });
 });
+
+describe('AgentChat/StarterCategories categories that arrive later', () => {
+  it('picks the first category once the list arrives and keeps a cleared pick cleared', async () => {
+    const user = userEvent.setup({ delay: null });
+    const { rerender } = render(<StarterCategories categories={[]} onSelect={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Code' })).not.toBeInTheDocument();
+
+    rerender(<StarterCategories categories={categories} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Write tests for a file' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Code' }));
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'false');
+    rerender(<StarterCategories categories={[...categories]} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'false');
+    expect(
+      screen.queryByRole('button', { name: 'Write tests for a file' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('starts with none picked when defaultValue is null, also for a list that arrives later', () => {
+    const { rerender } = render(
+      <StarterCategories categories={[]} defaultValue={null} onSelect={() => {}} />
+    );
+    rerender(<StarterCategories categories={categories} defaultValue={null} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Docs' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('falls back to the first category when the list is replaced by one without the picked id', async () => {
+    const user = userEvent.setup({ delay: null });
+    const placeholder = [{ id: 'loading', label: 'Loading', starters: [] }];
+    const { rerender } = render(<StarterCategories categories={placeholder} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Loading' })).toHaveAttribute('aria-pressed', 'true');
+
+    rerender(<StarterCategories categories={categories} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Write tests for a file' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Docs' }));
+    const renamed = categories.map((category) => ({ ...category, id: `${category.id}-de` }));
+    rerender(<StarterCategories categories={renamed} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Code' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('reports picks through onChange when uncontrolled', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onChange = jest.fn();
+    render(<StarterCategories categories={categories} onChange={onChange} onSelect={() => {}} />);
+    await user.click(screen.getByRole('button', { name: 'Docs' }));
+    await user.click(screen.getByRole('button', { name: 'Docs' }));
+    expect(onChange.mock.calls).toEqual([['docs'], [null]]);
+  });
+});

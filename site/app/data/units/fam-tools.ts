@@ -1,0 +1,425 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: 'ToolGroup',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content:
+          'import { ToolGroup } from "@sinups/ai-kit";\n\n' +
+          'const part = {\n' +
+          '  type: "tool-Task",\n' +
+          '  toolCallId: "task-1",\n' +
+          '  state: "output-available",\n' +
+          '  input: { description: "Collect previews", subagent_type: "explore" },\n' +
+          '  output: { totalDurationMs: 6200 },\n' +
+          '};\n\n' +
+          'const nestedTools = [\n' +
+          '  { type: "tool-Bash", state: "output-available", input: { command: "pnpm lint" } },\n' +
+          '  { type: "tool-Grep", state: "output-available", input: { pattern: "InputBar" } },\n' +
+          '  { type: "tool-Read", state: "output-available", input: { file_path: "/package/src/input/InputBar.tsx" } },\n' +
+          '];\n\n' +
+          'export function Example() {\n' +
+          '  return (\n' +
+          '    <ToolGroup\n' +
+          '      part={part}\n' +
+          '      nestedTools={nestedTools}\n' +
+          '      completeLabel="Task completed"\n' +
+          '      shimmerLabel="Running task"\n' +
+          '      interruptedLabel="Task interrupted"\n' +
+          '    />\n' +
+          '  );\n' +
+          '}',
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'Summarize a task or sub-agent run as one row: the label, a count of what ran (`1 file, 1 search, and 1 command`; MCP and custom calls add `2 other tools`, or `2 tools` when they are the only kind) and the elapsed time. The row opens into the nested calls. While the group runs it opens by itself after 60ms (unless `defaultOpen={false}` or the person toggled it), reveals one nested row every 450ms, counts files, searches, commands and other calls as they appear, and past four rows holds the list at `maxVisibleTools` rows with a fade at the top; when the run ends it closes. A nested call without a registry entry (an MCP tool, your own tool) is listed by its readable name (`List Issues`, `Deploy`) with a generic tool icon instead of being dropped. In Modern every nested call is its own card – 44px, 16px icon as in `ToolCallCard`, hairline shadow, 8px apart – the same stack as `ToolCallGroup`; in Default they are plain rows.',
+      },
+      {
+        type: 'example',
+        title: 'Completed with tools',
+        previewId: 'ToolGroup/completed',
+        code: `<ToolGroup
+  part={taskCompletedPart}
+  nestedTools={nestedToolGroupTools}
+  completeLabel="Task completed"
+  shimmerLabel="Running task"
+  interruptedLabel="Task interrupted"
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Streaming demo',
+        previewId: 'ToolGroup/streaming',
+        code: `<ToolGroup
+  part={taskPendingPart}
+  nestedTools={nestedToolGroupTools}
+  chatStatus="streaming"
+  completeLabel="Explored"
+  shimmerLabel="Exploring"
+  interruptedLabel="Exploration interrupted"
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Interrupted',
+        previewId: 'ToolGroup/interrupted',
+        code: `<ToolGroup
+  part={taskInterruptedPart}
+  chatStatus="ready"
+  completeLabel="Task completed"
+  shimmerLabel="Running task"
+  interruptedLabel="Task interrupted"
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Opened',
+        previewId: 'ToolGroup/open',
+        code: `<ToolGroup
+  part={taskCompletedPart}
+  nestedTools={nestedToolGroupTools}
+  completeLabel="Task completed"
+  shimmerLabel="Running task"
+  interruptedLabel="Task interrupted"
+  defaultOpen
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'MCP, custom and failed calls',
+        previewId: 'ToolGroup/mixed',
+        code: `<ToolGroup
+  part={taskCompletedPart}
+  nestedTools={[
+    { type: "tool-Read", state: "output-available", input: { file_path: "/package/src/tools/ToolGroup.tsx" } },
+    { type: "tool-mcp__github__list_issues", state: "output-available", input: { repo: "acme/web" } },
+    { type: "tool-Deploy", state: "output-available", input: { target: "staging" } },
+    { type: "tool-Bash", state: "output-error", input: { command: "pnpm test" }, errorText: "2 tests failed" },
+  ]}
+  completeLabel="Task completed"
+  shimmerLabel="Running task"
+  interruptedLabel="Task interrupted"
+  defaultOpen
+/>`,
+      },
+    ],
+  },
+  {
+    name: 'SubagentTool',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content:
+          'import { SubagentTool } from "@sinups/ai-kit";\n\n' +
+          'const part = {\n' +
+          '  type: "tool-Task",\n' +
+          '  toolCallId: "task-1",\n' +
+          '  state: "output-available",\n' +
+          '  input: { description: "Collect previews", subagent_type: "explore" },\n' +
+          '  output: { totalDurationMs: 6200 },\n' +
+          '};\n\n' +
+          'const nestedTools = [\n' +
+          '  { type: "tool-Bash", state: "output-available", input: { command: "pnpm lint" } },\n' +
+          '  { type: "tool-Grep", state: "output-available", input: { pattern: "InputBar" } },\n' +
+          '  { type: "tool-Read", state: "output-available", input: { file_path: "/package/src/input/InputBar.tsx" } },\n' +
+          '];\n\n' +
+          'export function Example() {\n' +
+          '  return <SubagentTool part={part} nestedTools={nestedTools} />;\n' +
+          '}',
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'Render one sub-agent call with the tools it ran. While it runs the row reads `Running Subagent` with a shimmer, names its newest nested tool and counts the elapsed time; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top. Finished, it reads `Completed Subagent` and the description from `part.input.description`; stopped before a result, `Subagent interrupted`. `labels` translates the three row labels, `defaultOpen` opens the list on first render. In Modern each nested call is a 44px card in the same stack as `ToolGroup`; in Default they are plain rows.',
+      },
+      {
+        type: 'example',
+        title: 'Completed',
+        previewId: 'SubagentTool/completed',
+        code: `<SubagentTool
+  part={taskCompletedPart}
+  nestedTools={nestedToolGroupTools}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Pending',
+        previewId: 'SubagentTool/pending',
+        code: `<SubagentTool
+  part={taskPendingPart}
+  nestedTools={nestedToolGroupTools}
+  chatStatus="streaming"
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Interrupted',
+        previewId: 'SubagentTool/interrupted',
+        code: `<SubagentTool
+  part={taskInterruptedPart}
+  chatStatus="ready"
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Opened',
+        previewId: 'SubagentTool/open',
+        code: `<SubagentTool
+  part={agentCompletedPart}
+  nestedTools={nestedTools}
+  defaultOpen
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Labels',
+        previewId: 'SubagentTool/labels',
+        code: `<SubagentTool
+  part={agentInterruptedPart}
+  chatStatus="ready"
+  labels={{
+    running: "Субагент работает",
+    completed: "Субагент закончил",
+    interrupted: "Субагент остановлен",
+  }}
+/>`,
+      },
+    ],
+  },
+  {
+    name: 'ElicitationForm',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content: `import { ElicitationForm } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <ElicitationForm
+      serverName="deploy-server"
+      message="Choose where to deploy the new build."
+      requestedSchema={{
+        type: "object",
+        properties: {
+          environment: {
+            type: "string",
+            title: "Environment",
+            oneOf: [
+              { const: "staging", title: "Staging" },
+              { const: "production", title: "Production" },
+            ],
+          },
+          replicas: { type: "integer", title: "Replicas", minimum: 1, maximum: 10, default: 2 },
+          notify: { type: "string", title: "Notify email", format: "email" },
+          dryRun: { type: "boolean", title: "Dry run", default: true },
+        },
+        required: ["environment"],
+      }}
+      onAccept={(content) => respond({ action: "accept", content })}
+      onDecline={() => respond({ action: "decline" })}
+      onCancel={() => respond({ action: "cancel" })}
+    />
+  );
+}`,
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'Answer MCP elicitation requests. Pass the server\'s requestedSchema and the form builds Mantine fields for strings (email, uri, date, date-time), numbers, booleans, single and multi-select enums, validates required fields and bounds, and calls onAccept with only the filled values. A string that expects more than a line takes `multiline: true`, and then the field is a text area that grows from three lines to eight (`rows` sets where it starts); it never shares a row with another field, and its label, limit and required mark work as they do on a one-line field. Use mode="url" when the server asks the user to open a link. Short fields go into two columns once the form itself is wider than 520px, so the same component fits a narrow widget and a full-page chat.',
+      },
+      {
+        type: 'example',
+        title: 'Form request',
+        previewId: 'ElicitationForm/form',
+        code: `<ElicitationForm
+  serverName="deploy-server"
+  message="Choose where to deploy the new build."
+  requestedSchema={deploySchema}
+  onAccept={(content) => respond({ action: "accept", content })}
+  onDecline={() => respond({ action: "decline" })}
+  onCancel={() => respond({ action: "cancel" })}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'URL request',
+        previewId: 'ElicitationForm/url',
+        code: `<ElicitationForm
+  mode="url"
+  serverName="git"
+  message="Authorize access to your repositories to continue."
+  url="https://git.example.com/login/oauth/authorize"
+  onAccept={() => respond({ action: "accept" })}
+  onDecline={() => respond({ action: "decline" })}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Disabled',
+        previewId: 'ElicitationForm/disabled',
+        code: `<ElicitationForm
+  disabled
+  message="Waiting for the previous request."
+  requestedSchema={deploySchema}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Answer, then a new request',
+        previewId: 'ElicitationForm/answer',
+        code: `const [round, setRound] = useState(0);
+
+<Button onClick={() => setRound((value) => value + 1)}>New request</Button>
+<ElicitationForm
+  key={round}
+  serverName="deploy-server"
+  message="Choose where to deploy the new build."
+  requestedSchema={deploySchema}
+  onAccept={(content) => respond({ action: "accept", content })}
+  onDecline={() => respond({ action: "decline" })}
+  onCancel={() => respond({ action: "cancel" })}
+/>`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  ToolGroup: {
+    motion: [
+      "While the group runs, nested tools appear one at a time, 450 ms apart, and the list keeps the newest row in view",
+      "Past four rows the streaming list is held at `maxVisibleTools` rows high with a fade at the top, so the transcript below doesn't move",
+      "The group opens on its own when it starts running, unless `defaultOpen` is `false` or someone toggled it, and folds back to one line when it finishes",
+      "The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the label shimmer becomes plain text",
+    ],
+    responsive: [
+      "Fills the chat column; the summary after the label is cut to 60 characters",
+      "The elapsed time stays at the end of the row and can be hidden with `showElapsed={false}` in narrow layouts",
+      "Modern: each nested call is a 44px card with a 16px icon, 8px apart, and the streaming list counts 44px per row; Default keeps plain 28px rows",
+      "On touch screens the header grows to a 40px target",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Pass the group's own tool part as `part` and the tools it ran as `nestedTools`, both in AI SDK v5 tool-part shape, each with its own `toolCallId`",
+      "Pass `chatStatus` from `useChat()` so a stopped chat shows `interruptedLabel` instead of a group that runs forever",
+      "Write `completeLabel` in past tense (\"Task completed\") and `shimmerLabel` in present progressive (\"Running task\")",
+      "Nested parts without a registry entry (`tool-mcp__server__tool`, your own `tool-Deploy`) are listed by their readable name with a generic tool icon and counted in the summary as other tools",
+      "Translate the counts with `labels.files`, `labels.searches`, `labels.commands`, `labels.others(count, alone)`, `labels.summary` and `labels.streamSummary`",
+    ],
+  },
+  SubagentTool: {
+    accessibility: [
+      "The row is a real button with `aria-expanded` and `aria-controls` when there are nested tools",
+      "A closed list is `inert` and `aria-hidden`",
+      "State is carried by the label text (`labels.running`, `labels.completed`, `labels.interrupted`); failed nested rows also get a heavier label, not only red",
+    ],
+    motion: [
+      "The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height, scrolled to the newest call, with a fade at the top",
+      "The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text",
+    ],
+    responsive: [
+      "The description after the label is cut to 60 characters; the elapsed time stays at the end of the row",
+      "Modern: each nested call is a 44px card with a 16px icon, 8px apart, like `ToolGroup`; the streaming list shows three cards; Default keeps plain rows 8px apart and 120px of streaming list",
+      "On touch screens the row grows to a 40px target",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Pass the sub-agent's tool part as `part` and its calls as `nestedTools`, both in AI SDK v5 tool-part shape",
+      "The subtitle is `part.input.description`; pass `chatStatus` so a stopped chat shows the interrupted row",
+      "Translate the row with `labels={{ running, completed, interrupted }}`; nested tool titles follow `AgentChat` `labels.toolTitles`",
+      "`defaultOpen` opens the nested list on first render; the person can still close it",
+    ],
+  },
+  ElicitationForm: {
+    keyboard: [
+      { keys: ["Tab"], action: "Moves through the fields and the Cancel, Decline and Submit buttons" },
+      { keys: ["Enter"], action: "In a single-line field: submits the form" },
+      { keys: ["Arrow keys"], action: "In a select or radio group: moves between options" },
+      { keys: ["Space"], action: "On a switch or checkbox: toggles it" },
+    ],
+    accessibility: [
+      "Renders a real `<form>` with Mantine inputs, so every field has a label, description and error tied to it",
+      "Required fields carry an asterisk and are validated on blur and on submit, with the message shown under the field; a failed submit moves focus to the first invalid field",
+      "After an answer the footer states it in a `role=\"status\"` line (`labels.accepted`, `labels.declined`, `labels.canceled`), every control is disabled and focus moves to that line instead of falling to the page",
+      "The form and link icons are hidden from screen readers; the server name is the header text",
+    ],
+    motion: [
+      "No motion of its own; fields, buttons and the switch move as the kit theme defines",
+    ],
+    responsive: [
+      "Fields sit in a container-query `Grid`: short fields (numbers, emails, dates, selects with many options) pair up from 520px of card width and stack below it",
+      "Modern: one card without a border on the card shadow, a 56px header with the icon on a 32px tile and a 15px server name that share the 14px left edge with the body, 13px option labels, 14px padding around the fields, a 44px footer (52px on touch screens) with 28px buttons: Cancel and Decline quiet and Submit filled",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Pass the request's `message` and `requestedSchema` as they arrive – a flat object schema of string, number, integer, boolean, enum and enum-array properties, as the MCP spec allows",
+      "Answer the server with `{ action: 'accept', content }` from `onAccept`, `{ action: 'decline' }` from `onDecline`, `{ action: 'cancel' }` from `onCancel`",
+      "In `url` mode only `http` and `https` links are shown, and `onAccept` gets `{}` after the link opens",
+      "The form answers once: render a new request with a new `key` instead of reusing the answered form",
+    ],
+  },
+  ActionRow: {
+    notesForAi: [
+      "`onComplete` fires once after `step.duration` ms while `state` is `animating` – move `state` to `complete` there",
+      "`index` picks the shimmer label in turn from `shimmerLabels`, the English `Brewing…`, `Crafting…`, `Processing…`, `Preparing…` by default; a negative or fractional `index` still picks a label",
+    ],
+  },
+  GenericTool: {
+    responsive: [
+      "The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis",
+      "Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "ElicitationForm",
+      description:
+        "Modern look rebuilt on the affectUI approval card: one card on the card shadow without a border, no grey bars, a 56px header with the icon on a 32px tile and a 15px server name aligned with the body, 13px option labels, 14px padding around the fields and a 44px footer (52px on touch screens) with 28px buttons. In both looks a failed submit moves focus to the first invalid field instead of leaving it on Submit. In both looks the decision line is a `role=\"status\"` region and takes focus after Submit, Decline, Cancel or Open link, so focus no longer drops to the page; a field no longer validates again on the blur that the answer causes; the header icons are hidden from screen readers",
+    },
+    {
+      name: "ToolGroup",
+      description:
+        "Nested calls without a registry entry (MCP tools, your own tools) are listed by their readable name with a generic tool icon instead of disappearing, and commands are counted while the group streams as they are in the finished summary. MCP and custom calls are counted too (`labels.others`), so the summary agrees with the listed rows. Modern: the elapsed time is 61% ink instead of 27%, and nested cards carry a 16px icon with 10px to the title",
+    },
+    {
+      name: "SubagentTool",
+      description:
+        "New `labels` (`running`, `completed`, `interrupted`) and `defaultOpen` props. A long streaming list keeps the newest nested call in view. While the run streams, a custom newest call names the row instead of the description. A nested call without a registry entry reads as its tool name (`List Issues` instead of `mcp__github__list_issues`) with a generic tool icon and shows its running and failed states like the other rows. Modern: nested calls are 44px cards 8px apart like `ToolGroup`, and the elapsed time is 61% ink",
+    },
+    {
+      name: "SearchTool",
+      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers",
+    },
+    {
+      name: "ActionRow",
+      description:
+        "New `shimmerLabels` prop; a negative or fractional `index` no longer leaves the row without a label",
+    },
+    {
+      name: "GenericTool",
+      description: "Modern: the icon takes the idle icon color, 45% ink",
+    },
+  ],
+  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool"],
+};
+
+export const heights: UnitHeights = {
+  "ElicitationForm/answer": "560px",
+  "ToolGroup/open": "320px",
+  "ToolGroup/mixed": "360px",
+  "SubagentTool/open": "360px",
+  "SubagentTool/labels": "200px",
+};

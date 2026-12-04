@@ -25,7 +25,7 @@ describe('tools/SearchTool', () => {
         results={[{ source: 'web', title: 'A result' }]}
       />
     );
-    expect(screen.getByText('Found 1 results')).toBeInTheDocument();
+    expect(screen.getByText('Found 1 result')).toBeInTheDocument();
   });
 
   it('takes the row label from labels', () => {
@@ -39,5 +39,20 @@ describe('tools/SearchTool', () => {
       />
     );
     expect(screen.getByText('1 Treffer')).toBeInTheDocument();
+  });
+
+  it('counts several results in the plural', () => {
+    render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[
+          { source: 'web', title: 'A result' },
+          { source: 'web', title: 'Another result' },
+        ]}
+      />
+    );
+    expect(screen.getByText('Found 2 results')).toBeInTheDocument();
   });
 });

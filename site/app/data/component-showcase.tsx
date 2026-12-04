@@ -1,5 +1,5 @@
 import type { ChatMessage, ChatStatus } from "@sinups/ai-kit";
-import React, { CSSProperties, useState } from "react";
+import React, { useState } from "react";
 import {
   AgentChat,
   MessageList,
@@ -21,6 +21,7 @@ import {
   ThinkingTool,
   GenericTool,
   SpiralLoader,
+  Spinner,
 } from "@sinups/ai-kit";
 import { TextShimmer } from "@sinups/ai-kit";
 import { parseMcpToolType } from "@sinups/ai-kit";
@@ -462,10 +463,7 @@ export const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     pad: "py-4 px-1",
     contentClassName: "h-full",
     node: (
-      <div
-        className="w-full"
-        style={{ "--ae-input-focus-outline": "var(--mantine-color-cyan-5)" } as CSSProperties}
-      >
+      <div className="w-full">
         <InputBar
           onSend={noop}
           status={readyStatus}
@@ -561,6 +559,17 @@ export const COMPONENT_SHOWCASES: ComponentShowcase[] = [
         <TextShimmer as="span" duration={1.2} className="text-sm">
           Thinking
         </TextShimmer>
+      </div>
+    ),
+  },
+  {
+    name: "Spinner",
+    node: (
+      <div className="flex items-center gap-4 text-[var(--ae-fg-muted)]">
+        <Spinner size={12} />
+        <Spinner />
+        <Spinner size={16} />
+        <Spinner size={20} />
       </div>
     ),
   },

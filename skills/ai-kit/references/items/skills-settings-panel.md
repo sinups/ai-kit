@@ -59,6 +59,19 @@ Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside
 </div>
 ```
 
+#### Uncontrolled selection and locale
+
+```tsx
+<SkillsSettingsPanel
+  skills={skills}
+  defaultSelectedId="code-review"
+  locale="de-DE"
+  catalogVariant="grid"
+  onToggle={toggle}
+  style={{ height: 560 }}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -74,7 +87,9 @@ Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside
 | onRemove | `(skill: Skill) => void \| Promise<void>` |  | Removes a skill after confirmation, the dialog stays open with the error when the returned promise rejects |
 | isEditable | `(skill: Skill) => boolean` | `defaultIsEditable` | Returns whether a skill can be edited, user and project skills by default |
 | selectedId | `string \| null` |  | Selected skill id, uncontrolled when omitted |
+| defaultSelectedId | `string \| null` | `null` | Initially selected skill id when uncontrolled |
 | onSelectedIdChange | `(id: string \| null) => void` |  | Called when the selected skill changes |
+| locale | `string` |  | BCP 47 locale of the dates in the detail, the browser locale by default |
 | catalogVariant | `'list' \| 'grid'` | `'list'` | Catalog layout, `list` by default |
 | breakpoint | `number` |  | Component width in px from which catalog and detail sit side by side, `720` by default |
 | listWidth | `number` | `340` | Catalog pane width in px when wide, `340` by default |
@@ -111,3 +126,5 @@ Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside
 - `isEditable` decides where Edit and Remove are offered – user and project skills by default
 - Pass `availableTools` so the editor's Allowed tools select has options
 - Use `catalogVariant="grid"` for cards instead of rows
+- `selectedId` with `onSelectedIdChange` controls the selection; `defaultSelectedId` opens a skill on the first render without controlling it
+- Pass `locale` so the Updated date in the detail matches the rest of the product and the server render

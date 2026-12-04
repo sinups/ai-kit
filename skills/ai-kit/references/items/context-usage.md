@@ -8,13 +8,16 @@ ContextUsage is a compact ring showing how full the context window is, with a pe
 
 ### When to use
 
-- A small ring by the composer showing how full the context window is
+- A small ring by the composer or in a chat header that shows how full the context window is
 - Offering to compact the conversation once usage is high
+- A quick look at what fills the context without leaving the chat: pass `breakdown`
 
 ### When not to use
 
-- A full page of what fills the context – use `ContextBreakdown`
+- A page or a card that shows what fills the context – use `ContextBreakdown`
+- One percentage with no details behind it – use Mantine `Progress` or `RingProgress`
 - Spending and plan limits – use `UsagePanel`
+- The mark in the transcript where a conversation was compacted – use `CompactBoundary`
 
 ### Usage
 
@@ -46,7 +49,7 @@ export function Example() {
 
 ### Notes
 
-Show how full the context window is. The ring is split by segments below warnAt (80%), turns yellow at warnAt and red at dangerAt (95%). Hover or click opens the breakdown; with onCompact the details offer to compact the conversation once usage is high. `labels.breakdown.summary` writes the totals line — the one above the groups, and the only line shown when you pass no `breakdown` — so the wording and the language of "125k of 200k used" are yours. Sized to sit in InputBar rightActions.
+A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (360px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. Sized to sit in `InputBar` `rightActions`.
 
 ### Examples
 
@@ -57,7 +60,38 @@ Show how full the context window is. The ring is split by segments below warnAt 
   <ContextUsage used={45_200} total={200_000} segments={segments} withLabel />
   <ContextUsage used={168_000} total={200_000} withLabel onCompact={compact} />
   <ContextUsage used={194_000} total={200_000} withLabel onCompact={compact} />
+  <ContextUsage used={0} total={200_000} withLabel />
 </>
+```
+
+#### With a breakdown
+
+```tsx
+<ContextUsage
+  used={117_900}
+  total={200_000}
+  breakdown={groups}
+  suggestions={suggestions}
+  title="Context window"
+  model="sonnet-4"
+  withLabel
+/>
+```
+
+#### Compacting
+
+```tsx
+const [used, setUsed] = useState(176_000);
+
+<ContextUsage
+  used={used}
+  total={200_000}
+  withLabel
+  onCompact={async () => {
+    const next = await compactConversation();
+    setUsed(next.used);
+  }}
+/>
 ```
 
 #### Inside InputBar
@@ -87,7 +121,12 @@ Show how full the context window is. The ring is split by segments below warnAt 
 | dangerAt | `number` | `0.95` | Ratio at which the ring turns to the danger color, `0.95` by default |
 | size | `number` | `20` | Ring size in px, `20` by default |
 | withLabel | `boolean` |  | Shows the percentage next to the ring, `false` by default |
-| onCompact | `() => void` |  | Renders the compact button in the details once usage reaches `warnAt` |
+| onCompact | `() => void \| Promise<void>` |  | Renders the compact button in the details once usage reaches `warnAt`; a returned promise keeps the button busy until it settles |
+| action | `ContextBreakdownAction` |  | Button in the footer of the breakdown, for example `New chat` |
+| onRemoveItem | `(groupId: string, itemId: string) => void` |  | Adds a remove button to every item of the breakdown |
+| title | `React.ReactNode` |  | Heading of the breakdown, for example `Context window` |
+| model | `React.ReactNode` |  | Model name shown as a tag next to the heading |
+| modelIcon | `React.ReactNode` |  | Icon before the model name |
 | ariaLabel | `string` | `'Context usage'` | Accessible label of the trigger, `Context usage` by default |
 | labels | `Partial<ContextUsageLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
@@ -95,26 +134,36 @@ Show how full the context window is. The ring is split by segments below warnAt 
 
 ### Keyboard
 
-- Enter / Space: Opens or closes the details; opened this way, focus is trapped inside
+- Enter / Space: Opens or closes the details; opened this way, focus is kept inside them
+- Tab: Moves through the groups, the remove buttons, the suggestion buttons and the compact button inside the details
 - Escape: Closes the details and returns focus to the ring
 
 ### Accessibility
 
-- The ring is a button named `Context usage: 64%` with `aria-expanded`
-- Warning and danger levels change the ring color; the percentage is always in the button name and the details text
-- Pass `withLabel` to show the percentage next to the ring for sighted users too
+- The ring is a button named `Context usage: 64%` with `aria-expanded`; `ariaLabel` replaces the words before the colon
+- The details are a `dialog` named by the ring
+- Reaching `warnAt` or `dangerAt`, a compaction in progress and the tokens it freed are announced through a polite status region; the texts come from `labels`
+- The level is never color alone: the percentage is in the button name and in the details
+- The compact button moves focus to the ring before it runs, so focus is not lost when the button goes away
+- Warning and danger text uses `--ae-warning` and `--ae-danger`, which keep 4.5:1 on the surface in both schemes
 
 ### Motion
 
-- The details open with the kit's popover animation; with `prefers-reduced-motion` they appear at once
+- The details open with the kit popover animation, 220ms on `--ae-ease`
+- The ring background changes color in 150ms on hover
+- A pending `onCompact` shows a spinner in the button; it is the only moving part
+- With `prefers-reduced-motion` the details appear at once and the spinner stands still
 
 ### Responsive behavior
 
-- Sized to sit in `InputBar` `rightActions`; the details are at most 340px wide and stay inside the viewport
+- The ring is 28px in the Default look and 32px in the Modern look; on a touch screen the target is at least 40px
+- Details with a `breakdown` are 340px wide (360px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- Pass `used` and `total` in tokens; `warnAt` and `dangerAt` are ratios (0.8 and 0.95)
-- Pass `breakdown` and `suggestions` to show `ContextBreakdown` in the details; `segments` is the simpler flat list
-- `onCompact` adds a compact button once usage reaches `warnAt`
+- Pass `used` and `total` in tokens from the real usage of the last model response; `warnAt` and `dangerAt` are ratios (0.8 and 0.95)
+- `segments` is `{ label, value, color? }[]`. `breakdown` is `ContextBreakdownGroup[]` and replaces `segments` in the details
+- `onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears
+- Do not render a second compact button next to the ring; the details already have one
+- Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`

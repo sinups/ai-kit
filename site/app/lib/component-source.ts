@@ -22,6 +22,7 @@ const COMPONENT_PRIMARY_FILE: Record<string, string> = {
   "file-attachment": "input/FileAttachment.tsx",
   "text-shimmer": "TextShimmer/TextShimmer.tsx",
   "spiral-loader": "SpiralLoader/SpiralLoader.tsx",
+  "spinner": "Spinner/Spinner.tsx",
   "bash-tool": "tools/BashTool.tsx",
   "edit-tool": "tools/EditTool.tsx",
   "search-tool": "tools/SearchTool.tsx",
@@ -31,6 +32,7 @@ const COMPONENT_PRIMARY_FILE: Record<string, string> = {
   "subagent-tool": "tools/SubagentTool.tsx",
   "question-tool": "question/QuestionTool.tsx",
   "mcp-tool": "tools/McpTool.tsx",
+  "tool-call-card": "tools/ToolCallCard.tsx",
   "thinking-tool": "tools/ThinkingTool.tsx",
   "generic-tool": "tools/GenericTool.tsx",
   "tool-approval-footer": "tools/ToolApprovalFooter.tsx",
@@ -45,6 +47,8 @@ const COMPONENT_PRIMARY_FILE: Record<string, string> = {
   "entity-list": "primitives/EntityList/EntityList.tsx",
   "command-palette": "primitives/CommandPalette/CommandPalette.tsx",
   "status-badge": "primitives/StatusBadge/StatusBadge.tsx",
+  "status-mark": "primitives/StatusMark/StatusMark.tsx",
+  "unfold": "primitives/Unfold/Unfold.tsx",
   "shortcut-hint": "primitives/ShortcutHint/ShortcutHint.tsx",
   "key-value-editor": "primitives/KeyValueEditor/KeyValueEditor.tsx",
   "schema-view": "primitives/SchemaView/SchemaView.tsx",
@@ -97,6 +101,7 @@ const COMPONENT_PRIMARY_FILE: Record<string, string> = {
   "task-status-pill": "tasks/TaskStatusPill/TaskStatusPill.tsx",
   "diff-review": "diff/DiffReview/DiffReview.tsx",
   "diff-file-list": "diff/DiffFileList/DiffFileList.tsx",
+  "diff-timeline": "diff/DiffTimeline/DiffTimeline.tsx",
   "diff-file-view": "diff/DiffFileView/DiffFileView.tsx",
 };
 

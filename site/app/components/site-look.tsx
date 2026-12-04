@@ -4,10 +4,10 @@ import { useSyncExternalStore } from "react";
 import { AiKitProvider, type AiKitLook, type AiKitProviderProps } from "@sinups/ai-kit";
 
 const STORAGE_KEY = "ai-kit-docs:look";
-const DEFAULT_LOOK: AiKitLook = "clean";
+const DEFAULT_LOOK: AiKitLook = "modern";
 
 export const SITE_LOOKS: { value: AiKitLook; label: string }[] = [
-  { value: "clean", label: "Clean" },
+  { value: "modern", label: "Modern" },
   { value: "default", label: "Default" },
 ];
 

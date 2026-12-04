@@ -1,7 +1,15 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Box, Collapse, Progress, UnstyledButton } from '@mantine/core';
+import { Box, Divider, Progress, rem, UnstyledButton } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
-import { IconCheck, IconChevronDown, IconChevronUp, IconX } from '@tabler/icons-react';
+import {
+  IconArrowsDiagonal,
+  IconArrowsDiagonalMinimize2,
+  IconCheck,
+  IconChevronDown,
+  IconChevronUp,
+  IconX,
+} from '@tabler/icons-react';
+import { Unfold } from '../../primitives/Unfold/Unfold';
 import { cx } from '../../utils/cx';
 import { fillTemplate } from '../../utils/fill-template';
 import classes from './SetupGuide.module.css';
@@ -33,6 +41,8 @@ export interface SetupGuideLabels {
   close: string;
   /** Spoken value of the bar, `{done}` and `{total}` are replaced */
   progress: string;
+  /** Accessible name of the bar, `Setup guide progress` by default; a custom `title` without it names the bar too */
+  progressName: string;
 }
 
 export const DEFAULT_SETUP_GUIDE_LABELS: SetupGuideLabels = {
@@ -42,6 +52,7 @@ export const DEFAULT_SETUP_GUIDE_LABELS: SetupGuideLabels = {
   expand: 'Expand',
   close: 'Close',
   progress: '{done} of {total} tasks done',
+  progressName: 'Setup guide progress',
 };
 
 export interface SetupGuideProps {
@@ -51,7 +62,7 @@ export interface SetupGuideProps {
   done?: string[];
   /** Ids finished at mount when `done` is not given, the tasks with `done: true` by default */
   defaultDone?: string[];
-  /** Called with the ids of all finished tasks after a task is ticked or unticked */
+  /** Called with the ids of all finished tasks after a task is ticked or unticked; a group that becomes finished folds and the next one opens, whether the tick came from a click or from `done` */
   onChange?: (done: string[]) => void;
   /** Ids of the groups open at mount, the first unfinished group by default */
   defaultOpened?: string[];
@@ -80,13 +91,28 @@ export interface SetupGuideProps {
 type TaskState = 'done' | 'current' | 'locked';
 
 const FOLD_DELAY = 640;
-const UNFOLD_DURATION = 260;
 
 const initialDone = (groups: SetupGuideGroup[]) =>
   groups.flatMap((group) => group.tasks.filter((task) => task.done).map((task) => task.id));
 
 const isFinished = (group: SetupGuideGroup, done: Set<string>) =>
   group.tasks.length > 0 && group.tasks.every((task) => done.has(task.id));
+
+const trackVars = () => ({
+  root: {
+    '--progress-size': `var(--ae-setup-guide-track-size, var(--ae-progress-size, ${rem(4)}))`,
+    '--progress-radius': 'var(--mantine-radius-xl)',
+  },
+});
+
+const revealTruncated = (event: React.PointerEvent<HTMLElement>) => {
+  const element = event.currentTarget;
+  if (element.scrollWidth > element.clientWidth) {
+    element.title = element.textContent ?? '';
+  } else {
+    element.removeAttribute('title');
+  }
+};
 
 export const SetupGuide = memo(function SetupGuide({
   groups,
@@ -106,6 +132,7 @@ export const SetupGuide = memo(function SetupGuide({
   style,
 }: SetupGuideProps) {
   const labels = { ...DEFAULT_SETUP_GUIDE_LABELS, ...labelsProp };
+  const progressName = labelsProp?.progressName ?? labelsProp?.title ?? labels.progressName;
   const baseId = useId();
   const reducedMotion = useReducedMotion();
   const [ownDone, setOwnDone] = useState<string[]>(() => defaultDone ?? initialDone(groups));
@@ -122,13 +149,24 @@ export const SetupGuide = memo(function SetupGuide({
   const [ownMinimized, setOwnMinimized] = useState(defaultMinimized);
   const minimized = minimizedProp ?? ownMinimized;
   const foldTimer = useRef<number | undefined>(undefined);
+  const pendingFold = useRef<string | undefined>(undefined);
+  const pendingFocus = useRef<{ open?: string; folded: string } | undefined>(undefined);
+  const latestDone = useRef(doneSet);
+  const finishedBefore = useRef<Set<string> | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(foldTimer.current), []);
+  const panelIdOf = (id: string) => `${baseId}-${id}`;
+  const headerIdOf = (id: string) => `${baseId}-${id}-header`;
 
   const order = useMemo(
     () => groups.flatMap((group) => group.tasks.map((task) => task.id)),
     [groups]
   );
+
+  const finishedIds = useMemo(
+    () => groups.filter((group) => isFinished(group, doneSet)).map((group) => group.id),
+    [groups, doneSet]
+  );
+  const finishedKey = finishedIds.join('\n');
 
   const stateOf = (id: string): TaskState => {
     if (doneSet.has(id)) {
@@ -138,18 +176,80 @@ export const SetupGuide = memo(function SetupGuide({
     return index <= 0 || doneSet.has(order[index - 1]) ? 'current' : 'locked';
   };
 
-  const foldAndOpenNext = (group: SetupGuideGroup, next: Set<string>) => {
+  const cancelFold = () => {
+    window.clearTimeout(foldTimer.current);
+    pendingFold.current = undefined;
+  };
+
+  const foldAndOpenNext = (group: SetupGuideGroup) => {
+    pendingFold.current = undefined;
+    const done = latestDone.current;
+    if (!isFinished(group, done)) {
+      return;
+    }
     const index = groups.indexOf(group);
     const following =
-      groups.slice(index + 1).find((item) => !isFinished(item, next)) ??
-      groups.find((item) => !isFinished(item, next));
+      groups.slice(index + 1).find((item) => !isFinished(item, done)) ??
+      groups.find((item) => !isFinished(item, done));
+    const panel = document.getElementById(panelIdOf(group.id));
+    if (panel?.contains(document.activeElement)) {
+      pendingFocus.current = { open: following?.id, folded: group.id };
+    }
     setOpened((current) => {
+      if (!current.includes(group.id)) {
+        return current;
+      }
       const rest = current.filter((id) => id !== group.id);
       return following && !rest.includes(following.id) ? [...rest, following.id] : rest;
     });
   };
 
-  const toggleTask = (group: SetupGuideGroup, id: string) => {
+  useEffect(() => {
+    latestDone.current = doneSet;
+  }, [doneSet]);
+
+  useEffect(() => {
+    const before = finishedBefore.current;
+    const now = new Set(finishedIds);
+    finishedBefore.current = now;
+    if (pendingFold.current && !now.has(pendingFold.current)) {
+      cancelFold();
+    }
+    if (!before) {
+      return;
+    }
+    const fresh = groups.filter((group) => now.has(group.id) && !before.has(group.id));
+    const group = fresh[fresh.length - 1];
+    if (!group) {
+      return;
+    }
+    window.clearTimeout(foldTimer.current);
+    pendingFold.current = group.id;
+    if (reducedMotion) {
+      foldAndOpenNext(group);
+    } else {
+      foldTimer.current = window.setTimeout(() => foldAndOpenNext(group), FOLD_DELAY);
+    }
+  }, [finishedKey]);
+
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) {
+      return;
+    }
+    pendingFocus.current = undefined;
+    const next =
+      target.open === undefined
+        ? null
+        : document
+            .getElementById(panelIdOf(target.open))
+            ?.querySelector<HTMLElement>('[data-state="current"]');
+    (next ?? document.getElementById(headerIdOf(target.folded)))?.focus();
+  }, [opened]);
+
+  useEffect(() => () => window.clearTimeout(foldTimer.current), []);
+
+  const toggleTask = (id: string) => {
     if (stateOf(id) === 'locked') {
       return;
     }
@@ -164,19 +264,10 @@ export const SetupGuide = memo(function SetupGuide({
       setOwnDone(next);
     }
     onChange?.(next);
-
-    if (!isFinished(group, doneSet) && isFinished(group, nextSet)) {
-      window.clearTimeout(foldTimer.current);
-      if (reducedMotion) {
-        foldAndOpenNext(group, nextSet);
-      } else {
-        foldTimer.current = window.setTimeout(() => foldAndOpenNext(group, nextSet), FOLD_DELAY);
-      }
-    }
   };
 
   const toggleGroup = (id: string) => {
-    window.clearTimeout(foldTimer.current);
+    cancelFold();
     setOpened((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
     );
@@ -194,7 +285,6 @@ export const SetupGuide = memo(function SetupGuide({
   const count = order.filter((id) => doneSet.has(id)).length;
   const percent = total ? Math.round((count / total) * 100) : 0;
   const format = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const duration = reducedMotion ? 0 : UNFOLD_DURATION;
   const titleId = `${baseId}-title`;
 
   return (
@@ -207,7 +297,7 @@ export const SetupGuide = memo(function SetupGuide({
       data-complete={(total > 0 && count === total) || undefined}
     >
       <div className={classes.header}>
-        <p className={classes.title} id={titleId} dir="auto">
+        <p className={classes.title} id={titleId} dir="auto" onPointerEnter={revealTruncated}>
           {labels.title}
         </p>
         <div className={classes.actions}>
@@ -224,7 +314,24 @@ export const SetupGuide = memo(function SetupGuide({
               aria-controls={`${baseId}-body`}
               onClick={toggleMinimized}
             >
-              <IconChevronUp size={16} data-minimized={minimized || undefined} />
+              <IconChevronUp
+                className={classes.foldChevron}
+                size={16}
+                aria-hidden
+                data-minimized={minimized || undefined}
+              />
+              <IconArrowsDiagonalMinimize2
+                className={classes.foldIcon}
+                size={18}
+                aria-hidden
+                data-shown={!minimized || undefined}
+              />
+              <IconArrowsDiagonal
+                className={classes.foldIcon}
+                size={18}
+                aria-hidden
+                data-shown={minimized || undefined}
+              />
             </UnstyledButton>
           )}
           {onClose && (
@@ -233,21 +340,21 @@ export const SetupGuide = memo(function SetupGuide({
               aria-label={labels.close}
               onClick={onClose}
             >
-              <IconX size={16} />
+              <IconX size={16} aria-hidden />
             </UnstyledButton>
           )}
         </div>
       </div>
 
-      <Collapse expanded={!minimized} transitionDuration={duration}>
-        <div className={classes.body} id={`${baseId}-body`} inert={minimized || undefined}>
+      <div className={classes.summary} data-folded={minimized || undefined}>
+        <div className={classes.summaryContent}>
           <div className={classes.progress}>
             <Progress.Root
               className={classes.bar}
               size="xs"
-              radius="xl"
+              vars={trackVars}
               role="progressbar"
-              aria-label={labels.title}
+              aria-label={progressName}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={percent}
@@ -267,67 +374,67 @@ export const SetupGuide = memo(function SetupGuide({
               {format.format(count)}/{format.format(total)}
             </span>
           </div>
-
-          <ul className={classes.groups}>
-            {groups.map((group) => {
-              const open = opened.includes(group.id);
-              const finished = isFinished(group, doneSet);
-              const panelId = `${baseId}-${group.id}`;
-              return (
-                <li key={group.id} className={classes.group} data-open={open || undefined}>
-                  <UnstyledButton
-                    className={classes.groupHeader}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    data-done={finished || undefined}
-                    onClick={() => toggleGroup(group.id)}
-                  >
-                    <span className={classes.groupTitle}>
-                      <span dir="auto">{group.title}</span>
-                    </span>
-                    <IconChevronDown
-                      className={classes.chevron}
-                      size={16}
-                      aria-hidden
-                      data-open={open || undefined}
-                    />
-                  </UnstyledButton>
-                  <Collapse expanded={open} transitionDuration={duration}>
-                    <ul
-                      className={classes.tasks}
-                      id={panelId}
-                      aria-label={group.title}
-                      inert={!open || undefined}
-                    >
-                      {group.tasks.map((task) => {
-                        const state = stateOf(task.id);
-                        return (
-                          <li key={task.id}>
-                            <UnstyledButton
-                              className={classes.task}
-                              aria-pressed={state === 'done'}
-                              disabled={state === 'locked'}
-                              data-state={state}
-                              onClick={() => toggleTask(group, task.id)}
-                            >
-                              <span className={classes.marker} aria-hidden>
-                                <IconCheck size={12} stroke={2.6} />
-                              </span>
-                              <span className={classes.taskLabel}>
-                                <span dir="auto">{task.label}</span>
-                              </span>
-                            </UnstyledButton>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </Collapse>
-                </li>
-              );
-            })}
-          </ul>
         </div>
-      </Collapse>
+      </div>
+
+      <Divider className={classes.divider} />
+
+      <Unfold open={!minimized} id={`${baseId}-body`}>
+        <ul className={classes.groups}>
+          {groups.map((group) => {
+            const open = opened.includes(group.id);
+            const finished = isFinished(group, doneSet);
+            const panelId = panelIdOf(group.id);
+            return (
+              <li key={group.id} className={classes.group} data-open={open || undefined}>
+                <UnstyledButton
+                  id={headerIdOf(group.id)}
+                  className={classes.groupHeader}
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  data-done={finished || undefined}
+                  onClick={() => toggleGroup(group.id)}
+                >
+                  <span className={classes.groupTitle} onPointerEnter={revealTruncated}>
+                    <span dir="auto">{group.title}</span>
+                  </span>
+                  <IconChevronDown
+                    className={classes.chevron}
+                    size={16}
+                    aria-hidden
+                    data-open={open || undefined}
+                  />
+                </UnstyledButton>
+                <Unfold open={open} id={panelId} className={classes.groupBody}>
+                  <ul className={classes.tasks} aria-label={group.title}>
+                    {group.tasks.map((task) => {
+                      const state = stateOf(task.id);
+                      return (
+                        <li key={task.id} className={classes.taskItem}>
+                          <UnstyledButton
+                            className={classes.task}
+                            aria-pressed={state === 'done'}
+                            disabled={state === 'locked'}
+                            data-state={state}
+                            onClick={() => toggleTask(task.id)}
+                          >
+                            <span className={classes.marker} aria-hidden>
+                              <IconCheck size={12} stroke={2.6} />
+                            </span>
+                            <span className={classes.taskLabel} onPointerEnter={revealTruncated}>
+                              <span dir="auto">{task.label}</span>
+                            </span>
+                          </UnstyledButton>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Unfold>
+              </li>
+            );
+          })}
+        </ul>
+      </Unfold>
     </Box>
   );
 });

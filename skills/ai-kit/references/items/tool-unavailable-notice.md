@@ -67,20 +67,26 @@ Say in the transcript that a tool or the server behind it stopped answering, wit
 
 - Tab: Moves to the retry and close buttons
 - Enter / Space: Activates the focused button
+- Escape: Closes the notice through `onDismiss` while focus is inside it
 
 ### Accessibility
 
-- The notice is a `role="status"` region and is announced politely
-- The title names the server in text (`{server} is unavailable.`), so the problem is not carried by color
+- A hidden `role="status"` region repeats the text after mount and is announced politely; the buttons sit outside it
+- The title names the server in text (`{server} is unavailable.`), so the problem is not carried by color; the Modern look also colors the title with the danger color
 - The close button is named by `labels.close`
 
 ### Motion
 
-- The notice appears without animation; buttons fade their background on hover and shrink slightly when pressed
+- The notice comes in once when it mounts, with the kit appear: 150ms and 2px up in the Default look, 380ms with a soft blur in Modern, on the kit curve
+- Buttons change their background over 150ms on hover; pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once
+- With reduced motion the notice appears at once and buttons do not scale; colors still change
 
 ### Responsive behavior
 
-- Actions wrap below the text in narrow containers
+- Text and buttons share one row while the text keeps about 240px (360px in the Modern look); below that the buttons wrap to their own row
+- When the buttons wrap under the text, the Modern look keeps them at the right edge; the Default look keeps them at the left
+- A button label that does not fit ends in an ellipsis inside the button and stays whole in its accessible name; only a cut label shows the whole text as a tooltip under the pointer or on focus
+- On touch screens text buttons grow to 40px and the close button answers in a 40px area
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

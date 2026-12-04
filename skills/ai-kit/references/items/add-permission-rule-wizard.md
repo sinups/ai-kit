@@ -101,4 +101,5 @@ Create or edit one permission rule in a modal: behavior, the rule itself with to
 - Control it with `opened` and `onClose`; `onSubmit` receives a complete `PermissionRule` with an id from `createId` or the edited rule's id
 - An `initialRule` with `id` puts the wizard in edit mode – title and finish button change to the edit labels
 - Pass the tools your agent really has as `knownTools`; unknown tool names get a warning under the field
-- The `policy` scope is never offered by default; change the list with `scopes` and the preselected one with `defaultScope`
+- Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only, so translate them together with the other labels
+- The `policy` scope is never offered by default; change the list with `scopes` and the preselected one with `defaultScope`. When `defaultScope` is not in `scopes`, the first offered scope is preselected

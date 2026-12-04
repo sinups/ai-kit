@@ -1,13 +1,24 @@
 .root {
+  --todo-tool-mark-x: calc(
+    var(--ae-todo-tool-row-padding-inline, 0rem) + var(--ae-todo-tool-mark-size, rem(14px)) / 2
+  );
+
   display: flex;
   flex-direction: column;
-  gap: rem(8px);
+  gap: var(--ae-todo-tool-gap, rem(8px));
+  min-width: 0;
+  padding: var(--ae-todo-tool-padding, 0);
+  border: var(--ae-todo-tool-border-width, 0) solid var(--ae-card-border);
+  border-radius: var(--ae-todo-tool-radius, 0);
+  background-color: var(--ae-todo-tool-bg, transparent);
+  box-shadow: var(--ae-todo-tool-shadow, none);
   font-size: var(--ae-font-size-sm);
-  line-height: 1.625;
   color: alpha(var(--ae-fg), 0.8);
 }
 
 .placeholder {
+  padding: var(--ae-todo-tool-placeholder-padding, 0);
+  line-height: 1.625;
   color: alpha(var(--ae-fg), 0.6);
 }
 
@@ -20,47 +31,177 @@
   line-height: 1;
 }
 
-.item {
-  display: flex;
-  align-items: flex-start;
-  gap: rem(8px);
-}
-
-.iconWrap {
-  display: flex;
-  margin-top: rem(2px);
-}
-
-.statusIcon {
+.header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: rem(14px);
-  height: rem(14px);
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: rem(1px) solid alpha(var(--ae-fg-muted), 0.6);
+  gap: rem(12px);
+  min-height: var(--ae-todo-tool-header-height, rem(20px));
+  padding: var(--ae-todo-tool-header-padding, 0);
+}
 
-  &[data-status='completed'] {
-    border-color: alpha(var(--ae-fg-muted), 0.4);
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-size: var(--ae-font-size-sm);
+  font-weight: 500;
+  line-height: var(--ae-line-height-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  color: var(--ae-todo-tool-count-color, alpha(var(--ae-fg), 0.7));
+  font-size: var(--ae-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ae-line-height-xs);
+}
+
+.list {
+  --todo-tool-row-pad: var(--ae-todo-tool-row-padding-block, 0rem);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-todo-tool-gap, rem(8px));
+  margin: 0;
+  padding: var(--ae-todo-tool-list-padding-top, 0) 0 0;
+  list-style: none;
+
+  .header + & {
+    padding-top: 0;
+  }
+
+  @media (pointer: coarse) {
+    --todo-tool-row-pad: var(
+      --ae-todo-tool-row-padding-block-touch,
+      var(--ae-todo-tool-row-padding-block, 0rem)
+    );
   }
 }
 
-.statusGlyph {
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ae-todo-tool-mark-gap, rem(8px));
+  padding: var(--todo-tool-row-pad) var(--ae-todo-tool-row-padding-inline, 0rem);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--todo-tool-row-pad) + rem(2px) + var(--ae-todo-tool-mark-size, rem(14px)));
+    bottom: calc(-1 * (var(--ae-todo-tool-gap, rem(8px)) + var(--todo-tool-row-pad) + rem(2px)));
+    inset-inline-start: calc(
+      var(--todo-tool-mark-x) - var(--ae-todo-tool-rail-width, rem(1px)) / 2
+    );
+    width: var(--ae-todo-tool-rail-width, rem(1px));
+    background-color: var(--ae-todo-tool-rail-color, transparent);
+    transition: background-color 300ms var(--ae-ease);
+  }
+
+  &[data-status='completed']::after {
+    background-color: var(--ae-todo-tool-rail-done-color, transparent);
+  }
+
+  &:last-child::after {
+    display: none;
+  }
+}
+
+.list[data-continues] .item:last-child::after {
+  display: block;
+}
+
+.mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--ae-todo-tool-mark-size, rem(14px));
+  height: var(--ae-todo-tool-mark-size, rem(14px));
+  margin-top: rem(2px);
+  border: var(--ae-todo-tool-mark-border-width, rem(1px)) solid
+    var(--ae-todo-tool-pending-ring-color, alpha(var(--ae-fg-muted), 0.6));
+  border-radius: 50%;
+  background-color: var(--ae-todo-tool-pending-bg, transparent);
   color: alpha(var(--ae-fg-muted), 0.7);
+  transition:
+    background-color 300ms var(--ae-ease),
+    border-color 300ms var(--ae-ease);
+
+  &[data-status='completed'] {
+    border-color: var(--ae-todo-tool-done-ring-color, alpha(var(--ae-fg-muted), 0.4));
+    background-color: var(--ae-todo-tool-done-bg, transparent);
+    color: var(--ae-todo-tool-done-glyph-color, alpha(var(--ae-fg-muted), 0.7));
+  }
+
+  &[data-status='in_progress'] {
+    border-color: var(--ae-todo-tool-running-ring-color, alpha(var(--ae-fg-muted), 0.6));
+  }
+
+  &[data-status='in_progress'][data-halted] {
+    border-color: var(--ae-todo-tool-pending-ring-color, alpha(var(--ae-fg-muted), 0.6));
+  }
+
+  &[data-changed][data-status='completed'] {
+    animation: todo-tool-pop 380ms var(--ae-ease) backwards;
+  }
+
+  &[data-changed] .checkPath {
+    stroke-dasharray: 1;
+    animation: todo-tool-draw 320ms var(--ae-ease) 80ms backwards;
+  }
+}
+
+.check {
+  display: block;
+  flex: none;
+  width: var(--ae-todo-tool-glyph-size, rem(8px));
+  height: var(--ae-todo-tool-glyph-size, rem(8px));
+}
+
+.checkPath {
+  stroke: currentColor;
+  stroke-width: var(--ae-todo-tool-check-stroke, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrow {
+  display: var(--ae-todo-tool-arrow-display, block);
+  flex: none;
+}
+
+.spinner {
+  position: absolute;
+  top: calc(-1 * var(--ae-todo-tool-mark-border-width, rem(1px)));
+  inset-inline-start: calc(-1 * var(--ae-todo-tool-mark-border-width, rem(1px)));
+  display: var(--ae-todo-tool-spinner-display, none);
+  width: var(--ae-todo-tool-mark-size, rem(14px));
+  height: var(--ae-todo-tool-mark-size, rem(14px));
+  color: var(--ae-todo-tool-running-color, currentColor);
+
+  &[data-still] {
+    animation: none;
+  }
 }
 
 .text {
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
-  color: alpha(var(--ae-fg), 0.8);
+  color: var(--ae-todo-tool-text-color, alpha(var(--ae-fg), 0.8));
+  overflow-wrap: anywhere;
+  transition: color 300ms var(--ae-ease);
 
   &[data-dimmed] {
-    color: alpha(var(--ae-fg), 0.6);
+    color: var(--ae-todo-tool-dimmed-color, alpha(var(--ae-fg), 0.6));
   }
 
   &[data-completed] {
-    text-decoration: line-through;
+    text-decoration: var(--ae-todo-tool-done-decoration, line-through);
   }
 }
 
@@ -76,10 +217,155 @@
   align-self: center;
 }
 
+.body .owner {
+  height: var(--ae-todo-tool-owner-height, var(--badge-height));
+  margin-block: var(--ae-todo-tool-owner-margin-block, 0);
+  padding-inline: var(--ae-todo-tool-owner-padding-inline, var(--badge-padding-x));
+  border-color: var(
+    --ae-todo-tool-owner-border-color,
+    light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-5))
+  );
+  border-radius: var(--ae-todo-tool-owner-radius, var(--badge-radius));
+  background-color: var(
+    --ae-todo-tool-owner-bg,
+    light-dark(var(--mantine-color-white), var(--mantine-color-dark-5))
+  );
+  color: var(
+    --ae-todo-tool-owner-color,
+    light-dark(var(--mantine-color-black), var(--mantine-color-white))
+  );
+  font-size: var(--ae-todo-tool-owner-font-size, var(--badge-fz));
+  line-height: var(--ae-todo-tool-owner-line-height, var(--badge-lh));
+}
+
 .blocked {
   flex-basis: 100%;
 }
 
+.body .blocked {
+  color: var(--ae-todo-tool-blocked-color, var(--mantine-color-dimmed));
+}
+
+.activity {
+  flex: 0 1 auto;
+  min-width: min(8ch, 40%);
+  max-width: 40%;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--ae-todo-tool-activity-color, alpha(var(--ae-fg), 0.7));
+  font-size: var(--ae-font-size-xs);
+  font-weight: 500;
+  line-height: var(--ae-line-height-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hidden {
-  padding-left: rem(22px);
+  position: relative;
+  padding-inline-start: var(--ae-todo-tool-toggle-inset, rem(22px));
+}
+
+.hiddenDot {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(var(--todo-tool-mark-x) - rem(2.5px));
+  display: var(--ae-todo-tool-toggle-dot-display, none);
+  width: rem(5px);
+  height: rem(5px);
+  margin-top: rem(-2.5px);
+  border-radius: 50%;
+  background-color: var(--ae-fg-subtle);
+}
+
+.failure {
+  padding: var(--ae-todo-tool-footer-padding-top, 0) var(--ae-todo-tool-row-padding-inline, 0rem) 0;
+}
+
+.note {
+  padding: var(--ae-todo-tool-footer-padding-top, 0) var(--ae-todo-tool-row-padding-inline, 0rem) 0;
+  color: var(--ae-todo-tool-note-color, alpha(var(--ae-fg), 0.7));
+}
+
+:global(.ae-look-modern) {
+  --ae-todo-tool-gap: 0rem;
+  --ae-todo-tool-padding: rem(3px) rem(7px) rem(9px);
+  --ae-todo-tool-border-width: rem(1px);
+  --ae-todo-tool-radius: var(--ae-tool-radius);
+  --ae-todo-tool-bg: var(--ae-tool-bg);
+  --ae-todo-tool-shadow: var(--ae-card-shadow);
+  --ae-todo-tool-placeholder-padding: rem(6px) rem(8px) 0;
+  --ae-todo-tool-header-height: rem(36px);
+  --ae-todo-tool-header-padding: 0 rem(8px);
+  --ae-todo-tool-list-padding-top: rem(6px);
+  --ae-todo-tool-row-padding-block: rem(6px);
+  --ae-todo-tool-row-padding-block-touch: rem(10px);
+  --ae-todo-tool-row-padding-inline: rem(8px);
+  --ae-todo-tool-mark-size: rem(16px);
+  --ae-todo-tool-mark-gap: rem(12px);
+  --ae-todo-tool-mark-border-width: rem(1.5px);
+  --ae-todo-tool-pending-ring-color: color-mix(in srgb, var(--ae-fg) 12%, transparent);
+  --ae-todo-tool-pending-bg: var(--ae-tool-bg);
+  --ae-todo-tool-done-ring-color: transparent;
+  --ae-todo-tool-done-bg: color-mix(in srgb, var(--ae-accent) 14%, var(--ae-tool-bg));
+  --ae-todo-tool-done-glyph-color: var(--ae-accent);
+  --ae-todo-tool-glyph-size: rem(9px);
+  --ae-todo-tool-check-stroke: 4.5;
+  --ae-todo-tool-running-ring-color: transparent;
+  --ae-todo-tool-running-color: var(--ae-accent);
+  --ae-todo-tool-arrow-display: none;
+  --ae-todo-tool-spinner-display: block;
+  --ae-todo-tool-rail-width: rem(1.5px);
+  --ae-todo-tool-rail-color: color-mix(in srgb, var(--ae-fg) 12%, transparent);
+  --ae-todo-tool-rail-done-color: var(--ae-accent);
+  --ae-todo-tool-text-color: var(--ae-fg);
+  --ae-todo-tool-dimmed-color: var(--ae-fg-muted);
+  --ae-todo-tool-done-decoration: none;
+  --ae-todo-tool-activity-color: var(--ae-accent-text);
+  --ae-todo-tool-count-color: var(--ae-fg-muted);
+  --ae-todo-tool-owner-height: rem(22px);
+  --ae-todo-tool-owner-margin-block: rem(-1px);
+  --ae-todo-tool-owner-padding-inline: rem(6px);
+  --ae-todo-tool-owner-border-color: transparent;
+  --ae-todo-tool-owner-radius: var(--ae-badge-radius);
+  --ae-todo-tool-owner-bg: var(--ae-chip-bg);
+  --ae-todo-tool-owner-color: var(--ae-fg-muted);
+  --ae-todo-tool-owner-font-size: var(--ae-font-size-xs);
+  --ae-todo-tool-owner-line-height: var(--ae-line-height-xs);
+  --ae-todo-tool-blocked-color: var(--ae-fg-muted);
+  --ae-todo-tool-footer-padding-top: rem(6px);
+  --ae-todo-tool-note-color: var(--ae-fg-muted);
+  --ae-todo-tool-toggle-inset: rem(36px);
+  --ae-todo-tool-toggle-dot-display: block;
+}
+
+@keyframes todo-tool-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes todo-tool-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .mark,
+  .mark[data-status='completed'] {
+    background-color: transparent;
+    color: CanvasText;
+  }
+
+  .item::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark[data-changed][data-status='completed'],
+  .mark[data-changed] .checkPath {
+    animation: none;
+  }
 }

@@ -1,5 +1,6 @@
 import React, { memo, useMemo, useState } from 'react';
 import { Box, Button, VisuallyHidden } from '@mantine/core';
+import { IconAlertCircle, IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { useCountdown } from '../hooks/use-countdown';
 import { useChatLabels } from '../labels/chat-labels';
 import { cx } from '../utils/cx';
@@ -30,6 +31,10 @@ export type ErrorMessageProps = {
   collapsible?: boolean;
   /** Renders a retry button */
   onRetry?: () => void;
+  /** Stretches the card to the width of its container, `false` by default */
+  fullWidth?: boolean;
+  /** `row` drops the title and puts a status mark, the message and the retry button on one line, for an error inside a card that already names it; `card` by default */
+  layout?: 'card' | 'row';
   /** Overrides of the default English labels */
   labels?: Partial<ErrorMessageLabels>;
   /** Class name added to the root element */
@@ -81,6 +86,8 @@ export const ErrorMessage = memo(function ErrorMessage({
   collapsible = false,
   onRetry,
   labels: labelsProp,
+  fullWidth = false,
+  layout = 'card',
   className,
 }: ErrorMessageProps) {
   const contextLabels = useChatLabels('errorMessage');
@@ -93,52 +100,91 @@ export const ErrorMessage = memo(function ErrorMessage({
   );
 
   const resetsAtText = useMemo(() => {
-    if (resetsAt === undefined) {
+    const date =
+      resetsAt === undefined ? null : resetsAt instanceof Date ? resetsAt : new Date(resetsAt);
+    if (!date || Number.isNaN(date.getTime())) {
       return null;
     }
     const time = new Intl.DateTimeFormat(undefined, {
       hour: '2-digit',
       minute: '2-digit',
-    }).format(resetsAt instanceof Date ? resetsAt : new Date(resetsAt));
+    }).format(date);
     return labels.resetsAt(time);
   }, [resetsAt, labels.resetsAt]);
 
   const hasFooter = Boolean(retry || resetsAtText || onRetry);
+  const text = (
+    <div className={classes.message} data-collapsible={collapsible || undefined}>
+      {shortened.truncated && !expanded ? shortened.text : message}
+    </div>
+  );
+  const toggle = shortened.truncated && (
+    <Button
+      variant="subtle"
+      color="gray"
+      size="compact-xs"
+      className={classes.toggle}
+      aria-expanded={expanded}
+      onClick={() => setExpanded((value) => !value)}
+    >
+      {expanded ? labels.showLess : labels.showMore}
+    </Button>
+  );
+  const meta = (retry || resetsAtText) && (
+    <div className={classes.meta}>
+      {retry && secondsLeft !== undefined && <span>{labels.retrying(secondsLeft, retry)}</span>}
+      {retry && (
+        <VisuallyHidden aria-live="polite">
+          {secondsLeft !== undefined && secondsLeft <= 0 ? labels.retrying(0, retry) : ''}
+        </VisuallyHidden>
+      )}
+      {resetsAtText && <span>{resetsAtText}</span>}
+    </div>
+  );
+
+  if (layout === 'row') {
+    const Mark = variant === 'warning' ? IconAlertTriangle : IconAlertCircle;
+    return (
+      <Box className={cx(classes.root, className)} data-full-width={fullWidth || undefined}>
+        <div className={classes.card} data-variant={variant} data-layout="row">
+          <Mark size={16} className={classes.mark} aria-hidden />
+          <div className={classes.rowText}>
+            {text}
+            {toggle}
+            {meta}
+          </div>
+          {onRetry && (
+            <Button
+              size="sm"
+              variant="default"
+              className={classes.retry}
+              leftSection={<IconRefresh size={14} aria-hidden />}
+              onClick={onRetry}
+            >
+              {labels.retry}
+            </Button>
+          )}
+        </div>
+      </Box>
+    );
+  }
 
   return (
-    <Box className={cx(classes.root, className)}>
+    <Box className={cx(classes.root, className)} data-full-width={fullWidth || undefined}>
       <div className={classes.card} data-variant={variant}>
         <div className={classes.title}>{title ?? labels.title}</div>
-        <div className={classes.message} data-collapsible={collapsible || undefined}>
-          {shortened.truncated && !expanded ? shortened.text : message}
-        </div>
-        {shortened.truncated && (
-          <Button
-            variant="subtle"
-            color="gray"
-            size="compact-xs"
-            className={classes.toggle}
-            aria-expanded={expanded}
-            onClick={() => setExpanded((value) => !value)}
-          >
-            {expanded ? labels.showLess : labels.showMore}
-          </Button>
-        )}
+        {text}
+        {toggle}
         {hasFooter && (
           <div className={classes.footer}>
-            <div className={classes.meta}>
-              {retry && secondsLeft !== undefined && (
-                <span>{labels.retrying(secondsLeft, retry)}</span>
-              )}
-              {retry && (
-                <VisuallyHidden aria-live="polite">
-                  {secondsLeft !== undefined && secondsLeft <= 0 ? labels.retrying(0, retry) : ''}
-                </VisuallyHidden>
-              )}
-              {resetsAtText && <span>{resetsAtText}</span>}
-            </div>
+            {meta || <div className={classes.meta} />}
             {onRetry && (
-              <Button size="compact-xs" variant="default" onClick={onRetry}>
+              <Button
+                size="compact-xs"
+                variant="default"
+                className={classes.retry}
+                onClick={onRetry}
+              >
                 {labels.retry}
               </Button>
             )}

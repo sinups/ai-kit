@@ -1,6 +1,6 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, EmptyState, Group, Stack } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useElementSize, useMergedRef } from '@mantine/hooks';
 import { IconListDetails } from '@tabler/icons-react';
 import { MasterDetail } from '../../primitives/MasterDetail/MasterDetail';
 import { TaskDetail } from '../TaskDetail/TaskDetail';
@@ -35,6 +35,8 @@ export interface BackgroundTasksPanelProps {
   onSteer?: (taskId: string, text: string) => void | Promise<void>;
   /** Shows at most this many tasks in the list with a summary of the rest */
   maxVisible?: number;
+  /** Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default; turn it off when a `TaskStatusPill` next to the panel already does */
+  announceChanges?: boolean;
   /** Marks the task search input with `data-autofocus` so an enclosing Drawer or Modal focuses it on open */
   searchAutofocus?: boolean;
   /** Content at the start of the first row, on the same inner edge as the list, for example a panel title */
@@ -70,6 +72,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
   searchAutofocus,
   onSteer,
   maxVisible,
+  announceChanges,
   header,
   compact: compactProp,
   listWidth = 340,
@@ -78,7 +81,10 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
   className,
   style,
 }: BackgroundTasksPanelProps) {
-  const { ref, width } = useElementSize<HTMLDivElement>();
+  const { ref: sizeRef, width } = useElementSize<HTMLDivElement>();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const ref = useMergedRef(sizeRef, rootRef);
+  const refocusDetailRef = useRef(false);
   const measuring = compactProp === undefined && width === 0;
   const compact = compactProp ?? width < (breakpoint ?? DEFAULT_BREAKPOINT);
   const labels = useMemo(
@@ -97,8 +103,33 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
   const rootId = tasks.find((task) => findTask([task], selectedId))?.id ?? null;
 
   const handleBack = () => {
-    setSelectedId(findParentTask(tasks, selectedId)?.id ?? null);
+    const parentId = findParentTask(tasks, selectedId)?.id ?? null;
+    refocusDetailRef.current = parentId !== null;
+    setSelectedId(parentId);
   };
+
+  const selectSubtask = (task: BackgroundTask) => {
+    refocusDetailRef.current = true;
+    setSelectedId(task.id);
+  };
+
+  useEffect(() => {
+    if (!refocusDetailRef.current) {
+      return;
+    }
+    refocusDetailRef.current = false;
+    const root = rootRef.current;
+    const active = document.activeElement;
+    if (!root || (active && active !== document.body && active.isConnected)) {
+      return;
+    }
+    const back = root.querySelector<HTMLElement>('[data-part="back"]');
+    const target =
+      back && !back.closest('[hidden]')
+        ? back
+        : root.querySelector<HTMLElement>('[data-column="detail"]');
+    target?.focus();
+  }, [selectedId]);
 
   return (
     <Stack ref={ref} gap={0} className={cx(classes.root, className)} style={style}>
@@ -141,6 +172,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
                 searchAutofocus={searchAutofocus}
                 compact={compact}
                 maxVisible={maxVisible}
+                announceChanges={announceChanges}
                 labels={labelsProp}
               />
             </Box>
@@ -154,7 +186,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
                 onRetryTask={onRetryTask}
                 onSteer={onSteer}
                 allTasks={tasks}
-                onSelectSubtask={(task) => setSelectedId(task.id)}
+                onSelectSubtask={selectSubtask}
                 labels={labelsProp}
               />
             ) : null

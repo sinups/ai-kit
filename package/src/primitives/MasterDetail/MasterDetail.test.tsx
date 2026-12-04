@@ -159,4 +159,104 @@ describe('primitives/MasterDetail', () => {
       restore();
     }
   });
+
+  describe('focus when narrow', () => {
+    function Host({ onBack }: { onBack?: () => void }) {
+      const [opened, setOpened] = React.useState(false);
+      return (
+        <MasterDetail
+          list={
+            <button type="button" onClick={() => setOpened(true)}>
+              Open item
+            </button>
+          }
+          detail={
+            opened ? (
+              <div>
+                <button type="button">Detail action</button>
+                <textarea aria-label="Note" />
+              </div>
+            ) : null
+          }
+          onBack={() => {
+            onBack?.();
+            setOpened(false);
+          }}
+        />
+      );
+    }
+
+    it('moves focus to the back button when the detail replaces the list', async () => {
+      render(<Host />);
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Open item' })).toHaveFocus();
+
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
+    });
+
+    it('returns focus to the item that opened the detail', async () => {
+      render(<Host />);
+      await userEvent.click(screen.getByRole('button', { name: 'Open item' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(screen.getByRole('button', { name: 'Open item' })).toHaveFocus();
+    });
+
+    it('goes back on Escape and leaves Escape to a field inside the detail', async () => {
+      const onBack = jest.fn();
+      render(<Host onBack={onBack} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Open item' }));
+
+      await userEvent.click(screen.getByRole('textbox', { name: 'Note' }));
+      await userEvent.keyboard('{Escape}');
+      expect(onBack).not.toHaveBeenCalled();
+
+      screen.getByRole('button', { name: 'Detail action' }).focus();
+      await userEvent.keyboard('{Escape}');
+      expect(onBack).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('button', { name: 'Open item' })).toHaveFocus();
+    });
+
+    it('leaves focus alone when the detail opens while the user is elsewhere', async () => {
+      function Outside() {
+        const [opened, setOpened] = React.useState(false);
+        return (
+          <div>
+            <button type="button" onClick={() => setOpened(true)}>
+              Outside
+            </button>
+            <MasterDetail
+              list={<div>Item list</div>}
+              detail={opened ? <div>Item detail</div> : null}
+              onBack={() => setOpened(false)}
+            />
+          </div>
+        );
+      }
+      render(<Outside />);
+      await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+      expect(screen.getByText('Item detail')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+    });
+  });
+
+  it('keeps Escape for the page when wide', async () => {
+    const onBack = jest.fn();
+    const restore = setElementWidth(1000);
+    try {
+      const { container } = render(
+        <MasterDetail
+          list={<div>Item list</div>}
+          detail={<button type="button">Detail action</button>}
+          onBack={onBack}
+        />
+      );
+      await waitFor(() => expect(container.querySelector('[data-layout="wide"]')).not.toBeNull());
+      screen.getByRole('button', { name: 'Detail action' }).focus();
+      await userEvent.keyboard('{Escape}');
+      expect(onBack).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
 });

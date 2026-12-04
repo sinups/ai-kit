@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import { Box, Drawer, Splitter, Tabs } from '@mantine/core';
+import { Box, Drawer, rem, Splitter, Tabs } from '@mantine/core';
 import { useElementSize, type SplitterPaneSize, type UseSplitterReturnValue } from '@mantine/hooks';
 import { cx } from '../../utils/cx';
 import { OVERLAY_INNER_CLASS } from '../../styles/overlay';
@@ -178,8 +178,8 @@ export const ChatInspectorLayout = memo(function ChatInspectorLayout({
         classNames={{ handle: classes.handle }}
         splitterRef={splitterRef}
         withHandle={false}
-        lineSize={1}
-        handleColor="var(--ae-border)"
+        lineSize={`var(--ae-chat-inspector-layout-splitter-width, ${rem(1)})`}
+        handleColor="var(--ae-chat-inspector-layout-rule-color, var(--ae-border))"
         onCollapseChange={(index, collapsed) => {
           if (index !== 1 || isCompact) {
             return;

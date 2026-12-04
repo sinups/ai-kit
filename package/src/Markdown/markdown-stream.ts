@@ -132,6 +132,16 @@ export function cutTailToLastLine(tail: string): string {
   return lastBreak === -1 ? '' : tail.slice(0, lastBreak + 1);
 }
 
+const LONGEST_HELD_WORD = 32;
+
+export function cutTailToLastWord(tail: string): string {
+  const start = tail.search(/\S+$/);
+  if (start === -1 || tail.length - start > LONGEST_HELD_WORD) {
+    return tail;
+  }
+  return tail.slice(0, start);
+}
+
 export type MarkdownStreamReader = (content: string) => MarkdownStreamParts;
 
 /**

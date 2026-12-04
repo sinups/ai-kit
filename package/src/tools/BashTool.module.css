@@ -10,9 +10,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--ae-row-height);
-  padding-left: rem(10px);
-  padding-right: rem(8px);
+  height: var(--ae-bash-tool-header-height, var(--ae-row-height));
+  min-height: var(--ae-tool-call-header-min-height, auto);
+  padding: var(--ae-tool-call-header-padding, 0 rem(8px) 0 rem(10px));
 }
 
 .headerContent {
@@ -28,16 +28,16 @@
   align-items: center;
   height: 100%;
   margin: 0;
-  font-size: var(--ae-font-size-xs);
-  line-height: 1;
+  font-size: var(--ae-tool-call-header-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-call-header-line-height, 1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .title {
-  font-size: var(--ae-font-size-xs);
-  line-height: var(--ae-line-height-xs);
+  font-size: var(--ae-tool-call-header-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-call-header-line-height, var(--ae-line-height-xs));
   color: var(--ae-fg-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -50,13 +50,16 @@
 }
 
 .body {
-  border-top: rem(1px) solid var(--ae-border);
-  padding: rem(6px) rem(10px);
+  margin: var(--ae-bash-tool-body-margin, 0);
+  border-top: var(--ae-bash-tool-body-border-top, rem(1px) solid var(--ae-border));
+  border-radius: var(--ae-bash-tool-body-radius, 0);
+  padding: var(--ae-bash-tool-body-padding, rem(6px) rem(10px));
   font-family: var(--ae-font-mono);
   font-size: var(--ae-font-size-xs);
-  line-height: rem(16px);
+  line-height: var(--ae-bash-tool-body-line-height, rem(16px));
   overflow: hidden;
-  background-color: var(--ae-bg);
+  background-color: var(--ae-bash-tool-body-bg, var(--ae-bg));
+  box-shadow: var(--ae-bash-tool-body-shadow, none);
 }
 
 .commandLine {
@@ -64,7 +67,7 @@
 }
 
 .prompt {
-  color: var(--ae-terminal-prompt);
+  color: var(--ae-bash-tool-prompt-color, var(--ae-terminal-prompt));
   user-select: none;
 }
 
@@ -76,7 +79,7 @@
   margin-top: rem(4px);
   color: var(--ae-fg-muted);
   white-space: pre-line;
-  max-height: rem(80px);
+  max-height: var(--ae-bash-tool-output-max-height, rem(80px));
   overflow: hidden;
 }
 
@@ -84,35 +87,19 @@
   margin-top: rem(4px);
 }
 
-:global(.ae-look-clean) {
-  & .header {
-    height: auto;
-    min-height: rem(44px);
-    padding: 0 rem(14px);
-  }
+:global(.ae-look-modern) {
+  --ae-bash-tool-header-height: auto;
+  --ae-bash-tool-body-margin: 0 rem(14px) rem(14px);
+  --ae-bash-tool-body-padding: rem(10px) rem(12px);
+  --ae-bash-tool-body-border-top: 0;
+  --ae-bash-tool-body-radius: rem(8px);
+  --ae-bash-tool-body-bg: var(--ae-bg-tertiary);
+  --ae-bash-tool-body-shadow: inset 0 0 0 0.5px var(--ae-border);
+  --ae-bash-tool-body-line-height: var(--ae-line-height-sm);
+  --ae-bash-tool-prompt-color: var(--ae-fg-subtle);
+  --ae-bash-tool-output-max-height: rem(120px);
 
-  & .title,
-  & .shimmer {
-    font-size: var(--ae-font-size-sm);
-    line-height: var(--ae-line-height-sm);
+  & .shimmer:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
     color: var(--ae-fg-muted);
-  }
-
-  & .body {
-    margin: 0 rem(14px) rem(14px);
-    padding: rem(10px) rem(12px);
-    border-top: 0;
-    border-radius: rem(8px);
-    background-color: var(--ae-bg-tertiary);
-    box-shadow: inset 0 0 0 0.5px var(--ae-border);
-    line-height: var(--ae-line-height-sm);
-  }
-
-  & .prompt {
-    color: var(--ae-fg-subtle);
-  }
-
-  & .output {
-    max-height: rem(120px);
   }
 }

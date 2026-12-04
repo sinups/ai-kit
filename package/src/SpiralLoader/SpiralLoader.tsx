@@ -13,6 +13,8 @@ const SLOW_DURATION = 1;
 export interface SpiralLoaderProps extends BoxProps, ElementProps<'div'> {
   /** Width and height in px, `16` by default */
   size?: number;
+  /** Names the wait for assistive tech: the loader becomes a `status` with this name. Without it the loader is decorative */
+  label?: string;
 }
 
 const SPIRAL_PATH =
@@ -20,14 +22,15 @@ const SPIRAL_PATH =
 
 /**
  * Animated squiggle shown while the assistant is processing.
- * Alternates between a fast phase and a slow phase like the original Lottie animation.
+ * Alternates between a fast phase and a slow phase.
  */
-export function SpiralLoader({ size = 16, className, style, ...others }: SpiralLoaderProps) {
+export function SpiralLoader({ size = 16, label, className, style, ...others }: SpiralLoaderProps) {
   const [phase, setPhase] = useState<'fast' | 'slow'>('fast');
   const repeatCountRef = useRef(0);
   const reducedMotion = useReducedMotion();
   const duration = phase === 'fast' ? FAST_DURATION : SLOW_DURATION;
   const phaseDelay = useAnimationPhaseDelay(duration);
+  const timing = { animationDuration: `${duration}s`, animationDelay: phaseDelay };
 
   const handleIteration = useCallback(
     (event: React.AnimationEvent<SVGGElement>) => {
@@ -48,19 +51,15 @@ export function SpiralLoader({ size = 16, className, style, ...others }: SpiralL
     <Box
       className={cx(classes.root, className)}
       data-static={reducedMotion || undefined}
-      style={{
-        width: size,
-        height: size,
-        '--ae-spiral-duration': `${duration}s`,
-        '--ae-spiral-delay': phaseDelay,
-        ...style,
-      }}
+      style={[{ width: size, height: size }, style]}
+      role={label ? 'status' : undefined}
+      aria-label={label}
       {...others}
     >
       <svg viewBox="0 0 16 16" className={classes.svg} aria-hidden>
-        <g className={classes.group} onAnimationIteration={handleIteration}>
+        <g className={classes.group} style={timing} onAnimationIteration={handleIteration}>
           <g transform="translate(8 8)">
-            <path d={SPIRAL_PATH} pathLength={100} className={classes.path} />
+            <path d={SPIRAL_PATH} pathLength={100} className={classes.path} style={timing} />
           </g>
         </g>
       </svg>

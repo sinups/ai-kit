@@ -13,6 +13,7 @@ import {
   Stack,
   Tabs,
   Text,
+  ThemeIcon,
   Tooltip,
 } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
@@ -48,7 +49,7 @@ import {
   MCP_STATUS_LABELS,
   matchesMcpToolQuery,
 } from './mcp-server';
-import classes from './Mcp.module.css';
+import classes from './McpServerDetail.module.css';
 import {
   DEFAULT_MCP_TOOL_ANNOTATION_LABELS,
   McpToolAnnotationBadges,
@@ -63,6 +64,7 @@ import type {
   McpToolDefinition,
   McpTransport,
 } from './types';
+import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
 
 export type McpServerDetailTab = 'tools' | 'resources' | 'prompts' | 'configuration';
@@ -274,7 +276,7 @@ function ToolRow({
         title={getMcpToolDisplayName(tool)}
         titleLines={2}
         description={tool.description}
-        icon={<IconTool size={16} />}
+        icon={<IconTool size={16} className={classes.rowIcon} />}
         badges={
           <McpToolAnnotationBadges annotations={tool.annotations} labels={labels.annotations} />
         }
@@ -284,6 +286,7 @@ function ToolRow({
               size="sm"
               variant="subtle"
               color="gray"
+              className={classes.schemaToggle}
               aria-label={toggleLabel}
               aria-expanded={expanded}
               onClick={(event: React.MouseEvent) => {
@@ -325,8 +328,7 @@ function ListSkeleton() {
   );
 }
 
-/** One MCP server: status and actions, its tools, resources and prompts, and its configuration */
-export const McpServerDetail = memo(function McpServerDetail({
+function McpServerDetailView({
   server,
   loading = false,
   tab,
@@ -432,37 +434,47 @@ export const McpServerDetail = memo(function McpServerDetail({
   return (
     <Stack ref={ref} gap="md" className={className} style={style}>
       <Group justify="space-between" align="flex-start" gap="sm">
-        <Stack gap={4} className={classes.header}>
-          <Group gap="xs" wrap="wrap">
-            <Text component="h2" size="sm" fw={500} className={classes.breakAll}>
-              {server.name}
-            </Text>
-            <StatusBadge
-              status={getMcpAgentUiStatus(server.status)}
-              label={labels.status[server.status]}
-            />
-          </Group>
-          <Group gap="xs" wrap="wrap">
-            <Badge
-              size="sm"
-              variant="light"
-              color="gray"
-              leftSection={<McpTransportIcon transport={server.transport} size={12} />}
-            >
-              {labels.transports[server.transport]}
-            </Badge>
-            {server.scope && (
-              <Badge size="sm" variant="light" color="gray">
-                {labels.scopes[server.scope]}
-              </Badge>
-            )}
-            {server.version && (
-              <Text size="xs" c="dimmed">
-                {labels.version} {server.version}
+        <Group gap="sm" wrap="nowrap" align="flex-start" className={classes.header}>
+          <ThemeIcon variant="tile" size="lg" className={classes.tile} aria-hidden>
+            <McpTransportIcon transport={server.transport} />
+          </ThemeIcon>
+          <Stack gap={4} className={classes.header}>
+            <Group gap="xs" wrap="wrap">
+              <Text
+                component="h2"
+                size="sm"
+                fw={500}
+                className={cx(classes.title, classes.breakAll)}
+              >
+                {server.name}
               </Text>
-            )}
-          </Group>
-        </Stack>
+              <StatusBadge
+                status={getMcpAgentUiStatus(server.status)}
+                label={labels.status[server.status]}
+              />
+            </Group>
+            <Group gap="xs" wrap="wrap">
+              <Badge
+                size="sm"
+                variant="light"
+                color="gray"
+                leftSection={<McpTransportIcon transport={server.transport} size={12} />}
+              >
+                {labels.transports[server.transport]}
+              </Badge>
+              {server.scope && (
+                <Badge size="sm" variant="light" color="gray">
+                  {labels.scopes[server.scope]}
+                </Badge>
+              )}
+              {server.version && (
+                <Text size="xs" c="dimmed">
+                  {labels.version} {server.version}
+                </Text>
+              )}
+            </Group>
+          </Stack>
+        </Group>
         <Group gap="xs" wrap="wrap">
           {server.status === 'needs-auth' &&
             actionButton(
@@ -595,7 +607,7 @@ export const McpServerDetail = memo(function McpServerDetail({
                   key={resource.uri}
                   title={resource.name}
                   description={resource.description ?? resource.uri}
-                  icon={<IconFileText size={16} />}
+                  icon={<IconFileText size={16} className={classes.rowIcon} />}
                   meta={resource.mimeType}
                 />
               ))}
@@ -614,7 +626,7 @@ export const McpServerDetail = memo(function McpServerDetail({
                 <EntityListItem
                   key={prompt.name}
                   title={prompt.name}
-                  icon={<IconMessage size={16} />}
+                  icon={<IconMessage size={16} className={classes.rowIcon} />}
                   descriptionLines={3}
                   description={
                     <>
@@ -753,6 +765,11 @@ export const McpServerDetail = memo(function McpServerDetail({
       )}
     </Stack>
   );
+}
+
+/** One MCP server: status and actions, its tools, resources and prompts, and its configuration */
+export const McpServerDetail = memo(function McpServerDetail(props: McpServerDetailProps) {
+  return <McpServerDetailView key={props.server.id} {...props} />;
 });
 
 McpServerDetail.displayName = 'McpServerDetail';

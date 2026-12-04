@@ -1,0 +1,246 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: "KeyValueEditor",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `"use client";
+
+import { useState } from "react";
+import { KeyValueEditor, headerKeyValidator, type KeyValuePair } from "@sinups/ai-kit";
+
+export function Example() {
+  const [env, setEnv] = useState<KeyValuePair[]>([
+    { id: "1", key: "DATABASE_URL", value: "postgres://localhost:5432/app" },
+    { id: "2", key: "API_KEY", value: "sk-live-123", secret: true },
+  ]);
+  const [headers, setHeaders] = useState<KeyValuePair[]>([]);
+  return (
+    <>
+      <KeyValueEditor value={env} onChange={setEnv} addLabel="Add variable" allowSecrets />
+      <KeyValueEditor value={headers} onChange={setHeaders} keyPlaceholder="Header" validateKey={headerKeyValidator} allowSecrets />
+    </>
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Edit environment variables or HTTP headers. The editor is controlled: `value` is the list of `{ id, key, value, secret? }` rows and `onChange` gets the whole new list after every edit. Keys are validated as you type – a value without a key, a key used twice (exact match) and whatever `validateKey` rejects (`envKeyValidator` by default, `headerKeyValidator` for headers) show an error under the key. With `allowSecrets` every row gets a lock button that switches the value to a password field. Pasting `.env` text or `Header: value` lines into a key field expands into rows, up to `maxRows`. Adding a row moves focus to its key; removing a row moves focus to the Remove button of the next row, of the previous one, or to the add button when the list becomes empty, so a touch screen does not open the keyboard after a delete. Key and value stack when the editor is narrower than 440px. In the Modern look the rows sit in a light well and the add action is a quiet full-width row; Default is unchanged. `parseKeyValueText` is exported for imports from files.",
+      },
+      {
+        type: "example",
+        title: "Environment variables",
+        previewId: "KeyValueEditor/env",
+        code: `<KeyValueEditor value={env} onChange={setEnv} keyPlaceholder="Name" addLabel="Add variable" allowSecrets />`,
+      },
+      {
+        type: "example",
+        title: "Headers",
+        previewId: "KeyValueEditor/headers",
+        code: `<KeyValueEditor
+  value={headers}
+  onChange={setHeaders}
+  keyPlaceholder="Header"
+  addLabel="Add header"
+  validateKey={headerKeyValidator}
+  allowSecrets
+/>`,
+      },
+      {
+        type: "example",
+        title: "Empty, errors, limit and disabled",
+        previewId: "KeyValueEditor/states",
+        code: `<KeyValueEditor
+  value={headers}
+  onChange={setHeaders}
+  keyPlaceholder="Header"
+  addLabel="Add header"
+  validateKey={headerKeyValidator}
+  allowSecrets
+  maxRows={2}
+  disabled={readOnly}
+/>`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  SettingsLayout: {
+    motion: [
+      "It has no motion of its own; the narrow section picker opens with the theme's menu motion",
+    ],
+    responsive: [
+      "Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content",
+      "It stays hidden until the first measurement, so the layout doesn't jump",
+      "`SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall",
+      "Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when the section is the only one on the page), and the description sits right under each row label; Default keeps its sizes",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "It is controlled: keep `activeId` in state and render the active section's content as `children`",
+      "Sections are `{ id, label, icon?, description?, badge?, group?, disabled?, fill? }`; `group` adds headings",
+      "Use `fill` for sections that scroll themselves, such as a `MasterDetail` list",
+      "The layout draws no card of its own – put it in a page, a `SettingsModal` or a host panel; give the parent a height",
+      "One heading per section: don't add a `SettingsSection` title that repeats the navigation label of a section with a single group",
+    ],
+  },
+  SettingsModal: {
+    responsive: [
+      "`70rem` wide by default; full screen below `fullScreenQuery`, `(max-width: 48em)` by default",
+      "Inside, the layout switches between side navigation and section picker by its own width",
+      "A line separates the modal header from the layout: 1 px in Default, a 0.5 px hairline in Modern",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  ChatInspectorLayout: {
+    responsive: [
+      "Measures its own width: below `breakpoint` (900 px), or with `compact`, the inspector moves into a drawer",
+      "When wide, the inspector takes `defaultSize` percent of the width and can be dragged; dragging it below 240 px closes it",
+      "The line under the tabs and the splitter line follow the chat header: 1 px border in Default, 0.5 px hairline in Modern",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  KeyValueEditor: {
+    whenToUse: [
+      "Environment variables of an MCP server or a hook",
+      "HTTP headers and other name–value pairs, some of them secret",
+    ],
+    whenNotToUse: [
+      "Showing values read-only – use `SchemaValues`",
+      "Fields described by a JSON schema – use `ElicitationForm`",
+      "A single secret such as an API key – use a Mantine `PasswordInput`",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Moves through key, value, secret and remove controls row by row" },
+      {
+        keys: ["Enter", "Space"],
+        action:
+          "On Add: adds a row and moves focus to its key field. On Remove: removes the row and moves focus to the Remove button of the next row, of the previous one, or to Add when the list is empty",
+      },
+    ],
+    accessibility: [
+      "Each input is labeled with its placeholder and row number, for example `Key 2`",
+      "The secret toggle has `aria-pressed`; secret values use a password input",
+      "Key errors are shown under the field through the input `error`",
+      "Focus never falls back to the page after a row is removed: it lands on a neighbouring Remove button, never in a field, so a touch screen does not open its keyboard",
+    ],
+    motion: ["It has no motion of its own; errors appear with the theme's field message motion"],
+    responsive: [
+      "Key and value sit side by side from 440 px of container width and stack below it (container grid)",
+      "Modern: the rows sit in a 3% well with a hairline edge, 12 px apart so stacked pairs stay distinct, and the add action is a quiet full-width row; Default keeps the tinted add button",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "`value` is `{ id, key, value, secret? }[]` and `onChange` gets the full list; create rows with `createKeyValuePair`",
+      "Pasting `.env` text into a key field expands it into rows",
+      "Empty and duplicate keys are always reported; duplicates are compared exactly, so `Accept` and `accept` are two keys; the default `validateKey` is `envKeyValidator` – pass `headerKeyValidator` for headers",
+    ],
+  },
+  SchemaView: {
+    accessibility: [
+      "Expand buttons are labeled `Expand <name>` or `Collapse <name>` and carry `aria-expanded`",
+      "Wide layouts use a real table with column headers",
+      "Required parameters show a `required` badge, not only a color",
+      "On touch the expand buttons get a 40 px target from the theme",
+    ],
+    motion: [
+      "The chevron turns over 360 ms on the kit curve when a row opens; it turns instantly under `prefers-reduced-motion`",
+    ],
+    responsive: [
+      "Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows",
+      "In the table a parameter name wraps only between words, so short names never break letter by letter",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  SchemaValues: {
+    accessibility: [
+      "Expand buttons carry `aria-expanded`; reveal buttons are labeled `Show value: <name>` or `Hide value: <name>` and carry `aria-pressed`",
+      "Show more and Show less carry `aria-expanded` and answer in a 40 px area on touch screens",
+      "Missing optional fields read `labels.notSet`; extra keys get an `extra` badge",
+    ],
+    motion: [
+      "The chevron turns over 360 ms on the kit curve when a row opens; it turns instantly under `prefers-reduced-motion`",
+    ],
+    responsive: [
+      "Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows",
+      "Values longer than `maxValueLength` (160 characters) are cut behind Show more",
+      "In the table a field name wraps only between words",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Fields that look like credentials are masked by default; tune with `maskSecrets` and `isSecret`",
+      "Revealed secrets, open rows and unfolded long values are reset only when the rendered content changes (another field or another value); passing an equal object inline on every render keeps them",
+      "Use `hideMissing` to drop optional fields the call didn't set",
+    ],
+  },
+  ValidationErrorsList: {
+    responsive: [
+      "Long file names are cut from the start, so the file name stays visible; the full path is in `title`",
+      "Modern: each file is a card with the kit card shadow instead of a bordered box, rows are split by the theme hairline, and the counter next to the file name is a neutral chip; the severity stays on each row's icon",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  InvalidSettingsNotice: {
+    responsive: [
+      "Buttons wrap under the description when the alert is narrow",
+      "Modern: the notice is a toast-like card (kit card shadow, no side stripe) with an ink title; the severity stays on the icon; Open file is the one filled button and takes the ink primary; the other actions stay quiet",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Pass `errors` to get the count, the severity and the details list; pass `count` alone when you only know the number",
+      "An empty `errors` array counts as no details: the text falls back to `count` (or the unknown-count text) and the tone to `error`",
+      "`onContinueWithout` may return a promise; its button shows a loader until it settles",
+      "`severity` is derived from `errors` – any `error` makes the alert red",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "SettingsLayout",
+      description:
+        "Modern: the title and navigation group labels are eyebrows, section headings are 13/20 medium labels (15/24 for a lone section) and row descriptions sit right under their labels; the SettingsModal header line is a 0.5px hairline",
+    },
+    {
+      name: "KeyValueEditor",
+      description:
+        "Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. Modern: rows sit in a light well and Add is a quiet full-width row",
+    },
+    {
+      name: "SchemaValues",
+      description:
+        "Revealed secrets are masked again when different values arrive, while an equal object passed again keeps them revealed; Show more and Show less answer in a 40 px area on touch screens; reveal and Show more buttons report their state; short field names no longer break letter by letter in the table; the chevron turns over 360ms on the kit curve",
+    },
+    {
+      name: "SchemaView",
+      description:
+        "Short parameter names no longer break letter by letter in the table; the chevron turns over 360ms on the kit curve",
+    },
+    {
+      name: "InvalidSettingsNotice",
+      description:
+        "An empty errors list no longer reads as 0 problems with a warning tone. Modern: the notice is a card with an ink title and no side stripe, and Open file takes the ink primary. On touch screens Dismiss answers in a 40 px area",
+    },
+    {
+      name: "ChatInspectorLayout",
+      description: "Modern: the tab line and the splitter are 0.5px hairlines like the chat header",
+    },
+    {
+      name: "ValidationErrorsList",
+      description:
+        "Modern: each file is a card with the kit card shadow and the problem counter is a neutral chip. On touch screens the Docs link answers in a 40 px area",
+    },
+  ],
+  components: [],
+};
+
+export const heights: UnitHeights = {
+  "KeyValueEditor/states": "680px",
+};

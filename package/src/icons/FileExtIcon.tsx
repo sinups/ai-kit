@@ -10,7 +10,14 @@ export type FileExtIconProps = {
 /** Brand icon for well-known source file extensions (ts, js, json). Renders nothing for other files. */
 export function FileExtIcon({ filename, size = 10, className, style }: FileExtIconProps) {
   const ext = filename.split('.').pop()?.toLowerCase() ?? '';
-  const common = { width: size, height: size, className, style: { flexShrink: 0, ...style } };
+  const common = {
+    width: size,
+    height: size,
+    className,
+    style: { flexShrink: 0, ...style },
+    'aria-hidden': true,
+    focusable: 'false' as const,
+  };
 
   if (ext === 'ts' || ext === 'tsx') {
     return (

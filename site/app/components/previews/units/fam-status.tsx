@@ -1,0 +1,86 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { Button, Stack } from '@mantine/core';
+import { ContextEventRow, HookActivity, type HookActivityStatus } from '@sinups/ai-kit';
+import { NarrowFrame, PreviewControls } from '@/app/components/previews/frames';
+
+const DIAGNOSTICS = [
+  "TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'",
+  "TS7006: Parameter 'attempt' implicitly has an 'any' type",
+];
+
+function ContextDiagnosticsPreview() {
+  return (
+    <NarrowFrame className="p-3">
+      <Stack gap={2}>
+        <ContextEventRow
+          kind="diagnostics"
+          label="src/upload/retry.ts"
+          detail="2 errors"
+          items={DIAGNOSTICS}
+          defaultExpanded
+        />
+        <ContextEventRow
+          kind="file"
+          label="packages/upload-queue/src/internal/persistence/indexed-db-store.ts"
+          detail="412 lines"
+        />
+      </Stack>
+    </NarrowFrame>
+  );
+}
+
+const GUARD = [{ name: './hooks/guard-paths.sh', durationMs: 35 }];
+
+function HookActivityLivePreview() {
+  const [run, setRun] = useState(0);
+  const [status, setStatus] = useState<HookActivityStatus>('running');
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setStatus('blocked'), 1600);
+    return () => window.clearTimeout(id);
+  }, [run]);
+
+  return (
+    <Stack gap="xs" className="w-full">
+      <PreviewControls justify="flex-start">
+        <Button
+          size="compact-sm"
+          variant="default"
+          onClick={() => {
+            setStatus('running');
+            setRun((value) => value + 1);
+          }}
+          disabled={status === 'running'}
+        >
+          Run the hook again
+        </Button>
+      </PreviewControls>
+      <NarrowFrame className="p-3">
+        <HookActivity
+          key={run}
+          event="PreToolUse"
+          status={status}
+          reason={
+            status === 'blocked'
+              ? 'Writes outside the workspace are not allowed: /etc/hosts'
+              : undefined
+          }
+          hooks={GUARD}
+        />
+      </NarrowFrame>
+    </Stack>
+  );
+}
+
+export function renderFamStatusPreview(previewId: string): ReactNode | undefined {
+  switch (previewId) {
+    case 'ContextEventRow/diagnostics':
+      return <ContextDiagnosticsPreview />;
+    case 'HookActivity/live':
+      return <HookActivityLivePreview />;
+    default:
+      return undefined;
+  }
+}

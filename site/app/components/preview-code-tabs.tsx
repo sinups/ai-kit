@@ -137,7 +137,7 @@ export function PreviewCodeTabs({
               data-align={align}
               style={{ height }}
               className={cn(
-                "flex w-full justify-center overflow-auto p-[45px] data-[align=start]:items-start max-sm:px-6",
+                "flex w-full justify-center overflow-auto p-[45px] data-[align=start]:items-start max-sm:px-6 max-[400px]:px-3",
                 previewClassName,
               )}
             >
@@ -275,7 +275,7 @@ function SwapIcon({ copied, idle }: { copied: boolean; idle: ReactNode }) {
   );
 }
 
-function CopyPromptButton({ prompt }: { prompt: string }) {
+export function CopyPromptButton({ prompt }: { prompt: string }) {
   const [copied, copy] = useCopied();
   const label = copied ? "Prompt copied" : "Copy a prompt for your coding agent";
   return (

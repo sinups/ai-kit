@@ -1,5 +1,5 @@
 import React, { memo, useId, useState } from 'react';
-import { Select, Stack } from '@mantine/core';
+import { Divider, Select, Stack } from '@mantine/core';
 import { IconActivity, IconBrain, IconChartBar, IconMessageChatbot } from '@tabler/icons-react';
 import type { SettingsNavItem } from '../../primitives/SettingsLayout/settings-nav';
 import { SettingRow } from '../../primitives/SettingsLayout/SettingRow';
@@ -13,6 +13,7 @@ import {
 } from '../OutputStylePicker/OutputStylePicker';
 import { StatusPanel, type StatusPanelProps } from '../StatusPanel/StatusPanel';
 import { UsagePanel, type UsagePanelProps } from '../UsagePanel/UsagePanel';
+import classes from './ModelSettingsPanel.module.css';
 
 export type ModelSettingsSection = 'model' | 'output-style' | 'usage' | 'status';
 
@@ -98,7 +99,7 @@ export const ModelSettingsPanel = memo(function ModelSettingsPanel({
       id: 'model',
       label: labels.model,
       description: labels.modelDescription,
-      icon: <IconBrain size={16} />,
+      icon: <IconBrain size={16} className={classes.navIcon} />,
     });
   }
   if (outputStyle) {
@@ -106,14 +107,22 @@ export const ModelSettingsPanel = memo(function ModelSettingsPanel({
       id: 'output-style',
       label: labels.outputStyle,
       description: labels.outputStyleDescription,
-      icon: <IconMessageChatbot size={16} />,
+      icon: <IconMessageChatbot size={16} className={classes.navIcon} />,
     });
   }
   if (usage) {
-    sections.push({ id: 'usage', label: labels.usage, icon: <IconChartBar size={16} /> });
+    sections.push({
+      id: 'usage',
+      label: labels.usage,
+      icon: <IconChartBar size={16} className={classes.navIcon} />,
+    });
   }
   if (status) {
-    sections.push({ id: 'status', label: labels.status, icon: <IconActivity size={16} /> });
+    sections.push({
+      id: 'status',
+      label: labels.status,
+      icon: <IconActivity size={16} className={classes.navIcon} />,
+    });
   }
 
   const [internalSection, setInternalSection] = useState<string | undefined>(defaultActiveSection);
@@ -129,35 +138,49 @@ export const ModelSettingsPanel = memo(function ModelSettingsPanel({
 
   let content: React.ReactNode = null;
   if (active === 'model' && hasModel) {
-    content = (
-      <SettingsSection title={labels.model} description={labels.modelDescription}>
-        {models && models.length > 0 && (
-          <SettingRow
-            label={labels.modelLabel}
-            description={labels.modelRowDescription}
-            htmlFor={modelSelectId}
-            control={
-              <Select
-                id={modelSelectId}
-                data={models.map((item) => ({
-                  value: item.id,
-                  label: item.version ? `${item.name} ${item.version}` : item.name,
-                }))}
-                value={model ?? null}
-                allowDeselect={false}
-                onChange={(value) => value !== null && onModelChange?.(value)}
-              />
-            }
+    const modelRow = models && models.length > 0 && (
+      <SettingRow
+        label={labels.modelLabel}
+        description={<span className={classes.rowDescription}>{labels.modelRowDescription}</span>}
+        htmlFor={modelSelectId}
+        control={
+          <Select
+            id={modelSelectId}
+            data={models.map((item) => ({
+              value: item.id,
+              label: item.version ? `${item.name} ${item.version}` : item.name,
+            }))}
+            value={model ?? null}
+            allowDeselect={false}
+            onChange={(value) => value !== null && onModelChange?.(value)}
           />
-        )}
-        {effort && <EffortSelector {...effort} />}
+        }
+      />
+    );
+    content = (
+      <SettingsSection
+        title={<span className={classes.sectionTitle}>{labels.model}</span>}
+        description={<span className={classes.sectionDescription}>{labels.modelDescription}</span>}
+      >
+        <Stack gap="sm">
+          <Divider className={classes.headerRule} />
+          {modelRow}
+          {modelRow && effort && <Divider className={classes.rule} />}
+          {effort && <EffortSelector {...effort} />}
+        </Stack>
       </SettingsSection>
     );
   } else if (active === 'output-style' && outputStyle) {
     content = (
       <SettingsSection
-        title={<span id={outputStyleTitleId}>{labels.outputStyle}</span>}
-        description={labels.outputStyleDescription}
+        title={
+          <span id={outputStyleTitleId} className={classes.sectionTitle}>
+            {labels.outputStyle}
+          </span>
+        }
+        description={
+          <span className={classes.sectionDescription}>{labels.outputStyleDescription}</span>
+        }
       >
         <OutputStylePicker {...outputStyle} labelledBy={outputStyleTitleId} />
       </SettingsSection>
@@ -170,7 +193,7 @@ export const ModelSettingsPanel = memo(function ModelSettingsPanel({
 
   return (
     <SettingsLayout
-      title={labels.title}
+      title={labels.title ? <span className={classes.title}>{labels.title}</span> : undefined}
       sections={sections}
       activeId={active}
       onActiveIdChange={handleChange}

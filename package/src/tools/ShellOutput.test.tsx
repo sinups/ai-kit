@@ -99,4 +99,12 @@ describe('tools/ShellOutput', () => {
     expect(viewport.scrollTop).toBe(1000);
     expect(screen.queryByRole('button', { name: 'Scroll to latest' })).not.toBeInTheDocument();
   });
+
+  it('hides the live indicator when the parent shows it', () => {
+    const { rerender } = render(<ShellOutput output="building" live />);
+    expect(screen.getByText('Running')).toBeInTheDocument();
+    rerender(<ShellOutput output="building" live withLiveIndicator={false} />);
+    expect(screen.queryByText('Running')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy output' })).toBeInTheDocument();
+  });
 });

@@ -1,5 +1,5 @@
 .root {
-  --ae-welcome-action-padding: rem(10px);
+  --_welcome-action-padding: rem(10px);
 
   flex: 1;
   min-height: 0;
@@ -14,13 +14,13 @@
 }
 
 .spacerBottom {
-  --ae-welcome-lift-max: rem(160px);
+  --_welcome-lift-max: rem(160px);
 
   flex: 1 1 0;
-  max-height: var(--ae-welcome-lift-max);
+  max-height: var(--_welcome-lift-max);
 
   @container (max-width: 600px) {
-    --ae-welcome-lift-max: var(--ae-space-2xl);
+    --_welcome-lift-max: var(--ae-space-2xl);
   }
 }
 
@@ -32,10 +32,19 @@
 }
 
 .avatar {
-  box-shadow: var(--mantine-shadow-xs);
-  border: rem(1px) solid var(--ae-border);
-  background-color: var(--ae-bg);
+  width: var(--ae-chat-welcome-avatar-size, var(--avatar-size));
+  min-width: var(--ae-chat-welcome-avatar-size, var(--avatar-size));
+  height: var(--ae-chat-welcome-avatar-size, var(--avatar-size));
+  border-radius: var(--ae-chat-welcome-avatar-radius, var(--avatar-radius));
+  box-shadow: var(--ae-chat-welcome-avatar-shadow, var(--mantine-shadow-xs));
+  border: rem(1px) solid var(--ae-chat-welcome-avatar-border-color, var(--ae-border));
+  background-color: var(--ae-chat-welcome-avatar-bg, var(--ae-bg));
   color: var(--ae-fg);
+}
+
+.avatarTile {
+  border-radius: inherit;
+  background: var(--ae-chat-welcome-avatar-tile-bg, var(--avatar-bg));
 }
 
 .title {
@@ -49,7 +58,7 @@
 
 .actions {
   margin-top: rem(12px);
-  margin-inline: calc(var(--ae-welcome-action-padding) * -1);
+  margin-inline: calc(var(--_welcome-action-padding) * -1);
 }
 
 .action {
@@ -58,18 +67,22 @@
   gap: rem(10px);
   width: 100%;
   height: rem(36px);
-  padding-inline: var(--ae-welcome-action-padding);
-  border-radius: rem(8px);
+  padding-inline: var(--_welcome-action-padding);
+  border-radius: var(--ae-chat-welcome-action-radius, rem(8px));
   color: var(--ae-fg);
   font-size: var(--ae-font-size-sm);
-  transition: background-color 120ms ease;
+  transition: background-color 120ms var(--ae-chat-welcome-ease, ease);
 
   @mixin hover {
-    background-color: alpha(var(--ae-fg), 0.05);
+    background-color: var(--ae-chat-welcome-action-hover-bg, alpha(var(--ae-fg), 0.05));
+  }
+
+  @media (pointer: coarse) {
+    height: rem(40px);
   }
 
   &:focus-visible {
-    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline: rem(2px) solid var(--ae-chat-welcome-focus, var(--mantine-primary-color-filled));
     outline-offset: rem(-2px);
   }
 }
@@ -77,11 +90,11 @@
 .actionIcon {
   display: flex;
   flex-shrink: 0;
-  color: var(--ae-fg-muted);
+  color: var(--ae-chat-welcome-icon-color, var(--ae-fg-muted));
 
   & > svg {
-    width: rem(18px);
-    height: rem(18px);
+    width: var(--ae-chat-welcome-icon-size, rem(18px));
+    height: var(--ae-chat-welcome-icon-size, rem(18px));
   }
 }
 
@@ -94,7 +107,27 @@
 
 .badge {
   flex-shrink: 0;
-  background-color: alpha(var(--ae-primary), 0.12);
-  color: light-dark(var(--mantine-primary-color-9), var(--mantine-primary-color-3));
+  background-color: var(--ae-chat-welcome-badge-bg, alpha(var(--ae-primary), 0.12));
+  color: var(
+    --ae-chat-welcome-badge-color,
+    light-dark(var(--mantine-primary-color-9), var(--mantine-primary-color-3))
+  );
   font-weight: 500;
+}
+
+:global(.ae-look-modern) {
+  --ae-chat-welcome-avatar-shadow: var(--ae-tile-shadow);
+  --ae-chat-welcome-avatar-border-color: transparent;
+  --ae-chat-welcome-avatar-bg: var(--ae-tool-bg);
+  --ae-chat-welcome-avatar-size: var(--ae-empty-tile-size);
+  --ae-chat-welcome-avatar-radius: var(--ae-empty-tile-radius);
+  --ae-chat-welcome-avatar-tile-bg: var(--ae-empty-tile-bg);
+  --ae-chat-welcome-action-radius: var(--ae-control-radius);
+  --ae-chat-welcome-ease: var(--ae-ease);
+  --ae-chat-welcome-action-hover-bg: var(--ae-hover);
+  --ae-chat-welcome-focus: var(--ae-focus);
+  --ae-chat-welcome-icon-color: var(--ae-icon-idle);
+  --ae-chat-welcome-icon-size: rem(16px);
+  --ae-chat-welcome-badge-bg: color-mix(in srgb, var(--ae-accent) 6%, transparent);
+  --ae-chat-welcome-badge-color: var(--ae-accent-text);
 }

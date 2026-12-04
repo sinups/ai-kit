@@ -110,11 +110,13 @@ Ask the user to confirm a tool call. approveOptions adds a menu next to the appr
 
 - After approval the status ends in three animated dots; with `prefers-reduced-motion` they stand still
 - The explanation and reasoning unfold with Mantine `Collapse`, which the kit theme makes instant under `prefers-reduced-motion`
+- Buttons press in to 98% in 120 ms on the kit curve; the press is off under `prefers-reduced-motion`
 
 ### Responsive behavior
 
 - The reason and matched rule are cut with an ellipsis so the buttons always stay on the row
 - The requester badge takes at most 45% of the width
+- On touch screens the buttons are 40px high
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

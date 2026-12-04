@@ -39,7 +39,11 @@ export const SettingRow = memo(function SettingRow({
     <Box className={cx(classes.rowContainer, className)} style={style}>
       <Box className={classes.row} data-layout={layout}>
         <Stack gap={2} className={classes.rowText}>
-          <Input.Label htmlFor={htmlFor} labelElement={htmlFor ? 'label' : 'div'}>
+          <Input.Label
+            htmlFor={htmlFor}
+            labelElement={htmlFor ? 'label' : 'div'}
+            className={classes.rowLabel}
+          >
             {label}
           </Input.Label>
           {description && <Input.Description>{description}</Input.Description>}

@@ -1,79 +1,136 @@
 .root {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: rem(6px) rem(12px);
-  padding: rem(6px) rem(6px) rem(6px) rem(12px);
-  border-radius: var(--ae-input-radius);
-  background-color: var(--ae-bg-tertiary);
+  gap: var(--ae-notice-bar-gap, rem(6px) rem(12px));
+  padding: var(--ae-notice-bar-padding, rem(6px) rem(6px) rem(6px) rem(12px));
+  border-radius: var(--ae-notice-bar-radius, var(--ae-input-radius));
+  background-color: var(--ae-notice-bar-bg, var(--ae-bg-tertiary));
+  box-shadow: var(--ae-notice-bar-shadow, none);
+  animation: var(--ae-notice-bar-appear, none) var(--ae-appear-duration) var(--ae-ease) both;
 }
 
 .text {
-  flex: 1 1 rem(240px);
+  flex: 1 1 var(--ae-notice-bar-text-basis, rem(240px));
   min-width: 0;
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg);
+  overflow-wrap: anywhere;
 }
 
 .title {
+  font-size: var(--ae-notice-bar-title-font-size, inherit);
+  line-height: var(--ae-notice-bar-title-line-height, inherit);
   font-weight: 500;
 }
 
+.root[data-tone='danger'] .title {
+  color: var(--ae-notice-bar-danger-title-color, inherit);
+}
+
 .description {
-  color: alpha(var(--ae-fg-muted), 0.8);
+  display: var(--ae-notice-bar-description-display, inline);
+  color: var(
+    --ae-notice-bar-description-color,
+    color-mix(in srgb, var(--ae-fg-muted) 70%, var(--ae-fg))
+  );
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: var(--ae-notice-bar-actions-justify, flex-start);
   gap: rem(4px);
+  margin-inline-start: var(--ae-notice-bar-actions-margin, 0);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .action {
-  height: rem(24px);
-  padding: 0 rem(8px);
-  border-radius: var(--mantine-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--ae-notice-bar-action-height, rem(24px));
+  padding: var(--ae-notice-bar-action-padding, 0 rem(8px));
+  border-radius: var(--ae-notice-bar-action-radius, var(--mantine-radius-sm));
   font-size: var(--ae-font-size-xs);
   font-weight: 500;
   color: var(--ae-fg);
   transition:
-    background-color 150ms ease,
-    transform 150ms ease;
+    background-color 150ms var(--ae-ease),
+    box-shadow 150ms var(--ae-ease),
+    opacity 150ms var(--ae-ease),
+    transform 120ms var(--ae-ease);
 
   @mixin hover {
     background-color: var(--ae-bg-secondary);
   }
 
   &[data-primary] {
-    background-color: var(--ae-primary);
-    color: var(--ae-send-button-color);
+    background-color: var(--ae-notice-bar-primary-bg, var(--ae-primary));
+    box-shadow: var(--ae-notice-bar-primary-shadow, none);
+    color: var(--ae-notice-bar-primary-color, var(--ae-send-button-color));
 
     @mixin hover {
-      background-color: alpha(var(--ae-primary), 0.9);
+      background-color: var(--ae-notice-bar-primary-hover-bg, alpha(var(--ae-primary), 0.9));
+      box-shadow: var(--ae-notice-bar-primary-hover-shadow, none);
     }
   }
 
   &[data-muted] {
-    color: var(--ae-fg-muted);
+    color: var(
+      --ae-notice-bar-muted-color,
+      color-mix(in srgb, var(--ae-fg-muted) 70%, var(--ae-fg))
+    );
   }
 
-  &:active {
+  &:active:not([aria-disabled]) {
     transform: scale(0.97);
+  }
+
+  &[aria-disabled] {
+    cursor: default;
+  }
+
+  &[data-pending] {
+    opacity: 0.7;
   }
 }
 
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spinner {
+  flex-shrink: 0;
+}
+
 .close {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: rem(24px);
-  height: rem(24px);
+  width: var(--ae-notice-bar-close-size, rem(24px));
+  height: var(--ae-notice-bar-close-size, rem(24px));
   flex-shrink: 0;
-  border-radius: rem(6px);
-  color: alpha(var(--ae-fg-muted), 0.7);
+  border-radius: var(--ae-notice-bar-close-radius, rem(6px));
+  color: var(--ae-fg-muted);
+  transition-property: var(--ae-notice-bar-close-transition-property, none);
+  transition-duration: 150ms;
+  transition-timing-function: var(--ae-ease);
+
+  & svg {
+    stroke-width: var(--ae-icon-stroke);
+  }
 
   @mixin hover {
     background-color: var(--ae-bg-secondary);
@@ -81,8 +138,58 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (pointer: coarse) {
   .action {
-    transition-property: background-color;
+    height: auto;
+    min-height: rem(40px);
+  }
+
+  .close::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--ae-notice-bar-close-size, rem(24px)) - rem(40px)) / 2);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-notice-bar-appear: var(--ae-anim-appear);
+  --ae-notice-bar-radius: var(--ae-tool-radius);
+  --ae-notice-bar-bg: var(--ae-tool-bg);
+  --ae-notice-bar-shadow: var(--ae-card-shadow);
+  --ae-notice-bar-padding: rem(8px) rem(8px) rem(8px) rem(14px);
+  --ae-notice-bar-gap: rem(8px) rem(12px);
+  --ae-notice-bar-text-basis: rem(360px);
+  --ae-notice-bar-title-font-size: var(--ae-font-size-sm);
+  --ae-notice-bar-title-line-height: var(--ae-line-height-sm);
+  --ae-notice-bar-description-display: block;
+  --ae-notice-bar-description-color: var(--ae-fg-muted);
+  --ae-notice-bar-muted-color: var(--ae-fg-muted);
+  --ae-notice-bar-action-height: var(--ae-control-height-sm);
+  --ae-notice-bar-action-padding: 0 rem(10px);
+  --ae-notice-bar-action-radius: var(--ae-control-radius);
+  --ae-notice-bar-primary-bg: var(--ae-control-surface-bg);
+  --ae-notice-bar-primary-hover-bg: var(--ae-control-surface-bg);
+  --ae-notice-bar-primary-color: var(--ae-fg);
+  --ae-notice-bar-primary-shadow: var(--ae-control-surface-shadow);
+  --ae-notice-bar-primary-hover-shadow: var(--ae-control-surface-shadow-hover);
+  --ae-notice-bar-close-size: var(--ae-control-height-sm);
+  --ae-notice-bar-close-radius: var(--ae-control-radius);
+  --ae-notice-bar-close-transition-property: background-color, color;
+  --ae-notice-bar-actions-justify: flex-end;
+  --ae-notice-bar-actions-margin: auto;
+  --ae-notice-bar-danger-title-color: var(--ae-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+
+  .action {
+    transition-property: background-color, box-shadow, opacity;
+  }
+
+  .action:active:not([aria-disabled]) {
+    transform: none;
   }
 }

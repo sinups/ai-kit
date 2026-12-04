@@ -17,6 +17,7 @@ import {
   Switch,
   Text,
   TextInput,
+  ThemeIcon,
   UnstyledButton,
 } from '@mantine/core';
 import {
@@ -49,6 +50,8 @@ import type { Skill, SkillSource } from './types';
 import classes from './Skills.module.css';
 
 export interface SkillCatalogLabels {
+  /** Accessible name of the list of skills, `Skills` by default */
+  list?: string;
   search: string;
   source: string;
   allSources: string;
@@ -115,7 +118,8 @@ export interface SkillCatalogProps {
   style?: React.CSSProperties;
 }
 
-export const DEFAULT_SKILL_CATALOG_LABELS: SkillCatalogLabels = {
+export const DEFAULT_SKILL_CATALOG_LABELS: Required<SkillCatalogLabels> = {
+  list: 'Skills',
   search: 'Search skills',
   source: 'Source',
   allSources: 'All sources',
@@ -315,7 +319,7 @@ export const SkillCatalog = memo(function SkillCatalog({
         empty={skills.length === 0 ? empty : undefined}
         groupBy={groupBySource && !query.trim() ? (skill) => text.sources[skill.source] : undefined}
         groupOrder={SKILL_SOURCES.map((value) => text.sources[value])}
-        ariaLabel={text.search}
+        ariaLabel={text.list}
         renderItem={(skill, { selected }) => (
           <EntityListItem
             title={skill.name}
@@ -389,7 +393,9 @@ export const SkillCatalog = memo(function SkillCatalog({
               <Stack gap="xs" h="100%">
                 <Group gap="xs" wrap="nowrap" justify="space-between">
                   <Group gap={6} wrap="nowrap" miw={0}>
-                    <IconSparkles size={16} className={classes.cardIcon} />
+                    <ThemeIcon variant="tile" className={classes.cardIcon} aria-hidden>
+                      <IconSparkles size={16} />
+                    </ThemeIcon>
                     <UnstyledButton
                       aria-pressed={skill.id === selectedId}
                       className={classes.cardTitle}

@@ -121,6 +121,7 @@ const media = createMediaPartRenderers();
 ### Responsive behavior
 
 - Images are at most 360px wide and 320px high, audio 420px, video 560px, never wider than the column
+- In the Modern look a video sits on the card shadow instead of a 1px border, a file chip answers hover with a 3% tint and its focus ring takes the kit focus color
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

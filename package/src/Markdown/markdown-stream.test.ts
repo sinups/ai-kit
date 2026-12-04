@@ -2,6 +2,7 @@ import {
   closeUnfinishedMarkdown,
   createMarkdownStreamReader,
   cutTailToLastLine,
+  cutTailToLastWord,
   hasOpenFence,
   splitMarkdownStream,
 } from './markdown-stream';
@@ -202,5 +203,20 @@ describe('Markdown/cutTailToLastLine', () => {
     expect(cutTailToLastLine('Done line\nhalf wo')).toBe('Done line\n');
     expect(cutTailToLastLine('half wo')).toBe('');
     expect(cutTailToLastLine('Done line\n')).toBe('Done line\n');
+  });
+});
+
+describe('Markdown/cutTailToLastWord', () => {
+  it('holds back the unfinished last word', () => {
+    expect(cutTailToLastWord('Done line\nhalf wo')).toBe('Done line\nhalf ');
+    expect(cutTailToLastWord('half')).toBe('');
+    expect(cutTailToLastWord('whole word ')).toBe('whole word ');
+    expect(cutTailToLastWord('')).toBe('');
+  });
+
+  it('shows a run without spaces once it is longer than 32 characters', () => {
+    const url = 'https://example.com/a/very/long/path/to/a/file';
+    expect(cutTailToLastWord(`See ${url}`)).toBe(`See ${url}`);
+    expect(cutTailToLastWord(`See ${url.slice(0, 20)}`)).toBe('See ');
   });
 });

@@ -50,6 +50,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
     components: [
       "AgentStatus",
       "SpiralLoader",
+      "Spinner",
       "TextShimmer",
       "TurnSummary",
       "ContextUsage",
@@ -72,6 +73,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "SubagentTool",
       "QuestionTool",
       "McpTool",
+      "ToolCallCard",
       "ThinkingTool",
       "GenericTool",
       "ToolApprovalFooter",
@@ -118,6 +120,8 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "EntityList",
       "CommandPalette",
       "StatusBadge",
+      "StatusMark",
+      "Unfold",
       "ShortcutHint",
       "KeyValueEditor",
       "SchemaView",
@@ -189,7 +193,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "AgentMessage",
     ],
   },
-  { title: "Diff", components: ["DiffReview", "DiffFileList", "DiffFileView", "DiffStats"] },
+  { title: "Diff", components: ["DiffReview", "DiffTimeline", "DiffFileList", "DiffFileView", "DiffStats"] },
   {
     title: "Settings",
     components: [

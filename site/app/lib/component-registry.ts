@@ -1,12 +1,15 @@
 import "server-only";
 
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import path, { join, relative, resolve } from "node:path";
+import { buildComponentPrompt } from "@/app/lib/component-prompt";
 import { getComponentProps } from "@/app/components/[id]/api-reference";
 import {
   buildComponentBlocks,
   COMPONENT_DOCS,
   componentIdFromName,
+  componentImportLine,
   type ComponentBlock,
 } from "@/app/data/component-docs";
 import { getComponentGuide, type ComponentGuide } from "@/app/data/component-guides";
@@ -46,6 +49,8 @@ export type RegistryItem = RegistryIndexItem & {
   examples: Array<{ title: string; code: string }>;
   props: RegistryProp[];
   guide: ComponentGuide;
+  prompt: string;
+  preview?: { light: string; dark: string };
   source?: { path: string; code: string };
 };
 
@@ -122,6 +127,10 @@ async function findSource(name: string): Promise<{ path: string; code: string } 
   return undefined;
 }
 
+function previewExists(slug: string): boolean {
+  return existsSync(path.join(process.cwd(), "public", "previews", `${slug}-light.jpg`));
+}
+
 export async function getRegistryItem(slug: string): Promise<RegistryItem | null> {
   const entry = getRegistryIndex().find((item) => item.slug === slug);
   if (!entry) return null;
@@ -131,7 +140,7 @@ export async function getRegistryItem(slug: string): Promise<RegistryItem | null
     ...entry,
     package: PACKAGE_NAME,
     version: PACKAGE_VERSION,
-    import: `import { ${entry.name} } from "${PACKAGE_NAME}";`,
+    import: componentImportLine(entry.name),
     install: INSTALL_COMMAND,
     peerDependencies: Object.fromEntries(PEER_DEPENDENCIES.map((peer) => [peer.name, peer.range])),
     usage: code && code.type === "code" ? code.content : undefined,
@@ -149,6 +158,15 @@ export async function getRegistryItem(slug: string): Promise<RegistryItem | null
       ...(prop.description ? { description: prop.description } : {}),
     })),
     guide: getComponentGuide(entry.name) ?? {},
+    prompt: buildComponentPrompt(entry.name),
+    ...(previewExists(entry.slug)
+      ? {
+          preview: {
+            light: `${SITE_URL}/previews/${entry.slug}-light.jpg`,
+            dark: `${SITE_URL}/previews/${entry.slug}-dark.jpg`,
+          },
+        }
+      : {}),
     source: await findSource(entry.name),
   };
 }

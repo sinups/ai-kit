@@ -1,18 +1,18 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ActionIcon,
   Box,
   Combobox,
   Group,
-  Stack,
   Text,
   rem,
   Textarea,
   UnstyledButton,
   useCombobox,
+  VisuallyHidden,
 } from '@mantine/core';
 import { getHotkeyHandler } from '@mantine/hooks';
-import { IconX } from '@tabler/icons-react';
+import { IconAlignLeft, IconX } from '@tabler/icons-react';
 import { useInputTyping } from '../hooks/use-input-typing';
 import { QuestionHeader, type QuestionHeaderLabels } from '../question/QuestionHeader';
 import {
@@ -66,6 +66,12 @@ export interface InputBarLabels {
   removePastedText: string;
   /** Heading of the queued messages list */
   queued: string;
+  /** Mark on the queued message that is sent next, shown in the Modern look, `Next` by default */
+  queuedNext: string;
+  /** Announcement of the number of queued messages, `{count}` is replaced */
+  queuedCount: string;
+  /** Accessible name of the text field; empty by default, which names it by its placeholder */
+  message: string;
   /** Accessible label of the remove button of a queued message */
   removeQueuedMessage: string;
   /** Labels of the prompt history search dialog */
@@ -97,6 +103,9 @@ export const DEFAULT_INPUT_BAR_LABELS: InputBarLabels = {
   pastedTextLines: '{lines} lines',
   removePastedText: 'Remove pasted text',
   queued: 'Queued',
+  queuedNext: 'Next',
+  queuedCount: '{count} queued',
+  message: '',
   removeQueuedMessage: 'Remove queued message',
   historySearch: {},
   send: 'Send',
@@ -231,6 +240,8 @@ export interface InputBarProps {
   leftActions?: React.ReactNode;
   /** Content rendered on the right of the toolbar, before the send button */
   rightActions?: React.ReactNode;
+  /** Content of a tray under the field, for example the working folder or connected apps */
+  footer?: React.ReactNode;
 
   /** Pastes at or above the threshold collapse into an attachment chip and are expanded again in `onSend`; `false` turns collapsing off. 10000 characters or 50 lines by default */
   pasteCollapseThreshold?: PasteCollapseThreshold | false;
@@ -286,6 +297,7 @@ export const InputBar = memo(function InputBar({
   onExpand,
   leftActions,
   rightActions,
+  footer,
   pasteCollapseThreshold,
   history,
   historySearchHotkey = 'mod+R',
@@ -505,9 +517,10 @@ export const InputBar = memo(function InputBar({
   const comboboxRef = useRef(combobox);
   comboboxRef.current = combobox;
 
+  const [activeOptionId, setActiveOptionId] = useState<string | null>(null);
   useEffect(() => {
     if (isCompletionOpen) {
-      comboboxRef.current.selectFirstOption();
+      setActiveOptionId(comboboxRef.current.selectFirstOption());
     }
   }, [isCompletionOpen, completionItems]);
 
@@ -571,6 +584,7 @@ export const InputBar = memo(function InputBar({
       className={classes.infoBar}
       data-open={isInfoBarOpen || undefined}
       data-position={infoBarPosition}
+      inert={!isInfoBarOpen || undefined}
       onTransitionEnd={handleInfoBarTransitionEnd}
     >
       <div className={classes.infoBarText}>
@@ -690,12 +704,12 @@ export const InputBar = memo(function InputBar({
       if (isCompletionOpen) {
         if (e.key === 'ArrowDown') {
           e.preventDefault();
-          combobox.selectNextOption();
+          setActiveOptionId(combobox.selectNextOption());
           return;
         }
         if (e.key === 'ArrowUp') {
           e.preventDefault();
-          combobox.selectPreviousOption();
+          setActiveOptionId(combobox.selectPreviousOption());
           return;
         }
         if (e.key === 'Escape') {
@@ -768,31 +782,68 @@ export const InputBar = memo(function InputBar({
     ]
   );
 
+  const queueRemoveRefs = useRef(new Map<string, HTMLButtonElement>());
+  const pendingQueueFocus = useRef<{ removed: string; next: string | null } | null>(null);
+  const removeQueued = (index: number) => {
+    const message = queuedMessages[index];
+    if (!message || !onRemoveQueued) {
+      return;
+    }
+    const next = queuedMessages[index + 1] ?? queuedMessages[index - 1];
+    pendingQueueFocus.current = { removed: message.id, next: next?.id ?? null };
+    onRemoveQueued(message.id);
+  };
+  useEffect(() => {
+    const pending = pendingQueueFocus.current;
+    if (!pending || queuedMessages.some((message) => message.id === pending.removed)) {
+      return;
+    }
+    pendingQueueFocus.current = null;
+    const target = pending.next ? queueRemoveRefs.current.get(pending.next) : undefined;
+    (target ?? textareaRef.current)?.focus();
+  }, [queuedMessages]);
+  const queueHeadingId = useId();
   const queueNode =
     queuedMessages.length > 0 ? (
-      <Stack gap={2} px={12} pt={6} pb={8} aria-label={labels.queued}>
-        <Text size="xs" fw={500} className={classes.queueLabel}>
+      <div className={classes.queue}>
+        <Text id={queueHeadingId} size="xs" fw={500} className={classes.queueHeading}>
           {labels.queued}
         </Text>
-        {queuedMessages.map((message) => (
-          <Group key={message.id} gap={6} wrap="nowrap" miw={0}>
-            <Text size="xs" truncate="end" flex={1} miw={0} className={classes.queueText}>
-              {message.content}
-            </Text>
-            {onRemoveQueued && (
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="xs"
-                aria-label={labels.removeQueuedMessage}
-                onClick={() => onRemoveQueued(message.id)}
-              >
-                <IconX size={12} stroke={2} />
-              </ActionIcon>
-            )}
-          </Group>
-        ))}
-      </Stack>
+        <Box component="ul" className={classes.queueList} aria-labelledby={queueHeadingId}>
+          {queuedMessages.map((message, index) => (
+            <li key={message.id} className={classes.queueRow}>
+              <IconAlignLeft size={14} aria-hidden className={classes.queueIcon} />
+              <Text truncate="end" className={classes.queueText} title={message.content}>
+                {message.content}
+              </Text>
+              {index === 0 && (
+                <Text component="span" size="xs" className={classes.queueNext}>
+                  {labels.queuedNext}
+                </Text>
+              )}
+              {onRemoveQueued && (
+                <ActionIcon
+                  ref={(element) => {
+                    if (element) {
+                      queueRemoveRefs.current.set(message.id, element);
+                    } else {
+                      queueRemoveRefs.current.delete(message.id);
+                    }
+                  }}
+                  variant="subtle"
+                  color="gray"
+                  size="xs"
+                  className={classes.queueRemove}
+                  aria-label={labels.removeQueuedMessage}
+                  onClick={() => removeQueued(index)}
+                >
+                  <IconX size={12} stroke={2} />
+                </ActionIcon>
+              )}
+            </li>
+          ))}
+        </Box>
+      </div>
     ) : null;
 
   const hasInput = input.trim().length > 0;
@@ -869,6 +920,7 @@ export const InputBar = memo(function InputBar({
     ? undefined
     : suggestions?.itemClassName;
 
+  const sendInactive = !isStreaming && (!hasInput || Boolean(disabled) || waitingForUploads);
   let sendState: 'idle' | 'typing' | 'streaming' = 'idle';
   if (isStreaming) {
     sendState = 'streaming';
@@ -899,7 +951,12 @@ export const InputBar = memo(function InputBar({
             <span className={classes.glowBand} />
           </div>
         )}
-        <div className={classes.stack} data-info-bar={hasInfoBarBackground || undefined}>
+        <div
+          className={classes.stack}
+          data-info-bar={hasInfoBarBackground || undefined}
+          data-queue={queuedMessages.length > 0 || undefined}
+          data-footer={footer ? true : undefined}
+        >
           {infoBarPosition === 'top' && infoBarNode}
           {questionBarNode}
           {queueNode}
@@ -1031,10 +1088,18 @@ export const InputBar = memo(function InputBar({
                           }}
                           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
                           onKeyDown={handleKeyDown}
+                          aria-label={labels.message || effectivePlaceholder}
                           aria-expanded={
                             completionTriggers.length > 0 ? isCompletionOpen : undefined
                           }
                           aria-haspopup={completionTriggers.length > 0 ? 'listbox' : undefined}
+                          aria-autocomplete={completionTriggers.length > 0 ? 'list' : undefined}
+                          aria-controls={
+                            isCompletionOpen ? (combobox.listId ?? undefined) : undefined
+                          }
+                          aria-activedescendant={
+                            isCompletionOpen ? (activeOptionId ?? undefined) : undefined
+                          }
                           onPaste={handlePaste}
                           placeholder={effectivePlaceholder}
                           disabled={disabled}
@@ -1075,7 +1140,11 @@ export const InputBar = memo(function InputBar({
                       <div className={classes.toolbar}>
                         <div className={cx(classes.toolbarGroup, classes.toolbarLeft)}>
                           {onAttach && (
-                            <AttachmentButton onClick={onAttach} labels={labels.attach} />
+                            <AttachmentButton
+                              onClick={onAttach}
+                              labels={labels.attach}
+                              disabled={disabled}
+                            />
                           )}
                           {leftActions}
                         </div>
@@ -1084,6 +1153,7 @@ export const InputBar = memo(function InputBar({
                           {!collapsible && (
                             <UnstyledButton
                               className={classes.sendWrap}
+                              aria-disabled={sendInactive || undefined}
                               aria-label={
                                 isStreaming
                                   ? labels.stop
@@ -1148,8 +1218,16 @@ export const InputBar = memo(function InputBar({
             </Combobox.Dropdown>
           </Combobox>
           {infoBarPosition === 'bottom' && infoBarNode}
+          {footer && <div className={classes.footer}>{footer}</div>}
         </div>
       </div>
+      {(onQueue || queuedMessages.length > 0) && (
+        <VisuallyHidden aria-live="polite" aria-atomic="true">
+          {queuedMessages.length > 0
+            ? labels.queuedCount.replace('{count}', String(queuedMessages.length))
+            : ''}
+        </VisuallyHidden>
+      )}
       {history && !onHistorySearch && (
         <PromptHistorySearch
           opened={isHistorySearchOpen}

@@ -16,7 +16,7 @@ export type ModeOption = {
 };
 
 export interface ModeSelectorLabels {
-  /** Accessible label of the trigger, `Select mode` by default */
+  /** Start of the accessible name of the trigger, followed by the active mode; `Select mode` by default */
   trigger: string;
   /** Heading of the open menu, empty by default and then not shown */
   title: string;
@@ -109,18 +109,14 @@ export const ModeSelector = memo(function ModeSelector({
       data-compact={compact || undefined}
       data-static={!hasMultiple || undefined}
       title={compact ? activeMode?.label : undefined}
-      aria-label={
-        hasMultiple
-          ? compact
-            ? `${labels.trigger}: ${activeMode?.label}`
-            : labels.trigger
-          : undefined
-      }
+      aria-label={hasMultiple ? `${labels.trigger}: ${activeMode?.label}` : undefined}
       onKeyDown={hasMultiple ? pickByDigit : undefined}
     >
       {ActiveIcon && <ActiveIcon className={classes.triggerIcon} />}
       {!compact && <span className={classes.label}>{activeMode?.label}</span>}
-      {!compact && hasMultiple && <IconChevronDown size={12} className={classes.chevron} />}
+      {!compact && hasMultiple && (
+        <IconChevronDown size={12} className={classes.chevron} aria-hidden="true" />
+      )}
       {changed && <span className={classes.mark} aria-hidden="true" />}
     </UnstyledButton>
   );
@@ -149,6 +145,9 @@ export const ModeSelector = memo(function ModeSelector({
               onClick={() => handleSelect(mode.id)}
               className={classes.option}
               data-active={isActive || undefined}
+              data-popover-item
+              data-autofocus={isActive || undefined}
+              aria-current={isActive ? 'true' : undefined}
               aria-keyshortcuts={shortcuts && index < 9 ? String(index + 1) : undefined}
             >
               {Icon && <Icon className={classes.optionIcon} />}
@@ -165,7 +164,7 @@ export const ModeSelector = memo(function ModeSelector({
                   <span className={classes.optionDescription}>{mode.description}</span>
                 )}
               </span>
-              {isActive && <IconCheck size={14} className={classes.check} />}
+              {isActive && <IconCheck size={14} className={classes.check} aria-hidden="true" />}
               {shortcuts && index < 9 && (
                 <kbd className={classes.shortcut} aria-hidden="true">
                   {index + 1}

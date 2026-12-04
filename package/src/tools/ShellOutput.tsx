@@ -76,6 +76,8 @@ export interface ShellOutputProps {
   withCopy?: boolean;
   /** Shows exit code, duration, timeout and size above the log, `true` by default */
   withMeta?: boolean;
+  /** Shows the loader and the running label above the log while `live`, `true` by default; turn it off when the parent already shows that the command runs */
+  withLiveIndicator?: boolean;
   /** Starts expanded, showing every line in a scrollable log */
   defaultExpanded?: boolean;
   /** Maximum height of the expanded log before it scrolls, `400` by default; while `live` it follows new lines until scrolled up */
@@ -162,6 +164,7 @@ export const ShellOutput = memo(function ShellOutput({
   formatJson = true,
   withCopy = true,
   withMeta = true,
+  withLiveIndicator = true,
   defaultExpanded = false,
   maxHeight = 400,
   variant = 'default',
@@ -225,9 +228,10 @@ export const ShellOutput = memo(function ShellOutput({
   const size = sizeBytes ?? byteLength(output);
   const hasExit = exitCode !== undefined && exitCode !== null;
 
+  const showLive = withMeta && withLiveIndicator && live && !hasExit;
   const meta =
     withMeta &&
-    (live || hasExit || durationMs !== undefined || timeoutMs !== undefined || size > 0);
+    (showLive || hasExit || durationMs !== undefined || timeoutMs !== undefined || size > 0);
   const copy = withCopy && output.length > 0 && (
     <CopyButton value={stripAnsi(output)}>
       {({ copied, copy: copyOutput }) => (
@@ -255,9 +259,9 @@ export const ShellOutput = memo(function ShellOutput({
       {(meta || copy) && (
         <Group gap={10} wrap="nowrap" justify="space-between" className={classes.meta}>
           <Group gap={6} wrap="wrap" miw={0}>
-            {withMeta && live && !hasExit && (
+            {showLive && (
               <Group gap={4} wrap="nowrap">
-                <Loader size={10} aria-hidden />
+                <Loader size={10} className={classes.loader} aria-hidden />
                 <Text span size="xs" c="dimmed">
                   {labels.running}
                 </Text>

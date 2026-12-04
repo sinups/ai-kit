@@ -66,6 +66,27 @@ One memory file on its own: file name, scope badge, path, relative update time a
 />
 ```
 
+#### Editing: change the text and save to see a failed save
+
+```tsx
+<MemoryFileDetail
+  file={file}
+  editing={editing}
+  onEdit={() => setEditing(true)}
+  onCancelEdit={() => setEditing(false)}
+  onSave={async () => {
+    throw new Error("AGENTS.md is read-only on this machine");
+  }}
+  onSaved={() => setEditing(false)}
+/>
+```
+
+#### An empty file
+
+```tsx
+<MemoryFileDetail file={{ ...file, content: "" }} onOpenLocation={reveal} />
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -92,7 +113,8 @@ One memory file on its own: file name, scope badge, path, relative update time a
 
 - The file name is a heading, and the scope is a text badge
 - The editor is a labelled `Textarea`; Save stays disabled until the content changes
-- A failed save shows an `Alert` with the message under the editor
+- When `editing` turns on, focus moves into the editor; when it turns off, focus returns to Edit unless the person has already moved it elsewhere
+- A failed save shows an `Alert` with the message under the editor; it is cleared the next time the editor opens
 
 ### Motion
 
@@ -101,11 +123,12 @@ One memory file on its own: file name, scope badge, path, relative update time a
 ### Responsive behavior
 
 - Long names and paths wrap instead of overflowing; the editor grows with its content
+- In the Modern look the file icon sits in a small framed tile beside a 15px title, and the pane has more padding
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - The host owns edit mode: set `editing`, open it from `onEdit`, close it from `onCancelEdit` and `onSaved`
-- The editor starts from `file.content` when it mounts – remount with a new `key` to start over
+- Each time `editing` turns on, the editor starts again from `file.content` and the previous save error is cleared – no `key` remount needed
 - Edit is shown only when both `onEdit` and `onSave` are passed
 - Use `onDirtyChange` to warn before people leave with unsaved changes

@@ -101,4 +101,19 @@ describe('hooks-config/HooksPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalled();
   });
+
+  it('summarizes hooks and dismisses the error of a failed toggle', async () => {
+    const onToggle = jest.fn(() => Promise.reject(new Error('Settings are locked')));
+    render(<HooksPanel hooks={HOOKS_FIXTURE} onToggle={onToggle} />);
+
+    const disabled = HOOKS_FIXTURE.filter((hook) => hook.enabled === false).length;
+    const summary = document.querySelector('.summaryText');
+    expect(summary).toHaveTextContent(`${HOOKS_FIXTURE.length} hooks`);
+    expect(summary).toHaveTextContent(`${disabled} off`);
+
+    await userEvent.click(screen.getAllByRole('switch')[0]);
+    expect(await screen.findByText('Settings are locked')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Settings are locked')).not.toBeInTheDocument();
+  });
 });

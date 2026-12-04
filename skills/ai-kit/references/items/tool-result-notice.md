@@ -36,7 +36,7 @@ export function Example() {
 
 ### Notes
 
-Leave a compact trace of a tool call that did not complete: rejected by the user, cancelled, failed or interrupted. The row names the tool and its subject and expands to the user's feedback, the error output or an explanation.
+Leave a compact trace of a tool call that did not complete: rejected by the user, cancelled, failed or interrupted. The row names the tool and its subject and expands to the user's feedback, the error output or an explanation. In the Modern look the quoted feedback of a rejected call sits in a quiet well with a thin ring instead of a colored bar.
 
 ### Examples
 
@@ -49,6 +49,13 @@ Leave a compact trace of a tool call that did not complete: rejected by the user
   <ToolResultNotice variant="error" toolName="Bash" detail="yarn build" errorText={stderr} />
   <ToolResultNotice variant="interrupted" toolName="git_search" reason="The conversation was stopped." />
 </>
+```
+
+#### Opened
+
+```tsx
+<ToolResultNotice variant="rejected" toolName="Edit" detail="src/auth/session.ts" feedback={feedback} defaultExpanded />
+<ToolResultNotice variant="error" toolName="Bash" detail="yarn build" errorText={stderr} defaultExpanded />
 ```
 
 ### Props
@@ -84,6 +91,7 @@ Leave a compact trace of a tool call that did not complete: rejected by the user
 
 - One row; the tool name and detail are clamped
 - Error output sits in a code block inside the details
+- In the Modern look the quoted feedback of a rejected call is a 3% well with a hairline ring and 8px corners instead of a 2px warning bar
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

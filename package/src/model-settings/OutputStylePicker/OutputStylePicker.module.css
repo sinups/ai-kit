@@ -3,15 +3,40 @@
   flex-direction: column;
   justify-content: flex-start;
   height: 100%;
-  padding: var(--mantine-spacing-sm);
+  padding: var(--ae-output-style-picker-card-padding, var(--mantine-spacing-sm));
 
   &[data-checked] {
     border-color: var(--mantine-primary-color-filled);
   }
 }
 
-.example {
+:global(.ae-kit) .example {
+  margin-top: var(--ae-output-style-picker-example-gap, 0);
+  padding-block: var(--ae-output-style-picker-example-padding-block, 0);
+  padding-inline: var(--ae-output-style-picker-example-padding-inline, var(--mantine-spacing-xs) 0);
+  border-inline-start: var(
+    --ae-output-style-picker-example-edge,
+    rem(2px) solid var(--mantine-color-default-border)
+  );
+  border-radius: var(--ae-output-style-picker-example-radius, 0);
+  background-color: var(--ae-output-style-picker-example-bg, transparent);
+  box-shadow: var(--ae-output-style-picker-example-shadow, none);
+  font-style: var(--ae-output-style-picker-example-font-style, italic);
+  line-height: var(--ae-output-style-picker-example-line-height, var(--text-lh));
+  color: var(--ae-output-style-picker-example-color, inherit);
   white-space: pre-wrap;
-  border-inline-start: rem(2px) solid var(--mantine-color-default-border);
-  padding-inline-start: var(--mantine-spacing-xs);
+}
+
+:global(.ae-look-modern) {
+  --ae-output-style-picker-card-padding: var(--mantine-spacing-md);
+  --ae-output-style-picker-example-gap: rem(4px);
+  --ae-output-style-picker-example-padding-block: var(--mantine-spacing-sm);
+  --ae-output-style-picker-example-padding-inline: rem(10px);
+  --ae-output-style-picker-example-edge: 0 solid transparent;
+  --ae-output-style-picker-example-radius: var(--ae-field-radius);
+  --ae-output-style-picker-example-bg: var(--ae-bg-secondary);
+  --ae-output-style-picker-example-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-output-style-picker-example-font-style: normal;
+  --ae-output-style-picker-example-line-height: var(--ae-line-height-xs);
+  --ae-output-style-picker-example-color: var(--ae-fg-muted);
 }

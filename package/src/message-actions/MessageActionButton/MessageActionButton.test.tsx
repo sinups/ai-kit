@@ -20,7 +20,7 @@ describe('message-actions/MessageActionButton', () => {
     expect(buttons.at(-1)).toHaveAccessibleName('Pin');
 
     await userEvent.tab();
-    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('button', { name: 'Pin' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(onPin).toHaveBeenCalledTimes(1);

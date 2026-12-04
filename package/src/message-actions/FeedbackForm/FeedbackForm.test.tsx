@@ -28,4 +28,28 @@ describe('message-actions/FeedbackForm', () => {
     render(<FeedbackForm value="up" labels={{ thanks: 'Glad it helped' }} />);
     expect(screen.getByText('Glad it helped')).toBeInTheDocument();
   });
+
+  it('sends with Mod+Enter in the comment and moves the focus to the thank-you note', async () => {
+    const onSubmit = jest.fn();
+    render(<FeedbackForm value="down" onSubmit={onSubmit} />);
+    const comment = screen.getByRole('textbox', { name: 'Details' });
+    await userEvent.type(comment, '  Wrong file  {Control>}{Enter}{/Control}');
+    expect(onSubmit).toHaveBeenCalledWith({ reasons: [], comment: 'Wrong file' });
+    const thanks = await screen.findByRole('status');
+    expect(thanks).toHaveTextContent('Thanks for your feedback');
+    expect(thanks).toHaveFocus();
+  });
+
+  it('does not send a comment of only spaces and shows the note when already submitted', async () => {
+    const onSubmit = jest.fn();
+    const { rerender } = render(<FeedbackForm value="down" onSubmit={onSubmit} />);
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Details' }),
+      '   {Control>}{Enter}{/Control}'
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send feedback' })).toBeDisabled();
+    rerender(<FeedbackForm value="down" onSubmit={onSubmit} submitted />);
+    expect(screen.getByRole('status')).not.toHaveFocus();
+  });
 });

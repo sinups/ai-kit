@@ -93,5 +93,8 @@ describe('question/question-answer', () => {
       )
     ).toBe('Grid — wide');
     expect(formatQuestionAnswer({ kind: 'skip' }, [])).toBe('Skipped');
+    expect(formatQuestionAnswer({ kind: 'skip' }, [], { skipped: 'Пропущено' })).toBe('Пропущено');
+    expect(formatQuestionAnswer({ kind: 'multi' }, [], { answered: 'Отвечено' })).toBe('Отвечено');
+    expect(formatQuestionAnswer({ kind: 'text', text: '' }, [])).toBe('Answered');
   });
 });

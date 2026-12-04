@@ -26,6 +26,17 @@ describe('mcp/McpDiscoveredServers', () => {
     expect(onApprove).toHaveBeenCalledWith([DISCOVERED_SERVERS[0]]);
   });
 
+  it('toggles a server from the padded area around its checkbox', async () => {
+    render(<McpDiscoveredServers servers={DISCOVERED_SERVERS} onApprove={jest.fn()} />);
+    const checkbox = screen.getByRole('checkbox', { name: 'errors' });
+    const hitArea = checkbox.closest('label');
+    expect(hitArea).not.toBeNull();
+
+    await userEvent.click(hitArea!);
+    expect(checkbox).not.toBeChecked();
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+  });
+
   it('selects servers that arrive after the first render', async () => {
     const onApprove = jest.fn();
     const { rerender } = render(

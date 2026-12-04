@@ -212,7 +212,7 @@ function BackgroundTasksDrawerPreview() {
   return (
     <WideFrame className="px-3 py-2">
       <Group justify="space-between" wrap="nowrap">
-        <Text size="xs" c="dimmed">
+        <Text size="xs" c="dimmed" truncate miw={0}>
           llama-3.3-70b · feat/invoices
         </Text>
         <TaskStatusPill tasks={flattenTaskTree(tasks)} onOpen={() => setOpened(true)} />

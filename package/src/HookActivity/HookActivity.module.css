@@ -1,8 +1,47 @@
+.icon {
+  color: var(--ae-hook-activity-icon-color, currentcolor);
+  stroke-width: var(--ae-icon-stroke);
+}
+
 .details {
-  padding-inline-start: rem(20px);
+  margin-inline-start: var(--ae-hook-activity-rail-offset, 0);
+  padding-block-end: var(--ae-hook-activity-details-padding-end, 0);
+  padding-inline-start: var(--ae-hook-activity-details-indent, rem(20px));
+  border-inline-start: var(--ae-hook-activity-rail, none);
 }
 
 .reason {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.duration {
+  font-variant-numeric: var(--ae-hook-activity-duration-numeric, normal);
+}
+
+:global(.ae-look-modern) {
+  --ae-hook-activity-icon-color: var(--ae-icon-idle);
+  --ae-hook-activity-rail-offset: rem(15px);
+  --ae-hook-activity-rail: rem(1px) solid var(--ae-border);
+  --ae-hook-activity-details-indent: rem(18px);
+  --ae-hook-activity-details-padding-end: rem(4px);
+  --ae-hook-activity-duration-numeric: tabular-nums;
+
+  &
+    .root:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-tool-row-base-min-height: rem(32px);
+    --ae-tool-row-base-padding-inline: rem(8px);
+    --ae-tool-row-base-gap: rem(10px);
+    --ae-tool-row-base-icon-size: rem(16px);
+    --ae-tool-row-base-chevron-size: rem(16px);
+    --ae-tool-row-base-chevron-stroke: 1.1;
+    --ae-tool-row-base-trigger-width: fit-content;
+    --ae-tool-row-base-chevron-opacity: 0;
+    --ae-tool-row-base-chevron-color: var(--ae-fg-subtle);
+    --ae-tool-row-base-chevron-hover-color: var(--ae-fg-muted);
+  }
 }

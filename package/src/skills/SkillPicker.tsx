@@ -148,7 +148,11 @@ export const SkillPicker = memo(function SkillPicker({
           disabled={disabled}
           className={className}
           style={style}
-          onClick={() => combobox.openDropdown()}
+          onClick={() => {
+            if (!disabled) {
+              combobox.openDropdown();
+            }
+          }}
         >
           <Pill.Group>
             {pills}

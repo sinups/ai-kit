@@ -4,16 +4,16 @@ import {
   DEFAULT_THEME,
   getPrimaryContrastColor,
   getPrimaryShade,
-  luminance,
   mergeMantineTheme,
 } from '@mantine/core';
 import { AI_KIT_ACCENTS, getAiKitSettingsTheme } from './ai-kit-settings';
+import { contrastRatio as contrast, TEXT_CONTRAST as TEXT } from './color-contrast';
 import { aiKitVariantColorResolver, createAiKitTheme } from './create-ai-kit-theme';
 
 const VARS = fs.readFileSync(path.join(__dirname, '../styles/vars.module.css'), 'utf8');
 
 function readToken(scheme: 'light' | 'dark', name: string): string {
-  const block = VARS.slice(VARS.indexOf(`@mixin ${scheme}-root`));
+  const block = VARS.slice(VARS.indexOf(`@mixin ae-scheme-root ${scheme}`));
   const match = block.match(new RegExp(`--ae-${name}:\\s*([^;]+);`));
   if (!match) {
     throw new Error(`--ae-${name} is not declared for ${scheme}`);
@@ -38,7 +38,7 @@ const SCHEME_VARS: Record<string, (theme: ReturnType<typeof mergeMantineTheme>) 
 function readColor(
   theme: ReturnType<typeof mergeMantineTheme>,
   scheme: 'light' | 'dark',
-  name: string
+  name: string,
 ): string {
   const value = readToken(scheme, name);
   if (value.startsWith('#')) {
@@ -66,13 +66,7 @@ function mix(top: string, bottom: string, amount: number): string {
   return `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-function contrast(a: string, b: string): number {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-}
-
 // WCAG 1.4.3: text on a fill needs 4.5:1; WCAG 1.4.11: a non-text indicator needs 3:1 against the colour next to it, the kit background.
-const TEXT = 4.5;
 const GRAPHICS = 3;
 /** Share of `--ae-fg` in the switch and progress track, per scheme, as `ai-kit-theme.module.css` mixes it */
 const TRACK_ALPHA = { light: 0.1, dark: 0.08 } as const;
@@ -83,7 +77,7 @@ const THEME_CSS = fs.readFileSync(path.join(__dirname, 'ai-kit-theme.module.css'
 describe.each(AI_KIT_ACCENTS)('accent %s', (accent) => {
   const theme = mergeMantineTheme(
     DEFAULT_THEME,
-    createAiKitTheme(getAiKitSettingsTheme({ accent }))
+    createAiKitTheme(getAiKitSettingsTheme({ accent })),
   );
   const palette = theme.colors[accent];
 
@@ -138,7 +132,7 @@ describe('theme/ai-kit-contrast danger fill', () => {
 
   it('uses the danger fill token with white text for filled destructive buttons', () => {
     expect(resolved.background).toBe('var(--ae-danger-fill)');
-    expect(resolved.hover).toBe('var(--ae-danger-fill)');
+    expect(resolved.hover).toContain('var(--ae-danger-fill)');
     expect(resolved.color).toBe('var(--mantine-color-white)');
   });
 
@@ -151,7 +145,7 @@ describe('theme/ai-kit-contrast track', () => {
   it('mixes the track from the foreground by the share the checks use', () => {
     const shares = [
       ...THEME_CSS.matchAll(
-        /light-dark\(alpha\(var\(--ae-fg\), ([\d.]+)\), alpha\(var\(--ae-fg\), ([\d.]+)\)\)/g
+        /light-dark\(alpha\(var\(--ae-fg\), ([\d.]+)\), alpha\(var\(--ae-fg\), ([\d.]+)\)\)/g,
       ),
     ];
     expect(shares.length).toBeGreaterThanOrEqual(2);

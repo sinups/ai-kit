@@ -3,31 +3,27 @@
 }
 
 .title {
-  font-size: var(--ae-font-size-sm);
-  line-height: var(--ae-line-height-sm);
+  font-size: var(--ae-theme-customizer-title-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-theme-customizer-title-line-height, var(--ae-line-height-sm));
   font-weight: 500;
   color: var(--ae-fg);
 }
 
 .sectionLabel {
-  font-size: var(--ae-font-size-xs);
-  line-height: var(--ae-line-height-xs);
-  font-weight: 500;
+  font-size: var(--ae-theme-customizer-label-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-theme-customizer-label-line-height, var(--ae-line-height-xs));
+  font-weight: var(--ae-theme-customizer-label-font-weight, 500);
   color: var(--ae-fg-muted);
 }
 
 .options {
-  margin-inline-start: rem(-10px);
+  margin-inline-start: var(--ae-theme-customizer-options-offset, rem(-10px));
 }
 
 .option {
   font-weight: 400;
   line-height: var(--ae-line-height-xs);
   text-transform: capitalize;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 150ms ease;
 
   &:active {
     transform: scale(0.98);
@@ -38,12 +34,25 @@
   }
 }
 
+:global(.ae-kit) .option {
+  box-shadow: var(--ae-theme-customizer-option-shadow, none);
+}
+
 .optionSection {
   margin-inline-end: rem(6px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .option {
-    transition-property: background-color, color;
-  }
+:global(.ae-look-modern) {
+  --ae-theme-customizer-title-font-size: rem(15px);
+  --ae-theme-customizer-title-line-height: rem(24px);
+  --ae-theme-customizer-label-font-size: var(--ae-font-size-sm);
+  --ae-theme-customizer-label-line-height: var(--ae-line-height-sm);
+  --ae-theme-customizer-label-font-weight: 400;
+  --ae-theme-customizer-options-offset: 0;
+  --ae-theme-customizer-option-height: var(--ae-control-height-sm);
+  --ae-theme-customizer-option-radius: var(--ae-control-radius);
+  --ae-theme-customizer-option-font-size: var(--ae-font-size-sm);
+  --ae-theme-customizer-option-selected-bg: var(--ae-row-selected-bg);
+  --ae-theme-customizer-option-hover-bg: var(--ae-hover);
+  --ae-theme-customizer-option-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
 }

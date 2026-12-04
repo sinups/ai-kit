@@ -81,7 +81,7 @@ Pick the tools an agent may call. Switch between All tools and Selected; in Sele
 
 ### Motion
 
-- Groups unfold with `Collapse`, instant under `prefers-reduced-motion`; the chevron turn is a 150 ms transition
+- Groups unfold with `Collapse` on `--ae-ease`; the chevron turns in 360 ms on the same curve; both are instant under `prefers-reduced-motion`
 
 ### Responsive behavior
 

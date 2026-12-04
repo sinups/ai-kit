@@ -57,6 +57,7 @@ export const ToolUnavailableNotice = memo(function ToolUnavailableNotice({
       description={message}
       actions={actions}
       onClose={onDismiss}
+      tone="danger"
       labels={{ close: labels.close }}
       className={className}
       style={style}

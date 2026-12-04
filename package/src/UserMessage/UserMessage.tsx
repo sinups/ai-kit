@@ -67,7 +67,8 @@ export const UserMessage = memo(function UserMessage({
   const [expanded, setExpanded] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const textParts = message.parts?.filter(isTextPart) ?? [];
-  const text = textParts.map((p) => p.text).join('');
+  const joined = textParts.map((p) => p.text).join('');
+  const text = joined.trim() ? joined : '';
 
   const images: Array<{ url: string; name: string }> = [];
   const files: Array<{ filename: string; size?: number }> = [];

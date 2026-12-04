@@ -9,9 +9,16 @@
 .warning {
   display: flex;
   margin-top: rem(2px);
-  color: light-dark(var(--mantine-color-orange-8), var(--mantine-color-yellow-4));
+  color: var(
+    --ae-permission-rule-input-warning-color,
+    light-dark(var(--mantine-color-orange-8), var(--mantine-color-yellow-4))
+  );
 }
 
 .warningIcon {
   flex-shrink: 0;
+}
+
+:global(.ae-look-modern) {
+  --ae-permission-rule-input-warning-color: var(--ae-warning);
 }

@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { MantineColor } from '@mantine/core';
 
 export interface ContextBreakdownItem {
@@ -20,8 +21,19 @@ export interface ContextBreakdownGroup {
   tokens?: number;
   /** Elements of the group, the group can be expanded when set */
   items?: ContextBreakdownItem[];
-  /** Color of the group in the usage bar */
+  /** Color of the group in the usage bar, one of the kit chart colors by default */
   color?: MantineColor;
+  /** Button in the row of the group, for example `Compact`; a returned promise keeps it busy until it settles */
+  action?: ContextGroupAction;
+}
+
+export interface ContextGroupAction {
+  /** Text of the button */
+  label: string;
+  /** Icon before the text */
+  icon?: React.ReactNode;
+  /** Runs the action; return a promise to show the busy state while it is pending */
+  onClick: () => void | Promise<void>;
 }
 
 export type ContextSuggestionSeverity = 'info' | 'warning' | 'critical';
@@ -96,4 +108,37 @@ export function getColorVar(color: MantineColor): string {
 
 export function getGroupShade(group: ContextBreakdownGroup, index: number): string {
   return getColorShade(group.color ?? CONTEXT_GROUP_COLORS[index % CONTEXT_GROUP_COLORS.length]);
+}
+
+const CHART_COLORS = 6;
+
+/** CSS color of a group: its own `color`, or `--ae-chart-1` to `--ae-chart-6` by position so a look can restyle it */
+export function getGroupColor(group: ContextBreakdownGroup, index: number): string {
+  if (group.color === undefined && index < CHART_COLORS) {
+    return `var(--ae-chart-${index + 1})`;
+  }
+  return getColorVar(getGroupShade(group, index));
+}
+
+/** Owner of every cell of the usage field: the index of a group, or `-1` for free space */
+export function getGroupCells(
+  groups: readonly ContextBreakdownGroup[],
+  total: number,
+  cells: number
+): number[] {
+  const owners: number[] = [];
+  groups.forEach((group, index) => {
+    const tokens = getGroupTokens(group);
+    if (!(tokens > 0) || !(total > 0)) {
+      return;
+    }
+    const count = Math.max(1, Math.round((tokens / total) * cells));
+    for (let cell = 0; cell < count && owners.length < cells; cell += 1) {
+      owners.push(index);
+    }
+  });
+  while (owners.length < cells) {
+    owners.push(-1);
+  }
+  return owners;
 }

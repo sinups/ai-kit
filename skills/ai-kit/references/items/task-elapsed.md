@@ -27,7 +27,7 @@ export function TaskRow({ task }: { task: BackgroundTask }) {
     <Group gap="sm" wrap="nowrap">
       <TaskKindIcon kind={task.kind} size="sm" />
       <Text size="sm" flex={1}>{task.title}</Text>
-      <Text size="xs" c="dimmed" ff="monospace">
+      <Text size="xs" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
         <TaskElapsed task={task} />
       </Text>
     </Group>
@@ -37,17 +37,17 @@ export function TaskRow({ task }: { task: BackgroundTask }) {
 
 ### Notes
 
-Small pieces of task metadata for your own task rows. TaskElapsed prints the time between `startedAt` and `endedAt` (for example `1m 23s`) and ticks every second while the task is `running` and has no end time; it renders nothing for a task that has not started. It renders a bare `span`, so wrap it in Text for size and color. TaskKindIcon shows the icon of a task kind (`shell`, `agent`, `remote`, `workflow`) in a light gray ThemeIcon; `size` is a Mantine size, `md` by default. TaskList, TaskDetail and AgentTree use both. The underlying helpers are `getTaskElapsedMs`, `toTimestamp` and the `useNow` hook.
+Small pieces of task metadata for your own task rows. TaskElapsed prints the time between `startedAt` and `endedAt`, for example `1m 26s`. States: a `running` task without `endedAt` ticks every second and carries `data-live`; a task with `endedAt` shows the final time; a task under one second shows `0s`; a task without `startedAt` (queued) renders nothing. It is a bare `span`: wrap it in `Text` for size and color, and give the wrapper `font-variant-numeric: tabular-nums` so the digits do not shift while it ticks. Always set `endedAt` when a task finishes. TaskKindIcon shows the icon of a task kind (`shell`, `agent`, `remote`, `workflow`) in a small ThemeIcon, `size` is a Mantine size, `md` by default. TaskList, TaskDetail and AgentTree use both; the helpers are `getTaskElapsedMs`, `toTimestamp` and `useNow`.
 
 ### Examples
 
-#### Kinds and elapsed time
+#### Running, finished and queued
 
 ```tsx
 <Group gap="sm" wrap="nowrap">
   <TaskKindIcon kind="shell" size="sm" />
   <Text size="sm" flex={1}>yarn test --watch</Text>
-  <Text size="xs" c="dimmed" ff="monospace">
+  <Text size="xs" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
     <TaskElapsed task={{ status: "running", startedAt }} />
   </Text>
 </Group>
@@ -70,10 +70,11 @@ Small pieces of task metadata for your own task rows. TaskElapsed prints the tim
 
 ### Responsive behavior
 
-- Inline text that takes the font of its parent; wrap it in an element with `font-variant-numeric: tabular-nums` to stop digits shifting
+- Inline text that takes the font of its parent; give the parent `font-variant-numeric: tabular-nums` so the digits do not shift while it ticks
 
 ### Notes for AI
 
 - Pass an object with `status`, `startedAt` and optional `endedAt`; timestamps are numbers or `Date`s
-- It ticks only while `status` is `running` and `endedAt` is unset – set `endedAt` when the task finishes
+- It ticks only while `status` is `running` and `endedAt` is unset – always set `endedAt` when the task finishes, a finished task without it is measured to the current time on every render
 - Renders nothing when `startedAt` is missing
+- Use the interface font with tabular digits, not a monospace font

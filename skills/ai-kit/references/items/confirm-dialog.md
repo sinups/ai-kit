@@ -13,6 +13,8 @@ ConfirmDialog asks for confirmation before destructive actions, keeps the confir
 
 ### When not to use
 
+- An action that can be undone – run it at once and offer Undo in a notification instead of asking first
+- A form or several fields before the action – use `WizardModal` or a Mantine `Modal`
 - Approving a tool call the agent wants to run – use `ToolApprovalCard` or `ToolApprovalFooter`
 - Approving a plan – use `PlanApproval`
 - Undoing chat turns – use `RewindDialog`
@@ -49,7 +51,7 @@ export function Example() {
 
 ### Notes
 
-Ask for confirmation before a destructive or irreversible action. `onConfirm` may return a promise: the confirm button shows a loader until it settles, the dialog closes on success and shows the rejection message in an alert on failure, so the user can retry or cancel. Name the affected object in `message`.
+Ask for confirmation before a destructive or irreversible action. `onConfirm` may return a promise: the confirm button shows a loader until it settles, the dialog closes on success and shows the rejection message in an alert on failure, so the user can retry or cancel. Name the affected object in `title` and `message`. `danger` makes the confirm button red and moves the initial focus to Cancel. `labels` takes `confirm`, `cancel`, `error` (shown when the rejection has no message) and `close` (the name of the header close button). `modalProps` reaches the Mantine `Modal`, for example `centered`, `size` or `withinPortal`. In the Modern look the dialog is 400px wide and centered, has no close button, shows the title and a grey message as one block and a tinted red confirm button that keeps its full colour while the action runs; below 520px it becomes a bottom sheet with the buttons sharing the row.
 
 ### Examples
 
@@ -60,10 +62,37 @@ Ask for confirmation before a destructive or irreversible action. `onConfirm` ma
   opened={opened}
   onClose={close}
   title="Delete rule"
-  message="Bash(npm run test:*) will be removed from the project settings."
+  message={<><Code>Bash(npm run test:*)</Code> will be removed from the project settings.</>}
   labels={{ confirm: "Delete" }}
   danger
   onConfirm={deleteRule}
+/>
+```
+
+#### Without danger
+
+```tsx
+<ConfirmDialog
+  opened={opened}
+  onClose={close}
+  title="Move rule to user settings"
+  message="The rule will apply in every project on this machine."
+  labels={{ confirm: "Move" }}
+  onConfirm={moveRule}
+/>
+```
+
+#### Running
+
+```tsx
+<ConfirmDialog
+  opened={opened}
+  onClose={close}
+  title="Delete rule"
+  message={<><Code>Bash(npm run test:*)</Code> will be removed from the project settings.</>}
+  labels={{ confirm: "Delete" }}
+  danger
+  onConfirm={() => api.deleteRule(id)}
 />
 ```
 
@@ -74,11 +103,39 @@ Ask for confirmation before a destructive or irreversible action. `onConfirm` ma
   opened={opened}
   onClose={close}
   title="Delete rule"
+  message={<><Code>Bash(npm run test:*)</Code> will be removed from the project settings.</>}
   labels={{ confirm: "Delete" }}
   danger
   onConfirm={async () => {
     throw new Error(".agent/settings.json is read-only");
   }}
+/>
+```
+
+#### Title only
+
+```tsx
+<ConfirmDialog
+  opened={opened}
+  onClose={close}
+  title="Clear this conversation?"
+  labels={{ confirm: "Clear" }}
+  danger
+  onConfirm={clearConversation}
+/>
+```
+
+#### Long names
+
+```tsx
+<ConfirmDialog
+  opened={opened}
+  onClose={close}
+  title="Delete the export of the billing migration review session and every attachment in it"
+  message={<><Code>{path}</Code> and 14 attachments will be removed from the workspace.</>}
+  labels={{ confirm: "Delete export" }}
+  danger
+  onConfirm={() => fs.unlink(path)}
 />
 ```
 
@@ -93,29 +150,41 @@ Ask for confirmation before a destructive or irreversible action. `onConfirm` ma
 | onConfirm (required) | `() => void \| Promise<void>` |  | Called by the confirm button; the dialog closes when it settles and shows the rejection in an alert |
 | onClose (required) | `() => void` |  | Called when the dialog is dismissed or the confirmed action succeeded |
 | labels | `Partial<ConfirmDialogLabels>` |  | Overrides of the default English labels |
+| modalProps | `ConfirmDialogModalProps` |  | Props of the Mantine `Modal`, for example `centered`, `size` or `withinPortal`; outside clicks and Escape stay ignored while the action runs |
 
 ### Keyboard
 
+- Tab: Moves between the buttons, Shift+Tab backwards; focus stays inside the dialog
 - Enter / Space: On the focused button: confirms or cancels
 - Escape: Closes the dialog, unless the confirm action is still running
 
 ### Accessibility
 
-- With `danger`, Cancel gets the initial focus, so Enter doesn't confirm a destructive action by accident
-- Without `danger`, the confirm button gets the initial focus
-- A failed `onConfirm` shows its message in an alert inside the dialog; the confirm button shows a loader while pending
+- The dialog is a modal `dialog` named by `title` and described by the body; it is not an `alertdialog`, even with `danger`
+- With `danger`, Cancel gets the initial focus, so Enter doesn't confirm a destructive action by accident; without `danger`, the confirm button does
+- While the action runs, the confirm button is `aria-busy` with a loader and focus moves to the dialog itself instead of falling out of it, which shows no focus ring until the action settles; after a failure focus returns to the confirm button
+- A failed `onConfirm` shows its message in an alert (`role="alert"`) inside the dialog
+- The header close button is named by `labels.close`; when the dialog closes, focus returns to the element that opened it
 
 ### Motion
 
-- The dialog fades in and rises 6 px over 240 ms, and closes in 150 ms; the kit theme turns modal transitions off under `prefers-reduced-motion`
+- The dialog fades in and rises 6 px from 97% scale over 240 ms on `--ae-ease`, and closes in 150 ms; the scrim fades with it
+- As a bottom sheet in the Modern look it slides up from below the window instead
+- Under `prefers-reduced-motion` the kit theme turns modal transitions off
 
 ### Responsive behavior
 
-- A small modal, centered; long `message` text wraps
+- Default: a 380px modal near the top of the window. Modern: 400px, centered
+- Modern below 520px: a bottom sheet across the full width with rounded top corners; Cancel and the confirm button share the row
+- On touch screens the buttons are at least 40px high and the header close button is 40px square
+- Long titles, messages and error text wrap, including paths and ids without spaces
 - Colors, radius and scrim follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- Return the promise from `onConfirm`: the dialog closes when it resolves and stays open with the error when it rejects
+- Return the promise from `onConfirm`: the dialog closes when it resolves and stays open with the error when it rejects – don't close it yourself in `onConfirm`
 - Name the affected thing in `title` and `message` – "Delete rule `Bash(rm *)`", not "Are you sure?"
-- Outside clicks and Escape are ignored while pending, so don't close it yourself in `onConfirm`
+- Set `danger` for deleting, overwriting or revoking; leave it off for moves and other safe confirmations
+- Outside clicks and Escape are ignored while pending; an outside click closes the dialog at rest, pass `modalProps={{ closeOnClickOutside: false }}` to prevent that
+- If the parent closes the dialog while the request runs, `onClose` is not called again when it settles
+- Labels: `labels={{ confirm, cancel, error, close }}`

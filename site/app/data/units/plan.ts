@@ -1,0 +1,342 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: "PlanTool",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { PlanTool } from "@sinups/ai-kit";
+
+const part = {
+  type: "tool-PlanWrite",
+  toolCallId: "plan-1",
+  state: "output-available",
+  input: {
+    plan: {
+      id: "auth-refresh",
+      title: "Add retry to token refresh",
+      summary: "Refresh failures should retry with backoff.\\n\\n1. Extract refreshToken\\n2. Wrap the request in withRetry\\n3. Add unit tests",
+    },
+    onApprove: () => agent.approvePlan(),
+  },
+};
+
+export function Example() {
+  return <PlanTool part={part} chatStatus={status} />;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdown summary cut to a few lines and one Approve button. The plan is a document, not a list of steps: `part.input.plan` is `{ id?, title, summary? }` and the numbered list is Markdown inside `summary`. The header toggle and Read detailed plan both expand the summary; `defaultExpanded`, `expanded` and `onExpandedChange` control it from outside. Approve calls `part.input.onApprove` once and is replaced by an Approved mark; `part.input.approved` shows the mark from the start and `part.input.approveLabel` renames the button. While the tool is still running the header shows a spinner and Approve is hidden. A plan without a summary shows `labels.noSummary` and has nothing to expand. `labels` takes `approve`, `approved`, `expand`, `collapse`, `readMore`, `readLess`, `noSummary` and `writing`. There is no reject, no edits and no step status here: use `PlanApproval` for a decision with feedback and `TodoTool` for steps that complete one by one.",
+      },
+      {
+        type: "example",
+        title: "Waiting for approval",
+        previewId: "PlanTool/in-progress",
+        code: `<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-1",
+    state: "output-available",
+    input: { plan, onApprove: () => agent.approvePlan() },
+  }}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Expanded",
+        previewId: "PlanTool/expanded",
+        code: `<PlanTool part={part} defaultExpanded />
+
+<PlanTool part={part} expanded={open} onExpandedChange={setOpen} />`,
+      },
+      {
+        type: "example",
+        title: "Still being written",
+        previewId: "PlanTool/pending",
+        code: `<PlanTool
+  part={{ type: "tool-PlanWrite", toolCallId: "plan-1", state: "input-streaming", input: { plan } }}
+  chatStatus="streaming"
+/>`,
+      },
+      {
+        type: "example",
+        title: "Approved",
+        previewId: "PlanTool/approved",
+        code: `<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-1",
+    state: "output-available",
+    input: { plan, approved: true },
+  }}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Without a summary",
+        previewId: "PlanTool/empty",
+        code: `<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-2",
+    state: "output-available",
+    input: { plan: { id: "cleanup", title: "Remove the legacy session store" } },
+  }}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Long title and file name at 360px",
+        previewId: "PlanTool/long",
+        code: `<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-3",
+    state: "output-available",
+    input: {
+      plan: {
+        id: "rename-the-refresh-hook-everywhere-it-is-imported-across-the-monorepo",
+        title: "Rename useSessionTokenRefreshWithExponentialBackoffAndJitter to useTokenRefresh",
+        summary,
+      },
+    },
+  }}
+/>`,
+      },
+    ],
+  },
+  {
+    name: "PlanApproval",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { PlanApproval } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <PlanApproval
+      plan={plan}
+      decision={decision}
+      onApprove={() => agent.approvePlan()}
+      onApproveWithEdits={(edits) => agent.approvePlan({ edits })}
+      onReject={(feedback) => agent.rejectPlan(feedback)}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          'Review a plan before the agent starts working, for example after plan mode. `plan` is `{ id?, title, summary? }`, the same shape as `PlanTool`; `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback.',
+      },
+      {
+        type: "example",
+        title: "Review a plan",
+        previewId: "PlanApproval/basic",
+        code: `<PlanApproval
+  plan={plan}
+  decision={decision}
+  onApprove={approve}
+  onApproveWithEdits={approveWithEdits}
+  onReject={reject}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Approval modes",
+        previewId: "PlanApproval/options",
+        code: `<PlanApproval
+  plan={plan}
+  approveOptions={[
+    { value: "auto-accept", label: "Auto-accept edits", description: "Apply edits without asking" },
+    { value: "manual", label: "Manually approve edits" },
+  ]}
+  onApprove={(mode) => agent.approvePlan({ mode })}
+/>`,
+      },
+      {
+        type: "example",
+        title: "An action that fails",
+        previewId: "PlanApproval/error",
+        code: `<PlanApproval
+  plan={plan}
+  onApprove={async () => {
+    throw new Error("The session has ended, start a new one to continue");
+  }}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Final states",
+        previewId: "PlanApproval/decided",
+        code: `<PlanApproval plan={plan} onApprove={approve} decision={{ kind: "approved" }} />
+<PlanApproval
+  plan={plan}
+  onApprove={approve}
+  decision={{ kind: "approved-with-edits", edits: "Skip the jitter for now" }}
+/>
+<PlanApproval
+  plan={plan}
+  onApprove={approve}
+  decision={{ kind: "rejected", feedback: "Too broad, split the tests into a second plan" }}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Without plan text",
+        previewId: "PlanApproval/empty",
+        code: `<PlanApproval plan={{ title: "Remove the legacy session store" }} onApprove={approve} />`,
+      },
+      {
+        type: "example",
+        title: "Long title at 360px",
+        previewId: "PlanApproval/long",
+        code: `<PlanApproval
+  plan={{
+    id: "rename-the-refresh-hook-everywhere-it-is-imported-across-the-monorepo",
+    title: "Rename useSessionTokenRefreshWithExponentialBackoffAndJitter to useTokenRefresh",
+    summary,
+  }}
+  onApprove={approve}
+  onApproveWithEdits={approveWithEdits}
+  onReject={reject}
+/>`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  PlanTool: {
+    whenToUse: [
+      "`tool-PlanWrite` parts in the transcript: a plan file with a title, a Markdown summary and one Approve button",
+      "Plan mode, where the agent must not act until someone accepts the plan",
+    ],
+    whenNotToUse: [
+      "A decision with a reason, edits or approval modes – use `PlanApproval`",
+      "A running checklist the agent updates as it works – use `TodoTool`",
+      "A plan made of steps that people reorder, run and retry one by one – the kit has no such component yet; show the steps with `TodoTool` and the tool calls with `ToolCallCard`",
+      "Approving a single tool call – use `ToolApprovalCard`",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Moves through the header toggle, Read detailed plan and Approve" },
+      {
+        keys: ["Enter", "Space"],
+        action:
+          "On the toggle or Read detailed plan: expands or collapses the summary, focus stays on the button. On Approve: approves the plan once and moves focus to the Approved mark",
+      },
+    ],
+    accessibility: [
+      "The card is a `group` named by the plan title, and the title is a level 3 heading",
+      "The header toggle and Read detailed plan carry `aria-expanded` and `aria-controls` of the summary",
+      "After approval an Approved mark with a check stays where the button was and receives focus, so the result is visible and focus is not lost",
+      "While the plan is being written the card has `aria-busy` and a polite status says `labels.writing`; Approve is not rendered until the tool finishes",
+      "Buttons grow to 40px on touch screens; the toggle keeps its size and gets a 40px hit area",
+    ],
+    motion: [
+      "The summary grows and shrinks over 420ms on `--ae-ease`; the fade over its last lines dissolves in 240ms",
+      "The header spinner turns while the plan is written and stops under `prefers-reduced-motion`; the summary then opens at once",
+      "The Approved mark draws its check once when the plan is approved",
+    ],
+    responsive: [
+      "The card takes the width of its container; the file name is cut with an ellipsis and the title wraps, breaking long words",
+      "The collapsed summary is held at 94px in the default look and at five 20px lines in Modern (`--ae-plan-tool-collapsed-height`)",
+      "In the Modern look the header is the file name over a 15px title and the footer is a 48px bar that is always visible; in the default look the buttons lie over the fade until the plan is expanded",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "The plan is `part.input.plan` as `{ id?, title, summary? }`; `summary` is Markdown and the file name is built from `id` (`plan-<id>.md`, or `id` itself when it ends with `.md`)",
+      "`part.input.onApprove` is host data – attach it when you render the part, never take it from what the model streams",
+      "Set `part.input.approved` from your own state when the plan was already approved, for example after a reload; do not trust an `approved` field that arrives from the model",
+      "Pass `chatStatus` from `useChat()`: without it a tool that never finished keeps its spinner and never shows Approve",
+      "Do not describe steps, statuses or reject in the plan card: for a decision with feedback render `PlanApproval`, for progress render `TodoTool`",
+    ],
+  },
+  PlanApproval: {
+    whenToUse: [
+      "Reviewing a plan before the agent starts working, for example after plan mode",
+      "Approving with edits or rejecting with feedback that goes back to the agent",
+      "Approval that needs a mode, such as auto-accepting edits",
+    ],
+    whenNotToUse: [
+      "Approving one tool call – use `ToolApprovalFooter` or `ToolApprovalCard`",
+      "Showing a plan in the transcript with a single Approve – use `PlanTool`",
+      "Tracking steps as they finish – use `TodoTool`",
+      "A plan made of steps that people reorder, run and retry one by one – the kit has no such component yet",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Moves through Show full plan, Reject with feedback, Approve with edits and Approve" },
+      { keys: ["Enter", "Space"], action: "Activates the focused button" },
+      { keys: ["ArrowDown", "ArrowUp"], action: "In the approval modes menu: moves between modes" },
+      {
+        keys: ["Escape"],
+        action: "In the edits or feedback field: returns to the buttons and to the button that opened the field; the text is kept",
+      },
+      { keys: ["Mod", "Enter"], action: "In the edits or feedback field: sends it" },
+    ],
+    accessibility: [
+      "The card is a `group` named by the plan title, and the title is a level 3 heading",
+      "Focus is never dropped: Back and Escape return it to the button that opened the field, a running action keeps it on the pressed button (`aria-disabled`, not `disabled`), and a decision moves it to the final state",
+      "While an action runs the card has `aria-busy` and a polite status says `labels.sending`; a failure is an `alert` above the buttons",
+      "The final state is a `status` region with a badge that names the decision in words",
+      "Fields have visible labels; the approval modes button is named by `labels.moreApproveOptions`",
+      "Buttons and the Show full plan control grow to 40px on touch screens",
+    ],
+    motion: [
+      "When the footer changes between buttons, a field, an error and the final state, its height slides over 280ms on `--ae-ease` and the new content fades in over 260ms",
+      "The plan text opens over 380ms on `--ae-ease`; the fade over its last lines dissolves in 240ms",
+      "A running action shows a spinner in the pressed button; under `prefers-reduced-motion` the spinner stops and every change is instant",
+    ],
+    responsive: [
+      "The plan is cut to `collapsedLines` (8 by default) with a fade and a Show full plan control; the file name truncates and a long title wraps",
+      "When the footer is narrower than 288px and all three actions are shown, they become a column of full-width buttons with Approve last",
+      "In the Modern look the card has no border, a 15px title and 28px buttons; the secondary buttons are raised surfaces",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "`plan` uses the same shape as `PlanTool`: `{ id?, title, summary? }`, `summary` is Markdown",
+      "Return promises from `onApprove`, `onApproveWithEdits` and `onReject` – they drive the spinner and the error; throw an `Error` with a message the user can act on",
+      "`decision` is `{ kind: \"approved\", mode? } | { kind: \"approved-with-edits\", edits, mode? } | { kind: \"rejected\", feedback }`; pass it to render a settled plan after a reload, pass `null` to keep the buttons while you own the state, leave it out to let the card keep the decision itself",
+      "With `approveOptions`, the main button approves with the first option's `value`; the menu calls `onApprove` with the picked `value`",
+      "`onApproveWithEdits` and `onReject` are optional: leave one out and its button is not rendered",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "PlanTool",
+      description:
+        "Approving leaves an Approved mark in place of the button and moves focus to it; Approve is hidden while the plan is still being written; expanding keeps focus on the button and the summary opens with a 420ms transition; the title is a heading and wraps long words; a plan without a summary no longer offers to expand. New props defaultExpanded, expanded and onExpandedChange. In the Modern look the header is the file name over a 15px title and the footer is a constant 48px bar with 28px buttons",
+    },
+    {
+      name: "PlanApproval",
+      description:
+        "Focus is kept through the whole flow: Back and Escape return it to the button that opened the field, a running action keeps it on the pressed button, a decision moves it to the final state. Escape keeps the typed text and Ctrl/Cmd+Enter sends it. The card uses the kit card radius and border, a long title wraps, the collapsed plan ends in a fade, the footer slides between its states and three actions stack in a narrow card. In the Modern look the card has a shadow instead of a border, a 15px title and 28px buttons",
+    },
+  ],
+  components: ["PlanTool", "PlanApproval"],
+};
+
+export const heights: UnitHeights = {
+  "PlanTool/in-progress": "360px",
+  "PlanTool/expanded": "560px",
+  "PlanTool/pending": "300px",
+  "PlanTool/approved": "300px",
+  "PlanTool/empty": "240px",
+  "PlanTool/long": "360px",
+  "PlanApproval/basic": "560px",
+  "PlanApproval/options": "560px",
+  "PlanApproval/error": "560px",
+  "PlanApproval/decided": "760px",
+  "PlanApproval/empty": "280px",
+  "PlanApproval/long": "520px",
+};

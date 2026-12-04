@@ -1,0 +1,44 @@
+.breakAll {
+  overflow-wrap: anywhere;
+}
+
+.header {
+  min-width: 0;
+}
+
+.openFile {
+  margin-inline-start: auto;
+}
+
+.warningIcon {
+  color: var(--ae-warning);
+}
+
+.warningTitle {
+  color: var(--ae-mcp-config-warnings-title-color, var(--ae-warning));
+}
+
+.warningFileIcon {
+  flex-shrink: 0;
+  color: var(--ae-fg-muted);
+}
+
+.warningGroup {
+  padding-block: var(--ae-mcp-config-warnings-group-padding-block, 0);
+  padding-inline: var(--ae-mcp-config-warnings-group-padding-inline, var(--ae-space-md) 0);
+  border-inline-start: var(--ae-mcp-config-warnings-group-border-width, rem(2px)) solid
+    var(--ae-warning);
+  border-radius: var(--ae-mcp-config-warnings-group-radius, 0);
+  background-color: var(--ae-mcp-config-warnings-group-bg, transparent);
+  box-shadow: var(--ae-mcp-config-warnings-group-shadow, none);
+}
+
+:global(.ae-look-modern) {
+  --ae-mcp-config-warnings-title-color: var(--ae-fg);
+  --ae-mcp-config-warnings-group-padding-block: rem(10px);
+  --ae-mcp-config-warnings-group-padding-inline: rem(12px);
+  --ae-mcp-config-warnings-group-border-width: 0;
+  --ae-mcp-config-warnings-group-radius: var(--ae-field-radius);
+  --ae-mcp-config-warnings-group-bg: var(--ae-bg-secondary);
+  --ae-mcp-config-warnings-group-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+}

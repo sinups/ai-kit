@@ -100,7 +100,7 @@ Top bar of a chat surface, above `AgentChat`. `title` is the conversation name a
 
 - Renders a `header` element named by `labels.header` (`Chat header` by default)
 - The title is a real heading, `h2` by default; set `titleOrder` to fit the page outline
-- Truncation is visual only – screen readers still get the full title and subtitle
+- Truncation is visual only – screen readers still get the full title and subtitle; a string title or subtitle also gets its full text as a `title` tooltip for pointer users
 
 ### Motion
 
@@ -110,7 +110,8 @@ Top bar of a chat surface, above `AgentChat`. `title` is the conversation name a
 
 - In a container narrower than 30rem the subtitle and `secondarySection` are hidden; `collapseSecondary={false}` keeps them
 - The title truncates instead of wrapping; `rightSection` always stays at the end
-- Height comes from `--ae-panel-header-height`; colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+- Height comes from `--ae-panel-header-height`; `withBorder` draws a 1px line under the header in both looks
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 

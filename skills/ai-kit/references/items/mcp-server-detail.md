@@ -39,7 +39,7 @@ export function Example() {
 
 ### Notes
 
-Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show pending state. A failed connection is shown in an alert. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed. Edit and Remove live in the configuration tab. `expandableTools` adds a button to every tool row that opens its `inputSchema` below the row, so the panel documents the tools without a second screen.
+Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: "error"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon, the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.
 
 ### Examples
 
@@ -67,16 +67,28 @@ Show one MCP server: name, transport, scope, version and status with Authenticat
 <McpServerDetail server={postgres} tab={tab} onTabChange={setTab} onEnable={enable} onEdit={edit} onRemove={remove} />
 ```
 
+#### Loading
+
+```tsx
+<McpServerDetail server={git} loading onReconnect={reconnect} onDisable={disable} />
+```
+
+#### Schemas in the list
+
+```tsx
+<McpServerDetail server={git} expandableTools onSelectTool={openTool} />
+```
+
 ### Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | server (required) | `McpServer` |  | Server to show |
-| loading | `boolean` | `false` | Shows skeletons instead of tools, resources and prompts |
+| loading | `boolean` |  | Shows skeletons instead of tools, resources and prompts |
 | tab | `McpServerDetailTab` |  | Controlled active tab |
 | onTabChange | `(tab: McpServerDetailTab) => void` |  | Called when the user switches tabs |
 | onSelectTool | `(tool: McpToolDefinition) => void` |  | Called when a tool row is clicked |
-| expandableTools | `boolean` | `false` | Adds a button to every tool row that opens its input schema below the row |
+| expandableTools | `boolean` |  | Adds a button to every tool row that opens its input schema below the row |
 | onReconnect | `McpServerAction` |  | Renders the "Reconnect" button for servers that are not disabled |
 | onAuthenticate | `McpServerAction` |  | Renders the "Authenticate" button for servers that need auth |
 | onEnable | `McpServerAction` |  | Renders the "Enable" button for disabled servers |
@@ -102,13 +114,15 @@ Show one MCP server: name, transport, scope, version and status with Authenticat
 
 ### Motion
 
-- The schema chevron turns over 150 ms; action buttons show a loader while their promise runs
-- A connecting server shows a spinning loader in its badge
+- The schema chevron turns over 360 ms on the kit easing in both looks (Default used 150 ms ease before); under `prefers-reduced-motion` it flips without turning
+- On touch screens the schema toggle is a 40 px target
+- Action buttons show a loader while their promise runs; a connecting server shows a spinning loader in its badge
 
 ### Responsive behavior
 
 - Below 480 px of its own width tab icons are hidden and the configuration switches to a vertical list
-- The tab bar scrolls sideways instead of wrapping; long commands, URLs and errors wrap anywhere
+- The tab bar scrolls sideways instead of wrapping; long names, commands, URLs and errors wrap anywhere
+- In Modern the name sits next to a 40 px transport tile and reads 15 px
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -117,3 +131,4 @@ Show one MCP server: name, transport, scope, version and status with Authenticat
 - stdio servers show `command`, `args` and `env`; Streamable HTTP and SSE servers show `url` and `headers`
 - When a tab has nothing loaded and the server isn't `connected`, it says why instead of showing an empty list
 - Leave `tools` undefined and set `toolCount` while tools load – the tab shows skeletons
+- Switching to a server with another `id` starts fresh: Tools tab, no search, no open schemas, no pending action

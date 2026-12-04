@@ -131,4 +131,17 @@ describe('primitives/InvalidSettingsNotice', () => {
       '--alert-color': 'var(--mantine-color-yellow-light-color)',
     });
   });
+
+  it('falls back to the count and the error tone when the error list is empty', () => {
+    const { container } = render(
+      <InvalidSettingsNotice file=".agent/settings.json" errors={[]} count={3} />
+    );
+    expect(
+      screen.getByText('.agent/settings.json has 3 problems and is ignored until they are fixed.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show details' })).not.toBeInTheDocument();
+    expect(container.querySelector('[class*="Alert-root"]')).toHaveStyle({
+      '--alert-color': 'var(--mantine-color-red-light-color)',
+    });
+  });
 });

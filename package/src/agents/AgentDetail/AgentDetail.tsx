@@ -5,6 +5,7 @@ import {
   Button,
   Code,
   Collapse,
+  Divider,
   Group,
   Menu,
   Stack,
@@ -25,6 +26,8 @@ import type { ModelOption } from '../../types';
 import { formatAgentDate, getAgentModelLabel } from '../agent-display';
 import { AgentAvatar } from '../AgentAvatar/AgentAvatar';
 import type { AgentDefinition, AgentSource, ToolCatalogItem } from '../types';
+import { cx } from '../../utils/cx';
+import classes from './AgentDetail.module.css';
 import { resolveAgentTools, summarizeTools, type AgentToolSummaryLabels } from '../validate-agent';
 
 export interface AgentDetailLabels {
@@ -167,12 +170,19 @@ export const AgentDetail = memo(function AgentDetail({
   ].filter(Boolean);
 
   return (
-    <Stack gap="lg" p="md" className={className} style={style}>
+    <Stack gap="lg" p="md" className={cx(classes.root, className)} style={style}>
       <Group justify="space-between" align="flex-start" gap="sm">
         <Group gap="sm" wrap="nowrap" miw={0} flex="1 1 auto">
           <AgentAvatar agent={agent} size="lg" />
           <Stack gap={2} miw={0}>
-            <Text component="h2" size="sm" fw={500} lineClamp={1}>
+            <Text
+              component="h2"
+              size="sm"
+              fw={500}
+              lineClamp={1}
+              className={classes.title}
+              title={agent.displayName || agent.name}
+            >
               {agent.displayName || agent.name}
             </Text>
             <Group gap={6} wrap="wrap">
@@ -221,10 +231,14 @@ export const AgentDetail = memo(function AgentDetail({
         </Group>
       </Group>
 
+      <Divider className={classes.rule} />
+
       <Stack gap={4}>
         <Title order={3}>{labels.whenToUse}</Title>
         <Text size="sm">{agent.description}</Text>
       </Stack>
+
+      <Divider className={classes.rule} />
 
       <Stack gap={4} component="section" aria-label={labels.configuration}>
         <Title order={3}>{labels.configuration}</Title>
@@ -306,6 +320,8 @@ export const AgentDetail = memo(function AgentDetail({
           )}
         </Stack>
       </Stack>
+
+      <Divider className={classes.rule} />
 
       <Stack gap={4}>
         <Title order={3}>{labels.systemPrompt}</Title>

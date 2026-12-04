@@ -32,6 +32,11 @@ const writeCssModulesManifest = {
   },
 };
 
+// A server component cannot read a value exported by a 'use client' module, and the docs site
+// reads the token list, its descriptions and the look schema on the server.
+const SERVER_READABLE =
+  /^theme\/(tokens|token-meta|component-tokens(?:\.[a-z-]+)?|ai-kit-look|ai-kit-settings|color-contrast)\.(mjs|cjs)$/;
+
 export default {
   input: path.join(process.cwd(), './package/src/index.ts'),
   output: [
@@ -68,7 +73,11 @@ export default {
     }),
     writeCssModulesManifest,
     banner((chunk) => {
-      if (chunk.fileName !== 'index.js' && chunk.fileName !== 'index.mjs') {
+      if (
+        chunk.fileName !== 'index.js' &&
+        chunk.fileName !== 'index.mjs' &&
+        !SERVER_READABLE.test(chunk.fileName)
+      ) {
         return "'use client';\n";
       }
 

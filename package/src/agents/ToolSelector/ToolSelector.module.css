@@ -30,7 +30,7 @@
 }
 
 .chevron {
-  transition: transform 150ms ease;
+  transition: transform 360ms var(--ae-ease);
 
   &[data-expanded='true'] {
     transform: rotate(180deg);

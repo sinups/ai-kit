@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, within } from '@storybook/test';
-import { Stack } from '@mantine/core';
+import { Button, SimpleGrid, Stack } from '@mantine/core';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame';
+import { AiKitProvider } from '../../theme/AiKitProvider';
 import { DAILY_USAGE, LIMITS, MODEL_USAGE } from '../fixtures';
 import type { UsagePeriod } from '../types';
 import { UsagePanel } from './UsagePanel';
@@ -71,6 +72,67 @@ export function Empty() {
   return (
     <Stack p="xl" maw={640}>
       <UsagePanel period="day" onPeriodChange={() => {}} summary={{ tokens: 0 }} />
+    </Stack>
+  );
+}
+
+const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000);
+
+function ModernDemo({ reached = false }: { reached?: boolean }) {
+  const [period, setPeriod] = useState<UsagePeriod>('week');
+  return (
+    <UsagePanel
+      period={period}
+      onPeriodChange={setPeriod}
+      summary={{ tokens: 6_200_000, cost: 67.54, requests: 1_284 }}
+      limits={[
+        {
+          id: 'session',
+          label: '5-hour limit',
+          used: reached ? 200 : 156,
+          limit: 200,
+          unit: 'requests',
+          resetsAt: hoursFromNow(1.4),
+        },
+        { id: 'weekly', label: 'Weekly limit', used: 6_200_000, limit: 10_000_000 },
+        { id: 'projects', label: 'Projects', used: 12, limit: Infinity, unit: 'requests' },
+      ]}
+      models={MODEL_USAGE}
+      daily={DAILY_USAGE}
+      action={
+        <Button size="xs" variant={reached ? 'filled' : 'default'}>
+          {reached ? 'Add requests' : 'Upgrade'}
+        </Button>
+      }
+    />
+  );
+}
+
+export function Modern() {
+  return (
+    <AiKitProvider look="modern">
+      <SimpleGrid cols={{ base: 1, md: 2 }} p="xl" maw={980}>
+        <ModernDemo />
+        <ModernDemo reached />
+      </SimpleGrid>
+    </AiKitProvider>
+  );
+}
+
+export function ModernNarrow() {
+  return (
+    <AiKitProvider look="modern">
+      <WidthFrame width={NARROW_WIDTH}>
+        <ModernDemo />
+      </WidthFrame>
+    </AiKitProvider>
+  );
+}
+
+export function DefaultWithLevels() {
+  return (
+    <Stack p="xl" maw={640}>
+      <ModernDemo />
     </Stack>
   );
 }

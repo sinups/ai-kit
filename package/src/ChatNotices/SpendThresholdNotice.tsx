@@ -6,8 +6,8 @@ import { NoticeBar } from './NoticeBar';
 export interface SpendThresholdNoticeAction {
   /** Button label */
   label: string;
-  /** Called when the button is clicked */
-  onClick: () => void;
+  /** Called when the button is clicked; return a promise to show the button as busy until it settles */
+  onClick: () => void | Promise<unknown>;
   /** `primary` is filled, `secondary` is a text button, `secondary` by default */
   kind?: 'primary' | 'secondary';
 }
@@ -22,13 +22,13 @@ export interface SpendThresholdNoticeLabels {
 }
 
 export interface SpendThresholdNoticeProps {
-  /** Money spent in this session */
+  /** Money spent in this session; the notice renders nothing when it is not a finite number */
   amount: number;
   /** ISO 4217 currency code, `USD` by default */
   currency?: string;
   /** BCP 47 locale used to format money, `en` by default */
   locale?: string;
-  /** Spending limit, shown in the description when set */
+  /** Spending limit, shown in the description when set to a finite number */
   limit?: number;
   /** Extra explanation after the title */
   description?: React.ReactNode;
@@ -63,9 +63,12 @@ export const SpendThresholdNotice = memo(function SpendThresholdNotice({
   className,
   style,
 }: SpendThresholdNoticeProps) {
+  if (!Number.isFinite(amount)) {
+    return null;
+  }
   const labels = { ...DEFAULT_SPEND_THRESHOLD_NOTICE_LABELS, ...labelsProp };
   const limitText =
-    limit === undefined
+    limit === undefined || !Number.isFinite(limit)
       ? null
       : fillTemplate(labels.limit, { limit: formatSpend(limit, currency, locale) });
   const details = [limitText, description].filter(Boolean);

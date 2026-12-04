@@ -1,0 +1,14 @@
+.breakAll {
+  overflow-wrap: anywhere;
+}
+
+.header {
+  min-width: 0;
+}
+
+.controlRow {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: var(--ae-control-height-md);
+}

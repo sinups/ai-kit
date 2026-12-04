@@ -359,7 +359,7 @@ export function Sidebar({
                 <div className="flex items-center justify-between gap-2 w-full">
                   <Link
                     href="/"
-                    className="flex items-center gap-2 text-sm font-medium tracking-tight text-doc-text hover:opacity-80 transition-opacity rounded-md"
+                    className="flex items-center gap-2 text-sm font-bold tracking-tight text-doc-text hover:opacity-80 transition-opacity rounded-md"
                   >
                     <AppLogo className="size-5" />
                     <span className="whitespace-nowrap">AI UI Kit</span>

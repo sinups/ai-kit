@@ -121,12 +121,14 @@ export function Example() {
 
 ### Motion
 
-- It has no motion of its own
+- It has no motion of its own; the narrow section picker opens with the theme's menu motion
 
 ### Responsive behavior
 
 - Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content
 - It stays hidden until the first measurement, so the layout doesn't jump
+- `SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall
+- Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when the section is the only one on the page), and the description sits right under each row label; Default keeps its sizes
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -134,3 +136,5 @@ export function Example() {
 - It is controlled: keep `activeId` in state and render the active section's content as `children`
 - Sections are `{ id, label, icon?, description?, badge?, group?, disabled?, fill? }`; `group` adds headings
 - Use `fill` for sections that scroll themselves, such as a `MasterDetail` list
+- The layout draws no card of its own – put it in a page, a `SettingsModal` or a host panel; give the parent a height
+- One heading per section: don't add a `SettingsSection` title that repeats the navigation label of a section with a single group

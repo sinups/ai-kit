@@ -34,4 +34,26 @@ describe('message-actions/ToolResultNotice', () => {
     expect(screen.getByText('Cancelled')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('quotes feedback only for a rejected call and shows a reason for any variant', async () => {
+    render(
+      <ToolResultNotice
+        variant="interrupted"
+        toolName="git_search"
+        feedback="ignored"
+        reason="The conversation was stopped."
+      />
+    );
+    expect(screen.getByText('Interrupted')).toBeInTheDocument();
+    expect(screen.getByText('git_search')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByText('The conversation was stopped.')).toBeInTheDocument();
+    expect(screen.queryByText('ignored')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your feedback')).not.toBeInTheDocument();
+  });
+
+  it('is static when the feedback of a rejected call is only spaces', () => {
+    render(<ToolResultNotice variant="rejected" toolName="Edit" feedback="   " />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });

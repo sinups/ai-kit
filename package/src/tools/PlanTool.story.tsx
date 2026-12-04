@@ -1,5 +1,6 @@
 import React from 'react';
-import { Stack } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import { PlanTool } from './PlanTool';
 
 export default { title: 'Tools/PlanTool' };
@@ -50,5 +51,80 @@ export function Usage() {
         chatStatus="ready"
       />
     </Stack>
+  );
+}
+
+const done = (input: Record<string, unknown>, id: string) => ({
+  type: 'tool-PlanWrite',
+  toolCallId: id,
+  state: 'output-available' as const,
+  input,
+  output: { success: true },
+});
+
+function States() {
+  return (
+    <Stack gap={16} w={420}>
+      <PlanTool
+        part={done(
+          { plan: { id: 'tools-port', title: 'Port tool cards to Mantine', summary } },
+          's1'
+        )}
+      />
+      <PlanTool
+        defaultExpanded
+        part={done(
+          { plan: { id: 'tools-port', title: 'Port tool cards to Mantine', summary } },
+          's2'
+        )}
+      />
+      <PlanTool
+        part={{
+          type: 'tool-PlanWrite',
+          toolCallId: 's3',
+          state: 'input-streaming',
+          input: { plan: { id: 'tools-port', title: 'Port tool cards to Mantine', summary } },
+        }}
+        chatStatus="streaming"
+      />
+      <PlanTool
+        part={done(
+          {
+            approved: true,
+            plan: {
+              id: 'rollout',
+              title: 'Gateway rollout',
+              summary: 'Plan approved and ready to execute.',
+            },
+          },
+          's4'
+        )}
+      />
+      <PlanTool
+        part={done(
+          {
+            plan: {
+              id: 'a-very-long-plan-identifier-that-does-not-fit-the-header-of-the-card',
+              title:
+                'Rename useVeryLongInternalHookNameThatNeverEndsAndKeepsGoingForeverAndEverWithoutASpace',
+            },
+          },
+          's5'
+        )}
+      />
+    </Stack>
+  );
+}
+
+export function Looks() {
+  return (
+    <Group p={40} gap={40} align="flex-start" wrap="nowrap">
+      <AiKitProvider look="default">
+        <States />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <States />
+      </AiKitProvider>
+    </Group>
   );
 }

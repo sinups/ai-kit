@@ -1,4 +1,50 @@
+.root .badge {
+  height: var(--ae-command-chip-height, var(--badge-height));
+  padding: var(--ae-command-chip-padding, 0 var(--badge-padding-x));
+  border-radius: var(--ae-command-chip-radius, var(--badge-radius));
+  background: var(--ae-command-chip-bg, var(--badge-bg));
+  color: var(--ae-command-chip-color, var(--badge-color));
+  font-family: var(--ae-command-chip-font, var(--mantine-font-family-monospace));
+  font-size: var(--ae-command-chip-font-size, var(--badge-fz));
+  line-height: var(--ae-command-chip-line-height, var(--badge-lh));
+}
+
+.root .badge[data-size='md'] {
+  height: var(--ae-command-chip-md-height, var(--badge-height));
+  padding: var(
+    --ae-command-chip-md-padding,
+    var(--ae-command-chip-padding, 0 var(--badge-padding-x))
+  );
+  font-size: var(--ae-command-chip-md-font-size, var(--badge-fz));
+  line-height: var(--ae-command-chip-md-height, var(--badge-lh));
+}
+
+.root .slashIcon {
+  display: var(--ae-command-chip-icon-display, inline-flex);
+}
+
+.slashLabel::before {
+  content: '/' / '';
+  display: var(--ae-command-chip-slash-display, none);
+}
+
 .args {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+:global(.ae-look-modern) {
+  --ae-command-chip-height: var(--ae-badge-height-xs);
+  --ae-command-chip-padding: 0 rem(5px);
+  --ae-command-chip-radius: var(--ae-row-radius);
+  --ae-command-chip-bg: var(--ae-row-selected-bg);
+  --ae-command-chip-color: var(--ae-fg-muted);
+  --ae-command-chip-font: var(--mantine-font-family);
+  --ae-command-chip-font-size: var(--ae-font-size-xs);
+  --ae-command-chip-line-height: var(--ae-badge-height-xs);
+  --ae-command-chip-md-height: rem(22px);
+  --ae-command-chip-md-padding: 0 rem(6px);
+  --ae-command-chip-md-font-size: var(--ae-font-size-sm);
+  --ae-command-chip-icon-display: none;
+  --ae-command-chip-slash-display: inline;
 }

@@ -75,7 +75,7 @@ Create a full chat surface with messages, status, and send/stop handlers. Add `a
 
 ### Labels
 
-`labels` translates the whole chat. Its sections merge key by key with the English defaults: `messageList` (including `search`, `toolRuns` and `planning`), `inputBar`, `welcome`, `errorMessage`, `turnSummary`, `toolApproval`, the tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`, `editTool`, `searchTool`, `todoTool`, `planTool`, `toolGroup` and `thinkingTool`, plus `durationUnits`, `errorTitle` and `placeholder`. `durationUnits` (`hours`, `minutes`, `seconds`, `milliseconds`) applies to every duration in the transcript: the turn summary, the working line, running calls and thinking. `messageList.toolRuns` holds the phrases of folded runs, such as `otherTools` and `thought`; `messageList.planning` is the row shown before the first token when `workingRow` is off. `inputBarProps.labels`, `emptyState.labels` and the `labels` of an approval request win over the matching section. A `MessageList` rendered on its own reads the same sections from `ChatLabelsProvider`.
+`labels` translates the whole chat. Its sections merge key by key with the English defaults: `messageList` (including `search`, `toolRuns` and `planning`), `inputBar`, `welcome`, `errorMessage`, `turnSummary`, `toolApproval`, the tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`, `editTool`, `searchTool`, `todoTool`, `planTool`, `toolGroup`, `subagentTool` and `thinkingTool`, plus `durationUnits`, `errorTitle` and `placeholder`. `durationUnits` (`hours`, `minutes`, `seconds`, `milliseconds`) applies to every duration in the transcript: the turn summary, the working line, running calls and thinking. `messageList.toolRuns` holds the phrases of folded runs, such as `otherTools` and `thought`; `messageList.planning` is the row shown before the first token when `workingRow` is off. `inputBarProps.labels`, `emptyState.labels` and the `labels` of an approval request win over the matching section. A `MessageList` rendered on its own reads the same sections from `ChatLabelsProvider`.
 
 ### Working row and motion
 
@@ -313,7 +313,7 @@ const labels: Partial<AgentChatLabels> = {
 | onRetry | `() => void` |  | Adds a retry button to error cards, including the card rendered for `error` |
 | onToolAction | `ToolActionHandler` |  | Receives actions reported by custom tool renderers through `onAction` |
 | approvals | `ToolApprovals` |  | Approval requests keyed by `toolCallId`. The approve/reject footer is rendered under the card of that call whatever renders it, so an MCP call can ask for confirmation without replacing its renderer. An entry with an `outcome` shows a quiet settled line instead; an id with no call in the transcript is ignored. |
-| labels | `Partial<AgentChatLabels>` |  | Every label of the chat, grouped by the component that shows it: `messageList` (with `search` and `toolRuns`), `inputBar`, `errorMessage`, `turnSummary`, `toolApproval`, `welcome`, the tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`, `editTool`, `searchTool`, `todoTool`, `planTool`, `toolGroup`, plus `errorTitle` and `placeholder`. Sections are partial and merge key by key with the English defaults; `inputBarProps.labels`, `emptyState.labels` and the `labels` of an approval request win over the matching section. |
+| labels | `Partial<AgentChatLabels>` |  | Every label of the chat, grouped by the component that shows it: `messageList` (with `search` and `toolRuns`), `inputBar`, `errorMessage`, `turnSummary`, `toolApproval`, `welcome`, the tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`, `editTool`, `diffView`, `searchTool`, `todoTool`, `planTool`, `toolGroup`, `subagentTool`, `thinkingTool`, `durationUnits`, plus `errorTitle` and `placeholder`. Sections are partial and merge key by key with the English defaults; `inputBarProps.labels`, `emptyState.labels` and the `labels` of an approval request win over the matching section. |
 | inputBarProps | `Omit< Partial<InputBarProps>, 'onSend' \| 'status' \| 'onStop' \| 'value' \| 'onChange' >` |  | Extra props for the composer: `completions`, `leftActions`, `rightActions`, `placeholder`, `onQueue`, `queuedMessages`, `onRemoveQueued`, `labels` and the rest of `InputBarProps`. `AgentChat` owns `onSend`, `status`, `onStop`, the draft value and the question bar; `attachments` and `suggestions` take precedence over the same fields here. |
 | statusBar | `React.ReactNode` |  | Content above the composer aligned with the message column, for example `AgentStatus` |
 | withSearch | `boolean` | `false` | Adds the conversation search, opened with Mod+F anywhere inside the chat, including the composer, `false` by default |
@@ -368,6 +368,7 @@ const labels: Partial<AgentChatLabels> = {
 
 - `animateAppearance` fades a newly arrived message or part in over 150 ms; the transcript on screen at mount never animates
 - `frameBatched` types the streaming answer out in whole words once per frame, and the newest words fade in over 100 ms
+- Welcome actions fade their background over 120 ms, on the kit curve in the Modern look
 - With `prefers-reduced-motion` the fade-ins are off and buffered text is committed at once
 
 ### Responsive behavior
@@ -375,6 +376,8 @@ const labels: Partial<AgentChatLabels> = {
 - Fills its container; `contentWidth` sets the transcript and composer column, for example `760` or `'100%'`
 - The welcome layout lifts the greeting less in containers narrower than 600px, keeping it close to the composer
 - `alignComposer` keeps the composer aligned with the transcript when a scrollbar takes width
+- Welcome starter actions are 36px tall, 40px on touch screens in both looks
+- In the Modern look the welcome avatar is a 42px rounded tile with a 4% fill and a ring, as in the empty state; starter actions use the control radius, a 3% hover and 16px muted icons, the focus ring takes the kit focus color and a text badge is an accent tint
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

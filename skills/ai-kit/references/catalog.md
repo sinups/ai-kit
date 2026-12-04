@@ -22,7 +22,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | --- | --- | --- |
 | UserMessage | `user-message` | UserMessage renders the human turn of an agent chat with avatar, text, attachments, and file chips - supports markdown and inline images. |
 | Markdown | `markdown` | Markdown is a streaming-aware renderer for assistant output: GFM tables, code highlighting via Shiki, callouts, and incremental updates during LLM streaming. |
-| CodeBlock | `code-block` | A code block with a header (the `title`, or the language), a copy button, optional line numbers and optional collapsing. |
+| CodeBlock | `code-block` | A code block with a header (the `title`, or the language), a copy button, optional line numbers, marked lines and collapsing. |
 | ImageLightbox | `image-lightbox` | A fullscreen image viewer rendered into `document.body`. |
 | MediaPart | `media-part` | A picture reaches the transcript from both sides, and both sides work without you: `UserMessage` draws the `file` parts of a question as thumbnails in the bubble, and the list draws the ones that come with an answer the same way — an image that opens fullscreen, anything else a file chip. |
 | ArtifactPanel | `artifact-panel` | Opens a document, code file, table or image the answer produced next to the chat. |
@@ -41,11 +41,12 @@ using one. Everything imports from `@sinups/ai-kit`.
 | Component | Slug | What it is |
 | --- | --- | --- |
 | AgentStatus | `agent-status` | AgentStatus shows that the agent is working, with elapsed time, received tokens, and a stalled state when the stream goes quiet. |
-| SpiralLoader | `spiral-loader` | SpiralLoader is a Lottie-based waiting animation tuned for agent pauses - tool prep, long plans, or approval gates. |
+| SpiralLoader | `spiral-loader` | SpiralLoader is the mark of a thinking assistant: a short squiggle that runs along a curve. Put it before a word such as Thinking while the agent prepares a tool, a long plan or an approval. |
+| Spinner | `spinner` | Spinner is a small ring for work with a clear subject: saving, uploading or running a tool. It takes the text colour and stands still under reduced motion. |
 | TextShimmer | `text-shimmer` | TextShimmer is a lightweight loading state for text while the agent is thinking or a tool is still streaming. |
 | TurnSummary | `turn-summary` | Close a turn with one muted line: how long the agent worked, tokens used (against a budget when `tokenBudget` is set) and how many background tasks are still running. |
 | ContextUsage | `context-usage` | ContextUsage is a compact ring showing how full the context window is, with a per-segment breakdown and a compact action near the limit. |
-| ContextBreakdown | `context-breakdown` | Show what fills the context window, group by group: a stacked usage bar, one row per group with tokens and percent, and optional suggestions to free space. |
+| ContextBreakdown | `context-breakdown` | Shows what fills the context window, group by group. |
 | CompactBoundary | `compact-boundary` | CompactBoundary marks where earlier conversation history was replaced with a summary, with token counts and an expandable summary. |
 | ContextEventRow | `context-event-row` | Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. |
 | HookActivity | `hook-activity` | Show the hooks that ran for an event, such as `PreToolUse`, `PostToolUse` or `Stop`. |
@@ -59,18 +60,19 @@ using one. Everything imports from `@sinups/ai-kit`.
 | EditTool | `edit-tool` | EditTool shows file edits as a proper diff: old vs new, structured patches, line numbers, and collapsible hunks - with an optional approve/reject footer. |
 | SearchTool | `search-tool` | SearchTool renders grouped web search results - tabs per source, snippets, and dates - so agents can cite and the user can verify at a glance. |
 | TodoTool | `todo-tool` | TodoTool displays the agent's running checklist with in-progress, completed, and pending states - perfect for long-running tasks and plans. |
-| PlanTool | `plan-tool` | PlanTool renders an agent's plan with a summary, numbered steps, and an explicit approve/reject interaction - gate risky rollouts behind human review. |
+| PlanTool | `plan-tool` | PlanTool is the plan file card for tool-PlanWrite parts: title, collapsible Markdown summary and one Approve button - gate risky rollouts behind human review. |
 | ToolGroup | `tool-group` | ToolGroup compacts a sequence of tool calls (reads, edits, bashes) into a single collapsible row so the chat stays scannable during long runs. |
 | SubagentTool | `subagent-tool` | SubagentTool renders a nested agent run - its own tool calls, plans, and summary - inline in the parent chat. Built for delegated or parallel agents. |
 | QuestionTool | `question-tool` | QuestionTool lets the agent ask a clarifying question with suggested answer chips - keeps flows unambiguous without breaking the chat surface. |
 | McpTool | `mcp-tool` | McpTool is the generic MCP (Model Context Protocol) tool renderer - recognizes mcp__server__tool naming and shows structured input/output with a tool icon. |
+| ToolCallCard | `tool-call-card` | ToolCallCard shows one agent tool call on one line – name, summary, live timer and status – and opens to the arguments and result with copy, retry on errors and a group that sums the calls up. |
 | ThinkingTool | `thinking-tool` | ThinkingTool shows the agent's reasoning block with streaming text - collapsible so the reasoning stays accessible but out of the way. |
 | GenericTool | `generic-tool` | GenericTool is the fallback renderer for any tool call - shows name, input JSON, output, and status. Use it before you add a custom renderer. |
 | ToolApprovalFooter | `tool-approval-footer` | ToolApprovalFooter asks the user to confirm a tool call, with approval scopes (once, session, always), a reason line, and rejection with feedback for the agent. |
-| ToolApprovalCard | `tool-approval-card` | Ask before a call starts, in one card: the sentence names the tool and the server it comes from, the arguments sit under it, and the three answers carry their keyboard shortcuts — Esc declines, Mod+Enter allows once, Shift+Mod+Enter allows from now on (`shortcuts={false}` leaves the keyboard alone). |
+| ToolApprovalCard | `tool-approval-card` | Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. |
 | ElicitationForm | `elicitation-form` | ElicitationForm answers MCP elicitation requests: it builds a validated Mantine form from the server's JSON Schema or asks the user to open a link. |
 | ShellOutput | `shell-output` | Terminal output as a log: ANSI colors and styles, clickable links, pretty-printed JSON (when the whole output is a JSON object or array and has no ANSI codes), a copy button that strips ANSI codes, and a meta line with exit code (green for 0, red otherwise), duration, timeout and size. |
-| DiffView | `diff-view` | A unified line diff of two strings with line numbers, add and remove gutter markers and, for replaced lines, highlighted changed words (`wordHighlight`, off by default). |
+| DiffView | `diff-view` | A unified line diff of two strings. |
 | ActionRow | `action-row` | A row for scripted timelines rather than live tool parts. |
 | ToolRowBase | `tool-row-base` | The single-line row most tool cards are built on: a 12px icon, a label that shimmers while `isAnimating` (`shimmerLabel`) and settles to `completeLabel`, a muted truncated `detail`, and optional `trailingContent` such as elapsed time. |
 | FileExtIcon | `file-ext-icon` | Small language icons for file names: TypeScript (`ts`, `tsx`), JavaScript (`js`, `jsx`, `mjs`, `cjs`) and JSON (`json`, `jsonc`). |
@@ -97,9 +99,9 @@ using one. Everything imports from `@sinups/ai-kit`.
 
 | Component | Slug | What it is |
 | --- | --- | --- |
-| MicButton | `mic-button` | Round microphone button for the composer toolbar. |
-| VoiceLevel | `voice-level` | Bars that follow a sound level you pass in, for the microphone (`source="user"`) or for speech the app plays (`source="assistant"`, a quieter color). |
-| SpeakingIndicator | `speaking-indicator` | Shows that the assistant is speaking, with its level and a stop button. |
+| MicButton | `mic-button` | Microphone button for the composer toolbar. |
+| VoiceLevel | `voice-level` | Bars that follow a sound level you pass in, for the microphone (`source="user"`) or for speech the app plays (`source="assistant"`). |
+| SpeakingIndicator | `speaking-indicator` | Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. |
 
 ## Primitives
 
@@ -114,6 +116,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | EntityList | `entity-list` | EntityList renders searchable, filterable, grouped lists with loading, error and empty states, keyboard navigation and per-item action menus. |
 | CommandPalette | `command-palette` | CommandPalette is a Mod+K command menu with fuzzy search, match highlighting, groups, recent commands and keyboard shortcut hints. |
 | StatusBadge | `status-badge` | StatusBadge shows one status vocabulary for servers, agents, tasks and tools: idle, pending, running, success, warning, error, disabled and needs-auth. |
+| StatusMark | `status-mark` | StatusMark is a 12 or 14px status sign without a badge: done, failed, running, waiting, queued and cancelled, with an optional word next to it. |
+| Unfold | `unfold` | Unfold opens and closes a block by animating grid rows, keeps hidden content inert and stops moving under reduced motion. |
 | ShortcutHint | `shortcut-hint` | ShortcutHint renders keyboard shortcuts with Mantine Kbd and resolves the mod key to Command on macOS and Ctrl elsewhere. |
 | KeyValueEditor | `key-value-editor` | KeyValueEditor edits environment variables and HTTP headers with key validation, secret masking and .env paste support. |
 | SchemaView | `schema-view` | SchemaView renders a JSON Schema as a parameter table with types, required badges, defaults, enums and collapsible nested objects. |
@@ -158,7 +162,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | McpImportDialog | `mcp-import-dialog` | Import MCP servers found in another client's configuration. |
 | McpDiscoveredServers | `mcp-discovered-servers` | Ask the user to approve MCP servers that a project configuration adds, before any of them runs. |
 | McpConfigWarnings | `mcp-config-warnings` | List problems found while reading MCP configuration files, usually above McpServerList. |
-| McpToolAnnotationBadges | `mcp-tool-annotation-badges` | Show the behavior hints an MCP server declares for a tool: read-only (teal), destructive (red), idempotent (gray) and open world (blue), mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. |
+| McpToolAnnotationBadges | `mcp-tool-annotation-badges` | Show the behavior hints an MCP server declares for a tool: read-only, destructive, idempotent and open world, mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` with the defaults of the MCP specification. |
 | McpTransportIcon | `mcp-transport-icon` | Icon for an MCP transport: a terminal for `stdio`, a globe for `http` and a broadcast icon for `sse`. |
 
 ## Permissions & hooks
@@ -185,13 +189,14 @@ using one. Everything imports from `@sinups/ai-kit`.
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |
 | TaskStatusPill | `task-status-pill` | TaskStatusPill is a compact background task indicator for a status bar, such as 2 running · 1 failed, that opens the task panel. |
 | TaskElapsed | `task-elapsed` | Small pieces of task metadata for your own task rows. |
-| AgentMessage | `agent-message` | Show a message that one agent sent to another in a multi-agent run, for example in TaskDetail or in a team activity feed. |
+| AgentMessage | `agent-message` | Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. |
 
 ## Diff
 
 | Component | Slug | What it is |
 | --- | --- | --- |
 | DiffReview | `diff-review` | DiffReview reviews agent file changes: file list and diff side by side, j/k navigation, viewed marks and accept or reject per file or all. |
+| DiffTimeline | `diff-timeline` | DiffTimeline shows what a coding agent changed in a pull request, edit by edit: lines added and removed over time, a diff bar per file and every edit's diff on hover or with the arrow keys. |
 | DiffFileList | `diff-file-list` | DiffFileList lists changed files as a list or folder tree with status, line counts, viewed marks, decisions, search and a status filter. |
 | DiffFileView | `diff-file-view` | DiffFileView renders one file diff in unified or split layout with word highlights, collapsible unchanged lines and states for binary, deleted and renamed files. |
 | DiffStats | `diff-stats` | Building blocks of the diff file rows, exported for summaries outside DiffReview, such as a turn summary or a commit dialog. |

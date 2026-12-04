@@ -1,0 +1,232 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { Text } from "@mantine/core";
+import { BackgroundTasksPanel, TaskList, type BackgroundTask } from "@sinups/ai-kit";
+import { ClientOnly, NarrowFrame, WideFrame, noop, wait } from "../frames";
+import { createTasks } from "../tasks";
+
+const MINUTE = 60_000;
+
+function createTeamTasks(now = Date.now()): BackgroundTask[] {
+  const [review, devServer, deploy, migration, lint] = createTasks(now);
+  return [
+    { ...review, owner: { name: "reviewer", color: "grape" } },
+    devServer,
+    { ...deploy, blockedBy: ["review-agent"] },
+    migration,
+    lint,
+    {
+      id: "format",
+      kind: "shell",
+      title: "yarn prettier --write",
+      status: "completed",
+      startedAt: now - 14_000,
+      endedAt: now - 8_000,
+      lastActivity: "12 files formatted",
+    },
+    {
+      id: "docs-agent",
+      kind: "agent",
+      title: "Update API docs",
+      status: "cancelled",
+      startedAt: now - 30 * MINUTE,
+      endedAt: now - 29 * MINUTE,
+      toolUses: 3,
+      owner: { name: "docs", color: "blue" },
+      lastActivity: "Stopped by the user",
+    },
+  ];
+}
+
+function createLongTasks(now = Date.now()): BackgroundTask[] {
+  return [
+    {
+      id: "long-agent",
+      kind: "agent",
+      title: "Review pull request #482 for the billing service and every package that depends on it",
+      status: "running",
+      startedAt: now - 64 * MINUTE,
+      toolUses: 1284,
+      owner: { name: "reviewer", color: "grape" },
+      lastActivity:
+        "Reading packages/billing/src/invoices/recurring/proration/calculate-prorated-amount-for-plan-change.ts",
+      progress: { value: 112, max: 340, label: "112 of 340 files" },
+      children: createTasks(now).slice(1, 4),
+    },
+    {
+      id: "long-shell",
+      kind: "shell",
+      title: "docker compose -f docker-compose.staging.yml -f docker-compose.override.yml up --build",
+      status: "failed",
+      startedAt: now - 9 * MINUTE,
+      endedAt: now - 8 * MINUTE,
+      lastActivity:
+        "Error response from daemon: driver failed programming external connectivity on endpoint staging-db",
+    },
+    {
+      id: "long-queued",
+      kind: "workflow",
+      title: "Deploy the preview environment for the release candidate",
+      status: "queued",
+      blockedBy: ["long-agent", "long-shell"],
+    },
+  ];
+}
+
+function useTasks(create: () => BackgroundTask[]) {
+  const [tasks, setTasks] = useState(create);
+  const patch = (id: string, change: Partial<BackgroundTask>) =>
+    setTasks((current) => current.map((task) => (task.id === id ? { ...task, ...change } : task)));
+  return {
+    tasks,
+    stop: async (task: BackgroundTask) => {
+      await wait(600);
+      patch(task.id, { status: "cancelled", endedAt: Date.now(), lastActivity: "Stopped by the user" });
+    },
+    retry: async (task: BackgroundTask) => {
+      await wait(600);
+      patch(task.id, { status: "running", startedAt: Date.now(), endedAt: undefined, lastActivity: "Restarted" });
+    },
+    remove: (task: BackgroundTask) => setTasks((current) => current.filter((item) => item.id !== task.id)),
+  };
+}
+
+function TaskListDemo({
+  create = createTeamTasks,
+  wide = false,
+  selected = "review-agent",
+  ...props
+}: {
+  create?: () => BackgroundTask[];
+  wide?: boolean;
+  selected?: string | null;
+  maxVisible?: number;
+  compact?: boolean;
+}) {
+  const { tasks, stop, retry, remove } = useTasks(create);
+  const [selectedId, setSelectedId] = useState<string | null>(selected);
+  const Frame = wide ? WideFrame : NarrowFrame;
+  return (
+    <Frame className="p-3">
+      <TaskList
+        tasks={tasks}
+        selectedId={selectedId}
+        onSelect={(task) => setSelectedId(task.id)}
+        onStop={stop}
+        onRetryTask={retry}
+        onRemove={remove}
+        {...props}
+      />
+    </Frame>
+  );
+}
+
+function PanelStates() {
+  return (
+    <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
+      <NarrowFrame height={360}>
+        <BackgroundTasksPanel tasks={[]} loading />
+      </NarrowFrame>
+      <NarrowFrame height={360}>
+        <BackgroundTasksPanel tasks={[]} error="Could not reach the task runner" onRetry={noop} />
+      </NarrowFrame>
+      <NarrowFrame height={360}>
+        <BackgroundTasksPanel tasks={[]} />
+      </NarrowFrame>
+    </div>
+  );
+}
+
+function PanelSteer() {
+  const { tasks, stop, retry, remove } = useTasks(createTeamTasks);
+  const [sent, setSent] = useState<string | null>(null);
+  return (
+    <WideFrame height={600}>
+      <BackgroundTasksPanel
+        tasks={tasks}
+        defaultSelectedId="review-agent"
+        maxVisible={4}
+        header={
+          <Text size="sm" fw={500} truncate="end">
+            {sent ? `Sent: ${sent}` : "Background tasks"}
+          </Text>
+        }
+        onStop={stop}
+        onRetryTask={retry}
+        onRemove={remove}
+        onSteer={async (_taskId, text) => {
+          await wait(400);
+          setSent(text);
+        }}
+      />
+    </WideFrame>
+  );
+}
+
+function PanelControlled() {
+  const { tasks, stop, retry } = useTasks(createTeamTasks);
+  const [selectedId, setSelectedId] = useState<string | null>("migration");
+  return (
+    <NarrowFrame height={560}>
+      <BackgroundTasksPanel
+        tasks={tasks}
+        selectedId={selectedId}
+        onSelectedIdChange={setSelectedId}
+        onStop={stop}
+        onRetryTask={retry}
+      />
+    </NarrowFrame>
+  );
+}
+
+export function renderTasksListPreview(previewId: string): ReactNode | undefined {
+  switch (previewId) {
+    case "TaskList/team":
+      return (
+        <ClientOnly>
+          <TaskListDemo />
+        </ClientOnly>
+      );
+    case "TaskList/wide":
+      return (
+        <ClientOnly>
+          <TaskListDemo create={createTasks} wide />
+        </ClientOnly>
+      );
+    case "TaskList/max-visible":
+      return (
+        <ClientOnly>
+          <TaskListDemo maxVisible={3} selected={null} />
+        </ClientOnly>
+      );
+    case "TaskList/compact":
+      return (
+        <ClientOnly>
+          <TaskListDemo create={createTasks} compact selected={null} />
+        </ClientOnly>
+      );
+    case "TaskList/long":
+      return (
+        <ClientOnly>
+          <TaskListDemo create={createLongTasks} selected="long-shell" />
+        </ClientOnly>
+      );
+    case "BackgroundTasksPanel/states":
+      return <PanelStates />;
+    case "BackgroundTasksPanel/steer":
+      return (
+        <ClientOnly>
+          <PanelSteer />
+        </ClientOnly>
+      );
+    case "BackgroundTasksPanel/failed":
+      return (
+        <ClientOnly>
+          <PanelControlled />
+        </ClientOnly>
+      );
+    default:
+      return undefined;
+  }
+}

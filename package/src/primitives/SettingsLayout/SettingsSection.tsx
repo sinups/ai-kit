@@ -42,11 +42,16 @@ export const SettingsSection = memo(function SettingsSection({
     >
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
         <Stack gap={2} miw={0}>
-          <Title order={3} size="h5" c={danger ? 'var(--ae-danger)' : undefined}>
+          <Title
+            order={3}
+            size="h5"
+            c={danger ? 'var(--ae-danger)' : undefined}
+            className={classes.sectionTitle}
+          >
             {title}
           </Title>
           {description && (
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" className={classes.sectionDescription}>
               {description}
             </Text>
           )}
@@ -58,7 +63,7 @@ export const SettingsSection = memo(function SettingsSection({
         )}
       </Group>
       {rows.length > 0 && (
-        <Stack gap="sm">
+        <Stack gap="sm" className={classes.sectionRows}>
           {rows.map((row, index) => (
             <Fragment key={React.isValidElement(row) && row.key !== null ? row.key : index}>
               {index > 0 && <Divider />}

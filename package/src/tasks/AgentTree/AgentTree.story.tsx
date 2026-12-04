@@ -1,21 +1,22 @@
-import React, { useState } from 'react';
-import { expect, fn, userEvent, within } from '@storybook/test';
-import { Paper, Stack } from '@mantine/core';
-import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame';
-import { useSimulatedTasks } from '../_stories/use-simulated-tasks';
-import { createTaskFixtures } from '../fixtures';
-import type { BackgroundTask } from '../types';
-import { AgentTree } from './AgentTree';
+import React, { useState } from "react";
+import { expect, fn, userEvent, within } from "@storybook/test";
+import { Group, Paper, Stack, Text } from "@mantine/core";
+import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from "../../_stories/WidthFrame";
+import { AiKitProvider } from "../../theme/AiKitProvider";
+import { useSimulatedTasks } from "../_stories/use-simulated-tasks";
+import { createTaskFixtures } from "../fixtures";
+import type { BackgroundTask } from "../types";
+import { AgentTree } from "./AgentTree";
 
-export default { title: 'Sessions & tasks/AgentTree' };
+export default { title: "Sessions & tasks/AgentTree" };
 
 function Demo() {
   const { tasks } = useSimulatedTasks();
-  const [selectedId, setSelectedId] = useState<string | null>('tests-agent');
+  const [selectedId, setSelectedId] = useState<string | null>("tests-agent");
   return (
     <Paper withBorder radius="md" p="xs">
       <AgentTree
-        tasks={tasks.filter((task) => task.kind === 'agent')}
+        tasks={tasks.filter((task) => task.kind === "agent")}
         selectedId={selectedId}
         onSelect={(task) => setSelectedId(task.id)}
       />
@@ -47,6 +48,102 @@ export function Wide() {
   );
 }
 
+const STATES_NOW = Date.now();
+
+const STATES: BackgroundTask[] = [
+  {
+    id: "lead",
+    kind: "agent",
+    title: "Ship the pricing page",
+    status: "running",
+    owner: { name: "orchestrator" },
+    startedAt: STATES_NOW - 252_000,
+    tokens: 48_230,
+    toolUses: 37,
+    lastActivity: "Waiting for the copy and the checkout build before the release",
+    children: [
+      {
+        id: "research",
+        kind: "agent",
+        title: "Compare the pricing of five competitors and every plan they list",
+        status: "completed",
+        owner: { name: "researcher" },
+        startedAt: STATES_NOW - 240_000,
+        endedAt: STATES_NOW - 120_000,
+        tokens: 12_400,
+        lastActivity: "Summarised 5 pricing pages",
+        children: [
+          {
+            id: "scrape",
+            kind: "remote",
+            title: "Read the pricing pages",
+            status: "completed",
+            startedAt: STATES_NOW - 230_000,
+            endedAt: STATES_NOW - 180_000,
+            lastActivity: "Fetched 5 pages",
+          },
+        ],
+      },
+      {
+        id: "copy",
+        kind: "agent",
+        title: "Write the copy",
+        status: "running",
+        owner: { name: "writer" },
+        startedAt: STATES_NOW - 90_000,
+        lastActivity: "Wants to publish the draft to the CMS",
+      },
+      {
+        id: "build",
+        kind: "shell",
+        title: "yarn build",
+        status: "failed",
+        startedAt: STATES_NOW - 60_000,
+        endedAt: STATES_NOW - 40_000,
+        lastActivity: "vite build",
+        error: "Exit code 1: Cannot find module ./plans",
+      },
+      { id: "tests", kind: "shell", title: "yarn test checkout", status: "queued" },
+      { id: "deploy", kind: "remote", title: "Deploy preview", status: "cancelled" },
+    ],
+  },
+];
+
+function StatesTree({ collapsed }: { collapsed?: boolean }) {
+  const [selectedId, setSelectedId] = useState<string | null>("copy");
+  return (
+    <AgentTree
+      title="Agents"
+      tasks={STATES}
+      selectedId={selectedId}
+      onSelect={(task) => setSelectedId(task.id)}
+      needsAttention={(task) => task.id === "copy"}
+      defaultCollapsedIds={collapsed ? ["lead"] : ["research"]}
+    />
+  );
+}
+
+export function States() {
+  return (
+    <Group p="xl" align="flex-start" gap="xl" wrap="wrap">
+      {(["default", "modern"] as const).map((look) => (
+        <Stack key={look} w={360} gap="md" data-look-column={look}>
+          <Text size="xs" c="dimmed">
+            {look}
+          </Text>
+          <AiKitProvider look={look}>
+            <Stack gap="xl">
+              <StatesTree />
+              <StatesTree collapsed />
+              <AgentTree tasks={[]} />
+            </Stack>
+          </AiKitProvider>
+        </Stack>
+      ))}
+    </Group>
+  );
+}
+
 type TreeArgs = { onSelect: (task: BackgroundTask) => void };
 type FlowContext<A> = { canvasElement: HTMLElement; args: A };
 
@@ -74,21 +171,21 @@ export const SelectFlow = {
   render: (args: TreeArgs) => <FlowTree {...args} />,
   play: async ({ canvasElement, args }: FlowContext<TreeArgs>) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole('treeitem')).toHaveLength(4);
-    await userEvent.click(canvas.getByText('Security scan'));
+    await expect(canvas.getAllByRole("treeitem")).toHaveLength(4);
+    await userEvent.click(canvas.getByText("Security scan"));
     await expect(args.onSelect).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: 'security-agent' })
+      expect.objectContaining({ id: "security-agent" }),
     );
     const selected = canvas
-      .getAllByRole('treeitem')
-      .find((item) => item.getAttribute('aria-selected') === 'true');
-    await expect(selected).toHaveAttribute('data-value', 'security-agent');
+      .getAllByRole("treeitem")
+      .find((item) => item.getAttribute("aria-selected") === "true");
+    await expect(selected).toHaveAttribute("data-value", "security-agent");
 
-    const [collapseRoot] = canvas.getAllByRole('button', { name: 'Collapse' });
+    const [collapseRoot] = canvas.getAllByRole("button", { name: "Collapse" });
     await userEvent.click(collapseRoot);
-    await expect(canvas.getAllByRole('treeitem')).toHaveLength(1);
-    await userEvent.click(canvas.getByRole('button', { name: 'Expand' }));
-    await expect(canvas.getAllByRole('treeitem')).toHaveLength(4);
+    await expect(canvas.getAllByRole("treeitem")).toHaveLength(1);
+    await userEvent.click(canvas.getByRole("button", { name: "Expand" }));
+    await expect(canvas.getAllByRole("treeitem")).toHaveLength(4);
   },
 };
 
@@ -97,17 +194,17 @@ export const KeyboardFlow = {
   render: (args: TreeArgs) => <FlowTree {...args} />,
   play: async ({ canvasElement, args }: FlowContext<TreeArgs>) => {
     const canvas = within(canvasElement);
-    const items = canvas.getAllByRole('treeitem');
+    const items = canvas.getAllByRole("treeitem");
     items[0].focus();
-    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard("{ArrowDown}");
     await expect(items[1]).toHaveFocus();
-    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard("{Enter}");
     await expect(args.onSelect).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: 'tests-agent' })
+      expect.objectContaining({ id: "tests-agent" }),
     );
-    await userEvent.keyboard('{ArrowLeft}');
-    await expect(canvas.getAllByRole('treeitem')).toHaveLength(3);
-    await userEvent.keyboard('{ArrowRight}');
-    await expect(canvas.getAllByRole('treeitem')).toHaveLength(4);
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(canvas.getAllByRole("treeitem")).toHaveLength(3);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getAllByRole("treeitem")).toHaveLength(4);
   },
 };

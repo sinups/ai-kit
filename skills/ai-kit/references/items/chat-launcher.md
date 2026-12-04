@@ -155,7 +155,8 @@ Pass `actions` to turn the first click into a fan of round buttons that leave th
 
 ### Motion
 
-- The panel scales and fades from its corner over 200 ms and closes over 150 ms
+- The panel scales and fades from its corner over 200 ms and closes over 150 ms; ease-out by default, the kit curve `--ae-ease` in the Modern look
+- The button shrinks slightly while pressed and its icon gives way to the close mark over 200 ms; in the Modern look both run on `--ae-ease`
 - Actions fan out one after another, or all at once with `actionsMotion="together"`; `pulse` and `iconAnimation` add looping effects on the closed button
 - With `prefers-reduced-motion` the panel, actions, pulse and icon animations switch instantly or stop
 
@@ -163,6 +164,7 @@ Pass `actions` to turn the first click into a fan of round buttons that leave th
 
 - The panel is `panelWidth` by `panelHeight`, never larger than the viewport, and opens full screen below `fullScreenBreakpoint` (520 px) or when it doesn't fit
 - In full screen inside a portal the page behind stops scrolling
+- In the Modern look the panel takes the dialog radius and shadow and a 15px title
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -95,6 +95,7 @@ const [settings, setSettings] = useState<AiKitThemeSettings>({ accent: "blue" })
 ### Responsive behavior
 
 - Options wrap onto more lines in a narrow container
+- In the Modern look options are 28px pills with a hairline edge, the selected one is tinted, section labels are 13px regular and the title is 15px
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

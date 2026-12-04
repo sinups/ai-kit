@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import React from 'react';
 import { MantineProvider } from '@mantine/core';
 import { render, screen } from '@mantine-tests/core';
@@ -6,7 +8,7 @@ import { AgentChat } from '../AgentChat/AgentChat';
 import { ChatLabelsProvider } from '../labels/chat-labels';
 import { quietPresentation } from '../quiet/quiet-presentation';
 import type { ChatMessage, ToolPart } from '../types';
-import { ThinkingTool } from './ThinkingTool';
+import { ThinkingTool, splitThoughtSteps } from './ThinkingTool';
 
 const ru = {
   thinkingTool: { thinking: 'Думаю', thought: (duration: string) => `Думал ${duration}` },
@@ -57,7 +59,8 @@ describe('tools/ThinkingTool labels', () => {
     act(() => {
       jest.advanceTimersByTime(1000);
     });
-    expect(screen.getByText('Думал 4 с')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Думал 4 с' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Думал 4 с');
   });
 
   it('takes the time of a thought restored from history from the host', () => {
@@ -113,7 +116,7 @@ describe('tools/ThinkingTool labels', () => {
         <ThinkingTool part={{ ...thinking('Сначала', 'output-available'), ...report }} />
       </ChatLabelsProvider>
     );
-    expect(screen.getByText('Думал 3 с')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Думал 3 с' })).toBeInTheDocument();
   });
 
   it('keeps the English defaults and names no duration it has not seen', () => {
@@ -152,5 +155,73 @@ describe('tools/ThinkingTool labels', () => {
 
     expect(screen.getByText('Думал')).toBeInTheDocument();
     expect(container.querySelector('.quiet')).not.toBeNull();
+  });
+});
+
+describe('tools/ThinkingTool steps', () => {
+  it('splits the reasoning into steps at blank lines and keeps code fences whole', () => {
+    expect(
+      splitThoughtSteps(
+        'First look at tasks.\n\n```ts\nconst a = 1;\n\nconst b = 2;\n```\n\nThen dates.'
+      )
+    ).toEqual(['First look at tasks.', '```ts\nconst a = 1;\n\nconst b = 2;\n```', 'Then dates.']);
+  });
+
+  it('keeps a loose list in one step so its numbering survives', () => {
+    expect(
+      splitThoughtSteps('Plan:\n\n1. Read the file\n\n2. Patch it\n\n   with care\n\nDone.')
+    ).toEqual(['Plan:', '1. Read the file\n\n2. Patch it\n\n   with care', 'Done.']);
+    const { container } = render(
+      <ThinkingTool
+        part={thinking('1. Read the file\n\n2. Patch it', 'output-available')}
+        defaultOpen
+      />
+    );
+    expect(container.querySelectorAll('ol ol')).toHaveLength(1);
+    expect(container.querySelectorAll('ol ol > li')).toHaveLength(2);
+  });
+
+  it('resolves a reference link whose definition sits in another paragraph', () => {
+    expect(
+      splitThoughtSteps('See [the docs][ref].\n\nThen compare.\n\n[ref]: https://example.com')
+    ).toEqual(['See [the docs][ref].\n\n[ref]: https://example.com', 'Then compare.']);
+    render(
+      <ThinkingTool
+        part={thinking('See [the docs][ref].\n\n[ref]: https://example.com', 'output-available')}
+        defaultOpen
+      />
+    );
+    expect(screen.getByRole('link', { name: 'the docs' })).toHaveAttribute(
+      'href',
+      'https://example.com'
+    );
+  });
+
+  it('colors every step through one token, so the bold lead is never lighter than its text', () => {
+    const css = readFileSync(join(__dirname, 'ThinkingTool.module.css'), 'utf8');
+    expect(css).toMatch(
+      /\.log \.steps \.text \{\s*--ae-markdown-text-color: var\(--ae-thinking-tool-step-color, var\(--ae-fg-muted\)\);/
+    );
+    expect(css).toMatch(/& strong \{\s*color: inherit;/);
+    expect(css).not.toMatch(/\.steps\[data-live\] \.text/);
+  });
+
+  it('shows each step on the timeline and marks the last one while thinking', () => {
+    const { container } = render(
+      <ThinkingTool
+        part={{
+          type: 'tool-Thinking',
+          toolCallId: 'th-steps',
+          state: 'input-streaming',
+          input: { thought: 'Read the plan.\n\nCompare the dates.' },
+        }}
+        defaultOpen
+      />
+    );
+    const steps = container.querySelectorAll('li');
+    expect(steps).toHaveLength(2);
+    expect(steps[1]).toHaveAttribute('data-active');
+    expect(steps[0]).not.toHaveAttribute('data-active');
+    expect(container.querySelector('[data-part="thinking-mark"]')).toHaveAttribute('data-active');
   });
 });

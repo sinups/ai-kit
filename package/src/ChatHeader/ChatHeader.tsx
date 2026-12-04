@@ -64,11 +64,21 @@ export const ChatHeader = memo(function ChatHeader({
     >
       {leftSection && <div className={classes.left}>{leftSection}</div>}
       <div className={classes.titles}>
-        <Text component={`h${titleOrder}` as const} className={classes.title} truncate>
+        <Text
+          component={`h${titleOrder}` as const}
+          className={classes.title}
+          title={typeof title === 'string' ? title : undefined}
+          truncate
+        >
           {title}
         </Text>
         {subtitle && (
-          <Text component="p" className={classes.subtitle} truncate>
+          <Text
+            component="p"
+            className={classes.subtitle}
+            title={typeof subtitle === 'string' ? subtitle : undefined}
+            truncate
+          >
             {subtitle}
           </Text>
         )}

@@ -70,7 +70,7 @@
 }
 
 .inspector .tabs .tabsList {
-  --tab-border-color: var(--ae-border);
+  --tab-border-color: var(--ae-chat-inspector-layout-rule-color, var(--ae-border));
 }
 
 .inspector .tabs .tab {
@@ -78,7 +78,7 @@
 }
 
 .inspector .tabsList::before {
-  border-width: 0 0 rem(1px);
+  border-width: 0 0 var(--ae-chat-inspector-layout-rule-width, rem(1px));
 }
 
 .drawerContent {
@@ -97,4 +97,10 @@
 
 .root[data-compact] .handle {
   display: none;
+}
+
+:global(.ae-look-modern) {
+  --ae-chat-inspector-layout-rule-color: var(--ae-divider);
+  --ae-chat-inspector-layout-rule-width: var(--ae-divider-width);
+  --ae-chat-inspector-layout-splitter-width: var(--ae-divider-width);
 }

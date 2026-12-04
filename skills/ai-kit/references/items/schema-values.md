@@ -59,7 +59,7 @@ Show the arguments of a tool call the way its schema describes them, instead of 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | schema (required) | `JsonSchema` |  | JSON Schema that describes the values, for example a tool `inputSchema` |
-| values (required) | `unknown` |  | Values to render, usually the arguments of a tool call |
+| values (required) | `unknown` |  | Values to render, usually the arguments of a tool call; revealed secrets and open rows reset only when the rendered content changes |
 | defaultExpandedDepth | `number` | `2` | Nesting levels expanded initially, `2` by default |
 | breakpoint | `number` | `560` | Component width in px from which values are shown as a table, `560` by default |
 | maxValueLength | `number` | `160` | Characters after which a value is truncated behind a "Show more" button, `160` by default |
@@ -76,20 +76,23 @@ Show the arguments of a tool call the way its schema describes them, instead of 
 
 ### Accessibility
 
-- Expand buttons carry `aria-expanded`; reveal buttons are labeled `Show value <name>` or `Hide value <name>`
+- Expand buttons carry `aria-expanded`; reveal buttons are labeled `Show value: <name>` or `Hide value: <name>` and carry `aria-pressed`
+- Show more and Show less carry `aria-expanded` and answer in a 40 px area on touch screens
 - Missing optional fields read `labels.notSet`; extra keys get an `extra` badge
 
 ### Motion
 
-- The chevron turns over 150 ms when a row opens; this has no `prefers-reduced-motion` override
+- The chevron turns over 360 ms on the kit curve when a row opens; it turns instantly under `prefers-reduced-motion`
 
 ### Responsive behavior
 
 - Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows
 - Values longer than `maxValueLength` (160 characters) are cut behind Show more
+- In the table a field name wraps only between words
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Fields that look like credentials are masked by default; tune with `maskSecrets` and `isSecret`
+- Revealed secrets, open rows and unfolded long values are reset only when the rendered content changes (another field or another value); passing an equal object inline on every render keeps them
 - Use `hideMissing` to drop optional fields the call didn't set

@@ -191,12 +191,12 @@ const noPathPart = {
 ### Accessibility
 
 - The header text names the action and the file ("Editing app.ts", "Created app.ts"), so the state is not carried by the shimmer
-- The expand toggle has an `aria-label` that switches between `labels.expand` and `labels.collapse`
-- Diff stats keep their `+` and `-` signs as text, and the diff marks removed lines with a dashed gutter and added lines with a solid one
+- The expand toggle has an `aria-label` that switches between `labels.expand` and `labels.collapse`; its chevron shows on keyboard focus and is always visible on touch screens
+- Diff stats keep their `+` and `-` signs as text; the diff reads out every added and removed line and marks them with a bar in Default and a `+`/`−` in Modern
 
 ### Motion
 
-- While the edit streams the header shimmers; the expand chevron fades in on hover
+- While the edit streams the header shimmers; the expand chevron fades in on hover or focus in 150ms on the kit curve
 - With `prefers-reduced-motion` the shimmer becomes plain muted text
 
 ### Responsive behavior

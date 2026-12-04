@@ -26,7 +26,7 @@ export interface ChatDropZoneProps {
   policy?: FileIntakePolicy;
   /** Called with the dropped files the policy rejects */
   onReject?: (rejections: FileRejection[]) => void;
-  /** Ignores drags, for example while the chat cannot take files */
+  /** Shows no overlay and refuses dropped files so the browser does not open them, for example while the chat cannot take files; drop targets inside the zone keep working */
   disabled?: boolean;
   /** The chat, or a function that gets `isDragOver` for a layout that draws its own highlight instead of the overlay */
   children: React.ReactNode | ((state: { isDragOver: boolean }) => React.ReactNode);
@@ -37,6 +37,18 @@ export interface ChatDropZoneProps {
   /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
+
+function refuseFiles(event: React.DragEvent) {
+  if (event.defaultPrevented || !Array.from(event.dataTransfer?.types ?? []).includes('Files')) {
+    return;
+  }
+  event.preventDefault();
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'none';
+  }
+}
+
+const REFUSE_FILE_DROP = { onDragOver: refuseFiles, onDrop: refuseFiles };
 
 /** Takes files dropped anywhere on the chat and shows an overlay while they are dragged over it */
 export const ChatDropZone = memo(function ChatDropZone({
@@ -63,26 +75,29 @@ export const ChatDropZone = memo(function ChatDropZone({
     [policy, onFiles, onReject]
   );
   const { isDragOver, handlers } = useFileDrag({ onFiles: take, disabled });
+  const dragHandlers = disabled ? REFUSE_FILE_DROP : handlers;
 
   return (
     <Box
       className={cx(classes.root, className)}
       style={style}
       data-drag-over={isDragOver || undefined}
-      {...handlers}
+      {...dragHandlers}
     >
       {typeof children === 'function' ? children({ isDragOver }) : children}
       {isDragOver && (
         <Overlay className={classes.overlay} aria-hidden blur={2} zIndex={2}>
           <Center h="100%">
-            <Stack gap="xs" align="center">
+            <Stack gap="xs" align="center" className={classes.stack}>
               <ThemeIcon size={32} radius="xl" variant="transparent" className={classes.icon}>
                 <IconUpload size={16} />
               </ThemeIcon>
-              <Text size="sm" fw={500}>
-                {labels.drop}
-              </Text>
-              {labels.hint && <Text className={classes.hint}>{labels.hint}</Text>}
+              <Box className={classes.text}>
+                <Text size="sm" fw={500}>
+                  {labels.drop}
+                </Text>
+                {labels.hint && <Text className={classes.hint}>{labels.hint}</Text>}
+              </Box>
             </Stack>
           </Center>
         </Overlay>

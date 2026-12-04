@@ -2,6 +2,98 @@ import type { ComponentDoc } from '@/app/data/component-docs';
 
 export const CHAT_EXTRA_COMPONENT_DOCS: ComponentDoc[] = [
   {
+    name: 'ToolCallCard',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content:
+          'import { ToolCallCard, ToolCallGroup } from "@sinups/ai-kit";\n\n' +
+          'export function ToolCalls({ calls }: { calls: Call[] }) {\n' +
+          '  return (\n' +
+          '    <ToolCallGroup>\n' +
+          '      {calls.map((call) => (\n' +
+          '        <ToolCallCard\n' +
+          '          key={call.id}\n' +
+          '          name={call.name}\n' +
+          '          summary={call.summary}\n' +
+          '          status={call.status}\n' +
+          '          args={call.args}\n' +
+          '          result={call.result}\n' +
+          '          error={call.error}\n' +
+          '          startedAt={call.startedAt}\n' +
+          '          duration={call.durationMs}\n' +
+          '          onRetry={() => retryToolCall(call.id)}\n' +
+          '        />\n' +
+          '      ))}\n' +
+          '    </ToolCallGroup>\n' +
+          '  );\n' +
+          '}',
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'One tool call on one line: the tool name in mono, a short summary and the status – a spinner with a timer that counts from `0s`, a check with the duration, or Failed. The header opens the card to the arguments and the result, each a `CodeBlock` with copy and Show more; pass `highlighter` to color the JSON. A call that fails opens on its own and shows the error once, as one row with Retry when `onRetry` is set. `ToolCallGroup` folds the calls of one turn into a single line – Used 3 tools · 2s – and reads the icon, status and duration of the `ToolCallCard` elements inside it. Unlike `McpTool`, it takes plain props rather than an AI SDK part, so it fits run logs and developer views.',
+      },
+      {
+        type: 'usage',
+        title: 'Status and opening',
+        content:
+          '`status` is `"running"`, `"success"` or `"error"`. While a call runs and has no `result`, the body says `Waiting for result…`. With `openOnError` (on by default) the card opens when `status` changes to `"error"` and closes again on the next run, unless the person toggled it in between. A card that is mounted already failed stays closed, so a restored log does not open every failure. In controlled mode (`open` is set) the card cannot open itself: it calls `onOpenChange(true)` on failure and `onOpenChange(false)` on the next run, and the owner decides.',
+      },
+      {
+        type: 'usage',
+        title: 'ToolCallGroup props',
+        content:
+          '`children` – `ToolCallCard` elements, directly or inside fragments; anything else is rendered in the list and not counted. `label?: string` – the header once nothing runs, `labels.used(count)` by default. `duration?: number` – total time in ms; without it the group takes the time from the first `startedAt` to the last end, the sum of the card durations when a start is missing, or the time it measured while running. `defaultOpen?: boolean` – `false` by default. `open?: boolean` and `onOpenChange?: (open: boolean) => void` – controlled expansion. `labels?: Partial<ToolCallGroupLabels>`. `className?: string` and `style?: React.CSSProperties` go to the root element.',
+      },
+      {
+        type: 'usage',
+        title: 'Labels',
+        content:
+          '`ToolCallCard` `labels` (`Partial<ToolCallCardLabels>`): `arguments` – `Arguments`; `result` – `Result`; `copyArguments` – `Copy arguments`; `copyResult` – `Copy result`; `copied` – `Copied`; `waiting` – `Waiting for result…`; `empty` – `No arguments or result.`; `failed` – `Failed`; `errorTitle` – `The tool call failed`, shown and announced when `error` is not set; `retry` – `Retry`; `announceRunning` – `{name} running`; `announceSuccess` – `{name} finished`; `announceError` – `{name} failed: {error}`. `ToolCallGroup` `labels` (`Partial<ToolCallGroupLabels>`): `used: (count: number) => string` – `Used 3 tools`; `running: string` – `Using tools…`; `failed: (count: number) => string` – `2 failed`. Units of the durations come from `durationUnits` of `ChatLabelsProvider`.',
+      },
+      {
+        type: 'example',
+        title: 'Live',
+        previewId: 'ToolCallCard/live',
+        code: `<ToolCallCard
+  name="fetch_page"
+  summary="pipedrive.com/en/pricing"
+  status={call.status}
+  startedAt={call.startedAt}
+  duration={call.duration}
+  args={{ url: "https://www.pipedrive.com/en/pricing" }}
+  error="Request timed out after 10s (ETIMEDOUT)"
+  onRetry={retry}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'States',
+        previewId: 'ToolCallCard/states',
+        code: `<ToolCallCard
+  name="search_web"
+  summary="Searching for “CRM pricing 2026”"
+  status="running"
+  startedAt={startedAt}
+  args={{ query: "CRM pricing 2026", limit: 5 }}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Group',
+        previewId: 'ToolCallCard/group',
+        code: `<ToolCallGroup defaultOpen>
+  <ToolCallCard name="search_web" status="success" duration={1400} />
+  <ToolCallCard name="fetch_page" status="running" startedAt={startedAt} />
+  <ToolCallCard name="read_file" status="running" startedAt={startedAt} />
+</ToolCallGroup>`,
+      },
+    ],
+  },
+  {
     name: 'ContextBreakdown',
     blocks: [
       {
@@ -758,10 +850,24 @@ export function Example({ code }: { code: string }) {
       },
       {
         type: 'example',
-        title: 'Line numbers and collapsing',
+        title: 'A file and a command',
         previewId: 'CodeBlock/basic',
-        code: `<CodeBlock code={code} language="ts" title="src/upload/retry.ts" withLineNumbers collapsedLines={12} />
-<CodeBlock code="yarn test src/upload --watch=false" language="bash" />`,
+        code: `<CodeBlock
+  code={code}
+  language="ts"
+  title="agents/reviewer.ts"
+  withLineNumbers
+  highlightLines={[8, 9]}
+  highlighter={highlighter}
+/>
+<CodeBlock code={command} language="bash" title="Bash" highlighter={highlighter} />`,
+      },
+      {
+        type: 'example',
+        title: 'Long output: scroll inside or collapse',
+        previewId: 'CodeBlock/long',
+        code: `<CodeBlock code={json} language="json" title="review_files → result" maxHeight={260} highlighter={highlighter} />
+<CodeBlock code={code} language="ts" title="src/upload/retry.ts" withLineNumbers collapsedLines={12} highlighter={highlighter} />`,
       },
       {
         type: 'example',

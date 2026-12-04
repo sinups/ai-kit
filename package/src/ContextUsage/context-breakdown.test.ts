@@ -1,6 +1,8 @@
 import {
   getBreakdownTotal,
   getColorVar,
+  getGroupCells,
+  getGroupColor,
   getGroupShade,
   getGroupTokens,
   sortBreakdownItems,
@@ -49,5 +51,26 @@ describe('ContextUsage/context-breakdown', () => {
       { severity: 'warning' as const, title: 'w2', savings: 12_000 },
     ];
     expect(sortSuggestions(suggestions).map((item) => item.title)).toEqual(['c', 'w2', 'w1', 'i']);
+  });
+
+  it('colors a group from the chart tokens unless it names a color', () => {
+    expect(getGroupColor({ id: 'a', label: 'A' }, 0)).toBe('var(--ae-chart-1)');
+    expect(getGroupColor({ id: 'a', label: 'A' }, 5)).toBe('var(--ae-chart-6)');
+    expect(getGroupColor({ id: 'a', label: 'A' }, 6)).toBe('var(--mantine-color-pink-6)');
+    expect(getGroupColor({ id: 'a', label: 'A', color: 'grape' }, 0)).toBe(
+      'var(--mantine-color-grape-6)'
+    );
+  });
+
+  it('shares the cells between the groups and leaves the rest free', () => {
+    const groups = [
+      { id: 'a', label: 'A', tokens: 50 },
+      { id: 'b', label: 'B', tokens: 1 },
+      { id: 'c', label: 'C', tokens: 0 },
+    ];
+    const cells = getGroupCells(groups, 100, 10);
+    expect(cells).toEqual([0, 0, 0, 0, 0, 1, -1, -1, -1, -1]);
+    expect(getGroupCells([{ id: 'a', label: 'A', tokens: 500 }], 100, 4)).toEqual([0, 0, 0, 0]);
+    expect(getGroupCells(groups, 0, 3)).toEqual([-1, -1, -1]);
   });
 });

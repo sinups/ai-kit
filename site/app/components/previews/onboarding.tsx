@@ -97,6 +97,7 @@ export function renderOnboardingPreview(previewId: string): React.ReactNode | un
     case "SetupGuide/minimized":
       return <SetupGuidePreview minimized />;
     case "ProgressTracker":
+      return <ProgressTrackerPreview autoPlay />;
     case "ProgressTracker/basic":
       return <ProgressTrackerPreview />;
     case "ProgressTracker/auto-play":

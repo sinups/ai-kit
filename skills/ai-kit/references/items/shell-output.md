@@ -74,6 +74,7 @@ Terminal output as a log: ANSI colors and styles, clickable links, pretty-printe
 | formatJson | `boolean` | `true` | Pretty-prints output that is a JSON object or array, `true` by default |
 | withCopy | `boolean` | `true` | Shows the copy button, `true` by default |
 | withMeta | `boolean` | `true` | Shows exit code, duration, timeout and size above the log, `true` by default |
+| withLiveIndicator | `boolean` | `true` | Shows the loader and the running label above the log while `live`, `true` by default; turn it off when the parent already shows that the command runs |
 | defaultExpanded | `boolean` | `false` | Starts expanded, showing every line in a scrollable log |
 | maxHeight | `number \| string` | `400` | Maximum height of the expanded log before it scrolls, `400` by default; while `live` it follows new lines until scrolled up |
 | variant | `'default' \| 'compact'` | `'default'` | `default` draws the log on a tinted panel, `compact` blends into a parent card |

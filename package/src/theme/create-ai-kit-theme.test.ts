@@ -53,8 +53,22 @@ describe('theme/aiKitVariantColorResolver', () => {
     expect(resolve('light', 'teal').color).toBe('var(--mantine-color-teal-text)');
     expect(resolve('light', 'red').background).toBe('var(--ae-error-bg)');
     expect(resolve('default', 'gray')).toMatchObject({
-      background: 'transparent',
-      hover: 'color-mix(in srgb, var(--ae-fg) 8%, transparent)',
+      background: 'var(--ae-control-surface-bg, transparent)',
+      hover: 'var(--ae-control-surface-bg, color-mix(in srgb, var(--ae-fg) 8%, transparent))',
+    });
+  });
+
+  it('answers the pointer on tinted and destructive buttons by the share a look sets', () => {
+    const mix = (color: string) =>
+      `color-mix(in srgb, ${color}, var(--ae-fg) var(--ae-tint-hover-mix, 0%))`;
+    expect(resolve('light', 'red').hover).toBe(mix('var(--ae-error-bg)'));
+    expect(resolve('filled', 'red').hover).toBe(mix('var(--ae-danger-fill)'));
+  });
+
+  it('draws the tile variant from the tile tokens', () => {
+    expect(resolve('tile', 'gray')).toMatchObject({
+      background: 'var(--ae-tile-bg)',
+      color: 'var(--ae-fg-muted)',
     });
   });
 
@@ -86,7 +100,7 @@ describe('theme/createAiKitTheme', () => {
         'TextInput',
         'Stepper',
         'Kbd',
-      ])
+      ]),
     );
   });
 
@@ -103,11 +117,63 @@ describe('theme/createAiKitTheme', () => {
   it('glides floating indicators on the kit curve unless a duration is passed', () => {
     const vars = createAiKitTheme().components?.FloatingIndicator?.vars as (
       theme: unknown,
-      props: Record<string, unknown>
+      props: Record<string, unknown>,
     ) => { root: Record<string, string> };
     expect(vars({}, {}).root).toEqual({ '--transition-duration': '320ms' });
     expect(vars({}, { transitionDuration: 100 }).root).toEqual({});
     expect(vars({}, { unstyled: true }).root).toEqual({});
+  });
+
+  it('reads the segmented track radius from its token and glides the indicator in 320ms unless a duration is passed', () => {
+    const vars = createAiKitTheme().components?.SegmentedControl?.vars as (
+      theme: unknown,
+      props: Record<string, unknown>,
+    ) => { root: Record<string, string> };
+    expect(vars({}, {}).root).toMatchObject({
+      '--sc-radius': 'var(--ae-segmented-radius, var(--ae-row-radius))',
+      '--sc-shadow': 'none',
+      '--sc-transition-duration': '320ms',
+    });
+    expect(vars({}, { transitionDuration: 100 }).root).not.toHaveProperty(
+      '--sc-transition-duration',
+    );
+    expect(vars({}, { unstyled: true }).root).toEqual({});
+  });
+
+  it('reads the size of a segmented option, a badge, a progress bar and a tile from tokens a look may set', () => {
+    type Vars = (
+      theme: unknown,
+      props: Record<string, unknown>,
+    ) => { root: Record<string, string> };
+    const components = createAiKitTheme().components ?? {};
+    expect((components.SegmentedControl?.vars as Vars)({}, {}).root).toMatchObject({
+      '--sc-font-size': 'var(--ae-segmented-font-size, var(--ae-font-size-xs))',
+      '--sc-padding':
+        'var(--ae-segmented-label-padding, calc(0.25rem * var(--mantine-scale)) calc(0.5rem * var(--mantine-scale)))',
+    });
+    expect((components.Badge?.vars as Vars)({}, {}).root).toMatchObject({
+      '--badge-height': 'var(--ae-badge-height, var(--ae-control-height-xs))',
+      '--badge-radius': 'var(--ae-badge-radius, var(--ae-control-radius))',
+    });
+    expect((components.Badge?.vars as Vars)({}, { size: 'xs' }).root).toMatchObject({
+      '--badge-height':
+        'var(--ae-badge-height-xs, var(--ae-badge-height, var(--ae-control-height-xs)))',
+      '--badge-fz':
+        'var(--ae-badge-font-size-xs, var(--ae-badge-font-size, var(--ae-font-size-xs)))',
+      '--badge-radius':
+        'var(--ae-badge-radius-xs, var(--ae-badge-radius, var(--ae-control-radius)))',
+    });
+    expect((components.Progress?.vars as Vars)({}, {}).root).toEqual({
+      '--progress-size': 'var(--ae-progress-size, calc(0.25rem * var(--mantine-scale)))',
+    });
+    expect((components.ThemeIcon?.vars as Vars)({}, { variant: 'tile' }).root).toEqual({
+      '--ti-size': 'var(--ae-tile-size)',
+      '--ti-radius': 'var(--ae-tile-radius)',
+    });
+    expect((components.ThemeIcon?.vars as Vars)({}, { variant: 'tile', size: 32 }).root).toEqual({
+      '--ti-radius': 'var(--ae-tile-radius)',
+    });
+    expect((components.ThemeIcon?.vars as Vars)({}, { variant: 'light' }).root).toEqual({});
   });
 });
 

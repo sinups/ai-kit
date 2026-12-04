@@ -805,46 +805,36 @@ function ToolGroupStreamingPreview() {
 
 function ThinkingStreamingPreview() {
   const [content, setContent] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(true);
+  const [open, setOpen] = useState(true);
   const fullThought =
     typeof thinkingStreamingPart.input?.thought === "string"
       ? thinkingStreamingPart.input.thought
       : "";
 
-  const runStream = () => {
-    setContent("");
-    setIsStreaming(true);
-    let i = 0;
+  useEffect(() => {
+    let index = 0;
+    let timer = 0;
     const tick = () => {
-      i += 1;
-      setContent(fullThought.slice(0, i));
-      if (i >= fullThought.length) {
+      index += 2;
+      setContent(fullThought.slice(0, index));
+      if (index >= fullThought.length) {
         setIsStreaming(false);
+        timer = window.setTimeout(() => setOpen(false), 1200);
         return;
       }
-      window.setTimeout(tick, 16);
+      timer = window.setTimeout(tick, 30);
     };
-    window.setTimeout(tick, 120);
-  };
-
-  useEffect(() => {
-    runStream();
-  }, []);
+    timer = window.setTimeout(tick, 400);
+    return () => window.clearTimeout(timer);
+  }, [fullThought]);
 
   const part = isStreaming
-    ? {
-        ...thinkingStreamingPart,
-        state: "input-streaming",
-        input: { thought: content },
-      }
-    : {
-        ...thinkingStreamingPart,
-        state: "output-available",
-        input: { thought: fullThought },
-      };
+    ? { ...thinkingStreamingPart, state: "input-streaming", input: { thought: content } }
+    : { ...thinkingStreamingPart, state: "output-available", input: { thought: fullThought } };
 
   return (
-    <ThinkingTool part={part} expanded={isStreaming} onToggleExpand={noop} />
+    <ThinkingTool part={part} expanded={open} onToggleExpand={() => setOpen((value) => !value)} />
   );
 }
 
@@ -1499,9 +1489,10 @@ const thinkingStreamingPart = {
   state: "input-streaming",
   input: {
     thought:
-      "Drafting a response with tool coverage and previews.\n" +
-      "First outline the sections, then refine the examples and polish copy.\n" +
-      "Keep the final response concise and actionable.",
+      "**Reading the request.** The team wants a two-day offsite in Lisbon for 14 people in late May.\n\n" +
+      "**Checking the calendar.** May 21–22 is free for everyone; the 28th clashes with the release.\n\n" +
+      "**Comparing options.** Flights from Berlin are cheapest on Thursday morning; two hotels near Alfama fit the budget.\n\n" +
+      "**Writing the answer.** Lead with the dates, then flights, then the two hotels with prices.",
   },
 };
 

@@ -1,11 +1,27 @@
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Group, Progress, Select, Stack, Text } from '@mantine/core';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  Box,
+  Button,
+  Group,
+  Progress,
+  Select,
+  Stack,
+  Text,
+  VisuallyHidden,
+} from '@mantine/core';
 import {
   IconAlertCircle,
+  IconCloud,
   IconPlayerStop,
   IconRefresh,
+  IconRobot,
   IconSitemap,
+  IconTerminal2,
+  IconTool,
+  IconTopologyStar3,
   IconTrash,
+  type Icon,
 } from '@tabler/icons-react';
 import { CompactSearch } from '../../primitives/CompactSearch/CompactSearch';
 import { EntityList, type EntityListFilterOption } from '../../primitives/EntityList/EntityList';
@@ -14,6 +30,7 @@ import {
   type EntityListItemAction,
 } from '../../primitives/EntityList/EntityListItem';
 import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
+import { StatusMark, type StatusMarkStatus } from '../../primitives/StatusMark/StatusMark';
 import { TaskElapsed, TaskKindIcon } from '../TaskMeta';
 import {
   BACKGROUND_TASK_KINDS,
@@ -23,6 +40,7 @@ import {
   DEFAULT_BACKGROUND_TASK_LABELS,
   getProgressPercent,
   describeHiddenTasks,
+  describeTaskSummary,
   getOpenBlockers,
   getTaskGroup,
   isRecentlyCompleted,
@@ -32,11 +50,17 @@ import {
   getTaskStatusLabel,
   getTaskUiStatus,
   matchesTaskQuery,
+  summarizeTasks,
+  toTimestamp,
 } from '../task-utils';
-import type { BackgroundTask, BackgroundTaskLabels } from '../types';
+import type {
+  BackgroundTask,
+  BackgroundTaskKind,
+  BackgroundTaskLabels,
+  BackgroundTaskStatus,
+} from '../types';
 import { useOverlayAutofocus } from '../../hooks/use-overlay-autofocus';
 import { usePendingActions } from '../../hooks/use-pending-actions';
-import { useNow } from '../use-now';
 import { cx } from '../../utils/cx';
 import classes from './TaskList.module.css';
 
@@ -73,6 +97,8 @@ export interface TaskListProps {
   maxVisible?: number;
   /** Tasks completed within this many ms are highlighted, `30000` by default; `0` turns it off */
   recentWindowMs?: number;
+  /** Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default */
+  announceChanges?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<BackgroundTaskLabels>;
   /** Class name added to the root element */
@@ -82,6 +108,46 @@ export interface TaskListProps {
 }
 
 const ALL_KINDS = 'all';
+
+const KIND_ICONS: Record<BackgroundTaskKind, Icon> = {
+  shell: IconTerminal2,
+  agent: IconRobot,
+  remote: IconCloud,
+  workflow: IconTopologyStar3,
+};
+
+const STATUS_MARKS: Record<BackgroundTaskStatus, StatusMarkStatus> = {
+  queued: 'queued',
+  running: 'running',
+  completed: 'success',
+  failed: 'error',
+  cancelled: 'cancelled',
+};
+
+function useRecentNow(tasks: BackgroundTask[], windowMs: number): number {
+  const [tick, setTick] = useState(0);
+  const now = useMemo(() => Date.now(), [tasks, windowMs, tick]);
+
+  useEffect(() => {
+    if (windowMs <= 0) {
+      return;
+    }
+    const current = Date.now();
+    const expiries = tasks
+      .filter((task) => isRecentlyCompleted(task, current, windowMs))
+      .map((task) => (toTimestamp(task.endedAt) ?? current) + windowMs);
+    if (expiries.length === 0) {
+      return;
+    }
+    const id = window.setTimeout(
+      () => setTick((value) => value + 1),
+      Math.min(...expiries) - current + 1
+    );
+    return () => window.clearTimeout(id);
+  }, [tasks, windowMs, tick]);
+
+  return now;
+}
 
 /** Background tasks grouped into Running, Queued and Finished with live elapsed time and actions */
 export const TaskList = memo(function TaskList({
@@ -100,6 +166,7 @@ export const TaskList = memo(function TaskList({
   compact = false,
   maxVisible,
   recentWindowMs = RECENT_COMPLETION_MS,
+  announceChanges = true,
   labels: labelsProp,
   className,
   style,
@@ -152,10 +219,13 @@ export const TaskList = memo(function TaskList({
   );
   const hiddenText = limited ? describeHiddenTasks(limited.hidden, labels) : '';
 
-  const hasRecent =
-    recentWindowMs > 0 &&
-    tasks.some((task) => isRecentlyCompleted(task, Date.now(), recentWindowMs));
-  const now = useNow(hasRecent);
+  const now = useRecentNow(tasks, recentWindowMs);
+  const shown = limited ? limited.visible : filtered;
+  const spinningId = shown.find((task) => task.status === 'running')?.id;
+  const summary = useMemo(
+    () => describeTaskSummary(summarizeTasks(tasks), labels).join(', '),
+    [tasks, labels]
+  );
 
   const groupLabel = useCallback(
     (task: BackgroundTask) => {
@@ -210,7 +280,7 @@ export const TaskList = memo(function TaskList({
       gap="xs"
       tabIndex={compact && searchAutofocus ? -1 : undefined}
       data-autofocus={(compact && searchAutofocus) || undefined}
-      className={cx(classes.focusTarget, className)}
+      className={cx(classes.root, classes.focusTarget, className)}
       style={style}
     >
       {actions.error && (
@@ -259,8 +329,15 @@ export const TaskList = memo(function TaskList({
           )}
         </Group>
       )}
+      {announceChanges && (
+        <VisuallyHidden aria-live="polite" aria-atomic="true" data-part="summary">
+          {summary}
+        </VisuallyHidden>
+      )}
       <EntityList<BackgroundTask>
-        items={limited ? limited.visible : filtered}
+        className={classes.list}
+        withGroupCount
+        items={shown}
         getId={(task) => task.id}
         selectedId={selectedId}
         onSelect={onSelect}
@@ -298,48 +375,110 @@ export const TaskList = memo(function TaskList({
         groupOrder={groupOrder}
         renderItem={(task, { selected }) => {
           const childCount = task.children?.length ?? 0;
-          const blockers =
-            getTaskGroup(task.status) === 'finished' ? [] : getOpenBlockers(task, tasks);
+          const finished = getTaskGroup(task.status) === 'finished';
+          const blockers = finished ? [] : getOpenBlockers(task, tasks);
           const recent = recentWindowMs > 0 && isRecentlyCompleted(task, now, recentWindowMs);
+          const statusLabel = getTaskStatusLabel(task.status, labels);
+          const hasElapsed = toTimestamp(task.startedAt) !== undefined;
+          const KindIcon = KIND_ICONS[task.kind] ?? IconTerminal2;
+          const progress = task.progress && (
+            <Progress
+              w={56}
+              size="xs"
+              className={classes.progress}
+              value={getProgressPercent(task.progress)}
+              color={task.status === 'failed' ? 'red' : undefined}
+              aria-label={task.progress.label ?? task.title}
+            />
+          );
           return (
             <EntityListItem
               selected={selected}
               className={cx(classes.task, recent && classes.recent)}
+              rowProps={{ 'data-status': task.status }}
               icon={<TaskKindIcon kind={task.kind} />}
-              title={task.title}
+              title={
+                <Box component="span" title={task.title}>
+                  <Box component="span" className={classes.kind} data-part="kind" aria-hidden>
+                    <KindIcon />
+                  </Box>
+                  {task.title}
+                </Box>
+              }
               description={
                 <>
-                  {task.owner && (
-                    <>
-                      <Text
-                        span
-                        inherit
-                        fw={500}
-                        c={`var(--mantine-color-${task.owner.color ?? 'gray'}-text)`}
-                        data-owner={task.owner.name}
-                      >
-                        {task.owner.name}
-                      </Text>
-                      {' · '}
-                    </>
-                  )}
-                  {blockers.length > 0
-                    ? `${labels.blockedBy} ${blockers.join(', ')}`
-                    : (task.lastActivity ?? task.description)}
+                  <Box component="span" className={classes.activity} data-part="activity">
+                    {task.owner && (
+                      <>
+                        <Text
+                          span
+                          inherit
+                          fw={500}
+                          c={`var(--mantine-color-${task.owner.color ?? 'gray'}-text)`}
+                          data-owner={task.owner.name}
+                        >
+                          {task.owner.name}
+                        </Text>
+                        {' · '}
+                      </>
+                    )}
+                    {blockers.length > 0
+                      ? `${labels.blockedBy} ${blockers.join(', ')}`
+                      : (task.lastActivity ?? task.description)}
+                  </Box>
+                  <Box component="span" className={classes.statusRow} data-part="status-row">
+                    <StatusMark
+                      status={STATUS_MARKS[task.status]}
+                      size={12}
+                      still={task.id !== spinningId}
+                      label={
+                        <>
+                          <span data-part="status-word">{statusLabel}</span>
+                          {hasElapsed && (
+                            <>
+                              {' · '}
+                              <TaskElapsed task={task} />
+                            </>
+                          )}
+                        </>
+                      }
+                    />
+                    {(progress || childCount > 0 || task.toolUses !== undefined) && (
+                      <Box component="span" className={classes.counters}>
+                        {progress}
+                        {childCount > 0 && (
+                          <Box component="span" className={classes.counter} data-part="subtasks">
+                            <IconSitemap aria-hidden />
+                            {childCount}
+                            <VisuallyHidden>{labels.subtasks}</VisuallyHidden>
+                          </Box>
+                        )}
+                        {task.toolUses !== undefined && (
+                          <Box component="span" className={classes.counter} data-part="tool-uses">
+                            <IconTool aria-hidden />
+                            {task.toolUses}
+                            <VisuallyHidden>{labels.toolUses}</VisuallyHidden>
+                          </Box>
+                        )}
+                      </Box>
+                    )}
+                  </Box>
                 </>
               }
               descriptionLines={1}
               status={
-                getTaskGroup(task.status) === 'finished' ? (
-                  <StatusBadge
-                    status={getTaskUiStatus(task.status)}
-                    label={getTaskStatusLabel(task.status, labels)}
-                    size="xs"
-                  />
+                finished ? (
+                  <Box component="span" className={classes.badge}>
+                    <StatusBadge
+                      status={getTaskUiStatus(task.status)}
+                      label={statusLabel}
+                      size="xs"
+                    />
+                  </Box>
                 ) : undefined
               }
               meta={
-                <Stack gap={4} align="flex-end">
+                <Stack gap={4} align="flex-end" className={classes.meta}>
                   <Group gap={6} wrap="nowrap">
                     {childCount > 0 && (
                       <Group gap={2} wrap="nowrap" aria-label={`${childCount} ${labels.subtasks}`}>
@@ -349,15 +488,7 @@ export const TaskList = memo(function TaskList({
                     )}
                     <TaskElapsed task={task} />
                   </Group>
-                  {task.progress && (
-                    <Progress
-                      w={56}
-                      size="xs"
-                      value={getProgressPercent(task.progress)}
-                      color={task.status === 'failed' ? 'red' : undefined}
-                      aria-label={task.progress.label ?? task.title}
-                    />
-                  )}
+                  {progress}
                 </Stack>
               }
               actions={getActions(task)}

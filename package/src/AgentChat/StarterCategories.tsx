@@ -1,4 +1,4 @@
-import React, { memo, useId } from 'react';
+import React, { memo, useId, useState } from 'react';
 import { Button, Group, Stack } from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
 import { Suggestions, type SuggestionItem } from '../input/Suggestions';
@@ -63,7 +63,12 @@ export const StarterCategories = memo(function StarterCategories({
     finalValue: null,
     onChange,
   });
-  const current = categories.find((category) => category.id === active);
+  const [picked, setPicked] = useState(false);
+  const known = categories.some((category) => category.id === active);
+  const firstByDefault =
+    value === undefined && defaultValue === undefined && (active === null ? !picked : !known);
+  const activeId = firstByDefault ? (categories[0]?.id ?? null) : active;
+  const current = categories.find((category) => category.id === activeId);
 
   return (
     <Stack gap="sm" className={cx(classes.root, className)} style={style} data-align={align}>
@@ -74,7 +79,7 @@ export const StarterCategories = memo(function StarterCategories({
         aria-label={labels.categories}
       >
         {categories.map((category) => {
-          const picked = category.id === active;
+          const isPicked = category.id === activeId;
           return (
             <Button
               key={category.id}
@@ -83,9 +88,12 @@ export const StarterCategories = memo(function StarterCategories({
               color="gray"
               leftSection={category.icon}
               classNames={{ root: classes.category, section: classes.icon }}
-              aria-pressed={picked}
+              aria-pressed={isPicked}
               aria-controls={listId}
-              onClick={() => setActive(picked ? null : category.id)}
+              onClick={() => {
+                setPicked(true);
+                setActive(isPicked ? null : category.id);
+              }}
             >
               {category.label}
             </Button>

@@ -23,9 +23,49 @@ describe('voice/SpeakingIndicator', () => {
     expect(DEFAULT_SPEAKING_INDICATOR_LABELS).toEqual({
       speaking: 'Speaking',
       stop: 'Stop speaking',
+      region: 'Assistant voice',
     });
     render(<SpeakingIndicator speaking labels={{ speaking: 'Говорю' }} />);
     expect(screen.getByRole('status')).toHaveTextContent('Говорю');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps focus in the indicator when the stop button disappears', async () => {
+    const user = userEvent.setup({ delay: null });
+    function Host() {
+      const [speaking, setSpeaking] = React.useState(true);
+      return <SpeakingIndicator speaking={speaking} onStop={() => setSpeaking(false)} />;
+    }
+    render(<Host />);
+    await user.click(screen.getByRole('button', { name: 'Stop speaking' }));
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Assistant voice' })).toHaveFocus();
+    expect(document.body).not.toHaveFocus();
+  });
+
+  it('does not steal focus when speech ends without the stop button', async () => {
+    const user = userEvent.setup({ delay: null });
+    function Host() {
+      const [speaking, setSpeaking] = React.useState(true);
+      return (
+        <>
+          <SpeakingIndicator speaking={speaking} onStop={() => setSpeaking(false)} />
+          <button type="button" onClick={() => setSpeaking(false)}>
+            End call
+          </button>
+        </>
+      );
+    }
+    render(<Host />);
+    await user.click(screen.getByRole('button', { name: 'End call' }));
+    expect(screen.queryByRole('button', { name: 'Stop speaking' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'End call' })).toHaveFocus();
+  });
+
+  it('keeps one announced caption: the visible ones are hidden from assistive tech', () => {
+    render(<SpeakingIndicator speaking />);
+    const captions = screen.getAllByText('Speaking', { selector: '[aria-hidden="true"]' });
+    expect(captions).toHaveLength(2);
+    expect(screen.getByRole('status')).toHaveTextContent('Speaking');
   });
 });

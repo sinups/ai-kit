@@ -34,7 +34,7 @@ export function LandingHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md text-[15px] font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="flex items-center gap-2 rounded-md text-[15px] font-bold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <AppLogo className="size-5 shrink-0" />
           {SITE_NAME}

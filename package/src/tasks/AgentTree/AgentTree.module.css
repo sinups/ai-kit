@@ -1,40 +1,580 @@
-.node {
-  padding: rem(6px) var(--mantine-spacing-xs);
-  border-radius: var(--mantine-radius-sm);
-  cursor: pointer;
+.root {
+  min-width: 0;
+  container-name: ae-agent-tree;
+  container-type: var(--ae-agent-tree-container-type, normal);
+}
 
-  @mixin hover {
-    background-color: var(--mantine-color-default-hover);
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px) rem(10px);
+  min-width: 0;
+  margin-bottom: var(--ae-agent-tree-header-gap, rem(8px));
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: min(rem(160px), 100%);
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-size: var(--ae-font-size-sm);
+  font-weight: 500;
+  line-height: var(--ae-line-height-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: rem(4px) rem(10px);
+  margin-inline-start: auto;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ae-line-height-xs);
+
+  & [data-kind="running"] {
+    color: color-mix(
+      in srgb,
+      var(--ae-accent-text, var(--ae-info)) var(--ae-agent-tree-status-ink, 60%),
+      var(--ae-fg)
+    );
   }
 
-  &[data-selected] {
-    background-color: alpha(var(--ae-fg), 0.06);
+  & [data-kind="attention"] {
+    color: color-mix(in srgb, var(--ae-warning) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+  }
+
+  & [data-kind="failed"] {
+    color: color-mix(in srgb, var(--ae-danger) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
   }
 }
 
-.toggle {
+.empty {
+  padding: rem(6px) var(--mantine-spacing-xs);
+}
+
+.item {
+  position: relative;
+
+  &:not(:first-child) {
+    margin-top: var(--ae-agent-tree-gap, 0px);
+  }
+
+  &:focus-visible > .node,
+  &[data-focus-ring]:focus > .node {
+    outline-color: var(--ae-agent-tree-focus-color, var(--mantine-primary-color-filled));
+  }
+
+  &:has(> .node[data-enter]) {
+    animation: agent-tree-in var(--ae-agent-tree-enter-duration, 0ms) var(--ae-ease) backwards;
+  }
+}
+
+.tree .subtree {
+  margin-top: var(--ae-agent-tree-gap, 0px);
+}
+
+.subtree > .item {
+  --agent-tree-link: var(--ae-agent-tree-link-color, var(--ae-border));
+  --agent-tree-link-width: var(--ae-agent-tree-link-width, rem(1px));
+  --agent-tree-link-x: min(rem(20px), var(--level-offset) - rem(8px));
+  --agent-tree-parent-start: calc(
+    var(--label-offset) - var(--level-offset) - var(--agent-tree-row-shift, 0px)
+  );
+}
+
+.subtree > .item::before,
+.subtree > .item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--agent-tree-parent-start) + var(--agent-tree-link-x));
+  display: var(--ae-agent-tree-link-display, none);
+  pointer-events: none;
+}
+
+.subtree > .item::before {
+  top: calc(-1 * var(--ae-agent-tree-gap, 0px));
+  width: calc(var(--level-offset) - var(--agent-tree-link-x));
+  height: calc(var(--ae-agent-tree-gap, 0px) + rem(21px));
+  border-inline-start: var(--agent-tree-link-width) solid var(--agent-tree-link);
+  border-block-end: var(--agent-tree-link-width) solid var(--agent-tree-link);
+  border-end-start-radius: var(--ae-row-radius);
+}
+
+.subtree > .item:not(:last-child)::after {
+  top: 0;
+  bottom: 0;
+  border-inline-start: var(--agent-tree-link-width) solid
+    var(--ae-agent-tree-link-color, var(--ae-border));
+}
+
+.subtree > .item:has(> .node[data-inactive]) {
+  --agent-tree-link: var(--ae-border);
+}
+
+.tree .node {
+  display: grid;
+  grid-template-columns: var(--ae-agent-tree-node-columns, auto auto minmax(0, 1fr) auto);
+  grid-template-areas: var(
+    --ae-agent-tree-node-areas,
+    "fold icon name time" "fold icon line line" ". . error error"
+  );
+  column-gap: var(--ae-agent-tree-node-gap, rem(6px));
+  align-items: start;
+  --agent-tree-node-start: calc(
+    var(--label-offset) * var(--ae-agent-tree-offset-outside, 0) - var(--agent-tree-row-shift, 0px)
+  );
+  --agent-tree-node-inset: calc(var(--label-offset) * (1 - var(--ae-agent-tree-offset-outside, 0)));
+  --agent-tree-node-pad: var(--ae-agent-tree-node-padding-start, var(--mantine-spacing-xs));
+
+  width: min(var(--ae-agent-tree-node-width, 100%), 100% - var(--agent-tree-node-start));
+  max-width: var(--ae-agent-tree-node-max-width, none);
+  margin-inline-start: var(--agent-tree-node-start);
+  padding: var(--ae-agent-tree-node-padding, rem(6px) var(--mantine-spacing-xs));
+  padding-inline-start: calc(var(--agent-tree-node-inset) + var(--agent-tree-node-pad));
+  border-radius: var(--ae-agent-tree-node-radius, var(--mantine-radius-sm));
+  background-color: var(--ae-agent-tree-node-bg, transparent);
+  box-shadow: var(--ae-agent-tree-node-shadow, none);
+  cursor: pointer;
+  transition:
+    background-color var(--ae-agent-tree-node-fade-duration, 0ms) ease,
+    box-shadow var(--ae-agent-tree-node-fade-duration, 0ms) ease;
+
+  @mixin hover {
+    background-color: var(--ae-agent-tree-node-hover-bg, var(--mantine-color-default-hover));
+    box-shadow: var(--ae-agent-tree-node-hover-shadow, none);
+  }
+
+  &[data-selected] {
+    background-color: var(--ae-agent-tree-node-selected-bg, alpha(var(--ae-fg), 0.06));
+    box-shadow: var(--ae-agent-tree-node-selected-shadow, none);
+  }
+
+  &[data-open]::after {
+    content: "";
+    position: absolute;
+    bottom: rem(-3px);
+    inset-inline-start: calc(min(rem(20px), var(--level-offset) - rem(8px)) - rem(3.5px));
+    display: var(--ae-agent-tree-link-display, none);
+    width: rem(7px);
+    height: rem(7px);
+    border-radius: 50%;
+    background-color: var(--ae-tool-bg);
+    box-shadow: inset 0 0 0 var(--ae-agent-tree-link-width, rem(1px))
+      var(--ae-agent-tree-link-color, var(--ae-border));
+    pointer-events: none;
+  }
+
+  &[data-inactive] .name {
+    color: var(--ae-agent-tree-inactive-color, inherit);
+  }
+
+  &[data-inactive] .icon {
+    opacity: var(--ae-agent-tree-inactive-icon-opacity, 1);
+  }
+
+  &[data-status="running"] .pill {
+    color: color-mix(
+      in srgb,
+      var(--ae-accent-text, var(--ae-info)) var(--ae-agent-tree-status-ink, 60%),
+      var(--ae-fg)
+    );
+  }
+
+  &[data-status="completed"] .pill {
+    color: color-mix(in srgb, var(--ae-success) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+  }
+
+  &[data-status="failed"] .pill {
+    color: color-mix(in srgb, var(--ae-danger) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+  }
+
+  &[data-status="attention"] .pill {
+    color: color-mix(in srgb, var(--ae-warning) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+  }
+}
+
+.node .fold {
+  grid-area: fold;
   flex-shrink: 0;
+  align-self: var(--ae-agent-tree-fold-align, start);
+  justify-self: end;
+  width: var(--ae-agent-tree-fold-width, var(--ai-size));
+  min-width: var(--ae-agent-tree-fold-width, var(--ai-size));
+  height: var(--ae-agent-tree-fold-height, var(--ai-size));
+  min-height: var(--ae-agent-tree-fold-height, var(--ai-size));
+  margin-top: var(--ae-agent-tree-meta-gap, 0px);
+  padding: var(--ae-agent-tree-fold-padding, 0);
+  font-size: var(--ae-font-size-xxs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: var(--ae-line-height-xs);
 
   &[data-hidden] {
+    display: var(--ae-agent-tree-fold-leaf-display, inline-flex);
     visibility: hidden;
   }
 
   & svg {
-    transition: transform 150ms ease;
+    width: var(--ae-agent-tree-fold-icon-size, rem(14px));
+    height: var(--ae-agent-tree-fold-icon-size, rem(14px));
+    transition: transform 360ms var(--ae-ease);
   }
 
   &[data-expanded] svg {
     transform: rotate(90deg);
   }
+
+  &[data-alert] .count {
+    color: var(--ae-danger);
+  }
+}
+
+.foldInner {
+  gap: rem(2px);
+}
+
+.count {
+  display: var(--ae-agent-tree-fold-count-display, none);
+}
+
+.icon {
+  grid-area: icon;
+  display: flex;
+}
+
+.node .name {
+  grid-area: name;
+  align-self: center;
+
+  &[data-solo] {
+    grid-row-end: var(--ae-agent-tree-name-solo-row-end, auto);
+  }
+
+  min-width: 0;
+  color: var(--ae-agent-tree-name-color, inherit);
+  line-height: var(--ae-agent-tree-name-line-height, var(--mantine-line-height-sm));
+}
+
+.node .owner {
+  grid-area: owner;
+  display: var(--ae-agent-tree-owner-display, none);
+  min-width: 0;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xxs);
+  line-height: rem(14px);
+}
+
+.time {
+  grid-area: time;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  min-width: 0;
+  min-height: var(--ae-agent-tree-meta-min-height, 0px);
+  margin-top: var(--ae-agent-tree-meta-gap, 0px);
+  padding-inline-start: var(--ae-agent-tree-time-offset, rem(4px));
+  overflow: hidden;
+  color: var(--ae-agent-tree-time-color, var(--mantine-color-dimmed));
+  font-size: var(--ae-agent-tree-time-font-size, var(--mantine-font-size-xs));
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ae-agent-tree-time-font-weight, 400);
+  line-height: var(--ae-line-height-xs);
+  white-space: nowrap;
 }
 
 .elapsed {
+  flex: none;
+}
+
+.counts {
+  display: var(--ae-agent-tree-counts-display, none);
+  min-width: 0;
+  height: var(--ae-line-height-xs);
+  overflow: hidden;
+  color: var(--ae-fg-muted);
+  font-weight: 400;
+  white-space: normal;
+}
+
+.countItem {
+  display: inline-block;
+  white-space: nowrap;
+
+  &:not(:first-child)::before,
+  .counts[data-after] > &:first-child::before {
+    content: " · ";
+    white-space: pre;
+  }
+}
+
+.line {
+  grid-area: line;
+  display: var(--ae-agent-tree-line-display, flex);
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+  margin-top: rem(2px);
+}
+
+.node .dot {
+  display: var(--ae-agent-tree-dot-display, flex);
   flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
+}
+
+.node .pill {
+  --ae-status-mark-gap: rem(4px);
+  --ae-status-mark-running-color: currentColor;
+  --ae-status-mark-success-fill: transparent;
+  --ae-status-mark-success-color: currentColor;
+  --ae-status-mark-success-check-scale: 1;
+  --ae-status-mark-success-check-width: 2;
+  --ae-status-mark-success-pop-duration: 0s;
+  --ae-status-mark-error-fill: transparent;
+  --ae-status-mark-error-sign-color: currentColor;
+
+  grid-area: status;
+  display: var(--ae-agent-tree-pill-display, none);
+  flex: none;
+  align-self: start;
+  justify-self: end;
+  height: rem(18px);
+  padding: 0 rem(6px) 0 rem(4px);
+  border-radius: var(--ae-badge-radius-xs, var(--ae-row-radius));
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xxs);
+  font-weight: 500;
+  line-height: var(--ae-line-height-xs);
+}
+
+.node .task {
+  grid-area: task;
+  display: var(--ae-agent-tree-task-display, block);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--ae-agent-tree-task-lines, 1);
+  min-width: 0;
+  margin-top: var(--ae-agent-tree-task-gap, 0px);
+  overflow: hidden;
+  line-height: var(--ae-agent-tree-task-line-height, var(--mantine-line-height-xs));
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: var(--ae-agent-tree-task-white-space, nowrap);
+
+  &::before {
+    content: var(--ae-agent-tree-task-prefix, "· ");
+  }
+}
+
+.node .error {
+  grid-area: error;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  margin-top: rem(4px);
+  overflow: hidden;
+  color: color-mix(in srgb, var(--ae-danger) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+  line-height: var(--ae-agent-tree-task-line-height, var(--mantine-line-height-xs));
+  overflow-wrap: anywhere;
+}
+
+:global(.ae-look-modern) {
+  --ae-agent-tree-container-type: inline-size;
+  --ae-agent-tree-indent: rem(32px);
+  --ae-agent-tree-indent-min: rem(12px);
+  --ae-agent-tree-offset-outside: 1;
+  --ae-agent-tree-enter-duration: 260ms;
+  --ae-agent-tree-status-ink: 80%;
+  --ae-agent-tree-name-color: var(--ae-fg);
+  --ae-agent-tree-gap: rem(12px);
+  --ae-agent-tree-header-gap: rem(16px);
+  --ae-agent-tree-focus-color: var(--ae-focus);
+  --ae-agent-tree-link-display: block;
+  --ae-agent-tree-link-width: rem(1.5px);
+  --ae-agent-tree-link-color: light-dark(
+    color-mix(in srgb, var(--ae-info) 45%, var(--ae-tool-bg)),
+    color-mix(in srgb, var(--ae-info) 80%, var(--ae-tool-bg))
+  );
+  --ae-agent-tree-node-fade-duration: 150ms;
+  --ae-agent-tree-node-columns: auto minmax(0, 1fr) auto;
+  --ae-agent-tree-node-areas: "icon name status" "icon owner status" "task task task"
+    "error error error" "time time fold";
+  --ae-agent-tree-node-gap: rem(8px);
+  --ae-agent-tree-node-width: rem(264px);
+  --ae-agent-tree-node-padding: rem(10px) rem(10px) rem(8px);
+  --ae-agent-tree-node-padding-start: rem(10px);
+  --ae-agent-tree-node-radius: calc(var(--ae-tool-radius) - rem(2px));
+  --ae-agent-tree-node-bg: var(--ae-tool-bg);
+  --ae-agent-tree-node-shadow: var(--ae-card-shadow);
+  --ae-agent-tree-node-hover-bg: var(--ae-tool-bg);
+  --ae-agent-tree-node-hover-shadow: var(--ae-field-shadow-hover);
+  --ae-agent-tree-node-selected-bg: var(--ae-tool-bg);
+  --ae-agent-tree-node-selected-shadow:
+    0 0 0 rem(1px) color-mix(in srgb, var(--ae-accent) 55%, transparent),
+    0 0 0 rem(3px) color-mix(in srgb, var(--ae-accent) 14%, transparent);
+  --ae-agent-tree-inactive-color: var(--ae-fg-muted);
+  --ae-agent-tree-inactive-icon-opacity: 0.6;
+  --ae-agent-tree-fold-align: center;
+  --ae-agent-tree-fold-width: auto;
+  --ae-agent-tree-fold-height: rem(20px);
+  --ae-agent-tree-fold-padding: 0 rem(4px) 0 rem(6px);
+  --ae-agent-tree-fold-leaf-display: none;
+  --ae-agent-tree-fold-count-display: inline;
+  --ae-agent-tree-fold-icon-size: rem(12px);
+  --ae-agent-tree-meta-gap: rem(6px);
+  --ae-agent-tree-meta-min-height: rem(20px);
+  --ae-agent-tree-name-line-height: rem(16px);
+  --ae-agent-tree-name-solo-row-end: span 2;
+  --ae-agent-tree-owner-display: block;
+  --ae-agent-tree-time-offset: 0px;
+  --ae-agent-tree-time-color: var(--ae-fg);
+  --ae-agent-tree-time-font-size: var(--ae-font-size-xxs);
+  --ae-agent-tree-time-font-weight: 500;
+  --ae-agent-tree-counts-display: block;
+  --ae-agent-tree-line-display: contents;
+  --ae-agent-tree-dot-display: none;
+  --ae-agent-tree-pill-display: inline-flex;
+  --ae-agent-tree-task-display: -webkit-box;
+  --ae-agent-tree-task-lines: 2;
+  --ae-agent-tree-task-gap: rem(6px);
+  --ae-agent-tree-task-line-height: rem(16px);
+  --ae-agent-tree-task-white-space: normal;
+  --ae-agent-tree-task-prefix: "";
+}
+
+@keyframes agent-tree-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+@media (pointer: coarse) {
+  .node .fold {
+    overflow: visible;
+  }
+}
+
+@media (forced-colors: active) {
+  .tree .node[data-selected] {
+    outline: rem(2px) solid Highlight;
+  }
+
+  .node .pill {
+    border: rem(1px) solid CanvasText;
+  }
+}
+
+@container ae-agent-tree (min-width: 35rem) {
+  .tree > .item > .node {
+    margin-inline: auto;
+  }
+
+  .tree > .item > .subtree {
+    --agent-tree-row-shift: var(--level-offset);
+
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: rem(8px);
+    margin-top: rem(40px);
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: rem(-40px);
+      inset-inline-start: calc(50% - var(--ae-agent-tree-link-width, rem(1px)) / 2);
+      display: var(--ae-agent-tree-link-display, none);
+      width: var(--ae-agent-tree-link-width, rem(1px));
+      height: rem(20px);
+      background-color: var(--ae-agent-tree-link-color, var(--ae-border));
+    }
+  }
+
+  .tree > .item > .subtree:has(> .item:only-child) {
+    justify-content: flex-start;
+    padding-inline-start: calc(50% - min(var(--ae-agent-tree-node-width, 100%), 100%) / 2);
+  }
+
+  .tree > .item > .node[data-open]::after {
+    inset-inline-start: calc(50% - rem(3.5px));
+  }
+
+  .tree > .item > .subtree > .item {
+    --agent-tree-column-extra: calc(var(--level-offset) * (var(--agent-tree-depth, 1) - 1));
+    --agent-tree-card-center: calc(
+      min(var(--ae-agent-tree-node-width, 100%), 100%) / 2 - var(--agent-tree-link-width) / 2
+    );
+
+    flex: 0 1 calc(var(--ae-agent-tree-node-width, 100%) + var(--agent-tree-column-extra));
+    min-width: 0;
+    margin-top: 0;
+
+    &::before {
+      top: rem(-20px);
+      inset-inline-start: var(--agent-tree-card-center);
+      width: 0;
+      height: rem(20px);
+      border-block-end: 0;
+      border-radius: 0;
+    }
+
+    &::after,
+    &:not(:last-child)::after {
+      top: rem(-20px);
+      bottom: auto;
+      inset-inline: rem(-4px);
+      width: auto;
+      height: 0;
+      border-inline-start: 0;
+      border-block-start: var(--agent-tree-link-width) solid
+        var(--ae-agent-tree-link-color, var(--ae-border));
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      display: var(--ae-agent-tree-link-display, none);
+      pointer-events: none;
+    }
+
+    &:first-child:not(:only-child)::before,
+    &:last-child:not(:only-child)::before {
+      display: none;
+    }
+
+    &:first-child::after {
+      inset-inline-start: var(--agent-tree-card-center);
+      height: rem(20px);
+      border-inline-start: var(--agent-tree-link-width) solid var(--agent-tree-link);
+      border-start-start-radius: var(--ae-row-radius);
+    }
+
+    &:last-child::after {
+      inset-inline-end: calc(100% - var(--agent-tree-card-center) - var(--agent-tree-link-width));
+      height: rem(20px);
+      border-inline-end: var(--agent-tree-link-width) solid var(--agent-tree-link);
+      border-start-end-radius: var(--ae-row-radius);
+    }
+
+    &:only-child::after {
+      display: none;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toggle svg {
+  .node .fold svg {
     transition: none;
+  }
+
+  .item:has(> .node[data-enter]) {
+    animation: none;
   }
 }

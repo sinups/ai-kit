@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { waitFor } from '@testing-library/react';
+import { act, fireEvent, waitFor } from '@testing-library/react';
 import { SetupGuide, type SetupGuideGroup } from './SetupGuide';
 
 const GROUPS: SetupGuideGroup[] = [
@@ -36,7 +36,7 @@ describe('onboarding/SetupGuide', () => {
     expect(screen.getByRole('region', { name: 'Setup guide' })).toBeInTheDocument();
     expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'true');
     expect(groupButton('Create your first agent')).toHaveAttribute('aria-expanded', 'false');
-    const bar = screen.getByRole('progressbar', { name: 'Setup guide' });
+    const bar = screen.getByRole('progressbar', { name: 'Setup guide progress' });
     expect(bar).toHaveAttribute('aria-valuenow', '20');
     expect(bar).toHaveAttribute('aria-valuetext', '1 of 5 tasks done');
     expect(screen.getByText('1/5')).toBeInTheDocument();
@@ -150,7 +150,160 @@ describe('onboarding/SetupGuide', () => {
     );
 
     expect(screen.getByRole('region', { name: 'Настройка' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Настройка' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Готово 1 из 5');
     expect(screen.getByRole('button', { name: 'Свернуть' })).toBeInTheDocument();
+  });
+
+  it('moves focus to the next open task when a finished group folds', async () => {
+    render(<SetupGuide groups={GROUPS} />);
+
+    const last = screen.getByRole('button', { name: 'Add an API key' });
+    last.focus();
+    await userEvent.keyboard(' ');
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Name the agent' })).toHaveFocus()
+    );
+    expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('moves focus to the folded header when nothing is left to open', async () => {
+    render(<SetupGuide groups={[GROUPS[2]]} defaultOpened={['team']} />);
+
+    screen.getByRole('button', { name: 'Send an invite' }).focus();
+    await userEvent.keyboard(' ');
+
+    await waitFor(() => expect(groupButton('Invite your team')).toHaveFocus());
+    expect(groupButton('Invite your team')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps the group open when the last task is unticked before it folds', async () => {
+    const onChange = jest.fn();
+    render(<SetupGuide groups={GROUPS} onChange={onChange} />);
+
+    const last = screen.getByRole('button', { name: 'Add an API key' });
+    await userEvent.click(last);
+    await userEvent.click(last);
+    expect(onChange).toHaveBeenLastCalledWith(['mcp']);
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 900)));
+    expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'true');
+    expect(groupButton('Create your first agent')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('1/5')).toBeInTheDocument();
+  });
+
+  it('folds a group finished by the host without a click', async () => {
+    function Host() {
+      const [done, setDone] = useState<string[]>(['mcp']);
+      return (
+        <>
+          <button type="button" onClick={() => setDone(['mcp', 'key'])}>
+            Server connected
+          </button>
+          <SetupGuide groups={GROUPS} done={done} />
+        </>
+      );
+    }
+    render(<Host />);
+
+    expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Server connected' }));
+    expect(groupButton('Create your first agent')).toHaveAttribute('aria-expanded', 'false');
+
+    await waitFor(() =>
+      expect(groupButton('Create your first agent')).toHaveAttribute('aria-expanded', 'true')
+    );
+    expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('does not fold groups that were finished at mount', async () => {
+    render(<SetupGuide groups={GROUPS} done={['mcp', 'key']} defaultOpened={['tools', 'agent']} />);
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 900)));
+    expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('folds at once with reduced motion', async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      ...matchMedia(query),
+      matches: query.includes('reduce'),
+    }));
+    try {
+      render(<SetupGuide groups={GROUPS} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Add an API key' }));
+      expect(groupButton('Connect your tools')).toHaveAttribute('aria-expanded', 'false');
+      expect(groupButton('Create your first agent')).toHaveAttribute('aria-expanded', 'true');
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
+  it('clears the fold timer on unmount', async () => {
+    jest.useFakeTimers();
+    try {
+      const { unmount } = render(<SetupGuide groups={GROUPS} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Add an API key' }));
+      unmount();
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps a minimized body inert and its bar hidden from the tree in the default look', async () => {
+    render(<SetupGuide groups={GROUPS} minimized />);
+
+    const toggle = screen.getByRole('button', { name: 'Expand' });
+    const body = document.getElementById(toggle.getAttribute('aria-controls')!);
+    expect(body).toHaveAttribute('inert');
+    expect(
+      screen.getByRole('progressbar', { hidden: true }).closest('[data-folded]')
+    ).not.toBeNull();
+  });
+
+  it('starts from defaultDone and formats numbers in the given locale', () => {
+    const many: SetupGuideGroup[] = [
+      {
+        id: 'bulk',
+        title: 'Import',
+        tasks: Array.from({ length: 1200 }, (_, index) => ({
+          id: `t${index}`,
+          label: `Task ${index}`,
+        })),
+      },
+    ];
+    render(<SetupGuide groups={many} defaultDone={['t0']} locale="de-DE" />);
+
+    expect(screen.getByText('1/1.200')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuetext',
+      '1 of 1.200 tasks done'
+    );
+  });
+
+  it('shows an empty guide as 0 of 0 and never finishes a group without tasks', () => {
+    const { rerender } = render(<SetupGuide groups={[]} />);
+    expect(screen.getByText('0/0')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+
+    rerender(<SetupGuide groups={[{ id: 'empty', title: 'Nothing yet', tasks: [] }]} />);
+    expect(groupButton('Nothing yet')).not.toHaveAttribute('data-done');
+    expect(screen.getByRole('region')).not.toHaveAttribute('data-complete');
+  });
+
+  it('shows the full text of a cut label as a tooltip', () => {
+    render(<SetupGuide groups={GROUPS} />);
+
+    const label = screen.getByText('Add an API key').parentElement!;
+    Object.defineProperty(label, 'scrollWidth', { configurable: true, value: 300 });
+    Object.defineProperty(label, 'clientWidth', { configurable: true, value: 120 });
+    fireEvent.pointerEnter(label);
+    expect(label).toHaveAttribute('title', 'Add an API key');
+
+    Object.defineProperty(label, 'scrollWidth', { configurable: true, value: 120 });
+    fireEvent.pointerEnter(label);
+    expect(label).not.toHaveAttribute('title');
   });
 });

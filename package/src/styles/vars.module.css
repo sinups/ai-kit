@@ -1,3 +1,181 @@
+@define-mixin ae-scheme-root $scheme {
+  :global(:root[data-mantine-color-scheme='$(scheme)']),
+  :global(:where([data-mantine-color-scheme='$(scheme)'] .ae-kit-reset)) {
+    @mixin-content;
+  }
+}
+
+:global(:where(.ae-kit-reset)),
+:global(:root) {
+  --ae-panel-header-height: initial;
+  --ae-input-focus-outline: transparent;
+
+  /* Keyframes are declared as :global below; these names let CSS modules reference them without re-hashing */
+  --ae-anim-shimmer: ae-shimmer;
+  --ae-anim-blink: ae-blink;
+  --ae-anim-loading-dots: ae-loading-dots;
+  --ae-anim-spin: ae-spin;
+  --ae-anim-appear: ae-appear;
+  --ae-anim-fade-in: ae-fade-in;
+  --ae-anim-glow-drift: ae-glow-drift;
+  --ae-glow-1: var(--mantine-color-pink-5);
+  --ae-glow-2: var(--mantine-color-grape-5);
+  --ae-glow-3: var(--mantine-color-cyan-4);
+  --ae-glow-4: var(--mantine-color-blue-5);
+  --ae-duration-unfold: 420ms;
+  --ae-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ae-fade-in-duration: 100ms;
+  --ae-appear-duration: 150ms;
+  --ae-appear-ease: ease-out;
+  --ae-card-border: var(--ae-tool-border);
+  --ae-card-shadow: none;
+  --ae-popover-bg: var(--ae-bg);
+  --ae-popover-border: var(--ae-border);
+  --ae-popover-shadow: none;
+  --ae-focus: var(--mantine-primary-color-filled);
+  --ae-accent: var(--mantine-primary-color-filled);
+  --ae-accent-contrast: var(--mantine-primary-color-contrast);
+  --ae-input-shadow:
+    0 0 0 rem(1px) alpha(var(--ae-fg), 0.1), 0 rem(1px) 0 alpha(var(--mantine-color-black), 0.05);
+  --ae-hover: var(--mantine-color-default-hover);
+  --ae-primary: var(--mantine-primary-color-filled);
+  --ae-primary-hover: var(--mantine-primary-color-filled-hover);
+  --ae-primary-contrast: var(--mantine-primary-color-contrast);
+  --ae-send-button-bg: var(--ae-primary);
+  --ae-send-button-color: var(--ae-primary-contrast);
+  --ae-error-border: alpha(var(--mantine-color-red-6), 0.3);
+  --ae-error-bg: alpha(var(--mantine-color-red-6), 0.1);
+  --ae-warning-border: alpha(var(--mantine-color-yellow-6), 0.35);
+  --ae-warning-bg: alpha(var(--mantine-color-yellow-6), 0.1);
+  --ae-danger: var(--mantine-color-red-text);
+  --ae-danger-fill: var(--mantine-color-red-9);
+  --ae-success: var(--mantine-color-green-text);
+  --ae-warning: var(--mantine-color-orange-text);
+  --ae-info: var(--mantine-color-blue-text);
+  --ae-chip-bg: initial;
+  --ae-chip-edge: initial;
+  --ae-field-danger-edge: initial;
+  --ae-field-shadow: initial;
+  --ae-field-shadow-focus: initial;
+  --ae-field-shadow-hover: initial;
+  --ae-modern-ink: initial;
+  --ae-modern-ink-hover: initial;
+  --ae-modern-on-ink: initial;
+  --ae-modern-accent: initial;
+  --ae-modern-accent-text: initial;
+  --ae-modern-on-accent: initial;
+  --ae-accent-text: initial;
+  --ae-fg-faint: initial;
+  --ae-divider: initial;
+  --ae-field-radius: initial;
+  --ae-menu-item-radius: initial;
+  --ae-field-label-font-size: initial;
+  --ae-field-label-line-height: initial;
+  --ae-field-label-gap: initial;
+  --ae-dialog-radius: initial;
+  --ae-dialog-shadow: initial;
+  --ae-skeleton-bg: initial;
+  --ae-eyebrow-color: initial;
+  --ae-eyebrow-letter-spacing: 0;
+  --ae-eyebrow-transform: none;
+  --ae-tile-bg: transparent;
+  --ae-tile-radius: 0;
+  --ae-tile-shadow: none;
+  --ae-empty-tile-size: initial;
+  --ae-empty-tile-radius: initial;
+  --ae-empty-tile-bg: initial;
+  --ae-empty-icon-size: initial;
+  --ae-empty-icon-gap: initial;
+  --ae-empty-text-gap: initial;
+  --ae-empty-action-gap: initial;
+  --ae-empty-description-max-width: initial;
+  --ae-empty-description-font-size: initial;
+  --ae-empty-description-line-height: initial;
+  --ae-empty-description-wrap: initial;
+  --ae-icon-stroke: 2;
+  --ae-chart-1: var(--mantine-color-gray-6);
+  --ae-chart-2: var(--mantine-color-blue-6);
+  --ae-chart-3: var(--mantine-color-cyan-6);
+  --ae-chart-4: var(--mantine-color-violet-6);
+  --ae-chart-5: var(--mantine-color-teal-6);
+  --ae-chart-6: var(--mantine-color-orange-6);
+  --ae-control-surface-bg: initial;
+  --ae-control-surface-shadow: initial;
+  --ae-control-surface-shadow-hover: initial;
+  --ae-control-ease: ease;
+  --ae-button-quiet-font-weight: 400;
+  --ae-button-disabled-bg: initial;
+  --ae-button-disabled-color: initial;
+  --ae-tint-hover-mix: 0%;
+  --ae-row-hover-bg: initial;
+  --ae-row-selected-bg: initial;
+  --ae-badge-height: initial;
+  --ae-badge-radius: initial;
+  --ae-badge-font-size: initial;
+  --ae-badge-height-xs: initial;
+  --ae-badge-radius-xs: initial;
+  --ae-badge-font-size-xs: initial;
+  --ae-progress-size: initial;
+  --ae-progress-radius: initial;
+  --ae-progress-fill: initial;
+  --ae-field-description-line-height: initial;
+  --ae-nav-link-padding: initial;
+  --ae-nav-link-min-height: initial;
+  --ae-nav-link-font-size: initial;
+  --ae-nav-link-line-height: initial;
+  --ae-nav-link-font-weight: 500;
+  --ae-nav-link-color: initial;
+  --ae-nav-link-description-color: initial;
+  --ae-nav-link-description-line-height: initial;
+  --ae-nav-link-icon-color: initial;
+  --ae-switch-width: initial;
+  --ae-switch-height: initial;
+  --ae-switch-thumb-size: initial;
+  --ae-switch-width-xs: initial;
+  --ae-switch-height-xs: initial;
+  --ae-switch-thumb-size-xs: initial;
+  --ae-switch-radius-xs: initial;
+  --ae-switch-thumb-radius-xs: initial;
+  --ae-switch-track-padding: initial;
+  --ae-switch-checked-bg: initial;
+  --ae-switch-track-bg: initial;
+  --ae-switch-thumb-shadow: initial;
+  --ae-switch-thumb-bg: initial;
+  --ae-switch-thumb-indicator-display: initial;
+  --ae-kbd-bg: initial;
+  --ae-kbd-shadow: initial;
+  --ae-kbd-color: initial;
+  --ae-kbd-radius: initial;
+  --ae-kbd-font: initial;
+  --ae-kbd-font-size: initial;
+  --ae-kbd-line-height: initial;
+  --ae-kbd-min-size: initial;
+  --ae-kbd-padding: initial;
+  --ae-kbd-display: initial;
+  --ae-tooltip-bg: initial;
+  --ae-tooltip-color: initial;
+  --ae-tooltip-shadow: initial;
+  --ae-tooltip-radius: initial;
+  --ae-tooltip-padding: initial;
+  --ae-tooltip-line-height: initial;
+  --ae-tooltip-font-weight: 400;
+  --ae-tooltip-arrow-display: initial;
+  --ae-segmented-bg: initial;
+  --ae-segmented-font-size: initial;
+  --ae-segmented-gap: initial;
+  --ae-segmented-hover-bg: initial;
+  --ae-segmented-indicator-bg: initial;
+  --ae-segmented-indicator-radius: initial;
+  --ae-segmented-indicator-shadow: initial;
+  --ae-segmented-item-shadow: initial;
+  --ae-segmented-label-line-height: initial;
+  --ae-segmented-label-padding: initial;
+  --ae-segmented-padding: initial;
+  --ae-segmented-radius: initial;
+}
+
+:global(:where(.ae-kit-reset)),
+:global(:where(.ae-kit-scales)),
 :global(:root) {
   --ae-radius: var(--mantine-radius-lg);
   --ae-message-radius: var(--ae-radius);
@@ -35,14 +213,11 @@
   --ae-column-pad-y: var(--ae-space-xl);
   --ae-surface-pad: var(--ae-space-md);
   --ae-max-width: rem(420px);
-  --ae-panel-header-height: initial;
   --ae-context-padding: rem(10px);
   --ae-user-message-x: rem(14px);
   --ae-user-message-y: rem(6px);
   --ae-column-inset: rem(16px);
   --ae-top-fade-size: rem(24px);
-  --ae-input-focus-outline: transparent;
-
   --ae-font-size-2xs: rem(10px);
   --ae-font-size-xxs: rem(11px);
   --ae-font-size-xs: var(--mantine-font-size-xs);
@@ -51,128 +226,97 @@
   --ae-font-mono: var(--mantine-font-family-monospace);
   --ae-line-height-xs: rem(16px);
   --ae-line-height-sm: rem(20px);
+  --ae-divider-width: rem(1px);
+  --ae-eyebrow-font-size: var(--ae-font-size-xs);
+  --ae-tile-size: rem(16px);
+  --ae-tile-icon-size: rem(16px);
+}
 
-  /* Keyframes are declared as :global below; these names let CSS modules reference them without re-hashing */
-  --ae-anim-shimmer: ae-shimmer;
-  --ae-anim-blink: ae-blink;
-  --ae-anim-loading-dots: ae-loading-dots;
-  --ae-anim-spin: ae-spin;
-  --ae-anim-appear: ae-appear;
-  --ae-anim-fade-in: ae-fade-in;
-  --ae-anim-glow-drift: ae-glow-drift;
-  --ae-glow-1: var(--mantine-color-pink-5);
-  --ae-glow-2: var(--mantine-color-grape-5);
-  --ae-glow-3: var(--mantine-color-cyan-4);
-  --ae-glow-4: var(--mantine-color-blue-5);
-  --ae-duration-unfold: 420ms;
-  --ae-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ae-fade-in-duration: 100ms;
-  --ae-appear-duration: 150ms;
-  --ae-appear-ease: ease-out;
-  --ae-card-border: var(--ae-tool-border);
-  --ae-card-shadow: none;
-  --ae-popover-bg: var(--ae-bg);
-  --ae-popover-border: var(--ae-border);
-  --ae-popover-shadow: none;
-  --ae-focus: var(--mantine-primary-color-filled);
-  --ae-accent: var(--mantine-primary-color-filled);
-  --ae-input-shadow:
-    0 0 0 rem(1px) alpha(var(--ae-fg), 0.1), 0 rem(1px) 0 alpha(var(--mantine-color-black), 0.05);
-
-  --ae-hover: var(--mantine-color-default-hover);
-  --ae-primary: var(--mantine-primary-color-filled);
-  --ae-primary-hover: var(--mantine-primary-color-filled-hover);
-  --ae-primary-contrast: var(--mantine-primary-color-contrast);
-  --ae-send-button-bg: var(--ae-primary);
-  --ae-send-button-color: var(--ae-primary-contrast);
-  --ae-error-border: alpha(var(--mantine-color-red-6), 0.3);
-  --ae-error-bg: alpha(var(--mantine-color-red-6), 0.1);
-  --ae-warning-border: alpha(var(--mantine-color-yellow-6), 0.35);
-  --ae-warning-bg: alpha(var(--mantine-color-yellow-6), 0.1);
+/* The light palette mirrors the reference theme (agent-ui.css); the dark one follows the Mantine dark scale, so the kit matches a dark host */
+@mixin ae-scheme-root light {
+  --ae-bg: #fff;
+  --ae-bg-secondary: #f0f0f0;
+  --ae-bg-tertiary: #f8f8f8;
+  --ae-muted: #f5f5f5;
+  --ae-fg: #1a1a1a;
+  --ae-fg-muted: #737373;
+  --ae-fg-subtle: #a3a3a3;
+  --ae-border: rgb(0, 0, 0, 0.08);
   --ae-danger: var(--mantine-color-red-text);
-  --ae-danger-fill: var(--mantine-color-red-9);
   --ae-success: var(--mantine-color-green-text);
-  --ae-warning: var(--mantine-color-orange-text);
-  --ae-info: var(--mantine-color-blue-text);
+  --ae-user-message-bg: #f5f5f5;
+  --ae-user-message-text: #1a1a1a;
+  --ae-input-bg: #fff;
+  --ae-input-border: #e4e4e7;
+  --ae-input-color: #1a1a1a;
+  --ae-input-placeholder: #a3a3a3;
+  --ae-tool-bg: #f5f5f5;
+  --ae-tool-border: rgb(0, 0, 0, 0.08);
+  --ae-tool-color: #1a1a1a;
+  --ae-tool-color-muted: #737373;
+  --ae-code-bg: #1e1e1e;
+  --ae-code-block-bg: transparent;
+  --ae-code-header-bg: var(--ae-tool-bg);
+  --ae-code-color: var(--mantine-color-text);
+  --ae-icon-idle: #a3a3a3;
+  --ae-terminal-prompt: #d97706;
+  --ae-diff-added-bg: rgb(34, 197, 94, 0.1);
+  --ae-diff-added-border: rgb(34, 197, 94, 0.5);
+  --ae-diff-added-text: #15803d;
+  --ae-diff-removed-bg: rgb(239, 68, 68, 0.1);
+  --ae-diff-removed-border: rgb(239, 68, 68, 0.5);
+  --ae-diff-removed-text: #dc2626;
+  --ae-diff-added-highlight: rgb(34, 197, 94, 0.3);
+  --ae-diff-removed-highlight: rgb(239, 68, 68, 0.25);
+  --ae-diff-added-line: rgb(74, 190, 122);
+  --ae-diff-removed-line: rgb(232, 72, 56);
+  --ae-shimmer-highlight: rgb(255, 255, 255, 0.82);
+  --ae-scrim: rgb(0, 0, 0, 0.16);
+}
 
-  /* The light palette mirrors the reference theme (agent-ui.css); the dark one follows the Mantine dark scale, so the kit matches a dark host */
-  @mixin light-root {
-    --ae-bg: #fff;
-    --ae-bg-secondary: #f0f0f0;
-    --ae-bg-tertiary: #f8f8f8;
-    --ae-muted: #f5f5f5;
-    --ae-fg: #1a1a1a;
-    --ae-fg-muted: #737373;
-    --ae-fg-subtle: #a3a3a3;
-    --ae-border: rgb(0, 0, 0, 0.08);
-    --ae-user-message-bg: #f5f5f5;
-    --ae-user-message-text: #1a1a1a;
-    --ae-input-bg: #fff;
-    --ae-input-border: #e4e4e7;
-    --ae-input-color: #1a1a1a;
-    --ae-input-placeholder: #a3a3a3;
-    --ae-tool-bg: #f5f5f5;
-    --ae-tool-border: rgb(0, 0, 0, 0.08);
-    --ae-tool-color: #1a1a1a;
-    --ae-tool-color-muted: #737373;
-    --ae-code-bg: #1e1e1e;
-    --ae-code-block-bg: transparent;
-    --ae-code-header-bg: var(--ae-tool-bg);
-    --ae-code-color: var(--mantine-color-text);
-    --ae-icon-idle: #a3a3a3;
-    --ae-terminal-prompt: #d97706;
-    --ae-diff-added-bg: rgb(34, 197, 94, 0.1);
-    --ae-diff-added-border: rgb(34, 197, 94, 0.5);
-    --ae-diff-added-text: #15803d;
-    --ae-diff-removed-bg: rgb(239, 68, 68, 0.1);
-    --ae-diff-removed-border: rgb(239, 68, 68, 0.5);
-    --ae-diff-removed-text: #dc2626;
-    --ae-diff-added-highlight: rgb(34, 197, 94, 0.3);
-    --ae-diff-removed-highlight: rgb(239, 68, 68, 0.25);
-    --ae-shimmer-highlight: rgb(255, 255, 255, 0.82);
-    --ae-scrim: rgb(0, 0, 0, 0.16);
-  }
-
-  @mixin dark-root {
-    --ae-bg: var(--mantine-color-body);
-    --ae-bg-secondary: var(--mantine-color-dark-5);
-    --ae-bg-tertiary: var(--mantine-color-dark-6);
-    --ae-muted: var(--mantine-color-dark-6);
-    --ae-fg: var(--mantine-color-text);
-    --ae-fg-muted: var(--mantine-color-dark-2);
-    --ae-fg-subtle: var(--mantine-color-dark-3);
-    --ae-border: var(--mantine-color-dark-5);
-    --ae-user-message-bg: var(--mantine-color-dark-6);
-    --ae-user-message-text: var(--mantine-color-text);
-    --ae-input-bg: var(--mantine-color-dark-6);
-    --ae-input-border: var(--mantine-color-dark-4);
-    --ae-input-color: var(--mantine-color-text);
-    --ae-input-placeholder: var(--mantine-color-dark-3);
-    --ae-tool-bg: var(--mantine-color-dark-6);
-    --ae-tool-border: var(--mantine-color-dark-5);
-    --ae-tool-color: var(--mantine-color-text);
-    --ae-tool-color-muted: var(--mantine-color-dark-2);
-    --ae-code-bg: var(--mantine-color-dark-6);
-    --ae-code-block-bg: var(--mantine-color-dark-6);
-    --ae-code-header-bg: color-mix(
-      in srgb,
-      var(--mantine-color-dark-6) 60%,
-      var(--mantine-color-dark-5)
-    );
-    --ae-code-color: var(--mantine-color-dark-0);
-    --ae-icon-idle: var(--mantine-color-dark-3);
-    --ae-terminal-prompt: #fbbf24;
-    --ae-diff-added-bg: rgb(34, 197, 94, 0.15);
-    --ae-diff-added-border: rgb(34, 197, 94, 0.4);
-    --ae-diff-added-text: #4ade80;
-    --ae-diff-removed-bg: rgb(239, 68, 68, 0.15);
-    --ae-diff-removed-border: rgb(239, 68, 68, 0.4);
-    --ae-diff-removed-text: #f87171;
-    --ae-diff-added-highlight: rgb(34, 197, 94, 0.35);
-    --ae-diff-removed-highlight: rgb(239, 68, 68, 0.35);
-    --ae-shimmer-highlight: var(--mantine-color-white);
-    --ae-scrim: rgb(0, 0, 0, 0.5);
-  }
+@mixin ae-scheme-root dark {
+  --ae-bg: var(--mantine-color-body);
+  --ae-bg-secondary: var(--mantine-color-dark-5);
+  --ae-bg-tertiary: var(--mantine-color-dark-6);
+  --ae-muted: var(--mantine-color-dark-6);
+  --ae-fg: var(--mantine-color-text);
+  --ae-fg-muted: var(--mantine-color-dark-2);
+  --ae-fg-subtle: var(--mantine-color-dark-3);
+  --ae-border: var(--mantine-color-dark-5);
+  --ae-danger: var(--mantine-color-red-text);
+  --ae-success: var(--mantine-color-green-text);
+  --ae-user-message-bg: var(--mantine-color-dark-6);
+  --ae-user-message-text: var(--mantine-color-text);
+  --ae-input-bg: var(--mantine-color-dark-6);
+  --ae-input-border: var(--mantine-color-dark-4);
+  --ae-input-color: var(--mantine-color-text);
+  --ae-input-placeholder: var(--mantine-color-dark-3);
+  --ae-tool-bg: var(--mantine-color-dark-6);
+  --ae-tool-border: var(--mantine-color-dark-5);
+  --ae-tool-color: var(--mantine-color-text);
+  --ae-tool-color-muted: var(--mantine-color-dark-2);
+  --ae-code-bg: var(--mantine-color-dark-6);
+  --ae-code-block-bg: var(--mantine-color-dark-6);
+  --ae-code-header-bg: color-mix(
+    in srgb,
+    var(--mantine-color-dark-6) 60%,
+    var(--mantine-color-dark-5)
+  );
+  --ae-code-color: var(--mantine-color-dark-0);
+  --ae-icon-idle: var(--mantine-color-dark-3);
+  --ae-terminal-prompt: #fbbf24;
+  --ae-diff-added-bg: rgb(34, 197, 94, 0.15);
+  --ae-diff-added-border: rgb(34, 197, 94, 0.4);
+  --ae-diff-added-text: #4ade80;
+  --ae-diff-removed-bg: rgb(239, 68, 68, 0.15);
+  --ae-diff-removed-border: rgb(239, 68, 68, 0.4);
+  --ae-diff-removed-text: #f87171;
+  --ae-diff-added-highlight: rgb(34, 197, 94, 0.35);
+  --ae-diff-removed-highlight: rgb(239, 68, 68, 0.35);
+  --ae-diff-added-line: rgb(74, 222, 128);
+  --ae-diff-removed-line: rgb(248, 113, 113);
+  --ae-shimmer-highlight: var(--mantine-color-white);
+  --ae-scrim: rgb(0, 0, 0, 0.5);
 }
 
 :global(.ae-overlay-inner) {
@@ -244,32 +388,134 @@
   }
 }
 
-:global(.ae-look-clean) {
+:global(.ae-look-modern) {
+  --ae-tool-call-header-min-height: rem(44px);
+  --ae-tool-call-header-padding: 0 rem(14px);
+  --ae-tool-call-header-font-size: var(--ae-font-size-sm);
+  --ae-tool-call-header-line-height: var(--ae-line-height-sm);
   --ae-anim-appear: ae-appear-soft;
   --ae-appear-duration: 380ms;
   --ae-appear-ease: var(--ae-ease);
   --ae-card-border: transparent;
   --ae-popover-border: transparent;
-  --ae-control-radius: rem(7px);
+  --mantine-font-size-sm: rem(13px);
+  --mantine-line-height-sm: calc(20 / 13);
+  --ae-font-size-sm: var(--mantine-font-size-sm);
+  --ae-control-radius: rem(6px);
   --ae-row-radius: rem(5px);
+  --ae-field-radius: calc(var(--ae-row-radius) + rem(3px));
+  --ae-menu-item-radius: var(--ae-control-radius);
   --ae-notice-radius: var(--ae-tool-radius);
-  --mantine-primary-color-filled: var(--ae-clean-ink);
-  --mantine-primary-color-filled-hover: var(--ae-clean-ink-hover);
-  --mantine-primary-color-contrast: var(--ae-clean-on-ink);
-  --ae-primary: var(--ae-clean-ink);
-  --ae-primary-hover: var(--ae-clean-ink-hover);
-  --ae-primary-contrast: var(--ae-clean-on-ink);
-  --ae-send-button-bg: var(--ae-clean-ink);
-  --ae-send-button-color: var(--ae-clean-on-ink);
+  --ae-control-height-xs: rem(24px);
+  --ae-control-height-sm: rem(28px);
+  --ae-control-height-md: rem(32px);
+  --ae-accent: var(--ae-modern-accent);
+  --ae-accent-text: var(--ae-modern-accent-text);
+  --ae-accent-contrast: var(--ae-modern-on-accent);
+  --ae-divider-width: 0.5px;
+  --ae-dialog-radius: calc(var(--ae-tool-radius) + rem(4px));
+  --ae-field-label-font-size: var(--ae-font-size-sm);
+  --ae-field-label-line-height: var(--ae-line-height-sm);
+  --ae-field-label-gap: rem(6px);
+  --ae-eyebrow-font-size: var(--ae-font-size-2xs);
+  --ae-eyebrow-letter-spacing: 0.5px;
+  --ae-eyebrow-transform: uppercase;
+  --ae-tile-size: rem(24px);
+  --ae-tile-radius: rem(6px);
+  --ae-tile-bg: var(--ae-tool-bg);
+  --ae-tile-icon-size: rem(13px);
+  --ae-empty-tile-size: rem(42px);
+  --ae-empty-tile-radius: var(--ae-tool-radius);
+  --ae-empty-tile-bg: var(--ae-chip-bg);
+  --ae-empty-icon-size: rem(18px);
+  --ae-empty-icon-gap: rem(16px);
+  --ae-empty-text-gap: rem(4px);
+  --ae-empty-action-gap: rem(14px);
+  --ae-empty-description-max-width: rem(430px);
+  --ae-empty-description-font-size: var(--ae-font-size-sm);
+  --ae-empty-description-line-height: var(--ae-line-height-sm);
+  --ae-empty-description-wrap: balance;
+  --ae-icon-stroke: 1.5;
+  --ae-control-surface-bg: var(--ae-tool-bg);
+  --ae-control-surface-shadow: var(--ae-card-shadow);
+  --ae-control-surface-shadow-hover: var(--ae-field-shadow-hover);
+  --ae-control-ease: var(--ae-ease);
+  --ae-button-quiet-font-weight: 500;
+  --ae-button-disabled-bg: var(--ae-modern-ink);
+  --ae-button-disabled-color: var(--ae-modern-on-ink);
+  --ae-tint-hover-mix: 6%;
+  --ae-row-hover-bg: var(--ae-hover);
+  --ae-badge-height: rem(20px);
+  --ae-badge-radius: rem(5px);
+  --ae-badge-font-size: var(--ae-font-size-xs);
+  --ae-badge-height-xs: rem(18px);
+  --ae-badge-radius-xs: rem(4px);
+  --ae-badge-font-size-xs: var(--ae-font-size-xxs);
+  --ae-progress-size: rem(6px);
+  --ae-progress-radius: rem(3px);
+  --ae-progress-fill: var(--ae-accent);
+  --ae-field-description-line-height: var(--ae-line-height-xs);
+  --ae-eyebrow-color: var(--ae-fg-muted);
+  --ae-nav-link-padding: rem(4px) rem(8px);
+  --ae-nav-link-min-height: var(--ae-control-height-md);
+  --ae-nav-link-font-size: var(--ae-font-size-sm);
+  --ae-nav-link-line-height: var(--ae-line-height-sm);
+  --ae-nav-link-font-weight: 400;
+  --ae-nav-link-color: var(--ae-fg);
+  --ae-nav-link-description-color: var(--ae-fg-muted);
+  --ae-nav-link-description-line-height: var(--ae-line-height-xs);
+  --ae-nav-link-icon-color: var(--ae-icon-idle);
+  --ae-switch-width: rem(31px);
+  --ae-switch-height: rem(18px);
+  --ae-switch-thumb-size: rem(14px);
+  --ae-switch-width-xs: rem(26px);
+  --ae-switch-height-xs: rem(16px);
+  --ae-switch-thumb-size-xs: rem(12px);
+  --ae-switch-radius-xs: rem(5px);
+  --ae-switch-thumb-radius-xs: rem(3.5px);
+  --ae-switch-track-padding: rem(2px);
+  --ae-switch-checked-bg: var(--ae-accent);
+  --ae-switch-thumb-bg: var(--mantine-color-white);
+  --ae-switch-thumb-indicator-display: none;
+  --ae-kbd-bg: transparent;
+  --ae-kbd-color: var(--ae-fg-muted);
+  --ae-kbd-radius: rem(5px);
+  --ae-kbd-font: var(--mantine-font-family);
+  --ae-kbd-font-size: var(--ae-font-size-xxs);
+  --ae-kbd-line-height: rem(20px);
+  --ae-kbd-min-size: rem(20px);
+  --ae-kbd-padding: 0 rem(5px);
+  --ae-kbd-display: inline-block;
+  --ae-tooltip-radius: var(--ae-control-radius);
+  --ae-tooltip-padding: rem(2px) rem(8px);
+  --ae-tooltip-line-height: rem(20px);
+  --ae-tooltip-font-weight: 500;
+  --ae-tooltip-arrow-display: none;
+  --ae-segmented-padding: 0;
+  --ae-segmented-gap: rem(8px);
+  --ae-segmented-radius: var(--ae-control-radius);
+  --ae-segmented-indicator-radius: var(--ae-control-radius);
+  --ae-segmented-font-size: var(--ae-font-size-sm);
+  --ae-segmented-label-line-height: var(--ae-line-height-sm);
+  --ae-segmented-label-padding: rem(4px) rem(10px);
+  --ae-segmented-hover-bg: var(--ae-hover);
+  --mantine-primary-color-filled: var(--ae-modern-ink);
+  --mantine-primary-color-filled-hover: var(--ae-modern-ink-hover);
+  --mantine-primary-color-contrast: var(--ae-modern-on-ink);
+  --ae-primary: var(--ae-modern-ink);
+  --ae-primary-hover: var(--ae-modern-ink-hover);
+  --ae-primary-contrast: var(--ae-modern-on-ink);
+  --ae-send-button-bg: var(--ae-modern-ink);
+  --ae-send-button-color: var(--ae-modern-on-ink);
 
   @mixin light {
-    --ae-clean-ink: rgb(0, 0, 0, 0.88);
-    --ae-clean-ink-hover: rgb(0, 0, 0, 0.78);
-    --ae-clean-on-ink: var(--mantine-color-white);
+    --ae-modern-ink: rgb(0, 0, 0, 0.88);
+    --ae-modern-ink-hover: rgb(0, 0, 0, 0.78);
+    --ae-modern-on-ink: var(--mantine-color-white);
     --ae-fg: rgb(0, 0, 0, 0.88);
     --ae-fg-muted: rgb(0, 0, 0, 0.61);
     --ae-fg-subtle: rgb(0, 0, 0, 0.45);
-    --ae-input-placeholder: rgb(0, 0, 0, 0.3);
+    --ae-input-placeholder: rgb(0, 0, 0, 0.36);
     --ae-border: rgb(0, 0, 0, 0.08);
     --ae-tool-border: rgb(0, 0, 0, 0.08);
     --ae-input-border: rgb(0, 0, 0, 0.08);
@@ -298,30 +544,53 @@
     --ae-popover-shadow:
       0 0 0 0.5px rgb(0, 0, 0, 0.08), 0 rem(8px) rem(24px) rem(-6px) rgb(0, 0, 0, 0.14),
       0 rem(2px) rem(6px) rem(-2px) rgb(0, 0, 0, 0.06);
-    --ae-input-shadow:
-      0 0 0 0.5px rgb(0, 0, 0, 0.08), 0 rem(1px) rem(2px) rgb(0, 0, 0, 0.05),
-      0 rem(4px) rem(12px) rem(-4px) rgb(0, 0, 0, 0.06);
+    --ae-input-shadow: 0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(2px) rgb(0, 0, 0, 0.05);
     --ae-chip-bg: rgb(0, 0, 0, 0.045);
     --ae-chip-edge: rgb(0, 0, 0, 0.06);
     --ae-field-shadow:
-      0 0 0 0.5px rgb(0, 0, 0, 0.08), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1),
+      0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1),
       0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.05);
     --ae-field-shadow-hover:
-      0 0 0 0.5px rgb(0, 0, 0, 0.13), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.12),
+      0 0 0 0.5px rgb(0, 0, 0, 0.12), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.12),
       0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.06);
     --ae-field-shadow-focus:
-      0 0 0 rem(1px) rgb(0, 0, 0, 0.28), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.06);
+      0 0 0 rem(2px) var(--ae-focus), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.06);
     --ae-field-danger-edge: rgb(240, 68, 56, 0.55);
+    --ae-segmented-indicator-bg: rgb(0, 0, 0, 0.06);
+    --ae-segmented-item-shadow: inset 0 0 0 0.5px rgb(0, 0, 0, 0.06);
+    --ae-modern-accent: rgb(0, 96, 226, 0.765);
+    --ae-modern-accent-text: rgb(0, 112, 214);
+    --ae-modern-on-accent: var(--mantine-color-white);
+    --ae-fg-faint: rgb(0, 0, 0, 0.3);
+    --ae-divider: rgb(0, 0, 0, 0.06);
+    --ae-dialog-shadow:
+      0 0 0 0.5px rgb(0, 0, 0, 0.1), 0 rem(24px) rem(48px) rem(-12px) rgb(0, 0, 0, 0.22),
+      0 rem(4px) rem(12px) rem(-4px) rgb(0, 0, 0, 0.06);
+    --ae-skeleton-bg: rgb(0, 0, 0, 0.06);
+    --ae-tile-shadow: 0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1);
+    --ae-chart-1: rgb(0, 96, 226, 0.765);
+    --ae-chart-2: rgb(0, 96, 226, 0.5);
+    --ae-chart-3: rgb(0, 96, 226, 0.26);
+    --ae-chart-4: rgb(166, 81, 240, 0.8);
+    --ae-chart-5: rgb(30, 138, 79, 0.72);
+    --ae-chart-6: rgb(0, 0, 0, 0.3);
+    --ae-row-selected-bg: rgb(0, 0, 0, 0.06);
+    --ae-switch-track-bg: rgb(0, 0, 0, 0.12);
+    --ae-switch-thumb-shadow: 0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.16);
+    --ae-kbd-shadow: inset 0 0 0 0.5px rgb(0, 0, 0, 0.1);
+    --ae-tooltip-bg: var(--ae-popover-bg);
+    --ae-tooltip-color: var(--ae-fg);
+    --ae-tooltip-shadow: var(--ae-popover-shadow);
   }
 
   @mixin dark {
-    --ae-clean-ink: rgb(255, 255, 255, 0.9);
-    --ae-clean-ink-hover: rgb(255, 255, 255, 0.8);
-    --ae-clean-on-ink: rgb(22, 22, 24);
+    --ae-modern-ink: rgb(255, 255, 255, 0.9);
+    --ae-modern-ink-hover: rgb(255, 255, 255, 0.8);
+    --ae-modern-on-ink: rgb(22, 22, 24);
     --ae-fg: rgb(255, 255, 255, 0.9);
     --ae-fg-muted: rgb(255, 255, 255, 0.62);
     --ae-fg-subtle: rgb(255, 255, 255, 0.46);
-    --ae-input-placeholder: rgb(255, 255, 255, 0.3);
+    --ae-input-placeholder: rgb(255, 255, 255, 0.36);
     --ae-border: rgb(255, 255, 255, 0.14);
     --ae-tool-border: rgb(255, 255, 255, 0.14);
     --ae-input-border: rgb(255, 255, 255, 0.14);
@@ -351,19 +620,46 @@
     --ae-chip-bg: rgb(255, 255, 255, 0.07);
     --ae-chip-edge: rgb(255, 255, 255, 0.08);
     --ae-field-shadow:
-      0 0 0 0.5px rgb(255, 255, 255, 0.14), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+      0 0 0 0.5px rgb(255, 255, 255, 0.1), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
     --ae-field-shadow-hover:
       0 0 0 0.5px rgb(255, 255, 255, 0.2), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
     --ae-field-shadow-focus:
-      0 0 0 rem(1px) rgb(255, 255, 255, 0.3), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+      0 0 0 rem(2px) var(--ae-focus), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
     --ae-field-danger-edge: rgb(255, 107, 95, 0.5);
+    --ae-segmented-indicator-bg: rgb(255, 255, 255, 0.08);
+    --ae-segmented-item-shadow: inset 0 0 0 0.5px rgb(255, 255, 255, 0.08);
+    --ae-modern-accent: rgb(79, 176, 254);
+    --ae-modern-accent-text: rgb(79, 176, 254);
+    --ae-modern-on-accent: rgb(22, 22, 24);
+    --ae-fg-faint: rgb(255, 255, 255, 0.3);
+    --ae-divider: rgb(255, 255, 255, 0.08);
+    --ae-dialog-shadow:
+      0 0 0 0.5px rgb(255, 255, 255, 0.12), 0 rem(24px) rem(48px) rem(-12px) rgb(0, 0, 0, 0.7),
+      0 rem(4px) rem(12px) rem(-4px) rgb(0, 0, 0, 0.4);
+    --ae-skeleton-bg: rgb(255, 255, 255, 0.09);
+    --ae-tile-shadow: 0 0 0 0.5px rgb(255, 255, 255, 0.1), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+    --ae-chart-1: rgb(79, 176, 254, 0.765);
+    --ae-chart-2: rgb(79, 176, 254, 0.5);
+    --ae-chart-3: rgb(79, 176, 254, 0.26);
+    --ae-chart-4: rgb(201, 162, 245, 0.8);
+    --ae-chart-5: rgb(125, 207, 159, 0.72);
+    --ae-chart-6: rgb(255, 255, 255, 0.3);
+    --ae-row-selected-bg: rgb(255, 255, 255, 0.08);
+    --ae-diff-added-bg: rgb(34, 197, 94, 0.08);
+    --ae-diff-removed-bg: rgb(239, 68, 68, 0.08);
+    --ae-switch-track-bg: rgb(255, 255, 255, 0.16);
+    --ae-switch-thumb-shadow: 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
+    --ae-kbd-shadow: inset 0 0 0 0.5px rgb(255, 255, 255, 0.12);
+    --ae-tooltip-bg: var(--ae-popover-bg);
+    --ae-tooltip-color: var(--ae-fg);
+    --ae-tooltip-shadow: var(--ae-popover-shadow);
   }
 
   @media (prefers-reduced-motion: reduce) {
     --ae-anim-appear: ae-fade-in;
   }
 
-  & :focus-visible {
+  & :focus-visible:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
     outline-color: var(--ae-focus);
   }
 }

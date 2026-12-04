@@ -10,9 +10,14 @@ StatusBadge shows one status vocabulary for servers, agents, tasks and tools: id
 
 - The state of a server, agent, task or tool from one shared set: idle, pending, running, success, warning, error, disabled, needs-auth
 - Status in lists and headers where all entities should read the same way
+- One colored badge at the end of a row, next to a name and a second line
 
 ### When not to use
 
+- A count of items, such as unread or `99+` – use Mantine `Badge` with `circle`
+- A label of a kind or a plan, such as Beta or Pro – use Mantine `Badge`
+- A chip that can be clicked or removed – use Mantine `Chip` or `Pill`; the status badge is not interactive
+- A step or a tool call inside a transcript row, where a background would be too heavy – use `StatusMark`
 - Background task state with elapsed time – use `TaskStatusPill`
 - The agent's live activity in the chat – use `AgentStatus`
 
@@ -34,7 +39,7 @@ export function Example() {
 
 ### Notes
 
-Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, an icon and a default label; `pending` and `running` show a loader. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. `variant="dot"` fits dense rows.
+Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws a dot with a halo for `running`, a still dot for `pending`, `warning` and `needs-auth`, only the word for `success` and `error`, and keeps the icon for `idle` and `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and puts the label into `title` so a cut label can still be read.
 
 ### Examples
 
@@ -56,7 +61,40 @@ export function Example() {
 #### In rows
 
 ```tsx
-<StatusBadge status="error" label="Failed to start" variant="dot" />
+<Group justify="space-between" wrap="nowrap" gap="sm">
+  <Box miw={0} flex={1}>
+    <Text size="sm" fw={500} truncate>Sync invoices to billing</Text>
+    <Text size="xs" c="dimmed" truncate>Started 2 min ago</Text>
+  </Box>
+  <Box maw="45%" flex="none">
+    <StatusBadge status="running" label="Running" />
+  </Box>
+</Group>
+```
+
+#### Dense rows with the dot variant
+
+```tsx
+<StatusBadge status="error" label="Failed" variant="dot" />
+```
+
+#### Sizes, counts and long labels
+
+```tsx
+<StatusBadge status="running" size="xs" label="xs" />
+<StatusBadge status="success" label="Connected" withIcon={false} />
+<StatusBadge status="success" label="3 connected" />
+<Box w={150}>
+  <StatusBadge status="error" label="Failed to start the language server" />
+</Box>
+```
+
+#### A status that changes
+
+```tsx
+<Group role="status" aria-live="polite">
+  <StatusBadge status={status} label={label} />
+</Group>
 ```
 
 ### Props
@@ -67,26 +105,41 @@ export function Example() {
 | label | `string` |  | Overrides the default English label of the status |
 | variant | `'badge' \| 'dot'` | `'badge'` | `badge` renders a Mantine `Badge`, `dot` renders a colored dot with text, `badge` by default |
 | size | `MantineSize` | `'sm'` | Badge and text size, `sm` by default |
-| withIcon | `boolean` | `true` | Shows the status icon, or a loader for `pending` and `running`, `true` by default |
+| withIcon | `boolean` | `true` | Shows the sign of the status: an icon, a dot or a loader for `pending` and `running`, `true` by default |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
+| ref | `React.Ref<HTMLDivElement>` |  | Ref of the root element |
 
 ### Accessibility
 
 - The status is always written out as text, not only shown by color
-- Icons and loaders are `aria-hidden`; the text carries the meaning
+- Icons, dots and loaders are `aria-hidden`; the text carries the meaning
+- The badge is not interactive and never takes focus
+- A change of status is not announced by the badge itself: wrap the place where it changes in `role="status"` or announce it with `VisuallyHiddenStatus`
+- The label is repeated in `title`, so a label cut with an ellipsis can be read on hover; pass `title` to replace it
+- In forced colors the dot is drawn in the text color of the system
 
 ### Motion
 
-- `pending` and `running` show a spinning Mantine `Loader`; turn it off with `withIcon={false}`
+- Default look: `pending` and `running` show a spinning Mantine `Loader`
+- Modern look: `running` shows a dot with a halo that grows from 1 to 2.6 and fades from 50% to nothing, once in 1.8s on `--ae-ease`, without end; `pending` is a still dot
+- With `prefers-reduced-motion` the halo is removed and the loader stops; the dot and the word stay
+- A change of status switches at once, without a transition
+- Keep one live badge per row and do not put a spinner next to it
+- `withIcon={false}` removes the sign and with it the movement
 
 ### Responsive behavior
 
-- The `dot` variant cuts long labels with an ellipsis
-- Colors follow the Mantine theme of the nearest `AiKitProvider`, in light and dark
+- Both variants cut a long label with an ellipsis when the parent limits their width; give the badge a wrapper with `max-width` and the name next to it `min-width: 0`
+- The height of the badge comes from the theme: 20px in the default look and 18px in Modern, at any `size`; `size` changes the icon of the badge and the text and dot of the `dot` variant
+- Digits are tabular, so a label with a count does not change width when the count does
+- Colors follow the tokens of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Map your own states to the shared `status` values instead of passing colors
-- Use `label` to translate or rename a status; the color and icon stay
-- Use `variant="dot"` in dense rows and the default `badge` in headers
+- Use `label` to translate or rename a status; the color and the sign stay
+- Use `variant="dot"` in dense rows and the default `badge` in headers and at the end of a list row
+- Put one colored badge in a row; do not pair it with a spinner in the same row
+- Drive `status` from real events of the server or the task, not from a timer
+- Announce a change of status in the container (`role="status"`), the badge does not do it

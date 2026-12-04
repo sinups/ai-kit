@@ -20,15 +20,17 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--ae-subagent-tool-list-gap, 0px);
+  padding: var(--ae-subagent-tool-list-padding, 0);
 
   &[data-multi] {
-    gap: rem(8px);
+    gap: var(--ae-subagent-tool-list-gap, rem(8px));
   }
 
   &[data-stream] {
     overflow-y: auto;
-    max-height: rem(120px);
+    max-height: var(--ae-subagent-tool-stream-max-height, rem(120px));
+    padding: var(--ae-subagent-tool-list-padding-stream, var(--ae-subagent-tool-list-padding, 0));
   }
 }
 
@@ -36,5 +38,32 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
-  color: alpha(var(--ae-fg-muted), 0.6);
+  color: var(--ae-subagent-tool-elapsed-color, alpha(var(--ae-fg-muted), 0.6));
+}
+
+:global(.ae-look-modern) {
+  --ae-subagent-tool-elapsed-color: var(--ae-fg-muted);
+  --ae-subagent-tool-list-gap: rem(8px);
+  --ae-subagent-tool-list-padding: rem(6px) 0 rem(2px);
+  --ae-subagent-tool-list-padding-stream: rem(6px) rem(1px) rem(2px);
+  --ae-subagent-tool-stream-max-height: calc(rem(44px) * 3 + rem(8px) * 2 + rem(8px));
+
+  &
+    .list
+    > *:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-tool-row-base-icon-size: rem(16px);
+    --ae-tool-row-base-gap: rem(10px);
+
+    flex-shrink: 0;
+    min-height: rem(44px);
+    padding: 0 rem(14px);
+    justify-content: center;
+    border-radius: var(--ae-tool-radius);
+    background-color: var(--ae-tool-bg);
+    box-shadow: var(--ae-card-shadow);
+  }
 }

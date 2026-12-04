@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { act } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import type { ElicitationRequestedSchema } from './elicitation-schema';
 import { ElicitationForm } from './ElicitationForm';
@@ -21,6 +21,16 @@ describe('elicitation/ElicitationForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(screen.getByText('Required')).toBeInTheDocument();
     expect(onAccept).not.toHaveBeenCalled();
+  });
+
+  it('moves focus to the first invalid field after a failed submit', async () => {
+    render(<ElicitationForm message="Who are you?" requestedSchema={SCHEMA} />);
+
+    screen.getByRole('button', { name: 'Submit' }).focus();
+    await act(async () => {
+      await userEvent.keyboard('{Enter}');
+    });
+    expect(document.activeElement).toBe(screen.getByLabelText(/Name/));
   });
 
   it('validates a field on blur', async () => {
@@ -115,6 +125,27 @@ describe('elicitation/ElicitationForm', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     await userEvent.click(link);
     expect(onAccept).toHaveBeenCalledWith({});
+  });
+
+  it('announces the decision and keeps focus inside the card', async () => {
+    render(<ElicitationForm message="Continue?" requestedSchema={SCHEMA} onDecline={() => {}} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('Declined');
+    expect(document.activeElement).toBe(status);
+  });
+
+  it('moves focus to the decision after a keyboard submit', async () => {
+    const onAccept = jest.fn();
+    render(<ElicitationForm message="Who?" requestedSchema={SCHEMA} onAccept={onAccept} />);
+
+    await userEvent.type(screen.getByLabelText(/Name/), 'Ada');
+    await act(async () => {
+      await userEvent.keyboard('{Enter}');
+    });
+    expect(document.activeElement).toBe(screen.getByRole('status'));
+    expect(onAccept).toHaveBeenCalledWith({ name: 'Ada', notify: false });
   });
 
   it('hides the open button for non-http links', () => {

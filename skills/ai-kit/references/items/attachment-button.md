@@ -57,6 +57,7 @@ Render the round plus attachment trigger used by InputBar. Use onClick to open y
 | onClick | `() => void` |  |  |
 | icon | `AttachmentButtonIcon \| React.ReactNode` | `'plus'` | Icon to render inside the button. - `'plus'` (default): a `+` glyph, matches the generic "add something" affordance. - `'paperclip'`: a paperclip glyph, matches the more literal "attach file" affordance. - Any ReactNode fully overrides the icon; built-in sizing and color apply only to presets. |
 | labels | `Partial<AttachmentButtonLabels>` |  | Overrides of the default English labels |
+| disabled | `boolean` |  | Turns the button off, for example while the composer is disabled |
 | className | `string` |  |  |
 | style | `React.CSSProperties` |  |  |
 
@@ -68,14 +69,16 @@ Render the round plus attachment trigger used by InputBar. Use onClick to open y
 
 - A real button labeled by `labels.attach`, `Attach` by default
 - The icon carries no text, so translate `labels.attach` with the rest of the UI
+- `disabled` turns it off and takes it out of the Tab order
 
 ### Motion
 
-- Hover fades the background over 150 ms; nothing moves
+- Hover fades the background over 150 ms; in the Modern look pressing scales it to 97 % over 120 ms on `--ae-ease`, which stops with `prefers-reduced-motion`
 
 ### Responsive behavior
 
-- Round, at the control height of the kit
+- Round in Default, a rounded square of the field radius in the Modern look, at the control height of the kit
+- On touch screens it answers in a 40 px area while keeping its size
 - Colors follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

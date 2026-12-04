@@ -1,12 +1,142 @@
-.spoilerControl {
-  font-size: var(--ae-font-size-sm);
+.card {
+  border: rem(1px) solid var(--ae-card-border);
+  border-radius: var(--ae-tool-radius);
+  background-color: var(--ae-plan-approval-bg, var(--ae-bg));
+  box-shadow: var(--ae-card-shadow);
+  color: var(--ae-fg);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4px);
+  padding: var(--ae-plan-approval-header-padding, rem(8px) rem(12px) rem(6px));
+}
+
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--ae-plan-approval-icon-size, rem(14px));
+  height: var(--ae-plan-approval-icon-size, rem(14px));
+}
+
+.card .metaText {
+  font-family: var(--ae-plan-approval-meta-font-family, var(--mantine-font-family-monospace));
+}
+
+.card .title {
+  font-size: var(--ae-plan-approval-title-font-size, var(--ae-font-size-sm));
+  font-weight: 500;
+  line-height: var(--ae-plan-approval-title-line-height, var(--mantine-line-height-sm));
+  overflow-wrap: anywhere;
+}
+
+.body {
+  padding: var(--ae-plan-approval-body-padding, 0 rem(12px) rem(8px));
+  overflow-wrap: anywhere;
+}
+
+.spoiler {
+  &[data-has-spoiler]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: rem(40px);
+    background: linear-gradient(to bottom, transparent, var(--ae-plan-approval-bg, var(--ae-bg)));
+    pointer-events: none;
+    transition: opacity 240ms var(--ae-ease);
+  }
+
+  &[data-open]::after {
+    opacity: 0;
+  }
+
+  @media (pointer: coarse) {
+    &[data-has-spoiler] {
+      margin-bottom: rem(40px);
+    }
+  }
+}
+
+.card .spoilerContent {
+  transition-timing-function: var(--ae-ease);
+}
+
+.card .spoilerControl {
+  color: var(--ae-plan-approval-toggle-color, var(--mantine-color-anchor));
+  font-size: var(--ae-plan-approval-toggle-font-size, var(--ae-font-size-sm));
+
+  @media (pointer: coarse) {
+    height: rem(40px);
+  }
+}
+
+.footer {
+  padding: var(--ae-plan-approval-footer-padding, rem(8px));
+  border-top: var(--ae-plan-approval-footer-border-top, rem(1px) solid var(--ae-border));
+  container-type: inline-size;
+}
+
+.footerSlide {
+  &[data-sliding] {
+    overflow: clip;
+    overflow-clip-margin: rem(8px);
+    transition: height 280ms var(--ae-ease);
+  }
+}
+
+.footerContent {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6px);
+}
+
+.appear {
+  animation: plan-approval-in 260ms var(--ae-ease) backwards;
+}
+
+.card .actions {
+  gap: var(--ae-plan-approval-actions-gap, rem(6px));
+}
+
+.card .actions[data-stack] {
+  margin-inline-start: var(--ae-plan-approval-actions-offset, 0);
+}
+
+.card .action {
+  height: var(--ae-plan-approval-action-height, var(--ae-control-height-xs));
+  padding-inline: var(--ae-plan-approval-action-padding-x, var(--button-padding-x));
+  font-size: var(--ae-plan-approval-action-font-size, var(--ae-font-size-xs));
+}
+
+.card .quiet.quiet {
+  color: var(--ae-plan-approval-quiet-color, var(--ae-fg-muted));
+
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [data-disabled])) {
+      background-color: var(
+        --ae-plan-approval-quiet-hover-bg,
+        var(--button-hover, var(--mantine-primary-color-filled-hover))
+      );
+      color: var(--ae-fg);
+    }
+  }
+}
+
+.result {
+  border-radius: var(--ae-control-radius);
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(4px);
+  }
 }
 
 .note {
   padding-inline-start: rem(10px);
   border-inline-start: rem(2px) solid var(--ae-info);
 
-  &[data-tone='danger'] {
+  &[data-tone="danger"] {
     border-inline-start-color: var(--ae-danger);
   }
 }
@@ -14,4 +144,91 @@
 .noteText {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+@container (max-width: 27rem) {
+  .card .actions[data-stack][data-split] {
+    flex-direction: var(--ae-plan-approval-split-mid-direction, row);
+    align-items: var(--ae-plan-approval-split-mid-align, var(--group-align, center));
+    margin-inline-start: var(
+      --ae-plan-approval-split-mid-offset,
+      var(--ae-plan-approval-actions-offset, 0)
+    );
+  }
+}
+
+@container (24rem < width <= 27rem) {
+  .actions[data-stack][data-split] .approveGroup > :first-child {
+    flex-grow: var(--ae-plan-approval-split-mid-grow, 0);
+  }
+}
+
+@container (max-width: 24rem) {
+  .card .actions[data-stack] {
+    flex-direction: var(--ae-plan-approval-actions-mid-direction, row);
+    align-items: var(--ae-plan-approval-actions-mid-align, var(--group-align, center));
+    margin-inline-start: 0;
+  }
+
+  .actions[data-stack] .approveGroup > :first-child {
+    flex: 1;
+  }
+}
+
+@container (max-width: 18rem) {
+  .card .actions[data-stack],
+  .card .actions[data-stack][data-split] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@keyframes plan-approval-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-plan-approval-bg: var(--ae-tool-bg);
+  --ae-plan-approval-header-padding: rem(16px) rem(16px) rem(10px);
+  --ae-plan-approval-icon-size: rem(16px);
+  --ae-plan-approval-title-font-size: rem(15px);
+  --ae-plan-approval-title-line-height: rem(24px);
+  --ae-plan-approval-body-padding: 0 rem(16px) rem(12px);
+  --ae-plan-approval-toggle-color: var(--ae-fg-muted);
+  --ae-plan-approval-toggle-font-size: var(--ae-font-size-xs);
+  --ae-plan-approval-footer-padding: rem(10px) rem(10px) rem(10px) rem(16px);
+  --ae-plan-approval-footer-border-top: var(--ae-divider-width) solid var(--ae-divider);
+  --ae-plan-approval-actions-gap: rem(6px);
+  --ae-plan-approval-actions-offset: rem(-6px);
+  --ae-plan-approval-actions-mid-direction: column;
+  --ae-plan-approval-actions-mid-align: stretch;
+  --ae-plan-approval-split-mid-direction: column;
+  --ae-plan-approval-split-mid-align: stretch;
+  --ae-plan-approval-split-mid-offset: 0;
+  --ae-plan-approval-split-mid-grow: 1;
+  --ae-plan-approval-action-height: var(--ae-control-height-sm);
+  --ae-plan-approval-action-padding-x: rem(8px);
+  --ae-plan-approval-action-font-size: var(--ae-font-size-sm);
+  --ae-plan-approval-quiet-color: var(--ae-fg);
+  --ae-plan-approval-quiet-hover-bg: color-mix(
+    in srgb,
+    var(--ae-control-surface-bg),
+    var(--ae-fg) 5%
+  );
+  --ae-plan-approval-meta-font-family: var(--mantine-font-family);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation: none;
+  }
+
+  .footerSlide[data-sliding],
+  .spoiler::after,
+  .card .spoilerContent {
+    transition: none;
+  }
 }

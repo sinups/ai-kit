@@ -17,7 +17,7 @@ const SCHEMES = [
 
 const subscribeNever = () => () => {};
 
-function SchemeSwitch() {
+export function SchemeSwitch() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribeNever,

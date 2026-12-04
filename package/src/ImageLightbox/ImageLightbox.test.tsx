@@ -56,4 +56,18 @@ describe('ImageLightbox/ImageLightbox', () => {
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Weiter' })).toBeInTheDocument();
   });
+
+  it('names the dialog after the image, or after labels.imageAlt without a file name', () => {
+    const { rerender } = render(<ImageLightbox open onClose={() => {}} images={images} />);
+    expect(screen.getByRole('dialog', { name: 'a.png' })).toBeInTheDocument();
+    rerender(
+      <ImageLightbox
+        open
+        onClose={() => {}}
+        images={[{ id: 'c', url: 'https://example.com/c.png' }]}
+        labels={{ imageAlt: 'Bildvorschau' }}
+      />
+    );
+    expect(screen.getByRole('dialog', { name: 'Bildvorschau' })).toBeInTheDocument();
+  });
 });

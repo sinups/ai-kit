@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Code,
+  Divider,
   Group,
   Loader,
   Select,
@@ -98,6 +99,14 @@ export interface PermissionRulesPanelLabels {
   emptyDirectoriesTitle: string;
   emptyDirectoriesDescription: string;
   error: string;
+  /** Accessible label of the close button of the error alert */
+  dismiss: string;
+  /** Word after the number of rules in the summary, one rule */
+  summaryRule: string;
+  /** Word after the number of rules in the summary, several rules */
+  summaryRules: string;
+  /** Text after the number of policy rules in the summary */
+  summaryPolicy: string;
   /** Labels of the rule wizard */
   wizard: Partial<AddPermissionRuleWizardLabels>;
 }
@@ -172,6 +181,10 @@ export const DEFAULT_PERMISSION_RULES_PANEL_LABELS: PermissionRulesPanelLabels =
   emptyDirectoriesTitle: 'No additional directories',
   emptyDirectoriesDescription: 'The agent can work only inside the project directory.',
   error: 'Something went wrong',
+  dismiss: 'Dismiss',
+  summaryRule: 'rule',
+  summaryRules: 'rules',
+  summaryPolicy: 'managed by policy',
   wizard: {},
 };
 
@@ -253,7 +266,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
   const [directoryError, setDirectoryError] = useState<string | null>(null);
   const [addingDirectory, setAddingDirectory] = useState(false);
 
-  const tab = controlledTab ?? uncontrolledTab;
+  const requestedTab = controlledTab ?? uncontrolledTab;
   const isNarrow = width > 0 && width < NARROW_WIDTH;
   const counts = useMemo(() => countRulesByBehavior(rules), [rules]);
 
@@ -321,6 +334,9 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
       : []),
   ];
 
+  const tab = tabs.some((item) => item.value === requestedTab) ? requestedTab : tabs[0].value;
+  const policyCount = rules.filter((rule) => PERMISSION_SCOPES[rule.scope].readOnly).length;
+
   const renderRule = (rule: PermissionRule) => {
     const readOnly = PERMISSION_SCOPES[rule.scope].readOnly;
     const pending = rowActions.isPending(ruleKey(rule));
@@ -359,7 +375,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
         ];
     return (
       <EntityListItem
-        title={<Code className={classes.rule}>{formatRule(rule)}</Code>}
+        title={<Code className={cx(classes.code, classes.rule)}>{formatRule(rule)}</Code>}
         description={readOnly ? `${describeRule(rule)} · ${labels.readOnly}` : describeRule(rule)}
         descriptionLines={2}
         badges={PERMISSION_SCOPES[rule.scope].readOnly && <ScopeBadge scope={rule.scope} />}
@@ -436,7 +452,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
               <Text component="span" size="sm" fw={500} className={classes.noShrink}>
                 {denial.toolName}
               </Text>
-              <Code className={classes.input}>{denial.input}</Code>
+              <Code className={cx(classes.code, classes.input)}>{denial.input}</Code>
             </Group>
           }
           description={[denial.reason, formatTime(denial.at)].filter(Boolean).join(' · ')}
@@ -574,10 +590,17 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
   return (
     <Stack ref={ref} gap="md" className={cx(classes.root, className)} style={style}>
       <Stack gap={4}>
-        <Title order={2} size="h4">
-          {labels.title}
-        </Title>
-        <Text size="sm" c="dimmed">
+        <Group gap={6} wrap="nowrap">
+          <Title order={2} size="h4" className={classes.title}>
+            {labels.title}
+          </Title>
+          {!loading && !error && rules.length > 0 && (
+            <Badge size="xs" className={classes.count} aria-hidden>
+              {rules.length}
+            </Badge>
+          )}
+        </Group>
+        <Text size="sm" c="dimmed" className={classes.description}>
           {labels.description}
         </Text>
       </Stack>
@@ -588,7 +611,8 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
           variant="light"
           icon={<IconAlertCircle size={16} />}
           withCloseButton
-          onClose={rowActions.clearError}
+          closeButtonLabel={labels.dismiss}
+          onClose={() => rowActions.clearError()}
         >
           {rowActions.error}
         </Alert>
@@ -644,6 +668,22 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
             </Tabs.Panel>
           ))}
         </Tabs>
+      )}
+
+      {!loading && !error && rules.length > 0 && (
+        <Box className={classes.summary}>
+          <Divider />
+          <Text size="xs" className={classes.summaryText}>
+            <span className={classes.summaryNumber}>{rules.length}</span>{' '}
+            {rules.length === 1 ? labels.summaryRule : labels.summaryRules}
+            {policyCount > 0 && (
+              <>
+                <span className={classes.summaryDot}> · </span>
+                <span className={classes.summaryNumber}>{policyCount}</span> {labels.summaryPolicy}
+              </>
+            )}
+          </Text>
+        </Box>
       )}
 
       <ConfirmDialog

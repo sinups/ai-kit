@@ -1,3 +1,29 @@
 .path {
   overflow-wrap: anywhere;
 }
+
+:global(.ae-kit) h3.title {
+  font-size: var(--ae-status-panel-title-font-size, var(--title-fz));
+  line-height: var(--ae-status-panel-title-line-height, var(--title-lh));
+  color: var(--ae-status-panel-title-color, var(--ae-fg-muted));
+}
+
+:global(.ae-kit) code.code {
+  padding: var(--ae-status-panel-code-padding, rem(2px) calc(var(--mantine-spacing-xs) / 2));
+  background-color: var(--ae-status-panel-code-bg, alpha(var(--ae-fg), 0.06));
+  font-size: var(--ae-status-panel-code-font-size, var(--ae-font-size-xxs));
+}
+
+.number {
+  font-variant-numeric: var(--ae-status-panel-number-variant, normal);
+}
+
+:global(.ae-look-modern) {
+  --ae-status-panel-code-padding: 0;
+  --ae-status-panel-code-bg: transparent;
+  --ae-status-panel-code-font-size: var(--ae-font-size-xs);
+  --ae-status-panel-number-variant: tabular-nums;
+  --ae-status-panel-title-font-size: rem(15px);
+  --ae-status-panel-title-line-height: rem(24px);
+  --ae-status-panel-title-color: var(--ae-fg);
+}

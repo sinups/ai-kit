@@ -10,6 +10,8 @@ import {
   type SettingsValidationSeverity,
 } from './validation-errors';
 import { ValidationErrorsList, type ValidationErrorsListLabels } from './ValidationErrorsList';
+import { cx } from '../../utils/cx';
+import classes from './ValidationErrorsList.module.css';
 
 export interface InvalidSettingsNoticeLabels {
   /** `{file}` is replaced with the file name */
@@ -94,12 +96,12 @@ export const InvalidSettingsNotice = memo(function InvalidSettingsNotice({
   const labels = { ...DEFAULT_INVALID_SETTINGS_NOTICE_LABELS, ...labelsProp };
   const [expanded, setExpanded] = useState(defaultExpanded);
   const actions = usePendingActions(labels.error);
-  const problems = errors
+  const hasDetails = !!errors && errors.length > 0;
+  const problems = hasDetails
     ? groupValidationErrors(errors).reduce((sum, group) => sum + group.errors.length, 0)
     : count;
-  const tone = severity ?? (errors ? getValidationSeverity(errors) : 'error');
+  const tone = severity ?? (hasDetails ? getValidationSeverity(errors) : 'error');
   const color = tone === 'warning' ? 'yellow' : 'red';
-  const hasDetails = !!errors && errors.length > 0;
   const pending = actions.isPending('continue');
 
   const defaultDescription =
@@ -122,7 +124,8 @@ export const InvalidSettingsNotice = memo(function InvalidSettingsNotice({
       withCloseButton={!!onDismiss}
       onClose={onDismiss}
       closeButtonLabel={labels.close}
-      className={className}
+      className={cx(classes.notice, className)}
+      classNames={{ title: classes.noticeTitle, closeButton: classes.noticeClose }}
       style={style}
     >
       <Stack gap="xs">
@@ -146,6 +149,7 @@ export const InvalidSettingsNotice = memo(function InvalidSettingsNotice({
                 size="compact-sm"
                 variant="filled"
                 color={color}
+                className={classes.primaryAction}
                 onClick={() => onOpenFile(file)}
               >
                 {labels.openFile}

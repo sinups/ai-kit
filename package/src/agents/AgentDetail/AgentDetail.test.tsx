@@ -60,4 +60,12 @@ describe('agents/AgentDetail', () => {
     expect(screen.getByText('All tools')).toBeInTheDocument();
     expect(screen.getByText('Disallowed tools')).toBeInTheDocument();
   });
+
+  it('keeps the full name of a clamped title in its tooltip', () => {
+    render(<AgentDetail agent={AGENTS[0]} />);
+    expect(screen.getByRole('heading', { name: 'Code reviewer' })).toHaveAttribute(
+      'title',
+      'Code reviewer'
+    );
+  });
 });

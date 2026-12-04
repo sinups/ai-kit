@@ -1,4 +1,4 @@
-import React, { memo, useId, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -12,8 +12,9 @@ import {
   Stack,
   Text,
   TextInput,
+  VisuallyHidden,
 } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useElementSize, useMergedRef, useReducedMotion } from '@mantine/hooks';
 import { IconAlertCircle, IconSearch } from '@tabler/icons-react';
 import { cx } from '../../utils/cx';
 import {
@@ -22,7 +23,7 @@ import {
   findNextEnabledIndex,
   groupEntities,
 } from './entity-list';
-import { EntityListOptionContext } from './EntityListItem';
+import { EntityListCurrentRowContext, EntityListOptionContext } from './EntityListItem';
 import classes from './EntityList.module.css';
 
 export interface EntityListEmpty {
@@ -79,12 +80,16 @@ export interface EntityListItemState {
 export interface EntityListLabels {
   /** Retry button of the error alert, `Retry` by default */
   retry: string;
-  /** Text shown when the search query matches nothing, `No results` by default */
+  /** Text shown when nothing is left to show and there is no `empty` state: after a search, a filter, or filtering by the host; `No results` by default */
   noResults: string;
   /** Search placeholder when `search.placeholder` is not set, `Search` by default */
   search: string;
   /** Filter control label when `filters.label` is not set, `Filter` by default */
   filter: string;
+  /** Button under `noResults` that clears the search query, `Clear search` by default */
+  clearSearch: string;
+  /** Name of the skeleton rows for screen readers, `Loading` by default */
+  loading: string;
 }
 
 export const DEFAULT_ENTITY_LIST_LABELS: EntityListLabels = {
@@ -92,6 +97,8 @@ export const DEFAULT_ENTITY_LIST_LABELS: EntityListLabels = {
   noResults: 'No results',
   search: 'Search',
   filter: 'Filter',
+  clearSearch: 'Clear search',
+  loading: 'Loading',
 };
 
 export interface EntityListProps<T> {
@@ -125,6 +132,10 @@ export interface EntityListProps<T> {
   groupBy?: (item: T) => string;
   /** Group keys rendered first in this order, other groups follow in order of appearance */
   groupOrder?: string[];
+  /** Shows the number of items next to each group header, `false` by default */
+  withGroupCount?: boolean;
+  /** Arrow keys wrap from the last item to the first and back, `false` by default */
+  loop?: boolean;
   /** Content rendered to the right of the search input, for example an add button */
   toolbar?: React.ReactNode;
   /** Accessible label of the list */
@@ -155,6 +166,8 @@ function EntityListInner<T>({
   filters,
   groupBy,
   groupOrder,
+  withGroupCount = false,
+  loop = false,
   toolbar,
   ariaLabel,
   labels: labelsProp,
@@ -163,9 +176,14 @@ function EntityListInner<T>({
 }: EntityListProps<T>) {
   const labels = { ...DEFAULT_ENTITY_LIST_LABELS, ...labelsProp };
   const baseId = useId();
-  const { ref: rootRef, width } = useElementSize<HTMLDivElement>();
+  const { ref: sizeRef, width } = useElementSize<HTMLDivElement>();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const mergedRootRef = useMergedRef(sizeRef, rootRef);
   const optionRefs = useRef(new Map<string, HTMLDivElement>());
+  const searchRef = useRef<HTMLInputElement>(null);
+  const focusedRef = useRef<{ id: string; index: number } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const visibleItems = useMemo(() => {
     const byFilter =
@@ -207,6 +225,60 @@ function EntityListInner<T>({
     optionRefs.current.get(id)?.focus();
   };
 
+  useEffect(() => {
+    const focused = focusedRef.current;
+    if (!focused) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active && active !== document.body) {
+      if (!rootRef.current?.contains(active)) {
+        focusedRef.current = null;
+      }
+      return;
+    }
+    if (loading || error) {
+      return;
+    }
+    if (flatIds.length === 0) {
+      focusedRef.current = null;
+      searchRef.current?.focus();
+      return;
+    }
+    const kept = flatIds.indexOf(focused.id);
+    const from = kept === -1 ? Math.min(focused.index, flatIds.length - 1) : kept;
+    const forward = findNextEnabledIndex(disabled, from - 1, 1);
+    const target = forward === -1 ? findNextEnabledIndex(disabled, from, -1) : forward;
+    if (target === -1) {
+      focusedRef.current = null;
+      return;
+    }
+    optionRefs.current.get(flatIds[target])?.focus();
+  });
+
+  const step = (index: number, direction: 1 | -1) => {
+    const next = findNextEnabledIndex(disabled, index, direction);
+    if (!loop || next !== index) {
+      return next;
+    }
+    return findEdgeEnabledIndex(disabled, direction === 1 ? 'first' : 'last');
+  };
+
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' && tabbableId) {
+      event.preventDefault();
+      focusIndex(flatIds.indexOf(tabbableId));
+    } else if (event.key === 'Escape' && search?.value) {
+      event.preventDefault();
+      search.onChange('');
+    }
+  };
+
+  const clearSearch = () => {
+    search?.onChange('');
+    searchRef.current?.focus();
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, index: number, item: T) => {
     if (event.target !== event.currentTarget) {
       return;
@@ -214,11 +286,11 @@ function EntityListInner<T>({
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        focusIndex(findNextEnabledIndex(disabled, index, 1));
+        focusIndex(step(index, 1));
         break;
       case 'ArrowUp':
         event.preventDefault();
-        focusIndex(findNextEnabledIndex(disabled, index, -1));
+        focusIndex(step(index, -1));
         break;
       case 'Home':
         event.preventDefault();
@@ -249,15 +321,17 @@ function EntityListInner<T>({
 
   const header =
     search || toolbar || filterControl ? (
-      <Stack gap="xs">
+      <Stack gap="xs" data-part="toolbar">
         {(search || toolbar) && (
           <Group gap="xs" wrap="nowrap">
             {search && (
               <TextInput
+                ref={searchRef}
                 flex={1}
                 miw={0}
                 value={search.value}
                 onChange={(event) => search.onChange(event.currentTarget.value)}
+                onKeyDown={handleSearchKeyDown}
                 placeholder={search.placeholder ?? labels.search}
                 aria-label={search.placeholder ?? labels.search}
                 data-autofocus={search.dataAutofocus || undefined}
@@ -276,15 +350,16 @@ function EntityListInner<T>({
     ) : null;
 
   let body: React.ReactNode;
+  let announcement = '';
   if (loading) {
     body = (
-      <Stack gap={0} aria-busy="true">
+      <Stack gap={0} role="status" aria-busy="true" aria-label={labels.loading}>
         {Array.from({ length: skeletonCount }, (_, index) => (
           <Group key={index} gap="sm" wrap="nowrap" px="sm" py="xs">
-            <Skeleton circle height={28} />
+            <Skeleton circle height={28} animate={!reduceMotion} />
             <Stack gap={6} flex={1}>
-              <Skeleton height={10} width="55%" radius="sm" />
-              <Skeleton height={8} width="85%" radius="sm" />
+              <Skeleton height={10} width="55%" radius="sm" animate={!reduceMotion} />
+              <Skeleton height={8} width="85%" radius="sm" animate={!reduceMotion} />
             </Stack>
           </Group>
         ))}
@@ -292,40 +367,63 @@ function EntityListInner<T>({
     );
   } else if (error) {
     body = (
-      <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />}>
-        <Stack gap="xs" align="flex-start">
-          <Text size="sm">{error}</Text>
-          {onRetry && (
-            <Button size="xs" variant="light" color="red" onClick={onRetry}>
-              {labels.retry}
-            </Button>
-          )}
-        </Stack>
-      </Alert>
+      <Box className={classes.state}>
+        <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />}>
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">{error}</Text>
+            {onRetry && (
+              <Button
+                size="xs"
+                variant="light"
+                color="red"
+                className={classes.retry}
+                onClick={onRetry}
+              >
+                {labels.retry}
+              </Button>
+            )}
+          </Stack>
+        </Alert>
+      </Box>
     );
   } else if (flat.length === 0) {
     const isSearching = !!search?.value.trim();
-    body =
-      !isSearching && items.length === 0 && empty ? (
-        <EmptyState
-          size="sm"
-          py="lg"
-          title={empty.title}
-          description={empty.description}
-          icon={empty.icon}
-        >
-          {empty.action && <EmptyState.Actions>{empty.action}</EmptyState.Actions>}
-        </EmptyState>
-      ) : (
-        <Text size="sm" c="dimmed" ta="center" py="lg">
-          {labels.noResults}
-        </Text>
-      );
+    const untouched = !isSearching && items.length === 0;
+    if (!(untouched && empty)) {
+      announcement = labels.noResults;
+    }
+    body = (
+      <Box className={classes.state}>
+        {untouched && empty ? (
+          <EmptyState
+            size="sm"
+            py="lg"
+            title={empty.title}
+            description={empty.description}
+            icon={empty.icon}
+            classNames={{ root: classes.empty, title: classes.emptyTitle }}
+          >
+            {empty.action && <EmptyState.Actions>{empty.action}</EmptyState.Actions>}
+          </EmptyState>
+        ) : (
+          <Stack gap="xs" align="center" py="lg">
+            <Text size="sm" c="dimmed" ta="center">
+              {labels.noResults}
+            </Text>
+            {search?.value && (
+              <Button size="xs" variant="default" className={classes.clear} onClick={clearSearch}>
+                {labels.clearSearch}
+              </Button>
+            )}
+          </Stack>
+        )}
+      </Box>
+    );
   } else {
     let flatIndex = 0;
     body = (
       <EntityListOptionContext.Provider value>
-        <Stack gap={4} role="listbox" aria-label={ariaLabel}>
+        <Stack gap={4} role="listbox" aria-label={ariaLabel} className={classes.list}>
           {groups.map((group, groupIndex) => {
             const options = group.items.map((item) => {
               const index = flatIndex++;
@@ -346,9 +444,13 @@ function EntityListInner<T>({
                   aria-disabled={disabled[index] || undefined}
                   tabIndex={id === tabbableId ? 0 : -1}
                   className={classes.option}
-                  onFocus={(event: React.FocusEvent<HTMLDivElement>) => {
-                    if (event.target === event.currentTarget) {
-                      setActiveId(id);
+                  onFocus={() => {
+                    focusedRef.current = { id, index };
+                    setActiveId(id);
+                  }}
+                  onBlur={(event: React.FocusEvent<HTMLDivElement>) => {
+                    if (event.relatedTarget || event.target.isConnected) {
+                      focusedRef.current = null;
                     }
                   }}
                   onClick={() => {
@@ -361,7 +463,9 @@ function EntityListInner<T>({
                     handleKeyDown(event, index, item)
                   }
                 >
-                  {renderItem(item, { selected })}
+                  <EntityListCurrentRowContext.Provider value={id === tabbableId}>
+                    {renderItem(item, { selected })}
+                  </EntityListCurrentRowContext.Provider>
                 </Box>
               );
             });
@@ -371,10 +475,23 @@ function EntityListInner<T>({
             }
             const labelId = `${baseId}-group-${groupIndex}`;
             return (
-              <Stack key={group.key} gap={2} role="group" aria-labelledby={labelId}>
-                <Text id={labelId} size="xs" fw={500} c="dimmed" px="sm" pt="xs">
-                  {group.key}
-                </Text>
+              <Stack
+                key={group.key}
+                gap={2}
+                role="group"
+                aria-labelledby={labelId}
+                className={classes.group}
+              >
+                <Group gap={6} wrap="nowrap" className={classes.groupLabel}>
+                  <Text id={labelId} inherit span>
+                    {group.key}
+                  </Text>
+                  {withGroupCount && (
+                    <Badge size="xs" variant="light" color="gray" data-part="group-count">
+                      {group.items.length}
+                    </Badge>
+                  )}
+                </Group>
                 {options}
               </Stack>
             );
@@ -385,9 +502,12 @@ function EntityListInner<T>({
   }
 
   return (
-    <Stack ref={rootRef} gap="sm" className={cx(classes.root, className)} style={style}>
+    <Stack ref={mergedRootRef} gap="sm" className={cx(classes.root, className)} style={style}>
       {header}
       {body}
+      <VisuallyHidden role="status" data-part="announcer">
+        {announcement}
+      </VisuallyHidden>
     </Stack>
   );
 }

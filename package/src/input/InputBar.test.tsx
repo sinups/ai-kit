@@ -59,6 +59,29 @@ describe('input/InputBar', () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
+  it('renders the footer tray under the field only when footer is given', () => {
+    const { container, rerender } = render(
+      <InputBar status="ready" onSend={() => {}} onStop={() => {}} />
+    );
+    expect(container.querySelector('[data-footer]')).toBeNull();
+
+    rerender(
+      <InputBar
+        status="ready"
+        onSend={() => {}}
+        onStop={() => {}}
+        footer={<button type="button">Work in a folder</button>}
+      />
+    );
+    const tray = container.querySelector('[data-footer]');
+    const textarea = screen.getByPlaceholderText('Send a message...');
+    const footerButton = screen.getByRole('button', { name: 'Work in a folder' });
+    expect(tray).toContainElement(footerButton);
+    expect(
+      textarea.compareDocumentPosition(footerButton) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it('renders the attach button only when onAttach is provided', () => {
     const { rerender } = render(<InputBar status="ready" onSend={() => {}} onStop={() => {}} />);
     expect(screen.queryByLabelText('Attach')).toBeNull();

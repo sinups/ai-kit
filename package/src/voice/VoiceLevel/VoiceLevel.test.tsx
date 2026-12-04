@@ -26,4 +26,9 @@ describe('voice/VoiceLevel', () => {
     expect(bars(container)).toEqual(['0', '0']);
     expect(container.querySelector('[data-source]')).not.toHaveAttribute('data-active');
   });
+
+  it('keeps three flat bars for an empty array, so the width does not jump on the first level', () => {
+    const { container } = render(<VoiceLevel levels={[]} />);
+    expect(bars(container)).toEqual(['0', '0', '0']);
+  });
 });

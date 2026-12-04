@@ -1,5 +1,6 @@
 import React from 'react';
-import { Stack } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
+import { AiKitProvider } from '../../theme/AiKitProvider';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame';
 import type { Plan } from '../../tools/PlanTool';
@@ -242,3 +243,42 @@ export const DecisionErrorFlow = {
     await expect(canvas.queryByText('Rejected')).toBeNull();
   },
 };
+
+function LookStates() {
+  const act = async () => {
+    await wait(1500);
+    throw new Error('The session has ended, start a new one to continue');
+  };
+  return (
+    <Stack gap={16} w={440}>
+      <PlanApproval plan={PLAN} onApprove={act} onApproveWithEdits={act} onReject={act} />
+      <PlanApproval
+        plan={{ ...PLAN, summary: 'Retry network errors three times, then sign the user out.' }}
+        onApprove={act}
+        decision={{ kind: 'approved-with-edits', edits: 'Skip the jitter for now' }}
+      />
+      <PlanApproval
+        plan={{
+          id: 'long',
+          title:
+            'Rename useVeryLongInternalHookNameThatNeverEndsAndKeepsGoingForeverAndEverWithoutASpace',
+        }}
+        onApprove={act}
+        decision={{ kind: 'rejected', feedback: 'Too broad' }}
+      />
+    </Stack>
+  );
+}
+
+export function Looks() {
+  return (
+    <Group p={40} gap={40} align="flex-start" wrap="nowrap">
+      <AiKitProvider look="default">
+        <LookStates />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <LookStates />
+      </AiKitProvider>
+    </Group>
+  );
+}

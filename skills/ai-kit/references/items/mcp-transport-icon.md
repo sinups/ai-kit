@@ -34,7 +34,7 @@ export function TransportLabel({ transport }: { transport: McpTransport }) {
 
 ### Notes
 
-Icon for an MCP transport: a terminal for `stdio`, a globe for `http` and a broadcast icon for `sse`. `size` is in px, 16 by default. The icon is decorative (`aria-hidden`), so put the transport name next to it. The MCP list, detail, wizard, import and discovery components use it.
+Icon for an MCP transport: a terminal for `stdio`, a globe for `http` and a broadcast icon for `sse`. `size` is in px, 16 by default; it takes the current text color, and in the Modern look the theme draws it with the thinner kit stroke. The icon is decorative (`aria-hidden`), so put the transport name next to it. The MCP list, detail, wizard, import and discovery components use it; `McpServerDetail` puts it on a tile next to the server name in Modern.
 
 ### Examples
 

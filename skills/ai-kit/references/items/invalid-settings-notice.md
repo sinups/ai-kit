@@ -111,10 +111,12 @@ Tell the user that a settings file failed validation and is ignored, and offer a
 ### Responsive behavior
 
 - Buttons wrap under the description when the alert is narrow
+- Modern: the notice is a toast-like card (kit card shadow, no side stripe) with an ink title; the severity stays on the icon; Open file is the one filled button and takes the ink primary; the other actions stay quiet
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Pass `errors` to get the count, the severity and the details list; pass `count` alone when you only know the number
+- An empty `errors` array counts as no details: the text falls back to `count` (or the unknown-count text) and the tone to `error`
 - `onContinueWithout` may return a promise; its button shows a loader until it settles
 - `severity` is derived from `errors` – any `error` makes the alert red

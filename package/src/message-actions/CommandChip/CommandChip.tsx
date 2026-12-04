@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { Badge, Group, Text, Tooltip, type MantineSize } from '@mantine/core';
 import { IconSlash } from '@tabler/icons-react';
+import { cx } from '../../utils/cx';
 import classes from './CommandChip.module.css';
 
 export interface CommandChipProps {
@@ -37,7 +38,9 @@ export const CommandChip = memo(function CommandChip({
       radius="sm"
       size={size}
       tt="none"
-      ff="monospace"
+      className={classes.badge}
+      classNames={icon ? undefined : { section: classes.slashIcon, label: classes.slashLabel }}
+      mod={{ size }}
       leftSection={icon ?? <IconSlash size={12} aria-hidden />}
       data-command={commandName}
     >
@@ -46,7 +49,13 @@ export const CommandChip = memo(function CommandChip({
   );
 
   return (
-    <Group gap={6} wrap="wrap" align="baseline" className={className} style={style}>
+    <Group
+      gap={6}
+      wrap="wrap"
+      align="baseline"
+      className={cx(classes.root, className)}
+      style={style}
+    >
       {description ? (
         <Tooltip label={description} withArrow openDelay={300}>
           {badge}

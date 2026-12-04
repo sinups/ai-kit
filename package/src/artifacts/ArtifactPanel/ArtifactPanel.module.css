@@ -13,7 +13,8 @@
   min-height: var(--ae-panel-header-height, rem(48px));
   padding-block: var(--ae-space-xs);
   padding-inline: var(--ae-panel-inset, var(--ae-surface-pad));
-  border-bottom: rem(1px) solid var(--ae-border);
+  border-bottom: var(--ae-artifact-panel-header-rule-width, rem(1px)) solid
+    var(--ae-artifact-panel-header-rule-color, var(--ae-border));
 }
 
 .title {
@@ -25,7 +26,8 @@
   }
 
   &:focus-visible {
-    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline: rem(2px) solid
+      var(--ae-artifact-panel-focus-color, var(--mantine-primary-color-filled));
     outline-offset: rem(2px);
   }
 }
@@ -37,4 +39,10 @@
 
 .content {
   padding: var(--ae-space-md) var(--ae-panel-inset, var(--ae-surface-pad));
+}
+
+:global(.ae-look-modern) {
+  --ae-artifact-panel-header-rule-width: var(--ae-divider-width);
+  --ae-artifact-panel-header-rule-color: var(--ae-divider);
+  --ae-artifact-panel-focus-color: var(--ae-focus);
 }

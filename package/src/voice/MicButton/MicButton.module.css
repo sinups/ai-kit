@@ -4,13 +4,21 @@
   isolation: isolate;
 
   &[data-state] {
+    border-radius: var(--ae-mic-button-radius, var(--ai-radius));
     background-color: transparent;
     color: var(--ae-icon-idle);
-    transition: background-color 150ms ease;
 
     @mixin hover {
-      background-color: var(--ae-muted);
+      background-color: var(--ae-mic-button-hover-bg, var(--ae-muted));
     }
+  }
+
+  &[data-state][data-variant] {
+    transition:
+      background-color var(--ae-mic-button-hover-duration, 150ms)
+        var(--ae-mic-button-hover-easing, ease),
+      color var(--ae-mic-button-hover-duration, 150ms) var(--ae-mic-button-hover-easing, ease),
+      box-shadow var(--ae-mic-button-hover-duration, 150ms) var(--ae-mic-button-hover-easing, ease);
   }
 
   &[data-state='requesting'],
@@ -18,8 +26,8 @@
     color: var(--ae-fg);
   }
 
-  &[data-state='requesting'] > svg {
-    animation: mic-pulse 1.2s ease-in-out infinite;
+  &[data-state='requesting'] svg {
+    animation: mic-pulse 1.2s var(--ae-mic-button-pulse-easing, ease-in-out) infinite;
   }
 
   &[data-state='listening'] {
@@ -55,10 +63,11 @@
 .ring {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background-color: alpha(var(--ae-fg), 0.12);
-  transform: scale(calc(1 + var(--mic-level, 0) * 0.45));
-  transition: transform 80ms linear;
+  border-radius: var(--ae-mic-button-ring-radius, 50%);
+  background-color: var(--ae-mic-button-ring-bg, alpha(var(--ae-fg), 0.12));
+  transform: scale(calc(1 + var(--mic-level, 0) * var(--ae-mic-button-ring-scale, 0.45)));
+  transition: transform var(--ae-mic-button-ring-duration, 80ms)
+    var(--ae-mic-button-ring-easing, linear);
   pointer-events: none;
   z-index: -1;
 }
@@ -75,7 +84,20 @@
     transition: none;
   }
 
-  .root[data-state='requesting'] > svg {
+  .root[data-state='requesting'] svg {
     animation: none;
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-mic-button-radius: var(--ae-control-radius);
+  --ae-mic-button-ring-radius: var(--ae-control-radius);
+  --ae-mic-button-ring-bg: color-mix(in srgb, var(--ae-accent) 16%, transparent);
+  --ae-mic-button-ring-duration: 120ms;
+  --ae-mic-button-ring-easing: var(--ae-ease);
+  --ae-mic-button-ring-scale: 0.2;
+  --ae-mic-button-pulse-easing: var(--ae-ease);
+  --ae-mic-button-hover-bg: var(--ae-hover);
+  --ae-mic-button-hover-duration: 140ms;
+  --ae-mic-button-hover-easing: var(--ae-ease);
 }

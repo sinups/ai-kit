@@ -36,7 +36,7 @@ export function Example() {
 
 ### Notes
 
-Export a conversation as Markdown, JSON or plain text. The user chooses the format and whether to include tool calls, thinking and timestamps, sees a live preview, and can copy or download the result. By default the file downloads through a temporary link; pass `onDownload` to save it yourself. The pure `exportConversation` helper is exported for server-side exports.
+Export a conversation as Markdown, JSON or plain text. The person picks the format and whether tool calls, thinking and timestamps go in, reads a live preview and copies or downloads the result. Download saves through a temporary link unless `onDownload` is passed; the file name comes from `title` and the format. Choices start from `defaultFormat` and `defaultOptions` each time the dialog opens. The preview is a labelled region that takes focus, so it scrolls with the keyboard. Below 36em the dialog is full screen. In the Modern look the preview label is a small uppercase eyebrow and the preview sits in a well with a hairline edge; the modal, the format pills and the buttons come from the kit theme. The pure `exportConversation` helper builds the same text on a server.
 
 ### Examples
 
@@ -70,12 +70,13 @@ Export a conversation as Markdown, JSON or plain text. The user chooses the form
 
 - Left / Right: In the format control: switches between Markdown, JSON and plain text
 - Space: On an option switch: turns it on or off
+- Tab: Reaches the preview; arrow keys and Page Up / Page Down then scroll it
 - Esc: Closes the dialog
 
 ### Accessibility
 
 - A Mantine `Modal` with focus trapped inside and the title as its accessible name
-- The format control is labelled by `labels.format`, and the preview code block by `labels.preview`
+- The format control is labelled by `labels.format`; the preview is a focusable `region` labelled by `labels.preview`
 - The Copy button changes its text to "Copied" after copying, not only its icon
 
 ### Motion

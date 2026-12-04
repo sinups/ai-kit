@@ -13,6 +13,24 @@ export interface TodoToolLabels {
   hiddenCompleted: string;
   showAll: string;
   showLess: string;
+  /** Placeholder while a new list is being written, `Creating to-do list...` by default */
+  creating: string;
+  /** Placeholder while an existing list is being rewritten, `Updating to-dos...` by default */
+  updating: string;
+  /** Accessible name of the list when `title` is not set, `To-dos` by default */
+  listLabel: string;
+  /** Status read out after a finished item, `Done` by default */
+  statusCompleted: string;
+  /** Status read out after the item being worked on, `In progress` by default */
+  statusInProgress: string;
+  /** Status read out after an item not started yet, `Not started` by default */
+  statusPending: string;
+  /** Accessible name of the `2/5` counter, `2 of 5 done` by default */
+  progress: (completed: number, total: number) => string;
+  /** Shown when the call failed and sent no error text, `Could not update the to-do list` by default */
+  error: string;
+  /** Shown when the call stopped before it finished, `The to-do update was interrupted` by default */
+  interrupted: string;
 }
 
 export const DEFAULT_TODO_TOOL_LABELS: TodoToolLabels = {
@@ -22,6 +40,15 @@ export const DEFAULT_TODO_TOOL_LABELS: TodoToolLabels = {
   hiddenCompleted: 'completed',
   showAll: 'Show all',
   showLess: 'Show less',
+  creating: 'Creating to-do list...',
+  updating: 'Updating to-dos...',
+  listLabel: 'To-dos',
+  statusCompleted: 'Done',
+  statusInProgress: 'In progress',
+  statusPending: 'Not started',
+  progress: (completed, total) => `${completed} of ${total} done`,
+  error: 'Could not update the to-do list',
+  interrupted: 'The to-do update was interrupted',
 };
 
 const PRIORITY: TodoItem['status'][] = ['in_progress', 'pending', 'completed'];
@@ -84,4 +111,63 @@ export function getTodoBlockers(todos: readonly TodoItem[]): Map<TodoItem, strin
       return [todo, blockers.length > 0 ? blockers : NO_BLOCKERS];
     })
   );
+}
+
+export type TodoChange = {
+  todo: TodoItem;
+  oldStatus?: TodoItem['status'];
+  newStatus: TodoItem['status'];
+  index: number;
+};
+
+export type ChangeType = 'creation' | 'single' | 'multiple';
+
+export type DetectedChanges = {
+  type: ChangeType;
+  items: TodoChange[];
+};
+
+/** Stable key of a todo: its `id`, or its position when the list has no ids */
+export function getTodoKey(todo: TodoItem, index: number): string {
+  return todo.id ?? `idx-${index}`;
+}
+
+/** Todos whose status differs from the previous list, matched by `id` and by position for items without one */
+export function detectTodoChanges(oldTodos: TodoItem[], newTodos: TodoItem[]): DetectedChanges {
+  if (!oldTodos || oldTodos.length === 0) {
+    return {
+      type: 'creation',
+      items: newTodos.map((todo, index) => ({ todo, newStatus: todo.status, index })),
+    };
+  }
+
+  const byId = new Map<string, TodoItem>();
+  for (const todo of oldTodos) {
+    if (todo.id !== undefined) {
+      byId.set(todo.id, todo);
+    }
+  }
+
+  const changes: TodoChange[] = [];
+  newTodos.forEach((newTodo, index) => {
+    const oldTodo =
+      newTodo.id !== undefined && byId.size > 0 ? byId.get(newTodo.id) : oldTodos[index];
+    if (!oldTodo || oldTodo.status !== newTodo.status) {
+      changes.push({
+        todo: newTodo,
+        oldStatus: oldTodo?.status,
+        newStatus: newTodo.status,
+        index,
+      });
+    }
+  });
+
+  return { type: changes.length === 1 ? 'single' : 'multiple', items: changes };
+}
+
+export function getTodoStatusLabel(status: TodoItem['status'], labels: TodoToolLabels): string {
+  if (status === 'completed') {
+    return labels.statusCompleted;
+  }
+  return status === 'in_progress' ? labels.statusInProgress : labels.statusPending;
 }

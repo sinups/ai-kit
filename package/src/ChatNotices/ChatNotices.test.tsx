@@ -46,6 +46,79 @@ describe('ChatNotices/IdleReturnPrompt', () => {
   });
 });
 
+describe('ChatNotices/IdleReturnPrompt edge cases', () => {
+  it('drops the token count when it is zero or not a number', () => {
+    const { rerender } = render(
+      <IdleReturnPrompt awayMs={60_000} tokens={0} onContinue={() => {}} />
+    );
+    expect(screen.getByText('Keep going here or start fresh?')).toBeInTheDocument();
+    rerender(<IdleReturnPrompt awayMs={60_000} tokens={Number.NaN} onContinue={() => {}} />);
+    expect(screen.getByText('Keep going here or start fresh?')).toBeInTheDocument();
+    expect(screen.queryByText(/tokens/)).not.toBeInTheDocument();
+  });
+
+  it('renders a close button only with onDismiss and closes on Escape', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onDismiss = jest.fn();
+    const { rerender } = render(<IdleReturnPrompt awayMs={60_000} onContinue={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument();
+
+    rerender(
+      <IdleReturnPrompt
+        awayMs={60_000}
+        onContinue={() => {}}
+        onDismiss={onDismiss}
+        labels={{ close: 'Hide prompt' }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Hide prompt' }));
+    screen.getByRole('button', { name: 'Continue' }).focus();
+    await user.keyboard('{Escape}');
+    expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves through the buttons with Tab and runs one with Enter and Space', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onContinue = jest.fn();
+    const onNewChat = jest.fn();
+    render(
+      <IdleReturnPrompt
+        awayMs={60_000}
+        onContinue={onContinue}
+        onNewChat={onNewChat}
+        onDontAskAgain={() => {}}
+      />
+    );
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'New chat with this message' })).toHaveFocus();
+    await user.keyboard(' ');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Stop asking' })).toHaveFocus();
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(onNewChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces the text in a status region and keeps a long label whole for assistive tech', () => {
+    const label = 'Start a brand new conversation carrying this drafted message over';
+    render(
+      <IdleReturnPrompt
+        awayMs={60_000}
+        onContinue={() => {}}
+        onNewChat={() => {}}
+        labels={{ newChat: label }}
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Welcome back, 1m since your last message.'
+    );
+    expect(screen.getByRole('status')).not.toHaveTextContent(label);
+    expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+  });
+});
+
 describe('ChatNotices/SpendThresholdNotice', () => {
   it('formats the spend and limit and runs actions', async () => {
     const user = userEvent.setup({ delay: null });
@@ -61,7 +134,7 @@ describe('ChatNotices/SpendThresholdNotice', () => {
     );
 
     expect(screen.getByText('Session cost is now $5.20.')).toBeInTheDocument();
-    expect(screen.getByText(/Your limit is \$10\.00\./)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/Your limit is \$10\.00\./);
     await user.click(screen.getByRole('button', { name: 'View usage' }));
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(onViewUsage).toHaveBeenCalledTimes(1);
@@ -70,7 +143,20 @@ describe('ChatNotices/SpendThresholdNotice', () => {
 
   it('uses an explicit locale and currency', () => {
     render(<SpendThresholdNotice amount={12} currency="EUR" locale="de" />);
-    expect(screen.getByText(/12,00\s€/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/12,00\s€/);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each([NaN, Infinity, -Infinity])('renders nothing when the amount is %p', (amount) => {
+    render(<SpendThresholdNotice amount={amount} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('NaN');
+  });
+
+  it('leaves out a limit that is not a finite number', () => {
+    render(<SpendThresholdNotice amount={5} limit={NaN} />);
+    expect(screen.getByRole('status')).toHaveTextContent('$5.00');
+    expect(screen.getByRole('status')).not.toHaveTextContent('NaN');
+    expect(screen.getByRole('status')).not.toHaveTextContent('limit');
   });
 });

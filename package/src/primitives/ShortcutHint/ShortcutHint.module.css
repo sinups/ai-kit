@@ -1,0 +1,145 @@
+.root {
+  --_shortcut-step: 0;
+
+  &[data-size='sm'] {
+    --_shortcut-step: 1;
+  }
+
+  &[data-size='md'] {
+    --_shortcut-step: 2;
+  }
+
+  &[data-size='lg'] {
+    --_shortcut-step: 3;
+  }
+
+  &[data-size='xl'] {
+    --_shortcut-step: 4;
+  }
+}
+
+.label {
+  color: var(--ae-shortcut-hint-label-color, alpha(currentColor, 0.61));
+}
+
+.root > .combo.combo {
+  --_shortcut-grow: calc(var(--ae-shortcut-hint-height-step, 0px) * var(--_shortcut-step));
+  --_shortcut-min-size: calc(var(--ae-shortcut-hint-height, 0px) + var(--_shortcut-grow));
+  --_shortcut-font-grow: calc(
+    var(--ae-shortcut-hint-font-size-step, rem(2px)) * var(--_shortcut-step)
+  );
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ae-shortcut-hint-gap, rem(2px));
+  box-sizing: border-box;
+  min-width: var(--_shortcut-min-size);
+  min-height: var(--_shortcut-min-size);
+  margin: 0;
+  padding: var(--ae-shortcut-hint-padding, 0);
+  border: 0;
+  border-radius: var(--ae-shortcut-hint-radius, 0);
+  background-color: var(--ae-shortcut-hint-bg, transparent);
+  box-shadow: var(--ae-shortcut-hint-shadow, none);
+  font-family: inherit;
+  font-size: calc(
+    var(--ae-shortcut-hint-font-size, var(--ae-font-size-xs)) + var(--_shortcut-font-grow)
+  );
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--ae-shortcut-hint-letter-spacing, normal);
+  color: var(--ae-shortcut-hint-color, inherit);
+  white-space: nowrap;
+  user-select: var(--ae-shortcut-hint-user-select, auto);
+
+  &[data-platform='other'] {
+    gap: var(--ae-shortcut-hint-gap-other, rem(2px));
+  }
+
+  @media (forced-colors: active) {
+    outline: var(--ae-shortcut-hint-outline-width, 0) solid transparent;
+    outline-offset: rem(-1px);
+  }
+}
+
+.keys {
+  display: contents;
+}
+
+.key {
+  --_shortcut-glyph-scale: 1;
+
+  &[data-glyph] {
+    --_shortcut-glyph-scale: var(--ae-shortcut-hint-glyph-scale, 1);
+  }
+}
+
+.root > .combo .key {
+  --_shortcut-key-size: var(--ae-shortcut-hint-key-font-size, var(--ae-kbd-font-size, 1em));
+
+  min-width: var(--ae-shortcut-hint-key-min-size, var(--ae-kbd-min-size, auto));
+  padding: var(--ae-shortcut-hint-key-padding, var(--ae-kbd-padding, 0.12em 0.45em));
+  border-radius: var(--ae-shortcut-hint-key-radius, var(--ae-kbd-radius, var(--ae-control-radius)));
+  background-color: var(
+    --ae-shortcut-hint-key-bg,
+    var(--ae-kbd-bg, light-dark(alpha(currentColor, 0.07), alpha(currentColor, 0.1)))
+  );
+  box-shadow: var(--ae-shortcut-hint-key-shadow, var(--ae-kbd-shadow, none));
+  font-family: var(--ae-shortcut-hint-font, var(--ae-kbd-font, var(--ae-font-mono)));
+  font-size: calc(var(--_shortcut-key-size) * var(--_shortcut-glyph-scale));
+  line-height: var(
+    --ae-shortcut-hint-key-line-height,
+    var(--ae-kbd-line-height, calc(1em + rem(4px)))
+  );
+  color: var(--ae-shortcut-hint-key-color, var(--ae-kbd-color, var(--ae-fg)));
+
+  @media (forced-colors: active) {
+    outline-width: var(--ae-shortcut-hint-key-outline-width, rem(1px));
+  }
+}
+
+.separator {
+  display: var(--ae-shortcut-hint-separator-display, inline);
+  color: var(--ae-shortcut-hint-label-color, alpha(currentColor, 0.61));
+}
+
+.spoken {
+  user-select: none;
+}
+
+:global(.ae-look-modern) {
+  --ae-shortcut-hint-height: var(--ae-kbd-min-size, rem(20px));
+  --ae-shortcut-hint-height-step: rem(2px);
+  --ae-shortcut-hint-font-size: rem(12px);
+  --ae-shortcut-hint-font-size-step: rem(1px);
+  --ae-shortcut-hint-font: var(--ae-kbd-font, var(--mantine-font-family));
+  --ae-shortcut-hint-letter-spacing: 0.02em;
+  --ae-shortcut-hint-glyph-scale: 1.1;
+  --ae-shortcut-hint-padding: var(--ae-kbd-padding, 0 rem(5px));
+  --ae-shortcut-hint-radius: var(--ae-kbd-radius, rem(5px));
+  --ae-shortcut-hint-gap: rem(1px);
+  --ae-shortcut-hint-gap-other: rem(3px);
+  --ae-shortcut-hint-bg: alpha(currentColor, 0.07);
+  --ae-shortcut-hint-shadow: inset 0 0 0 0.5px alpha(currentColor, 0.06);
+  --ae-shortcut-hint-color: alpha(currentColor, 0.7);
+  --ae-shortcut-hint-user-select: none;
+  --ae-shortcut-hint-separator-display: none;
+  --ae-shortcut-hint-outline-width: rem(1px);
+  --ae-shortcut-hint-key-bg: transparent;
+  --ae-shortcut-hint-key-color: currentColor;
+  --ae-shortcut-hint-key-font-size: 1em;
+  --ae-shortcut-hint-key-shadow: none;
+  --ae-shortcut-hint-key-radius: 0;
+  --ae-shortcut-hint-key-line-height: 1;
+  --ae-shortcut-hint-key-min-size: 0;
+  --ae-shortcut-hint-key-padding: 0;
+  --ae-shortcut-hint-key-outline-width: 0;
+
+  @mixin dark {
+    --ae-shortcut-hint-bg: alpha(currentColor, 0.1);
+    --ae-shortcut-hint-shadow: inset 0 0 0 0.5px alpha(currentColor, 0.08);
+  }
+}

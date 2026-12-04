@@ -150,4 +150,42 @@ describe('permissions/PermissionRulesPanel', () => {
     expect(screen.getByText('Bash(npm run test:*)')).toBeInTheDocument();
     restore();
   });
+
+  it('falls back to the Allow tab when the requested tab is not rendered', () => {
+    render(<PermissionRulesPanel rules={PERMISSION_RULES_FIXTURE} defaultTab="denials" />);
+    expect(screen.getByRole('tab', { name: /Allow/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Bash(npm run test:*)')).toBeInTheDocument();
+  });
+
+  it('labels the close button of the action error and summarizes the rules', async () => {
+    const onMoveRule = jest.fn(() => Promise.reject(new Error('Locked')));
+    render(
+      <PermissionRulesPanel
+        rules={PERMISSION_RULES_FIXTURE}
+        defaultTab="deny"
+        onMoveRule={onMoveRule}
+        labels={{ summaryRules: 'rules total' }}
+      />
+    );
+
+    const policy = PERMISSION_RULES_FIXTURE.filter((rule) => rule.scope === 'policy').length;
+    const summary = document.querySelector('.summaryText');
+    expect(summary).toHaveTextContent(`${PERMISSION_RULES_FIXTURE.length} rules total`);
+    expect(summary).toHaveTextContent(`${policy} managed by policy`);
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Actions' })[0]);
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Move to Project' }));
+    expect(await screen.findByText('Locked')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Locked')).not.toBeInTheDocument();
+  });
+
+  it('shows the rule count next to the heading only when there are rules', () => {
+    const { rerender } = render(<PermissionRulesPanel rules={[]} />);
+    expect(document.querySelector('.count')).toBeNull();
+    rerender(<PermissionRulesPanel rules={PERMISSION_RULES_FIXTURE} />);
+    expect(document.querySelector('.count')).toHaveTextContent(
+      String(PERMISSION_RULES_FIXTURE.length)
+    );
+  });
 });

@@ -26,6 +26,8 @@ export interface AttachmentButtonProps {
   icon?: AttachmentButtonIcon | React.ReactNode;
   /** Overrides of the default English labels */
   labels?: Partial<AttachmentButtonLabels>;
+  /** Turns the button off, for example while the composer is disabled */
+  disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -39,6 +41,7 @@ export const AttachmentButton = memo(function AttachmentButton({
   onClick,
   icon = 'plus',
   labels: labelsProp,
+  disabled,
   className,
   style,
 }: AttachmentButtonProps) {
@@ -58,6 +61,7 @@ export const AttachmentButton = memo(function AttachmentButton({
   return (
     <UnstyledButton
       onClick={onClick}
+      disabled={disabled}
       className={cx(classes.root, className)}
       style={style}
       aria-label={labels.attach}

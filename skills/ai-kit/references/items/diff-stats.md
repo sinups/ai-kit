@@ -74,6 +74,7 @@ Building blocks of the diff file rows, exported for summaries outside DiffReview
 | additions (required) | `number` |  | Added lines |
 | deletions (required) | `number` |  | Removed lines |
 | size | `MantineSize` | `'xs'` | Text size, `xs` by default |
+| max | `number` |  | Largest change in the list; with it a bar in front of the counts shows this change against it |
 
 ### Accessibility
 
@@ -82,11 +83,12 @@ Building blocks of the diff file rows, exported for summaries outside DiffReview
 
 ### Motion
 
-- It has no motion
+- Without `max` it has no motion; with `max` the bar grows from the left on mount and glides to new counts, and stands still under `prefers-reduced-motion`
 
 ### Responsive behavior
 
-- Stays on one line in a monospace font
+- Stays on one line, in a monospace font in the Default look and the body font in Modern; the bar hides when its list is narrower than 18rem
+- In Modern a zero count is grey, so a file that only adds or only removes reads at a glance
 - Colors follow the `--ae-diff-added-text` and `--ae-diff-removed-text` tokens of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

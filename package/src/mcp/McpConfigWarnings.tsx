@@ -2,7 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { Badge, Button, Code, Group, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconExternalLink, IconFileAlert } from '@tabler/icons-react';
 import { groupConfigWarnings } from './mcp-import';
-import classes from './Mcp.module.css';
+import classes from './McpConfigWarnings.module.css';
 import type { McpConfigWarning } from './types';
 import { fillTemplate } from '../utils/fill-template';
 
@@ -72,7 +72,7 @@ export const McpConfigWarnings = memo(function McpConfigWarnings({
           aria-label={group.file}
           className={classes.warningGroup}
         >
-          <Group justify="space-between" wrap="nowrap" gap="xs">
+          <Group justify="space-between" wrap="wrap" gap="xs">
             <Group gap={6} wrap="nowrap" className={classes.header}>
               <IconFileAlert size={14} className={classes.warningFileIcon} aria-hidden />
               <Code className={classes.breakAll}>{group.file}</Code>
@@ -85,6 +85,7 @@ export const McpConfigWarnings = memo(function McpConfigWarnings({
                 size="compact-xs"
                 variant="subtle"
                 color="gray"
+                className={classes.openFile}
                 leftSection={<IconExternalLink size={12} />}
                 onClick={() => onOpenFile(group.file)}
               >

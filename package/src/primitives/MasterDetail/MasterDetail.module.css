@@ -43,6 +43,22 @@
   min-height: 0;
 }
 
+.list,
+.detail {
+  outline: none;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+}
+
+.root .backButton {
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
 .splitterPane {
   display: flex;
   flex-direction: column;

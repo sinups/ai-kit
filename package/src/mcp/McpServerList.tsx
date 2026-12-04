@@ -1,5 +1,5 @@
-import React, { memo, useMemo, useState } from 'react';
-import { Alert, Button, Stack } from '@mantine/core';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { Alert, Box, Button, Stack, ThemeIcon } from '@mantine/core';
 import {
   IconAlertCircle,
   IconKey,
@@ -34,6 +34,7 @@ import {
 import { McpTransportIcon } from './McpTransportIcon';
 import type { McpServer, McpServerAction, McpServerScope, McpServerStatus } from './types';
 import { fillTemplate } from '../utils/fill-template';
+import classes from './Mcp.module.css';
 
 export type McpServerListLabels = {
   addServer: string;
@@ -41,9 +42,17 @@ export type McpServerListLabels = {
   search: string;
   filter: string;
   noResults: string;
+  /** Shown instead of `noResults` while a search query is typed, `{query}` is replaced with it */
+  noResultsFor: string;
+  /** Line under the list when `withSummary` is set, `{connected}` and `{total}` are replaced with counts */
+  summary: string;
   emptyTitle: string;
   emptyDescription: string;
   retry: string;
+  /** Button under the no results text that clears the search query */
+  clearSearch: string;
+  /** Name of the skeleton rows for screen readers */
+  loading: string;
   actions: string;
   reconnect: string;
   authenticate: string;
@@ -72,9 +81,13 @@ export const DEFAULT_MCP_SERVER_LIST_LABELS: McpServerListLabels = {
   search: 'Search servers',
   filter: 'Filter servers',
   noResults: 'No servers match',
+  noResultsFor: 'No servers match “{query}”',
+  summary: '{connected} of {total} connected',
   emptyTitle: 'No MCP servers',
   emptyDescription: 'Connect a server to give the agent new tools',
   retry: 'Retry',
+  clearSearch: 'Clear search',
+  loading: 'Loading',
   actions: 'Server actions',
   reconnect: 'Reconnect',
   authenticate: 'Authenticate',
@@ -96,6 +109,10 @@ export const DEFAULT_MCP_SERVER_LIST_LABELS: McpServerListLabels = {
 };
 
 const SERVER_ACTION_KEYS = ['authenticate', 'enable', 'reconnect', 'disable'];
+
+const CONNECT_ACTION_KEYS = ['authenticate', 'enable', 'reconnect'];
+
+const getServerId = (server: McpServer) => server.id;
 
 export interface McpServerListProps {
   /** Configured servers */
@@ -128,6 +145,20 @@ export interface McpServerListProps {
   withSearch?: boolean;
   /** Shows the status and scope filter, `true` by default */
   withFilter?: boolean;
+  /** Shows how many servers are connected under the list, `false` by default */
+  withSummary?: boolean;
+  /** Search query, makes the search controlled */
+  query?: string;
+  /** Search query the list starts with when `query` is not set, empty by default */
+  defaultQuery?: string;
+  /** Called with the new search query */
+  onQueryChange?: (query: string) => void;
+  /** Selected filter, makes the filter controlled; a value with no servers left falls back to `all` */
+  filter?: McpServerFilter;
+  /** Filter the list starts with when `filter` is not set, `all` by default */
+  defaultFilter?: McpServerFilter;
+  /** Called with the selected filter */
+  onFilterChange?: (filter: McpServerFilter) => void;
   /** Attributes added to every row, for example the `data-cy` handles of the host */
   getRowProps?: (server: McpServer) => EntityRowProps;
   /** Button and message overrides */
@@ -168,21 +199,98 @@ export const McpServerList = memo(function McpServerList({
   groupByScope = true,
   withSearch = true,
   withFilter = true,
+  withSummary = false,
+  query: queryProp,
+  defaultQuery,
+  onQueryChange,
+  filter: filterProp,
+  defaultFilter,
+  onFilterChange,
   getRowProps,
   labels: labelsOverride,
   className,
   style,
 }: McpServerListProps) {
-  const labels = { ...DEFAULT_MCP_SERVER_LIST_LABELS, ...labelsOverride };
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<string>('all');
+  const labels = useMemo(
+    () => ({ ...DEFAULT_MCP_SERVER_LIST_LABELS, ...labelsOverride }),
+    [labelsOverride]
+  );
+  const [ownQuery, setOwnQuery] = useState(defaultQuery ?? '');
+  const [ownFilter, setOwnFilter] = useState<McpServerFilter>(defaultFilter ?? 'all');
+  const query = queryProp ?? ownQuery;
+  const filter = filterProp ?? ownFilter;
+  const setQuery = useCallback(
+    (value: string) => {
+      setOwnQuery(value);
+      onQueryChange?.(value);
+    },
+    [onQueryChange]
+  );
+  const setFilter = useCallback(
+    (value: string) => {
+      setOwnFilter(value as McpServerFilter);
+      onFilterChange?.(value as McpServerFilter);
+    },
+    [onFilterChange]
+  );
   const action = usePendingActions(labels.error);
   const [removeTarget, setRemoveTarget] = useState<McpServer | null>(null);
 
+  const hasServers = servers.length > 0;
   const filterOptions = useMemo(() => getMcpServerFilterOptions(servers), [servers]);
-  const scopes = new Set(servers.map((server) => server.scope ?? 'user'));
-  const scopeGroupOrder = MCP_SCOPE_ORDER.map((scope) => labels.scope[scope]);
   const activeFilter = filterOptions.some((option) => option.value === filter) ? filter : 'all';
+  const grouped = groupByScope && new Set(servers.map((server) => server.scope ?? 'user')).size > 1;
+  const connectedCount = servers.filter((server) => server.status === 'connected').length;
+
+  const scopeGroupOrder = useMemo(
+    () => MCP_SCOPE_ORDER.map((scope) => labels.scope[scope]),
+    [labels]
+  );
+  const groupBy = useMemo(
+    () => (grouped ? (server: McpServer) => labels.scope[server.scope ?? 'user'] : undefined),
+    [grouped, labels]
+  );
+  const search = useMemo(
+    () =>
+      withSearch && hasServers
+        ? {
+            value: query,
+            onChange: setQuery,
+            placeholder: labels.search,
+            filter: matchesMcpServerQuery,
+          }
+        : undefined,
+    [withSearch, hasServers, query, setQuery, labels]
+  );
+  const filters = useMemo(
+    () =>
+      withFilter && hasServers
+        ? {
+            value: activeFilter,
+            onChange: setFilter,
+            label: labels.filter,
+            filter: matchesMcpServerFilter,
+            options: filterOptions.map((option) => ({
+              value: option.value,
+              label: getFilterLabel(option.value, labels),
+              count: option.count,
+            })),
+          }
+        : undefined,
+    [withFilter, hasServers, activeFilter, setFilter, filterOptions, labels]
+  );
+  const listLabels = useMemo(
+    () => ({
+      retry: labels.retry,
+      noResults:
+        search && query.trim()
+          ? fillTemplate(labels.noResultsFor, { query: query.trim() })
+          : labels.noResults,
+      clearSearch: labels.clearSearch,
+      loading: labels.loading,
+    }),
+    [labels, search, query]
+  );
 
   const getActions = (server: McpServer): EntityListItemAction[] => {
     const items: EntityListItemAction[] = [];
@@ -199,7 +307,9 @@ export const McpServerList = memo(function McpServerList({
           label,
           icon,
           color,
-          disabled: SERVER_ACTION_KEYS.some((name) => action.isPending(`${name}:${server.id}`)),
+          disabled:
+            SERVER_ACTION_KEYS.some((name) => action.isPending(`${name}:${server.id}`)) ||
+            (server.status === 'connecting' && CONNECT_ACTION_KEYS.includes(key)),
           onClick: () => action.run(`${key}:${server.id}`, () => callback(server)),
         });
       }
@@ -241,13 +351,13 @@ export const McpServerList = memo(function McpServerList({
       )}
       <EntityList<McpServer>
         items={servers}
-        getId={(server) => server.id}
+        getId={getServerId}
         selectedId={selectedId}
         onSelect={onSelect}
         loading={loading}
         error={error}
         onRetry={onRetry}
-        labels={{ retry: labels.retry, noResults: labels.noResults }}
+        labels={listLabels}
         ariaLabel={labels.list}
         empty={{
           title: labels.emptyTitle,
@@ -259,76 +369,85 @@ export const McpServerList = memo(function McpServerList({
             </Button>
           ) : undefined,
         }}
-        search={
-          withSearch && servers.length > 0
-            ? {
-                value: query,
-                onChange: setQuery,
-                placeholder: labels.search,
-                filter: matchesMcpServerQuery,
-              }
-            : undefined
-        }
-        filters={
-          withFilter && servers.length > 0
-            ? {
-                value: activeFilter,
-                onChange: setFilter,
-                label: labels.filter,
-                filter: matchesMcpServerFilter,
-                options: filterOptions.map((option) => ({
-                  value: option.value,
-                  label: getFilterLabel(option.value, labels),
-                  count: option.count,
-                })),
-              }
-            : undefined
-        }
-        groupBy={
-          groupByScope && scopes.size > 1
-            ? (server) => labels.scope[server.scope ?? 'user']
-            : undefined
-        }
+        search={search}
+        filters={filters}
+        groupBy={groupBy}
         groupOrder={scopeGroupOrder}
         toolbar={
-          onAdd && servers.length > 0 ? (
-            <Button size="sm" variant="light" leftSection={<IconPlus size={14} />} onClick={onAdd}>
+          onAdd && hasServers ? (
+            <Button
+              size="sm"
+              variant="light"
+              leftSection={<IconPlus size={14} />}
+              onClick={onAdd}
+              className={classes.addServer}
+            >
               {labels.addServer}
             </Button>
           ) : undefined
         }
         renderItem={(server, { selected }) => {
           const toolCount = getMcpToolCount(server);
+          const description =
+            server.status === 'error' && server.error ? server.error : getMcpServerTarget(server);
           return (
             <EntityListItem
               title={server.name}
-              icon={<McpTransportIcon transport={server.transport} />}
+              icon={
+                <ThemeIcon variant="tile" data-part="icon-tile" className={classes.serverIcon}>
+                  <McpTransportIcon transport={server.transport} />
+                </ThemeIcon>
+              }
               status={
                 <StatusBadge
                   status={getMcpAgentUiStatus(server.status)}
                   label={labels.status[server.status]}
                   size="xs"
+                  className={classes.serverStatus}
                 />
               }
               description={
-                server.status === 'error' && server.error
-                  ? server.error
-                  : getMcpServerTarget(server)
+                description ? (
+                  <Box
+                    component="span"
+                    title={description}
+                    className={classes.serverTarget}
+                    data-part="target"
+                  >
+                    {description}
+                  </Box>
+                ) : undefined
               }
               descriptionLines={1}
               meta={
-                toolCount !== undefined && server.status !== 'disabled'
-                  ? fillTemplate(labels.tools, { count: toolCount })
-                  : undefined
+                toolCount !== undefined && server.status !== 'disabled' ? (
+                  <Box component="span" className={classes.serverTools} data-part="tools">
+                    {fillTemplate(labels.tools, { count: toolCount })}
+                  </Box>
+                ) : undefined
               }
               actions={getActions(server)}
               labels={{ actions: `${labels.actions}: ${server.name}` }}
               rowProps={getRowProps?.(server)}
               selected={selected}
+              className={classes.serverRow}
             />
           );
         }}
       />
+      {withSummary && hasServers && !loading && !error && (
+        <Box className={classes.serverSummary} data-part="summary">
+          <StatusBadge
+            variant="dot"
+            size="xs"
+            status={connectedCount > 0 ? 'success' : 'idle'}
+            label={fillTemplate(labels.summary, {
+              connected: connectedCount,
+              total: servers.length,
+            })}
+          />
+        </Box>
+      )}
       {onRemove && (
         <ConfirmDialog
           opened={removeTarget !== null}

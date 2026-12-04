@@ -1,0 +1,394 @@
+import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
+
+export const FAM_MESSAGES_COMPONENT_TOKENS = {
+  'user-message-bubble-padding': {
+    component: 'UserMessage',
+    kind: 'length',
+    description: 'Padding of the bubble of a user message',
+  },
+  'user-message-bubble-radius': {
+    component: 'UserMessage',
+    kind: 'length',
+    description: 'Corner radius of the bubble of a user message',
+  },
+  'user-message-bubble-shadow': {
+    component: 'UserMessage',
+    kind: 'shadow',
+    description: 'Ring around the bubble of a user message',
+  },
+  'user-message-image-padding': {
+    component: 'UserMessage',
+    kind: 'length',
+    description: 'Padding of the frame around an image attached to a user message',
+  },
+  'user-message-image-bg': {
+    component: 'UserMessage',
+    kind: 'color',
+    description: 'Background of the frame around an image attached to a user message',
+  },
+  'user-message-image-shadow': {
+    component: 'UserMessage',
+    kind: 'shadow',
+    description: 'Edge of the frame around an image attached to a user message',
+  },
+  'user-message-image-radius': {
+    component: 'UserMessage',
+    kind: 'length',
+    description: 'Corner radius of the frame around an image attached to a user message',
+  },
+  'user-message-image-inner-radius': {
+    component: 'UserMessage',
+    kind: 'length',
+    description: 'Corner radius of an image inside its frame in a user message',
+  },
+  'command-chip-height': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Height of the badge of a slash command, sizes xs and sm',
+  },
+  'command-chip-padding': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Padding of the badge of a slash command',
+  },
+  'command-chip-radius': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Corner radius of the badge of a slash command',
+  },
+  'command-chip-bg': {
+    component: 'CommandChip',
+    kind: 'color',
+    description: 'Background of the badge of a slash command',
+  },
+  'command-chip-color': {
+    component: 'CommandChip',
+    kind: 'color',
+    description: 'Text color of the badge of a slash command',
+  },
+  'command-chip-font': {
+    component: 'CommandChip',
+    kind: 'font',
+    description: 'Font family of the command name in its badge',
+  },
+  'command-chip-font-size': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Font size of the command name in its badge, sizes xs and sm',
+  },
+  'command-chip-line-height': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Line height of the command name in its badge, sizes xs and sm',
+  },
+  'command-chip-md-height': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Height of the badge of a slash command, size md',
+  },
+  'command-chip-md-padding': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Padding of the badge of a slash command, size md',
+  },
+  'command-chip-md-font-size': {
+    component: 'CommandChip',
+    kind: 'length',
+    description: 'Font size of the command name in its badge, size md',
+  },
+  'command-chip-icon-display': {
+    component: 'CommandChip',
+    kind: 'other',
+    description: 'Display of the slash icon of a command badge without its own icon',
+  },
+  'command-chip-slash-display': {
+    component: 'CommandChip',
+    kind: 'other',
+    description: 'Display of the slash character drawn before the command name',
+  },
+  'error-message-card-border-width': {
+    component: 'ErrorMessage',
+    kind: 'length',
+    description: 'Border width of the error card',
+  },
+  'error-message-card-edge-width': {
+    component: 'ErrorMessage',
+    kind: 'length',
+    description: 'Width of the inset edge drawn by a shadow around the error card',
+  },
+  'error-message-card-edge-color': {
+    component: 'ErrorMessage',
+    kind: 'color',
+    description: 'Color of the inset edge around the error card',
+  },
+  'error-message-card-bg': {
+    component: 'ErrorMessage',
+    kind: 'color',
+    description: 'Background of the error card in its error tone',
+  },
+  'error-message-card-padding': {
+    component: 'ErrorMessage',
+    kind: 'length',
+    description: 'Padding of the error card',
+  },
+  'error-message-card-control-height': {
+    component: 'ErrorMessage',
+    kind: 'length',
+    description: 'Minimum height of the Retry button of the error card',
+  },
+  'edit-message-composer-padding': {
+    component: 'EditMessageComposer',
+    kind: 'length',
+    description: 'Padding of the inline editor of a sent message',
+  },
+  'edit-message-composer-radius': {
+    component: 'EditMessageComposer',
+    kind: 'length',
+    description: 'Corner radius of the inline editor of a sent message',
+  },
+  'edit-message-composer-border-color': {
+    component: 'EditMessageComposer',
+    kind: 'color',
+    description: 'Border color of the inline editor of a sent message',
+  },
+  'edit-message-composer-bg': {
+    component: 'EditMessageComposer',
+    kind: 'color',
+    description: 'Background of the inline editor of a sent message',
+  },
+  'edit-message-composer-shadow': {
+    component: 'EditMessageComposer',
+    kind: 'shadow',
+    description: 'Shadow of the inline editor of a sent message',
+  },
+  'edit-message-composer-action-height': {
+    component: 'EditMessageComposer',
+    kind: 'length',
+    description: 'Height of the Cancel and Save buttons of the inline message editor',
+  },
+  'feedback-form-reason-height': {
+    component: 'FeedbackForm',
+    kind: 'length',
+    description: 'Height of a reason pill of the feedback form',
+  },
+  'feedback-form-reason-padding': {
+    component: 'FeedbackForm',
+    kind: 'length',
+    description: 'Inline padding of a reason pill of the feedback form',
+  },
+  'feedback-form-reason-font-size': {
+    component: 'FeedbackForm',
+    kind: 'length',
+    description: 'Font size of a reason pill of the feedback form',
+  },
+  'feedback-form-reason-font-weight': {
+    component: 'FeedbackForm',
+    kind: 'number',
+    description: 'Font weight of a reason pill of the feedback form',
+  },
+  'feedback-form-reason-bg': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description: 'Background of a reason pill that is not picked',
+  },
+  'feedback-form-reason-shadow': {
+    component: 'FeedbackForm',
+    kind: 'shadow',
+    description: 'Ring of a reason pill that is not picked',
+  },
+  'feedback-form-reason-color': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description: 'Text color of a reason pill that is not picked',
+  },
+  'feedback-form-reason-hover-bg': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description: 'Background of a reason pill that is not picked, under the pointer',
+  },
+  'feedback-form-reason-hover-color': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description: 'Text color of a reason pill that is not picked, under the pointer',
+  },
+  'feedback-form-reason-checked-border': {
+    component: 'FeedbackForm',
+    kind: 'other',
+    description: 'Border of a picked reason pill',
+  },
+  'feedback-form-reason-checked-bg': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description: 'Background of a picked reason pill',
+  },
+  'feedback-form-reason-checked-color': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description: 'Text color of a picked reason pill',
+  },
+  'feedback-form-reason-icon-display': {
+    component: 'FeedbackForm',
+    kind: 'other',
+    description: 'Display of the check mark inside a picked reason pill',
+  },
+  'feedback-form-reason-transition': {
+    component: 'FeedbackForm',
+    kind: 'other',
+    description: 'Color transition of a reason pill when it is picked or hovered',
+  },
+  'feedback-form-action-height': {
+    component: 'FeedbackForm',
+    kind: 'length',
+    description: 'Height of the Skip and Send buttons of the feedback form',
+  },
+  'rewind-dialog-header-min-height': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Minimum height of the header of the rewind dialog',
+  },
+  'rewind-dialog-header-padding': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Padding of the header of the rewind dialog',
+  },
+  'rewind-dialog-title-font-size': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Font size of the title of the rewind dialog',
+  },
+  'rewind-dialog-title-line-height': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Line height of the title of the rewind dialog',
+  },
+  'rewind-dialog-close-icon-size': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Size of the cross icon of the close button of the rewind dialog',
+  },
+  'rewind-dialog-close-color': {
+    component: 'RewindDialog',
+    kind: 'color',
+    description: 'Color of the close button of the rewind dialog',
+  },
+  'rewind-dialog-body-padding': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Padding of the body of the rewind dialog',
+  },
+  'tool-result-notice-note-padding': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description: 'Padding of the quoted feedback of a rejected tool call',
+  },
+  'tool-result-notice-note-edge': {
+    component: 'ToolResultNotice',
+    kind: 'other',
+    description: 'Start border that marks the quoted feedback of a rejected tool call',
+  },
+  'tool-result-notice-note-radius': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description: 'Corner radius of the quoted feedback of a rejected tool call',
+  },
+  'tool-result-notice-note-bg': {
+    component: 'ToolResultNotice',
+    kind: 'color',
+    description: 'Background of the quoted feedback of a rejected tool call',
+  },
+  'tool-result-notice-note-shadow': {
+    component: 'ToolResultNotice',
+    kind: 'shadow',
+    description: 'Inset ring of the quoted feedback of a rejected tool call',
+  },
+  'memory-notice-icon-color': {
+    component: 'MemoryNotice',
+    kind: 'color',
+    description: 'Color of the bookmark icon of a memory notice',
+  },
+  'memory-notice-title-color': {
+    component: 'MemoryNotice',
+    kind: 'color',
+    description: 'Text color of the title of a memory notice',
+  },
+  'memory-notice-chevron-transition': {
+    component: 'MemoryNotice',
+    kind: 'other',
+    description: 'Turn of the chevron of a memory notice when it opens or closes',
+  },
+  'media-part-video-border-color': {
+    component: 'MediaPart',
+    kind: 'color',
+    description: 'Border color of a video in an answer',
+  },
+  'media-part-video-shadow': {
+    component: 'MediaPart',
+    kind: 'shadow',
+    description: 'Edge shadow of a video in an answer',
+  },
+  'media-part-file-hover-bg': {
+    component: 'MediaPart',
+    kind: 'color',
+    description: 'Hover background of a file chip in an answer',
+  },
+  'media-part-focus-color': {
+    component: 'MediaPart',
+    kind: 'color',
+    description: 'Focus ring color of a file chip in an answer',
+  },
+  'artifact-panel-header-rule-width': {
+    component: 'ArtifactPanel',
+    kind: 'length',
+    description: 'Width of the line under the header of the artifact panel',
+  },
+  'artifact-panel-header-rule-color': {
+    component: 'ArtifactPanel',
+    kind: 'color',
+    description: 'Color of the line under the header of the artifact panel',
+  },
+  'artifact-panel-focus-color': {
+    component: 'ArtifactPanel',
+    kind: 'color',
+    description: 'Focus ring color of the title of the artifact panel',
+  },
+} as const satisfies Record<string, AeComponentTokenMeta>;
+
+export const FAM_MESSAGES_TOKEN_FILES: AeComponentTokenFiles = {
+  UserMessage: {
+    prefix: 'user-message-',
+    files: ['UserMessage/UserMessage.module.css'],
+  },
+  CommandChip: {
+    prefix: 'command-chip-',
+    files: ['message-actions/CommandChip/CommandChip.module.css'],
+  },
+  EditMessageComposer: {
+    prefix: 'edit-message-composer-',
+    files: ['message-actions/EditMessageComposer/EditMessageComposer.module.css'],
+  },
+  FeedbackForm: {
+    prefix: 'feedback-form-',
+    files: ['message-actions/FeedbackForm/FeedbackForm.module.css'],
+  },
+  RewindDialog: {
+    prefix: 'rewind-dialog-',
+    files: ['message-actions/RewindDialog/RewindDialog.module.css'],
+  },
+  ToolResultNotice: {
+    prefix: 'tool-result-notice-',
+    files: ['message-actions/ToolResultNotice/ToolResultNotice.module.css'],
+  },
+  MemoryNotice: {
+    prefix: 'memory-notice-',
+    files: ['message-actions/MemoryNotice/MemoryNotice.module.css'],
+  },
+  MediaPart: {
+    prefix: 'media-part-',
+    files: ['media/MediaPart/MediaPart.module.css'],
+  },
+  ArtifactPanel: {
+    prefix: 'artifact-panel-',
+    files: ['artifacts/ArtifactPanel/ArtifactPanel.module.css'],
+    shared: ['panel-inset'],
+  },
+};

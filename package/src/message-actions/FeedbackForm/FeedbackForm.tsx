@@ -1,8 +1,10 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Chip, Group, Stack, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle, IconHeart } from '@tabler/icons-react';
 import type { FeedbackDetails, FeedbackReason, MessageFeedbackValue } from '../types';
 import { usePendingActions } from '../../hooks/use-pending-actions';
+import { cx } from '../../utils/cx';
+import classes from './FeedbackForm.module.css';
 
 export interface FeedbackFormLabels {
   title: string;
@@ -67,10 +69,25 @@ export const FeedbackForm = memo(function FeedbackForm({
   const [comment, setComment] = useState('');
   const [sent, setSent] = useState(false);
   const { isPending: actionPending, error, tryRun } = usePendingActions(labels.error);
+  const thanksRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (sent) {
+      thanksRef.current?.focus({ preventScroll: true });
+    }
+  }, [sent]);
 
   if (value === 'up' || submitted || sent) {
     return (
-      <Group gap="xs" wrap="nowrap" className={className} style={style} role="status">
+      <Group
+        ref={thanksRef}
+        gap="xs"
+        wrap="nowrap"
+        tabIndex={-1}
+        className={cx(classes.thanks, className)}
+        style={style}
+        role="status"
+      >
         <IconHeart size={16} aria-hidden />
         <Text size="sm">{labels.thanks}</Text>
       </Group>
@@ -100,14 +117,20 @@ export const FeedbackForm = memo(function FeedbackForm({
   };
 
   return (
-    <Stack gap="sm" className={className} style={style}>
+    <Stack gap="sm" className={cx(classes.root, className)} style={style}>
       <Text size="sm" fw={500}>
         {labels.title}
       </Text>
       <Chip.Group multiple value={selected} onChange={setSelected}>
         <Group gap={6}>
           {reasons.map((reason) => (
-            <Chip key={reason.value} value={reason.value} size="xs" variant="outline">
+            <Chip
+              key={reason.value}
+              value={reason.value}
+              size="xs"
+              variant="outline"
+              classNames={{ label: classes.reason, iconWrapper: classes.reasonIcon }}
+            >
               {reason.label}
             </Chip>
           ))}
@@ -139,6 +162,7 @@ export const FeedbackForm = memo(function FeedbackForm({
             size="xs"
             variant="subtle"
             color="gray"
+            className={classes.action}
             onClick={skip}
             loading={actionPending('skip')}
             disabled={actionPending('submit')}
@@ -148,6 +172,7 @@ export const FeedbackForm = memo(function FeedbackForm({
         )}
         <Button
           size="xs"
+          className={classes.action}
           onClick={submit}
           disabled={!canSubmit || actionPending('skip')}
           loading={actionPending('submit')}

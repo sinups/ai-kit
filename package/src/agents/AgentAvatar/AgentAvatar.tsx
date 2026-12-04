@@ -1,6 +1,8 @@
 import React, { memo } from 'react';
 import { Avatar, type MantineSize } from '@mantine/core';
+import { cx } from '../../utils/cx';
 import type { AgentDefinition } from '../types';
+import classes from './AgentAvatar.module.css';
 
 export interface AgentAvatarProps {
   /** Agent to render, `icon` wins over initials of `displayName` or `name` */
@@ -29,7 +31,9 @@ export const AgentAvatar = memo(function AgentAvatar({
       color={agent.color ?? 'gray'}
       name={agent.icon ? undefined : label.replace(/-/g, ' ')}
       aria-hidden
-      className={className}
+      data-ae-size={typeof size === 'string' ? size : undefined}
+      className={cx(classes.root, className)}
+      classNames={{ placeholder: classes.placeholder }}
       style={style}
     >
       {agent.icon}

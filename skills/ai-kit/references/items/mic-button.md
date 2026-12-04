@@ -1,6 +1,6 @@
 # MicButton
 
-Round microphone button for the composer toolbar.
+Microphone button for the composer toolbar.
 
 - Page: https://sinups.github.io/ai-kit/docs/mic-button
 - Group: Voice
@@ -8,18 +8,21 @@ Round microphone button for the composer toolbar.
 
 ### When to use
 
-- Dictation in the composer – a round button that shows idle, requesting, listening, transcribing, error and unsupported
+- Dictation in the composer – a button that shows idle, requesting, listening, transcribing, error and unsupported
 - Showing the microphone level while recording, as a ring that grows with `level`
 
 ### When not to use
 
 - Showing levels without a button – use `VoiceLevel`
 - Showing that the assistant is speaking – use `SpeakingIndicator`
+- A full voice call with both voices, turns and latency – the kit has no voice session component yet; compose `MicButton`, `VoiceLevel` and `SpeakingIndicator`
 
 ### Usage
 
 ```tsx
-import { InputBar, MicButton, type MicState } from "@sinups/ai-kit";
+import { useState } from "react";
+import { Group } from "@mantine/core";
+import { InputBar, MicButton, VoiceLevel, type MicState } from "@sinups/ai-kit";
 
 export function Example({ recorder }: { recorder: YourRecorder }) {
   const [state, setState] = useState<MicState>("idle");
@@ -30,11 +33,14 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
       onSend={send}
       onStop={stop}
       rightActions={
-        <MicButton
-          state={state}
-          level={level}
-          onToggle={() => (state === "listening" ? recorder.stop() : recorder.start())}
-        />
+        <Group gap={8} wrap="nowrap">
+          {state === "listening" && <VoiceLevel levels={level} />}
+          <MicButton
+            state={state}
+            level={level}
+            onToggle={() => (state === "listening" ? recorder.stop() : recorder.start())}
+          />
+        </Group>
       }
     />
   );
@@ -43,18 +49,18 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
 
 ### Notes
 
-Round microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore clicks. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; under `prefers-reduced-motion` the ring stays still at the size of the button. The button keeps one accessible name, `labels.dictation`, and reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description. A tooltip names the state for pointer users.
+Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it takes the 6px control radius, the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above.
 
 ### Examples
 
 #### States
 
 ```tsx
-<MicButton state="idle" />
-<MicButton state="requesting" />
-<MicButton state="listening" level={0.6} />
+<MicButton state="idle" onToggle={toggle} />
+<MicButton state="requesting" onToggle={toggle} />
+<MicButton state="listening" level={0.6} onToggle={toggle} />
 <MicButton state="processing" />
-<MicButton state="error" error="Permission denied" />
+<MicButton state="error" error="Permission denied" onToggle={toggle} />
 <MicButton state="unsupported" />
 ```
 
@@ -73,26 +79,30 @@ Round microphone button for the composer toolbar. It never touches the microphon
 
 ### Keyboard
 
-- Enter / Space: Starts or stops dictation through `onToggle`
+- Enter / Space: Starts or stops dictation through `onToggle`; does nothing while transcribing or unsupported
+- Tab: Reaches the button in every state except `disabled`; focus stays on it while the state changes
 
 ### Accessibility
 
 - The accessible name is always `labels.dictation`; `aria-pressed` is true while listening
 - Requesting, transcribing, error and unsupported states are described by visually hidden text linked with `aria-describedby`
 - `aria-busy` is set while requesting or transcribing; transcribing and unsupported use `aria-disabled` so the button stays focusable
+- On touch screens the button keeps a 40px touch target
 
 ### Motion
 
 - While requesting, the icon pulses; while listening, the ring scales with `level`; while transcribing, a spiral loader turns
+- The Modern look moves the ring in 120ms and the hover background and color in 140ms, and pulses the requesting icon, all on `--ae-ease`; Default keeps 150ms `ease`
 - With `prefers-reduced-motion` the pulse and the ring scaling stop, and so does the spiral loader
 
 ### Responsive behavior
 
-- Fixed round `ActionIcon` of size `md`; the ring draws outside it without changing layout
-- Colors follow the nearest `AiKitProvider`, in light and dark
+- Fixed-size `ActionIcon` of size `md`; the ring draws outside it without changing layout
+- Colors follow the nearest `AiKitProvider`, in light and dark; the Modern look sets the radius, the ring tint and the icon stroke through `--ae-mic-button-*` tokens
 
 ### Notes for AI
 
 - The button never touches the microphone – the host records, moves `state` and calls the transcription service
 - Feed `level` from 0 to 1 from an `AnalyserNode` or the recorder; it is read only while `state` is `listening`
 - Show the real failure in `error` when `state` is `error`, and use `unsupported` when the browser has no `MediaRecorder` or `getUserMedia`
+- To show bars next to the button while recording, render `VoiceLevel` in the same `rightActions` group only while `state` is `listening`

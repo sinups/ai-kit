@@ -11,24 +11,66 @@
 .card {
   position: relative;
   cursor: pointer;
+}
 
+:global(.ae-kit) .root .card[data-with-border] {
+  border-color: var(--ae-skill-card-border-color, var(--ae-border));
+  border-radius: var(--ae-skill-card-radius, var(--paper-radius));
+  background-color: var(--ae-skill-card-bg, var(--ae-bg));
+  box-shadow: var(--ae-skill-card-shadow, none);
   transition:
     background-color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 
-  &:hover {
-    background-color: alpha(var(--ae-fg), 0.06);
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ae-skill-card-hover-bg, var(--ae-skill-card-bg, var(--ae-bg)));
+      box-shadow: var(--ae-skill-card-hover-shadow, none);
+    }
   }
 
   &:has(.cardTitle:focus-visible) {
-    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline: rem(2px) solid var(--ae-focus);
     outline-offset: rem(-2px);
   }
 
   &[data-selected] {
-    border-color: var(--ae-fg-subtle);
-    background-color: alpha(var(--ae-fg), 0.06);
+    border-color: var(--ae-skill-card-selected-border-color, var(--ae-fg-subtle));
+    background-color: var(--ae-skill-card-selected-bg, alpha(var(--ae-fg), 0.06));
+    background-image: var(--ae-skill-card-selected-tint, none);
+    box-shadow: var(--ae-skill-card-selected-shadow, var(--ae-skill-card-shadow, none));
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    &[data-selected] {
+      outline: rem(1px) solid Highlight;
+      outline-offset: rem(-1px);
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-skill-card-border-color: transparent;
+  --ae-skill-card-radius: var(--ae-tool-radius);
+  --ae-skill-card-bg: var(--ae-tool-bg);
+  --ae-skill-card-shadow: var(--ae-card-shadow);
+  --ae-skill-card-hover-bg: var(--ae-tool-bg);
+  --ae-skill-card-hover-shadow: var(--ae-field-shadow-hover);
+  --ae-skill-card-selected-border-color: transparent;
+  --ae-skill-card-selected-bg: var(--ae-tool-bg);
+  --ae-skill-card-selected-tint: linear-gradient(
+    var(--ae-row-selected-bg),
+    var(--ae-row-selected-bg)
+  );
+  --ae-skill-card-description-font-size: rem(12px);
+  --ae-skill-card-description-line-height: var(--ae-line-height-xs);
+  --ae-skill-detail-title-font-size: rem(15px);
+  --ae-skill-detail-title-line-height: rem(24px);
 }
 
 .cardTitle {
@@ -56,11 +98,12 @@
 
 .cardIcon {
   flex-shrink: 0;
-  color: var(--ae-fg-muted);
 }
 
-.cardDescription {
+:global(.ae-kit) .root .cardDescription {
   flex: 1;
+  font-size: var(--ae-skill-card-description-font-size, var(--text-fz));
+  line-height: var(--ae-skill-card-description-line-height, var(--text-lh));
 }
 
 .content {
@@ -74,6 +117,11 @@
 .title {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.content .title {
+  font-size: var(--ae-skill-detail-title-font-size, var(--text-fz));
+  line-height: var(--ae-skill-detail-title-line-height, var(--text-lh));
 }
 
 .path {

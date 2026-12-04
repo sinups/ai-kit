@@ -108,7 +108,9 @@ describe('sessions/SessionList', () => {
     await userEvent.type(second, 'Add report index{Enter}');
 
     expect(onRename).toHaveBeenCalledWith(SESSIONS[2], 'Add report index');
-    expect(second).toBeDisabled();
+    expect(second).toHaveAttribute('readonly');
+    expect(second).toHaveAttribute('aria-busy', 'true');
+    expect(second).toHaveFocus();
     resolve();
     await waitFor(() =>
       expect(screen.queryByRole('textbox', { name: 'Session title' })).not.toBeInTheDocument()
@@ -282,5 +284,58 @@ describe('sessions/SessionList', () => {
   it('shows the empty state without sessions', () => {
     render(<SessionList sessions={[]} now={NOW} />);
     expect(screen.getByText('No sessions yet')).toBeInTheDocument();
+  });
+  it('keeps focus in the rename field when saving fails', async () => {
+    const onRename = jest.fn().mockRejectedValueOnce(new Error('Title is taken'));
+    render(<SessionList sessions={SESSIONS} now={NOW} onRename={onRename} />);
+
+    await userEvent.click(
+      within(option('Database index')).getByRole('button', { name: 'Session actions' })
+    );
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+    const input = screen.getByRole('textbox', { name: 'Session title' });
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Taken{Enter}');
+
+    expect(await screen.findByText('Title is taken')).toBeInTheDocument();
+    expect(input).toHaveFocus();
+    expect(input).not.toHaveAttribute('readonly');
+  });
+
+  it('returns focus to the search button when the on-demand search closes', async () => {
+    render(<SessionList sessions={SESSIONS} now={NOW} withSearch="on-demand" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close search' }));
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus();
+  });
+
+  it('moves from the search field into the list with ArrowDown and clears it with Escape', async () => {
+    render(<SessionList sessions={SESSIONS} now={NOW} selectedId="today" />);
+    const search = screen.getByRole('textbox', { name: 'Search sessions' });
+
+    await userEvent.click(search);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(option('Fix login retry')).toHaveFocus();
+
+    await userEvent.type(search, 'database');
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
+    expect(search).toHaveValue('');
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+  });
+
+  it('marks the pin glyph as grouped only while the list is grouped by date', async () => {
+    const { container } = render(<SessionList sessions={SESSIONS} now={NOW} />);
+    const pin = () => container.querySelector('svg[aria-label="Pinned"]');
+    expect(pin()).toHaveAttribute('data-grouped');
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search sessions' }), 'release');
+    expect(pin()).toBeInTheDocument();
+    expect(pin()).not.toHaveAttribute('data-grouped');
   });
 });

@@ -8,6 +8,18 @@ describe('ChatNotices/chat-notices', () => {
     expect(formatAwayDuration(50 * 3_600_000)).toBe('2d');
   });
 
+  it('rounds away durations down at the unit edges and guards bad input', () => {
+    expect(formatAwayDuration(0)).toBe('1m');
+    expect(formatAwayDuration(59 * 60_000 + 59_000)).toBe('59m');
+    expect(formatAwayDuration(3_600_000)).toBe('1h');
+    expect(formatAwayDuration(3 * 3_600_000 + 59 * 60_000)).toBe('3h');
+    expect(formatAwayDuration(24 * 3_600_000 - 1)).toBe('23h');
+    expect(formatAwayDuration(24 * 3_600_000)).toBe('1d');
+    expect(formatAwayDuration(-5_000)).toBe('1m');
+    expect(formatAwayDuration(Number.NaN)).toBe('1m');
+    expect(formatAwayDuration(Number.POSITIVE_INFINITY)).toBe('1m');
+  });
+
   it('formats spend in an explicit locale', () => {
     expect(formatSpend(5.2)).toBe('$5.20');
     expect(formatSpend(12, 'EUR', 'de')).toMatch(/^12,00\s€$/);

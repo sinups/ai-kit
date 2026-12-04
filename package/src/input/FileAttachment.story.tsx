@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
-import { Stack } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../_stories/WidthFrame';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import type { AttachedFile } from '../types';
 import { FileAttachment } from './FileAttachment';
 import { InputBar } from './InputBar';
+import { PastedTextAttachment } from './PastedTextAttachment';
 
 export default { title: 'Input/FileAttachment' };
 
@@ -44,6 +46,85 @@ function States() {
         progress={40}
       />
     </Stack>
+  );
+}
+
+function FinishingUpload() {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setProgress((value) => Math.min(100, value + 20)), 300);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <FileAttachment
+      id="g"
+      filename="board-deck.key"
+      size={4_200_000}
+      status={progress < 100 ? 'uploading' : 'done'}
+      progress={progress < 100 ? progress : undefined}
+      onCancel={() => {}}
+      onRemove={() => {}}
+    />
+  );
+}
+
+function EveryState() {
+  return (
+    <Stack gap="md" align="flex-start">
+      <States />
+      <FileAttachment
+        id="h"
+        filename="A-very-long-quarterly-board-report-final-version.pdf"
+        size={2_300_000}
+        onRemove={() => {}}
+      />
+      <FileAttachment
+        id="i"
+        filename="photo.png"
+        size={120_000}
+        isImage
+        url={IMAGE_URL}
+        onRemove={() => {}}
+      />
+      <FileAttachment
+        id="j"
+        filename="photo.png"
+        isImage
+        url={IMAGE_URL}
+        display="image-only"
+        onRemove={() => {}}
+      />
+      <FileAttachment
+        id="k"
+        filename="photo.png"
+        isImage
+        url={IMAGE_URL}
+        display="image-only"
+        status="error"
+        onRetry={() => {}}
+        onRemove={() => {}}
+      />
+      <FinishingUpload />
+      <PastedTextAttachment
+        paste={{ id: 1, text: 'line\n'.repeat(42), lines: 42 }}
+        onRemove={() => {}}
+      />
+    </Stack>
+  );
+}
+
+export function Looks() {
+  return (
+    <WidthFrame width={WIDE_WIDTH}>
+      <Group align="flex-start" gap="xl" wrap="nowrap">
+        <AiKitProvider look="default">
+          <EveryState />
+        </AiKitProvider>
+        <AiKitProvider look="modern">
+          <EveryState />
+        </AiKitProvider>
+      </Group>
+    </WidthFrame>
   );
 }
 

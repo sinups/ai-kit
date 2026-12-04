@@ -7,12 +7,28 @@
   align-items: center;
   gap: rem(8px);
   min-width: rem(120px);
-  max-width: rem(200px);
+  max-width: var(--ae-file-attachment-max-width, rem(200px));
   padding: rem(4px) rem(8px) rem(4px) rem(4px);
   border-radius: var(--attachment-radius);
-  background-color: alpha(var(--ae-muted), 0.5);
+  background-color: var(--ae-file-attachment-bg, alpha(var(--ae-muted), 0.5));
+  box-shadow: var(--ae-file-attachment-ring, none);
+
+  &[data-entering] {
+    animation: file-attachment-enter var(--ae-file-attachment-enter-duration, 0s) var(--ae-ease)
+      backwards;
+  }
 
   &[data-image-only] {
+    --ae-file-attachment-action-position: absolute;
+    --ae-file-attachment-action-offset: rem(-6px);
+    --ae-file-attachment-action-size: rem(16px);
+    --ae-file-attachment-action-icon-size: rem(12px);
+    --ae-file-attachment-action-radius: 50%;
+    --ae-file-attachment-action-border: rem(1px) solid var(--ae-border);
+    --ae-file-attachment-action-bg: var(--ae-bg);
+    --ae-file-attachment-action-hover-bg: var(--ae-bg);
+    --ae-file-attachment-action-opacity: 0;
+
     justify-content: center;
     width: rem(40px);
     height: rem(40px);
@@ -46,8 +62,9 @@
 }
 
 .thumbStretch {
-  width: rem(32px);
-  align-self: stretch;
+  width: var(--ae-file-attachment-icon-box-size, rem(32px));
+  height: var(--ae-file-attachment-icon-box-height, auto);
+  align-self: var(--ae-file-attachment-icon-box-align, stretch);
 }
 
 .img {
@@ -65,24 +82,38 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: rem(32px);
-  align-self: stretch;
+  width: var(--ae-file-attachment-icon-box-size, rem(32px));
+  height: var(--ae-file-attachment-icon-box-height, auto);
+  align-self: var(--ae-file-attachment-icon-box-align, stretch);
   flex-shrink: 0;
-  border-radius: var(--attachment-radius-inner);
-  background-color: var(--ae-muted);
+  border-radius: var(--ae-file-attachment-icon-box-radius, var(--attachment-radius-inner));
+  background-color: var(--ae-file-attachment-icon-box-bg, var(--ae-muted));
+  box-shadow: var(--ae-file-attachment-icon-box-shadow, none);
 }
 
 .fileIcon {
+  width: var(--ae-file-attachment-icon-size, rem(16px));
+  height: var(--ae-file-attachment-icon-size, rem(16px));
   color: var(--ae-fg-muted);
+  stroke-width: var(--ae-file-attachment-icon-stroke, 2);
 }
 
 .meta {
   display: flex;
   flex-direction: column;
+  flex-grow: var(--ae-file-attachment-meta-grow, 0);
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: rem(4px);
   min-width: 0;
 }
 
 .name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -92,12 +123,42 @@
   color: var(--ae-fg);
 }
 
+.name[data-split] {
+  display: flex;
+  padding-inline-end: var(--ae-file-attachment-split-end, rem(6px));
+}
+
+.nameHead {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameTail {
+  flex: none;
+}
+
+.done,
+.doneSlot {
+  flex: none;
+}
+
+.doneSlot {
+  width: rem(12px);
+}
+
+.done {
+  animation: file-attachment-done var(--ae-file-attachment-done-duration, 0s) var(--ae-ease)
+    backwards;
+}
+
 .size,
 .line {
-  height: calc(var(--ae-font-size-2xs) * 1.5);
-  font-size: var(--ae-font-size-2xs);
-  line-height: 1.5;
+  height: var(--ae-file-attachment-detail-line-height, calc(var(--ae-font-size-2xs) * 1.5));
+  font-size: var(--ae-file-attachment-detail-font-size, var(--ae-font-size-2xs));
+  line-height: var(--ae-file-attachment-detail-line-height, calc(var(--ae-font-size-2xs) * 1.5));
   color: var(--ae-fg-muted);
+  font-variant-numeric: var(--ae-file-attachment-detail-numeric, normal);
 }
 
 .size {
@@ -112,24 +173,26 @@
 }
 
 .remove {
-  position: absolute;
-  top: rem(-6px);
-  right: rem(-6px);
+  position: var(--ae-file-attachment-action-position, absolute);
+  top: var(--ae-file-attachment-action-offset, rem(-6px));
+  right: var(--ae-file-attachment-action-offset, rem(-6px));
   z-index: 1;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: rem(16px);
-  height: rem(16px);
-  border: rem(1px) solid var(--ae-border);
-  border-radius: 50%;
-  background-color: var(--ae-bg);
+  width: var(--ae-file-attachment-action-size, rem(16px));
+  height: var(--ae-file-attachment-action-size, rem(16px));
+  border: var(--ae-file-attachment-action-border, rem(1px) solid var(--ae-border));
+  border-radius: var(--ae-file-attachment-action-radius, 50%);
+  background-color: var(--ae-file-attachment-action-bg, var(--ae-bg));
   color: var(--ae-fg-muted);
-  opacity: 0;
+  opacity: var(--ae-file-attachment-action-opacity, 0);
   transition:
-    opacity 150ms ease-out,
-    transform 150ms ease-out,
-    color 150ms ease-out;
+    opacity 150ms var(--ae-ease),
+    transform 120ms var(--ae-ease),
+    color 150ms ease,
+    background-color 150ms ease;
 
   &:focus-visible {
     opacity: 1;
@@ -140,6 +203,7 @@
   }
 
   @mixin hover {
+    background-color: var(--ae-file-attachment-action-hover-bg, var(--ae-bg));
     color: var(--ae-fg);
   }
 
@@ -148,10 +212,29 @@
   }
 }
 
+.retry + .remove {
+  margin-inline-start: var(--ae-file-attachment-actions-gap, 0);
+}
+
+.removeIcon {
+  width: var(--ae-file-attachment-action-icon-size, rem(12px));
+  height: var(--ae-file-attachment-action-icon-size, rem(12px));
+}
+
 .root[data-status='error'] {
-  box-shadow: inset 0 0 0 rem(1px) var(--ae-error-border);
+  box-shadow: var(--ae-file-attachment-error-ring, inset 0 0 0 rem(1px) var(--ae-error-border));
+
+  &[data-nudge] {
+    animation: file-attachment-nudge var(--ae-file-attachment-nudge-duration, 0s) var(--ae-ease);
+  }
 
   .size {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--ae-danger);
   }
 }
@@ -165,20 +248,28 @@
 }
 
 .meta .progress {
-  width: rem(96px);
-  background-color: alpha(var(--ae-fg), 0.1);
+  width: var(--ae-file-attachment-progress-width, rem(96px));
+  min-width: rem(96px);
+  height: var(--ae-file-attachment-progress-size, var(--progress-size));
+  background-color: var(--ae-file-attachment-progress-track, alpha(var(--ae-fg), 0.1));
 }
 
 .retry {
+  position: relative;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: rem(24px);
-  height: rem(24px);
+  width: var(--ae-file-attachment-retry-size, rem(24px));
+  height: var(--ae-file-attachment-retry-size, rem(24px));
+  border-radius: var(--ae-file-attachment-retry-radius, 0);
   color: var(--ae-fg-muted);
-  transition: color 150ms ease-out;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
 
   @mixin hover {
+    background-color: var(--ae-file-attachment-retry-hover-bg, transparent);
     color: var(--ae-fg);
   }
 }
@@ -191,8 +282,116 @@
   background-color: alpha(var(--ae-bg), 0.7);
 }
 
+@media (pointer: coarse) {
+  .remove::before,
+  .retry::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: rem(40px);
+    height: rem(40px);
+    transform: translate(-50%, -50%);
+  }
+
+  .remove::before {
+    transform: translate(var(--ae-file-attachment-action-hit-shift, -20%, -80%));
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-file-attachment-max-width: rem(240px);
+  --ae-file-attachment-detail-font-size: var(--ae-font-size-xs);
+  --ae-file-attachment-detail-line-height: var(--ae-line-height-xs);
+  --ae-file-attachment-icon-stroke: var(--ae-icon-stroke);
+  --ae-file-attachment-meta-grow: 1;
+  --ae-file-attachment-progress-size: rem(2px);
+  --ae-file-attachment-progress-width: 100%;
+  --ae-file-attachment-progress-color: var(--ae-accent);
+  --ae-file-attachment-progress-track: alpha(var(--ae-fg), 0.06);
+  --ae-file-attachment-detail-numeric: tabular-nums;
+  --ae-file-attachment-split-end: 0;
+  --ae-file-attachment-enter-duration: 220ms;
+  --ae-file-attachment-nudge-duration: 320ms;
+  --ae-file-attachment-action-position: relative;
+  --ae-file-attachment-action-offset: auto;
+  --ae-file-attachment-action-size: rem(28px);
+  --ae-file-attachment-action-icon-size: rem(14px);
+  --ae-file-attachment-action-radius: var(--ae-control-radius);
+  --ae-file-attachment-action-border: 0 solid transparent;
+  --ae-file-attachment-action-bg: transparent;
+  --ae-file-attachment-action-hover-bg: var(--ae-hover);
+  --ae-file-attachment-action-opacity: 1;
+  --ae-file-attachment-actions-gap: rem(-6px);
+  --ae-file-attachment-retry-size: rem(28px);
+  --ae-file-attachment-retry-radius: var(--ae-control-radius);
+  --ae-file-attachment-retry-hover-bg: var(--ae-hover);
+  --ae-file-attachment-action-hit-shift: -50%, -50%;
+  --ae-file-attachment-done-duration: 420ms;
+  --ae-file-attachment-bg: transparent;
+  --ae-file-attachment-ring: inset 0 0 0 var(--ae-divider-width) var(--ae-divider);
+  --ae-file-attachment-error-ring: inset 0 0 0 var(--ae-divider-width) var(--ae-divider);
+  --ae-file-attachment-icon-box-size: var(--ae-tile-size);
+  --ae-file-attachment-icon-box-height: var(--ae-tile-size);
+  --ae-file-attachment-icon-box-align: center;
+  --ae-file-attachment-icon-box-radius: var(--ae-tile-radius);
+  --ae-file-attachment-icon-box-bg: var(--ae-tile-bg);
+  --ae-file-attachment-icon-box-shadow: var(--ae-tile-shadow);
+  --ae-file-attachment-icon-size: var(--ae-tile-icon-size);
+}
+
+@keyframes file-attachment-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes file-attachment-nudge {
+  20%,
+  60% {
+    transform: translateX(rem(-4px));
+  }
+
+  40%,
+  80% {
+    transform: translateX(rem(4px));
+  }
+}
+
+@keyframes file-attachment-done {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    outline: rem(1px) solid CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .root[data-entering],
+  .root[data-status='error'][data-nudge] {
+    animation: none;
+  }
+
+  .root .ring,
+  .root .ring::after {
+    animation: none;
+  }
+
   .remove {
-    transition-property: opacity, color;
+    transition-property: opacity, color, background-color;
+  }
+
+  .done {
+    animation: none;
+  }
+
+  .progressSection[data-animated] {
+    animation: none;
   }
 }

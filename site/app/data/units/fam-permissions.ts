@@ -1,0 +1,256 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: "PermissionRulesPanel",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { PermissionRulesPanel } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <PermissionRulesPanel
+      rules={rules}
+      denials={recentDenials}
+      directories={directories}
+      knownTools={toolNames}
+      onSaveRule={(rule, mode) => (mode === "edit" ? api.updateRule(rule) : api.addRule(rule))}
+      onDeleteRule={(rule) => api.deleteRule(rule.id)}
+      onMoveRule={(rule, scope) => api.moveRule(rule.id, scope)}
+      onAddDirectory={(directory) => api.addDirectory(directory)}
+      onRemoveDirectory={(directory) => api.removeDirectory(directory.path)}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Manage tool permission rules like `Bash(npm run test:*)`. Tabs split rules into Allow, Ask and Deny with counts, show recently denied tool calls (Allow this opens the rule wizard prefilled from the denial) and additional working directories. Inside a tab rules are grouped by scope (session, local, project, user, read-only policy), and each rule shows a plain-words effect under it. Rules are added or edited in `AddPermissionRuleWizard`, moved between scopes and deleted after a confirmation; omit a callback to hide its action. The panel has no card of its own: put it on a settings page or inside `SettingsModal`. In the Modern look the heading carries the total number of rules, rule patterns are plain monospace text and a summary line closes the panel (\"6 rules · 1 managed by policy\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, an empty tab an empty state with Add rule, and a failed row action a dismissible alert.",
+      },
+      {
+        type: "example",
+        title: "Wide",
+        previewId: "PermissionRulesPanel/wide",
+        code: `<PermissionRulesPanel rules={rules} denials={denials} directories={directories} knownTools={tools} onSaveRule={saveRule} onDeleteRule={deleteRule} onMoveRule={moveRule} />`,
+      },
+      {
+        type: "example",
+        title: "Narrow",
+        previewId: "PermissionRulesPanel/narrow",
+        code: `<div style={{ width: 360 }}>
+  <PermissionRulesPanel rules={rules} denials={denials} knownTools={tools} onSaveRule={saveRule} onDeleteRule={deleteRule} />
+</div>`,
+      },
+      {
+        type: "example",
+        title: "Loading, error and empty",
+        previewId: "PermissionRulesPanel/states",
+        code: `<PermissionRulesPanel rules={[]} loading />
+<PermissionRulesPanel rules={[]} error="Could not read .agent/settings.json" onRetry={reload} />
+<PermissionRulesPanel rules={[]} denials={[]} onSaveRule={saveRule} />`,
+      },
+    ],
+  },
+  {
+    name: "PermissionModeSelector",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `"use client";
+
+import { useState } from "react";
+import { PermissionModeSelector, type PermissionMode } from "@sinups/ai-kit";
+
+export function Example() {
+  const [mode, setMode] = useState<PermissionMode>("default");
+  return <PermissionModeSelector value={mode} onChange={setMode} />;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Switch the agent permission mode: Default, Accept edits, Plan or Bypass. The description of the selected mode is shown under the control and announced to screen readers, and a dangerous mode (Bypass, or any mode marked `dangerous` in `labels.modes`) adds a warning in words. `variant=\"auto\"` renders a segmented control from 440 px of its own width and a select below that; `segmented` and `select` force one of them.",
+      },
+      {
+        type: "example",
+        title: "Segmented",
+        previewId: "PermissionModeSelector/segmented",
+        code: `<PermissionModeSelector value={mode} onChange={setMode} variant="segmented" />`,
+      },
+      {
+        type: "example",
+        title: "Select",
+        previewId: "PermissionModeSelector/select",
+        code: `<PermissionModeSelector value={mode} onChange={setMode} variant="select" />`,
+      },
+      {
+        type: "example",
+        title: "Dangerous mode",
+        previewId: "PermissionModeSelector/bypass",
+        code: `<PermissionModeSelector value="bypass" onChange={setMode} />`,
+      },
+    ],
+  },
+  {
+    name: "HooksPanel",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { HooksPanel } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <HooksPanel
+      hooks={hooks}
+      knownTools={toolNames}
+      onSave={(hook, mode) => (mode === "edit" ? api.updateHook(hook) : api.addHook(hook))}
+      onDelete={(hook) => api.deleteHook(hook.id)}
+      onToggle={(hook, enabled) => api.setHookEnabled(hook.id, enabled)}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Every event is a collapsible section with its label, raw event name and the number of hooks; events with hooks start open. Each hook shows its matcher (or its type for events without matchers), the command or prompt, and its scope, and can be switched on and off, edited in `HookWizard` or deleted after a confirmation; each action appears only when its handler is passed. The panel has no card of its own. In the Modern look the heading carries the total number of hooks, zero counts stay readable at the muted text color, a switched-off hook keeps full contrast and shows its state by the switch, matchers are plain monospace text and a summary line closes the panel (\"4 hooks · 1 off\"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, no hooks an empty state with Add hook, and a failed toggle or delete a dismissible alert.",
+      },
+      {
+        type: "example",
+        title: "Wide",
+        previewId: "HooksPanel/wide",
+        code: `<HooksPanel hooks={hooks} knownTools={tools} onSave={saveHook} onDelete={deleteHook} onToggle={toggleHook} />`,
+      },
+      {
+        type: "example",
+        title: "Narrow",
+        previewId: "HooksPanel/narrow",
+        code: `<div style={{ width: 360 }}>
+  <HooksPanel hooks={hooks} onSave={saveHook} onToggle={toggleHook} />
+</div>`,
+      },
+      {
+        type: "example",
+        title: "Loading, error and empty",
+        previewId: "HooksPanel/states",
+        code: `<HooksPanel hooks={[]} loading />
+<HooksPanel hooks={[]} error="Could not read the hooks settings" onRetry={reload} />
+<HooksPanel hooks={[]} onSave={saveHook} />`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  PermissionRulesPanel: {
+    accessibility: [
+      "Each tab's rules are a `listbox` named after the behavior, with scope groups as `role=\"group\"` labelled by their heading",
+      "The tab list carries `aria-label` from `labels.tabs`; in the narrow layout it becomes a `Select` with the same label",
+      "Policy rules show a lock badge and the text \"Managed by policy\", and their row has no actions",
+      "A row being saved shows a loader labelled with `labels.pending`; a failed action shows an `Alert` whose close button is named by `labels.dismiss`",
+      "The count next to the heading is hidden from screen readers because the tabs already announce the counts",
+    ],
+    responsive: [
+      "Below 560 px the tabs turn into a `Select` with counts in the labels, and the directory form wraps onto several lines",
+      "Long rules and paths wrap instead of overflowing; a denial's input is cut with an ellipsis",
+      "On touch screens rows grow to at least 40 px",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "`rules` is one flat array of `PermissionRule` (`id`, `behavior`, `toolName`, optional `specifier`, `scope`); the panel splits it by behavior and groups by scope itself",
+      "Each action appears only when its handler is passed: `onSaveRule`, `onDeleteRule`, `onMoveRule`, `onAddDirectory`, `onRemoveDirectory`",
+      "`onSaveRule` gets a second argument, `create` or `edit`; return a promise and a rejection keeps the wizard open with the message",
+      "The Recent denials and Workspace tabs exist only when `denials` and `directories` are passed, even as empty arrays; a `tab` or `defaultTab` pointing to a missing tab falls back to Allow",
+      "The summary words come from `labels.summaryRule`, `labels.summaryRules` and `labels.summaryPolicy`; translate them together with the other labels",
+    ],
+  },
+  AddPermissionRuleWizard: {
+    notesForAi: [
+      "Control it with `opened` and `onClose`; `onSubmit` receives a complete `PermissionRule` with an id from `createId` or the edited rule's id",
+      "An `initialRule` with `id` puts the wizard in edit mode – title and finish button change to the edit labels",
+      "Pass the tools your agent really has as `knownTools`; unknown tool names get a warning under the field",
+      "Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only, so translate them together with the other labels",
+      "The `policy` scope is never offered by default; change the list with `scopes` and the preselected one with `defaultScope`. When `defaultScope` is not in `scopes`, the first offered scope is preselected",
+    ],
+  },
+  HooksPanel: {
+    accessibility: [
+      "Events are a Mantine `Accordion`; each header shows the event label, its raw name and the number of hooks",
+      "Each enable switch has an `aria-label` that names the hook, such as \"Enabled: Bash\"",
+      "The command and prompt icons carry `aria-label`s, and a disabled hook shows its switch off; Default also dims the row, Modern keeps its text at full contrast",
+      "Loading rows sit in an `aria-busy` container; a failed action shows an `Alert` whose close button is named by `labels.dismiss`",
+      "The count next to the heading is hidden from screen readers because every event header already says how many hooks it has",
+    ],
+    notesForAi: [
+      "`hooks` is a flat array of `HookConfig` (`id`, `event`, `type`, `command` or `prompt`, `scope`, optional `matcher`, `timeout`, `enabled`)",
+      "A hook is enabled unless `enabled` is `false`; without `onToggle` the switch is read-only",
+      "Events with hooks open by default; pass `defaultExpanded` to choose which ones",
+      "Handlers can return promises – the row shows a loader while they run, and `onSave` gets `create` or `edit` as its second argument",
+      "The summary words come from `labels.summaryHook`, `labels.summaryHooks` and `labels.summaryDisabled`",
+    ],
+  },
+  HookWizard: {
+    notesForAi: [
+      "Control it with `opened` and `onClose`; `onSubmit` receives a complete `HookConfig`; a rejected promise keeps the wizard open with the message",
+      "The matcher step appears only for events that support matchers (PreToolUse, PostToolUse)",
+      "Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "PermissionRulesPanel",
+      description:
+        "Modern look on the affectUI memory panel: a 15px heading with the number of rules (hidden when there are none), a 12px description, rule patterns as plain monospace text and a summary line under the lists. In both looks: the close button of the action error now dismisses it and is named by the new label `dismiss`; a `tab` or `defaultTab` that points to a hidden tab falls back to Allow instead of showing nothing. New labels `dismiss`, `summaryRule`, `summaryRules`, `summaryPolicy`",
+    },
+    {
+      name: "HooksPanel",
+      description:
+        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a faint zero count, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. In both looks the close button of the action error now dismisses it. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`",
+    },
+    {
+      name: "AddPermissionRuleWizard",
+      description:
+        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, the selected behavior is marked by the primary radio instead of a green, yellow or red one, the review is a card with a 96 px label column, rule pattern in plain monospace and rows divided by hairlines, and rule examples have the control radius. New labels `behaviorHeading`, `behaviorDescription`, `ruleHeading`, `ruleDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`. When `defaultScope` is not among `scopes`, the first offered scope is preselected instead of a scope the step does not show",
+    },
+    {
+      name: "HookWizard",
+      description:
+        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, and the review is a card with a 96 px label column and no grey label background. New labels `eventHeading`, `eventDescription`, `matcherHeading`, `matcherDescription`, `actionHeading`, `actionDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`",
+    },
+    {
+      name: "PermissionRuleInput",
+      description: "Modern look: the unknown tool and broad rule warning uses the kit warning color",
+    },
+    {
+      name: "PermissionModeSelector",
+      description: "Modern look: the description of the selected mode has a 16px line height",
+    },
+  ],
+  components: [
+    "PermissionRulesPanel",
+    "HooksPanel",
+    "AddPermissionRuleWizard",
+    "HookWizard",
+    "PermissionRuleInput",
+    "PermissionModeSelector",
+  ],
+};
+
+export const heights: UnitHeights = {
+  "PermissionRulesPanel/states": "540px",
+  "HooksPanel/states": "540px",
+  "HooksPanel/wide": "1040px",
+  "HooksPanel/narrow": "1160px",
+  "PermissionModeSelector/bypass": "260px",
+};

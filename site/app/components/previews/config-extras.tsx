@@ -628,7 +628,7 @@ export function renderConfigExtrasPreview(previewId: string): React.ReactNode | 
       return <MemoryPanelPreview narrow />;
     case "MemoryPanel/states":
       return (
-        <div className="grid w-full gap-4 md:grid-cols-3">
+        <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-3">
           <MemoryPanelPreview narrow state="loading" />
           <MemoryPanelPreview narrow state="error" />
           <MemoryPanelPreview narrow state="empty" />

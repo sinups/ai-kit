@@ -23,7 +23,7 @@ import {
   type McpImportNameLabels,
 } from './mcp-import';
 import { getMcpServerTarget } from './mcp-server';
-import classes from './Mcp.module.css';
+import classes from './McpImportDialog.module.css';
 import { MCP_TRANSPORT_LABELS, McpTransportIcon } from './McpTransportIcon';
 import type { McpServerCandidate, McpTransport } from './types';
 import { fillTemplate } from '../utils/fill-template';
@@ -232,6 +232,10 @@ function ImportBody({
   );
 }
 
+function importKey(servers: McpServerCandidate[]) {
+  return JSON.stringify(servers.map((server) => [server.id, server.name]));
+}
+
 /** Modal that imports MCP servers from another client, renaming servers whose names are already taken */
 export const McpImportDialog = memo(function McpImportDialog({
   opened,
@@ -253,6 +257,7 @@ export const McpImportDialog = memo(function McpImportDialog({
     >
       <FocusTrap.InitialFocus />
       <ImportBody
+        key={importKey(servers)}
         servers={servers}
         existingNames={existingNames}
         sourceLabel={sourceLabel}

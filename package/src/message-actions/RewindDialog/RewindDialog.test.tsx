@@ -114,4 +114,60 @@ describe('message-actions/RewindDialog', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'What should the summary keep?' })).toBeNull();
   });
+
+  it('does not close with Escape while rewinding and hides the mode choice with one mode', async () => {
+    let resolve: () => void = () => {};
+    const onRewind = jest.fn(() => new Promise<void>((done) => (resolve = done)));
+    const onClose = jest.fn();
+    render(
+      <RewindDialog
+        opened
+        onClose={onClose}
+        messages={messages}
+        modes={['conversation']}
+        onRewind={onRewind}
+      />
+    );
+    await screen.findAllByRole('option');
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Rewind' }));
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onRewind).toHaveBeenCalledWith({ messageId: 'u2', mode: 'conversation' });
+    resolve();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it('closes from the header close button, which is disabled while rewinding', async () => {
+    let resolve: () => void = () => {};
+    const onRewind = jest.fn(() => new Promise<void>((done) => (resolve = done)));
+    const onClose = jest.fn();
+    render(<RewindDialog opened onClose={onClose} messages={messages} onRewind={onRewind} />);
+    await screen.findAllByRole('option');
+    const [headerClose] = screen.getAllByRole('button', { name: 'Cancel' });
+    expect(headerClose.closest('header')).not.toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rewind' }));
+    expect(headerClose).toBeDisabled();
+    resolve();
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+
+    onClose.mockClear();
+    await waitFor(() => expect(headerClose).not.toBeDisabled());
+    await userEvent.click(headerClose);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the empty state and keeps Rewind disabled without user messages', async () => {
+    render(
+      <RewindDialog
+        opened
+        onClose={() => {}}
+        messages={[{ id: 'a1', role: 'assistant', parts: [{ type: 'text', text: 'Hi' }] }]}
+        onRewind={() => {}}
+      />
+    );
+    expect(await screen.findByText('No messages to rewind to')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rewind' })).toBeDisabled();
+  });
 });

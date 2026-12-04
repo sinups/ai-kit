@@ -130,6 +130,7 @@ Let the user read and edit the instruction files the agent loads as memory. File
 - Files are a `listbox` labelled by `labels.list` and grouped by scope under labelled headings
 - Each row's actions button names the file, such as "File actions: ~/.agent/AGENTS.md"
 - Leaving the editor with unsaved changes asks for confirmation in a dialog
+- Edit moves focus into the editor; Save and Cancel return it to Edit
 
 ### Motion
 
@@ -139,6 +140,7 @@ Let the user read and edit the instruction files the agent loads as memory. File
 
 - List and detail sit side by side from 720 px of the panel's width (`breakpoint`); below that they stack with a Back button
 - Give the panel a height through `style` or its container – both panes scroll inside it
+- In the Modern look New file is a quiet text button and the detail pane uses the Modern `MemoryFileDetail` header
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

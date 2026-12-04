@@ -85,6 +85,12 @@ export type MessageListActions = {
   feedback?: Record<string, MessageFeedbackValue | undefined>;
   /** Reasons offered in the negative feedback form */
   feedbackReasons?: FeedbackReason[];
+  /** Number of versions of a turn keyed by its first assistant message id; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry */
+  versions?: Record<string, number | undefined>;
+  /** Shown version of a turn, 0-based, keyed like `versions`; uncontrolled, the newest one */
+  version?: Record<string, number | undefined>;
+  /** Called with the version picked in the switcher */
+  onVersionChange?: (messageId: string, version: number) => void;
   /** Host buttons after the built-in actions of a message, usually `MessageActionButton`s; receives the id the other actions get */
   actions?: (messageId: string, role: 'user' | 'assistant') => React.ReactNode;
 };

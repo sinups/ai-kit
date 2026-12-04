@@ -24,7 +24,7 @@ describe('help/CommandsHelp', () => {
     await userEvent.type(screen.getByRole('textbox'), 'cmpct');
     expect(screen.getByText('/compact')).toBeInTheDocument();
     expect(screen.queryByText('/review <path>')).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Commands \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Commands/ })).toHaveTextContent(/^Commands \(1\)$/);
 
     await userEvent.clear(screen.getByRole('textbox'));
     await userEvent.type(screen.getByRole('textbox'), 'zzzz');
@@ -48,5 +48,31 @@ describe('help/CommandsHelp', () => {
   it('hides the tabs without shortcuts', () => {
     render(<CommandsHelp commands={commands} />);
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('keeps focus in the search field after clearing it', async () => {
+    render(<CommandsHelp commands={commands} shortcuts={shortcuts} />);
+
+    const search = screen.getByRole('textbox', { name: 'Search commands and shortcuts' });
+    await userEvent.type(search, 'clear');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+  });
+
+  it('shows the shortcut of a command and keeps the counts in the tab names', () => {
+    render(
+      <CommandsHelp
+        commands={[...commands, { name: 'model', description: 'Switch model', shortcut: 'mod+M' }]}
+        shortcuts={shortcuts}
+      />
+    );
+
+    expect(screen.getByRole('tab', { name: /Commands/ })).toHaveTextContent(/^Commands \(4\)$/);
+    expect(screen.getByRole('tab', { name: /Shortcuts/ })).toHaveTextContent(/^Shortcuts \(2\)$/);
+    expect(screen.getByText('/model').closest('div')).toHaveTextContent('/model');
+    expect(screen.getAllByText('M').length).toBeGreaterThan(0);
   });
 });

@@ -1,3 +1,5 @@
+import { AE_TOKEN_META, type AeToken } from "@sinups/ai-kit";
+
 export type TokenSample =
   | "text"
   | "fill"
@@ -44,21 +46,17 @@ export type DesignSystemPage = {
   groups: TokenGroup[];
 };
 
-const color = (name: string, token: string, sample: TokenSample, description?: string): TokenRow => ({
+const ae = (name: string, token: AeToken, sample: TokenSample, measure: TokenMeasure): TokenRow => ({
   name,
-  token,
+  token: `--ae-${token}`,
   sample,
-  measure: "color",
-  description,
+  measure,
+  description: AE_TOKEN_META[token].description,
 });
 
-const length = (name: string, token: string, sample: TokenSample, description?: string): TokenRow => ({
-  name,
-  token,
-  sample,
-  measure: "length",
-  description,
-});
+const color = (name: string, token: AeToken, sample: TokenSample): TokenRow => ae(name, token, sample, "color");
+
+const length = (name: string, token: AeToken, sample: TokenSample): TokenRow => ae(name, token, sample, "length");
 
 export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
   {
@@ -69,75 +67,78 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
       {
         title: "Text",
         rows: [
-          color("Text", "--ae-fg", "text", "Main text"),
-          color("Muted", "--ae-fg-muted", "text", "Secondary text"),
-          color("Subtle", "--ae-fg-subtle", "text", "Least emphasized text"),
-          color("Placeholder", "--ae-input-placeholder", "text", "Placeholder of the composer"),
+          color("Text", "fg", "text"),
+          color("Muted", "fg-muted", "text"),
+          color("Subtle", "fg-subtle", "text"),
+          color("Placeholder", "input-placeholder", "text"),
         ],
       },
       {
         title: "Surfaces",
         rows: [
-          color("Background", "--ae-bg", "fill", "Base surface"),
-          color("Secondary", "--ae-bg-secondary", "fill"),
-          color("Tertiary", "--ae-bg-tertiary", "fill"),
-          color("Muted", "--ae-muted", "fill"),
-          color("Tool", "--ae-tool-bg", "fill", "Tool and code cards"),
-          color("Input", "--ae-input-bg", "fill", "The composer"),
-          color("Popover", "--ae-popover-bg", "fill", "Menus, popovers, comboboxes and modals inside AiKitProvider"),
-          color("User message", "--ae-user-message-bg", "fill", "The bubble of the user's message"),
+          color("Background", "bg", "fill"),
+          color("Secondary", "bg-secondary", "fill"),
+          color("Tertiary", "bg-tertiary", "fill"),
+          color("Muted", "muted", "fill"),
+          color("Tool", "tool-bg", "fill"),
+          color("Input", "input-bg", "fill"),
+          color("Popover", "popover-bg", "fill"),
+          color("User message", "user-message-bg", "fill"),
         ],
       },
       {
         title: "Borders",
         rows: [
-          color("Border", "--ae-border", "border"),
-          color("Tool border", "--ae-tool-border", "border"),
-          color("Card border", "--ae-card-border", "border", "Tool cards; transparent in the Clean style, where the card shadow draws the edge"),
-          color("Popover border", "--ae-popover-border", "border", "Menus and modals inside AiKitProvider; transparent in the Clean style"),
+          color("Border", "border", "border"),
+          color("Tool border", "tool-border", "border"),
+          color("Card border", "card-border", "border"),
+          color("Popover border", "popover-border", "border"),
         ],
       },
       {
         title: "Actions",
         rows: [
-          color("Primary", "--ae-primary", "fill", "The primary color; near-black ink in the Clean style"),
-          color("Primary hover", "--ae-primary-hover", "fill"),
-          color("On primary", "--ae-primary-contrast", "text", "Text and icons on the primary fill"),
-          color("Send button", "--ae-send-button-bg", "fill"),
-          color("Hover", "--ae-hover", "fill"),
-          color("Focus", "--ae-focus", "border", "Focus ring color in the Clean style; the default style keeps Mantine's ring"),
-          color("Accent", "--ae-accent", "fill", "The accent color, also in the Clean style, where the primary becomes ink: checked choice cards, step bars"),
+          color("Primary", "primary", "fill"),
+          color("Primary hover", "primary-hover", "fill"),
+          color("On primary", "primary-contrast", "text"),
+          color("Send button", "send-button-bg", "fill"),
+          color("Hover", "hover", "fill"),
+          color("Focus", "focus", "border"),
+          color("Accent", "accent", "fill"),
+          color("On accent", "accent-contrast", "text"),
         ],
       },
       {
         title: "Status",
         rows: [
-          color("Danger", "--ae-danger", "text"),
-          color("Danger fill", "--ae-danger-fill", "fill"),
-          color("Success", "--ae-success", "text"),
-          color("Warning", "--ae-warning", "text"),
-          color("Info", "--ae-info", "text"),
-          color("Error background", "--ae-error-bg", "fill"),
-          color("Warning background", "--ae-warning-bg", "fill"),
+          color("Danger", "danger", "text"),
+          color("Danger fill", "danger-fill", "fill"),
+          color("Success", "success", "text"),
+          color("Warning", "warning", "text"),
+          color("Info", "info", "text"),
+          color("Error background", "error-bg", "fill"),
+          color("Warning background", "warning-bg", "fill"),
         ],
       },
       {
         title: "Diff",
         rows: [
-          color("Added", "--ae-diff-added-bg", "fill", "An added line"),
-          color("Added text", "--ae-diff-added-text", "text"),
-          color("Removed", "--ae-diff-removed-bg", "fill", "A removed line"),
-          color("Removed text", "--ae-diff-removed-text", "text"),
+          color("Added", "diff-added-bg", "fill"),
+          color("Added text", "diff-added-text", "text"),
+          color("Removed", "diff-removed-bg", "fill"),
+          color("Removed text", "diff-removed-text", "text"),
+          color("Added line", "diff-added-line", "fill"),
+          color("Removed line", "diff-removed-line", "fill"),
         ],
       },
       {
         title: "Glow",
         description: "The colors of InputBar glow, which drift under the composer while the agent works.",
         rows: [
-          color("Glow 1", "--ae-glow-1", "fill"),
-          color("Glow 2", "--ae-glow-2", "fill"),
-          color("Glow 3", "--ae-glow-3", "fill"),
-          color("Glow 4", "--ae-glow-4", "fill"),
+          color("Glow 1", "glow-1", "fill"),
+          color("Glow 2", "glow-2", "fill"),
+          color("Glow 3", "glow-3", "fill"),
+          color("Glow 4", "glow-4", "fill"),
         ],
       },
     ],
@@ -151,25 +152,25 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
         title: "Families",
         rows: [
           { name: "Sans", token: "--mantine-font-family", sample: "font-family", measure: "font", description: "The theme's font, for everything but code" },
-          { name: "Mono", token: "--ae-font-mono", sample: "font-family", measure: "font", description: "The theme's monospace font: code, commands and diffs" },
+          ae("Mono", "font-mono", "font-family", "font"),
         ],
       },
       {
         title: "Sizes",
         description: "xs and sm cover almost every component; md is used only by Markdown.",
         rows: [
-          length("2xs", "--ae-font-size-2xs", "font-size"),
-          length("xxs", "--ae-font-size-xxs", "font-size"),
-          length("xs", "--ae-font-size-xs", "font-size", "Mantine xs"),
-          length("sm", "--ae-font-size-sm", "font-size", "Mantine sm"),
-          length("md", "--ae-font-size-md", "font-size", "Mantine md"),
+          length("2xs", "font-size-2xs", "font-size"),
+          length("xxs", "font-size-xxs", "font-size"),
+          length("xs", "font-size-xs", "font-size"),
+          length("sm", "font-size-sm", "font-size"),
+          length("md", "font-size-md", "font-size"),
         ],
       },
       {
         title: "Line heights",
         rows: [
-          length("xs", "--ae-line-height-xs", "line-height"),
-          length("sm", "--ae-line-height-sm", "line-height", "Also the gap between blocks of a transcript in rows presentation"),
+          length("xs", "line-height-xs", "line-height"),
+          length("sm", "line-height-sm", "line-height"),
         ],
       },
     ],
@@ -177,17 +178,17 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
   {
     slug: "radius",
     title: "Radius",
-    lead: "--ae-radius follows the radius setting of AiKitProvider; the message and composer radii derive from it. The Clean style tightens controls and rows.",
+    lead: "--ae-radius follows the radius setting of AiKitProvider; the message and composer radii derive from it. The Modern style tightens controls and rows.",
     groups: [
       {
         title: "Radii",
         rows: [
-          length("Surface", "--ae-radius", "radius", "Base of --ae-message-radius and --ae-input-radius"),
-          length("Tool", "--ae-tool-radius", "radius", "Tool cards, menus and modals"),
-          length("Notice", "--ae-notice-radius", "radius", "Equals the tool radius in the Clean style"),
-          length("Control", "--ae-control-radius", "radius"),
-          length("Row", "--ae-row-radius", "radius"),
-          length("Collapsed input", "--ae-input-radius-collapsed", "radius", "The composer folded to one line"),
+          length("Surface", "radius", "radius"),
+          length("Tool", "tool-radius", "radius"),
+          length("Notice", "notice-radius", "radius"),
+          length("Control", "control-radius", "radius"),
+          length("Row", "row-radius", "radius"),
+          length("Collapsed input", "input-radius-collapsed", "radius"),
         ],
       },
     ],
@@ -195,17 +196,17 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
   {
     slug: "shadows",
     title: "Shadows",
-    lead: "In the default style cards and menus have borders and no shadow; only the composer has a light one. The Clean style replaces the borders with layered shadows: a hairline, a contact shadow and, for menus, a soft drop.",
+    lead: "In the default style cards and menus have borders and no shadow; only the composer has a light one. The Modern style replaces the borders with layered shadows: a hairline, a contact shadow and, for menus, a soft drop.",
     groups: [
       {
         title: "Elevation",
         rows: [
-          { name: "Card", token: "--ae-card-shadow", sample: "shadow", measure: "shadow", description: "Tool and code cards" },
-          { name: "Input", token: "--ae-input-shadow", sample: "shadow", measure: "shadow", description: "The composer" },
-          { name: "Field", token: "--ae-field-shadow", sample: "shadow", measure: "shadow", description: "Inputs and choice cards in the Clean style, in place of a border" },
-          { name: "Field hover", token: "--ae-field-shadow-hover", sample: "shadow", measure: "shadow", description: "A pointer over a field in the Clean style" },
-          { name: "Field focus", token: "--ae-field-shadow-focus", sample: "shadow", measure: "shadow", description: "A focused field in the Clean style" },
-          { name: "Popover", token: "--ae-popover-shadow", sample: "shadow", measure: "shadow", description: "Menus, popovers and modals inside AiKitProvider" },
+          ae("Card", "card-shadow", "shadow", "shadow"),
+          ae("Input", "input-shadow", "shadow", "shadow"),
+          ae("Field", "field-shadow", "shadow", "shadow"),
+          ae("Field hover", "field-shadow-hover", "shadow", "shadow"),
+          ae("Field focus", "field-shadow-focus", "shadow", "shadow"),
+          ae("Popover", "popover-shadow", "shadow", "shadow"),
         ],
       },
     ],
@@ -218,24 +219,24 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
       {
         title: "Steps",
         rows: [
-          length("3xs", "--ae-space-3xs", "space"),
-          length("2xs", "--ae-space-2xs", "space"),
-          length("xs", "--ae-space-xs", "space"),
-          length("sm", "--ae-space-sm", "space"),
-          length("md", "--ae-space-md", "space"),
-          length("lg", "--ae-space-lg", "space"),
-          length("xl", "--ae-space-xl", "space"),
-          length("2xl", "--ae-space-2xl", "space"),
+          length("3xs", "space-3xs", "space"),
+          length("2xs", "space-2xs", "space"),
+          length("xs", "space-xs", "space"),
+          length("sm", "space-sm", "space"),
+          length("md", "space-md", "space"),
+          length("lg", "space-lg", "space"),
+          length("xl", "space-xl", "space"),
+          length("2xl", "space-2xl", "space"),
         ],
       },
       {
         title: "Control heights",
         description: "Default density: 20, 24 and 28px, rows 28px. Compact: 20, 22 and 24px, rows 24px.",
         rows: [
-          length("xs", "--ae-control-height-xs", "height"),
-          length("sm", "--ae-control-height-sm", "height"),
-          length("md", "--ae-control-height-md", "height"),
-          length("Row", "--ae-row-height", "height"),
+          length("xs", "control-height-xs", "height"),
+          length("sm", "control-height-sm", "height"),
+          length("md", "control-height-md", "height"),
+          length("Row", "row-height", "height"),
         ],
       },
     ],
@@ -248,19 +249,19 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
       {
         title: "Easing",
         rows: [
-          { name: "Ease", token: "--ae-ease", sample: "ease", measure: "raw", description: "Disclosures, dropdowns, copy and approval transitions" },
-          { name: "Appear", token: "--ae-appear-ease", sample: "ease", measure: "raw", description: "New messages; ease-out by default, --ae-ease in the Clean style" },
+          ae("Ease", "ease", "ease", "raw"),
+          ae("Appear", "appear-ease", "ease", "raw"),
         ],
       },
       {
         title: "Durations",
         rows: [
-          { name: "Fade", token: "--ae-fade-in-duration", sample: "duration", measure: "raw", description: "New words of a streaming answer in Markdown" },
-          { name: "Appear", token: "--ae-appear-duration", sample: "duration", measure: "raw", description: "A new message in MessageList; with a blur in the Clean style" },
+          ae("Fade", "fade-in-duration", "duration", "raw"),
+          ae("Appear", "appear-duration", "duration", "raw"),
           { name: "Hover", value: "150ms", sample: "duration", description: "The most common transition: colors on hover" },
           { name: "Dropdown", value: "220ms", sample: "duration", description: "Menus and popovers opening inside AiKitProvider" },
           { name: "Disclosure", value: "380ms", sample: "duration", description: "A tool row opening; its content fades in over 240ms" },
-          { name: "Unfold", token: "--ae-duration-unfold", sample: "duration", measure: "raw", description: "The collapsible composer unfolding from one line" },
+          ae("Unfold", "duration-unfold", "duration", "raw"),
         ],
       },
       {
@@ -295,7 +296,7 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
         title: "Stroke and color",
         description: "Icons keep Tabler's default stroke of 2; the 24px launcher icons use 1.75. Icons take the color of their text.",
         rows: [
-          { name: "Idle", token: "--ae-icon-idle", sample: "text", measure: "color", description: "Icons of the composer buttons at rest" },
+          ae("Idle", "icon-idle", "text", "color"),
         ],
       },
     ],
@@ -303,13 +304,13 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
   {
     slug: "focus",
     title: "Focus",
-    lead: "Focus is shown for the keyboard via :focus-visible. The default style uses Mantine's focus ring in the primary color; the Clean style recolors it with --ae-focus.",
+    lead: "Focus is shown for the keyboard via :focus-visible. The default style uses Mantine's focus ring in the primary color; the Modern style recolors it with --ae-focus.",
     groups: [
       {
         title: "Ring",
         description: "Kit components that set their own ring use a 2px outline, offset 2px outside, or −2px inside where a row sits flush in a list. The composer field shows no ring: --ae-input-focus-outline is transparent.",
         rows: [
-          { name: "Focus", token: "--ae-focus", sample: "focus", measure: "color" },
+          ae("Focus", "focus", "focus", "color"),
           { name: "Width", value: "2px", sample: "focus" },
           { name: "Offset", value: "2px / −2px", sample: "focus", description: "Outside a control / inside a row" },
         ],

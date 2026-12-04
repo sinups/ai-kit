@@ -4,6 +4,7 @@
 
 .dropdown {
   min-width: rem(180px);
+  max-width: calc(100vw - rem(32px));
   padding: rem(4px);
   border: rem(1px) solid var(--ae-border);
   border-radius: var(--ae-tool-radius);

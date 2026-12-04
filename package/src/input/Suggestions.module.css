@@ -9,11 +9,12 @@
   display: inline-flex;
   align-items: center;
   gap: rem(4px);
-  height: var(--ae-control-height-md);
-  padding: 0 rem(8px);
-  border: rem(1px) solid var(--ae-border);
-  border-radius: var(--ae-row-radius);
+  height: var(--ae-suggestions-height, var(--ae-control-height-md));
+  padding: var(--ae-suggestions-padding, 0 rem(8px));
+  border: var(--ae-suggestions-border, rem(1px) solid var(--ae-border));
+  border-radius: var(--ae-suggestions-radius, var(--ae-row-radius));
   background-color: transparent;
+  box-shadow: var(--ae-suggestions-ring, none);
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
   color: var(--ae-fg-muted);
@@ -22,7 +23,7 @@
     color 150ms ease;
 
   @mixin hover {
-    background-color: alpha(var(--ae-bg-secondary), 0.4);
+    background-color: var(--ae-suggestions-hover-bg, alpha(var(--ae-bg-secondary), 0.4));
     color: var(--ae-fg);
   }
 
@@ -35,4 +36,13 @@
 .icon {
   display: inline-flex;
   flex-shrink: 0;
+}
+
+:global(.ae-look-modern) {
+  --ae-suggestions-height: var(--ae-control-height-sm);
+  --ae-suggestions-padding: 0 rem(10px);
+  --ae-suggestions-border: none;
+  --ae-suggestions-radius: var(--ae-control-radius);
+  --ae-suggestions-ring: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-suggestions-hover-bg: var(--ae-hover);
 }

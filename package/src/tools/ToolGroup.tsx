@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { IconTool } from '@tabler/icons-react';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import { formatCount } from '../utils/format-count';
@@ -6,7 +7,7 @@ import { getPartInput, getToolStatus } from '../utils/format-tool';
 import { GenericTool } from './GenericTool';
 import { COMMAND_TOOL_TYPES, FILE_TOOL_TYPES, SEARCH_TOOL_TYPES } from './tool-kinds';
 import { useChatLabels } from '../labels/chat-labels';
-import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
+import { parseMcpToolType, resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { useElapsed } from './use-elapsed';
 import classes from './ToolGroup.module.css';
 
@@ -17,6 +18,8 @@ export interface ToolGroupLabels {
   searches: (count: number) => string;
   /** Number of command tools in the group summary, `3 commands` by default */
   commands: (count: number) => string;
+  /** Number of other tools (MCP, custom), `alone` is true when no other kind is counted: `2 tools` or `2 other tools` by default */
+  others: (count: number, alone: boolean) => string;
   /** Joins the finished summary parts, `a`, `a and b`, `a, b, and c` by default */
   summary: (parts: string[]) => string;
   /** Joins the counts shown while the group streams, `a, b` by default */
@@ -27,6 +30,8 @@ export const DEFAULT_TOOL_GROUP_LABELS: ToolGroupLabels = {
   files: (count) => formatCount(count, 'file', 'files'),
   searches: (count) => formatCount(count, 'search', 'searches'),
   commands: (count) => formatCount(count, 'command', 'commands'),
+  others: (count, alone) =>
+    alone ? formatCount(count, 'tool', 'tools') : formatCount(count, 'other tool', 'other tools'),
   summary: (parts) => {
     if (parts.length <= 1) {
       return parts[0] ?? '';
@@ -66,15 +71,11 @@ export interface ToolGroupProps {
   style?: React.CSSProperties;
 }
 
-function summarizeNestedTools(nestedTools: ToolPart[], labels: ToolGroupLabels): string {
-  if (nestedTools.length === 0) {
-    return '';
-  }
-
+function getNestedCounts(nestedTools: ToolPart[]) {
   let fileCount = 0;
   let searchCount = 0;
   let commandCount = 0;
-
+  let otherCount = 0;
   for (const tool of nestedTools) {
     if (FILE_TOOL_TYPES.has(tool.type)) {
       fileCount += 1;
@@ -82,9 +83,17 @@ function summarizeNestedTools(nestedTools: ToolPart[], labels: ToolGroupLabels):
       searchCount += 1;
     } else if (COMMAND_TOOL_TYPES.has(tool.type)) {
       commandCount += 1;
+    } else {
+      otherCount += 1;
     }
   }
+  return { fileCount, searchCount, commandCount, otherCount };
+}
 
+function getCountParts(
+  { fileCount, searchCount, commandCount, otherCount }: ReturnType<typeof getNestedCounts>,
+  labels: ToolGroupLabels
+): string[] {
   const parts: string[] = [];
   if (fileCount > 0) {
     parts.push(labels.files(fileCount));
@@ -95,36 +104,28 @@ function summarizeNestedTools(nestedTools: ToolPart[], labels: ToolGroupLabels):
   if (commandCount > 0) {
     parts.push(labels.commands(commandCount));
   }
-
-  return labels.summary(parts);
+  if (otherCount > 0) {
+    parts.push(labels.others(otherCount, parts.length === 0));
+  }
+  return parts;
 }
 
-function getNestedCounts(nestedTools: ToolPart[]) {
-  let fileCount = 0;
-  let searchCount = 0;
-  for (const tool of nestedTools) {
-    if (FILE_TOOL_TYPES.has(tool.type)) {
-      fileCount += 1;
-    } else if (SEARCH_TOOL_TYPES.has(tool.type)) {
-      searchCount += 1;
-    }
+function summarizeNestedTools(nestedTools: ToolPart[], labels: ToolGroupLabels): string {
+  if (nestedTools.length === 0) {
+    return '';
   }
-  return { fileCount, searchCount };
+  return labels.summary(getCountParts(getNestedCounts(nestedTools), labels));
 }
 
 function formatStreamCounts(
-  fileCount: number,
-  searchCount: number,
+  counts: ReturnType<typeof getNestedCounts>,
   labels: ToolGroupLabels
 ): string {
-  const parts: string[] = [];
-  if (fileCount > 0) {
-    parts.push(labels.files(fileCount));
-  }
-  if (searchCount > 0) {
-    parts.push(labels.searches(searchCount));
-  }
-  return labels.streamSummary(parts);
+  return labels.streamSummary(getCountParts(counts, labels));
+}
+
+export function fallbackToolTitle(type: string): string {
+  return parseMcpToolType(type)?.displayName ?? type.replace(/^tool-/, '');
 }
 
 /** Expandable group of nested tool calls (Task/Agent) with streaming reveal animation */
@@ -161,11 +162,11 @@ export const ToolGroup = memo(function ToolGroup({
   const wasPendingRef = useRef(isPending);
   const userToggledRef = useRef(false);
   const openTimerRef = useRef<number | null>(null);
-  const { fileCount, searchCount } = useMemo(() => {
+  const nestedCounts = useMemo(() => {
     const visibleTools = isPending ? nestedTools.slice(0, Math.max(visibleCount, 0)) : nestedTools;
     return getNestedCounts(visibleTools);
   }, [isPending, nestedTools, visibleCount]);
-  const streamCounts = formatStreamCounts(fileCount, searchCount, labels);
+  const streamCounts = formatStreamCounts(nestedCounts, labels);
   const listRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -301,19 +302,20 @@ export const ToolGroup = memo(function ToolGroup({
                 }
               : nestedPart;
             const nestedMeta = toolRegistry[derivedPart.type];
-            if (!nestedMeta) {
-              return null;
-            }
             const { isPending: nestedIsPending, isError: nestedIsError } = getToolStatus(
               derivedPart,
               chatStatus
             );
             return (
               <GenericTool
-                key={idx}
-                icon={nestedMeta.icon}
-                title={nestedMeta.title(derivedPart, titleLabels)}
-                subtitle={nestedMeta.subtitle?.(derivedPart, titleLabels)}
+                key={nestedPart.toolCallId ?? idx}
+                icon={nestedMeta ? nestedMeta.icon : IconTool}
+                title={
+                  nestedMeta
+                    ? nestedMeta.title(derivedPart, titleLabels)
+                    : fallbackToolTitle(derivedPart.type)
+                }
+                subtitle={nestedMeta?.subtitle?.(derivedPart, titleLabels)}
                 isPending={nestedIsPending && !isPending}
                 isError={nestedIsError}
               />

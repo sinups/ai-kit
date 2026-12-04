@@ -401,7 +401,6 @@ function ToolbarCopyButton({
     <CopyButton value={text} timeout={2000}>
       {({ copied, copy }) => (
         <UnstyledButton
-          tabIndex={-1}
           aria-label={copied ? labels.copied : labels.copyMessage}
           className={classes.copyButton}
           onClick={() => {
@@ -1272,6 +1271,13 @@ export const MessageList = memo(function MessageList({
                           messageRole="assistant"
                           text={showCopyToolbar && assistantText.trim() ? assistantText : undefined}
                           feedbackReasons={messageActions.feedbackReasons}
+                          versions={messageActions.versions?.[firstAssistantId]}
+                          version={messageActions.version?.[firstAssistantId]}
+                          onVersionChange={
+                            messageActions.onVersionChange
+                              ? (next) => messageActions.onVersionChange!(firstAssistantId, next)
+                              : undefined
+                          }
                           actions={messageActions.actions?.(firstAssistantId, 'assistant')}
                           feedback={
                             messageActions.feedback

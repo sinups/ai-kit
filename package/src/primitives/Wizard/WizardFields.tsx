@@ -1,11 +1,10 @@
 import React, { createContext, use, useRef, useState } from 'react';
 import {
-  Anchor,
   Badge,
   Box,
+  Button,
   Divider,
   FloatingIndicator,
-  Group,
   Paper,
   Radio,
   SimpleGrid,
@@ -19,6 +18,7 @@ import {
 } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { IconCheck } from '@tabler/icons-react';
+import { cx } from '../../utils/cx';
 import type { WizardErrors } from './wizard-state';
 import classes from './Wizard.module.css';
 
@@ -221,25 +221,32 @@ export function WizardChoiceCards({ name, label, options, columns }: WizardChoic
                 data-wizard-field
                 data-floating-indicator
               >
-                <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-                  <Stack gap={2}>
-                    <Text size="sm" fw={500}>
-                      {option.title}
+                <Box className={classes.choiceBody}>
+                  <Text size="sm" fw={500} className={classes.choiceTitle}>
+                    {option.title}
+                  </Text>
+                  <Radio.Indicator size="xs" className={classes.choiceRadio} />
+                  {option.badge && (
+                    <Badge
+                      size="xs"
+                      variant="light"
+                      radius="sm"
+                      className={cx(classes.choiceDetail, classes.choiceBadge)}
+                    >
+                      {option.badge}
+                    </Badge>
+                  )}
+                  {option.aside && (
+                    <Text size="sm" className={classes.choiceDetail}>
+                      {option.aside}
                     </Text>
-                    {option.badge && (
-                      <Badge size="xs" variant="light" radius="sm" className={classes.choiceBadge}>
-                        {option.badge}
-                      </Badge>
-                    )}
-                    {option.aside && <Text size="sm">{option.aside}</Text>}
-                    {option.description && (
-                      <Text size="xs" c="dimmed">
-                        {option.description}
-                      </Text>
-                    )}
-                  </Stack>
-                  <Radio.Indicator size="xs" />
-                </Group>
+                  )}
+                  {option.description && (
+                    <Text size="xs" c="dimmed" className={classes.choiceDetail}>
+                      {option.description}
+                    </Text>
+                  )}
+                </Box>
               </Radio.Card>
             ))}
           </SimpleGrid>
@@ -272,9 +279,9 @@ export interface WizardReviewProps {
 export function WizardReview({ rows }: WizardReviewProps) {
   const { goTo, editLabel } = useWizardForm('WizardReview');
   return (
-    <Paper withBorder radius="md" className={classes.review}>
+    <Paper radius="md" className={classes.review} data-wizard-review>
       {rows.map((row, index) => (
-        <React.Fragment key={index}>
+        <React.Fragment key={`${index}-${typeof row.label === 'string' ? row.label : ''}`}>
           {index > 0 && <Divider />}
           <Box className={classes.reviewRow}>
             <Text size="sm" c="dimmed" className={classes.reviewLabel}>
@@ -289,16 +296,15 @@ export function WizardReview({ rows }: WizardReviewProps) {
               )}
             </Box>
             {row.step && (
-              <Anchor
-                component="button"
-                type="button"
-                size="sm"
-                c="var(--ae-fg)"
+              <Button
+                variant="subtle"
+                color="gray"
+                size="compact-xs"
                 className={classes.reviewEdit}
                 onClick={() => goTo(row.step as string)}
               >
                 {editLabel}
-              </Anchor>
+              </Button>
             )}
           </Box>
         </React.Fragment>
@@ -328,7 +334,7 @@ export function WizardSuccess({ title, description, children }: WizardSuccessPro
       >
         <IconCheck size={18} />
       </ThemeIcon>
-      <Text fw={500} ta="center">
+      <Text fw={500} ta="center" className={classes.successTitle}>
         {title}
       </Text>
       {description && (

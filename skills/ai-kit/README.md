@@ -22,6 +22,8 @@ examples, theming, and a generated reference for every component.
 - `references/catalog.md` and `references/items/<slug>.md`: generated from the docs site data
   (`site/app/data/component-docs*.ts`, `component-guides.ts`, the sidebar and the package prop types). Regenerate
   with `yarn skill:references`; `yarn check:skill` (part of `yarn test`) fails when they are out of date.
+- `references/looks.md`: custom looks as data, generated the same way from `site/app/data/looks.ts` and the token
+  descriptions of the package (`package/src/theme/token-meta.ts`).
 
 ## Distribution
 

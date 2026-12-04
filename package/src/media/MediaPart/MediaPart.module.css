@@ -27,7 +27,8 @@
 .video {
   display: block;
   max-width: min(100%, rem(560px));
-  border: rem(1px) solid var(--ae-border);
+  border: rem(1px) solid var(--ae-media-part-video-border-color, var(--ae-border));
+  box-shadow: var(--ae-media-part-video-shadow, none);
   border-radius: var(--ae-tool-radius);
   background-color: var(--ae-muted);
 }
@@ -43,11 +44,18 @@ button.file {
   transition: background-color 150ms ease-out;
 
   @mixin hover {
-    background-color: alpha(var(--ae-fg), 0.06);
+    background-color: var(--ae-media-part-file-hover-bg, alpha(var(--ae-fg), 0.06));
   }
 
   &:focus-visible {
-    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline: rem(2px) solid var(--ae-media-part-focus-color, var(--mantine-primary-color-filled));
     outline-offset: rem(2px);
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-media-part-video-border-color: transparent;
+  --ae-media-part-video-shadow: var(--ae-card-shadow);
+  --ae-media-part-file-hover-bg: var(--ae-hover);
+  --ae-media-part-focus-color: var(--ae-focus);
 }

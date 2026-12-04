@@ -1,0 +1,90 @@
+.header {
+  min-width: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  cursor: pointer;
+
+  &:has(:disabled) {
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.actions {
+  margin-inline-start: auto;
+}
+
+.card.card {
+  padding: var(--ae-mcp-discovered-servers-padding, var(--mantine-spacing-sm));
+  border-radius: var(--ae-mcp-discovered-servers-radius, var(--paper-radius));
+}
+
+:global(.ae-kit) .card.card[data-with-border] {
+  border-color: var(--ae-mcp-discovered-servers-border-color, var(--ae-border));
+  background-color: var(--ae-mcp-discovered-servers-bg, var(--ae-bg));
+  box-shadow: var(--ae-mcp-discovered-servers-shadow, none);
+}
+
+.body.body {
+  gap: var(--ae-mcp-discovered-servers-gap, var(--stack-gap));
+}
+
+.head {
+  padding: var(--ae-mcp-discovered-servers-head-padding, 0);
+}
+
+.title.title {
+  font-size: var(--ae-mcp-discovered-servers-title-font-size, var(--text-fz));
+  line-height: var(--ae-mcp-discovered-servers-title-line-height, var(--text-lh));
+}
+
+.notice {
+  padding: var(--ae-mcp-discovered-servers-notice-padding, 0);
+}
+
+.list {
+  padding: var(--ae-mcp-discovered-servers-list-padding, 0);
+}
+
+.rule.rule {
+  display: var(--ae-mcp-discovered-servers-rule-display, none);
+}
+
+.foot {
+  min-height: var(--ae-mcp-discovered-servers-foot-min-height, 0);
+  padding: var(--ae-mcp-discovered-servers-foot-padding, 0);
+
+  @media (pointer: coarse) {
+    min-height: var(--ae-mcp-discovered-servers-foot-min-height-touch, 0);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-mcp-discovered-servers-padding: 0;
+  --ae-mcp-discovered-servers-radius: var(--ae-tool-radius);
+  --ae-mcp-discovered-servers-border-color: transparent;
+  --ae-mcp-discovered-servers-bg: var(--ae-tool-bg);
+  --ae-mcp-discovered-servers-shadow: var(--ae-card-shadow);
+  --ae-mcp-discovered-servers-gap: 0;
+  --ae-mcp-discovered-servers-head-padding: rem(14px) rem(16px) rem(12px);
+  --ae-mcp-discovered-servers-title-font-size: rem(15px);
+  --ae-mcp-discovered-servers-title-line-height: rem(24px);
+  --ae-mcp-discovered-servers-notice-padding: rem(10px) rem(12px) 0;
+  --ae-mcp-discovered-servers-list-padding: rem(8px);
+  --ae-mcp-discovered-servers-rule-display: block;
+  --ae-mcp-discovered-servers-foot-min-height: rem(44px);
+  --ae-mcp-discovered-servers-foot-min-height-touch: rem(52px);
+  --ae-mcp-discovered-servers-foot-padding: rem(8px) rem(12px) rem(8px) rem(16px);
+}

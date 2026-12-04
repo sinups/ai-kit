@@ -3,10 +3,10 @@
   align-items: center;
   flex-shrink: 0;
   gap: var(--ae-space-xs);
-  font-size: var(--ae-font-size-xs);
+  font-size: var(--ae-tool-activity-font-size, var(--ae-font-size-xs));
   line-height: var(--ae-line-height-xs);
   font-variant-numeric: tabular-nums;
-  color: alpha(var(--ae-fg-muted), 0.6);
+  color: var(--ae-tool-activity-color, alpha(var(--ae-fg-muted), 0.6));
 }
 
 .bar {

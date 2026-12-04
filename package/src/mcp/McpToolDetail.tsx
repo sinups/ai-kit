@@ -9,7 +9,7 @@ import {
   type McpToolAnnotationLabels,
 } from './McpToolAnnotationBadges';
 import type { McpToolDefinition } from './types';
-import classes from './Mcp.module.css';
+import classes from './McpToolDetail.module.css';
 
 export type McpToolDetailLabels = {
   back: string;
@@ -78,7 +78,7 @@ export const McpToolDetail = memo(function McpToolDetail({
       <Stack gap="xs">
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
           <Stack gap={2} miw={0}>
-            <Text component="h3" size="sm" fw={500}>
+            <Text component="h3" size="sm" fw={500} className={classes.title}>
               {displayName}
             </Text>
             <Group gap={6} wrap="wrap">
@@ -94,6 +94,7 @@ export const McpToolDetail = memo(function McpToolDetail({
             <Button
               size="xs"
               variant="light"
+              className={classes.try}
               leftSection={<IconPlayerPlay size={14} />}
               onClick={() => onTry(tool)}
             >
@@ -114,7 +115,9 @@ export const McpToolDetail = memo(function McpToolDetail({
       </Stack>
 
       <Stack gap="xs">
-        <Title order={4}>{labels.input}</Title>
+        <Title order={4} className={classes.section}>
+          {labels.input}
+        </Title>
         <SchemaView
           schema={tool.inputSchema ?? { type: 'object' }}
           labels={{ empty: labels.noInput }}
@@ -123,7 +126,9 @@ export const McpToolDetail = memo(function McpToolDetail({
 
       {tool.outputSchema && (
         <Stack gap="xs">
-          <Title order={4}>{labels.output}</Title>
+          <Title order={4} className={classes.section}>
+            {labels.output}
+          </Title>
           <SchemaView schema={tool.outputSchema} />
         </Stack>
       )}

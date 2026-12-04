@@ -105,14 +105,17 @@ function Option({
       classNames={{ root: classes.option, section: classes.optionSection }}
       vars={() => ({
         root: {
-          '--button-height': 'var(--ae-control-height-md)',
+          '--button-height':
+            'var(--ae-theme-customizer-option-height, var(--ae-control-height-md))',
           '--button-padding-x': rem(10),
-          '--button-radius': 'var(--ae-row-radius)',
-          '--button-fz': 'var(--ae-font-size-xs)',
+          '--button-radius': 'var(--ae-theme-customizer-option-radius, var(--ae-row-radius))',
+          '--button-fz': 'var(--ae-theme-customizer-option-font-size, var(--ae-font-size-xs))',
           '--button-bg': selected
-            ? 'color-mix(in srgb, var(--ae-fg) 8%, transparent)'
+            ? 'var(--ae-theme-customizer-option-selected-bg, color-mix(in srgb, var(--ae-fg) 8%, transparent))'
             : 'transparent',
-          '--button-hover': 'color-mix(in srgb, var(--ae-fg) 8%, transparent)',
+          '--button-hover': selected
+            ? 'var(--ae-theme-customizer-option-selected-bg, color-mix(in srgb, var(--ae-fg) 8%, transparent))'
+            : 'var(--ae-theme-customizer-option-hover-bg, color-mix(in srgb, var(--ae-fg) 8%, transparent))',
           '--button-color': selected ? 'var(--ae-fg)' : 'var(--ae-fg-muted)',
           '--button-bd': 'none',
         },

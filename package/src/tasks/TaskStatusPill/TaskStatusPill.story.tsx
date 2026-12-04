@@ -55,3 +55,29 @@ export function Wide() {
     </WidthFrame>
   );
 }
+
+export function Opened() {
+  const [opened, setOpened] = React.useState(false);
+  return (
+    <Stack p="xl" maw={520} gap="sm">
+      <Group>
+        <TaskStatusPill tasks={ALL} opened={opened} onOpen={() => setOpened((value) => !value)} />
+      </Group>
+      <Group>
+        <TaskStatusPill
+          summary={{ total: 2, queued: 0, running: 0, completed: 0, failed: 0, cancelled: 2 }}
+        />
+        <TaskStatusPill
+          summary={{
+            total: 9999,
+            queued: 1200,
+            running: 8000,
+            completed: 0,
+            failed: 799,
+            cancelled: 0,
+          }}
+        />
+      </Group>
+    </Stack>
+  );
+}

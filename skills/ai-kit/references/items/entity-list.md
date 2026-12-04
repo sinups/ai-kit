@@ -8,14 +8,18 @@ EntityList renders searchable, filterable, grouped lists with loading, error and
 
 ### When to use
 
-- A selectable list of servers, agents, skills or sessions with search, filters, groups and loading and error states
+- A selectable list of servers, agents, skills or sessions with search, filters, groups and loading, empty and error states
 - The list pane of a `MasterDetail` layout
+- A few rows without a list around them: `EntityListItem` with `onClick` is a button row on its own
 
 ### When not to use
 
 - Sessions with previews – use `SessionList`
 - Background tasks – use `TaskList`
+- MCP servers with their statuses and actions – use `McpServerList`
 - Running commands by name – use `CommandPalette`
+- Tabular data with columns and sorting – use Mantine `Table`
+- Navigation between pages of settings – use `SettingsLayout`
 
 ### Usage
 
@@ -24,30 +28,62 @@ EntityList renders searchable, filterable, grouped lists with loading, error and
 
 import { useState } from "react";
 import { Button } from "@mantine/core";
+import { IconPlus, IconServer } from "@tabler/icons-react";
 import { EntityList, EntityListItem } from "@sinups/ai-kit";
 
 type Server = { id: string; name: string; description: string; tools: number };
 
-export function Example({ servers, loading, error }: { servers: Server[]; loading: boolean; error?: string }) {
+export function Example({
+  servers,
+  loading,
+  error,
+  onReload,
+  onAdd,
+  onRemove,
+}: {
+  servers: Server[];
+  loading: boolean;
+  error?: string;
+  onReload: () => void;
+  onAdd: () => void;
+  onRemove: (id: string) => void;
+}) {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   return (
     <EntityList<Server>
       items={servers}
       getId={(server) => server.id}
+      ariaLabel="MCP servers"
       loading={loading}
       error={error}
+      onRetry={onReload}
       selectedId={selectedId}
       onSelect={(server) => setSelectedId(server.id)}
-      search={{ value: query, onChange: setQuery, filter: (server, q) => server.name.includes(q) }}
-      empty={{ title: "No servers", action: <Button size="xs">Add server</Button> }}
+      search={{
+        value: query,
+        onChange: setQuery,
+        filter: (server, q) => server.name.toLowerCase().includes(q.toLowerCase()),
+      }}
+      empty={{
+        title: "No servers",
+        description: "Connect an MCP server to give the agent tools.",
+        icon: <IconServer />,
+        action: (
+          <Button size="xs" leftSection={<IconPlus size={14} />} onClick={onAdd}>
+            Add server
+          </Button>
+        ),
+      }}
       renderItem={(server, { selected }) => (
         <EntityListItem
           title={server.name}
           description={server.description}
+          icon={<IconServer />}
+          iconTile
           meta={`${server.tools} tools`}
           selected={selected}
-          actions={[{ label: "Remove", color: "red", onClick: () => removeServer(server.id) }]}
+          actions={[{ id: "remove", label: "Remove", color: "red", onClick: () => onRemove(server.id) }]}
         />
       )}
     />
@@ -57,7 +93,7 @@ export function Example({ servers, loading, error }: { servers: Server[]; loadin
 
 ### Notes
 
-Render any collection of entities (servers, agents, skills, sessions) with the four data states: `loading` skeleton rows, `error` alert with retry, `empty` state with a call to action, and data. Add `search`, a `filters` control (segmented when wide and at most four options, a select otherwise), `groupBy` headers and a `toolbar`. The list is a keyboard-navigable listbox: arrows, Home/End and Enter. `EntityListItem` is the matching row with icon, status, badges, meta and an actions menu that does not select the row. Badges never truncate: the title does, and in rows narrower than 320px the badges move under the title.
+Render any collection of entities (servers, agents, skills, sessions) with the four data states: `loading` skeleton rows, `error` with a retry button, `empty` with a first step, and data. Add `search`, a `filters` control (segments from 480px wide with at most four options, a select otherwise), `groupBy` headers with `withGroupCount`, and a `toolbar`. Selection, the search query and the filter value are controlled: keep `selectedId`, `search.value` and `filters.value` in your state. The list is a keyboard listbox: arrows, Home, End, Enter and Space; ArrowDown in the search field moves into the list and Escape clears the query. `EntityListItem` is the matching row with icon, status, badges, meta and an actions menu that does not select the row; `iconTile` puts the icon on the tile of the current look. It also works on its own with `onClick`. Badges never truncate: the title does, and in rows narrower than 320px the badges move under the title. Give the list a height (`className` or `style`) inside a panel and the empty, no results and error states sit in the middle of it.
 
 ### Examples
 
@@ -70,22 +106,42 @@ Render any collection of entities (servers, agents, skills, sessions) with the f
   isItemDisabled={(server) => !!server.disabled}
   selectedId={selectedId}
   onSelect={(server) => setSelectedId(server.id)}
+  ariaLabel="MCP servers"
   search={{ value: query, onChange: setQuery, placeholder: "Search servers", filter: byName }}
   toolbar={addButton}
-  renderItem={renderServer}
+  empty={{ title: "No servers", description: "Connect an MCP server to give the agent tools.", icon: <IconServer /> }}
+  renderItem={(server, { selected }) => (
+    <EntityListItem
+      title={server.name}
+      description={server.description}
+      icon={<IconServer />}
+      iconTile
+      meta={`${server.tools} tools`}
+      selected={selected}
+      disabled={server.disabled}
+      actions={[
+        { id: "reconnect", label: "Reconnect", onClick: () => reconnect(server.id) },
+        { id: "remove", label: "Remove", color: "red", onClick: () => remove(server.id) },
+      ]}
+    />
+  )}
 />
 ```
 
-#### Filters and groups
+#### Groups, filter as a select
 
 ```tsx
 <EntityList<Server>
   items={servers}
   getId={(server) => server.id}
   groupBy={(server) => server.scope}
+  loop
+  search={{ value: query, onChange: setQuery, placeholder: "Search servers", filter: byName }}
+  toolbar={<Button size="sm" variant="light" leftSection={<IconPlus size={14} />}>Add</Button>}
   filters={{
     value: transport,
     onChange: setTransport,
+    label: "Transport",
     filter: (server, value) => value === "all" || server.transport === value,
     options: [
       { value: "all", label: "All", count: 4 },
@@ -97,14 +153,117 @@ Render any collection of entities (servers, agents, skills, sessions) with the f
 />
 ```
 
+#### Filter as segments in a wide list
+
+```tsx
+<EntityList<Server>
+  items={servers}
+  getId={(server) => server.id}
+  search={{ value: query, onChange: setQuery, placeholder: "Search servers", filter: byName }}
+  filters={{
+    value: transport,
+    onChange: setTransport,
+    label: "Transport",
+    filter: (server, value) => value === "all" || server.transport === value,
+    options: [
+      { value: "all", label: "All", count: 4 },
+      { value: "stdio", label: "stdio", count: 2 },
+      { value: "http", label: "HTTP", count: 2 },
+    ],
+  }}
+  groupBy={(server) => server.scope}
+  withGroupCount
+  renderItem={renderServer}
+/>
+```
+
 #### Loading, empty and error
 
 ```tsx
 <>
-  <EntityList items={[]} loading getId={getId} renderItem={renderServer} />
-  <EntityList items={[]} getId={getId} renderItem={renderServer} empty={{ title: "No servers", action: addButton }} />
+  <EntityList items={servers} loading={loading} skeletonCount={3} getId={getId} renderItem={renderServer} />
+  <EntityList
+    items={[]}
+    getId={getId}
+    renderItem={renderServer}
+    empty={{
+      title: "No servers",
+      description: "Connect an MCP server to give the agent tools.",
+      icon: <IconServer />,
+      action: (
+        <Button size="xs" leftSection={<IconPlus size={14} />}>
+          Add server
+        </Button>
+      ),
+    }}
+  />
   <EntityList items={[]} getId={getId} renderItem={renderServer} error="Could not read ~/.agent/config.json" onRetry={reload} />
 </>
+```
+
+#### No results
+
+```tsx
+<EntityList<Server>
+  items={servers}
+  getId={(server) => server.id}
+  search={{ value: query, onChange: setQuery, placeholder: "Search servers", filter: byName }}
+  labels={{ noResults: "No servers match the search", clearSearch: "Clear search" }}
+  renderItem={renderServer}
+/>
+```
+
+#### Long names and one-line descriptions
+
+```tsx
+<EntityListItem
+  title={server.name}
+  titleLines={twoLines ? 2 : 1}
+  description={server.command}
+  descriptionLines={1}
+  icon={<IconServer />}
+  iconTile
+  status={server.failed ? <StatusBadge status="error" label="Failed" size="xs" /> : undefined}
+  meta={`${server.tools} tools`}
+  selected={selected}
+/>
+```
+
+#### Rows on their own
+
+```tsx
+<Stack gap={4}>
+  {servers.map((server) => (
+    <EntityListItem
+      key={server.id}
+      title={server.name}
+      description={server.description}
+      descriptionLines={1}
+      icon={<IconServer />}
+      iconTile
+      onClick={() => open(server.id)}
+    />
+  ))}
+</Stack>
+```
+
+#### Inside a panel with a height
+
+```tsx
+<EntityList<Server>
+  items={[]}
+  getId={(server) => server.id}
+  renderItem={renderServer}
+  className="h-full"
+  toolbar={addButton}
+  error={error}
+  onRetry={reload}
+  empty={{
+    title: "No servers yet",
+    description: "Servers you connect show up here with their tools.",
+    icon: <IconServer />,
+  }}
+/>
 ```
 
 ### Props
@@ -126,6 +285,8 @@ Render any collection of entities (servers, agents, skills, sessions) with the f
 | filters | `EntityListFilters<T>` |  | Filter control above the list |
 | groupBy | `(item: T) => string` |  | Returns the group of an item, groups get headers |
 | groupOrder | `string[]` |  | Group keys rendered first in this order, other groups follow in order of appearance |
+| withGroupCount | `boolean` |  | Shows the number of items next to each group header, `false` by default |
+| loop | `boolean` |  | Arrow keys wrap from the last item to the first and back, `false` by default |
 | toolbar | `React.ReactNode` |  | Content rendered to the right of the search input, for example an add button |
 | ariaLabel | `string` |  | Accessible label of the list |
 | labels | `Partial<EntityListLabels>` |  | Overrides of the default English labels |
@@ -134,29 +295,49 @@ Render any collection of entities (servers, agents, skills, sessions) with the f
 
 ### Keyboard
 
-- ArrowUp / ArrowDown: Moves to the previous or next item, skipping disabled ones
-- Home / End: Moves to the first or last item
-- Enter / Space: Selects the focused item
+- Tab: Stops at the search field, the filter, one row of the list – the selected one, or the first enabled – and then at the actions button of that row
+- ArrowUp / ArrowDown: Moves to the previous or next row, skipping disabled ones; with `loop` wraps around the ends
+- Home / End: Moves to the first or last enabled row
+- Enter / Space: Selects the focused row; on the actions button opens the menu
+- ArrowDown: In the search field: moves focus to the list
+- Escape: In the search field: clears the query. In an open actions menu: closes it and returns focus to its button
 
 ### Accessibility
 
-- Items form a `listbox` with `option` roles, `aria-selected` and `aria-disabled`
-- Only one item is in the Tab order at a time; arrows move focus between items
-- Groups are `group` roles labeled by their header; loading rows sit in an `aria-busy` container
-- Search and filter controls are labeled by `labels.search` and `labels.filter`
+- Rows form a `listbox` with `option` roles, `aria-selected` and `aria-disabled`; pass `ariaLabel` – without it the listbox has no name
+- One row is in the Tab order at a time, and only its actions button; the buttons of other rows get `tabindex="-1"` until their row becomes current
+- When an action removes or moves the focused row, focus goes to the same row or its neighbour instead of the page; when the list becomes empty it goes to the search field
+- Groups are `group` roles labeled by their header; the count from `withGroupCount` is not part of the name
+- Skeleton rows are a `status` named by `labels.loading` with `aria-busy`; the no results text is a `status` too, so a search with no hits is announced
+- Search and filter controls are labeled by `labels.search` and `labels.filter`, the actions button by `labels.actions` of `EntityListItem`
+- A one-line title or description cut by width keeps its full text in the `title` attribute when it is a string
+- The actions button sits inside an `option`; screen readers differ in how they expose it, so keep the same actions reachable from the detail view
+- In forced colors the selected row is outlined, because its fill is not drawn
 
 ### Motion
 
-- It has no motion of its own; loading uses Mantine `Skeleton` rows
+- Rows don't move. In the Modern look the row background fades in 150 ms under the pointer; in Default it switches at once
+- Skeleton rows pulse while `loading`; the pulse stops under `prefers-reduced-motion`
+- The actions menu grows from its button in 220 ms, a motion of the kit theme that also stops under `prefers-reduced-motion`
+- The filter segments slide their selection in 320 ms, from the kit theme
 
 ### Responsive behavior
 
-- From 480 px wide, up to four filter options show as a segmented control; otherwise as a select
-- Item titles are cut to one line by default; in narrow containers the title row wraps its badges
+- From 480 px wide, up to four filter options show as segments; otherwise as a select
+- Titles are cut to one line by default, `titleLines={2}` wraps long names; in rows narrower than 320 px the badges move under the title
+- A description with `descriptionLines={1}` is cut by width, not by word
+- On touch screens a row is at least 40 px high (48 px in Modern), the actions button takes a 40 px target without growing on screen, and Retry and Clear search grow to 40 px
+- With a height on the list, the empty, no results and error states are centered in it
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- Pass `getId` and `renderItem`; render rows with `EntityListItem` and use its `selected` from the item state
-- `search` and `filters` are controlled; give them a `filter` function to filter inside the list, or filter `items` yourself
-- Show `empty` for no items at all; a search with no hits shows `labels.noResults` instead
+- Pass `getId`, `renderItem` and `ariaLabel`; render rows with `EntityListItem` and pass it `selected` from the item state
+- Selection, `search` and `filters` are controlled – there is no `defaultSelectedId`. Keep `selectedId`, the query and the filter value in state and update them in `onSelect` and `onChange`
+- Give `search` and `filters` a `filter` function to filter inside the list, or filter `items` yourself and omit it
+- Pass `empty` for a collection with no items at all. Without it, and after any search or filter with no hits, the list shows `labels.noResults`
+- `empty.action` is yours to render: use a small secondary button, `<Button size="xs" variant="default">`, with the first step
+- Wire `actions[].onClick` to real mutations. If the action removes the row, just update `items` – the list moves focus to the neighbour itself
+- Use `iconTile` with a plain icon; pass an `Avatar` or a logo without it
+- Inside a panel give the list a height through `className` or `style` so its empty, no results and error states are centered
+- A look changes the geometry of rows only through `--ae-entity-list-*` tokens; don't restyle rows with selectors

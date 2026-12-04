@@ -119,4 +119,29 @@ describe('UserMessage/UserMessage', () => {
     render(<UserMessage message={{ id: 'u7', role: 'user', parts: [{ type: 'text', text }] }} />);
     expect(screen.getByText(text)).toBeInTheDocument();
   });
+
+  it('draws no empty bubble for text of only spaces', () => {
+    const { container } = render(
+      <UserMessage
+        message={{
+          id: 'u8',
+          role: 'user',
+          parts: [
+            { type: 'text', text: '  \n ' },
+            { type: 'image', url: 'https://example.com/a.png' },
+          ],
+        }}
+      />
+    );
+    expect(screen.getByRole('img')).toBeInTheDocument();
+    expect(container.querySelector('p')).toBeNull();
+  });
+
+  it('renders nothing for a message of only spaces', () => {
+    const { container } = render(
+      <UserMessage message={{ id: 'u9', role: 'user', parts: [{ type: 'text', text: '   ' }] }} />
+    );
+    expect(container.querySelector('p')).toBeNull();
+    expect(screen.queryByRole('img')).toBeNull();
+  });
 });

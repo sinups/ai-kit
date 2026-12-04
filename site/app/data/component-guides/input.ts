@@ -457,7 +457,7 @@ export const INPUT_GUIDES: Record<string, ComponentGuide> = {
       "A new step slides in from the side you are heading to with a short fade",
       "The content glides to the height of each step; the row with Back and Continue is never clipped",
       "A field that failed validation shakes once; chips of `WizardTagsInput` pop in",
-      "In the Clean style each step's thin bar fills in blue as you reach it and a finished step's number turns into a check that draws itself",
+      "In the Modern style each step's thin bar fills in blue as you reach it and a finished step's number turns into a check that draws itself",
       "The outline of `WizardChoiceCards` moves between cards; the `WizardSuccess` check pops in",
       "With `prefers-reduced-motion` the animations are off and changes are instant",
     ],
@@ -465,7 +465,7 @@ export const INPUT_GUIDES: Record<string, ComponentGuide> = {
       "With `orientation=\"auto\"` it shows the step row from 420 px wide and a compact \"Step 2 of 4 · Team\" header with step bars below that",
       "`orientation=\"vertical\"` lists the steps beside the content",
       "`scrollContent` keeps the steps and buttons fixed and scrolls only the step; the parent must limit the height, as `WizardModal` does",
-      "The default style puts a white card on a gray tray with the step row above it; the Clean style is one card with step bars on top and a line above the buttons",
+      "The default style puts a white card on a gray tray with the step row above it; the Modern style is one card with step bars on top and a line above the buttons",
     ],
     notesForAi: [
       "Each step is `{ id, label, heading?, description?, render, validate?, when?, optional? }`; `validate` returns field errors by name or `null` and may be async",
@@ -722,7 +722,7 @@ export const INPUT_GUIDES: Record<string, ComponentGuide> = {
       "Status in lists and headers where all entities should read the same way",
     ],
     whenNotToUse: [
-      "Background task state with elapsed time – use `TaskStatusPill`",
+      "Background task counts – use `TaskStatusPill`; elapsed time – `TaskElapsed`",
       "The agent's live activity in the chat – use `AgentStatus`",
     ],
     accessibility: [
@@ -964,6 +964,51 @@ export const INPUT_GUIDES: Record<string, ComponentGuide> = {
     ],
   },
 
+  DiffTimeline: {
+    whenToUse: [
+      "Showing what a coding agent did to a pull request – live while it works, or as a replay afterwards",
+      "Review screens where people want to see when the big changes happened and which files they touched",
+    ],
+    whenNotToUse: [
+      "Reviewing the changes line by line with accept and reject – use `DiffReview`",
+      "Hundreds of edits or files – the rows get too thin; group them by folder first",
+      "Comparing more than one agent – it shows one run",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Focuses the chart" },
+      { keys: ["ArrowLeft", "ArrowRight"], action: "Opens the previous or next edit" },
+      { keys: ["Home", "End"], action: "Opens the first or last edit" },
+      { keys: ["Escape"], action: "Closes the edit" },
+      { keys: ["Enter", "Space"], action: "On a file row: marks its edits on the chart, again to clear" },
+    ],
+    accessibility: [
+      "The chart is one focusable group, readable edit by edit with the arrow keys; a tap opens the nearest edit and a second tap closes it",
+      "Each file row is a toggle button with `aria-pressed`: hover, tap or Enter marks its edits on the baseline",
+      "The open edit is a polite live region: file, time, totals and the changed lines are read out",
+      "The status line is live too, so the file the agent is on is announced while it works",
+      "The file list is a labeled list; the bars are decorative and the counts carry the numbers",
+    ],
+    motion: [
+      "While live, the line ends breathe out a soft ring and the agent mark twinkles",
+      "Each file's row rises in out of a soft blur when the agent first touches it, its bar grows and every new edit's piece widens into it",
+      "A soft wash glides to the row of the file being edited now; the open edit's card fades in at the edit",
+      "With `prefers-reduced-motion` every animation and transition is off",
+    ],
+    responsive: [
+      "Default: plain lines on a solid grid, monospace figures, 4px bars. Modern: filled areas, totals on soft pills, a dashed grid, 6px bars",
+      "Fills its container; the chart is drawn in pixels of its own width, so the lines stay crisp",
+      "Below 440px the totals move under the name, folders hide and counts shorten (4.8K)",
+      "`maxRows` rows are shown before the list scrolls, so the card keeps one height however many files the run touches",
+      "Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark and in both looks",
+    ],
+    notesForAi: [
+      "Build `edits` from the agent's real file writes: one entry per write with the seconds since the run started, the path and the added and removed line counts",
+      "Drive `elapsed` from the run's clock while it works and set `live` until the run ends; leave `elapsed` out for a finished run",
+      "Keep the whole list of edits in `edits` and move `elapsed` to replay; do not slice the array, or the scales jump",
+      "Pass `diff` with a few changed lines per edit so the edit card shows what changed",
+    ],
+  },
+
   DiffFileList: {
     whenToUse: [
       "A list or folder tree of changed files with status, line counts, search and a status filter",
@@ -986,7 +1031,10 @@ export const INPUT_GUIDES: Record<string, ComponentGuide> = {
       "List and tree toggles carry `aria-pressed`",
     ],
     motion: [
-      "Folder chevrons turn over 150 ms; this has no `prefers-reduced-motion` override",
+      "Folder chevrons turn over 150 ms",
+      "Each row has a bar of its added and removed lines against the largest change in the list; the bars grow from the left when they appear and glide when the counts change",
+      "A file that joins the list after the first render rises in out of a soft blur",
+      "With `prefers-reduced-motion` every animation and transition is off",
     ],
     responsive: [
       "File names and folders are cut with an ellipsis; deleted files are struck through",
@@ -1045,10 +1093,11 @@ export const INPUT_GUIDES: Record<string, ComponentGuide> = {
       "It renders plain text, so give it a nearby label when the numbers alone are unclear",
     ],
     motion: [
-      "It has no motion",
+      "Without `max` it has no motion; with `max` the bar grows from the left on mount and glides to new counts, and stands still under `prefers-reduced-motion`",
     ],
     responsive: [
-      "Stays on one line in a monospace font",
+      "Stays on one line, in a monospace font in the Default look and the body font in Modern; the bar hides when its list is narrower than 18rem",
+      "In Modern a zero count is grey, so a file that only adds or only removes reads at a glance",
       "Colors follow the `--ae-diff-added-text` and `--ae-diff-removed-text` tokens of the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [

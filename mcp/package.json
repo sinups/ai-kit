@@ -1,7 +1,7 @@
 {
   "name": "@sinups/ai-kit-mcp",
   "version": "0.1.0",
-  "description": "MCP server for @sinups/ai-kit: search the components, read their docs and props, and fetch their source from a coding assistant",
+  "description": "MCP server for @sinups/ai-kit: search the components, read their docs and props, fetch their source, and write and validate custom looks from a coding assistant",
   "homepage": "https://sinups.github.io/ai-kit/docs/ai",
   "license": "MIT",
   "author": "Sinups",
@@ -11,6 +11,7 @@
   },
   "files": [
     "server.mjs",
+    "look-validator.mjs",
     "README.md"
   ],
   "engines": {

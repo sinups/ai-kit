@@ -2,6 +2,8 @@ import React, { memo, useState } from 'react';
 import { Alert, Button, Group, Paper, Stack, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { usePendingActions } from '../../hooks/use-pending-actions';
+import { cx } from '../../utils/cx';
+import classes from './EditMessageComposer.module.css';
 
 export interface EditMessageComposerLabels {
   input: string;
@@ -65,7 +67,7 @@ export const EditMessageComposer = memo(function EditMessageComposer({
   };
 
   return (
-    <Paper withBorder radius="md" p="xs" className={className} style={style}>
+    <Paper withBorder radius="md" className={cx(classes.root, className)} style={style}>
       <Stack gap="xs">
         <Textarea
           aria-label={labels.input}
@@ -103,17 +105,30 @@ export const EditMessageComposer = memo(function EditMessageComposer({
         )}
         <Group gap="xs" justify="space-between" wrap="nowrap">
           {withHint ? (
-            <Text size="xs" c="dimmed" truncate="end" miw={0}>
+            <Text size="xs" c="dimmed" truncate="end" miw={0} className={classes.hint}>
               {labels.hint}
             </Text>
           ) : (
             <span />
           )}
           <Group gap="xs" wrap="nowrap">
-            <Button size="xs" variant="subtle" color="gray" onClick={onCancel} disabled={isPending}>
+            <Button
+              size="xs"
+              variant="subtle"
+              color="gray"
+              className={classes.action}
+              onClick={onCancel}
+              disabled={isPending}
+            >
               {labels.cancel}
             </Button>
-            <Button size="xs" onClick={submit} disabled={!trimmed} loading={isPending}>
+            <Button
+              size="xs"
+              className={classes.action}
+              onClick={submit}
+              disabled={!trimmed}
+              loading={isPending}
+            >
               {labels.save}
             </Button>
           </Group>

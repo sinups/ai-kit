@@ -1,4 +1,4 @@
-import React, { memo, useId } from 'react';
+import React, { memo, useId, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -10,7 +10,7 @@ import {
   Switch,
   Text,
 } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
 import { IconBrain, IconCheck, IconChevronDown } from '@tabler/icons-react';
 import { DEFAULT_EFFORT_LEVELS, findEffortLevel } from '../effort';
 import type { EffortLevel, EffortLevelValue } from '../types';
@@ -41,7 +41,7 @@ export interface EffortSelectorProps {
   onThinkingChange?: (thinking: boolean) => void;
   /** `default` renders a labeled control, `inline` renders a compact menu button for a composer toolbar, `default` by default */
   variant?: 'default' | 'inline';
-  /** Component width in px from which the levels are a segmented control instead of a select, `380` by default */
+  /** Component width in px from which the levels are a segmented control instead of a select, `380` by default. Levels whose labels do not fit the width stay a select */
   breakpoint?: number;
   /** Disables the control */
   disabled?: boolean;
@@ -51,6 +51,22 @@ export interface EffortSelectorProps {
   className?: string;
   /** Inline styles added to the root element */
   style?: React.CSSProperties;
+}
+
+const MENU_ITEM_CLASS_NAMES = { itemIndicator: classes.menuIndicator };
+const MENU_CLASS_NAMES = { dropdown: classes.menuDropdown };
+const SEGMENTS_CLASS_NAMES = { control: classes.segment };
+
+function overflowOf(element: HTMLElement) {
+  return Math.max(0, element.scrollWidth - element.clientWidth - 1);
+}
+
+function measureOverflow(root: HTMLElement) {
+  let extra = overflowOf(root);
+  root.querySelectorAll<HTMLElement>('label').forEach((label) => {
+    extra += overflowOf(label);
+  });
+  return extra;
 }
 
 /** Reasoning effort picker: segmented control when wide, select when narrow, or a menu button in a toolbar */
@@ -70,11 +86,57 @@ export const EffortSelector = memo(function EffortSelector({
   const labels = { ...DEFAULT_EFFORT_SELECTOR_LABELS, ...labelsProp };
   const { ref, width } = useElementSize();
   const labelId = useId();
+  const selectId = useId();
+  const descriptionId = useId();
   const active = findEffortLevel(levels, value);
+  const controlRef = useRef<HTMLDivElement>(null);
+  const segmentsRef = useRef<HTMLDivElement>(null);
+  const focusInside = useRef(false);
+  const previousWide = useRef<boolean | null>(null);
+  const labelsKey = levels.map((level) => level.label).join('\n');
+  const [needed, setNeeded] = useState<{ key: string; width: number } | null>(null);
+  const neededWidth = needed?.key === labelsKey ? needed.width : 0;
+
+  const measuring = width === 0;
+  const isWide = width >= breakpoint && width >= neededWidth;
+
+  useIsomorphicEffect(() => {
+    if (variant === 'inline' || !isWide || measuring || !segmentsRef.current) {
+      return;
+    }
+    const extra = measureOverflow(segmentsRef.current);
+    if (extra > 0) {
+      setNeeded({ key: labelsKey, width: Math.ceil(width + extra) });
+    }
+  }, [variant, isWide, measuring, width, labelsKey]);
+
+  useIsomorphicEffect(() => {
+    if (variant === 'inline' || measuring) {
+      return;
+    }
+    const switched = previousWide.current !== null && previousWide.current !== isWide;
+    previousWide.current = isWide;
+    const box = controlRef.current;
+    if (!switched || !focusInside.current || !box || box.contains(document.activeElement)) {
+      return;
+    }
+    const target = isWide
+      ? (box.querySelector<HTMLInputElement>('input[type="radio"]:checked') ??
+        box.querySelector<HTMLInputElement>('input[type="radio"]'))
+      : box.querySelector<HTMLInputElement>('input');
+    target?.focus();
+  }, [variant, isWide, measuring]);
 
   if (variant === 'inline') {
     return (
-      <Menu position="top-start" width={260} shadow="md" disabled={disabled}>
+      <Menu
+        position="top-start"
+        width="var(--_menu-width)"
+        classNames={MENU_CLASS_NAMES}
+        shadow="md"
+        disabled={disabled}
+        alignItemsLabels="none"
+      >
         <Menu.Target>
           <Button
             size="compact-xs"
@@ -94,11 +156,14 @@ export const EffortSelector = memo(function EffortSelector({
         <Menu.Dropdown>
           <Menu.Label>{labels.label}</Menu.Label>
           {levels.map((level) => (
-            <Menu.Item
+            <Menu.RadioItem
               key={level.value}
-              onClick={() => onChange(level.value)}
+              value={level.value}
+              checked={level.value === value}
+              onChange={() => onChange(level.value)}
+              closeMenuOnClick
+              classNames={MENU_ITEM_CLASS_NAMES}
               rightSection={level.value === value ? <IconCheck size={14} /> : undefined}
-              aria-current={level.value === value || undefined}
             >
               <Text size="sm">{level.label}</Text>
               {level.description && (
@@ -106,26 +171,23 @@ export const EffortSelector = memo(function EffortSelector({
                   {level.description}
                 </Text>
               )}
-            </Menu.Item>
+            </Menu.RadioItem>
           ))}
           {onThinkingChange && (
             <>
               <Menu.Divider />
-              <Menu.Item
-                closeMenuOnClick={false}
-                onClick={() => onThinkingChange(!thinking)}
+              <Menu.CheckboxItem
+                checked={thinking}
+                onChange={onThinkingChange}
+                classNames={MENU_ITEM_CLASS_NAMES}
                 rightSection={
-                  <Switch
-                    size="xs"
-                    checked={thinking}
-                    readOnly
-                    tabIndex={-1}
-                    aria-label={labels.thinking}
-                  />
+                  <Box component="span" inert aria-hidden>
+                    <Switch size="xs" checked={thinking} readOnly tabIndex={-1} />
+                  </Box>
                 }
               >
                 <Text size="sm">{labels.thinking}</Text>
-              </Menu.Item>
+              </Menu.CheckboxItem>
             </>
           )}
         </Menu.Dropdown>
@@ -133,39 +195,82 @@ export const EffortSelector = memo(function EffortSelector({
     );
   }
 
-  const measuring = width === 0;
-  const isWide = width >= breakpoint;
+  const data = levels.map((level) => ({ value: level.value, label: level.label }));
+  const describedBy = active?.description ? descriptionId : undefined;
+  const levelValues = levels.map((level) => level.value);
+
+  const handleSegmentsKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (disabled || (event.key !== 'Home' && event.key !== 'End') || levelValues.length === 0) {
+      return;
+    }
+    const next = event.key === 'Home' ? levelValues[0] : levelValues[levelValues.length - 1];
+    event.preventDefault();
+    if (next !== value) {
+      onChange(next);
+    }
+    const radios = segmentsRef.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    radios?.[event.key === 'Home' ? 0 : radios.length - 1]?.focus();
+  };
 
   return (
     <Stack ref={ref} gap="xs" className={className} style={style}>
       <Box>
-        <Input.Label id={labelId}>{labels.label}</Input.Label>
-        <Box className={classes.measured} data-measuring={measuring || undefined}>
+        <Input.Label
+          id={labelId}
+          labelElement={isWide ? 'div' : 'label'}
+          htmlFor={isWide ? undefined : selectId}
+        >
+          {labels.label}
+        </Input.Label>
+        <Box
+          ref={controlRef}
+          className={classes.measured}
+          data-measuring={measuring || undefined}
+          data-segments={isWide || undefined}
+          onFocus={() => {
+            focusInside.current = true;
+          }}
+          onBlur={(event) => {
+            if (event.target.isConnected) {
+              focusInside.current = false;
+            }
+          }}
+        >
           {isWide ? (
             <SegmentedControl
+              ref={segmentsRef}
               fullWidth
+              classNames={SEGMENTS_CLASS_NAMES}
               aria-labelledby={labelId}
+              aria-describedby={describedBy}
               value={value}
               onChange={onChange}
               disabled={disabled}
-              data={levels.map((level) => ({ value: level.value, label: level.label }))}
+              data={data}
+              onKeyDown={handleSegmentsKeyDown}
             />
           ) : (
             <Select
+              id={selectId}
               aria-labelledby={labelId}
+              aria-describedby={describedBy}
               value={value}
               allowDeselect={false}
               disabled={disabled}
               onChange={(next) => next !== null && onChange(next)}
-              data={levels.map((level) => ({ value: level.value, label: level.label }))}
+              data={data}
             />
           )}
         </Box>
-        {active?.description && (
-          <Text size="xs" c="dimmed" mt={6} aria-live="polite">
-            {active.description}
-          </Text>
-        )}
+        <Text
+          id={descriptionId}
+          size="xs"
+          c="dimmed"
+          aria-live="polite"
+          className={classes.description}
+        >
+          {active?.description}
+        </Text>
       </Box>
       {onThinkingChange && (
         <Switch

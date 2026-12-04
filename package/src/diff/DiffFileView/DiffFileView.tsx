@@ -1,4 +1,4 @@
-import React, { Fragment, memo, useMemo, useState } from 'react';
+import React, { Fragment, memo, useCallback, useMemo, useState } from 'react';
 import {
   ActionIcon,
   Box,
@@ -116,7 +116,10 @@ function LineChangeLabel({ type, labels }: { type?: DiffRow['type']; labels: Dif
 
 interface RevealState {
   path: string;
+  oldContent?: string;
+  newContent?: string;
   gaps: ReadonlySet<number>;
+  focusRow?: number;
   deleted: boolean;
   large: boolean;
   untracked: boolean;
@@ -124,8 +127,24 @@ interface RevealState {
 
 const NO_GAPS: ReadonlySet<number> = new Set();
 
-function hiddenReveal(path: string): RevealState {
-  return { path, gaps: NO_GAPS, deleted: false, large: false, untracked: false };
+function hiddenReveal(change: FileChange): RevealState {
+  return {
+    path: change.path,
+    oldContent: change.oldContent,
+    newContent: change.newContent,
+    gaps: NO_GAPS,
+    deleted: false,
+    large: false,
+    untracked: false,
+  };
+}
+
+function revealsChange(state: RevealState, change: FileChange) {
+  return (
+    state.path === change.path &&
+    state.oldContent === change.oldContent &&
+    state.newContent === change.newContent
+  );
 }
 
 function Segments({ segments, tokens }: { segments: WordSegment[]; tokens?: HighlightToken[] }) {
@@ -199,6 +218,7 @@ function GapRow({
           color="gray"
           size="compact-xs"
           fullWidth
+          className={classes.gapButton}
           leftSection={<IconSelector size={12} />}
           onClick={onExpand}
         >
@@ -209,7 +229,19 @@ function GapRow({
   );
 }
 
-function UnifiedRow({ row, code, labels }: { row: DiffRow; code: CodeLines; labels: DiffLabels }) {
+type FocusCellRef = (node: HTMLTableCellElement | null) => void;
+
+function UnifiedRow({
+  row,
+  code,
+  labels,
+  focusRef,
+}: {
+  row: DiffRow;
+  code: CodeLines;
+  labels: DiffLabels;
+  focusRef?: FocusCellRef;
+}) {
   return (
     <Table.Tr data-type={row.type}>
       <Table.Td className={classes.number}>{row.oldNumber}</Table.Td>
@@ -218,7 +250,7 @@ function UnifiedRow({ row, code, labels }: { row: DiffRow; code: CodeLines; labe
         <span aria-hidden>{MARKERS[row.type]}</span>
         <LineChangeLabel type={row.type} labels={labels} />
       </Table.Td>
-      <Table.Td className={classes.code}>
+      <Table.Td className={classes.code} ref={focusRef} tabIndex={focusRef ? -1 : undefined}>
         <Segments segments={row.segments} tokens={lineTokens(row, code)} />
       </Table.Td>
     </Table.Tr>
@@ -229,10 +261,12 @@ function SplitRow({
   row,
   code,
   labels,
+  focusRef,
 }: {
   row: SplitDiffRow;
   code: CodeLines;
   labels: DiffLabels;
+  focusRef?: FocusCellRef;
 }) {
   const { left, right } = row;
   return (
@@ -241,7 +275,12 @@ function SplitRow({
         {left?.oldNumber}
         <LineChangeLabel type={left?.type} labels={labels} />
       </Table.Td>
-      <Table.Td className={cx(classes.code, classes.splitLeft)} data-type={left?.type ?? 'empty'}>
+      <Table.Td
+        className={cx(classes.code, classes.splitLeft)}
+        data-type={left?.type ?? 'empty'}
+        ref={focusRef}
+        tabIndex={focusRef ? -1 : undefined}
+      >
         {left && <Segments segments={left.segments} tokens={lineTokens(left, code)} />}
       </Table.Td>
       <Table.Td className={classes.number} data-type={right?.type ?? 'empty'}>
@@ -273,16 +312,18 @@ export const DiffFileView = memo(function DiffFileView({
   const labels = useMemo(() => resolveDiffLabels(labelsProp), [labelsProp]);
   const { ref, width } = useElementSize();
   const [innerMode, setInnerMode] = useState(defaultMode);
-  const [revealState, setRevealState] = useState(() => hiddenReveal(change.path));
-  const reveal = revealState.path === change.path ? revealState : hiddenReveal(change.path);
+  const [revealState, setRevealState] = useState(() => hiddenReveal(change));
+  const reveal = revealsChange(revealState, change) ? revealState : hiddenReveal(change);
   const {
     gaps: expandedGaps,
     deleted: showDeleted,
     large: showLarge,
     untracked: showUntracked,
   } = reveal;
-  const updateReveal = (patch: Partial<Omit<RevealState, 'path'>>) =>
-    setRevealState({ ...reveal, ...patch });
+  const updateReveal = (patch: Partial<Omit<RevealState, 'path' | 'oldContent' | 'newContent'>>) =>
+    setRevealState({ ...reveal, focusRow: undefined, ...patch });
+  const focusRevealed = useCallback<FocusCellRef>((node) => node?.focus(), []);
+  const focusRefFor = (index: number) => (index === reveal.focusRow ? focusRevealed : undefined);
 
   const canSplit = width >= splitMinWidth;
   const measuring = width === 0 && (modeProp ?? innerMode) === 'split';
@@ -352,7 +393,8 @@ export const DiffFileView = memo(function DiffFileView({
     Math.max(countLines(change.oldContent), countLines(change.newContent), 1)
   ).length;
 
-  const expandGap = (start: number) => updateReveal({ gaps: new Set(expandedGaps).add(start) });
+  const expandGap = (start: number) =>
+    updateReveal({ gaps: new Set(expandedGaps).add(start), focusRow: start });
 
   const changeMode = (value: string) => {
     updateReveal({ gaps: NO_GAPS });
@@ -477,7 +519,13 @@ export const DiffFileView = memo(function DiffFileView({
                     onExpand={() => expandGap(item.start)}
                   />
                 ) : (
-                  <SplitRow key={item.index} row={item.row} code={code} labels={labels} />
+                  <SplitRow
+                    key={item.index}
+                    row={item.row}
+                    code={code}
+                    labels={labels}
+                    focusRef={focusRefFor(item.index)}
+                  />
                 )
               )
             : unifiedItems.map((item) =>
@@ -490,7 +538,13 @@ export const DiffFileView = memo(function DiffFileView({
                     onExpand={() => expandGap(item.start)}
                   />
                 ) : (
-                  <UnifiedRow key={item.index} row={item.row} code={code} labels={labels} />
+                  <UnifiedRow
+                    key={item.index}
+                    row={item.row}
+                    code={code}
+                    labels={labels}
+                    focusRef={focusRefFor(item.index)}
+                  />
                 )
               )}
         </Table.Tbody>
@@ -507,7 +561,7 @@ export const DiffFileView = memo(function DiffFileView({
       style={style}
       data-mode={mode}
     >
-      <Group gap="xs" px="sm" py={6} justify="space-between" wrap="wrap" className={classes.header}>
+      <Group gap="xs" justify="space-between" wrap="wrap" className={classes.header}>
         <Group gap={6} wrap="nowrap" miw={0} flex="1 1 16rem">
           <FileIcon path={change.path} />
           <FileStatusBadge

@@ -1,18 +1,66 @@
 .root {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   justify-content: center;
-  width: var(--ae-control-height-md);
-  height: var(--ae-control-height-md);
-  border-radius: 50%;
+  width: var(--ae-input-control-size, var(--ae-control-height-md));
+  height: var(--ae-input-control-size, var(--ae-control-height-md));
+  border-radius: var(--ae-input-control-radius, 50%);
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 150ms var(--ae-ease),
+    transform 120ms var(--ae-ease);
 
   @mixin hover {
     background-color: var(--ae-muted);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(var(--ae-input-press-scale, 1));
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, rem(40px));
+      height: max(100%, rem(40px));
+      transform: translate(-50%, -50%);
+    }
   }
 }
 
 .icon {
   color: var(--ae-icon-idle);
+  transition: color 150ms var(--ae-ease);
+}
+
+@media (hover: hover) {
+  .root:hover:not(:disabled) .icon {
+    color: var(--ae-input-control-hover-color, var(--ae-icon-idle));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: background-color 150ms var(--ae-ease);
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-input-control-radius: var(--ae-field-radius, rem(8px));
+  --ae-input-control-hover-color: var(--ae-fg);
 }

@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { Code, Stack } from '@mantine/core';
+import { Box, Code } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
 import {
   IconBookmark,
   IconFile,
@@ -11,6 +12,7 @@ import {
 } from '@tabler/icons-react';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ContextEventKind, ContextEventPart } from '../types';
+import { cx } from '../utils/cx';
 import classes from './ContextEventRow.module.css';
 
 export type ContextEventLabels = Record<ContextEventKind, string>;
@@ -36,6 +38,10 @@ const KIND_ICON: Record<ContextEventKind, Icon> = {
 export interface ContextEventRowProps extends Omit<ContextEventPart, 'type'> {
   /** Initial expanded state when `items` are given, `false` by default */
   defaultExpanded?: boolean;
+  /** Controlled expanded state when `items` are given */
+  expanded?: boolean;
+  /** Called with the new expanded state when the row is toggled */
+  onExpandedChange?: (expanded: boolean) => void;
   /** Verbs per kind, for example `{ file: 'Opened' }` */
   labels?: Partial<ContextEventLabels>;
   /** Class name added to the root element */
@@ -51,6 +57,8 @@ export const ContextEventRow = memo(function ContextEventRow({
   detail,
   items,
   defaultExpanded = false,
+  expanded,
+  onExpandedChange,
   labels,
   className,
   style,
@@ -58,27 +66,34 @@ export const ContextEventRow = memo(function ContextEventRow({
   const KindIcon = KIND_ICON[kind] ?? IconFile;
   const verb = { ...DEFAULT_CONTEXT_EVENT_LABELS, ...labels }[kind] ?? kind;
   const hasItems = Boolean(items && items.length > 0);
+  const [open, setOpen] = useUncontrolled({
+    value: expanded,
+    defaultValue: defaultExpanded,
+    finalValue: false,
+    onChange: onExpandedChange,
+  });
 
   return (
     <ToolRowBase
-      icon={<KindIcon size={12} aria-hidden />}
+      icon={<KindIcon size={12} aria-hidden className={classes.icon} />}
       completeLabel={verb}
       detail={detail ? `${label} · ${detail}` : label}
       isAnimating={false}
       expandable={hasItems}
-      defaultOpen={defaultExpanded}
-      className={className}
+      expanded={open}
+      onToggleExpand={() => setOpen(!open)}
+      className={cx(classes.root, className)}
       style={style}
       data-context-kind={kind}
     >
       {hasItems && (
-        <Stack gap={2} className={classes.items}>
+        <Box className={classes.items}>
           {items!.map((item, index) => (
-            <Code key={`${item}-${index}`} className={classes.item}>
+            <Code key={`${item}-${index}`} className={classes.item} title={item}>
               {item}
             </Code>
           ))}
-        </Stack>
+        </Box>
       )}
     </ToolRowBase>
   );

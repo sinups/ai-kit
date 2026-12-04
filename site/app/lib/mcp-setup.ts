@@ -25,9 +25,32 @@ export const MCP_TOOLS: Array<{ name: string; description: string }> = [
   {
     name: "get_component",
     description:
-      "import line, install command, usage, examples, every prop with its type and default, and when to use it, keyboard, accessibility and motion notes",
+      "import line, install command, usage, examples, every prop with its type and default, when to use it, keyboard, accessibility and motion notes, a ready task prompt and light and dark screenshots",
   },
   { name: "get_source", description: "the component's source file as it ships in the package" },
+  {
+    name: "get_look_schema",
+    description:
+      "what is needed to write a custom look: the fields of AiKitLookConfig, every --ae-* token with its kind and description, the allowed accents, radii, densities and built-in looks, the rules and a complete example; the JSON Schema of the config on request",
+  },
+  {
+    name: "validate_look",
+    description:
+      "checks a look with the validator of the kit and returns valid and the list of issues, one line per problem",
+  },
+];
+
+export const MCP_PROMPTS: Array<{ name: string; description: string }> = [
+  {
+    name: "use_component",
+    description:
+      "takes a component name and gives the whole task in one message: what it is, docs, install, import, a starting example and the rules – the same text as the Copy prompt button on every component page",
+  },
+  {
+    name: "create_look",
+    description:
+      "takes a description of the style and gives the task of writing a custom look: read the schema, write the config, validate it and repeat until no issues remain, then apply it through AiKitProvider",
+  },
 ];
 
 export const PROJECT_INSTRUCTIONS = `## UI

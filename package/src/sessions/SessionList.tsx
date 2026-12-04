@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionIcon, Button, Group, Loader, Menu, Stack, Text, TextInput } from '@mantine/core';
 import { useInterval } from '@mantine/hooks';
 import {
@@ -191,9 +191,19 @@ export const SessionList = memo(function SessionList({
   const [deleteOpened, setDeleteOpened] = useState(false);
   const [tick, setTick] = useState(0);
   const renameCancelled = useRef<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusToSearch = useRef(false);
   const renameActions = usePendingActions();
 
   useInterval(() => setTick((value) => value + 1), 60_000, { autoInvoke: nowProp === undefined });
+
+  useEffect(() => {
+    if (returnFocusToSearch.current && searchButtonRef.current) {
+      returnFocusToSearch.current = false;
+      searchButtonRef.current.focus();
+    }
+  });
 
   const filter = filterProp ?? innerFilter;
   const now = useMemo(() => nowProp ?? new Date(), [nowProp, sessions, tick]);
@@ -319,7 +329,8 @@ export const SessionList = memo(function SessionList({
             autoFocus
             aria-label={text.renameInput}
             value={renaming.value}
-            disabled={renaming.pending}
+            readOnly={renaming.pending}
+            aria-busy={renaming.pending || undefined}
             error={renaming.error}
             rightSection={renaming.pending ? <Loader size={14} /> : undefined}
             onFocus={(event) => event.currentTarget.select()}
@@ -356,7 +367,8 @@ export const SessionList = memo(function SessionList({
             <IconPinFilled
               size={12}
               aria-label={text.filterPinned}
-              color="var(--mantine-color-dimmed)"
+              className={classes.pin}
+              data-grouped={!query.trim() || undefined}
             />
           ) : undefined
         }
@@ -419,9 +431,13 @@ export const SessionList = memo(function SessionList({
   );
 
   const closeSearch = () => {
+    returnFocusToSearch.current = true;
     setQuery('');
     setSearchOpen(false);
   };
+
+  const focusCurrentRow = () =>
+    rootRef.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]')?.focus();
 
   const searchField =
     withSearch === 'on-demand' ? (
@@ -438,6 +454,9 @@ export const SessionList = memo(function SessionList({
           if (event.key === 'Escape') {
             event.preventDefault();
             closeSearch();
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            focusCurrentRow();
           }
         }}
         placeholder={text.search}
@@ -448,13 +467,14 @@ export const SessionList = memo(function SessionList({
             variant="subtle"
             color="gray"
             size="sm"
+            className={classes.searchAction}
             aria-label={text.closeSearch}
             onClick={closeSearch}
           >
             <IconX size={14} />
           </ActionIcon>
         }
-        classNames={{ input: classes.ghostInput }}
+        classNames={{ wrapper: classes.ghostWrapper, input: classes.ghostInput }}
       />
     ) : (
       <TextInput
@@ -463,6 +483,15 @@ export const SessionList = memo(function SessionList({
         data-autofocus
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && query) {
+            event.preventDefault();
+            setQuery('');
+          } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            focusCurrentRow();
+          }
+        }}
         placeholder={text.search}
         aria-label={text.search}
         leftSection={<IconSearch size={16} />}
@@ -494,8 +523,10 @@ export const SessionList = memo(function SessionList({
           {toolbar}
           {withSearch === 'on-demand' && (
             <ActionIcon
+              ref={searchButtonRef}
               variant="subtle"
               color="gray"
+              className={classes.searchAction}
               aria-label={text.openSearch}
               onClick={() => setSearchOpen(true)}
             >
@@ -508,7 +539,7 @@ export const SessionList = memo(function SessionList({
   }
 
   return (
-    <Stack gap="sm" className={className} style={style}>
+    <Stack ref={rootRef} gap="sm" className={className} style={style}>
       {header}
       <EntityList<SessionSummary>
         items={items}

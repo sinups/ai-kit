@@ -1,0 +1,103 @@
+:global(.ae-kit) .groups {
+  gap: var(--ae-commands-help-groups-gap, var(--stack-gap));
+}
+
+:global(.ae-kit) .groupTitle {
+  padding: var(--ae-commands-help-group-padding, 0 var(--mantine-spacing-sm));
+  font-size: var(--ae-commands-help-group-font-size, var(--text-fz));
+  line-height: var(--ae-commands-help-group-line-height, var(--text-lh));
+  letter-spacing: var(--ae-commands-help-group-letter-spacing, normal);
+  text-transform: var(--ae-commands-help-group-transform, none);
+  color: var(--ae-commands-help-group-color, var(--mantine-color-dimmed));
+}
+
+.row {
+  padding: var(--ae-commands-help-row-padding, rem(6px) var(--mantine-spacing-sm));
+}
+
+:global(.ae-kit) .body {
+  display: var(--ae-commands-help-body-display, flex);
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--ae-commands-help-body-column-gap, 0);
+  align-items: var(--ae-commands-help-body-align, normal);
+}
+
+:global(.ae-kit) .head {
+  display: var(--ae-commands-help-head-display, flex);
+}
+
+:global(.ae-kit) code.usage {
+  justify-self: start;
+  padding: var(--ae-commands-help-usage-padding, rem(2px) calc(var(--mantine-spacing-xs) / 2));
+  background-color: var(--ae-commands-help-usage-bg, alpha(var(--ae-fg), 0.06));
+  font-size: var(--ae-commands-help-usage-font-size, var(--ae-font-size-xxs));
+  line-height: var(--ae-commands-help-usage-line-height, var(--mantine-line-height));
+  color: var(--ae-commands-help-usage-color, var(--ae-fg));
+  overflow-wrap: var(--ae-commands-help-usage-wrap, normal);
+}
+
+.hint {
+  display: var(--ae-commands-help-hint-display, contents);
+}
+
+.hint > * {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+}
+
+:global(.ae-kit) .description {
+  grid-column: 1 / -1;
+  font-size: var(--ae-commands-help-description-font-size, var(--text-fz));
+  line-height: var(--ae-commands-help-description-line-height, var(--text-lh));
+}
+
+:global(.ae-kit) .shortcutLabel {
+  font-size: var(--ae-commands-help-shortcut-font-size, var(--text-fz));
+  line-height: var(--ae-commands-help-shortcut-line-height, var(--text-lh));
+}
+
+.countParen {
+  display: var(--ae-commands-help-count-paren-display, inline);
+}
+
+.count {
+  margin-inline-start: var(--ae-commands-help-count-offset, 0);
+  font-weight: var(--ae-commands-help-count-font-weight, inherit);
+  font-variant-numeric: var(--ae-commands-help-count-variant, normal);
+  color: var(--ae-commands-help-count-color, inherit);
+}
+
+:global(.ae-look-modern) {
+  --ae-commands-help-groups-gap: 0;
+  --ae-commands-help-group-padding: rem(10px) var(--mantine-spacing-sm) rem(4px);
+  --ae-commands-help-group-font-size: var(--ae-eyebrow-font-size);
+  --ae-commands-help-group-line-height: rem(16px);
+  --ae-commands-help-group-letter-spacing: var(--ae-eyebrow-letter-spacing);
+  --ae-commands-help-group-transform: var(--ae-eyebrow-transform);
+  --ae-commands-help-group-color: var(--ae-eyebrow-color, var(--ae-fg-muted));
+  --ae-commands-help-row-padding: rem(4px) var(--mantine-spacing-sm);
+  --ae-commands-help-body-display: grid;
+  --ae-commands-help-body-column-gap: var(--mantine-spacing-sm);
+  --ae-commands-help-body-align: center;
+  --ae-commands-help-head-display: contents;
+  --ae-commands-help-usage-padding: 0;
+  --ae-commands-help-usage-bg: transparent;
+  --ae-commands-help-usage-font-size: var(--ae-font-size-xs);
+  --ae-commands-help-usage-line-height: var(--ae-line-height-sm);
+  --ae-commands-help-usage-color: var(--ae-fg);
+  --ae-commands-help-usage-wrap: anywhere;
+  --ae-commands-help-description-font-size: var(--ae-font-size-xs);
+  --ae-commands-help-description-line-height: var(--ae-line-height-xs);
+  --ae-commands-help-shortcut-font-size: var(--ae-font-size-sm);
+  --ae-commands-help-shortcut-line-height: var(--ae-line-height-sm);
+  --ae-commands-help-count-paren-display: none;
+  --ae-commands-help-count-offset: rem(6px);
+  --ae-commands-help-count-font-weight: 400;
+  --ae-commands-help-count-variant: tabular-nums;
+  --ae-commands-help-count-color: var(--ae-fg-muted);
+
+  @media (hover: none) {
+    --ae-commands-help-hint-display: none;
+  }
+}

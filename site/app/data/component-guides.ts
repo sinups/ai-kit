@@ -4,6 +4,8 @@ import { INPUT_GUIDES } from "@/app/data/component-guides/input";
 import { ONBOARDING_GUIDES } from "@/app/data/component-guides/onboarding";
 import { SETTINGS_GUIDES } from "@/app/data/component-guides/settings";
 import { TOOLS_GUIDES } from "@/app/data/component-guides/tools";
+import { UNIT_GUIDES } from "@/app/data/units";
+import { mergeGuides } from "@/app/data/units/merge";
 
 export type ComponentKeyboardRow = {
   keys: string[];
@@ -20,7 +22,7 @@ export type ComponentGuide = {
   notesForAi?: string[];
 };
 
-export const COMPONENT_GUIDES: Record<string, ComponentGuide> = {
+const BASE_COMPONENT_GUIDES: Record<string, ComponentGuide> = {
   ...CHAT_GUIDES,
   ...TOOLS_GUIDES,
   ...INPUT_GUIDES,
@@ -66,6 +68,11 @@ export const COMPONENT_GUIDES: Record<string, ComponentGuide> = {
     ],
   },
 };
+
+export const COMPONENT_GUIDES: Record<string, ComponentGuide> = mergeGuides(
+  BASE_COMPONENT_GUIDES,
+  UNIT_GUIDES,
+);
 
 export function getComponentGuide(name: string): ComponentGuide | undefined {
   return COMPONENT_GUIDES[name];

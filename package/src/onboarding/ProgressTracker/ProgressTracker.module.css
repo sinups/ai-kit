@@ -1,16 +1,32 @@
 .root {
+  --progress-tracker-muted: var(
+    --ae-progress-tracker-muted-color,
+    light-dark(
+      color-mix(in srgb, var(--ae-fg-muted), var(--ae-fg) 20%),
+      color-mix(in srgb, var(--ae-fg-muted), var(--ae-fg) 40%)
+    )
+  );
+
   display: flex;
   flex-direction: column;
-  gap: var(--ae-space-md);
+  gap: var(--ae-progress-tracker-gap, var(--ae-space-md));
   width: 100%;
-  max-width: var(--ae-max-width);
+  max-width: var(--ae-progress-tracker-max-width, var(--ae-max-width));
   min-width: 0;
-  padding: var(--ae-space-lg) var(--ae-space-sm) var(--ae-space-sm);
+  padding: var(
+    --ae-progress-tracker-padding,
+    var(--ae-space-lg) var(--ae-space-sm) var(--ae-space-sm)
+  );
   border: rem(1px) solid var(--ae-card-border);
-  border-radius: var(--ae-radius);
+  border-radius: var(--ae-progress-tracker-radius, var(--ae-radius));
   box-shadow: var(--ae-card-shadow);
   background-color: var(--ae-tool-bg);
   color: var(--ae-fg);
+  font-size: var(--ae-progress-tracker-font-size, inherit);
+  animation-name: var(--ae-progress-tracker-appear, none);
+  animation-duration: var(--ae-appear-duration);
+  animation-timing-function: var(--ae-ease);
+  animation-fill-mode: both;
 }
 
 .header {
@@ -18,55 +34,97 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--ae-space-md);
-  padding-inline: var(--ae-space-xs);
+  padding-inline: var(--ae-progress-tracker-inset-x, var(--ae-space-xs));
 }
 
 .title {
   margin: 0;
   min-width: 0;
+  overflow: var(--ae-progress-tracker-title-overflow, visible);
   overflow-wrap: anywhere;
-  font-size: var(--ae-font-size-md);
+  font-size: var(--ae-progress-tracker-title-font-size, var(--ae-font-size-md));
   font-weight: 500;
-  line-height: var(--ae-line-height-sm);
+  color: var(--ae-progress-tracker-title-color, inherit);
+  line-height: var(--ae-progress-tracker-title-line-height, var(--ae-line-height-sm));
+  text-overflow: ellipsis;
+  white-space: var(--ae-progress-tracker-title-white-space, inherit);
 }
 
 .count {
   flex-shrink: 0;
-  font-size: var(--ae-font-size-sm);
+  font-size: var(--ae-progress-tracker-count-font-size, var(--ae-font-size-sm));
   font-variant-numeric: tabular-nums;
-  color: var(--ae-fg-muted);
+  color: var(--ae-progress-tracker-count-color, var(--progress-tracker-muted));
   white-space: nowrap;
 }
 
 .digit {
   display: inline-block;
-  animation: progress-tracker-roll 560ms var(--ae-ease);
+  color: var(--ae-progress-tracker-digit-color, inherit);
+  animation: progress-tracker-roll 240ms var(--ae-ease);
 }
 
 .root .bar {
-  margin-inline: var(--ae-space-xs);
-  background-color: alpha(var(--ae-fg), 0.08);
+  height: var(--ae-progress-tracker-bar-height, var(--progress-size));
+  margin-inline: var(--ae-progress-tracker-inset-x, var(--ae-space-xs));
+  margin-block-start: var(--ae-progress-tracker-bar-offset, 0);
+  border-radius: var(--ae-progress-tracker-bar-radius, var(--progress-radius));
+}
+
+.root .bar.bar {
+  background-color: var(
+    --ae-progress-tracker-track-color,
+    light-dark(alpha(var(--ae-fg), 0.1), alpha(var(--ae-fg), 0.08))
+  );
 }
 
 .bar .fill {
-  transition: width 900ms var(--ae-ease);
+  position: relative;
+  border-start-start-radius: var(--ae-progress-tracker-bar-radius, var(--progress-radius));
+  border-end-start-radius: var(--ae-progress-tracker-bar-radius, var(--progress-radius));
+  border-start-end-radius: var(--ae-progress-tracker-bar-radius, 0);
+  border-end-end-radius: var(--ae-progress-tracker-bar-radius, 0);
+  background-color: var(--ae-progress-tracker-fill-color, var(--progress-section-color));
+  transition: width 420ms var(--ae-ease);
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ae-progress-tracker-sweep-color, alpha(var(--mantine-color-white), 0.5)),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: progress-tracker-sweep 460ms var(--ae-ease) 420ms both;
+
+  .root:dir(rtl) & {
+    animation-direction: reverse;
+  }
 }
 
 .list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ae-space-3xs);
+  gap: var(--ae-progress-tracker-step-spacing, var(--ae-space-3xs));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.empty {
+  padding: var(--ae-progress-tracker-step-padding, var(--ae-space-sm) var(--ae-space-xs));
+  color: var(--progress-tracker-muted);
+}
+
 .step {
   display: flex;
   align-items: center;
-  gap: var(--ae-space-md);
+  gap: var(--ae-progress-tracker-step-gap, var(--ae-space-md));
   width: 100%;
-  padding: var(--ae-space-sm) var(--ae-space-xs);
+  padding: var(--ae-progress-tracker-step-padding, var(--ae-space-sm) var(--ae-space-xs));
   border-radius: var(--ae-control-radius);
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
@@ -74,7 +132,7 @@
   transition: background-color 150ms ease;
 
   @mixin hover {
-    background-color: alpha(var(--ae-fg), 0.04);
+    background-color: var(--ae-progress-tracker-step-hover-bg, alpha(var(--ae-fg), 0.04));
   }
 
   &:focus-visible {
@@ -87,19 +145,26 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: rem(20px);
-  height: rem(20px);
-  border: rem(1.5px) solid alpha(var(--ae-fg), 0.35);
+  width: var(--ae-progress-tracker-check-size, rem(20px));
+  height: var(--ae-progress-tracker-check-size, rem(20px));
+  border: var(--ae-progress-tracker-check-border-width, rem(1.5px)) solid
+    var(--ae-progress-tracker-check-border-color, alpha(var(--ae-fg), 0.35));
   border-radius: 50%;
-  color: var(--ae-primary-contrast);
+  color: var(--ae-progress-tracker-check-done-icon-color, var(--ae-primary-contrast));
   transition:
     background-color 220ms var(--ae-ease),
     border-color 220ms var(--ae-ease);
 
   & svg {
+    width: var(--ae-progress-tracker-check-icon-size, rem(14px));
+    height: var(--ae-progress-tracker-check-icon-size, rem(14px));
     clip-path: inset(0 100% 0 0);
-    transition: clip-path 120ms ease-in;
+    transition: clip-path 120ms var(--ae-ease);
   }
+}
+
+.step .check svg {
+  stroke-width: var(--ae-progress-tracker-check-stroke, 2.4);
 }
 
 .label {
@@ -108,11 +173,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 300ms ease;
+  transition: color 150ms var(--ae-ease);
 
   & > span {
-    background: linear-gradient(currentColor, currentColor) 0 58% / 0% rem(1.5px) no-repeat;
-    transition: background-size 380ms var(--ae-ease);
+    background-image: linear-gradient(
+      var(--ae-progress-tracker-strike-color, currentColor),
+      var(--ae-progress-tracker-strike-color, currentColor)
+    );
+    background-repeat: no-repeat;
+    background-position: 0 var(--ae-progress-tracker-strike-offset, 58%);
+    background-size: 0% var(--ae-progress-tracker-strike-width, rem(1.5px));
+    transition: background-size 320ms var(--ae-ease);
+  }
+
+  & > span:dir(rtl) {
+    background-position-x: 100%;
   }
 }
 
@@ -120,11 +195,11 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: rem(18px);
-  height: rem(18px);
+  width: var(--ae-progress-tracker-icon-size, rem(18px));
+  height: var(--ae-progress-tracker-icon-size, rem(18px));
   overflow: hidden;
-  color: var(--ae-fg-muted);
-  transition: opacity 300ms ease;
+  color: var(--ae-progress-tracker-icon-color, var(--ae-fg-muted));
+  transition: opacity 150ms var(--ae-ease);
 
   & > :is(svg, img) {
     width: 100%;
@@ -135,23 +210,23 @@
 
 .step[data-done] {
   & .check {
-    border-color: var(--ae-primary);
-    background-color: var(--ae-primary);
-    animation: progress-tracker-pop 560ms var(--ae-ease);
+    border-color: var(--ae-progress-tracker-check-done-color, var(--ae-primary));
+    background-color: var(--ae-progress-tracker-check-done-color, var(--ae-primary));
+    animation: progress-tracker-pop 320ms var(--ae-ease);
   }
 
   & .check svg {
     clip-path: inset(0);
-    transition: clip-path 420ms var(--ae-ease) 160ms;
+    transition: clip-path 320ms var(--ae-ease) 100ms;
   }
 
   & .label {
-    color: var(--ae-fg-subtle);
+    color: var(--ae-progress-tracker-done-color, var(--progress-tracker-muted));
   }
 
   & .label > span {
-    background-size: 100% rem(1.5px);
-    transition: background-size 620ms var(--ae-ease) 220ms;
+    background-size: 100% var(--ae-progress-tracker-strike-width, rem(1.5px));
+    transition: background-size 320ms var(--ae-ease) 140ms;
   }
 
   & .icon {
@@ -159,63 +234,82 @@
   }
 }
 
-:global(.ae-look-clean) {
-  & .root {
-    gap: var(--ae-space-sm);
-    padding: var(--ae-space-md) var(--ae-space-xs) var(--ae-space-xs);
-    font-size: var(--ae-font-size-sm);
+@media (pointer: coarse) {
+  .step {
+    min-height: rem(40px);
+  }
+}
+
+@media (forced-colors: active) {
+  .root .bar.bar {
+    border: rem(1px) solid CanvasText;
   }
 
-  & .header {
-    padding-inline: var(--ae-inset-tool-x);
+  .bar .fill {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-progress-tracker-max-width: rem(340px);
+  --ae-progress-tracker-appear: var(--ae-anim-appear);
+  --ae-progress-tracker-radius: var(--ae-tool-radius);
+  --ae-progress-tracker-gap: var(--ae-space-sm);
+  --ae-progress-tracker-padding: rem(13px) rem(5px) rem(5px);
+  --ae-progress-tracker-font-size: var(--ae-font-size-sm);
+  --ae-progress-tracker-inset-x: var(--ae-inset-tool-x);
+  --ae-progress-tracker-title-overflow: hidden;
+  --ae-progress-tracker-title-font-size: rem(15px);
+  --ae-progress-tracker-title-line-height: rem(24px);
+  --ae-progress-tracker-title-white-space: nowrap;
+  --ae-progress-tracker-muted-color: var(--ae-fg-muted);
+  --ae-progress-tracker-done-color: var(--ae-fg-muted);
+  --ae-progress-tracker-count-font-size: var(--ae-font-size-xs);
+  --ae-progress-tracker-count-color: var(--ae-fg-muted);
+  --ae-progress-tracker-digit-color: var(--ae-fg);
+  --ae-progress-tracker-bar-height: rem(4px);
+  --ae-progress-tracker-bar-radius: rem(2px);
+  --ae-progress-tracker-bar-offset: rem(2px);
+  --ae-progress-tracker-track-color: alpha(var(--ae-fg), 0.06);
+  --ae-progress-tracker-fill-color: var(--ae-accent);
+  --ae-progress-tracker-step-spacing: 0;
+  --ae-progress-tracker-step-gap: rem(10px);
+  --ae-progress-tracker-step-padding: var(--ae-space-xs) rem(10px);
+  --ae-progress-tracker-step-hover-bg: var(--ae-hover);
+  --ae-progress-tracker-check-size: rem(16px);
+  --ae-progress-tracker-check-border-width: rem(1px);
+  --ae-progress-tracker-check-border-color: light-dark(
+    alpha(var(--mantine-color-black), 0.2),
+    alpha(var(--mantine-color-white), 0.2)
+  );
+  --ae-progress-tracker-check-icon-size: rem(12px);
+  --ae-progress-tracker-check-stroke: 2.2;
+  --ae-progress-tracker-check-done-color: var(--ae-accent);
+  --ae-progress-tracker-check-done-icon-color: var(--ae-accent-contrast);
+  --ae-progress-tracker-strike-width: rem(1px);
+  --ae-progress-tracker-strike-color: var(--ae-fg-faint);
+  --ae-progress-tracker-strike-offset: 60%;
+  --ae-progress-tracker-icon-size: rem(16px);
+  --ae-progress-tracker-icon-color: var(--ae-fg-subtle);
+}
+
+@keyframes progress-tracker-sweep {
+  from {
+    transform: translateX(-100%);
   }
 
-  & .title {
-    overflow: hidden;
-    font-size: var(--ae-font-size-sm);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  & .count {
-    font-size: var(--ae-font-size-xs);
-    color: var(--ae-fg-subtle);
-  }
-
-  & .root .bar {
-    --progress-size-sm: rem(4px);
-    margin-inline: var(--ae-inset-tool-x);
-    background-color: alpha(var(--ae-fg), 0.06);
-  }
-
-  & .step {
-    gap: var(--ae-space-sm);
-    padding: var(--ae-space-xs) var(--ae-space-2xs);
-  }
-
-  & .check {
-    width: rem(16px);
-    height: rem(16px);
-    border-width: rem(1px);
-    border-color: alpha(var(--ae-fg), 0.2);
-
-    & svg {
-      width: rem(12px);
-      height: rem(12px);
-    }
+  to {
+    transform: translateX(100%);
   }
 }
 
 @keyframes progress-tracker-pop {
-  0% {
+  from {
     transform: scale(0.9);
   }
 
-  60% {
-    transform: scale(1.06);
-  }
-
-  100% {
+  to {
     transform: scale(1);
   }
 }
@@ -233,9 +327,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .root,
   .digit,
-  .step[data-done] .check {
+  .step[data-done] .check,
+  .sweep {
     animation: none;
+  }
+
+  .sweep {
+    display: none;
   }
 
   .bar .fill,

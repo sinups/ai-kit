@@ -80,7 +80,7 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | trigger (required) | `React.ReactNode` |  | Element that toggles the popover |
-| children (required) | `React.ReactNode` |  | Dropdown content |
+| children (required) | `React.ReactNode` |  | Dropdown content; rows marked with `data-popover-item` are walked with the arrow keys, Home and End |
 | open | `boolean` |  | Controlled opened state |
 | defaultOpen | `boolean` |  | Initial opened state in uncontrolled mode |
 | onOpenChange | `(open: boolean) => void` |  |  |
@@ -92,12 +92,16 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 
 ### Keyboard
 
-- Enter / Space: On a button trigger: opens or closes the panel
+- Enter / Space: On a button trigger: opens or closes the panel; focus moves into the panel when it opens
+- ↓ / ↑: On the trigger: opens the panel. On a row marked with `data-popover-item`: moves to the next or previous row, in a loop
+- Home / End: On a marked row: moves to the first or last row
+- Tab: Cycles through the controls of the open panel
 - Escape: Closes the panel without closing a modal around it
 
 ### Accessibility
 
-- Built on Mantine `Popover` with `returnFocus`, so focus goes back to the trigger on close
+- Built on Mantine `Popover` with `trapFocus` and `returnFocus`: focus moves into the panel when it opens, to the element with `data-autofocus` or the first control, and goes back to the trigger on close
+- The panel is a `dialog` labelled by its trigger
 - Pass a real button as `trigger`; a non-element trigger is wrapped in a `span` that can't be focused
 
 ### Motion
@@ -106,10 +110,11 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 
 ### Responsive behavior
 
-- At least 180 px wide; `side`, `align` and `sideOffset` place it around the trigger
+- At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger
 - Rendered in a portal, with colors, radius and density of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Control it with `open` and `onOpenChange` and close it yourself after a pick
+- Put `data-popover-item` on every row of a list inside it to get arrow keys, Home and End; put `data-autofocus` on the row that should take focus first
 - The trigger's own `onClick` and `onKeyDown` still run; the popover adds its toggle after them

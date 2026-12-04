@@ -107,7 +107,7 @@ export const PermissionModeSelector = memo(function PermissionModeSelector({
           disabled={disabled}
         />
       )}
-      <Text size="xs" c="dimmed" aria-live="polite">
+      <Text size="xs" c="dimmed" aria-live="polite" className={classes.description}>
         {selected.description}
       </Text>
       {selected.dangerous && (

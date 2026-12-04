@@ -1,20 +1,124 @@
-.node {
-  padding: rem(4px) var(--mantine-spacing-xs);
-  border-radius: var(--mantine-radius-sm);
-  cursor: pointer;
+.root {
+  container: ae-diff-list / inline-size;
+}
 
-  @mixin hover {
-    background-color: var(--mantine-color-default-hover);
+.row [data-new],
+.row[data-new] {
+  animation: diff-file-list-rise 420ms var(--ae-ease) both;
+}
+
+.row {
+  --dfl-row-hover: var(--mantine-color-gray-0);
+
+  transition: background-color var(--ae-diff-file-list-row-transition-duration, 150ms)
+    var(--ae-ease);
+
+  @mixin dark {
+    --dfl-row-hover: var(--mantine-color-dark-6);
   }
 
-  &[data-selected] {
-    background-color: var(--mantine-primary-color-light);
+  &:not([data-active]) {
+    @mixin hover {
+      background-color: var(--ae-diff-file-list-row-hover-bg, var(--dfl-row-hover));
+    }
+  }
+
+  & :global(.mantine-NavLink-label) > :global(.mantine-Group-root) > :global(.mantine-Text-root) {
+    font-size: var(--ae-diff-file-list-title-font-size, var(--text-fz));
   }
 }
 
-.chevron {
+.root .toolbar {
+  @media (pointer: coarse) {
+    flex-wrap: wrap;
+  }
+}
+
+.root .filter {
+  width: var(--ae-diff-file-list-filter-width, rem(140px));
+
+  @media (pointer: coarse) {
+    width: var(--ae-diff-file-list-filter-touch-width, rem(184px));
+  }
+}
+
+.tree {
+  --dfl-pad: var(--ae-diff-file-list-node-padding-inline, var(--mantine-spacing-xs));
+  --dfl-chevron: var(--ae-diff-file-list-chevron-size, var(--ae-control-height-xs));
+  --dfl-level: min(
+    var(--ae-diff-file-list-indent, var(--mantine-spacing-sm)),
+    max(rem(12px), (100cqw - rem(180px)) / var(--dfl-depth, 1))
+  );
+}
+
+.tree .item:focus-visible > .node,
+.tree .item[data-focus-ring]:focus > .node {
+  outline-color: var(--ae-focus);
+  outline-offset: rem(-2px);
+}
+
+.tree .subtree {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--dfl-pad) + var(--label-offset, 0px) + var(--dfl-chevron) / 2);
+    width: rem(1px);
+    background-color: var(--ae-diff-file-list-guide-color, transparent);
+    pointer-events: none;
+    transition: background-color 150ms var(--ae-ease);
+  }
+
+  &:has(> [data-selected])::before {
+    background-color: var(
+      --ae-diff-file-list-guide-active-color,
+      var(--ae-diff-file-list-guide-color, transparent)
+    );
+  }
+}
+
+.tree .node {
+  gap: var(--ae-diff-file-list-node-gap, rem(6px));
+  min-height: var(--ae-diff-file-list-node-min-height, auto);
+  padding-block: var(--ae-diff-file-list-node-padding-block, rem(4px));
+  padding-inline-start: calc(var(--dfl-pad) + var(--label-offset, 0px));
+  padding-inline-end: var(--dfl-pad);
+  border-radius: var(--ae-diff-file-list-node-radius, var(--mantine-radius-sm));
+  container: ae-diff-node / inline-size;
+  cursor: pointer;
+  transition: background-color var(--ae-diff-file-list-row-transition-duration, 150ms)
+    var(--ae-ease);
+
+  &:not([data-selected]) {
+    @mixin hover {
+      background-color: var(--ae-diff-file-list-row-hover-bg, var(--mantine-color-default-hover));
+    }
+  }
+
+  &[data-selected] {
+    background-color: var(--ae-diff-file-list-node-selected-bg, var(--mantine-primary-color-light));
+  }
+
+  &[data-new] {
+    animation: diff-file-list-rise 420ms var(--ae-ease) both;
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.tree .chevron {
+  width: var(--ae-diff-file-list-chevron-size, var(--ai-size));
+  min-width: var(--ae-diff-file-list-chevron-size, var(--ai-size));
+  height: var(--ae-diff-file-list-chevron-size, var(--ai-size));
+  min-height: var(--ae-diff-file-list-chevron-size, var(--ai-size));
+  color: var(--ae-diff-file-list-chevron-color, var(--ai-color));
+
   & svg {
-    transition: transform 150ms ease;
+    transition: transform var(--ae-diff-file-list-chevron-duration, 150ms) var(--ae-ease);
   }
 
   &[data-expanded] svg {
@@ -22,9 +126,81 @@
   }
 }
 
+.chevronSpace {
+  flex: none;
+  width: var(--dfl-chevron);
+}
+
+.tree .meta {
+  flex: none;
+  gap: var(--ae-diff-file-list-node-gap, rem(6px));
+
+  & > * {
+    flex-shrink: 0;
+  }
+
+  & [data-diff-stats-bar] {
+    display: var(--ae-diff-file-list-tree-bar-display, flex);
+  }
+}
+
+.decisionMark {
+  display: none;
+  flex: none;
+  color: var(--ae-diff-added-text);
+
+  &[data-decision='rejected'] {
+    color: var(--ae-diff-removed-text);
+  }
+}
+
+@container ae-diff-list (max-width: 18rem) {
+  .tree .meta [data-diff-stats-bar] {
+    display: none;
+  }
+}
+
+@container ae-diff-node (max-width: 21rem) {
+  .tree .meta:has(.decision) [data-diff-stats-bar] {
+    display: none;
+  }
+}
+
+@container ae-diff-node (max-width: 18rem) {
+  .tree .meta [data-diff-stats-bar] {
+    display: none;
+  }
+
+  .tree .meta .decision {
+    display: none;
+  }
+
+  .tree .meta .decisionMark {
+    display: inline-flex;
+  }
+}
+
+.tree .name {
+  font-size: var(--ae-diff-file-list-title-font-size, var(--text-fz));
+  line-height: var(--ae-diff-file-list-name-line-height, var(--text-lh));
+  color: var(--ae-diff-file-list-name-color, inherit);
+}
+
+.tree .folderName {
+  color: var(--ae-diff-file-list-folder-color, var(--mantine-color-dimmed));
+}
+
 .folderIcon {
   flex-shrink: 0;
-  color: var(--mantine-color-dimmed);
+  color: var(--ae-diff-file-list-icon-color, var(--mantine-color-dimmed));
+}
+
+.folderOpen {
+  display: var(--ae-diff-file-list-open-folder-icon-display, none);
+}
+
+.tree .node[data-expanded] .folderClosed {
+  display: var(--ae-diff-file-list-closed-folder-icon-display, block);
 }
 
 .viewed {
@@ -37,12 +213,57 @@
   text-align: right;
 }
 
+:global(.ae-look-modern) {
+  --ae-diff-file-list-row-transition-duration: 150ms;
+  --ae-diff-file-list-row-hover-bg: var(--ae-row-hover-bg);
+  --ae-diff-file-list-title-font-size: var(--ae-font-size-sm);
+  --ae-diff-file-list-indent: rem(16px);
+  --ae-diff-file-list-node-gap: rem(4px);
+  --ae-diff-file-list-node-min-height: rem(28px);
+  --ae-diff-file-list-node-padding-block: 0;
+  --ae-diff-file-list-node-padding-inline: rem(6px);
+  --ae-diff-file-list-node-radius: var(--ae-control-radius);
+  --ae-diff-file-list-node-selected-bg: var(--ae-row-selected-bg);
+  --ae-diff-file-list-chevron-size: rem(16px);
+  --ae-diff-file-list-chevron-color: var(--ae-fg-faint);
+  --ae-diff-file-list-icon-color: var(--ae-icon-idle);
+  --ae-diff-file-list-name-line-height: var(--ae-line-height-sm);
+  --ae-diff-file-list-name-color: var(--ae-fg);
+  --ae-diff-file-list-folder-color: var(--ae-fg);
+  --ae-diff-file-list-guide-color: alpha(var(--ae-fg), 0.08);
+  --ae-diff-file-list-guide-active-color: alpha(var(--ae-fg), 0.22);
+  --ae-diff-file-list-chevron-duration: 360ms;
+  --ae-diff-file-list-tree-bar-display: none;
+  --ae-diff-file-list-open-folder-icon-display: block;
+  --ae-diff-file-list-closed-folder-icon-display: none;
+}
+
 .focusTarget:focus {
   outline: none;
 }
 
+@keyframes diff-file-list-rise {
+  from {
+    opacity: 0;
+    transform: translateY(rem(6px));
+    filter: blur(rem(3px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .chevron svg {
+  .tree .chevron svg {
+    transition: none;
+  }
+
+  .row [data-new],
+  .row[data-new],
+  .tree .node[data-new] {
+    animation: none;
+  }
+
+  .row,
+  .tree .node,
+  .tree .subtree::before {
     transition: none;
   }
 }

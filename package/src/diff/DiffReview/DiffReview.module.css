@@ -17,6 +17,75 @@
   white-space: nowrap;
 }
 
+.toolbar:not([data-compact]) {
+  min-height: var(--ae-diff-review-toolbar-min-height, auto);
+}
+
+.toolbar:not([data-compact]) .meter {
+  flex-direction: var(--ae-diff-review-meter-direction, column);
+  align-items: var(--ae-diff-review-meter-align, var(--stack-align, stretch));
+  gap: var(--ae-diff-review-meter-gap, var(--stack-gap));
+}
+
+.toolbar .progress {
+  flex: none;
+  width: var(--ae-diff-review-progress-width, rem(96px));
+}
+
+.toolbar[data-compact] .progress {
+  width: var(--ae-diff-review-progress-width-compact, rem(64px));
+}
+
+:global(.ae-kit) .decision:not([data-variant='filled']) {
+  background: var(--ae-diff-review-decision-bg, var(--button-bg));
+  color: var(--ae-diff-review-decision-color, var(--button-color));
+  box-shadow: var(--ae-diff-review-decision-shadow, none);
+
+  &:not(:disabled, [data-disabled]) {
+    border: var(--ae-diff-review-decision-border, var(--button-bd, rem(1px) solid transparent));
+  }
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
+      background: var(--ae-diff-review-decision-hover-bg, var(--button-hover));
+      color: var(--ae-diff-review-decision-color, var(--button-hover-color, var(--button-color)));
+      box-shadow: var(--ae-diff-review-decision-hover-shadow, none);
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading], :disabled, [data-disabled])) {
+      background: var(--ae-diff-review-decision-hover-bg, var(--button-hover));
+      color: var(--ae-diff-review-decision-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+}
+
+:global(.ae-kit) .compactPrimary:not(:disabled, [data-disabled]) {
+  background: var(--ae-diff-review-compact-primary-bg, var(--button-bg));
+  color: var(--ae-diff-review-compact-primary-color, var(--button-color));
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading])) {
+      background: var(--ae-diff-review-compact-primary-hover-bg, var(--button-hover));
+      color: var(
+        --ae-diff-review-compact-primary-color,
+        var(--button-hover-color, var(--button-color))
+      );
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading])) {
+      background: var(--ae-diff-review-compact-primary-hover-bg, var(--button-hover));
+      color: var(
+        --ae-diff-review-compact-primary-color,
+        var(--button-hover-color, var(--button-color))
+      );
+    }
+  }
+}
+
 .modalContent {
   display: flex;
   flex-direction: column;
@@ -56,4 +125,21 @@
   min-height: var(--ae-panel-header-height);
   padding-block: var(--ae-space-xs);
   align-items: center;
+}
+
+:global(.ae-look-modern) {
+  --ae-diff-review-toolbar-min-height: rem(48px);
+  --ae-diff-review-meter-direction: row-reverse;
+  --ae-diff-review-meter-align: center;
+  --ae-diff-review-meter-gap: var(--mantine-spacing-sm);
+  --ae-diff-review-progress-width: rem(80px);
+  --ae-diff-review-decision-border: none;
+  --ae-diff-review-decision-bg: var(--ae-control-surface-bg);
+  --ae-diff-review-decision-color: var(--ae-fg);
+  --ae-diff-review-decision-shadow: var(--ae-control-surface-shadow);
+  --ae-diff-review-decision-hover-bg: var(--ae-control-surface-bg);
+  --ae-diff-review-decision-hover-shadow: var(--ae-control-surface-shadow-hover);
+  --ae-diff-review-compact-primary-bg: var(--mantine-primary-color-filled);
+  --ae-diff-review-compact-primary-color: var(--mantine-primary-color-contrast);
+  --ae-diff-review-compact-primary-hover-bg: var(--mantine-primary-color-filled-hover);
 }

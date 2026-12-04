@@ -85,7 +85,7 @@ describe('skills/SkillCatalog', () => {
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Search skills' }), 'zzz');
-    expect(screen.getByText('No skills match your search')).toBeInTheDocument();
+    expect(screen.getByText('No skills match your search', { selector: 'p' })).toBeInTheDocument();
   });
 
   it('filters by source', async () => {
@@ -171,6 +171,16 @@ describe('skills/SkillCatalog', () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'code-review' }));
   });
 
+  it('puts the card icon on a decorative tile and names the list with the default label', () => {
+    const { container, rerender } = render(<SkillCatalog skills={skills} variant="grid" />);
+    const tiles = container.querySelectorAll('[data-part="row"] [data-variant="tile"]');
+    expect(tiles).toHaveLength(skills.length);
+    expect(tiles[0]).toHaveAttribute('aria-hidden', 'true');
+
+    rerender(<SkillCatalog skills={skills} labels={{ search: 'Find' }} />);
+    expect(screen.getByRole('listbox', { name: 'Skills' })).toBeInTheDocument();
+  });
+
   it('shows empty, loading and error states', async () => {
     const onRetry = jest.fn();
     const { rerender } = render(<SkillCatalog skills={[]} onCreate={() => {}} />);
@@ -184,5 +194,11 @@ describe('skills/SkillCatalog', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the list of skills apart from the search field', () => {
+    render(<SkillCatalog skills={skills} />);
+    expect(screen.getByRole('listbox', { name: 'Skills' })).toBeInTheDocument();
+    expect(screen.queryByRole('listbox', { name: 'Search skills' })).not.toBeInTheDocument();
   });
 });

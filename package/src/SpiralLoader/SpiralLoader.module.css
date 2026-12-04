@@ -1,8 +1,10 @@
 .root {
   position: relative;
+  display: inline-block;
   flex-shrink: 0;
-  color: var(--ae-fg);
-  opacity: 0.24;
+  vertical-align: middle;
+  color: var(--ae-spiral-color, var(--ae-fg));
+  opacity: var(--ae-spiral-opacity, 0.24);
 }
 
 .svg {
@@ -13,19 +15,17 @@
 }
 
 .group {
-  animation: ae-spiral-slide var(--ae-spiral-duration, 0.5s) linear infinite;
-  animation-delay: var(--ae-spiral-delay, 0s);
+  animation: ae-spiral-slide 0.5s linear infinite;
 }
 
 .path {
   fill: none;
   stroke: currentcolor;
-  stroke-width: 1.4;
+  stroke-width: var(--ae-spiral-stroke, 1.4);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 21 79;
-  animation: ae-spiral-trim var(--ae-spiral-duration, 0.5s) linear infinite;
-  animation-delay: var(--ae-spiral-delay, 0s);
+  animation: ae-spiral-trim 0.5s linear infinite;
 }
 
 .root[data-static] .group,
@@ -33,10 +33,18 @@
   animation: none;
 }
 
+.root[data-static] .path {
+  stroke-dashoffset: -40;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .group,
   .path {
     animation: none;
+  }
+
+  .path {
+    stroke-dashoffset: -40;
   }
 }
 
@@ -58,4 +66,10 @@
   to {
     stroke-dashoffset: -57;
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-spiral-color: var(--ae-fg-subtle);
+  --ae-spiral-opacity: 1;
+  --ae-spiral-stroke: 1.8;
 }

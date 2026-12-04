@@ -205,7 +205,7 @@ export const SkillEditor = memo(function SkillEditor({
     >
       <Stack gap="md" p="md">
         <Group justify="space-between" gap="xs">
-          <Text component="h3" size="sm" fw={500}>
+          <Text component="h3" size="sm" fw={500} className={classes.title}>
             {skill ? text.editTitle : text.createTitle}
           </Text>
           {dirty && (

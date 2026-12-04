@@ -30,7 +30,6 @@ import {
   InputPopover,
   PastedTextAttachment,
   PlanModeIcon,
-  PromptHistorySearch,
   QuestionPrompt,
   ShellOutput,
   SpendThresholdNotice,
@@ -61,6 +60,7 @@ import {
   IconLayoutSidebarRight,
 } from "@tabler/icons-react";
 import { NarrowFrame, ResultBlock, WideFrame, noop } from "./frames";
+import { previewHighlighter } from "../landing/preview-highlighter";
 
 const CONTEXT_GROUPS: ContextBreakdownGroup[] = [
   { id: "system", label: "System prompt", tokens: 6_200 },
@@ -271,33 +271,6 @@ function TranscriptSearchPreview() {
         })}
       </Stack>
     </NarrowFrame>
-  );
-}
-
-const PROMPT_HISTORY = [
-  "Explain what src/upload/client.ts does",
-  "Add a retry limit to the upload client",
-  "Write tests for the retry limit",
-  "Run the test suite and fix failures",
-  "Summarize the changes in this branch\nGroup them by module\nKeep it under ten lines",
-];
-
-function PromptHistorySearchPreview() {
-  const [opened, setOpened] = useState(false);
-  const [picked, setPicked] = useState("");
-  return (
-    <Stack align="center" gap="sm" className="w-full">
-      <Button variant="default" onClick={() => setOpened(true)}>
-        Search prompts
-      </Button>
-      {picked && <Code block>{picked}</Code>}
-      <PromptHistorySearch
-        opened={opened}
-        onClose={() => setOpened(false)}
-        history={PROMPT_HISTORY}
-        onSelect={setPicked}
-      />
-    </Stack>
   );
 }
 
@@ -540,11 +513,69 @@ export const jitter = (delay: (attempt: number) => number) => (attempt: number) 
 export const DEFAULT_RETRY: RetryOptions = { retries: 3, delay: exponential(500) };
 export const NO_RETRY: RetryOptions = { retries: 0, delay: fixed(0) };`;
 
+const AGENT_CODE = `import { defineAgent } from "@acme/agents";
+
+export const reviewer = defineAgent({
+  name: "Code reviewer",
+  model: "claude-opus",
+  tools: ["github", "linear"],
+  // Ask before anything leaves the repo
+  approval: { required: true, timeout: "2h" },
+  maxSteps: 24,
+});`;
+
+const TOOL_RESULT = JSON.stringify(
+  {
+    status: "ok",
+    files: Array.from({ length: 14 }, (_, index) => ({
+      path: `src/upload/chunk-${index + 1}.ts`,
+      additions: 4 + index * 3,
+      deletions: index % 4,
+    })),
+  },
+  null,
+  2
+);
+
 function CodeBlockPreview() {
   return (
-    <Stack gap="md" className="w-full max-w-2xl">
-      <CodeBlock code={RETRY_CODE} language="ts" title="src/upload/retry.ts" withLineNumbers collapsedLines={12} />
-      <CodeBlock code="yarn test src/upload --watch=false" language="bash" />
+    <Stack gap="md" className="w-full max-w-[560px]">
+      <CodeBlock
+        code={AGENT_CODE}
+        language="ts"
+        title="agents/reviewer.ts"
+        withLineNumbers
+        highlightLines={[8, 9]}
+        highlighter={previewHighlighter}
+      />
+      <CodeBlock
+        code={"npm install @acme/agents\nnpx acme run reviewer --watch"}
+        language="bash"
+        title="Bash"
+        highlighter={previewHighlighter}
+      />
+    </Stack>
+  );
+}
+
+function CodeBlockLongPreview() {
+  return (
+    <Stack gap="md" className="w-full max-w-[560px]">
+      <CodeBlock
+        code={TOOL_RESULT}
+        language="json"
+        title="review_files → result"
+        maxHeight={260}
+        highlighter={previewHighlighter}
+      />
+      <CodeBlock
+        code={RETRY_CODE}
+        language="ts"
+        title="src/upload/retry.ts"
+        withLineNumbers
+        collapsedLines={12}
+        highlighter={previewHighlighter}
+      />
     </Stack>
   );
 }
@@ -588,18 +619,18 @@ function FileExtIconPreview() {
 }
 
 const TEST_OUTPUT = [
-  "[1m> upload@0.4.0 test[22m",
+  "\u001b[1m> upload@0.4.0 test\u001b[22m",
   "",
-  " [32m✓[39m src/upload/client.test.ts [2m(12 tests)[22m",
-  " [32m✓[39m src/upload/chunk.test.ts [2m(8 tests)[22m",
-  " [31m✗[39m src/upload/retry.test.ts [2m(5 tests | 1 failed)[22m",
+  " \u001b[32m✓\u001b[39m src/upload/client.test.ts \u001b[2m(12 tests)\u001b[22m",
+  " \u001b[32m✓\u001b[39m src/upload/chunk.test.ts \u001b[2m(8 tests)\u001b[22m",
+  " \u001b[31m✗\u001b[39m src/upload/retry.test.ts \u001b[2m(5 tests | 1 failed)\u001b[22m",
   "",
-  "[31m FAIL [39m src/upload/retry.test.ts > stops after 3 retries",
+  "\u001b[31m FAIL \u001b[39m src/upload/retry.test.ts > stops after 3 retries",
   "AssertionError: expected 4 calls to equal 3",
   "  at src/upload/retry.test.ts:41:23",
   "",
-  " Test Files  [31m1 failed[39m | [32m2 passed[39m (3)",
-  "      Tests  [31m1 failed[39m | [32m24 passed[39m (25)",
+  " Test Files  \u001b[31m1 failed\u001b[39m | \u001b[32m2 passed\u001b[39m (3)",
+  "      Tests  \u001b[31m1 failed\u001b[39m | \u001b[32m24 passed\u001b[39m (25)",
   "   Duration  2.41s",
   "",
   "Docs: https://example.com/testing/retries",
@@ -963,9 +994,6 @@ export function renderChatExtrasPreview(previewId: string): React.ReactNode | un
     case "TranscriptSearch":
     case "TranscriptSearch/basic":
       return <TranscriptSearchPreview />;
-    case "PromptHistorySearch":
-    case "PromptHistorySearch/basic":
-      return <PromptHistorySearchPreview />;
     case "PastedTextAttachment":
     case "PastedTextAttachment/basic":
       return <PastedTextAttachmentPreview />;
@@ -1003,6 +1031,8 @@ export function renderChatExtrasPreview(previewId: string): React.ReactNode | un
     case "CodeBlock":
     case "CodeBlock/basic":
       return <CodeBlockPreview />;
+    case "CodeBlock/long":
+      return <CodeBlockLongPreview />;
     case "CodeBlock/narrow":
       return <CodeBlockNarrowPreview />;
     case "FileExtIcon":

@@ -74,4 +74,39 @@ describe('voice/MicButton', () => {
       'Микрофон недоступен'
     );
   });
+
+  it('toggles from the keyboard, keeps focus across states and ignores keys while transcribing', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onToggle = jest.fn();
+    const order: MicState[] = ['idle', 'listening', 'processing'];
+    function Host() {
+      const [index, setIndex] = React.useState(0);
+      return (
+        <MicButton
+          state={order[index]}
+          onToggle={() => {
+            onToggle(order[index]);
+            setIndex((current) => Math.min(current + 1, order.length - 1));
+          }}
+        />
+      );
+    }
+    render(<Host />);
+    const button = screen.getByRole('button');
+    button.focus();
+    await user.keyboard('{Enter}');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    await user.keyboard(' ');
+    expect(button).toHaveAttribute('data-state', 'processing');
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onToggle.mock.calls).toEqual([['idle'], ['listening']]);
+  });
+
+  it('treats a missing or broken level as silence', () => {
+    const { rerender } = render(<MicButton state="listening" />);
+    expect(screen.getByRole('button').style.getPropertyValue('--mic-level')).toBe('0');
+    rerender(<MicButton state="listening" level={Number.NaN} />);
+    expect(screen.getByRole('button').style.getPropertyValue('--mic-level')).toBe('0');
+  });
 });

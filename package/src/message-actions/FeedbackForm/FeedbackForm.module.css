@@ -1,0 +1,76 @@
+:global(.ae-kit) .root .reason.reason {
+  height: var(--ae-feedback-form-reason-height, var(--ae-control-height-sm));
+  padding-inline: var(--ae-feedback-form-reason-padding, rem(8px));
+  font-size: var(--ae-feedback-form-reason-font-size, var(--ae-font-size-xs));
+  font-weight: var(--ae-feedback-form-reason-font-weight, 400);
+  transition: var(--ae-feedback-form-reason-transition, none);
+
+  &:not([data-checked], [data-disabled]) {
+    background-color: var(--ae-feedback-form-reason-bg, alpha(var(--ae-fg), 0.08));
+    box-shadow: var(--ae-feedback-form-reason-shadow, none);
+    color: var(--ae-feedback-form-reason-color, var(--mantine-color-text));
+  }
+
+  @media (hover: hover) {
+    &:not([data-checked], [data-disabled]):hover {
+      background-color: var(
+        --ae-feedback-form-reason-hover-bg,
+        var(--ae-feedback-form-reason-bg, alpha(var(--ae-fg), 0.08))
+      );
+      color: var(
+        --ae-feedback-form-reason-hover-color,
+        var(--ae-feedback-form-reason-color, var(--mantine-color-text))
+      );
+    }
+  }
+
+  &[data-checked]:not([data-disabled]) {
+    border: var(--ae-feedback-form-reason-checked-border, var(--chip-bd));
+    background-color: var(
+      --ae-feedback-form-reason-checked-bg,
+      light-dark(var(--mantine-color-white), var(--mantine-color-dark-6))
+    );
+    color: var(--ae-feedback-form-reason-checked-color, var(--mantine-color-text));
+  }
+
+  @media (pointer: coarse) {
+    height: auto;
+    min-height: rem(40px);
+  }
+}
+
+.thanks:focus {
+  outline: none;
+}
+
+:global(.ae-kit) .root .reasonIcon.reasonIcon {
+  display: var(--ae-feedback-form-reason-icon-display, flex);
+}
+
+:global(.ae-kit) .root .action.action {
+  height: var(--ae-feedback-form-action-height, var(--button-height));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.ae-kit) .root .reason.reason {
+    transition: none;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-feedback-form-reason-padding: rem(10px);
+  --ae-feedback-form-reason-font-size: var(--ae-font-size-sm);
+  --ae-feedback-form-reason-font-weight: 500;
+  --ae-feedback-form-reason-bg: transparent;
+  --ae-feedback-form-reason-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-feedback-form-reason-color: var(--ae-fg-muted);
+  --ae-feedback-form-reason-hover-bg: var(--ae-hover);
+  --ae-feedback-form-reason-hover-color: var(--ae-fg);
+  --ae-feedback-form-reason-checked-border: rem(1px) solid transparent;
+  --ae-feedback-form-reason-checked-bg: var(--ae-row-selected-bg);
+  --ae-feedback-form-reason-checked-color: var(--ae-fg);
+  --ae-feedback-form-reason-icon-display: none;
+  --ae-feedback-form-action-height: var(--ae-control-height-sm);
+  --ae-feedback-form-reason-transition:
+    background-color 140ms var(--ae-ease), color 140ms var(--ae-ease);
+}

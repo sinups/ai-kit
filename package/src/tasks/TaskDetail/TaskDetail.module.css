@@ -1,17 +1,298 @@
 .root {
+  --task-detail-separator-width: var(--ae-task-detail-separator-width, rem(12.5px));
+
+  container: task-detail / inline-size;
   min-width: 0;
+  padding: var(--ae-task-detail-padding, var(--mantine-spacing-md));
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: calc(-1 * rem(2px));
+  }
 }
 
-.title {
+.root.root {
+  gap: var(--ae-task-detail-gap, var(--mantine-spacing-md));
+}
+
+.root .summary {
+  gap: var(--ae-task-detail-summary-gap, var(--mantine-spacing-xs));
+  animation: task-detail-in 220ms var(--ae-ease);
+}
+
+.root .kind {
+  display: contents;
+
+  & > * {
+    width: var(--ae-task-detail-tile-size, var(--ti-size));
+    min-width: var(--ae-task-detail-tile-size, var(--ti-size));
+    height: var(--ae-task-detail-tile-size, var(--ti-size));
+    min-height: var(--ae-task-detail-tile-size, var(--ti-size));
+    border-radius: var(
+      --ae-task-detail-tile-radius,
+      var(--ti-radius, var(--mantine-radius-default))
+    );
+    background: var(--ae-task-detail-tile-bg, var(--ti-bg));
+    color: var(--ae-task-detail-tile-color, var(--ti-color));
+    box-shadow: var(--ae-task-detail-tile-shadow, none);
+
+    @media (forced-colors: active) {
+      outline: rem(1px) solid transparent;
+    }
+  }
+
+  & svg {
+    width: var(--ae-task-detail-tile-icon-size, rem(20px));
+    height: var(--ae-task-detail-tile-icon-size, rem(20px));
+    stroke-width: var(--ae-icon-stroke);
+  }
+}
+
+.root .title {
   min-width: 0;
   overflow-wrap: anywhere;
+  line-height: var(
+    --ae-task-detail-title-line-height,
+    var(--text-lh, var(--mantine-line-height-md))
+  );
+  color: var(--ae-task-detail-title-color, inherit);
 }
 
-.numeric {
+.stats {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.statList {
+  margin-inline-start: calc(-1 * var(--task-detail-separator-width));
+}
+
+.stat {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &::before {
+    content: var(--ae-task-detail-separator-content, '·\a0');
+    display: inline-block;
+    width: var(--task-detail-separator-width);
+    text-align: var(--ae-task-detail-separator-align, end);
+    color: var(--ae-task-detail-separator-color, currentColor);
+  }
+}
+
+.root .stats .stat {
+  font-size: var(--ae-task-detail-stat-font-size, var(--text-fz));
+  line-height: var(--ae-task-detail-stat-line-height, var(--text-lh));
+}
+
+.root[data-activity-time] .statTime {
+  display: var(--ae-task-detail-stat-time-display, inline);
+}
+
+.root .stop {
+  --task-detail-action-color: var(--mantine-color-red-8);
+
+  @mixin dark {
+    --task-detail-action-color: var(--button-color);
+  }
+}
+
+.root .action {
+  background: var(--ae-task-detail-action-bg, var(--button-bg));
+  color: var(--ae-task-detail-action-color, var(--task-detail-action-color, var(--button-color)));
+
+  &[data-swap] {
+    animation: task-detail-swap 220ms var(--ae-ease);
+  }
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
+      background: var(--ae-task-detail-action-hover-bg, var(--button-hover));
+      color: var(
+        --ae-task-detail-action-hover-color,
+        var(--task-detail-action-color, var(--button-hover-color, var(--button-color)))
+      );
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading], :disabled, [data-disabled])) {
+      background: var(--ae-task-detail-action-hover-bg, var(--button-hover));
+      color: var(
+        --ae-task-detail-action-hover-color,
+        var(--task-detail-action-color, var(--button-hover-color, var(--button-color)))
+      );
+    }
+  }
+}
+
+.root.root .action {
+  @media (pointer: coarse) {
+    min-height: var(--ae-task-detail-action-coarse-min-height, rem(40px));
+  }
+}
+
+.root .tabList.tabList {
+  flex-wrap: nowrap;
+}
+
+.root .tab.tab {
+  min-width: 0;
+}
+
+.progress {
+  order: var(--ae-task-detail-progress-order, 0);
+}
+
+.root .progressSection {
+  background-color: var(--ae-task-detail-progress-fill, var(--progress-section-color));
+}
+
+.root[data-status='failed'] .progressSection {
+  background-color: var(--ae-task-detail-progress-failed-fill, var(--progress-section-color));
+}
+
+.activity {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  min-height: var(--ae-task-detail-activity-min-height, 0);
+  padding: var(--ae-task-detail-activity-padding, 0);
+  border-radius: var(--ae-task-detail-activity-radius, 0);
+  background-color: var(--ae-task-detail-activity-bg, transparent);
+
+  @media (forced-colors: active) {
+    outline: var(--ae-task-detail-activity-outline-width, 0) solid transparent;
+  }
+}
+
+.root .activityText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: var(--ae-task-detail-activity-wrap, normal);
+  color: var(--ae-task-detail-activity-color, var(--mantine-color-dimmed));
+  font-weight: var(--ae-task-detail-activity-font-weight, 400);
+}
+
+.root .activityText[data-swap] {
+  animation: task-detail-swap 220ms var(--ae-ease);
+}
+
+.root .activityTime {
+  display: var(--ae-task-detail-activity-time-display, none);
+  flex: none;
+  color: var(--ae-fg-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .root .steerInput {
   --input-padding-y: calc((var(--ae-control-height-md) - var(--ae-line-height-sm)) / 2 - rem(1px));
   --input-line-height: var(--ae-line-height-sm);
+}
+
+@container task-detail (max-width: 26rem) {
+  .root .header {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    flex-basis: 100%;
+    padding-inline-start: calc(
+      var(--ae-task-detail-tile-size, rem(34px)) + var(--mantine-spacing-sm)
+    );
+  }
+
+  .root .actions > .action:first-child {
+    margin-inline-start: var(
+      --ae-task-detail-narrow-action-shift,
+      calc(var(--button-padding-x) / -1.5)
+    );
+  }
+
+  .root .tabList.tabList {
+    gap: calc(var(--mantine-spacing-xs) / 2);
+  }
+
+  .root .tabSection[data-position='right'] {
+    margin-inline-start: calc(var(--mantine-spacing-xs) * 2 / 3);
+  }
+
+  .root .tabLabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@keyframes task-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+@keyframes task-detail-swap {
+  from {
+    opacity: 0;
+    transform: translateY(rem(2px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .summary,
+  .root .activityText[data-swap],
+  .root .action[data-swap] {
+    animation: none;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-task-detail-padding: rem(14px);
+  --ae-task-detail-gap: rem(10px);
+  --ae-task-detail-summary-gap: rem(10px);
+  --ae-task-detail-tile-size: rem(26px);
+  --ae-task-detail-tile-radius: rem(7px);
+  --ae-task-detail-tile-bg: var(--ae-tool-bg);
+  --ae-task-detail-separator-width: rem(14px);
+  --ae-task-detail-separator-content: '·';
+  --ae-task-detail-separator-align: center;
+  --ae-task-detail-stat-font-size: var(--ae-font-size-xxs);
+  --ae-task-detail-stat-line-height: rem(14px);
+  --ae-task-detail-action-bg: var(--ae-chip-bg);
+  --ae-task-detail-action-color: var(--ae-fg-muted);
+  --ae-task-detail-action-hover-bg: color-mix(in srgb, var(--ae-fg) 8%, transparent);
+  --ae-task-detail-action-hover-color: var(--ae-fg);
+  --ae-task-detail-action-coarse-min-height: 0;
+  --ae-task-detail-narrow-action-shift: 0;
+  --ae-task-detail-progress-fill: color-mix(in srgb, var(--ae-accent) 28%, transparent);
+  --ae-task-detail-tile-color: var(--ae-fg-subtle);
+  --ae-task-detail-tile-shadow: var(--ae-card-shadow);
+  --ae-task-detail-tile-icon-size: rem(14px);
+  --ae-task-detail-title-line-height: rem(16px);
+  --ae-task-detail-title-color: var(--ae-fg);
+  --ae-task-detail-separator-color: var(--ae-fg-faint);
+  --ae-task-detail-stat-time-display: none;
+  --ae-task-detail-progress-order: 1;
+  --ae-task-detail-progress-failed-fill: var(--ae-danger);
+  --ae-task-detail-activity-min-height: rem(36px);
+  --ae-task-detail-activity-padding: 0 rem(10px);
+  --ae-task-detail-activity-radius: rem(8px);
+  --ae-task-detail-activity-bg: var(--ae-bg-secondary);
+  --ae-task-detail-activity-outline-width: rem(1px);
+  --ae-task-detail-activity-color: var(--ae-fg);
+  --ae-task-detail-activity-font-weight: 500;
+  --ae-task-detail-activity-wrap: nowrap;
+  --ae-task-detail-activity-time-display: inline;
+
+  @mixin dark {
+    --ae-task-detail-tile-bg: var(--ae-chip-bg);
+    --ae-task-detail-action-hover-bg: color-mix(in srgb, var(--ae-fg) 14%, transparent);
+  }
 }

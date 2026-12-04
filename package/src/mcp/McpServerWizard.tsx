@@ -29,7 +29,7 @@ import {
   type McpDraftLabels,
 } from './mcp-draft';
 import { MCP_SCOPE_LABELS } from './mcp-server';
-import classes from './Mcp.module.css';
+import classes from './McpServerWizard.module.css';
 import { MCP_TRANSPORT_LABELS } from './McpTransportIcon';
 import type { McpServer, McpServerDraft, McpServerScope, McpTransport } from './types';
 import { FIELD_ORDER_DESCRIPTION_BELOW } from '../utils/field-order';
@@ -239,7 +239,7 @@ function useMcpWizardConfig({
                   : [];
                 if (parts.length > 1) {
                   event.preventDefault();
-                  setValues({ command: parts[0], args: [...values.args, ...parts.slice(1)] });
+                  setValues({ command: parts[0], args: parts.slice(1) });
                 }
               }}
             />

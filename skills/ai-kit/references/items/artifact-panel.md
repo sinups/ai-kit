@@ -85,6 +85,7 @@ Opens a document, code file, table or image the answer produced next to the chat
 ### Responsive behavior
 
 - Title and `kind · vN` line truncate; the content scrolls inside the panel
+- In the Modern look the line under the header is a 0.5px divider and the title's focus ring takes the kit focus color
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

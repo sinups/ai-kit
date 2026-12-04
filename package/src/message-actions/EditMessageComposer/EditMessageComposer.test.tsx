@@ -36,4 +36,36 @@ describe('message-actions/EditMessageComposer', () => {
       expect(screen.getByRole('button', { name: 'Save & resend' })).not.toBeDisabled()
     );
   });
+
+  it('ignores Escape and a second Enter while the resend is pending', async () => {
+    let resolve: () => void = () => {};
+    const onSubmit = jest.fn(() => new Promise<void>((done) => (resolve = done)));
+    const onCancel = jest.fn();
+    render(<EditMessageComposer defaultValue="Hi" onSubmit={onSubmit} onCancel={onCancel} />);
+
+    const input = screen.getByRole('textbox', { name: 'Edit message' });
+    await userEvent.type(input, '{Enter}');
+    await userEvent.type(input, '{Enter}');
+    await userEvent.type(input, '{Escape}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    resolve();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).not.toBeDisabled());
+  });
+
+  it('does not send a message of only spaces and drops the hint on request', async () => {
+    const onSubmit = jest.fn();
+    render(
+      <EditMessageComposer
+        defaultValue="   "
+        withHint={false}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: 'Edit message' }), '{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Enter to send/)).not.toBeInTheDocument();
+  });
 });

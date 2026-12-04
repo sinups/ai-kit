@@ -82,7 +82,11 @@ describe('primitives/Wizard', () => {
     render(<Wizard steps={steps} initialValues={INITIAL} onComplete={jest.fn()} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('data-loading', 'true');
+    const next = screen.getByRole('button', { name: 'Next' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(next).toHaveAttribute('data-pending', 'true'));
+    expect(next).toHaveAttribute('aria-busy', 'true');
+    expect(next).not.toBeDisabled();
     resolve(null);
     expect(await screen.findByText('Step 2 of 2')).toBeInTheDocument();
   });
@@ -481,7 +485,13 @@ describe('primitives/Wizard', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
-    expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled();
+    const creating = screen.getByRole('button', { name: 'Creating…' });
+    expect(creating).toHaveAttribute('aria-disabled', 'true');
+    expect(creating).toHaveAttribute('data-pending', 'true');
+    expect(creating).not.toBeDisabled();
+    expect(creating).toHaveFocus();
+    await userEvent.click(creating);
+    expect(onComplete).toHaveBeenCalledTimes(1);
     finish();
     expect(await screen.findByText('fs is ready')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
@@ -534,6 +544,93 @@ describe('primitives/Wizard', () => {
     );
     expect(screen.getByRole('heading', { name: 'Check the server' })).toBeInTheDocument();
     expect(screen.getByText('Nothing is saved yet.')).toBeInTheDocument();
+  });
+
+  it('shows no pending state for a validation that settles at once', async () => {
+    render(<Wizard steps={STEPS} initialValues={INITIAL} onComplete={jest.fn()} />);
+    const next = screen.getByRole('button', { name: 'Next' });
+
+    await userEvent.click(next);
+    await new Promise((done) => setTimeout(done, 200));
+    expect(next).not.toHaveAttribute('data-pending');
+    expect(next).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('focuses the invalid field and links its message after a failed Continue', async () => {
+    render(<Wizard steps={STEPS} initialValues={INITIAL} onComplete={jest.fn()} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    const field = screen.getByLabelText('Server name');
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription('Name is required');
+  });
+
+  it('tells screen readers which steps are completed', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={STEPS}
+        initialValues={{ ...INITIAL, name: 'fs' }}
+        onComplete={jest.fn()}
+      />
+    );
+    expect(screen.getByRole('button', { name: /Name/ })).not.toHaveAccessibleName(/completed/);
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('button', { name: /^Name\s*, completed$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Confirm/ })).not.toHaveAccessibleName(/completed/);
+  });
+
+  it('marks the direction of the step change and alternates the shake', async () => {
+    const { container } = render(
+      <Wizard steps={STEPS} initialValues={INITIAL} onComplete={jest.fn()} />
+    );
+    const content = () => container.querySelector('[data-step]') as HTMLElement;
+
+    expect(content()).toHaveAttribute('data-direction', 'forward');
+    expect(content()).not.toHaveAttribute('data-shake');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(content()).toHaveAttribute('data-shake', 'odd');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(content()).toHaveAttribute('data-shake', 'even');
+
+    await userEvent.type(screen.getByLabelText('Server name'), 'fs');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(content()).toHaveAttribute('data-direction', 'forward');
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(content()).toHaveAttribute('data-direction', 'back');
+  });
+
+  it('follows controlled values and reports every change', async () => {
+    const onValuesChange = jest.fn();
+    function Controlled() {
+      const [values, setValues] = React.useState(INITIAL);
+      return (
+        <Wizard
+          steps={STEPS}
+          initialValues={INITIAL}
+          values={values}
+          onValuesChange={(next) => {
+            onValuesChange(next);
+            setValues(next);
+          }}
+          onComplete={jest.fn()}
+        />
+      );
+    }
+    render(<Controlled />);
+
+    await userEvent.type(screen.getByLabelText('Server name'), 'ab');
+    expect(onValuesChange).toHaveBeenLastCalledWith({ ...INITIAL, name: 'ab' });
+    expect(screen.getByLabelText('Server name')).toHaveValue('ab');
+  });
+
+  it('keeps the hidden step list out of the tab order in the compact layout', () => {
+    render(<Wizard steps={STEPS} initialValues={INITIAL} onComplete={jest.fn()} />);
+    const list = document.querySelector('[data-wizard-steps]') as HTMLElement;
+    for (const button of Array.from(list.querySelectorAll('button'))) {
+      expect(button).toHaveAttribute('tabindex', '-1');
+    }
   });
 });
 
@@ -637,6 +734,58 @@ describe('primitives/Wizard fields', () => {
       emails: ['maya@northwind.studio'],
       plan: 'pro',
     });
+  });
+
+  it('focuses the step heading, not an Edit button, on the review step', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        initialStep="plan"
+        steps={WORKSPACE_STEPS.map((step) =>
+          step.id === 'review' ? { ...step, heading: 'Check everything' } : step
+        )}
+        initialValues={{ name: 'Acme', slug: 'acme', emails: [], plan: 'free' }}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: 'Check everything' })).toHaveFocus();
+    expect(screen.getAllByRole('button', { name: 'Edit' })[0]).toHaveAttribute('type', 'button');
+  });
+
+  it('focuses the chosen card when a step opens and moves the choice with arrows', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        initialStep="team"
+        steps={WORKSPACE_STEPS}
+        initialValues={{ name: 'Acme', slug: 'acme', emails: [], plan: 'free' }}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('radio', { name: /Free/ })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: /Pro/ })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('adds a typed address on Enter in the chip field instead of continuing', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        initialStep="team"
+        steps={WORKSPACE_STEPS}
+        initialValues={{ name: 'Acme', slug: 'acme', emails: [], plan: 'free' }}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.type(screen.getByRole('combobox'), 'maya@acme.dev{Enter}');
+    expect(screen.getByText('maya@acme.dev')).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Free/ })).not.toBeInTheDocument();
   });
 
   it('refuses to render a field outside a wizard step', () => {

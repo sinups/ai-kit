@@ -23,6 +23,7 @@ import {
 import { MemoryFileDetail, type MemoryFileDetailLabels } from './MemoryFileDetail';
 import type { MemoryFile, MemoryScope } from './types';
 import classes from './Memory.module.css';
+import panelClasses from './MemoryPanel.module.css';
 
 export interface MemoryPanelLabels {
   list: string;
@@ -207,7 +208,7 @@ export const MemoryPanel = memo(function MemoryPanel({
         detail={
           selected ? (
             <MemoryFileDetail
-              key={`${selected.id}:${editing ? 'edit' : 'view'}`}
+              key={selected.id}
               file={selected}
               editing={editing}
               onEdit={onSave ? startEdit : undefined}
@@ -271,6 +272,7 @@ export const MemoryPanel = memo(function MemoryPanel({
                   variant="light"
                   leftSection={<IconPlus size={14} />}
                   onClick={onCreate}
+                  className={panelClasses.create}
                 >
                   {text.create}
                 </Button>

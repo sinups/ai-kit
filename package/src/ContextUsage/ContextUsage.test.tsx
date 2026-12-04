@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen } from '@mantine-tests/core';
-import { act, fireEvent } from '@testing-library/react';
+import { act, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextUsage } from './ContextUsage';
 
@@ -55,5 +55,115 @@ describe('ContextUsage/ContextUsage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Context usage/ }));
     expect(await screen.findByText('1k / 200k tokens · <1%')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Compact conversation' })).toBeNull();
+  });
+
+  it('reaches the danger level at dangerAt and announces the level', () => {
+    const { container, rerender } = render(<ContextUsage used={100_000} total={200_000} />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    rerender(<ContextUsage used={170_000} total={200_000} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Context window is filling up');
+    rerender(<ContextUsage used={194_000} total={200_000} />);
+    expect(container.querySelector('[data-level="danger"]')).not.toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Context window is almost full');
+    rerender(<ContextUsage used={170_000} total={200_000} warnAt={0.9} dangerAt={0.99} />);
+    expect(container.querySelector('[data-level="normal"]')).not.toBeNull();
+  });
+
+  it('clamps usage above the window and survives an empty window', () => {
+    const { rerender } = render(<ContextUsage used={250_000} total={200_000} />);
+    expect(screen.getByRole('button', { name: 'Context usage: 100%' })).toBeInTheDocument();
+    rerender(<ContextUsage used={10} total={0} />);
+    expect(screen.getByRole('button', { name: 'Context usage: 0%' })).toBeInTheDocument();
+  });
+
+  it('closes on Escape', async () => {
+    render(<ContextUsage used={170_000} total={200_000} onCompact={() => {}} />);
+    const trigger = screen.getByRole('button', { name: /Context usage/ });
+    await userEvent.click(trigger);
+    expect(await screen.findByRole('button', { name: 'Compact conversation' })).toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+  });
+
+  it('moves the focus to the ring before compacting, so it is not lost with the button', async () => {
+    function Compactable() {
+      const [used, setUsed] = React.useState(170_000);
+      return <ContextUsage used={used} total={200_000} onCompact={() => setUsed(24_000)} />;
+    }
+    render(<Compactable />);
+    const trigger = screen.getByRole('button', { name: /Context usage/ });
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole('button', { name: 'Compact conversation' }));
+    expect(screen.queryByRole('button', { name: 'Compact conversation' })).toBeNull();
+    expect(trigger).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Saved 146k tokens');
+  });
+
+  it('keeps the compact button busy while the promise is pending', async () => {
+    let finish: () => void = () => {};
+    const onCompact = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    render(
+      <ContextUsage
+        used={170_000}
+        total={200_000}
+        onCompact={onCompact}
+        labels={{ compact: 'Compact', compacting: 'Compacting the conversation' }}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Context usage/ }));
+    const compact = await screen.findByRole('button', { name: 'Compact' });
+    await userEvent.click(compact);
+    await userEvent.click(compact);
+    expect(onCompact).toHaveBeenCalledTimes(1);
+    expect(compact).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Compacting the conversation');
+    await act(async () => {
+      finish();
+    });
+    expect(compact).not.toHaveAttribute('aria-busy');
+  });
+
+  it('closes after the pointer leaves the ring and the details', async () => {
+    jest.useFakeTimers();
+    try {
+      render(<ContextUsage used={1000} total={200_000} ariaLabel="Context" />);
+      const trigger = screen.getByRole('button', { name: 'Context: <1%' });
+      fireEvent.mouseEnter(trigger);
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.mouseLeave(trigger);
+      act(() => {
+        jest.advanceTimersByTime(200);
+      });
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps two segments with the same label apart', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(
+        <ContextUsage
+          used={20_000}
+          total={200_000}
+          segments={[
+            { label: 'Files', value: 8000 },
+            { label: 'Files', value: 12_000 },
+          ]}
+        />
+      );
+      await userEvent.click(screen.getByRole('button', { name: /Context usage/ }));
+      expect(await screen.findAllByText('Files')).toHaveLength(2);
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
   });
 });

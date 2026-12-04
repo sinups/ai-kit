@@ -83,7 +83,7 @@ A fullscreen image viewer rendered into `document.body`. It traps focus, locks p
 
 ### Accessibility
 
-- A `role="dialog"` with `aria-modal`, rendered into `document.body`; focus is trapped and returns to the opener on close
+- A `role="dialog"` with `aria-modal`, named by the file name of the image on screen or by `labels.imageAlt`, rendered into `document.body`; focus is trapped and returns to the opener on close
 - Close, previous and next are buttons whose names include the key hint (`Close fullscreen (Esc)`)
 - Each dot is named `Go to image N`, and a text counter shows the position besides the active dot
 
@@ -95,6 +95,7 @@ A fullscreen image viewer rendered into `document.body`. It traps focus, locks p
 
 - The image fits within 90% of the viewport width and 85% of its height
 - Page scroll is locked while it is open
+- On touch screens the close button answers in a 40px area; use the arrows rather than the dots to change the image
 
 ### Notes for AI
 

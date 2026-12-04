@@ -39,7 +39,7 @@ export function Example({
 
 ### Notes
 
-Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that). `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending, and a rejection is shown in a dismissible alert. The card works in a 360px widget and on a settings page.
+Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the "N selected" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert. It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count and the buttons. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.
 
 ### Examples
 
@@ -88,6 +88,7 @@ Ask the user to approve MCP servers that a project configuration adds, before an
 
 - The rows sit in a `group` labelled with the title; each checkbox is labelled with the server name
 - Select all is `indeterminate` when only some servers are selected
+- The "N selected" count is a polite live region
 - The description warns that project servers can run commands on the machine
 
 ### Motion
@@ -97,6 +98,9 @@ Ask the user to approve MCP servers that a project configuration adds, before an
 ### Responsive behavior
 
 - Fills its container; each row shows the command or URL and the source file on two lines
+- In Modern the footer is at least 44 px tall, with the count on the left and the buttons on the right
+- When the count and the buttons do not fit on one line the buttons move to their own line on the right, in both looks
+- On touch screens the checkbox of every row has a 40 px target
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

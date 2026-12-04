@@ -3,6 +3,7 @@ import { Badge, Group, Text, Tooltip, type MantineColor, type MantineSize } from
 import { IconFile } from '@tabler/icons-react';
 import { FileExtIcon } from '../icons/FileExtIcon';
 import type { DiffLabels, FileChangeStatus } from './types';
+import classes from './DiffMeta.module.css';
 
 const STATUS_META: Record<FileChangeStatus, { letter: string; color: MantineColor }> = {
   added: { letter: 'A', color: 'green' },
@@ -58,8 +59,10 @@ export const FileStatusBadge = memo(function FileStatusBadge({
         radius="sm"
         variant="light"
         color={meta.color}
+        role="img"
         aria-label={label}
         data-status={untracked ? 'untracked' : status}
+        className={classes.statusBadge}
       >
         {meta.letter}
       </Badge>
@@ -94,20 +97,48 @@ export interface DiffStatsProps {
   deletions: number;
   /** Text size, `xs` by default */
   size?: MantineSize;
+  /** Largest change in the list; with it a bar in front of the counts shows this change against it */
+  max?: number;
 }
 
-/** `+N −M` line counts colored green and red */
+/** `+N −M` line counts colored green and red, with an optional bar sized against `max` */
 export const DiffStats = memo(function DiffStats({
   additions,
   deletions,
   size = 'xs',
+  max,
 }: DiffStatsProps) {
+  const scale = max && max > 0 && additions + deletions > 0 ? 100 / max : 0;
   return (
-    <Group gap={6} wrap="nowrap">
-      <Text component="span" size={size} c="var(--ae-diff-added-text)" ff="monospace">
+    <Group gap={6} wrap="nowrap" preventGrowOverflow={false} className={classes.root}>
+      {scale > 0 && (
+        <span className={classes.bar} aria-hidden="true" data-diff-stats-bar>
+          <span
+            className={classes.added}
+            style={{ width: `${Math.min(additions * scale, 100)}%` }}
+          />
+          <span
+            className={classes.removed}
+            style={{ width: `${Math.min(deletions * scale, 100)}%` }}
+          />
+        </span>
+      )}
+      <Text
+        component="span"
+        size={size}
+        className={classes.count}
+        data-kind="add"
+        data-zero={additions === 0 || undefined}
+      >
         +{additions}
       </Text>
-      <Text component="span" size={size} c="var(--ae-diff-removed-text)" ff="monospace">
+      <Text
+        component="span"
+        size={size}
+        className={classes.count}
+        data-kind="del"
+        data-zero={deletions === 0 || undefined}
+      >
         −{deletions}
       </Text>
     </Group>

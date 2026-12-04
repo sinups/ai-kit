@@ -9,6 +9,7 @@ import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
 import { formatTokens } from '../../utils/format-tokens';
 import { countMcpStatuses } from '../status-panel';
 import type { StatusAction, StatusMcpServer, StatusMemoryFile } from '../types';
+import { cx } from '../../utils/cx';
 import classes from './StatusPanel.module.css';
 
 export interface StatusPanelLabels {
@@ -117,7 +118,11 @@ export const StatusPanel = memo(function StatusPanel({
 
   const rows: { key: string; label: React.ReactNode; value: React.ReactNode }[] = [];
   if (version) {
-    rows.push({ key: 'version', label: labels.version, value: <Code>{version}</Code> });
+    rows.push({
+      key: 'version',
+      label: labels.version,
+      value: <Code className={classes.code}>{version}</Code>,
+    });
   }
   if (model) {
     rows.push({ key: 'model', label: labels.model, value: model });
@@ -148,7 +153,7 @@ export const StatusPanel = memo(function StatusPanel({
       key: 'cwd',
       label: labels.cwd,
       value: (
-        <Code title={cwd} className={classes.path}>
+        <Code title={cwd} className={cx(classes.code, classes.path)}>
           {cwd}
         </Code>
       ),
@@ -191,9 +196,9 @@ export const StatusPanel = memo(function StatusPanel({
           <Stack gap={4}>
             {memoryFiles.map((file) => (
               <Group key={file.path} gap="xs" wrap="wrap">
-                <Code className={classes.path}>{file.path}</Code>
+                <Code className={cx(classes.code, classes.path)}>{file.path}</Code>
                 {file.tokens !== undefined && (
-                  <Text size="xs" c="dimmed">
+                  <Text size="xs" c="dimmed" className={classes.number}>
                     {labels.tokens(formatTokens(file.tokens))}
                   </Text>
                 )}
@@ -216,7 +221,7 @@ export const StatusPanel = memo(function StatusPanel({
             onCompact={context.onCompact}
             withLabel
           />
-          <Text size="xs" c="dimmed">
+          <Text size="xs" c="dimmed" className={classes.number}>
             {labels.contextValue(formatTokens(context.used), formatTokens(context.total))}
           </Text>
         </Group>
@@ -230,7 +235,7 @@ export const StatusPanel = memo(function StatusPanel({
   return (
     <Stack ref={ref} gap="md" className={className} style={style}>
       {withTitle && (
-        <Title order={3} size="h5">
+        <Title order={3} size="h5" className={classes.title}>
           {labels.title}
         </Title>
       )}

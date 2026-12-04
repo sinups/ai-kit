@@ -47,3 +47,25 @@ describe('ChatHeader', () => {
     expect(header.querySelectorAll('div')).toHaveLength(1);
   });
 });
+
+describe('ChatHeader long names', () => {
+  it('gives a cut text title and subtitle their full text on hover', () => {
+    const { rerender } = render(
+      <ChatHeader title="A very long conversation name" subtitle="claude-opus-5 · acme" />
+    );
+    expect(screen.getByRole('heading')).toHaveAttribute('title', 'A very long conversation name');
+    expect(screen.getByText('claude-opus-5 · acme')).toHaveAttribute(
+      'title',
+      'claude-opus-5 · acme'
+    );
+
+    rerender(<ChatHeader title={<span>Node title</span>} subtitle={<span>Node subtitle</span>} />);
+    expect(screen.getByRole('heading')).not.toHaveAttribute('title');
+  });
+
+  it('passes className and style to the header', () => {
+    render(<ChatHeader title="Chat" className="host" style={{ minHeight: 56 }} />);
+    expect(screen.getByLabelText('Chat header')).toHaveClass('host');
+    expect(screen.getByLabelText('Chat header')).toHaveStyle({ minHeight: '56px' });
+  });
+});

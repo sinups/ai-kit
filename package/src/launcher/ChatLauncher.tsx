@@ -330,7 +330,7 @@ export const ChatLauncher = memo(function ChatLauncher({
         transition={PANEL_TRANSITION}
         duration={reduceMotion ? 0 : 200}
         exitDuration={reduceMotion ? 0 : 150}
-        timingFunction="ease-out"
+        timingFunction="var(--ae-chat-launcher-panel-ease, ease-out)"
         keepMounted={keepMounted}
         onEntered={() => setEntered(true)}
         onExit={() => setEntered(false)}

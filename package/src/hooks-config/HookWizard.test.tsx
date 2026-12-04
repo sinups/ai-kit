@@ -75,4 +75,24 @@ describe('hooks-config/HookWizard', () => {
     expect(await screen.findByText('Settings file is read-only')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('heads every step with overridable texts', async () => {
+    render(
+      <HookWizard
+        opened
+        onClose={jest.fn()}
+        onSubmit={jest.fn()}
+        labels={{ eventHeading: 'Pick an event' }}
+      />
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Pick an event' })
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: /Session start/ }));
+    await next();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'What should it do?' })
+    ).toBeInTheDocument();
+  });
 });

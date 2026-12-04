@@ -87,7 +87,6 @@ Create or edit a hook in a modal: pick the event, a tool matcher for tool events
 
 ### Notes for AI
 
-- The matcher step is skipped for events that don't filter by tool, such as `SessionStart`
-- `onSubmit` receives a complete `HookConfig`; a rejected promise keeps the wizard open and shows the message
-- An `initialHook` with `id` puts the wizard in edit mode and keeps that id
-- Pass your agent's tools as `knownTools` so the matcher field suggests real names
+- Control it with `opened` and `onClose`; `onSubmit` receives a complete `HookConfig`; a rejected promise keeps the wizard open with the message
+- The matcher step appears only for events that support matchers (PreToolUse, PostToolUse)
+- Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only

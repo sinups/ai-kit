@@ -7,9 +7,10 @@
 
 .imageFrame {
   max-width: rem(200px);
-  padding: rem(6px);
-  background-color: alpha(var(--ae-fg), 0.04);
-  border-radius: var(--ae-message-radius);
+  padding: var(--ae-user-message-image-padding, rem(6px));
+  background-color: var(--ae-user-message-image-bg, alpha(var(--ae-fg), 0.04));
+  box-shadow: var(--ae-user-message-image-shadow, none);
+  border-radius: var(--ae-user-message-image-radius, var(--ae-message-radius));
 
   &[data-clickable] {
     cursor: pointer;
@@ -21,7 +22,7 @@
   object-fit: cover;
   max-width: rem(184px);
   max-height: rem(120px);
-  border-radius: var(--ae-message-radius-inner);
+  border-radius: var(--ae-user-message-image-inner-radius, var(--ae-message-radius-inner));
 }
 
 .files {
@@ -37,11 +38,12 @@
 }
 
 .bubble {
-  padding: var(--ae-user-message-y) var(--ae-user-message-x);
+  padding: var(--ae-user-message-bubble-padding, var(--ae-user-message-y) var(--ae-user-message-x));
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
-  border-radius: var(--ae-message-radius);
+  border-radius: var(--ae-user-message-bubble-radius, var(--ae-message-radius));
   background-color: var(--ae-user-message-bg);
+  box-shadow: var(--ae-user-message-bubble-shadow, none);
   color: var(--ae-user-message-text);
   transition: background-color 150ms ease;
 }
@@ -70,4 +72,21 @@
   @mixin hover {
     color: var(--ae-fg);
   }
+}
+
+@media (forced-colors: active) {
+  .bubble {
+    outline: rem(1px) solid CanvasText;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-user-message-bubble-padding: rem(6px) rem(10px);
+  --ae-user-message-bubble-radius: var(--ae-field-radius);
+  --ae-user-message-bubble-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-user-message-image-padding: 0;
+  --ae-user-message-image-bg: transparent;
+  --ae-user-message-image-shadow: var(--ae-card-shadow);
+  --ae-user-message-image-radius: var(--ae-field-radius);
+  --ae-user-message-image-inner-radius: var(--ae-field-radius);
 }

@@ -2,6 +2,22 @@
   overflow: hidden;
 }
 
+.content.content:where(:not([data-full-screen])) {
+  flex-basis: var(--ae-command-palette-width, var(--modal-size));
+}
+
+:global(.ae-kit) .content.content:where(:not([data-full-screen])) {
+  border-radius: var(--ae-command-palette-radius, var(--ae-dialog-radius, var(--ae-tool-radius)));
+}
+
+:global(.ae-kit) .content.content[data-full-screen] {
+  border-radius: 0;
+}
+
+.content .header {
+  display: none;
+}
+
 .body {
   display: flex;
   flex-direction: column;
@@ -10,12 +26,53 @@
 
 .search {
   flex-shrink: 0;
-  border-bottom: rem(1px) solid var(--mantine-color-default-border);
-  padding-inline: var(--mantine-spacing-xs);
+  padding: var(--ae-command-palette-search-padding, 0 var(--mantine-spacing-xs));
 }
 
-.searchInput {
-  height: rem(52px);
+.search .searchWrapper {
+  --input-left-section-width: var(
+    --ae-command-palette-search-section-width,
+    calc(var(--input-height) - rem(2px))
+  );
+}
+
+.search:where(:not([data-full-screen])) .searchWrapper {
+  --input-right-section-width: var(--ae-command-palette-enter-section-width, 0px);
+}
+
+.search .searchInput {
+  height: var(--ae-command-palette-search-height, rem(52px));
+  caret-color: var(--ae-command-palette-caret-color, auto);
+
+  @media (pointer: coarse) {
+    height: var(--ae-command-palette-search-height-touch, rem(52px));
+  }
+}
+
+.search .searchSection {
+  color: var(
+    --ae-command-palette-search-icon-color,
+    var(--input-section-color, var(--mantine-color-dimmed))
+  );
+}
+
+.search .enter.enter {
+  display: var(--ae-command-palette-enter-display, none);
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.close {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
+.rule {
+  flex-shrink: 0;
 }
 
 .scroll {
@@ -23,17 +80,183 @@
   min-height: 0;
 }
 
-.option {
-  border-radius: var(--mantine-radius-md);
+/* Autosize gives the content min-width: min-content, so one long nowrap name widened every row past the dialog. */
+.scroll .scrollContent.scrollContent {
+  min-width: 0;
+  width: 100%;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: var(--ae-command-palette-footer-padding, rem(8px) rem(12px));
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-command-palette-footer-line-height, var(--mantine-line-height-xs));
+  color: var(--ae-command-palette-footer-color, var(--ae-fg-muted));
+}
+
+.scroll .list {
+  gap: var(--ae-command-palette-gap, rem(2px));
+  padding: var(--ae-command-palette-list-padding, rem(6px));
+}
+
+.list .group {
+  gap: var(--ae-command-palette-gap, rem(2px));
+}
+
+.list .groupLabel {
+  display: var(--ae-command-palette-group-label-display, block);
+  padding: var(
+    --ae-command-palette-group-label-padding,
+    var(--mantine-spacing-xs) var(--mantine-spacing-sm) rem(2px)
+  );
+  font-size: var(--ae-eyebrow-font-size, var(--mantine-font-size-xs));
+  line-height: var(--ae-command-palette-group-label-line-height, var(--mantine-line-height-xs));
+  font-weight: 500;
+  letter-spacing: var(--ae-eyebrow-letter-spacing, 0);
+  text-transform: var(--ae-eyebrow-transform, none);
+  color: var(--ae-eyebrow-color, var(--mantine-color-dimmed));
+}
+
+:global(.ae-kit) .option.option {
+  min-height: var(--ae-command-palette-option-min-height, var(--ae-nav-link-min-height, auto));
+  padding: var(--ae-command-palette-option-padding, var(--ae-nav-link-padding, rem(6px) rem(8px)));
   cursor: pointer;
+  transition: background-color var(--ae-command-palette-option-transition-duration, 0s)
+    var(--ae-ease);
 
   &[data-disabled] {
     cursor: not-allowed;
   }
+
+  @media (pointer: coarse) {
+    min-height: var(--ae-command-palette-option-min-height-touch, rem(40px));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+
+  @media (forced-colors: active) {
+    &[data-active] {
+      outline: rem(1px) solid Highlight;
+      outline-offset: rem(-1px);
+    }
+  }
 }
 
-.mark {
-  background-color: transparent;
-  color: var(--mantine-primary-color-text);
-  font-weight: 500;
+.option .optionSection:where([data-position='left']) {
+  margin-inline-end: var(--ae-command-palette-icon-gap, var(--mantine-spacing-sm));
+}
+
+:global(.ae-kit) .option[data-active] .optionSection:where([data-position='left']) {
+  color: var(--ae-command-palette-icon-active-color, inherit);
+}
+
+.option .optionBody {
+  display: var(--ae-command-palette-body-display, block);
+  align-items: baseline;
+  column-gap: var(--ae-command-palette-body-gap, 0);
+  min-width: 0;
+}
+
+.option .optionLabel {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: var(--ae-command-palette-label-white-space, normal);
+}
+
+:global(.ae-kit) .option[data-active] .optionLabel {
+  font-weight: var(--ae-command-palette-label-active-font-weight, 500);
+}
+
+.option .optionDescription {
+  flex: 1 1 0;
+  min-width: var(--ae-command-palette-description-min-width, 0);
+}
+
+.option .description {
+  font-size: var(--ae-command-palette-description-font-size, var(--mantine-font-size-xs));
+  line-height: var(--ae-command-palette-description-line-height, var(--mantine-line-height-xs));
+  color: var(--ae-command-palette-description-color, var(--mantine-color-dimmed));
+}
+
+.option .shortcut {
+  @media (hover: none) {
+    display: var(--ae-command-palette-shortcut-touch-display, inline);
+  }
+}
+
+.option .mark {
+  padding: 0;
+  border-radius: var(--ae-command-palette-mark-radius, rem(3px));
+  background-color: var(
+    --ae-command-palette-mark-bg,
+    light-dark(alpha(var(--ae-accent), 0.12), alpha(var(--ae-accent), 0.24))
+  );
+  color: inherit;
+  font-weight: inherit;
+}
+
+:global(.ae-look-modern) {
+  --ae-command-palette-width: rem(600px);
+  --ae-command-palette-radius: calc(var(--ae-tool-radius) + rem(2px));
+  --ae-command-palette-search-section-width: rem(40px);
+  --ae-command-palette-search-padding: 0 rem(12px) 0 rem(2px);
+  --ae-command-palette-search-height: rem(48px);
+  --ae-command-palette-search-height-touch: rem(52px);
+  --ae-command-palette-caret-color: var(--ae-accent);
+  --ae-command-palette-search-icon-color: var(--ae-icon-idle);
+  --ae-command-palette-enter-display: inline-block;
+  --ae-command-palette-enter-section-width: rem(28px);
+  --ae-command-palette-gap: 0;
+  --ae-command-palette-list-padding: 0 rem(4px) rem(4px);
+  --ae-command-palette-group-label-padding: rem(10px) rem(8px) rem(4px);
+  --ae-command-palette-group-label-line-height: var(--ae-line-height-xs);
+  --ae-command-palette-option-min-height: rem(36px);
+  --ae-command-palette-option-min-height-touch: rem(44px);
+  --ae-command-palette-option-padding: 0 rem(8px);
+  --ae-command-palette-option-transition-duration: 150ms;
+  --ae-command-palette-icon-gap: rem(10px);
+  --ae-command-palette-icon-active-color: var(--ae-fg);
+  --ae-command-palette-body-display: flex;
+  --ae-command-palette-body-gap: rem(8px);
+  --ae-command-palette-label-white-space: nowrap;
+  --ae-command-palette-label-active-font-weight: 400;
+  --ae-command-palette-description-font-size: var(--ae-font-size-sm);
+  --ae-command-palette-description-line-height: var(--ae-line-height-sm);
+  --ae-command-palette-description-color: var(--ae-fg-muted);
+  --ae-command-palette-description-min-width: rem(96px);
+  --ae-command-palette-shortcut-touch-display: none;
+  --ae-command-palette-mark-bg: light-dark(
+    alpha(var(--ae-accent-text), 0.12),
+    alpha(var(--ae-accent-text), 0.24)
+  );
+
+  &
+    .shortcut:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-shortcut-hint-bg: transparent;
+    --ae-shortcut-hint-shadow: none;
+    --ae-shortcut-hint-padding: 0;
+    --ae-shortcut-hint-radius: 0;
+    --ae-shortcut-hint-gap: rem(4px);
+    --ae-shortcut-hint-gap-other: rem(4px);
+    --ae-shortcut-hint-color: inherit;
+    --ae-shortcut-hint-letter-spacing: normal;
+    --ae-shortcut-hint-font-size: var(--ae-kbd-font-size);
+    --ae-shortcut-hint-key-bg: var(--ae-kbd-bg);
+    --ae-shortcut-hint-key-color: var(--ae-kbd-color);
+    --ae-shortcut-hint-key-shadow: var(--ae-kbd-shadow);
+    --ae-shortcut-hint-key-radius: var(--ae-kbd-radius);
+    --ae-shortcut-hint-key-line-height: var(--ae-kbd-line-height);
+    --ae-shortcut-hint-key-min-size: var(--ae-kbd-min-size);
+    --ae-shortcut-hint-key-padding: var(--ae-kbd-padding);
+    --ae-shortcut-hint-key-outline-width: rem(1px);
+  }
 }

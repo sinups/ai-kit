@@ -31,10 +31,10 @@ each one can be verified by reading the diff or looking at the screen.
    `theme/tokens.ts`.
 9. **Looks are CSS, not props.** Shared values go through tokens (`--ae-card-border`,
    `--ae-card-shadow`, `--ae-popover-*`, `--ae-input-shadow`, `--ae-appear-*`, `--ae-focus`) that
-   `.ae-look-clean` sets in `styles/vars.module.css`. A component whose geometry differs in the
-   `clean` look (header height, inner code panel) carries a `:global(.ae-look-clean) { … }` block at
+   `.ae-look-modern` sets in `styles/vars.module.css`. A component whose geometry differs in the
+   `modern` look (header height, inner code panel) carries a `:global(.ae-look-modern) { … }` block at
    the end of its own CSS module. No component checks the look in JavaScript.
-10. **Both schemes, both looks, both widths.** Check light and dark, `default` and `clean`, at
+10. **Both schemes, both looks, both widths.** Check light and dark, `default` and `modern`, at
     360px and 900px before finishing.
 
 ## Principles
@@ -156,7 +156,7 @@ primary buttons, picker labels. There are no headings: the largest text is sm/50
 | `--ae-anim-loading-dots` | opacity 0 → 1 → 0, 1.4s, delays 0.2/0.4/0.6s | "Waiting…" dots (`tools/ToolApprovalFooter.module.css`) |
 | `--ae-anim-blink` | 1s step-end | Typing caret (`input/InputBar.module.css`) |
 | `--ae-anim-spin` | 360deg | Spinners |
-| `--ae-anim-appear` | opacity 0 → 1 with 4px of travel, `--ae-appear-duration` (150ms) on `--ae-appear-ease`; `clean` uses `ae-appear-soft` (3px blur and travel, 380ms) | Messages and parts that arrive after mount (`MessageList` with `animateAppearance`) |
+| `--ae-anim-appear` | opacity 0 → 1 with 4px of travel, `--ae-appear-duration` (150ms) on `--ae-appear-ease`; `modern` uses `ae-appear-soft` (3px blur and travel, 380ms) | Messages and parts that arrive after mount (`MessageList` with `animateAppearance`) |
 | `--ae-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | Disclosure, chevrons, copy feedback, dropdowns, dialogs |
 
 Transitions are `150ms ease` for color and background, `380ms var(--ae-ease)` for expand and collapse,
@@ -195,9 +195,9 @@ stay.
 - A new `:hover` that changes color or background sits in `@media (hover: hover)`.
 - Touch (`pointer: coarse`): targets at least 40px, field text 16px (the theme does this for
   inputs), shortcut hints hidden.
-- Where an edge or a selection is drawn with a shadow (the `clean` look), `forced-colors: active`
+- Where an edge or a selection is drawn with a shadow (the `modern` look), `forced-colors: active`
   gets a real border or outline.
-- Checked and selected use `--ae-accent`, which stays colored in `clean` where the primary is
+- Checked and selected use `--ae-accent`, which stays colored in `modern` where the primary is
   ink. A field error replaces its hint: one line under a field.
 
 ## Sizes
@@ -349,7 +349,7 @@ Mantine props inside the kit: `createAiKitTheme` sets `theme.spacing` to `{ xs: 
 ```
 
 The edge is `border: rem(1px) solid var(--ae-card-border)` plus `box-shadow: var(--ae-card-shadow)`:
-a 1px border in the `default` look, a hairline shadow with a soft lift in `clean`.
+a 1px border in the `default` look, a hairline shadow with a soft lift in `modern`.
 
 Header on `--ae-tool-bg`, body on `--ae-bg`, footer back on `--ae-tool-bg` with 20px actions
 (`tools/BashTool.module.css`, `tools/PlanTool.module.css`).
@@ -426,7 +426,7 @@ The constructor offers few options, each checked in both schemes and in every co
 | Accent | Default (host `primaryColor`), `gray` (Neutral), `blue`, `indigo`, `violet`, `grape`, `pink` | `primaryColor` + `primaryShade` from `AI_KIT_ACCENT_SHADES`; kit theme has `autoContrast: true`, `luminanceThreshold: 0.3` |
 | Radius | `sharp`, `default`, `round` | `defaultRadius` = `xs`, `md` (Mantine default), `lg`; kit radii in `theme.other.aiKit.radii` |
 | Density | `default`, `compact` | `theme.other.aiKit.density` → `controlHeights` |
-| Look | `default`, `clean` | Class `ae-look-clean` on the subtree and its portals; switches `--ae-card-*`, `--ae-input-shadow`, `--ae-appear-*` and the neutrals to translucent ones |
+| Look | `default`, `modern` | Class `ae-look-modern` on the subtree and its portals; switches `--ae-card-*`, `--ae-input-shadow`, `--ae-appear-*` and the neutrals to translucent ones |
 | Mode | `light`, `dark`, `auto` | `useMantineColorScheme` (host `colorSchemeManager` / `forceColorScheme` win) |
 
 Fonts are not an option: `--ae-font-*` reference `fontFamily`, `fontFamilyMonospace`, `fontSizes`

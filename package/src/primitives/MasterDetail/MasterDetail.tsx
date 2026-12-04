@@ -1,11 +1,18 @@
-import React, { memo } from 'react';
+import React, { memo, useRef } from 'react';
 import { Box, Button, Divider, EmptyState, Group, rem, ScrollArea, Splitter } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useElementSize, useIsomorphicEffect, useMergedRef } from '@mantine/hooks';
 import { IconArrowLeft, IconLayoutSidebarRight } from '@tabler/icons-react';
 import { cx } from '../../utils/cx';
 import classes from './MasterDetail.module.css';
 
 const DEFAULT_BREAKPOINT = 720;
+
+const ESCAPE_OWNERS =
+  'input, textarea, select, [contenteditable="true"], [aria-expanded="true"], [aria-modal="true"]';
+
+function isNowhere(element: Element | null) {
+  return !element || element === document.body;
+}
 
 export interface MasterDetailLabels {
   /** Back button shown above the detail when narrow, `Back` by default */
@@ -62,11 +69,77 @@ export const MasterDetail = memo(function MasterDetail({
   style,
 }: MasterDetailProps) {
   const labels = { ...DEFAULT_MASTER_DETAIL_LABELS, ...labelsProp };
-  const { ref, width } = useElementSize();
+  const { ref: sizeRef, width } = useElementSize();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const ref = useMergedRef(sizeRef, rootRef);
+  const listRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const focusLostRef = useRef(false);
   const measured = width > 0;
   const isWide = width >= breakpoint;
   const hasDetail = detail !== null && detail !== undefined;
   const showDetail = hasDetail && (detailOpened ?? true);
+  const narrowDetail = !isWide && showDetail;
+  const previousRef = useRef({ narrowDetail, isWide });
+
+  useIsomorphicEffect(() => {
+    const previous = previousRef.current;
+    previousRef.current = { narrowDetail, isWide };
+    if (previous.narrowDetail === narrowDetail || previous.isWide !== isWide) {
+      return;
+    }
+    const active = document.activeElement as HTMLElement | null;
+    const lost = focusLostRef.current && isNowhere(active);
+    focusLostRef.current = false;
+    if (narrowDetail) {
+      const fromList = !!active && !!listRef.current?.contains(active);
+      if (fromList) {
+        returnFocusRef.current = active;
+      }
+      if (fromList || lost) {
+        (backRef.current ?? detailRef.current)?.focus();
+      }
+      return;
+    }
+    const origin = returnFocusRef.current;
+    returnFocusRef.current = null;
+    if ((active && detailRef.current?.contains(active)) || lost) {
+      const target = origin?.isConnected
+        ? origin
+        : (listRef.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]') ??
+          listRef.current);
+      target?.focus();
+    }
+  });
+
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.relatedTarget) {
+      focusLostRef.current = !event.target.isConnected || event.target.closest('[hidden]') !== null;
+    }
+  };
+
+  const handleFocus = () => {
+    focusLostRef.current = false;
+  };
+
+  const goBack = () => {
+    focusLostRef.current = true;
+    onBack?.();
+  };
+
+  const handleDetailKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !narrowDetail || !onBack) {
+      return;
+    }
+    const target = event.target as HTMLElement;
+    if (!event.currentTarget.contains(target) || target.closest(ESCAPE_OWNERS)) {
+      return;
+    }
+    event.preventDefault();
+    goBack();
+  };
 
   const listPane = (
     <ScrollArea className={classes.pane} type="auto" data-pane="list">
@@ -90,22 +163,38 @@ export const MasterDetail = memo(function MasterDetail({
   );
 
   const listColumn = (
-    <Box className={classes.list} hidden={!isWide && showDetail} data-column="list">
+    <Box
+      ref={listRef}
+      tabIndex={-1}
+      className={classes.list}
+      hidden={!isWide && showDetail}
+      data-column="list"
+    >
       {listPane}
     </Box>
   );
 
   const detailColumn = (
-    <Box className={classes.detail} hidden={!isWide && !showDetail} data-column="detail">
+    <Box
+      ref={detailRef}
+      tabIndex={-1}
+      className={classes.detail}
+      hidden={!isWide && !showDetail}
+      data-column="detail"
+      onKeyDown={handleDetailKeyDown}
+    >
       {onBack && (
         <Box className={classes.back} hidden={isWide || !showDetail}>
           <Group px="xs" py={4}>
             <Button
+              ref={backRef}
               variant="subtle"
               color="gray"
               size="compact-sm"
+              data-part="back"
+              className={classes.backButton}
               leftSection={<IconArrowLeft size={16} />}
-              onClick={onBack}
+              onClick={goBack}
             >
               {labels.back}
             </Button>
@@ -159,6 +248,8 @@ export const MasterDetail = memo(function MasterDetail({
       style={{ '--ae-master-detail-list-width': rem(listWidth), ...style } as React.CSSProperties}
       data-layout={measured ? (isWide ? 'wide' : 'narrow') : undefined}
       data-measuring={(!measured && breakpoint !== DEFAULT_BREAKPOINT) || undefined}
+      onBlurCapture={handleBlur}
+      onFocusCapture={handleFocus}
     >
       {content}
     </Box>

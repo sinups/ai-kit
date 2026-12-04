@@ -1,10 +1,10 @@
 .root {
   --voice-level-height: rem(16px);
-  --voice-level-color: var(--ae-fg);
+  --voice-level-color: var(--ae-voice-level-user-color, var(--ae-fg));
 
   display: inline-flex;
   align-items: center;
-  gap: var(--ae-space-3xs);
+  gap: var(--ae-voice-level-gap, var(--ae-space-3xs));
   height: var(--voice-level-height);
 
   &[data-size='xs'] {
@@ -12,17 +12,21 @@
   }
 
   &[data-source='assistant'] {
-    --voice-level-color: var(--ae-fg-muted);
+    --voice-level-color: var(--ae-voice-level-assistant-color, var(--ae-fg-muted));
   }
 }
 
 .bar {
-  width: rem(3px);
+  --voice-level-floor: var(--ae-voice-level-floor, 0.2);
+
+  width: var(--ae-voice-level-bar-width, rem(3px));
   height: 100%;
-  border-radius: rem(2px);
+  border-radius: var(--ae-voice-level-bar-radius, rem(2px));
   background-color: var(--voice-level-color);
-  transform: scaleY(calc(0.2 + var(--bar-level, 0) * 0.8));
-  transition: transform 90ms linear;
+  transform: scaleY(
+    calc(var(--voice-level-floor) + var(--bar-level, 0) * (1 - var(--voice-level-floor)))
+  );
+  transition: transform var(--ae-voice-level-duration, 90ms) var(--ae-voice-level-easing, linear);
 
   .root:not([data-active]) & {
     opacity: 0.5;
@@ -33,4 +37,15 @@
   .bar {
     transition: none;
   }
+}
+
+:global(.ae-look-modern) {
+  --ae-voice-level-user-color: var(--ae-fg-muted);
+  --ae-voice-level-assistant-color: var(--ae-chart-1);
+  --ae-voice-level-gap: rem(4px);
+  --ae-voice-level-bar-width: rem(2px);
+  --ae-voice-level-bar-radius: rem(1px);
+  --ae-voice-level-floor: 0.125;
+  --ae-voice-level-duration: 120ms;
+  --ae-voice-level-easing: var(--ae-ease);
 }

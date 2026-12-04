@@ -1,44 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Group, Paper, Stack, Text } from "@mantine/core";
+import React, { useState } from "react";
+import { Group, Stack } from "@mantine/core";
 import {
   AgentChat,
-  ChatDropZone,
   CommandToggles,
   FileAttachment,
   InputBar,
-  MicButton,
-  SpeakingIndicator,
   StarterCategories,
-  VoiceLevel,
-  useFileIntake,
-  type AttachedFile,
   type CommandToggle,
-  type FileRejection,
-  type MicState,
   type StarterCategory,
 } from "@sinups/ai-kit";
 import { IconBook2, IconBrush, IconBug, IconCode, IconSearch } from "@tabler/icons-react";
 import { ResultBlock, WideFrame, noop } from "./frames";
-
-function useWobble(active: boolean, bars: number): number[] {
-  const [levels, setLevels] = useState<number[]>(() => Array(bars).fill(0));
-  useEffect(() => {
-    if (!active) {
-      return undefined;
-    }
-    let tick = 0;
-    const timer = window.setInterval(() => {
-      tick += 1;
-      setLevels(
-        Array.from({ length: bars }, (_, index) => 0.5 + 0.45 * Math.sin(tick / 2 + index * 1.3)),
-      );
-    }, 120);
-    return () => window.clearInterval(timer);
-  }, [active, bars]);
-  return active ? levels : Array(bars).fill(0);
-}
 
 function UploadStatesPreview() {
   return (
@@ -54,56 +28,6 @@ function UploadStatesPreview() {
         onRemove={noop}
       />
     </Group>
-  );
-}
-
-let fileId = 0;
-
-function DropZonePreview() {
-  const [files, setFiles] = useState<AttachedFile[]>([]);
-  const [rejected, setRejected] = useState<FileRejection[]>([]);
-  const intake = useFileIntake({
-    accept: ["image/*", ".pdf", ".md", "text/plain"],
-    maxFiles: 4,
-    current: files.length,
-    onFiles: (picked) =>
-      setFiles((current) => [
-        ...current,
-        ...picked.map((file) => ({ id: `file-${fileId++}`, filename: file.name, size: file.size })),
-      ]),
-    onReject: setRejected,
-  });
-  return (
-    <WideFrame height={280}>
-      <ChatDropZone onFiles={intake.onDrop} style={{ height: "100%" }}>
-        {({ isDragOver }) => (
-          <Stack gap="xs" p="md" h="100%" justify="flex-end">
-            <Text size="sm" c="dimmed">
-              Drop files anywhere here, pick them with + or paste them into the field.
-            </Text>
-            <InputBar
-              status="ready"
-              onSend={noop}
-              onStop={noop}
-              onAttach={intake.open}
-              onPaste={intake.onPaste}
-              leftActions={intake.input}
-              isDragOver={isDragOver}
-              attachedFiles={files}
-              onRemoveFile={(id) => setFiles((current) => current.filter((file) => file.id !== id))}
-              contentWidth="100%"
-            />
-            <ResultBlock
-              value={
-                rejected.length > 0
-                  ? rejected.map((item) => `${item.file.name}: ${item.reason}`).join("\n")
-                  : null
-              }
-            />
-          </Stack>
-        )}
-      </ChatDropZone>
-    </WideFrame>
   );
 }
 
@@ -185,74 +109,16 @@ function StarterCategoriesPreview() {
   );
 }
 
-const MIC_STATES: MicState[] = ["idle", "requesting", "listening", "processing", "error", "unsupported"];
-
-function MicStatesPreview() {
-  const [level] = useWobble(true, 1);
-  return (
-    <Group gap="lg">
-      {MIC_STATES.map((state) => (
-        <Stack key={state} gap={6} align="center">
-          <MicButton state={state} level={level} error="Permission denied" />
-          <Text size="xs" c="dimmed">
-            {state}
-          </Text>
-        </Stack>
-      ))}
-    </Group>
-  );
-}
-
-function VoiceLevelPreview() {
-  const input = useWobble(true, 5);
-  const output = useWobble(true, 3);
-  return (
-    <Group gap="xl">
-      <VoiceLevel levels={input} />
-      <VoiceLevel levels={output} source="assistant" />
-      <VoiceLevel levels={0.7} size="xs" />
-    </Group>
-  );
-}
-
-function SpeakingPreview() {
-  const [speaking, setSpeaking] = useState(true);
-  const levels = useWobble(speaking, 3);
-  return (
-    <Paper withBorder radius="md" p="sm">
-      {speaking ? (
-        <SpeakingIndicator speaking levels={levels} onStop={() => setSpeaking(false)} />
-      ) : (
-        <Text size="sm" c="dimmed" component="button" onClick={() => setSpeaking(true)}>
-          Stopped. Click to speak again.
-        </Text>
-      )}
-    </Paper>
-  );
-}
-
 export function renderComposerPreview(previewId: string): React.ReactNode | undefined {
   switch (previewId) {
     case "FileAttachment/uploads":
       return <UploadStatesPreview />;
-    case "ChatDropZone":
-    case "ChatDropZone/basic":
-      return <DropZonePreview />;
     case "CommandToggles":
     case "CommandToggles/basic":
       return <CommandTogglesPreview />;
     case "StarterCategories":
     case "StarterCategories/basic":
       return <StarterCategoriesPreview />;
-    case "MicButton":
-    case "MicButton/states":
-      return <MicStatesPreview />;
-    case "VoiceLevel":
-    case "VoiceLevel/basic":
-      return <VoiceLevelPreview />;
-    case "SpeakingIndicator":
-    case "SpeakingIndicator/basic":
-      return <SpeakingPreview />;
     default:
       return undefined;
   }

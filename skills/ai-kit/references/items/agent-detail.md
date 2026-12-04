@@ -79,10 +79,9 @@ Show one subagent: avatar, name, source and when to use it, the configuration (m
 
 ### Accessibility
 
-- The agent name is an `h2`; When to use, Configuration and System prompt are headings, Configuration is a labelled `section`
-- The tools toggle has `aria-expanded` and `aria-controls` pointing at the tool list
-- Read-only state is a badge with a lock icon and the word, not a color
-- The avatar is `aria-hidden`; the visible name and slug carry the identity
+- The agent name is an `h2`, clamped to one line with the full name in its `title`
+- The tool list toggle has `aria-expanded` and `aria-controls`
+- Read-only agents show a Read-only badge with a lock and no Edit or Delete
 
 ### Motion
 
@@ -92,7 +91,9 @@ Show one subagent: avatar, name, source and when to use it, the configuration (m
 
 - The header actions wrap under the name on narrow widths; the name is clamped to one line
 - Setting rows put the value beside the label from 480 px of row width and under it below that
-- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+- In Modern the name is 15/24, the avatar is a 40 px tile and hairlines separate the header, the description, the configuration and the system prompt
+- Headings inside the system prompt come from `Markdown`; in Modern they can be larger than the agent name until `Markdown` adopts the Modern heading scale
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI
 

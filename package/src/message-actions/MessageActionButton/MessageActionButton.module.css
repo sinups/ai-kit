@@ -1,0 +1,73 @@
+.root {
+  & > :not([data-loading]) {
+    transition: transform 160ms var(--ae-ease);
+  }
+
+  &:active:not(:disabled) > * {
+    transform: scale(0.9);
+  }
+
+  @media (pointer: coarse) {
+    --ai-size: rem(40px) !important;
+  }
+}
+
+.root[data-variant] {
+  width: var(--ae-message-action-button-size, var(--ai-size));
+  height: var(--ae-message-action-button-size, var(--ai-size));
+  min-width: var(--ae-message-action-button-size, var(--ai-size));
+  min-height: var(--ae-message-action-button-size, var(--ai-size));
+  border-radius: var(--ae-message-action-button-radius, var(--ai-radius));
+  color: var(--ae-message-action-button-color, var(--ai-color));
+
+  @media (pointer: coarse) {
+    width: var(--ai-size);
+    height: var(--ai-size);
+    min-width: var(--ai-size);
+    min-height: var(--ai-size);
+  }
+}
+
+@media (hover: hover) {
+  .root[data-variant]:hover:not(
+      :disabled,
+      [data-disabled],
+      [data-loading],
+      [aria-pressed='true'],
+      [data-busy]
+    ) {
+    background-color: var(--ae-message-action-button-hover-bg, var(--ai-hover));
+    color: var(--ai-hover-color, var(--ai-color));
+  }
+}
+
+.root[data-variant][aria-pressed='true'],
+.root[data-variant][data-busy] {
+  background-color: var(--ae-message-action-button-pressed-bg, var(--ae-hover));
+  box-shadow: var(--ae-message-action-button-pressed-ring, none);
+  color: var(--ae-fg);
+}
+
+.arrow {
+  display: var(--ae-message-action-button-tooltip-arrow-display, block);
+}
+
+:global(.ae-look-modern) {
+  --ae-message-action-button-size: rem(28px);
+  --ae-message-action-button-radius: var(--ae-control-radius);
+  --ae-message-action-button-color: var(--ae-icon-idle);
+  --ae-message-action-button-hover-bg: var(--ae-hover);
+  --ae-message-action-button-pressed-bg: var(--ae-row-selected-bg);
+  --ae-message-action-button-pressed-ring: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-message-action-button-tooltip-arrow-display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root > :not([data-loading]) {
+    transition: none;
+  }
+
+  .root:active:not(:disabled) > * {
+    transform: none;
+  }
+}

@@ -141,6 +141,90 @@ describe('diff/DiffReview', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Reject all' }));
       expect(await screen.findByText('Working tree is dirty')).toBeInTheDocument();
     });
+    it('scrolls the diff into view only when another file opens, not on mount', async () => {
+      const scroll = Element.prototype.scrollIntoView as jest.Mock;
+      scroll.mockClear();
+      render(<DiffReview changes={DIFF_FIXTURES} />);
+      await screen.findByRole('table');
+      expect(scroll).not.toHaveBeenCalled();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Next file' }));
+      expect(scroll).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the other decision of a file disabled while one is pending and exposes the decision', async () => {
+      let resolve: () => void = () => {};
+      const onAccept = jest.fn(() => new Promise<void>((done) => (resolve = done)));
+      const onReject = jest.fn();
+      const { rerender } = render(
+        <DiffReview changes={DIFF_FIXTURES} onAccept={onAccept} onReject={onReject} />
+      );
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+      expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
+      expect(onReject).not.toHaveBeenCalled();
+      await act(async () => resolve());
+      expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+
+      rerender(
+        <DiffReview
+          changes={DIFF_FIXTURES}
+          decisions={{ [DIFF_FIXTURES[0].path]: 'accepted' }}
+          onAccept={onAccept}
+          onReject={onReject}
+        />
+      );
+      expect(await screen.findByRole('button', { name: 'Accept' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(screen.getByRole('button', { name: 'Reject' })).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
+    });
+
+    it('follows a controlled selected path and viewed paths', async () => {
+      const onSelectedPathChange = jest.fn();
+      const onViewedPathsChange = jest.fn();
+      const { rerender } = render(
+        <DiffReview
+          changes={DIFF_FIXTURES}
+          selectedPath={DIFF_FIXTURES[2].path}
+          onSelectedPathChange={onSelectedPathChange}
+          viewedPaths={[]}
+          onViewedPathsChange={onViewedPathsChange}
+        />
+      );
+      expect(
+        await screen.findByText('invoice.test.ts', { selector: '[title] span' })
+      ).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Next file' }));
+      expect(onSelectedPathChange).toHaveBeenLastCalledWith(DIFF_FIXTURES[3].path);
+      expect(screen.getByText('invoice.test.ts', { selector: '[title] span' })).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Viewed' }));
+      expect(onViewedPathsChange).toHaveBeenLastCalledWith([DIFF_FIXTURES[2].path]);
+      expect(screen.getByText('0 / 7 viewed')).toBeInTheDocument();
+
+      rerender(
+        <DiffReview
+          changes={DIFF_FIXTURES}
+          selectedPath={DIFF_FIXTURES[2].path}
+          viewedPaths={[DIFF_FIXTURES[2].path]}
+        />
+      );
+      expect(screen.getByText('1 / 7 viewed')).toBeInTheDocument();
+    });
+  });
+
+  it('shows the empty list when there are no changes and disables the bulk actions', () => {
+    render(<DiffReview changes={[]} onAcceptAll={jest.fn()} withHotkeys={false} />);
+    expect(screen.getByText('No changes')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accept all' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next file' })).toBeDisabled();
   });
 
   it('renders a header and marks the file search for autofocus', () => {
@@ -175,6 +259,20 @@ describe('diff/DiffReview', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'All files' }));
     expect(screen.getByRole('listbox')).toBeInTheDocument();
+  });
+
+  it('scrolls the diff into view each time a file opens from the narrow list', async () => {
+    const scroll = Element.prototype.scrollIntoView as jest.Mock;
+    scroll.mockClear();
+    render(<DiffReview changes={DIFF_FIXTURES} withHotkeys={false} />);
+    expect(scroll).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('option', { name: /invoice\.ts/ }));
+    expect(scroll).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'All files' }));
+    await userEvent.click(screen.getByRole('option', { name: /package\.json/ }));
+    expect(scroll).toHaveBeenCalledTimes(2);
   });
 
   it('renders inside a modal and handles hotkeys there', async () => {

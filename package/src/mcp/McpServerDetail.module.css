@@ -1,0 +1,86 @@
+.preWrap {
+  white-space: pre-wrap;
+}
+
+.breakAll {
+  overflow-wrap: anywhere;
+}
+
+.header {
+  min-width: 0;
+}
+
+.tile.tile {
+  display: var(--ae-mcp-server-detail-tile-display, none);
+  flex-shrink: 0;
+  color: var(--ae-mcp-server-detail-icon-color, currentColor);
+}
+
+:global(.ae-kit) .tile.tile[data-variant='tile'] {
+  width: var(--ae-mcp-server-detail-tile-size, var(--ti-size));
+  height: var(--ae-mcp-server-detail-tile-size, var(--ti-size));
+  min-width: var(--ae-mcp-server-detail-tile-size, var(--ti-size));
+  min-height: var(--ae-mcp-server-detail-tile-size, var(--ti-size));
+  border-radius: var(
+    --ae-mcp-server-detail-tile-radius,
+    var(--ti-radius, var(--mantine-radius-default))
+  );
+}
+
+:global(.ae-kit) .tile.tile[data-variant='tile'] > svg {
+  width: var(--ae-mcp-server-detail-tile-icon-size, var(--ae-tile-icon-size));
+  height: var(--ae-mcp-server-detail-tile-icon-size, var(--ae-tile-icon-size));
+}
+
+.title.title {
+  font-size: var(--ae-mcp-server-detail-title-font-size, var(--text-fz));
+  line-height: var(--ae-mcp-server-detail-title-line-height, var(--text-lh));
+}
+
+.tabsList {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex-shrink: 0;
+}
+
+.rowIcon {
+  color: var(--ae-mcp-server-detail-icon-color, currentColor);
+}
+
+.schemaToggle.schemaToggle {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
+.chevron {
+  transition: transform 360ms var(--ae-ease);
+
+  &[data-expanded] {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.toolSchema {
+  padding-inline: var(--ae-space-md) var(--ae-space-sm);
+  padding-block-end: var(--ae-space-sm);
+}
+
+:global(.ae-look-modern) {
+  --ae-mcp-server-detail-tile-display: inline-flex;
+  --ae-mcp-server-detail-tile-size: rem(40px);
+  --ae-mcp-server-detail-tile-radius: var(--ae-tool-radius);
+  --ae-mcp-server-detail-tile-icon-size: rem(20px);
+  --ae-mcp-server-detail-title-font-size: rem(15px);
+  --ae-mcp-server-detail-title-line-height: rem(24px);
+  --ae-mcp-server-detail-icon-color: var(--ae-icon-idle);
+}

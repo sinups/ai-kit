@@ -40,7 +40,7 @@ export function Example() {
 
 ### Notes
 
-List past conversations for a history sidebar or page. Sessions are grouped by date (Pinned, Today, Yesterday, Previous 7 days, Previous 30 days, then by month), searched with fuzzy matching, and filtered into all, pinned or archived from a compact menu button in the header that shows the count. Rename, Pin, Archive, Delete (with confirmation) and Export actions appear only when their callbacks are set. Handles loading, error and empty states. Combine it with `SessionPreview` and `ExportDialog` inside `MasterDetail` for a full history page.
+History of past conversations for a sidebar or a history page. Pass every session, archived ones included: sessions are grouped by date (Pinned, Today, Yesterday, Previous 7 days, Previous 30 days, then by month) from `updatedAt`, searched with fuzzy matching over title, preview and tags, and filtered from a compact All / Pinned / Archived menu that shows the count of each. Rename (inline field), Pin, Export, Archive and Delete (with a confirmation dialog) appear in the row menu only when their callbacks are set. States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, no sessions the empty state, a search or filter with no match "No sessions found". A rename that rejects keeps the field open and focused with the error under it. `withSearch="on-demand"` replaces the field with a search button for narrow sidebars; `toolbar` adds your controls (for example New chat) next to the search. The list is a body, not a card: put it in a sidebar, a `MasterDetail` or your own `Paper`. In the Modern look the rows, date eyebrows and hover come from `EntityList`; the pin glyph is hidden inside the Pinned group, where the group label already says it, and stays in search results.
 
 ### Examples
 
@@ -58,6 +58,12 @@ List past conversations for a history sidebar or page. Sessions are grouped by d
   <SessionList sessions={[]} error="Could not load the history" onRetry={reload} />
   <SessionList sessions={[]} />
 </>
+```
+
+#### Search on demand
+
+```tsx
+<SessionList sessions={sessions} withSearch="on-demand" selectedId={selectedId} onSelect={select} onPin={pin} />
 ```
 
 #### History page
@@ -109,27 +115,30 @@ List past conversations for a history sidebar or page. Sessions are grouped by d
 
 ### Keyboard
 
+- Down: In the search field: moves to the current session in the list
 - Up / Down: Moves between sessions
 - Home / End: Jumps to the first or last session
 - Enter / Space: Opens the focused session
+- Esc: In the search field: clears the query; in the on-demand search: clears and closes it and returns focus to the Search button; while renaming: cancels
 - Enter: While renaming: saves the new title
-- Esc: While renaming: cancels; in the on-demand search: clears and closes it
 
 ### Accessibility
 
 - Sessions are a `listbox` with `aria-selected` on the open session; date groups are `role="group"` labelled by their heading
 - The filter button's label includes the current filter, such as "Filter sessions: Pinned", and the active option has `aria-current`
-- A pinned session has a pin icon with an `aria-label`, so pinning isn't shown by position alone
-- The rename field has its own label, and deleting asks for confirmation in a dialog
+- A pinned session has a pin glyph with an `aria-label`; in the Modern look the glyph is hidden inside the Pinned group, whose label already says it
+- The rename field has its own label; while it saves it is read-only with `aria-busy`, so focus stays in it and a rejection shows the error next to the focused field
+- Closing the on-demand search returns focus to the Search button instead of dropping it
+- Deleting asks for confirmation in a dialog
 
 ### Motion
 
-- The row actions button fades in over 120 ms on hover or focus; this fade is not turned off by `prefers-reduced-motion`
+- The row actions button fades in over 160ms on `--ae-ease` on hover (mouse only) or focus; with `prefers-reduced-motion` it appears at once
 - Relative times refresh once a minute while `now` is not passed
 
 ### Responsive behavior
 
-- Titles and previews are cut to one line; the actions button is always visible on touch screens
+- Titles and previews are cut to one line; the actions button is always visible on touch screens, and the on-demand Search and Close search buttons grow to 40px on a touch pointer
 - `withSearch="on-demand"` keeps a narrow sidebar to one header row with a search icon
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
@@ -138,4 +147,6 @@ List past conversations for a history sidebar or page. Sessions are grouped by d
 - Pass every session, archived ones included; the filter decides what shows, and `archived` sessions appear only under Archived
 - `updatedAt` drives the date groups and the relative time; it accepts a `Date`, an ISO string or a timestamp
 - Each action appears only when its handler is passed: `onPin`, `onRename`, `onExport`, `onArchive`, `onDelete`
+- Return a promise from `onRename` and `onDelete`: a rejection keeps the rename field open with the message, or the delete dialog open with it
 - Keep `selectedId` in sync with the open conversation so the right row is highlighted
+- The list draws no card; place it inside the host surface (sidebar, `MasterDetail`, `Paper`)

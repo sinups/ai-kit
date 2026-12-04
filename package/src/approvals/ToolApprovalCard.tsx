@@ -1,8 +1,13 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Collapse, UnstyledButton } from '@mantine/core';
-import { IconChevronDown } from '@tabler/icons-react';
+import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Badge, Box, ThemeIcon, UnstyledButton, type MantineColor } from '@mantine/core';
+import { IconChevronDown, IconTool } from '@tabler/icons-react';
 import type { JsonSchema } from '../primitives/SchemaView/schema';
 import { ShortcutHint } from '../primitives/ShortcutHint/ShortcutHint';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
+import { Unfold } from '../primitives/Unfold/Unfold';
+import { VisuallyHiddenStatus } from '../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
+import { Spinner } from '../Spinner/Spinner';
+import type { ToolApprovalRisk } from '../tools/ToolApprovalFooter';
 import { cx } from '../utils/cx';
 import { readApprovalParams, type ApprovalParam } from './approval-params';
 import classes from './ToolApprovalCard.module.css';
@@ -15,6 +20,8 @@ export type ToolApprovalCardTarget = {
 };
 
 export type ToolApprovalCardDecision = 'declined' | 'once' | 'always';
+
+type Answer = () => void | Promise<unknown>;
 
 export interface ToolApprovalCardLabels {
   /** Sentence of the request, `{agent}`, `{tool}` and `{server}` are replaced */
@@ -31,6 +38,14 @@ export interface ToolApprovalCardLabels {
   alwaysAllow: string;
   /** Accessible name of the toggle that opens the arguments, `Arguments of the call` by default */
   params: string;
+  /** Outcome shown and announced after `Allow once`, `Allowed once` by default */
+  allowedOnce: string;
+  /** Outcome shown and announced after `Always allow`, `Always allowed` by default */
+  allowedAlways: string;
+  /** Outcome shown and announced after `Decline`, `Declined` by default */
+  declined: string;
+  /** Risk badges, `Low risk`, `Medium risk` and `High risk` by default */
+  risk: Partial<Record<ToolApprovalRisk, string>>;
 }
 
 export const DEFAULT_TOOL_APPROVAL_CARD_LABELS: ToolApprovalCardLabels = {
@@ -41,6 +56,10 @@ export const DEFAULT_TOOL_APPROVAL_CARD_LABELS: ToolApprovalCardLabels = {
   allowOnce: 'Allow once',
   alwaysAllow: 'Always allow',
   params: 'Arguments of the call',
+  allowedOnce: 'Allowed once',
+  allowedAlways: 'Always allowed',
+  declined: 'Declined',
+  risk: { low: 'Low risk', medium: 'Medium risk', high: 'High risk' },
 };
 
 export interface ToolApprovalCardProps {
@@ -62,18 +81,22 @@ export interface ToolApprovalCardProps {
   expanded?: boolean;
   /** Called when the reader opens or closes the arguments */
   onExpandedChange?: (expanded: boolean) => void;
-  /** Called when the call is refused */
-  onDecline?: () => void;
-  /** Called when the call is allowed this one time */
-  onAllowOnce?: () => void;
-  /** Called when the call is allowed from now on; the button is left out without it */
-  onAlwaysAllow?: () => void;
+  /** Called when the call is refused. Return a promise to keep the card waiting: the button shows a spinner until it settles, and a rejection gives the buttons back */
+  onDecline?: Answer;
+  /** Called when the call is allowed this one time; a returned promise is awaited like in `onDecline` */
+  onAllowOnce?: Answer;
+  /** Called when the call is allowed from now on; the button is left out without it. A returned promise is awaited like in `onDecline` */
+  onAlwaysAllow?: Answer;
   /** Decision made elsewhere: the buttons stop responding and the chosen one stays marked */
   decision?: ToolApprovalCardDecision | null;
   /** Blocks the buttons while the host is busy with the answer */
   disabled?: boolean;
-  /** Esc refuses, Mod+Enter allows once and Shift+Mod+Enter allows always, `true` by default */
+  /** Esc refuses, Mod+Enter allows once and Shift+Mod+Enter allows always, `true` by default. The keys go to the card that holds the focus; with the focus outside every card the last pending one on the page answers Mod+Enter, while Esc there is left to the page. Typing in a field, also one inside the card, an open menu or a dialog is left alone */
   shortcuts?: boolean;
+  /** How risky the call is, shown as a badge in the header */
+  risk?: ToolApprovalRisk;
+  /** What stays after the answer: `card` keeps the whole request with the chosen button marked, `row` folds it into one line with the outcome. The look decides by default: `card` in Default, `row` in Modern */
+  resolved?: 'card' | 'row';
   /** Overrides of the default English labels */
   labels?: Partial<ToolApprovalCardLabels>;
   /** Class name added to the root element */
@@ -84,6 +107,17 @@ export interface ToolApprovalCardProps {
 
 const PLACEHOLDER = /(\{agent\}|\{tool\}|\{server\})/;
 
+const RISK_COLORS: Record<ToolApprovalRisk, MantineColor> = {
+  low: 'green',
+  medium: 'yellow',
+  high: 'red',
+};
+
+const CARD = '[data-approval-shortcuts]';
+const LISTENING = '[data-approval-shortcuts="on"]';
+const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+const LAYER = '[role="dialog"], [role="menu"], [role="listbox"]';
+
 function isParamList(value: unknown): value is ApprovalParam[] {
   return (
     Array.isArray(value) &&
@@ -91,6 +125,33 @@ function isParamList(value: unknown): value is ApprovalParam[] {
       (item) => typeof item === 'object' && item !== null && 'label' in item && 'value' in item
     )
   );
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return typeof value === 'object' && value !== null && 'then' in value;
+}
+
+function ownsShortcut(root: HTMLElement | null, event: KeyboardEvent) {
+  if (!root || event.defaultPrevented) {
+    return false;
+  }
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest(TYPING)) {
+    return false;
+  }
+  const focused = target?.closest(CARD);
+  if (focused) {
+    return focused === root;
+  }
+  if (event.key === 'Escape') {
+    return false;
+  }
+  const layer = target?.closest(LAYER);
+  if (layer && !layer.contains(root)) {
+    return false;
+  }
+  const listening = root.ownerDocument.querySelectorAll(LISTENING);
+  return listening[listening.length - 1] === root;
 }
 
 /**
@@ -115,13 +176,24 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   decision: decisionProp,
   disabled = false,
   shortcuts = true,
+  risk,
+  resolved,
   labels: labelsProp,
   className,
   style,
 }: ToolApprovalCardProps) {
-  const labels = { ...DEFAULT_TOOL_APPROVAL_CARD_LABELS, ...labelsProp };
+  const labels = {
+    ...DEFAULT_TOOL_APPROVAL_CARD_LABELS,
+    ...labelsProp,
+    risk: { ...DEFAULT_TOOL_APPROVAL_CARD_LABELS.risk, ...labelsProp?.risk },
+  };
+  const paramsId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const focusAfterAnswer = useRef(false);
+  const mounted = useRef(true);
   const [ownExpanded, setOwnExpanded] = useState(defaultExpanded);
   const [ownDecision, setOwnDecision] = useState<ToolApprovalCardDecision | null>(null);
+  const [sending, setSending] = useState<ToolApprovalCardDecision | null>(null);
   const expanded = expandedProp ?? ownExpanded;
   const decision = decisionProp !== undefined ? decisionProp : ownDecision;
 
@@ -131,25 +203,65 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   );
   const hasParams = rows.length > 0 || Boolean(children);
 
-  const answer = (next: ToolApprovalCardDecision, callback?: () => void) => {
-    if (decision || disabled) {
-      return;
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (decision && focusAfterAnswer.current) {
+      focusAfterAnswer.current = false;
+      rootRef.current?.focus();
     }
+  }, [decision]);
+
+  const settle = (next: ToolApprovalCardDecision, hadFocus: boolean) => {
+    focusAfterAnswer.current = hadFocus;
     if (decisionProp === undefined) {
       setOwnDecision(next);
     }
-    callback?.();
+  };
+
+  const answer = (next: ToolApprovalCardDecision, callback?: Answer) => {
+    if (decision || disabled || sending) {
+      return;
+    }
+    const root = rootRef.current;
+    const hadFocus = Boolean(root?.contains(root.ownerDocument.activeElement));
+    const result = callback?.();
+    if (!isThenable(result)) {
+      settle(next, hadFocus);
+      return;
+    }
+    setSending(next);
+    result.then(
+      () => {
+        if (mounted.current) {
+          setSending(null);
+          settle(next, hadFocus);
+        }
+      },
+      () => {
+        if (mounted.current) {
+          setSending(null);
+        }
+      }
+    );
   };
 
   const answerRef = useRef(answer);
   answerRef.current = answer;
 
+  const listening = shortcuts && !decision && !disabled && !sending;
+
   useEffect(() => {
-    if (!shortcuts || decision || disabled || typeof document === 'undefined') {
+    if (!listening || typeof document === 'undefined') {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.isComposing) {
+      if (event.repeat || event.isComposing || !ownsShortcut(rootRef.current, event)) {
         return;
       }
       if (event.key === 'Escape' && onDecline) {
@@ -172,7 +284,7 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [shortcuts, decision, disabled, onDecline, onAllowOnce, onAlwaysAllow]);
+  }, [listening, onDecline, onAllowOnce, onAlwaysAllow]);
 
   const toggle = () => {
     const next = !expanded;
@@ -183,55 +295,91 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   };
 
   const template = server ? labels.sentence : labels.sentenceWithoutServer;
-  const sentence = template
-    .split(PLACEHOLDER)
-    .filter(Boolean)
-    .map((part, index) => {
-      if (part === '{agent}') {
-        return <React.Fragment key={index}>{labels.agent}</React.Fragment>;
-      }
-      if (part === '{tool}') {
-        return (
-          <span key={index} className={classes.chip} data-part="tool">
-            {tool.icon}
-            {tool.name}
-          </span>
-        );
-      }
-      if (part === '{server}' && server) {
-        return (
-          <span key={index} className={classes.chip} data-part="server">
-            {server.icon}
-            {server.name}
-          </span>
-        );
-      }
-      return <React.Fragment key={index}>{part}</React.Fragment>;
-    });
-  const plainSentence = template
-    .replace('{agent}', labels.agent)
-    .replace('{tool}', tool.name)
-    .replace('{server}', server?.name ?? '');
+  const parts = template.split(PLACEHOLDER).filter(Boolean);
+  const sentence = parts.map((part, index) => {
+    const key = `${index}:${part}`;
+    if (part === '{agent}') {
+      return (
+        <span key={key} className={classes.agent}>
+          {labels.agent}
+        </span>
+      );
+    }
+    if (part === '{tool}') {
+      return (
+        <span key={key} className={classes.chip} data-part="tool">
+          {tool.icon && <span className={classes.chipIcon}>{tool.icon}</span>}
+          {tool.name}
+        </span>
+      );
+    }
+    if (part === '{server}' && server) {
+      return (
+        <span key={key} className={classes.chip} data-part="server">
+          {server.icon && <span className={classes.chipIcon}>{server.icon}</span>}
+          {server.name}
+        </span>
+      );
+    }
+    return <React.Fragment key={key}>{part}</React.Fragment>;
+  });
+  const names: Record<string, string> = {
+    '{agent}': labels.agent,
+    '{tool}': tool.name,
+    '{server}': server?.name ?? '',
+  };
+  const plainSentence = parts.map((part) => names[part] ?? part).join('');
+  const outcomeSentence = parts.map((part, index) =>
+    part in names ? (
+      <span key={`${index}:${part}`} className={classes.outcomeName}>
+        {names[part]}
+      </span>
+    ) : (
+      <React.Fragment key={`${index}:${part}`}>{part}</React.Fragment>
+    )
+  );
+  const outcomes: Record<ToolApprovalCardDecision, string> = {
+    declined: labels.declined,
+    once: labels.allowedOnce,
+    always: labels.allowedAlways,
+  };
+  const outcome = decision ? outcomes[decision] : '';
 
   const button = (
     kind: ToolApprovalCardDecision,
     label: string,
     keys: string,
-    callback: (() => void) | undefined,
+    spoken: string,
+    callback: Answer | undefined,
     primary?: boolean
   ) =>
     callback ? (
       <UnstyledButton
         className={cx(classes.button, primary && classes.primary)}
+        variant={primary ? 'filled' : undefined}
         data-answer={kind}
         data-chosen={decision === kind || undefined}
+        data-loading={sending === kind || undefined}
+        data-keys={shortcuts || undefined}
         disabled={Boolean(decision) || disabled}
+        aria-disabled={sending ? true : undefined}
+        aria-busy={sending === kind || undefined}
+        aria-keyshortcuts={shortcuts ? spoken : undefined}
         onClick={() => answer(kind, callback)}
       >
         {label}
-        {shortcuts && (
-          <span className={classes.keySlot} aria-hidden={decision ? true : undefined}>
-            <ShortcutHint keys={keys} className={classes.keys} />
+        {(shortcuts || sending === kind) && (
+          <span className={classes.trail}>
+            {shortcuts && (
+              <span
+                className={classes.keySlot}
+                data-hidden={sending === kind || undefined}
+                aria-hidden
+              >
+                <ShortcutHint keys={keys} className={classes.keys} />
+              </span>
+            )}
+            {sending === kind && <Spinner size={14} className={classes.spinner} />}
           </span>
         )}
       </UnstyledButton>
@@ -239,47 +387,93 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
 
   return (
     <Box
+      ref={rootRef}
       className={cx(classes.root, className)}
       style={style}
       data-decided={decision || undefined}
+      data-resolved={resolved}
+      data-approval-shortcuts={listening ? 'on' : 'off'}
       role="group"
       aria-label={plainSentence}
+      tabIndex={-1}
     >
-      <div className={classes.header}>
-        <p className={classes.sentence}>{sentence}</p>
-        {hasParams && (
-          <UnstyledButton
-            className={classes.toggle}
-            aria-label={labels.params}
-            aria-expanded={expanded}
-            onClick={toggle}
-          >
-            <IconChevronDown size={16} data-expanded={expanded || undefined} />
-          </UnstyledButton>
-        )}
-      </div>
-      {hasParams && (
-        <Collapse expanded={expanded}>
-          <div className={classes.params}>
-            {rows.length > 0 && (
-              <dl className={classes.list}>
-                {rows.map((row) => (
-                  <React.Fragment key={row.path}>
-                    <dt className={classes.name}>{row.label}</dt>
-                    <dd className={classes.value}>{row.value}</dd>
-                  </React.Fragment>
-                ))}
-              </dl>
-            )}
-            {children}
-          </div>
-        </Collapse>
+      <VisuallyHiddenStatus>{decision ? `${outcome}: ${plainSentence}` : ''}</VisuallyHiddenStatus>
+      {decision && (
+        <div className={classes.outcome} data-outcome={decision}>
+          <StatusMark status={decision === 'declined' ? 'cancelled' : 'success'} />
+          <p className={classes.outcomeSentence}>{outcomeSentence}</p>
+          <span className={classes.outcomeLabel}>{outcome}</span>
+        </div>
       )}
-      <div className={classes.actions}>
-        {button('declined', labels.decline, 'escape', onDecline)}
-        <div className={classes.allow}>
-          {button('once', labels.allowOnce, 'mod+enter', onAllowOnce)}
-          {button('always', labels.alwaysAllow, 'shift+mod+enter', onAlwaysAllow, true)}
+      <div className={classes.fold}>
+        <div className={classes.clip}>
+          <div className={classes.card}>
+            <div className={classes.header}>
+              <ThemeIcon variant="tile" className={classes.tile} aria-hidden>
+                {server?.icon ?? tool.icon ?? <IconTool />}
+              </ThemeIcon>
+              <p className={classes.sentence}>{sentence}</p>
+              {risk && (
+                <Badge
+                  size="xs"
+                  variant="light"
+                  color={RISK_COLORS[risk]}
+                  className={classes.risk}
+                  data-risk={risk}
+                >
+                  {labels.risk[risk]}
+                </Badge>
+              )}
+              {hasParams && (
+                <UnstyledButton
+                  className={classes.toggle}
+                  aria-label={labels.params}
+                  aria-expanded={expanded}
+                  aria-controls={paramsId}
+                  onClick={toggle}
+                >
+                  <IconChevronDown size={16} data-expanded={expanded || undefined} />
+                </UnstyledButton>
+              )}
+            </div>
+            {hasParams && (
+              <Unfold id={paramsId} open={expanded} className={classes.unfold}>
+                <div className={classes.params}>
+                  {rows.length > 0 && (
+                    <dl className={classes.list}>
+                      {rows.map((row) => (
+                        <React.Fragment key={row.path}>
+                          <dt className={classes.name}>{row.label}</dt>
+                          <dd className={classes.value}>{row.value}</dd>
+                        </React.Fragment>
+                      ))}
+                    </dl>
+                  )}
+                  {children}
+                </div>
+              </Unfold>
+            )}
+            <div className={classes.actions}>
+              {button('declined', labels.decline, 'escape', 'Escape', onDecline)}
+              <div className={classes.allow}>
+                {button(
+                  'always',
+                  labels.alwaysAllow,
+                  'shift+mod+enter',
+                  'Shift+Meta+Enter Shift+Control+Enter',
+                  onAlwaysAllow
+                )}
+                {button(
+                  'once',
+                  labels.allowOnce,
+                  'mod+enter',
+                  'Meta+Enter Control+Enter',
+                  onAllowOnce,
+                  true
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </Box>

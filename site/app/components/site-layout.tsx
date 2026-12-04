@@ -4,7 +4,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { IconMenu3, IconSearch } from "@tabler/icons-react";
 import { Sidebar } from "./sidebar";
-import { Topbar } from "./topbar";
+import { SchemeSwitch, Topbar } from "./topbar";
 import { useSearch } from "@/app/components/search-context";
 import { SIDEBAR_SECTIONS } from "@/app/data/sidebar";
 import { componentIdFromName } from "@/app/data/component-docs";
@@ -86,6 +86,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 {title}
               </span>
             </button>
+            <SchemeSwitch />
             <button
               type="button"
               aria-label="Search documentation"

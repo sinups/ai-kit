@@ -11,6 +11,7 @@ import { formatElapsedTime } from '../utils/format-elapsed';
 import { getTaskElapsedMs, toTimestamp } from './task-utils';
 import type { BackgroundTask, BackgroundTaskKind } from './types';
 import { useNow } from './use-now';
+import classes from './TaskMeta.module.css';
 
 const KIND_ICONS: Record<BackgroundTaskKind, Icon> = {
   shell: IconTerminal2,
@@ -45,15 +46,20 @@ export interface TaskElapsedProps {
   task: Pick<BackgroundTask, 'status' | 'startedAt' | 'endedAt'>;
 }
 
-/** Elapsed time of a task, ticking every second while it runs */
+/** Elapsed time of a task, ticking every second while it runs; nothing for a stopped task without `endedAt` */
 export const TaskElapsed = memo(function TaskElapsed({ task }: TaskElapsedProps) {
-  const live = task.status === 'running' && toTimestamp(task.endedAt) === undefined;
+  const ended = toTimestamp(task.endedAt) !== undefined;
+  const live = task.status === 'running' && !ended;
   const now = useNow(live && toTimestamp(task.startedAt) !== undefined);
-  const elapsedMs = getTaskElapsedMs(task, now);
+  const elapsedMs = live || ended ? getTaskElapsedMs(task, now) : undefined;
   if (elapsedMs === undefined) {
     return null;
   }
-  return <span data-live={live || undefined}>{formatElapsedTime(elapsedMs) || '0s'}</span>;
+  return (
+    <span className={classes.elapsed} data-live={live || undefined}>
+      {formatElapsedTime(elapsedMs) || '0s'}
+    </span>
+  );
 });
 
 TaskElapsed.displayName = 'TaskElapsed';

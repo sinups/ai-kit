@@ -112,3 +112,16 @@ ExpandFlow.play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await userEvent.click(toggle);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 };
+
+export function LongLabel() {
+  return (
+    <Stack p={16} w={360} gap={32}>
+      <CompactBoundary
+        label="Summarized everything before the migration of the upload client"
+        tokensBefore={1_240_000}
+        tokensAfter={48_000}
+        summary={summary}
+      />
+    </Stack>
+  );
+}

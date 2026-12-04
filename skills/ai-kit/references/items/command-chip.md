@@ -29,7 +29,7 @@ export function Example() {
 
 ### Notes
 
-Show a slash command invocation as a badge followed by its arguments, with the description in a tooltip. Pass `commands` to `MessageList` or `UserMessage` and user messages that start with a known command render this chip automatically.
+Show a slash command invocation as a badge followed by its arguments, with the description in a tooltip. Pass `commands` to `MessageList` or `UserMessage` and user messages that start with a known command render this chip automatically. In the Modern look the badge is an 18px chip (22px for `md`) in the interface font with the slash as text instead of an icon; a custom `icon` is still shown. The Default look keeps the monospace badge.
 
 ### Examples
 
@@ -41,6 +41,12 @@ Show a slash command invocation as a badge followed by its arguments, with the d
   <CommandChip name="compact" size="xs" />
   <CommandChip name="/model" args="qwen-2.5-coder-32b" size="md" />
 </>
+```
+
+#### In a user message
+
+```tsx
+<UserMessage message={{ id: "u1", role: "user", parts: [{ type: "text", text: "/review src/auth --staged" }] }} commands={[{ name: "review", description: "Review changes in a path" }]} />
 ```
 
 ### Props
@@ -68,6 +74,7 @@ Show a slash command invocation as a badge followed by its arguments, with the d
 
 - Arguments wrap below the badge when space runs out
 - `size` is `xs`, `sm` or `md`; colors follow the nearest `AiKitProvider`, in light and dark
+- In the Modern look sizes `xs` and `sm` are an 18px chip in the interface font with a 6% fill, 5px corners and the slash as text; `md` is a 22px chip with a 13px name, to sit beside 14px arguments
 
 ### Notes for AI
 

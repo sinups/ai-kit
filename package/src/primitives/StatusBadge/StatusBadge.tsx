@@ -1,10 +1,13 @@
-import React, { memo } from 'react';
-import { Badge, ColorSwatch, Group, Loader, Text, type MantineSize } from '@mantine/core';
+import React, { memo, useState } from 'react';
+import { Badge, Box, Group, Loader, Text, type MantineSize } from '@mantine/core';
 import { cx } from '../../utils/cx';
-import { getStatusMeta, type AgentUiStatus } from './status-meta';
+import { getStatusMeta, type AgentUiStatus, type StatusMeta } from './status-meta';
 import classes from './StatusBadge.module.css';
 
-export interface StatusBadgeProps {
+export interface StatusBadgeProps extends Omit<
+  React.ComponentPropsWithoutRef<'div'>,
+  'children' | 'color'
+> {
   /** Status from the shared vocabulary */
   status: AgentUiStatus;
   /** Overrides the default English label of the status */
@@ -13,15 +16,35 @@ export interface StatusBadgeProps {
   variant?: 'badge' | 'dot';
   /** Badge and text size, `sm` by default */
   size?: MantineSize;
-  /** Shows the status icon, or a loader for `pending` and `running`, `true` by default */
+  /** Shows the sign of the status: an icon, a dot or a loader for `pending` and `running`, `true` by default */
   withIcon?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
   style?: React.CSSProperties;
+  /** Ref of the root element */
+  ref?: React.Ref<HTMLDivElement>;
 }
 
 const ICON_SIZE: Record<MantineSize, number> = { xs: 10, sm: 12, md: 14, lg: 16, xl: 18 };
+
+function StatusGlyph({ meta, size }: { meta: StatusMeta; size: number }) {
+  const StatusIcon = meta.icon;
+  return (
+    <Box
+      component="span"
+      className={classes.glyph}
+      data-keep={meta.mark === 'icon' || undefined}
+      aria-hidden
+    >
+      {meta.loading ? (
+        <Loader size={size} className={classes.loader} />
+      ) : (
+        <StatusIcon size={size} />
+      )}
+    </Box>
+  );
+}
 
 /** Status of a server, agent, task or tool from one shared vocabulary */
 export const StatusBadge = memo(function StatusBadge({
@@ -32,32 +55,49 @@ export const StatusBadge = memo(function StatusBadge({
   withIcon = true,
   className,
   style,
+  title,
+  ref,
+  onPointerEnter,
+  ...others
 }: StatusBadgeProps) {
+  const [cut, setCut] = useState(false);
   const meta = getStatusMeta(status);
   const text = label ?? meta.label;
   const iconSize = ICON_SIZE[size];
-  const StatusIcon = meta.icon;
+  const withDot = meta.mark === 'live' || meta.mark === 'dot';
+  const measureCut = (event: React.PointerEvent<HTMLDivElement>) => {
+    const label = event.currentTarget.querySelector<HTMLElement>('[data-label]');
+    setCut(!!label && label.scrollWidth > label.clientWidth);
+    onPointerEnter?.(event);
+  };
+  const shownTitle = title ?? (cut ? text : undefined);
 
   if (variant === 'dot') {
+    const spins = withIcon && meta.loading;
     return (
       <Group
         gap={6}
         wrap="nowrap"
-        className={cx(classes.dot, className)}
+        {...others}
+        ref={ref}
+        className={cx(classes.dotRoot, className)}
         style={style}
+        title={shownTitle}
+        onPointerEnter={measureCut}
         data-status={status}
+        data-tone={meta.tone}
+        data-size={size}
       >
-        {withIcon && meta.loading ? (
-          <Loader size={iconSize} color={meta.color} aria-hidden />
-        ) : (
-          <ColorSwatch
-            color={`var(--mantine-color-${meta.color}-filled)`}
-            size={iconSize - 4}
-            withShadow={false}
-            className={classes.swatch}
+        <Box component="span" className={classes.sign} data-color={meta.color} aria-hidden>
+          <Box
+            component="span"
+            className={classes.dot}
+            data-keep={!spins || undefined}
+            data-live={(withIcon && meta.mark === 'live') || undefined}
           />
-        )}
-        <Text size={size} c="dimmed" truncate>
+          {spins && <StatusGlyph meta={meta} size={iconSize} />}
+        </Box>
+        <Text size={size} c="dimmed" truncate className={classes.text} data-label>
           {text}
         </Text>
       </Group>
@@ -69,16 +109,31 @@ export const StatusBadge = memo(function StatusBadge({
       variant="light"
       color={meta.color}
       size={size}
-      className={className}
+      {...others}
+      ref={ref}
+      className={cx(classes.badge, className)}
+      classNames={{ section: classes.section }}
+      attributes={{ label: { 'data-label': true } }}
       style={style}
+      title={shownTitle}
+      onPointerEnter={measureCut}
       data-status={status}
+      data-tone={meta.tone}
+      data-size={size}
+      data-sign={withIcon ? meta.mark : undefined}
       leftSection={
         withIcon ? (
-          meta.loading ? (
-            <Loader size={iconSize - 2} color={meta.color} aria-hidden />
-          ) : (
-            <StatusIcon size={iconSize} aria-hidden />
-          )
+          <>
+            {withDot && (
+              <Box
+                component="span"
+                className={classes.dot}
+                data-live={meta.mark === 'live' || undefined}
+                aria-hidden
+              />
+            )}
+            <StatusGlyph meta={meta} size={meta.loading ? iconSize - 2 : iconSize} />
+          </>
         ) : undefined
       }
     >

@@ -1,0 +1,79 @@
+:global(.ae-kit) .example.example {
+  border-radius: var(--ae-permission-rule-wizard-example-radius, var(--button-radius));
+}
+
+.intro {
+  display: var(--ae-permission-rule-wizard-intro-display, none);
+  flex-direction: column;
+  margin-bottom: var(--mantine-spacing-lg);
+}
+
+.intro .introHeading {
+  margin: 0;
+  color: var(--ae-fg);
+  font-size: rem(15px);
+  font-weight: 500;
+  line-height: rem(24px);
+}
+
+.intro .introDescription {
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+}
+
+.reviewCard {
+  border-radius: var(--ae-permission-rule-wizard-review-radius, 0);
+  box-shadow: var(--ae-permission-rule-wizard-review-shadow, none);
+}
+
+:global(.ae-kit) .review.review:where([data-with-table-border]) {
+  border-style: var(--ae-permission-rule-wizard-review-border-style, solid);
+}
+
+:global(.ae-kit) .reviewLabel.reviewLabel {
+  width: var(--ae-permission-rule-wizard-review-label-width, 30%);
+  padding: var(
+    --ae-permission-rule-wizard-review-cell-padding,
+    var(--table-vertical-spacing) var(--table-horizontal-spacing, var(--mantine-spacing-xs))
+  );
+  background-color: var(
+    --ae-permission-rule-wizard-review-label-bg,
+    light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6))
+  );
+  font-weight: var(--ae-permission-rule-wizard-review-label-weight, 500);
+}
+
+:global(.ae-kit) .reviewValue.reviewValue {
+  padding: var(
+    --ae-permission-rule-wizard-review-cell-padding,
+    var(--table-vertical-spacing) var(--table-horizontal-spacing, var(--mantine-spacing-xs))
+  );
+}
+
+:global(.ae-kit) .code.code {
+  padding: var(
+    --ae-permission-rule-wizard-code-padding,
+    rem(2px) calc(var(--mantine-spacing-xs) / 2)
+  );
+  background-color: var(--ae-permission-rule-wizard-code-bg, alpha(var(--ae-fg), 0.06));
+  font-size: var(--ae-permission-rule-wizard-code-font-size, var(--ae-font-size-xxs));
+  line-height: var(--ae-permission-rule-wizard-code-line-height, var(--mantine-line-height));
+}
+
+:global(.ae-look-modern) {
+  --ae-permission-rule-wizard-example-radius: var(--ae-control-radius);
+  --ae-permission-rule-wizard-indicator-color: var(--mantine-primary-color-filled);
+  --ae-permission-rule-wizard-indicator-icon-color: var(--mantine-primary-color-contrast);
+  --ae-permission-rule-wizard-intro-display: flex;
+  --ae-permission-rule-wizard-review-radius: var(--ae-field-radius);
+  --ae-permission-rule-wizard-review-shadow: var(--ae-card-shadow);
+  --ae-permission-rule-wizard-review-border-style: none;
+  --ae-permission-rule-wizard-review-label-width: rem(96px);
+  --ae-permission-rule-wizard-review-cell-padding: rem(10px) rem(8px) rem(10px) rem(12px);
+  --ae-permission-rule-wizard-review-label-bg: transparent;
+  --ae-permission-rule-wizard-review-label-weight: 400;
+  --ae-permission-rule-wizard-code-padding: 0;
+  --ae-permission-rule-wizard-code-bg: transparent;
+  --ae-permission-rule-wizard-code-font-size: var(--ae-font-size-xs);
+  --ae-permission-rule-wizard-code-line-height: var(--ae-line-height-xs);
+}

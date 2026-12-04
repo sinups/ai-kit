@@ -79,4 +79,10 @@ describe('sessions/SessionPreview', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalled();
   });
+
+  it('renders no messages for a negative maxMessages and counts all as more', () => {
+    render(<SessionPreview session={SESSION} messages={MESSAGES} now={NOW} maxMessages={-1} />);
+    expect(screen.queryByText('First question')).not.toBeInTheDocument();
+    expect(screen.getByText(`${MESSAGES.length} more messages`)).toBeInTheDocument();
+  });
 });

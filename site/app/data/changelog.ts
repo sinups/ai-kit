@@ -1,3 +1,6 @@
+import { UNIT_CHANGELOGS } from "@/app/data/units";
+import { mergeUnreleased } from "@/app/data/units/merge";
+
 export type ChangelogTag =
   | "Components"
   | "Theming"
@@ -23,41 +26,113 @@ export type ChangelogRelease = {
   updates?: ChangelogUpdate[];
 };
 
-export const CHANGELOG: ChangelogRelease[] = [
+const RELEASES: ChangelogRelease[] = [
   {
     id: "unreleased",
     date: "2026-12-02",
-    title: "Clean look, Design System and the MCP server",
+    title: "Modern look, Design System and the MCP server",
     tags: ["Components", "Theming", "Docs"],
     paragraphs: [
-      "A second look for the whole kit and new docs around it. The default look is unchanged: the Clean look is opt-in, one prop on AiKitProvider.",
+      "A second look for the whole kit and new docs around it. The default look is unchanged: the Modern look is opt-in, one prop on AiKitProvider.",
     ],
     points: [
-      'look="clean" on AiKitProvider: softer surfaces, layered shadows, a calmer focus ring and slower appearance, in light and dark',
+      "Looks as data: AiKitProvider takes looks, a list of AiKitLookConfig objects (a name, a built-in look to extend, a Mantine theme override, --ae-* tokens for light and dark); look selects one by name and validateAiKitLook lists what is wrong with a config",
+      'look="modern" on AiKitProvider: softer surfaces, layered shadows, a calmer focus ring and slower appearance, in light and dark',
       "Design System pages: colors, typography, radius, shadows, spacing, motion, iconography, focus and layers, with the live value of every token",
       "New tokens: --ae-accent, --ae-ease, --ae-appear-duration, --ae-appear-ease, --ae-card-border, --ae-card-shadow, --ae-input-shadow, --ae-popover-bg, --ae-popover-border, --ae-popover-shadow, --ae-focus and --ae-scrim",
       "Tool rows unfold in 380ms on --ae-ease and their content fades in over 240ms (was 180ms ease-out)",
-      "Fields in the Clean style: a hairline shadow instead of a border, darker on hover and focus, a red edge on error; new tokens --ae-field-shadow, --ae-field-shadow-hover, --ae-field-shadow-focus, --ae-field-danger-edge, --ae-chip-bg and --ae-chip-edge",
+      "Fields in the Modern style: a hairline shadow instead of a border, darker on hover and focus, a red edge on error; new tokens --ae-field-shadow, --ae-field-shadow-hover, --ae-field-shadow-focus, --ae-field-danger-edge, --ae-chip-bg and --ae-chip-edge",
       "Tags in TagsInput and MultiSelect appear with a short pop, and an error message fades in under its field; reduced motion turns both off",
-      "Radio.Card and Checkbox.Card highlight the checked card in --ae-accent, the accent that stays colored in the Clean style",
-      "Filled primary buttons write their text in the primary contrast color, so the Clean ink button stays readable in dark mode",
+      "Radio.Card and Checkbox.Card highlight the checked card in --ae-accent, the accent that stays colored in the Modern style",
+      "Filled primary buttons write their text in the primary contrast color, so the Modern ink button stays readable in dark mode",
       "On touch screens fields use 16px text, so phones do not zoom in on focus",
       "FloatingIndicator glides in 320ms on --ae-ease (was Mantine's 150ms ease) and stops with reduced motion",
       "Chevrons, press feedback and the theme customizer options stop moving with reduced motion in 15 components that missed it, among them AgentTree, ContextBreakdown, DiffFileList, ImageLightbox and QuestionPrompt",
+      "Component tokens: a look changes the geometry of one component through its own token, --ae-<component>-<property>; 16 components read them and the list is in the look schema, /r/look.json and the MCP tools get_look_schema and validate_look",
+      "Nested providers: an AiKitProvider inside another one starts from the host theme and the default token values and can use a different look; it inherits only the accent, radius, density, look and looks it does not set. The tokens and theme of the outer provider no longer reach the inner one. Alternating looks work up to four levels deep",
+      "A look can set only value props in components.X.defaultProps (size, radius, variant, color, withBorder and 41 more); any other prop name is an issue. Values that load a resource (url, image-set, image, cross-fade, element, src, paint, attr) and quotes outside a font family are rejected",
+      "validateAiKitLook returns issues instead of throwing for cyclic objects, BigInt, class instances and input nested deeper than 12 levels, and it returns a JSON copy of the look rather than the object it was given",
+      "Font sizes, the monospace font, radius and scale set in a look's theme reach the kit's own --ae-* tokens",
+      "Modern look: SetupGuide, ProgressTracker and DiffTimeline cards use the tool radius, SetupGuide draws its progress and ticked markers in the accent color, Markdown text is the full text color, and a collapsed EditTool diff fades into the card background",
+      "File rows in DiffFileList fade their hover background in 150ms in the Default look too (was instant)",
+      "SegmentedControl in the Modern style: every option is its own 28px pill with a hairline edge, 8px apart, and the selected one is filled; tokens --ae-segmented-gap, --ae-segmented-item-shadow, --ae-segmented-hover-bg, --ae-segmented-font-size, --ae-segmented-label-line-height, --ae-segmented-label-padding, --ae-segmented-radius, --ae-segmented-indicator-bg and --ae-segmented-indicator-radius; --ae-segmented-bg, --ae-segmented-padding and --ae-segmented-indicator-shadow stay for custom looks",
+      "Modern scale: text is 13px on a 20px line and controls are 24, 28 and 32px tall; buttons round to 6px and fields to 8px (new token --ae-field-radius). The Default look is unchanged by this and by every Modern point below",
+      "Modern accent: rgb(0 96 226 / 0.765) in light and rgb(79 176 254) in dark, with --ae-accent-text for accent-colored text; the accent setting still replaces it",
+      "Modern buttons: Button and ActionIcon of the default variant are raised surfaces (--ae-control-surface-bg, --ae-control-surface-shadow, --ae-control-surface-shadow-hover), quiet buttons are medium weight (--ae-button-quiet-font-weight), and light and destructive buttons darken under the pointer (--ae-tint-hover-mix)",
+      "Modern Badge is 20px tall with 12px text and a 5px radius, and 18px with 11px text and a 4px radius at size xs (--ae-badge-height, --ae-badge-font-size, --ae-badge-radius and their -xs pairs); Kbd is an outlined 20px key cap in the interface font (--ae-kbd-*); Tooltip is inverted with a 6px radius and a soft shadow (--ae-tooltip-*)",
+      "Modern Modal and Drawer use a 14px radius and a deeper shadow (--ae-dialog-radius, --ae-dialog-shadow); field labels are 13px with a 4px gap (--ae-field-label-*); Progress is 6px thick (--ae-progress-size, --ae-progress-radius); Skeleton reads --ae-skeleton-bg; NavLink rows read --ae-row-hover-bg and --ae-row-selected-bg; Tabler icons use a 1.5 stroke (--ae-icon-stroke)",
+      "Modern composer: the placeholder is 36% of the text color and the input shadow loses its wide soft layer",
+      "New shared tokens for components to read: --ae-divider and --ae-divider-width, --ae-fg-faint, --ae-chart-1 to --ae-chart-6, --ae-eyebrow-font-size, --ae-eyebrow-letter-spacing, --ae-eyebrow-transform and --ae-eyebrow-color, and --ae-tile-size, --ae-tile-radius, --ae-tile-bg, --ae-tile-shadow and --ae-tile-icon-size",
+      'New variants: Paper variant="card" draws the kit card surface and ThemeIcon variant="tile" draws an icon tile from the --ae-tile-* tokens',
+      "ModelOption accepts description, icon, speed, quality and cost",
+      "The SegmentedControl indicator glides in 320ms on --ae-ease in both looks (was 200ms) and its labels change color in 150ms (was 200ms); reduced motion stops the glide. On touch screens its options are 36px tall",
+      "CodeBlock on touch screens: the header is at least 36px tall, so the copy button is no longer clipped",
+      "New token --ae-accent-contrast: the color of a glyph drawn on the accent, the accent's own contrast color in both looks",
+      "New component tokens of CodeBlock for its margin, border, shadow, radius, title, copy button and code area, of ErrorMessage for its row layout and of ToolCallCard for its status marks, icons and group header; their default values are the look the components had",
+      "Modern theme speaks the style language in the shared controls: Switch is 31×18 (26×16 at size xs) with an accent track and a white thumb on a light gray track when off (--ae-switch-*); NavLink rows are 32px with 13px regular names and 12/16 descriptions in --ae-fg-muted (--ae-nav-link-*); field descriptions sit on a 16px line (--ae-field-description-line-height); Divider, DataList and Table lines are 0.5px in --ae-divider; the eyebrow reads --ae-fg-muted (--ae-eyebrow-color)",
+      "Modern disabled filled Button keeps the ink fill at the disabled opacity instead of Mantine's gray (--ae-button-disabled-bg, --ae-button-disabled-color); the Default look keeps Mantine's disabled gray",
+      "Default fixes: a focused field shows the primary border again (the kit's border color had replaced Mantine's focus border, so a focused Textarea or TextInput had no visible focus); Tabs are 40px tall on touch screens; with reduced motion the Button press no longer animates its transform; the running and pending loader of StatusBadge is the muted gray again, as before, instead of the status color",
+      "More Default fixes: shortcut keys on the filled Allow once button of ToolApprovalCard are white again, like the button text (any Kbd on a filled or gradient Button now takes the button's text color); in ContextBreakdown a group action started from the keyboard no longer leaves its group highlighted, so the footer says how many tokens it freed, and that line is a darker green in light (--ae-context-breakdown-saved-color, at least 4.5:1); the Switch thumb moves on the kit's curve (--ae-ease) and stops moving with reduced motion; McpServerList hides the tool count in rows narrower than 18rem (was 15rem) so the server name is not cut; the PlanTool toggle keeps its 28px header on touch screens and gets its 40px touch area from an invisible zone",
+      "Modern focus and labels: the focus ring of a SegmentedControl segment and of a Chip uses the accent ring (--ae-focus), like menu items and fields; Menu.Label reads --ae-eyebrow-color, the muted text color in Modern, so group captions reach 4.5:1; a field label sits 6px above its field (--ae-field-label-gap). Default keeps its values",
       "An MCP server, @sinups/ai-kit-mcp, and one JSON address per component for coding assistants",
       "Accessibility and Using with AI pages; every doc page in a single column with breadcrumbs",
     ],
-    components: ["SetupGuide", "ProgressTracker"],
+    components: ["SetupGuide", "ProgressTracker", "ToolCallCard"],
     updates: [
+      {
+        name: "MessageActions",
+        description:
+          "What went wrong? unfolds inside the message under the bar instead of a popover: one reason as a quiet outlined button, Other opens a text field, Send sits on the same line and turns into a green Thanks! before the row folds away; closing it or Escape keeps the plain vote. Retry turns its arrow once per press and keeps turning while the new answer is written; a vote pops the thumb; icons are drawn thinner, buttons shrink a little when pressed and grow to 38px on touch. New versions, version and onVersionChange unfold a ‹ 2 / 3 › switcher next to Retry, also through messageActions in MessageList",
+      },
+      {
+        name: "DiffTimeline",
+        description:
+          "New: what a coding agent changed in a pull request, edit by edit – lines added and removed over time, a bar piece per edit for every file, the edit's totals and lines on hover or with the arrow keys, live and replay modes. Two looks: Default draws plain lines on a solid grid with monospace figures and thin 4px bars; Modern fills the areas under the lines, puts the totals on soft pills, dashes the grid and uses 6px bars",
+      },
+      {
+        name: "DiffFileList",
+        description:
+          "Each file row shows a bar of added and removed lines against the largest change, in both looks; bars grow in and files that join later rise in. DiffStats takes a new `max` prop for the same bar. A binary file now says Binary file where the counts stand. In Modern the whole Diff group speaks the DiffTimeline language: file names at body size over a quiet folder, a soft row wash, 6px bars in the same line colors, zero counts in grey, and the DiffFileView header path in the body font",
+      },
+      {
+        name: "ProgressTracker",
+        description:
+          "Modern look: the bar and the ticked circles take the accent color, a light sweeps along the bar until every step is done, the title is 15px and the circles 18px",
+      },
+      {
+        name: "ThinkingTool",
+        description:
+          "Opened, the reasoning reads as steps on a timeline: one step per paragraph, code blocks kept whole, each fading up as it arrives, the newest dot glowing while the model thinks. A three-by-three mark in front of the label twinkles until the thought is done. The reasoning now scrolls inside 320px instead of 175px",
+      },
+      {
+        name: "AgentStatus",
+        description:
+          "An eight-ray spinner in front of the label; a new label rolls the old one up and out and the line glides to its width. New done turns the spinner into a drawn check and the label into Thought for 12s (labels.done, labels.doneShort); variant=\"pill\" puts it in a small card, withSpinner={false} drops the spinner",
+      },
+      {
+        name: "CodeBlock",
+        description:
+          "highlightLines marks lines with a tint and an accent edge, maxHeight keeps long output scrolling inside as a focusable region, onCopy reports a copy. Line numbers stay in place while long lines scroll sideways and are left out of screen readers and selections; the block is a figure with its file name as the caption, a long name ends in …, the copied check turns green and is announced",
+      },
+      {
+        name: "ErrorMessage",
+        description:
+          'fullWidth stretches the card to its container, for an error inside another card. New layout="row": no title, a status mark, the message and Retry with an icon on one line, for an error inside a card that already names it. On touch screens Retry and Show more are 40px tall in every layout (were 20px)',
+      },
+      {
+        name: "ToolCallCard",
+        description:
+          "Changes in both looks: the error is one row with Retry instead of a card that repeated Failed under the header; Waiting for result… is plain text, and in a running group only the header shimmers while the spinners of its cards stand still; the timer shows 0s from the first tick, so the header no longer shifts after a second; the icon is drawn at 14px in the header and 12px in a group tile whatever size it was passed with, at stroke 2; focus moves to the header when Retry is pressed; the spinner stops with reduced motion and is hidden from screen readers; openOnError asks a controlled card to open through onOpenChange; ToolCallGroup counts only ToolCallCard elements, also inside fragments. Modern look: arguments and result are flat panels with an uppercase label and a raised copy button above them, the success mark is a check on an accent disc, the spinner an accent arc on a ring turning in 800ms, the failed mark a filled circle; the error row is tinted with the danger color, with a hairline edge, 13px text and a raised Retry button; the icon is 16px with a 1.4 stroke, the summary 13px, the group header 32px with 22px tiles",
+      },
       {
         name: "Wizard",
         description:
-          "New look: a step row on a gray tray in the default style, thin step bars in the Clean style. Steps slide, the content glides to each step's height, an invalid field shakes and gets the focus, Enter continues. New: step heading, success view, controlled step, submitting label, and WizardTextInput, WizardTagsInput, WizardChoiceCards, WizardReview and WizardSuccess",
+          "New look: a step row on a gray tray in the default style, thin step bars in the Modern style. Steps slide, the content glides to each step's height, an invalid field shakes and gets the focus, Enter continues. New: step heading, success view, controlled step, submitting label, and WizardTextInput, WizardTagsInput, WizardChoiceCards, WizardReview and WizardSuccess",
       },
       {
         name: "AiKitProvider",
         description:
-          "The look prop: default or clean, for every kit component inside, kept with the other saved settings; modals and menus already mounted switch with it",
+          "The look prop: default or modern, for every kit component inside, kept with the other saved settings; modals and menus already mounted switch with it",
       },
     ],
   },
@@ -381,3 +456,5 @@ export const CHANGELOG: ChangelogRelease[] = [
     ],
   },
 ];
+
+export const CHANGELOG: ChangelogRelease[] = mergeUnreleased(RELEASES, UNIT_CHANGELOGS);

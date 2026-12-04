@@ -64,10 +64,26 @@
   transition:
     background-color 150ms ease,
     color 150ms ease,
-    transform 150ms ease;
+    transform 120ms var(--ae-ease);
 
   &:active:not(:disabled) {
     transform: scale(0.98);
+  }
+
+  @media (pointer: coarse) {
+    height: auto;
+    min-height: rem(40px);
+    padding-inline: rem(12px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
   }
 
   &:disabled {
@@ -111,6 +127,13 @@
 
 .toggle {
   padding: 0 rem(3px);
+
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    padding-inline: rem(3px);
+    justify-content: center;
+  }
+
   border-inline-start: rem(1px) solid alpha(var(--ae-send-button-color), 0.25);
   border-start-start-radius: 0;
   border-end-start-radius: 0;
@@ -118,6 +141,20 @@
 
 .noShrink {
   flex-shrink: 0;
+}
+
+.risk.risk {
+  --_risk-tone: var(--ae-success);
+
+  color: color-mix(in srgb, var(--_risk-tone) 55%, var(--ae-fg));
+
+  &[data-risk='medium'] {
+    --_risk-tone: var(--ae-warning);
+  }
+
+  &[data-risk='high'] {
+    --_risk-tone: var(--ae-danger);
+  }
 }
 
 .ruleInput {

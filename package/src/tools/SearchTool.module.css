@@ -10,11 +10,13 @@
   display: flex;
   align-items: center;
   gap: rem(4px);
-  height: var(--ae-row-height);
-  padding: 0 rem(10px);
-  border-bottom: rem(1px) solid var(--ae-tool-border);
-  font-size: var(--ae-font-size-xs);
-  line-height: var(--ae-line-height-xs);
+  height: var(--ae-search-tool-header-height, var(--ae-row-height));
+  min-height: var(--ae-tool-call-header-min-height, auto);
+  padding: var(--ae-tool-call-header-padding, 0 rem(10px));
+  border-bottom: var(--ae-search-tool-header-border-bottom, rem(1px) solid var(--ae-tool-border));
+  box-shadow: var(--ae-search-tool-header-shadow, none);
+  font-size: var(--ae-tool-call-header-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-call-header-line-height, var(--ae-line-height-xs));
 }
 
 .headerLabel {
@@ -32,7 +34,7 @@
 .list {
   max-height: rem(200px);
   overflow-y: auto;
-  background-color: var(--ae-bg);
+  background-color: var(--ae-search-tool-list-bg, var(--ae-bg));
 }
 
 .items {
@@ -47,7 +49,7 @@
   align-items: center;
   gap: rem(8px);
   padding: rem(4px) rem(8px);
-  border-radius: calc(var(--ae-tool-radius) - rem(4px));
+  border-radius: var(--ae-search-tool-item-radius, calc(var(--ae-tool-radius) - rem(4px)));
   cursor: default;
 
   @mixin hover {
@@ -84,22 +86,10 @@
   white-space: nowrap;
 }
 
-:global(.ae-look-clean) {
-  & .header {
-    height: auto;
-    min-height: rem(44px);
-    padding: 0 rem(14px);
-    border-bottom: 0;
-    box-shadow: inset 0 -0.5px 0 var(--ae-border);
-    font-size: var(--ae-font-size-sm);
-    line-height: var(--ae-line-height-sm);
-  }
-
-  & .list {
-    background-color: var(--ae-tool-bg);
-  }
-
-  & .item {
-    border-radius: var(--ae-row-radius);
-  }
+:global(.ae-look-modern) {
+  --ae-search-tool-header-height: auto;
+  --ae-search-tool-header-border-bottom: 0;
+  --ae-search-tool-header-shadow: inset 0 -0.5px 0 var(--ae-border);
+  --ae-search-tool-list-bg: var(--ae-tool-bg);
+  --ae-search-tool-item-radius: var(--ae-row-radius);
 }

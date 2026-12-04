@@ -16,6 +16,7 @@ CommandPalette is a Mod+K command menu with fuzzy search, match highlighting, gr
 - Slash commands typed in the composer – use `completions` of `InputBar`
 - Searching previous prompts – use `PromptHistorySearch`
 - A reference of available commands – use `CommandsHelp`
+- A list of records that stays on the page – use `EntityList`
 
 ### Usage
 
@@ -23,15 +24,17 @@ CommandPalette is a Mod+K command menu with fuzzy search, match highlighting, gr
 "use client";
 
 import { useState } from "react";
+import { IconMessagePlus, IconPlug } from "@tabler/icons-react";
 import { CommandPalette, type PaletteCommand } from "@sinups/ai-kit";
 
 const commands: PaletteCommand[] = [
-  { id: "new-chat", label: "New chat", group: "Chat", shortcut: "mod+N", onSelect: startChat },
-  { id: "mcp", label: "Manage MCP servers", group: "Settings", keywords: ["tools"], onSelect: openMcp },
+  { id: "new-chat", label: "New chat", description: "Start a conversation", group: "Chat", icon: <IconMessagePlus size={16} />, shortcut: "mod+N", onSelect: startChat },
+  { id: "mcp", label: "Manage MCP servers", group: "Settings", icon: <IconPlug size={16} />, keywords: ["tools"], onSelect: openMcp },
 ];
 
 export function Example() {
   const [opened, setOpened] = useState(false);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   return (
     <CommandPalette
       opened={opened}
@@ -39,7 +42,8 @@ export function Example() {
       onClose={() => setOpened(false)}
       hotkey="mod+K"
       commands={commands}
-      recentIds={["mcp"]}
+      recentIds={recentIds}
+      onSelect={(command) => setRecentIds((ids) => [command.id, ...ids.filter((id) => id !== command.id)].slice(0, 3))}
     />
   );
 }
@@ -47,7 +51,7 @@ export function Example() {
 
 ### Notes
 
-Give power users one place to run commands. The palette fuzzy-matches label, keywords and description, highlights matched characters, groups commands, shows `recentIds` first while the query is empty, and renders shortcuts with `ShortcutHint`. `hotkey` together with `onOpen` registers the global shortcut. Each command runs its own `onSelect`, and the palette's `onSelect` sees every choice, for example to update the recent list. `useFuzzySearch` is available for custom lists.
+Give power users one place to run commands. The palette fuzzy-matches label, keywords and description, marks the matched characters of the label, groups commands, shows `recentIds` first while the query is empty, and renders shortcuts with `ShortcutHint`. `hotkey` together with `onOpen` registers the global shortcut. Each command runs its own `onSelect`, and the palette's `onSelect` sees every choice, for example to update the recent list. In the Modern look a row is one line 36px high: icon, name, description in grey right after it, keys on the right. `modalProps` reaches the Mantine `Modal`, for example to force `fullScreen` or render it without a portal. `footer` adds a line under the results, after a rule, for key hints such as `↑↓ to move · ↵ to run`; without it nothing is rendered. `useFuzzySearch` is available for custom lists.
 
 ### Examples
 
@@ -69,12 +73,36 @@ Give power users one place to run commands. The palette fuzzy-matches label, key
 />
 ```
 
+#### Search
+
+```tsx
+<CommandPalette opened={opened} onClose={close} commands={commands} />
+```
+
+#### Nothing found
+
+```tsx
+<CommandPalette opened={opened} onClose={close} commands={commands} labels={{ empty: "No commands found" }} />
+```
+
+#### Long list and long names
+
+```tsx
+<CommandPalette opened={opened} onClose={close} commands={manyCommands} maxHeight={320} />
+```
+
+#### Full screen
+
+```tsx
+<CommandPalette opened={opened} onClose={close} commands={commands} modalProps={{ fullScreen: true }} />
+```
+
 ### Props
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | opened (required) | `boolean` |  | Whether the palette is open |
-| onClose (required) | `() => void` |  | Called when the palette should close: Escape, outside click or after running a command |
+| onClose (required) | `() => void` |  | Called when the palette should close: Escape, outside click, the close button in full screen or after running a command |
 | commands (required) | `PaletteCommand[]` |  | Commands to search and run |
 | onSelect | `(command: PaletteCommand) => void` |  | Called with the command that runs, after its own `onSelect` |
 | placeholder | `string` | `'Search commands...'` | Search input placeholder, `Search commands...` by default |
@@ -83,28 +111,38 @@ Give power users one place to run commands. The palette fuzzy-matches label, key
 | onOpen | `() => void` |  | Called when the hotkey is pressed while the palette is closed; set `opened` to `true` here |
 | maxHeight | `number \| string` | `400` | Maximum height of the results list, `400` by default |
 | labels | `Partial<CommandPaletteLabels>` |  | Overrides of the default English labels |
+| modalProps | `CommandPaletteModalProps` |  | Props passed to the Mantine `Modal`, for example `fullScreen`, `withinPortal` or `transitionProps`; `fullScreen` is on below 36em by default |
+| footer | `React.ReactNode` |  | Line under the results, separated by a rule, for example key hints such as `↑↓ to move · ↵ to run` |
 
 ### Keyboard
 
 - Mod / K: With `hotkey` and `onOpen`: opens or closes the palette
-- ArrowUp / ArrowDown: Moves through the results, skipping disabled ones
-- Enter: Runs the highlighted command and closes the palette
-- Escape: Closes the palette
+- ArrowUp / ArrowDown: Moves through the results, skipping disabled ones; stops at the first and the last
+- Enter: Runs the highlighted command and closes the palette; ignored while an input method is composing
+- Escape: Closes the palette and returns focus to the element that opened it
+- Tab: Stays in the search field; in full screen it reaches the close button
 
 ### Accessibility
 
-- The search field is a `combobox` with `aria-controls` and `aria-activedescendant` pointing at the highlighted option
+- The dialog is named by `labels.title`, `Command palette` by default
+- The search field is a `combobox` with `aria-controls` and `aria-activedescendant` pointing at the highlighted option; with no results it reports `aria-expanded="false"` and drops `aria-controls`
 - Results are a `listbox` of `option`s with `aria-selected`; sections are labeled groups
-- Matched characters are marked; shortcuts beside a command are hidden from screen readers
+- No results is announced through a polite `status`
+- Matched characters sit on a tinted background in both looks, so they are visible without color alone; shortcuts beside a command are hidden from screen readers
+- In forced colors the highlighted row gets an outline
 
 ### Motion
 
-- Opens with the Mantine modal transition; the kit theme turns it off under `prefers-reduced-motion`
+- Opens with the Mantine modal transition; it stops under `prefers-reduced-motion`
+- Modern: the highlight fades between rows in 150ms on `var(--ae-ease)`, the colour move of the vocabulary; under reduced motion it changes at once
 
 ### Responsive behavior
 
-- Full screen below 36em; otherwise the results list is capped at `maxHeight`, 400 px by default
-- Descriptions are cut to one line
+- Full screen below 36em, with a close button at the end of the search field; force it either way with `modalProps.fullScreen`
+- Outside full screen the results list is capped at `maxHeight`, 400 px by default
+- Rows are at least 40px on touch screens, 44px in Modern
+- Descriptions are cut to one line; in Modern the name is cut too and leaves the description at least 96px, in Default a long name wraps
+- Modern hides shortcuts and the Enter hint on screens without hover
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -112,3 +150,5 @@ Give power users one place to run commands. The palette fuzzy-matches label, key
 - Commands are `{ id, label, description?, group?, icon?, shortcut?, keywords?, disabled?, onSelect? }`
 - Without `onOpen` the `hotkey` can only close the palette; set `opened` to `true` in `onOpen`
 - Keep `recentIds` yourself and add the id in `onSelect`
+- Pass 16px Tabler icons in `icon`; the look sets their stroke and color
+- Register the hotkey on one palette per page: every palette with the same `hotkey` opens at once

@@ -38,6 +38,14 @@
   min-width: 0;
 }
 
+:global(.ae-kit) .heading[data-order] {
+  font-size: var(--ae-settings-layout-eyebrow-font-size, var(--title-fz));
+  line-height: var(--ae-settings-layout-eyebrow-line-height, var(--title-lh));
+  letter-spacing: var(--ae-settings-layout-eyebrow-letter-spacing, normal);
+  text-transform: var(--ae-settings-layout-eyebrow-transform, none);
+  color: var(--ae-settings-layout-eyebrow-color, var(--ae-fg-muted));
+}
+
 .narrowTop {
   padding-inline: var(--ae-column-pad-x);
 
@@ -74,6 +82,14 @@
   padding: var(--ae-space-xs) var(--ae-space-sm) var(--ae-space-2xs);
 }
 
+.navList .navGroupLabel {
+  font-size: var(--ae-settings-layout-eyebrow-font-size, var(--text-fz));
+  line-height: var(--ae-settings-layout-eyebrow-line-height, var(--text-lh));
+  letter-spacing: var(--ae-settings-layout-eyebrow-letter-spacing, normal);
+  text-transform: var(--ae-settings-layout-eyebrow-transform, none);
+  color: var(--ae-settings-layout-eyebrow-color, var(--mantine-color-dimmed));
+}
+
 .navLink {
   border-radius: var(--ae-row-radius);
 }
@@ -84,6 +100,26 @@
 
 .section {
   min-width: 0;
+}
+
+:global(.ae-kit) .sectionTitle[data-order] {
+  font-size: var(--ae-settings-layout-section-title-font-size, var(--title-fz));
+  font-weight: var(--ae-settings-layout-section-title-font-weight, var(--title-fw));
+  line-height: var(--ae-settings-layout-section-title-line-height, var(--title-lh));
+  color: var(--ae-settings-layout-section-title-color, var(--ae-fg-muted));
+}
+
+:global(.ae-kit) .section:only-of-type .sectionTitle[data-order] {
+  font-size: var(--ae-settings-layout-lone-section-title-font-size, var(--title-fz));
+  line-height: var(--ae-settings-layout-lone-section-title-line-height, var(--title-lh));
+}
+
+.section .sectionDescription {
+  line-height: var(--ae-settings-layout-section-description-line-height, var(--text-lh));
+}
+
+.section .sectionRows {
+  gap: var(--ae-settings-layout-section-row-gap, var(--stack-gap));
 }
 
 .actions {
@@ -120,6 +156,10 @@
 .rowText {
   flex: 1;
   min-width: 0;
+}
+
+.row .rowText .rowLabel {
+  margin-bottom: var(--ae-settings-layout-row-label-gap, 0);
 }
 
 .rowControl {
@@ -174,5 +214,24 @@
 
 .modalLayout {
   flex: 1;
-  border-top: rem(1px) solid var(--mantine-color-default-border);
+  border-top: var(--ae-settings-layout-modal-rule-width, rem(1px)) solid
+    var(--ae-settings-layout-modal-rule-color, var(--mantine-color-default-border));
+}
+
+:global(.ae-look-modern) {
+  --ae-settings-layout-eyebrow-font-size: var(--ae-eyebrow-font-size);
+  --ae-settings-layout-eyebrow-line-height: var(--ae-line-height-xs);
+  --ae-settings-layout-eyebrow-letter-spacing: var(--ae-eyebrow-letter-spacing);
+  --ae-settings-layout-eyebrow-transform: var(--ae-eyebrow-transform);
+  --ae-settings-layout-eyebrow-color: var(--ae-eyebrow-color, var(--ae-fg-muted));
+  --ae-settings-layout-section-title-font-size: var(--ae-font-size-sm);
+  --ae-settings-layout-section-title-font-weight: 500;
+  --ae-settings-layout-section-title-line-height: var(--ae-line-height-sm);
+  --ae-settings-layout-lone-section-title-font-size: rem(15px);
+  --ae-settings-layout-lone-section-title-line-height: rem(24px);
+  --ae-settings-layout-section-title-color: var(--ae-fg);
+  --ae-settings-layout-section-description-line-height: var(--ae-line-height-xs);
+  --ae-settings-layout-section-row-gap: var(--mantine-spacing-md);
+  --ae-settings-layout-modal-rule-width: var(--ae-divider-width);
+  --ae-settings-layout-modal-rule-color: var(--ae-divider);
 }

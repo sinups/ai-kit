@@ -1,5 +1,17 @@
 import React, { memo, useMemo } from 'react';
-import { Alert, Button, Code, Group, Radio, Stack, Table, Text } from '@mantine/core';
+import {
+  Alert,
+  Box,
+  Button,
+  Code,
+  getContrastColor,
+  Group,
+  Radio,
+  Stack,
+  Table,
+  Text,
+  useMantineTheme,
+} from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import type { WizardStep } from '../primitives/Wizard/wizard-state';
 import { WizardModal } from '../primitives/Wizard/WizardModal';
@@ -29,6 +41,7 @@ import {
   type PermissionRule,
   type PermissionScope,
 } from './types';
+import classes from './AddPermissionRuleWizard.module.css';
 
 export interface AddPermissionRuleWizardLabels {
   addTitle: string;
@@ -43,6 +56,14 @@ export interface AddPermissionRuleWizardLabels {
   behavior: string;
   scope: string;
   description: string;
+  behaviorHeading: string;
+  behaviorDescription: string;
+  ruleHeading: string;
+  ruleDescription: string;
+  scopeHeading: string;
+  scopeDescription: string;
+  reviewHeading: string;
+  reviewDescription: string;
 }
 
 export interface AddPermissionRuleWizardProps {
@@ -81,7 +102,28 @@ export const DEFAULT_ADD_PERMISSION_RULE_WIZARD_LABELS: AddPermissionRuleWizardL
   behavior: 'Behavior',
   scope: 'Scope',
   description: 'Effect',
+  behaviorHeading: 'What should happen?',
+  behaviorDescription: 'Choose what the agent does when a tool call matches the rule.',
+  ruleHeading: 'Which calls does it match?',
+  ruleDescription: 'A tool name, optionally with a pattern in parentheses.',
+  scopeHeading: 'Where should it apply?',
+  scopeDescription: 'The scope decides which settings file keeps the rule and who shares it.',
+  reviewHeading: 'Check the rule',
+  reviewDescription: 'This is what the agent will do once the rule is saved.',
 };
+
+function StepIntro({ heading, description }: { heading: string; description: string }) {
+  return (
+    <Box className={classes.intro} data-step-intro>
+      <Box component="h3" className={classes.introHeading}>
+        {heading}
+      </Box>
+      <Text size="sm" c="dimmed" className={classes.introDescription}>
+        {description}
+      </Text>
+    </Box>
+  );
+}
 
 function RuleReview({
   values,
@@ -98,22 +140,40 @@ function RuleReview({
   const warning = getBroadRuleWarning(rule);
   const rows: [string, React.ReactNode][] = [
     [labels.description, describeRule(rule)],
-    [labels.rule, <Code key="rule">{formatRule(parsed)}</Code>],
+    [
+      labels.rule,
+      <Code key="rule" className={classes.code}>
+        {formatRule(parsed)}
+      </Code>,
+    ],
     [labels.behavior, PERMISSION_BEHAVIORS[values.behavior].label],
     [labels.scope, PERMISSION_SCOPES[values.scope].label],
   ];
   return (
     <Stack gap="md">
-      <Table variant="vertical" layout="fixed" withTableBorder fz="sm">
-        <Table.Tbody>
-          {rows.map(([label, value]) => (
-            <Table.Tr key={label}>
-              <Table.Th w="30%">{label}</Table.Th>
-              <Table.Td>{value}</Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
+      <StepIntro heading={labels.reviewHeading} description={labels.reviewDescription} />
+      <Box className={classes.reviewCard}>
+        <Table
+          variant="vertical"
+          layout="fixed"
+          withTableBorder
+          fz="sm"
+          classNames={{
+            table: classes.review,
+            th: classes.reviewLabel,
+            td: classes.reviewValue,
+          }}
+        >
+          <Table.Tbody>
+            {rows.map(([label, value]) => (
+              <Table.Tr key={label}>
+                <Table.Th>{label}</Table.Th>
+                <Table.Td>{value}</Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Box>
       {warning && (
         <Alert color="yellow" variant="light" icon={<IconAlertTriangle size={16} />}>
           {warning}
@@ -140,11 +200,20 @@ export const AddPermissionRuleWizard = memo(function AddPermissionRuleWizard({
     () => ({ ...DEFAULT_ADD_PERMISSION_RULE_WIZARD_LABELS, ...labelsProp }),
     [labelsProp]
   );
+  const theme = useMantineTheme();
   const isEdit = !!initialRule?.id;
-  const initialValues = useMemo(
-    () => createRuleDraft(initialRule, defaultScope),
-    [initialRule, defaultScope]
-  );
+  const initialValues = useMemo(() => {
+    const draft = createRuleDraft(initialRule, defaultScope);
+    const offered = scopes.filter((scope) => !PERMISSION_SCOPES[scope].readOnly);
+    if (
+      offered.length === 0 ||
+      offered.includes(draft.scope) ||
+      initialRule?.scope === draft.scope
+    ) {
+      return draft;
+    }
+    return { ...draft, scope: offered[0] };
+  }, [initialRule, defaultScope, scopes]);
 
   const steps = useMemo<WizardStep<PermissionRuleDraft>[]>(
     () => [
@@ -152,29 +221,35 @@ export const AddPermissionRuleWizard = memo(function AddPermissionRuleWizard({
         id: 'behavior',
         label: labels.behaviorStep,
         render: ({ values, setValue }) => (
-          <Radio.Group
-            value={values.behavior}
-            onChange={(value) => setValue('behavior', value as PermissionBehavior)}
-            aria-label={labels.behaviorStep}
-          >
-            <Stack gap="xs">
-              {PERMISSION_BEHAVIOR_ORDER.map((behavior) => (
-                <Radio.Card key={behavior} value={behavior} radius="md" p="sm">
-                  <Group wrap="nowrap" align="flex-start" gap="sm">
-                    <Radio.Indicator color={PERMISSION_BEHAVIORS[behavior].color} />
-                    <Stack gap={2} miw={0}>
-                      <Text size="sm" fw={500}>
-                        {PERMISSION_BEHAVIORS[behavior].label}
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {PERMISSION_BEHAVIORS[behavior].description}
-                      </Text>
-                    </Stack>
-                  </Group>
-                </Radio.Card>
-              ))}
-            </Stack>
-          </Radio.Group>
+          <>
+            <StepIntro heading={labels.behaviorHeading} description={labels.behaviorDescription} />
+            <Radio.Group
+              value={values.behavior}
+              onChange={(value) => setValue('behavior', value as PermissionBehavior)}
+              aria-label={labels.behaviorStep}
+            >
+              <Stack gap="xs">
+                {PERMISSION_BEHAVIOR_ORDER.map((behavior) => (
+                  <Radio.Card key={behavior} value={behavior} radius="md" p="sm">
+                    <Group wrap="nowrap" align="flex-start" gap="sm">
+                      <Radio.Indicator
+                        color={`var(--ae-permission-rule-wizard-indicator-color, var(--mantine-color-${PERMISSION_BEHAVIORS[behavior].color}-filled))`}
+                        iconColor={`var(--ae-permission-rule-wizard-indicator-icon-color, ${getContrastColor({ color: PERMISSION_BEHAVIORS[behavior].color, theme })})`}
+                      />
+                      <Stack gap={2} miw={0}>
+                        <Text size="sm" fw={500}>
+                          {PERMISSION_BEHAVIORS[behavior].label}
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          {PERMISSION_BEHAVIORS[behavior].description}
+                        </Text>
+                      </Stack>
+                    </Group>
+                  </Radio.Card>
+                ))}
+              </Stack>
+            </Radio.Group>
+          </>
         ),
       },
       {
@@ -182,38 +257,42 @@ export const AddPermissionRuleWizard = memo(function AddPermissionRuleWizard({
         label: labels.ruleStep,
         validate: validateRuleStep,
         render: ({ values, setValue, errors }) => (
-          <Stack gap="sm">
-            <PermissionRuleInput
-              label={labels.rule}
-              value={values.rule}
-              onChange={(value) => setValue('rule', value)}
-              behavior={values.behavior}
-              knownTools={knownTools}
-              error={errors.rule}
-            />
-            {examples.length > 0 && (
-              <Stack gap={6}>
-                <Text size="xs" c="dimmed">
-                  {labels.examples}
-                </Text>
-                <Group gap={6}>
-                  {examples.map((example) => (
-                    <Button
-                      key={example}
-                      size="compact-xs"
-                      variant="default"
-                      radius="xl"
-                      ff="monospace"
-                      fw={400}
-                      onClick={() => setValue('rule', example)}
-                    >
-                      {example}
-                    </Button>
-                  ))}
-                </Group>
-              </Stack>
-            )}
-          </Stack>
+          <>
+            <StepIntro heading={labels.ruleHeading} description={labels.ruleDescription} />
+            <Stack gap="sm">
+              <PermissionRuleInput
+                label={labels.rule}
+                value={values.rule}
+                onChange={(value) => setValue('rule', value)}
+                behavior={values.behavior}
+                knownTools={knownTools}
+                error={errors.rule}
+              />
+              {examples.length > 0 && (
+                <Stack gap={6}>
+                  <Text size="xs" c="dimmed">
+                    {labels.examples}
+                  </Text>
+                  <Group gap={6}>
+                    {examples.map((example) => (
+                      <Button
+                        key={example}
+                        size="compact-xs"
+                        variant="default"
+                        radius="xl"
+                        ff="monospace"
+                        fw={400}
+                        className={classes.example}
+                        onClick={() => setValue('rule', example)}
+                      >
+                        {example}
+                      </Button>
+                    ))}
+                  </Group>
+                </Stack>
+              )}
+            </Stack>
+          </>
         ),
       },
       {
@@ -221,40 +300,43 @@ export const AddPermissionRuleWizard = memo(function AddPermissionRuleWizard({
         label: labels.scopeStep,
         validate: validateScopeStep,
         render: ({ values, setValue, errors }) => (
-          <Radio.Group
-            value={values.scope}
-            onChange={(value) => setValue('scope', value as PermissionScope)}
-            aria-label={labels.scopeStep}
-            error={errors.scope}
-          >
-            <Stack gap="xs">
-              {scopes.map((scope) => (
-                <Radio.Card
-                  key={scope}
-                  value={scope}
-                  radius="md"
-                  p="sm"
-                  disabled={PERMISSION_SCOPES[scope].readOnly}
-                >
-                  <Group wrap="nowrap" align="flex-start" gap="sm">
-                    <Radio.Indicator />
-                    <Stack gap={2} miw={0}>
-                      <Text size="sm" fw={500}>
-                        {PERMISSION_SCOPES[scope].label}
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {PERMISSION_SCOPES[scope].description}
-                      </Text>
-                    </Stack>
-                  </Group>
-                </Radio.Card>
-              ))}
-            </Stack>
-          </Radio.Group>
+          <>
+            <StepIntro heading={labels.scopeHeading} description={labels.scopeDescription} />
+            <Radio.Group
+              value={values.scope}
+              onChange={(value) => setValue('scope', value as PermissionScope)}
+              aria-label={labels.scopeStep}
+              error={errors.scope}
+            >
+              <Stack gap="xs">
+                {scopes.map((scope) => (
+                  <Radio.Card
+                    key={scope}
+                    value={scope}
+                    radius="md"
+                    p="sm"
+                    disabled={PERMISSION_SCOPES[scope].readOnly}
+                  >
+                    <Group wrap="nowrap" align="flex-start" gap="sm">
+                      <Radio.Indicator />
+                      <Stack gap={2} miw={0}>
+                        <Text size="sm" fw={500}>
+                          {PERMISSION_SCOPES[scope].label}
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          {PERMISSION_SCOPES[scope].description}
+                        </Text>
+                      </Stack>
+                    </Group>
+                  </Radio.Card>
+                ))}
+              </Stack>
+            </Radio.Group>
+          </>
         ),
       },
     ],
-    [examples, knownTools, labels, scopes]
+    [examples, knownTools, labels, scopes, theme]
   );
 
   return (

@@ -1,6 +1,6 @@
 # PlanTool
 
-PlanTool renders an agent's plan with a summary, numbered steps, and an explicit approve/reject interaction - gate risky rollouts behind human review.
+PlanTool is the plan file card for tool-PlanWrite parts: title, collapsible Markdown summary and one Approve button - gate risky rollouts behind human review.
 
 - Page: https://sinups.github.io/ai-kit/docs/plan-tool
 - Group: Tools
@@ -8,13 +8,14 @@ PlanTool renders an agent's plan with a summary, numbered steps, and an explicit
 
 ### When to use
 
-- `tool-PlanWrite` parts – a plan file with a title, a Markdown summary and an Approve button
+- `tool-PlanWrite` parts in the transcript: a plan file with a title, a Markdown summary and one Approve button
 - Plan mode, where the agent must not act until someone accepts the plan
 
 ### When not to use
 
+- A decision with a reason, edits or approval modes – use `PlanApproval`
 - A running checklist the agent updates as it works – use `TodoTool`
-- Approving a plan outside the transcript, in a dedicated panel – use `PlanApproval`
+- A plan made of steps that people reorder, run and retry one by one – the kit has no such component yet; show the steps with `TodoTool` and the tool calls with `ToolCallCard`
 - Approving a single tool call – use `ToolApprovalCard`
 
 ### Usage
@@ -28,59 +29,98 @@ const part = {
   state: "output-available",
   input: {
     plan: {
-      id: "plan-1",
-      title: "Refresh UI previews",
-      summary: "Unify tool card spacing and interaction patterns so docs previews feel cohesive across all tool components.\n\n1. Standardize card chrome (header height, borders, radius, and muted labels) for Plan, Approval, Edit, Search, and Todo previews.\n2. Align content density and typography so title, metadata, and body text read consistently at a glance.\n3. Normalize interaction states: loading shimmer, pending indicators, hover affordances, and disabled action buttons.\n4. Validate responsive behavior on narrow widths, including truncation rules and action-row wrapping.\n5. Run a visual QA pass in both light and dark themes and tighten spacing where cards feel too loose or cramped.\n\nOutcome: preview gallery feels intentionally designed, easier to scan, and stable across viewport sizes.",
+      id: "auth-refresh",
+      title: "Add retry to token refresh",
+      summary: "Refresh failures should retry with backoff.\n\n1. Extract refreshToken\n2. Wrap the request in withRetry\n3. Add unit tests",
     },
+    onApprove: () => agent.approvePlan(),
   },
 };
 
 export function Example() {
-  return <PlanTool part={part} />;
+  return <PlanTool part={part} chatStatus={status} />;
 }
 ```
 
 ### Notes
 
-Display a plan title and summary with expand/collapse. Set input.approved to hide approval controls.
+A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdown summary cut to a few lines and one Approve button. The plan is a document, not a list of steps: `part.input.plan` is `{ id?, title, summary? }` and the numbered list is Markdown inside `summary`. The header toggle and Read detailed plan both expand the summary; `defaultExpanded`, `expanded` and `onExpandedChange` control it from outside. Approve calls `part.input.onApprove` once and is replaced by an Approved mark; `part.input.approved` shows the mark from the start and `part.input.approveLabel` renames the button. While the tool is still running the header shows a spinner and Approve is hidden. A plan without a summary shows `labels.noSummary` and has nothing to expand. `labels` takes `approve`, `approved`, `expand`, `collapse`, `readMore`, `readLess`, `noSummary` and `writing`. There is no reject, no edits and no step status here: use `PlanApproval` for a decision with feedback and `TodoTool` for steps that complete one by one.
 
 ### Examples
 
-#### In progress
+#### Waiting for approval
 
 ```tsx
 <PlanTool
-  part={planInProgressPart}
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-1",
+    state: "output-available",
+    input: { plan, onApprove: () => agent.approvePlan() },
+  }}
+/>
+```
+
+#### Expanded
+
+```tsx
+<PlanTool part={part} defaultExpanded />
+
+<PlanTool part={part} expanded={open} onExpandedChange={setOpen} />
+```
+
+#### Still being written
+
+```tsx
+<PlanTool
+  part={{ type: "tool-PlanWrite", toolCallId: "plan-1", state: "input-streaming", input: { plan } }}
+  chatStatus="streaming"
 />
 ```
 
 #### Approved
 
 ```tsx
-const approvedPart = {
-  type: "tool-PlanWrite",
-  toolCallId: "plan-2",
-  state: "output-available",
-  input: {
-    approved: true,
-    plan: { id: "plan-2", title: "Gateway rollout", summary: "Plan approved and ready to execute." },
-  },
-};
-
-<PlanTool part={approvedPart} />
+<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-1",
+    state: "output-available",
+    input: { plan, approved: true },
+  }}
+/>
 ```
 
-#### Pending update
+#### Without a summary
 
 ```tsx
-const pendingPart = {
-  type: "tool-PlanWrite",
-  toolCallId: "plan-4",
-  state: "input-streaming",
-  input: { plan: { id: "plan-4", title: "Expand tool docs", summary: "Drafting an updated plan..." } },
-};
+<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-2",
+    state: "output-available",
+    input: { plan: { id: "cleanup", title: "Remove the legacy session store" } },
+  }}
+/>
+```
 
-<PlanTool part={pendingPart} chatStatus="streaming" />
+#### Long title and file name at 360px
+
+```tsx
+<PlanTool
+  part={{
+    type: "tool-PlanWrite",
+    toolCallId: "plan-3",
+    state: "output-available",
+    input: {
+      plan: {
+        id: "rename-the-refresh-hook-everywhere-it-is-imported-across-the-monorepo",
+        title: "Rename useSessionTokenRefreshWithExponentialBackoffAndJitter to useTokenRefresh",
+        summary,
+      },
+    },
+  }}
+/>
 ```
 
 ### Props
@@ -89,33 +129,43 @@ const pendingPart = {
 | --- | --- | --- | --- |
 | part (required) | `ToolPart` |  | Tool part in AI SDK v5 shape: `{ type, toolCallId, state, input, output }` |
 | chatStatus | `string` |  | Chat status from `useChat()`, used to tell a pending tool from an interrupted one |
+| defaultExpanded | `boolean` |  | Whether the summary starts expanded, `false` by default |
+| expanded | `boolean` |  | Controlled state of the summary; pair it with `onExpandedChange` |
+| onExpandedChange | `(expanded: boolean) => void` |  | Called when the header toggle or the Read detailed plan button asks to expand or collapse the summary |
 | labels | `Partial<PlanToolLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 
-- Tab: Moves between the expand toggle, Read detailed plan and Approve
-- Enter / Space: Expands the summary or approves the plan
+- Tab: Moves through the header toggle, Read detailed plan and Approve
+- Enter / Space: On the toggle or Read detailed plan: expands or collapses the summary, focus stays on the button. On Approve: approves the plan once and moves focus to the Approved mark
 
 ### Accessibility
 
-- The header toggle has an `aria-label` that switches between `labels.expand` and `labels.collapse`
-- Once approved, the Approve button is removed rather than greyed out, so a second approval can't be sent
-- The summary is rendered with `Markdown`, so headings and lists keep their semantics
+- The card is a `group` named by the plan title, and the title is a level 3 heading
+- The header toggle and Read detailed plan carry `aria-expanded` and `aria-controls` of the summary
+- After approval an Approved mark with a check stays where the button was and receives focus, so the result is visible and focus is not lost
+- While the plan is being written the card has `aria-busy` and a polite status says `labels.writing`; Approve is not rendered until the tool finishes
+- Buttons grow to 40px on touch screens; the toggle keeps its size and gets a 40px hit area
 
 ### Motion
 
-- A spinner replaces the file icon while the plan is written; it is an inline animation and keeps turning under `prefers-reduced-motion`
-- The collapsed summary ends in a fade; expanding it is instant
+- The summary grows and shrinks over 420ms on `--ae-ease`; the fade over its last lines dissolves in 240ms
+- The header spinner turns while the plan is written and stops under `prefers-reduced-motion`; the summary then opens at once
+- The Approved mark draws its check once when the plan is approved
 
 ### Responsive behavior
 
-- The collapsed summary is held at 94px; the file name is cut with an ellipsis
+- The card takes the width of its container; the file name is cut with an ellipsis and the title wraps, breaking long words
+- The collapsed summary is held at 94px in the default look and at five 20px lines in Modern (`--ae-plan-tool-collapsed-height`)
+- In the Modern look the header is the file name over a 15px title and the footer is a 48px bar that is always visible; in the default look the buttons lie over the fade until the plan is expanded
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- The plan is `part.input.plan` as `{ id?, title, summary? }`; the file name is built from `id` (`plan-<id>.md`)
-- `part.input.onApprove` is host data – attach it when you render, not in what the model streams
-- Set `part.input.approved` when the plan was already approved, for example after a reload, so the button stays hidden
+- The plan is `part.input.plan` as `{ id?, title, summary? }`; `summary` is Markdown and the file name is built from `id` (`plan-<id>.md`, or `id` itself when it ends with `.md`)
+- `part.input.onApprove` is host data – attach it when you render the part, never take it from what the model streams
+- Set `part.input.approved` from your own state when the plan was already approved, for example after a reload; do not trust an `approved` field that arrives from the model
+- Pass `chatStatus` from `useChat()`: without it a tool that never finished keeps its spinner and never shows Approve
+- Do not describe steps, statuses or reject in the plan card: for a decision with feedback render `PlanApproval`, for progress render `TodoTool`

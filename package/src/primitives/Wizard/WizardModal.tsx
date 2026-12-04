@@ -3,6 +3,7 @@ import { FocusTrap, Modal, type ModalProps } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { Wizard, type WizardProps } from './Wizard';
 import { OVERLAY_INNER_CLASS } from '../../styles/overlay';
+import { cx } from '../../utils/cx';
 import classes from './Wizard.module.css';
 
 export interface WizardModalProps<V> extends WizardProps<V> {
@@ -26,6 +27,7 @@ function WizardModalInner<V>({
   title,
   size = 'xl',
   fullScreenQuery = '(max-width: 36em)',
+  className,
   ...wizardProps
 }: WizardModalProps<V>) {
   const fullScreen = useMediaQuery(fullScreenQuery, false);
@@ -68,6 +70,7 @@ function WizardModalInner<V>({
       <Wizard<V>
         scrollContent
         {...wizardProps}
+        className={cx(classes.inModal, className)}
         onComplete={handleComplete}
         onCancel={handleClose}
       />

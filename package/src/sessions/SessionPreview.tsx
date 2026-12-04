@@ -11,6 +11,7 @@ import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
 import { formatRelativeTime } from './format-relative-time';
 import type { SessionSummary } from './types';
+import { cx } from '../utils/cx';
 import classes from './SessionPreview.module.css';
 
 export interface SessionPreviewLabels {
@@ -79,7 +80,10 @@ export const SessionPreview = memo(function SessionPreview({
   style,
 }: SessionPreviewProps) {
   const text = { ...DEFAULT_SESSION_PREVIEW_LABELS, ...labels };
-  const visible = useMemo(() => messages.slice(0, maxMessages), [messages, maxMessages]);
+  const visible = useMemo(
+    () => messages.slice(0, Math.max(0, maxMessages)),
+    [messages, maxMessages]
+  );
   const hidden = Math.max(messages.length - visible.length, 0);
   const numbers = new Intl.NumberFormat(locale);
   const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' });
@@ -128,9 +132,9 @@ export const SessionPreview = memo(function SessionPreview({
   }
 
   return (
-    <Stack gap="md" p="md" className={className} style={style}>
-      <Stack gap="xs">
-        <Group justify="space-between" align="flex-start" gap="sm">
+    <Stack gap="md" className={cx(classes.root, className)} style={style}>
+      <Stack gap="xs" className={classes.head}>
+        <Group justify="space-between" align="flex-start" gap="sm" className={classes.header}>
           <Text component="h4" size="sm" fw={500} className={classes.title}>
             {session.title}
           </Text>
@@ -159,25 +163,31 @@ export const SessionPreview = memo(function SessionPreview({
           )}
         </Group>
         <Group gap="xs" c="dimmed">
-          <Text size="xs">
+          <Text size="xs" className={classes.metaItem}>
             {text.updated(formatRelativeTime(session.updatedAt, now ?? new Date(), locale))}
           </Text>
-          <Group gap={4} wrap="nowrap">
-            <IconMessages size={12} />
+          <Group gap={4} wrap="nowrap" className={cx(classes.metaItem, classes.metaGroup)}>
+            <IconMessages size={12} className={classes.metaIcon} />
             <Text size="xs">{text.messages(session.messageCount)}</Text>
           </Group>
           {session.branch && (
-            <Group gap={4} wrap="nowrap">
-              <IconGitBranch size={12} />
+            <Group gap={4} wrap="nowrap" className={cx(classes.metaItem, classes.metaGroup)}>
+              <IconGitBranch size={12} className={classes.metaIcon} />
               <Text size="xs" ff="monospace">
                 {session.branch}
               </Text>
             </Group>
           )}
           {session.tokenCount !== undefined && (
-            <Text size="xs">{text.tokens(numbers.format(session.tokenCount))}</Text>
+            <Text size="xs" className={classes.metaItem}>
+              {text.tokens(numbers.format(session.tokenCount))}
+            </Text>
           )}
-          {session.cost !== undefined && <Text size="xs">{currency.format(session.cost)}</Text>}
+          {session.cost !== undefined && (
+            <Text size="xs" className={classes.metaItem}>
+              {currency.format(session.cost)}
+            </Text>
+          )}
           {session.model && (
             <Badge size="xs" variant="light" color="gray">
               {session.model}

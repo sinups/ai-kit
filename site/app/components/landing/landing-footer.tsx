@@ -19,7 +19,7 @@ export function LandingFooter() {
     <footer className="border-t border-border px-4 py-8 sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <span className="flex items-center gap-2 text-sm font-bold text-foreground">
             <AppLogo className="size-4" />
             {SITE_NAME}
           </span>

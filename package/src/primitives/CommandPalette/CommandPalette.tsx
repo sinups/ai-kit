@@ -1,5 +1,19 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Box, Mark, Modal, NavLink, ScrollArea, Stack, Text, TextInput, rem } from '@mantine/core';
+import {
+  Box,
+  CloseButton,
+  Divider,
+  Kbd,
+  Mark,
+  Modal,
+  NavLink,
+  ScrollArea,
+  Stack,
+  Text,
+  TextInput,
+  VisuallyHidden,
+  type ModalProps,
+} from '@mantine/core';
 import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import { IconSearch } from '@tabler/icons-react';
 import { findEdgeEnabledIndex, findNextEnabledIndex } from '../EntityList/entity-list';
@@ -18,12 +32,21 @@ export interface CommandPaletteLabels {
   results: string;
   /** Text shown when nothing matches, `No commands found` by default */
   empty: string;
+  /** Accessible name of the dialog, `Command palette` by default */
+  title: string;
+  /** Accessible label of the close button shown in full screen, `Close` by default */
+  close: string;
 }
+
+export type CommandPaletteModalProps = Omit<
+  ModalProps,
+  'opened' | 'onClose' | 'children' | 'title' | 'classNames' | 'withCloseButton' | 'padding'
+>;
 
 export interface CommandPaletteProps {
   /** Whether the palette is open */
   opened: boolean;
-  /** Called when the palette should close: Escape, outside click or after running a command */
+  /** Called when the palette should close: Escape, outside click, the close button in full screen or after running a command */
   onClose: () => void;
   /** Commands to search and run */
   commands: PaletteCommand[];
@@ -41,6 +64,10 @@ export interface CommandPaletteProps {
   maxHeight?: number | string;
   /** Overrides of the default English labels */
   labels?: Partial<CommandPaletteLabels>;
+  /** Props passed to the Mantine `Modal`, for example `fullScreen`, `withinPortal` or `transitionProps`; `fullScreen` is on below 36em by default */
+  modalProps?: CommandPaletteModalProps;
+  /** Line under the results, separated by a rule, for example key hints such as `↑↓ to move · ↵ to run` */
+  footer?: React.ReactNode;
 }
 
 export const DEFAULT_COMMAND_PALETTE_LABELS: CommandPaletteLabels = {
@@ -48,6 +75,8 @@ export const DEFAULT_COMMAND_PALETTE_LABELS: CommandPaletteLabels = {
   search: 'Search commands',
   results: 'Commands',
   empty: 'No commands found',
+  title: 'Command palette',
+  close: 'Close',
 };
 
 function HighlightedLabel({ text, indices }: { text: string; indices: number[] }) {
@@ -77,14 +106,25 @@ export const CommandPalette = memo(function CommandPalette({
   onOpen,
   maxHeight = 400,
   labels,
+  modalProps,
+  footer,
 }: CommandPaletteProps) {
   const text = { ...DEFAULT_COMMAND_PALETTE_LABELS, ...labels };
   const baseId = useId();
   const listId = `${baseId}-list`;
-  const fullScreen = useMediaQuery('(max-width: 36em)') ?? false;
+  const narrow = useMediaQuery('(max-width: 36em)') ?? false;
+  const fullScreen = modalProps?.fullScreen ?? narrow;
   const [query, setQuery] = useState('');
+  const [wasOpened, setWasOpened] = useState(opened);
   const [activeIndex, setActiveIndex] = useState(-1);
   const viewportRef = useRef<HTMLDivElement>(null);
+
+  if (opened !== wasOpened) {
+    setWasOpened(opened);
+    if (opened) {
+      setQuery('');
+    }
+  }
 
   const toggleRef = useRef({ opened, onOpen, onClose });
   toggleRef.current = { opened, onOpen, onClose };
@@ -114,16 +154,16 @@ export const CommandPalette = memo(function CommandPalette({
   );
   const entries = useMemo(() => sections.flatMap((section) => section.entries), [sections]);
   const disabled = useMemo(() => entries.map((entry) => !!entry.command.disabled), [entries]);
+  const resultsKey = entries
+    .map((entry, index) => `${entry.key}${disabled[index] ? '!' : ''}`)
+    .join('\n');
+  const empty = entries.length === 0;
+  const [lastResultsKey, setLastResultsKey] = useState<string | null>(null);
 
-  useEffect(() => {
+  if (resultsKey !== lastResultsKey) {
+    setLastResultsKey(resultsKey);
     setActiveIndex(findEdgeEnabledIndex(disabled, 'first'));
-  }, [disabled]);
-
-  useEffect(() => {
-    if (!opened) {
-      setQuery('');
-    }
-  }, [opened]);
+  }
 
   const optionId = (index: number) => `${baseId}-option-${index}`;
 
@@ -178,13 +218,20 @@ export const CommandPalette = memo(function CommandPalette({
 
   return (
     <Modal
+      size="lg"
+      {...modalProps}
       opened={opened}
       onClose={onClose}
+      title={text.title}
       withCloseButton={false}
-      size="lg"
       fullScreen={fullScreen}
       padding={0}
-      classNames={{ inner: OVERLAY_INNER_CLASS, body: classes.body, content: classes.content }}
+      classNames={{
+        inner: OVERLAY_INNER_CLASS,
+        header: classes.header,
+        body: classes.body,
+        content: classes.content,
+      }}
     >
       <TextInput
         data-autofocus
@@ -195,38 +242,62 @@ export const CommandPalette = memo(function CommandPalette({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         leftSection={<IconSearch size={16} />}
+        rightSection={
+          fullScreen ? (
+            <CloseButton
+              className={classes.close}
+              aria-label={text.close}
+              onClick={onClose}
+              onMouseDown={(event: React.MouseEvent) => event.preventDefault()}
+            />
+          ) : empty ? null : (
+            <Kbd className={classes.enter} aria-hidden>
+              ↵
+            </Kbd>
+          )
+        }
+        rightSectionPointerEvents={fullScreen ? 'all' : 'none'}
+        mod={{ 'full-screen': fullScreen }}
         role="combobox"
         tabIndex={0}
         aria-label={text.search}
-        aria-expanded
-        aria-controls={listId}
+        aria-expanded={!empty}
+        aria-controls={empty ? undefined : listId}
         aria-autocomplete="list"
         aria-activedescendant={activeIndex === -1 ? undefined : optionId(activeIndex)}
-        classNames={{ root: classes.search, input: classes.searchInput }}
+        classNames={{
+          root: classes.search,
+          wrapper: classes.searchWrapper,
+          input: classes.searchInput,
+          section: classes.searchSection,
+        }}
       />
+      <Divider className={classes.rule} />
       <ScrollArea.Autosize
         mah={fullScreen ? undefined : maxHeight}
         viewportRef={viewportRef}
         className={classes.scroll}
+        classNames={{ content: classes.scrollContent }}
+        scrollbars="y"
         type="auto"
       >
-        {entries.length === 0 ? (
-          <Text size="sm" c="dimmed" ta="center" py="xl" px="md">
+        {empty ? (
+          <Text size="sm" c="dimmed" ta="center" py="xl" px="md" aria-hidden>
             {text.empty}
           </Text>
         ) : (
-          <Stack id={listId} role="listbox" aria-label={text.results} gap={2} p={rem(6)}>
+          <Stack id={listId} role="listbox" aria-label={text.results} className={classes.list}>
             {sections.map((section, sectionIndex) => {
               const labelId = `${baseId}-section-${sectionIndex}`;
               return (
                 <Stack
                   key={section.key}
-                  gap={2}
                   role="group"
                   aria-labelledby={section.label ? labelId : undefined}
+                  className={classes.group}
                 >
                   {section.label && (
-                    <Text id={labelId} size="xs" fw={500} c="dimmed" px="sm" pt="xs" pb={2}>
+                    <Text id={labelId} className={classes.groupLabel}>
                       {section.label}
                     </Text>
                   )}
@@ -245,11 +316,17 @@ export const CommandPalette = memo(function CommandPalette({
                         active={active}
                         disabled={command.disabled}
                         variant="light"
-                        className={classes.option}
+                        classNames={{
+                          root: classes.option,
+                          body: classes.optionBody,
+                          label: classes.optionLabel,
+                          description: classes.optionDescription,
+                          section: classes.optionSection,
+                        }}
                         leftSection={command.icon}
                         rightSection={
                           command.shortcut ? (
-                            <Box component="span" aria-hidden>
+                            <Box component="span" aria-hidden className={classes.shortcut}>
                               <ShortcutHint keys={command.shortcut} />
                             </Box>
                           ) : undefined
@@ -260,7 +337,7 @@ export const CommandPalette = memo(function CommandPalette({
                         }
                         description={
                           command.description ? (
-                            <Text component="span" size="xs" c="dimmed" truncate="end">
+                            <Text component="span" className={classes.description} truncate="end">
                               {command.description}
                             </Text>
                           ) : undefined
@@ -281,6 +358,15 @@ export const CommandPalette = memo(function CommandPalette({
           </Stack>
         )}
       </ScrollArea.Autosize>
+      {footer && (
+        <>
+          <Divider className={classes.rule} />
+          <Box className={classes.footer}>{footer}</Box>
+        </>
+      )}
+      <VisuallyHidden role="status" aria-live="polite">
+        {opened && empty ? text.empty : ''}
+      </VisuallyHidden>
     </Modal>
   );
 });

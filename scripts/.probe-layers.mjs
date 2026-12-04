@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const [slug, name] = process.argv.slice(2);
+const browser = await chromium.launch({ channel: 'chrome' });
+const page = await (await browser.newContext({ viewport: { width: 1200, height: 1600 } })).newPage();
+await page.goto(`https://www.affectui.com/components/${slug}`, { waitUntil: 'networkidle' });
+await page.waitForTimeout(1200);
+await page.evaluate(() => { document.querySelector('.stage').scrollIntoView({ block: 'center' }); const seen = new WeakSet(); for (const n of document.querySelectorAll('body *')) { const b = n.getBoundingClientRect(); if (b.width > 0 && b.height > 0 && n.checkVisibility({ visibilityProperty: true })) seen.add(n); } window.s = seen; });
+await page.locator(`.stage [aria-label="${name}"]`).first().click();
+await page.waitForTimeout(900);
+console.log(await page.evaluate(() => [...document.querySelectorAll('body *')].filter((n) => !window.s.has(n)).map((n) => { const b = n.getBoundingClientRect(); const p = getComputedStyle(n).position; return b.width > 0 && (p === 'absolute' || p === 'fixed') ? `${n.tagName}.${String(n.className).slice(0, 50)} ${p} ${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)} vis=${n.checkVisibility({ visibilityProperty: true, opacityProperty: true })} in=${!!n.closest('.stage')}` : null; }).filter(Boolean).join('\n')));
+await browser.close();

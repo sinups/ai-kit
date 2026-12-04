@@ -155,6 +155,7 @@ export function ImageLightbox({
         <Box
           role="dialog"
           aria-modal="true"
+          aria-label={currentImage.filename ?? labels.imageAlt}
           className={cx(classes.overlay, className)}
           style={style}
           onClick={onClose}

@@ -1,3 +1,243 @@
-.failed {
-  color: var(--ae-danger);
+.root.root[data-variant] {
+  height: var(--ae-task-status-pill-height, var(--button-height));
+  padding-inline-start: var(--ae-task-status-pill-padding-start, var(--button-padding-x));
+  padding-inline-end: var(--ae-task-status-pill-padding-end, var(--button-padding-x));
+  border-radius: var(--ae-task-status-pill-radius, var(--button-radius));
+  background-color: var(--ae-task-status-pill-bg, var(--button-bg));
+  box-shadow: var(--ae-task-status-pill-shadow, none);
+  color: var(--ae-task-status-pill-color, var(--button-color));
+  font-weight: var(--ae-task-status-pill-font-weight, var(--ae-button-quiet-font-weight, 400));
+  line-height: var(--ae-task-status-pill-line-height, var(--ae-line-height-xs));
+}
+
+.root.root[data-with-left-section] {
+  padding-inline-start: var(
+    --ae-task-status-pill-padding-start,
+    calc(var(--button-padding-x) / 1.5)
+  );
+}
+
+.root.root[data-chevron] {
+  padding-inline-end: var(--ae-task-status-pill-chevron-padding-end, var(--button-padding-x));
+}
+
+.root.badge[data-variant] {
+  height: var(--ae-task-status-pill-height, var(--badge-height));
+  padding-inline-start: var(--ae-task-status-pill-padding-start, var(--badge-padding-x));
+  padding-inline-end: var(--ae-task-status-pill-padding-end, var(--badge-padding-x));
+  border-radius: var(--ae-task-status-pill-radius, var(--badge-radius));
+  background-color: var(--ae-task-status-pill-badge-bg, var(--badge-bg));
+  box-shadow: var(--ae-task-status-pill-badge-shadow, none);
+  color: var(--ae-task-status-pill-color, var(--badge-color));
+  font-weight: var(--ae-task-status-pill-font-weight, 500);
+  line-height: var(--ae-task-status-pill-line-height, var(--badge-lh));
+}
+
+@media (hover: hover) {
+  .root.root[data-variant]:not(.badge):hover:where(:not(:disabled, [data-disabled])) {
+    background-color: var(
+      --ae-task-status-pill-hover-bg,
+      color-mix(in srgb, var(--button-color) 14%, transparent)
+    );
+  }
+}
+
+.root .section {
+  display: var(--ae-task-status-pill-loader-display, flex);
+}
+
+.parts {
+  display: var(--ae-task-status-pill-parts-display, inline);
+  align-items: center;
+  gap: var(--ae-task-status-pill-gap, 0);
+}
+
+.part {
+  display: var(--ae-task-status-pill-part-display, inline);
+  align-items: center;
+  gap: var(--ae-task-status-pill-part-gap, 0);
+}
+
+.part[data-kind='failed'] {
+  color: var(--ae-task-status-pill-failed-color, var(--ae-danger));
+}
+
+.count {
+  color: var(--ae-task-status-pill-count-color, inherit);
+  font-weight: var(--ae-task-status-pill-count-font-weight, inherit);
+  font-variant-numeric: var(--ae-task-status-pill-count-numeric, normal);
+
+  &[data-changed] {
+    animation: task-status-pill-roll var(--ae-task-status-pill-roll-duration, 0ms) var(--ae-ease)
+      backwards;
+  }
+}
+
+.counter {
+  position: relative;
+
+  .count {
+    display: inline-block;
+  }
+
+  &[data-previous]::before {
+    content: attr(data-previous) / '';
+    display: var(--ae-task-status-pill-roll-out-display, none);
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    opacity: 0;
+    color: var(--ae-task-status-pill-count-color, inherit);
+    font-weight: var(--ae-task-status-pill-count-font-weight, inherit);
+    font-variant-numeric: var(--ae-task-status-pill-count-numeric, normal);
+    animation: task-status-pill-roll-out var(--ae-task-status-pill-roll-duration, 0ms)
+      var(--ae-ease);
+  }
+}
+
+.separator {
+  color: var(--ae-task-status-pill-separator-color, inherit);
+}
+
+.mark {
+  display: var(--ae-task-status-pill-mark-display, none);
+  flex: none;
+  box-sizing: border-box;
+  width: rem(8px);
+  height: rem(8px);
+  border: rem(1.5px) solid var(--ae-fg-faint);
+  border-radius: 50%;
+
+  &[data-kind='running'] {
+    border-color: var(--ae-accent);
+  }
+
+  &[data-kind='failed'] {
+    width: rem(6px);
+    height: rem(6px);
+    margin-inline: rem(1px);
+    border-width: rem(3px);
+    border-color: var(--ae-danger);
+  }
+
+  &[data-kind='completed'],
+  &[data-kind='cancelled'] {
+    display: none;
+  }
+}
+
+.chevron {
+  display: var(--ae-task-status-pill-chevron-display, none);
+  flex: none;
+  width: rem(12px);
+  height: rem(12px);
+  margin-inline-start: var(--ae-task-status-pill-chevron-gap, 0);
+  color: var(--ae-icon-idle);
+  stroke-width: var(--ae-icon-stroke);
+  transition: transform 360ms var(--ae-ease);
+
+  .root[data-opened] & {
+    transform: rotate(180deg);
+  }
+}
+
+.root[data-compact] {
+  flex-shrink: 0;
+}
+
+.root[data-compact] .part:not([data-kind='failed']) .word {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .root.root[data-variant]:not(.badge) {
+    min-width: 0;
+    min-height: var(--ae-task-status-pill-touch-height, 0);
+    overflow: visible;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, rem(44px));
+      height: max(100%, rem(44px));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .root.root[data-variant] {
+    border-color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count[data-changed] {
+    animation: none;
+  }
+
+  .counter[data-previous]::before {
+    display: none;
+  }
+
+  .root .loader::after {
+    animation: none;
+  }
+
+  .chevron {
+    transition: none;
+  }
+}
+
+@keyframes task-status-pill-roll {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+
+@keyframes task-status-pill-roll-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-task-status-pill-height: var(--ae-control-height-sm);
+  --ae-task-status-pill-padding-start: rem(10px);
+  --ae-task-status-pill-padding-end: rem(10px);
+  --ae-task-status-pill-chevron-padding-end: rem(8px);
+  --ae-task-status-pill-radius: var(--ae-control-radius);
+  --ae-task-status-pill-bg: var(--ae-tool-bg);
+  --ae-task-status-pill-hover-bg: color-mix(in srgb, var(--ae-fg) 3%, var(--ae-tool-bg));
+  --ae-task-status-pill-shadow: var(--ae-card-shadow);
+  --ae-task-status-pill-badge-bg: var(--ae-chip-bg);
+  --ae-task-status-pill-badge-shadow: none;
+  --ae-task-status-pill-touch-height: rem(36px);
+  --ae-task-status-pill-color: var(--ae-fg-muted);
+  --ae-task-status-pill-font-weight: 400;
+  --ae-task-status-pill-line-height: var(--ae-line-height-xs);
+  --ae-task-status-pill-loader-display: none;
+  --ae-task-status-pill-parts-display: inline-flex;
+  --ae-task-status-pill-gap: rem(8px);
+  --ae-task-status-pill-part-display: inline-flex;
+  --ae-task-status-pill-part-gap: rem(4px);
+  --ae-task-status-pill-failed-color: var(--ae-fg-muted);
+  --ae-task-status-pill-count-color: var(--ae-fg);
+  --ae-task-status-pill-count-font-weight: 500;
+  --ae-task-status-pill-count-numeric: tabular-nums;
+  --ae-task-status-pill-roll-duration: 240ms;
+  --ae-task-status-pill-roll-out-display: block;
+  --ae-task-status-pill-separator-color: var(--ae-fg-faint);
+  --ae-task-status-pill-mark-display: inline-block;
+  --ae-task-status-pill-chevron-display: block;
+  --ae-task-status-pill-chevron-gap: rem(6px);
 }

@@ -1,0 +1,223 @@
+import type { ComponentDoc, ComponentExampleBlock } from '@/app/data/component-docs';
+import { CONFIG_EXTRA_COMPONENT_DOCS } from '@/app/data/component-docs-config';
+import { HELP_COMPONENT_DOCS } from '@/app/data/component-docs-sessions';
+import { SETTINGS_COMPONENT_DOCS } from '@/app/data/component-docs-workspace';
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from '@/app/data/units/types';
+
+function withExample(
+  base: ComponentDoc[],
+  name: string,
+  ...examples: ComponentExampleBlock[]
+): ComponentDoc[] {
+  const doc = base.find((item) => item.name === name);
+  return doc ? [{ ...doc, blocks: [...(doc.blocks ?? []), ...examples] }] : [];
+}
+
+export const docs: UnitDocs = [
+  ...withExample(
+    HELP_COMPONENT_DOCS,
+    'CommandsHelp',
+    {
+      type: 'example',
+      title: 'Without groups',
+      previewId: 'CommandsHelp/states',
+      code: `<CommandsHelp commands={commands} onCommandSelect={insertCommand} />`,
+    },
+    {
+      type: 'example',
+      title: 'Empty',
+      previewId: 'CommandsHelp/empty',
+      code: `<CommandsHelp
+  commands={[]}
+  labels={{ noResults: "No commands yet", noResultsDescription: "Connect a server to add some" }}
+/>`,
+    }
+  ),
+  ...withExample(
+    CONFIG_EXTRA_COMPONENT_DOCS,
+    'MemoryFileDetail',
+    {
+      type: 'example',
+      title: 'Editing: change the text and save to see a failed save',
+      previewId: 'MemoryFileDetail/states',
+      code: `<MemoryFileDetail
+  file={file}
+  editing={editing}
+  onEdit={() => setEditing(true)}
+  onCancelEdit={() => setEditing(false)}
+  onSave={async () => {
+    throw new Error("AGENTS.md is read-only on this machine");
+  }}
+  onSaved={() => setEditing(false)}
+/>`,
+    },
+    {
+      type: 'example',
+      title: 'An empty file',
+      previewId: 'MemoryFileDetail/empty',
+      code: `<MemoryFileDetail file={{ ...file, content: "" }} onOpenLocation={reveal} />`,
+    }
+  ),
+  ...withExample(SETTINGS_COMPONENT_DOCS, 'StatusPanel', {
+    type: 'example',
+    title: 'Nothing connected and a failing action',
+    previewId: 'StatusPanel/states',
+    code: `<StatusPanel
+  version="2.1.4"
+  model="Qwen 2.5 Coder 32B"
+  mcpServers={[]}
+  memoryFiles={[]}
+  actions={[
+    {
+      label: "Run doctor",
+      onClick: async () => {
+        throw new Error("Doctor could not reach the MCP registry");
+      },
+    },
+  ]}
+/>`,
+  }),
+];
+
+const KIT_THEME =
+  'Colors, radius and density follow the nearest `AiKitProvider`, in light and dark';
+
+export const guides: UnitGuides = {
+  CommandsHelp: {
+    accessibility: [
+      'The search field is labelled and has a labelled clear button; clearing the search returns focus to the field',
+      'Each group is a `role="group"` named after the group',
+      'With `onCommandSelect` commands are real buttons; without it they are plain text',
+      'The tab names carry the number of items, such as "Commands (8)"; the Modern look shows the number without brackets',
+    ],
+    responsive: [
+      'Fills its container; descriptions wrap and shortcut hints stay on the right',
+      'In the Modern look group titles are small uppercase labels, commands are plain monospace text without a chip, the description sits under the command at 12px and the shortcut hint takes its own column on the right; on touch screens the hints are hidden because there is no keyboard to press them on',
+      KIT_THEME,
+    ],
+  },
+  MemoryPanel: {
+    accessibility: [
+      'Files are a `listbox` labelled by `labels.list` and grouped by scope under labelled headings',
+      'Each row\'s actions button names the file, such as "File actions: ~/.agent/AGENTS.md"',
+      'Leaving the editor with unsaved changes asks for confirmation in a dialog',
+      'Edit moves focus into the editor; Save and Cancel return it to Edit',
+    ],
+    responsive: [
+      "List and detail sit side by side from 720 px of the panel's width (`breakpoint`); below that they stack with a Back button",
+      'Give the panel a height through `style` or its container – both panes scroll inside it',
+      'In the Modern look New file is a quiet text button and the detail pane uses the Modern `MemoryFileDetail` header',
+      KIT_THEME,
+    ],
+  },
+  MemoryFileDetail: {
+    accessibility: [
+      'The file name is a heading, and the scope is a text badge',
+      'The editor is a labelled `Textarea`; Save stays disabled until the content changes',
+      'When `editing` turns on, focus moves into the editor; when it turns off, focus returns to Edit unless the person has already moved it elsewhere',
+      'A failed save shows an `Alert` with the message under the editor; it is cleared the next time the editor opens',
+    ],
+    responsive: [
+      'Long names and paths wrap instead of overflowing; the editor grows with its content',
+      'In the Modern look the file icon sits in a small framed tile beside a 15px title, and the pane has more padding',
+      KIT_THEME,
+    ],
+    notesForAi: [
+      'The host owns edit mode: set `editing`, open it from `onEdit`, close it from `onCancelEdit` and `onSaved`',
+      'Each time `editing` turns on, the editor starts again from `file.content` and the previous save error is cleared – no `key` remount needed',
+      'Edit is shown only when both `onEdit` and `onSave` are passed',
+      'Use `onDirtyChange` to warn before people leave with unsaved changes',
+    ],
+  },
+  OutputStylePicker: {
+    responsive: [
+      "One column by default, two from 440 px and three from 760 px of the container's width",
+      'In the Modern look the cards have more padding and each sample sits in a quiet well with upright text instead of an italic quote with a side rule',
+      KIT_THEME,
+    ],
+  },
+  StatusPanel: {
+    responsive: [
+      "Labels sit beside values, 160 px wide; below 400 px of the panel's width they stack above them",
+      'Long paths wrap instead of overflowing',
+      'In the Modern look the title is 15px, version and paths are plain monospace text without a chip, and numbers use tabular figures',
+      KIT_THEME,
+    ],
+  },
+  AiKitThemeCustomizer: {
+    responsive: [
+      'Options wrap onto more lines in a narrow container',
+      'In the Modern look options are 28px pills with a hairline edge, the selected one is tinted, section labels are 13px regular and the title is 15px',
+      KIT_THEME,
+    ],
+  },
+  ChatLauncher: {
+    motion: [
+      'The panel scales and fades from its corner over 200 ms and closes over 150 ms; ease-out by default, the kit curve `--ae-ease` in the Modern look',
+      'The button shrinks slightly while pressed and its icon gives way to the close mark over 200 ms; in the Modern look both run on `--ae-ease`',
+      'Actions fan out one after another, or all at once with `actionsMotion="together"`; `pulse` and `iconAnimation` add looping effects on the closed button',
+      'With `prefers-reduced-motion` the panel, actions, pulse and icon animations switch instantly or stop',
+    ],
+    responsive: [
+      "The panel is `panelWidth` by `panelHeight`, never larger than the viewport, and opens full screen below `fullScreenBreakpoint` (520 px) or when it doesn't fit",
+      'In full screen inside a portal the page behind stops scrolling',
+      'In the Modern look the panel takes the dialog radius and shadow and a 15px title',
+      KIT_THEME,
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: 'CommandsHelp',
+      description:
+        'Modern look on the affectUI command menu: uppercase group labels, commands as plain monospace text, 12px descriptions, the shortcut in its own column and hidden on touch screens, tab counts without brackets. Clearing the search now returns focus to the search field',
+    },
+    {
+      name: 'MemoryFileDetail',
+      description:
+        'Modern look: the icon in a framed tile, a 15px title and roomier padding. Edit now moves focus into the editor and Save or Cancel return it to Edit; each time `editing` turns on, the editor starts from the file content and the last save error is cleared, without a remount',
+    },
+    {
+      name: 'MemoryPanel',
+      description:
+        'Modern look: New file is a quiet text button. The detail pane is no longer remounted when editing starts or ends, so focus returns to Edit after saving',
+    },
+    {
+      name: 'OutputStylePicker',
+      description: 'Modern look: roomier cards and samples in a quiet well with upright text',
+    },
+    {
+      name: 'StatusPanel',
+      description: 'Modern look: a 15px title, plain monospace version and paths, tabular numbers',
+    },
+    {
+      name: 'AiKitThemeCustomizer',
+      description:
+        'Modern look: 28px options with a hairline edge and a tinted selected option, 13px section labels and a 15px title',
+    },
+    {
+      name: 'ChatLauncher',
+      description:
+        'Modern look: the panel takes the dialog radius, shadow and the kit easing curve, the button press and icon swap run on the same curve, with a 15px title',
+    },
+  ],
+  components: [
+    'CommandsHelp',
+    'MemoryFileDetail',
+    'MemoryPanel',
+    'OutputStylePicker',
+    'StatusPanel',
+    'AiKitThemeCustomizer',
+    'ChatLauncher',
+  ],
+};
+
+export const heights: UnitHeights = {
+  'CommandsHelp/states': '320px',
+  'CommandsHelp/empty': '260px',
+  'MemoryFileDetail/states': '620px',
+  'MemoryFileDetail/empty': '290px',
+  'StatusPanel/states': '420px',
+};

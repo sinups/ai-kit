@@ -17,6 +17,7 @@ InputBar is the agent composer: multiline input, file attachments, suggestions, 
 - Editing a message that was already sent – use `EditMessageComposer`
 - Answering a question the agent asked inside a tool call – use `QuestionTool`, or pass `questionBar` to dock it above the field
 - A whole chat with list, header and composer wired together – use `AgentChat`
+- A single-line search or filter field – use a Mantine `TextInput`; the composer is for prompts that are sent
 
 ### Usage
 
@@ -36,7 +37,7 @@ export function Example() {
 
 ### Notes
 
-Collect prompts and attachments in the composer. Supports controlled mode (value/onChange), drag/paste handling, info bar, typing animation, multi-question navigation, and free-form toolbar slots (leftActions/rightActions) for composing model/mode pickers or any custom controls. `collapsible` turns the composer into one line while it is empty and not focused, and unfolds it on a click or a focus — a place to start a conversation that costs a single row on a landing page or next to a page of its own; `collapsedAction` replaces the button at the end of that line, `collapsedWidth` narrows it, and `onExpand` tells the host it opened. `glow` lights colour under the composer while the agent works — three soft bands that drift beneath the card, which turns translucent so they bleed through it; `glow="always"` keeps it burning, the colours are the `--ae-glow-1`…`--ae-glow-4` tokens, and `prefers-reduced-motion` stops the drift. The folded line is its own shape, not the usual composer: it takes `--ae-input-radius-collapsed` so it reads as a pill, keeps one filled button in the corner for both states, and springs open over `--ae-duration-unfold` with `--ae-ease-spring`. The folded line keeps the same field, so attachments, completions and history work the moment it unfolds.
+Collect prompts and attachments in the composer. Supports controlled mode (value/onChange), drag/paste handling, info bar, typing animation, multi-question navigation, and free-form toolbar slots (leftActions/rightActions) for composing model/mode pickers or any custom controls. `collapsible` turns the composer into one line while it is empty and not focused, and unfolds it on a click or a focus — a place to start a conversation that costs a single row on a landing page or next to a page of its own; `collapsedAction` replaces the button at the end of that line, `collapsedWidth` narrows it, and `onExpand` tells the host it opened. `glow` lights colour under the composer while the agent works — three soft bands that drift beneath the card, which turns translucent so they bleed through it; `glow="always"` keeps it burning, the colours are the `--ae-glow-1`…`--ae-glow-4` tokens, and `prefers-reduced-motion` stops the drift. The folded line is its own shape, not the usual composer: it takes `--ae-input-radius-collapsed` so it reads as a pill, keeps one filled button in the corner for both states, and springs open over `--ae-duration-unfold` with `--ae-ease-spring`. The folded line keeps the same field, so attachments, completions and history work the moment it unfolds. Messages typed while the agent answers go to `onQueue`; pass them back as `queuedMessages` and they stand above the field on one tray, the next one marked, four rows tall before the list scrolls. `disabled` turns off the field, the attach button and Send; Stop stays available. The field is named by its placeholder, or by `labels.message` when you set it. `footer` puts a tray under the field for the working folder, connected apps or any other context that belongs to the next message.
 
 ### Examples
 
@@ -47,6 +48,59 @@ Collect prompts and attachments in the composer. Supports controlled mode (value
   onSend={handleSend}
   status="ready"
   onStop={handleStop}
+/>
+```
+
+#### While the agent answers
+
+```tsx
+<InputBar
+  status="streaming"
+  onSend={handleSend}
+  onStop={handleStop}
+  onAttach={onAttach}
+/>
+```
+
+#### Long text: grows, then scrolls
+
+```tsx
+<InputBar
+  value={draft}
+  onChange={setDraft}
+  status="ready"
+  onSend={handleSend}
+  onStop={handleStop}
+  onAttach={onAttach}
+/>
+```
+
+#### Upload failed
+
+```tsx
+<InputBar
+  status="ready"
+  onSend={handleSend}
+  onStop={handleStop}
+  onAttach={onAttach}
+  attachedFiles={[
+    { id: "report", filename: "quarterly-report.pdf", size: 482000, status: "error", error: "Upload failed" },
+  ]}
+  onRetryFile={retry}
+  onRemoveFile={remove}
+/>
+```
+
+#### Disabled
+
+```tsx
+<InputBar
+  disabled
+  placeholder="Sign in to send messages"
+  status="ready"
+  onSend={handleSend}
+  onStop={handleStop}
+  onAttach={onAttach}
 />
 ```
 
@@ -133,6 +187,27 @@ Collect prompts and attachments in the composer. Supports controlled mode (value
     onClose: () => {},
     position: "bottom",
   }}
+/>
+```
+
+#### Footer tray
+
+```tsx
+<InputBar
+  onSend={handleSend}
+  status="ready"
+  onStop={handleStop}
+  onAttach={onAttach}
+  footer={
+    <Group gap={4} wrap="nowrap">
+      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" leftSection={<IconFolder size={14} />}>
+        Work in a folder
+      </Button>
+      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" leftSection={<IconPlug size={14} />}>
+        Connect apps
+      </Button>
+    </Group>
+  }
 />
 ```
 
@@ -296,6 +371,7 @@ const completions: CompletionSource[] = [
 | onExpand | `() => void` |  | Called when the collapsed composer unfolds |
 | leftActions | `React.ReactNode` |  | Content rendered on the left of the toolbar, next to the attachment button |
 | rightActions | `React.ReactNode` |  | Content rendered on the right of the toolbar, before the send button |
+| footer | `React.ReactNode` |  | Content of a tray under the field, for example the working folder or connected apps |
 | pasteCollapseThreshold | `PasteCollapseThreshold \| false` |  | Pastes at or above the threshold collapse into an attachment chip and are expanded again in `onSend`; `false` turns collapsing off. 10000 characters or 50 lines by default |
 | history | `string[]` |  | Previously sent prompts, oldest first: ArrowUp in an empty field or at the start of the text shows older ones, ArrowDown returns to the draft |
 | historySearchHotkey | `string \| null` | `'mod+R'` | Hotkey that opens the prompt history search over `history`, `mod+R` by default; `null` turns it off |
@@ -306,35 +382,44 @@ const completions: CompletionSource[] = [
 
 - Enter: Sends the message; while the agent answers it queues it when `onQueue` is set
 - Shift / Enter: Inserts a new line
-- ArrowUp / ArrowDown: With `history`: in an empty field or with the caret at the start, walks through older prompts and back to the draft
+- ArrowUp / ArrowDown: While the completion list is open: moves through the items. Otherwise, with `history`, in an empty field or with the caret at the start: walks through older prompts and back to the draft
 - Mod / R: Opens the prompt history search; the hotkey is `historySearchHotkey`, `null` turns it off
-- ArrowUp / ArrowDown: While the completion list is open: moves through the items
 - Enter / Tab: While the completion list is open: inserts the highlighted item
-- Escape: Closes the completion list for the current token
+- Escape: Closes the completion list for the current token; it does not stop the agent – wire Stop to your own shortcut if you need one
+- Enter / Space: On × of a queued message: removes it and moves focus to the next ×, the previous one, or back to the field
 
 ### Accessibility
 
-- The send button is a real button whose `aria-label` follows the state – `labels.send`, `labels.stop` or `labels.waitForUploads`
-- With `completions` the textarea carries `aria-haspopup="listbox"` and `aria-expanded`; keys pressed during IME composition are ignored
-- A collapsed composer makes its toolbar `inert`, so hidden controls are not reachable by Tab
-- Remove buttons of context chips, queued messages and pasted text have their own labels in `labels`
+- The field is named by `labels.message` when it is set, and by its placeholder otherwise
+- The send button is a real button whose `aria-label` follows the state – `labels.send`, `labels.stop` or `labels.waitForUploads`; with nothing to send it is `aria-disabled` and stays in the Tab order
+- With `completions` the field carries `aria-haspopup="listbox"`, `aria-expanded`, `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`, so the highlighted item is read while focus stays in the text; keys pressed during IME composition are ignored
+- Queued messages are a list named by `labels.queued`; their number is announced through a polite live region with `labels.queuedCount`. Removing one never drops focus on the page
+- `disabled` turns off the field, the attach button and Send; Stop stays available while the agent answers
+- A collapsed composer and a closed info bar are `inert`, so hidden controls are not reachable by Tab
+- Remove buttons of context chips, queued messages and pasted text have their own labels in `labels`; the focus ring of Send is round like the button
 
 ### Motion
 
-- The context and attachment row unfolds by animating its height; the info bar fades in over 150 ms
+- The context and attachment row unfolds by animating its height over 200 ms on `--ae-ease`; the info bar fades in over 150 ms
+- In the Modern look a new queued message rises 4 px and fades in over 260 ms (`--ae-input-queue-in-duration`); in Default it appears at once
+- Send fades between empty and ready over 150 ms; in the Modern look Stop scales in from 85 % over 220 ms and Send and the attach button press to 97 % over 120 ms on `--ae-ease` (`--ae-input-stop-in-duration`, `--ae-input-press-scale`)
 - With `collapsible`, the field widens and grows when focused, using `--ae-duration-unfold`
 - With `glow`, colored bands drift under the field while the agent works; `glow="always"` keeps them on
-- With `prefers-reduced-motion` the glow stops drifting and the unfold and width changes switch instantly
+- With `prefers-reduced-motion` nothing moves: the glow, the unfold, the width, the padding, the info bar, the context row, the queue, the press and the typing caret stand still; colors still change
 
 ### Responsive behavior
 
 - Centered and capped at `contentWidth`; pass `'100%'` for a full-width chat; `collapsedWidth` sets the width of the folded line
-- The textarea grows from one to five rows and then scrolls
+- The text grows from one to five rows and then scrolls; in the Modern look it starts at two rows and scrolls after four
+- On touch screens the toolbar stays one row: the attach and send buttons keep their size and answer in a 40 px area around them, pickers shrink and cut their labels before anything wraps
+- The queue grows to four messages and then scrolls inside its tray
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Pass `status` from `useChat()` and wire `onStop`; `onSend` receives `{ role: 'user', content }` with collapsed pastes already expanded
 - The host owns uploads: give `attachedImages`/`attachedFiles` a `status` of `uploading`, `done` or `error`; Send stays off while one uploads unless `blockSendWhileUploading` is `false`
+- For a queue keep the messages in state: append in `onQueue`, pass them as `queuedMessages`, drop one in `onRemoveQueued`, and send the first when the response finishes
 - `history` is oldest first; without `onHistorySearch` the built-in `PromptHistorySearch` dialog is used
 - A `/` completion trigger only fires at the start of a line; `items` can be an array or an async resolver of the query
+- Translate `labels.message`, `labels.queued`, `labels.queuedNext` and `labels.queuedCount` with the rest of the UI

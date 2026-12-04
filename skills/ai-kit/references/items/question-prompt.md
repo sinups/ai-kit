@@ -92,24 +92,33 @@ The form for one question the agent asks the user. `kind` is `single` (lettered 
 | labels | `Partial<QuestionPromptLabels>` |  | Overrides of the default English labels |
 | onSubmit (required) | `(answer: QuestionAnswer) => void` |  |  |
 | onSkip | `() => void` |  | Called when the skip button is pressed. When provided, `onSubmit` is NOT called for the skip. When omitted, skipping is reported as `onSubmit({ kind: 'skip' })`. |
+| autoFocus | `boolean` | `false` | Moves focus to the chosen option, or to the first answer control, when the prompt mounts. Set it for the question that replaces an answered one, so focus does not fall back to the page. |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 
-- Tab: Moves through the options, the custom answer, notes and the buttons
-- Enter / Space: On a lettered option: picks or toggles it
-- Space: With `control="checkbox"`: checks the focused box
+- Tab: Moves through the options, the text fields and the Skip and Send buttons
+- Enter / Space: Picks or toggles the focused option, or presses the focused button
+- A / B / C: With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer
+- ↑ / ↓: Move focus between the lettered options and the custom answer
+- Home / End: Move focus to the first or the last lettered option
+- Enter: In the custom answer: sends the answer when it is valid
+- mod / Enter: In the free-text answer and in the notes field: sends the answer; Enter alone adds a line
 
 ### Accessibility
 
-- Lettered options are buttons with `aria-pressed`; the letter badge and the pressed state both mark the choice
+- The question is a heading and the options are a group named by it; lettered options are buttons with `aria-pressed` and `aria-keyshortcuts`
 - `control="checkbox"` renders native radio buttons for `single` and checkboxes for `multi`
-- The notes field is labeled by its placeholder; the primary button stays disabled until the answer is valid
+- The custom answer is named by `customLabel` or `labels.customAnswer`, the free-text answer by the question, the notes field by its placeholder; the primary button stays disabled until the answer is valid
+- The free-text fields show a focus ring; pass `autoFocus` to the prompt that replaces an answered one so focus lands on its first answer control
+- On a touch screen the options, the fields and the buttons are at least 40px high
 
 ### Motion
 
-- Skip and Send shrink slightly while pressed; colors fade over 150 ms
+- The question and its answer controls fade in with the appear animation of the look when the prompt mounts
+- Skip and Send shrink to 98% for 120ms while pressed; colors fade over 150ms
+- With reduced motion the fade and the press are off
 
 ### Responsive behavior
 
@@ -120,5 +129,5 @@ The form for one question the agent asks the user. `kind` is `single` (lettered 
 
 - `onSubmit` gets `{ kind, selectedIds?, text?, notes? }`; a custom answer arrives as text
 - When there are more questions, advance `questionIndex` after `onSubmit`; the button reads `labels.next` until the last one
-- `initialAnswer` is read on mount only – give the prompt a `key` per question when you revisit answers
-- Without `onSkip`, Skip calls `onSubmit({ kind: 'skip' })`
+- `initialAnswer` is read on mount only – give the prompt a `key` per question when you revisit answers, and pass `autoFocus` to every prompt after the first
+- An option takes `recommended` for a `Recommended` chip and `description` for a second line; the question takes `description` for context

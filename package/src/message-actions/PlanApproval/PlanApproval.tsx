@@ -1,16 +1,6 @@
-import React, { memo, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Divider,
-  Group,
-  Menu,
-  Paper,
-  Spoiler,
-  Stack,
-  Text,
-  Textarea,
-} from '@mantine/core';
+import React, { memo, useEffect, useId, useRef, useState } from 'react';
+import { Alert, Box, Button, Group, Menu, Spoiler, Stack, Text, Textarea } from '@mantine/core';
+import { useElementSize } from '@mantine/hooks';
 import {
   IconAlertCircle,
   IconCheck,
@@ -21,7 +11,10 @@ import {
 } from '@tabler/icons-react';
 import { Markdown } from '../../Markdown/Markdown';
 import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
+import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
+import { Spinner } from '../../Spinner/Spinner';
 import type { Plan } from '../../tools/PlanTool';
+import { cx } from '../../utils/cx';
 import {
   getApproveModeLabel,
   getCollapsedPlanHeight,
@@ -33,23 +26,42 @@ import { usePendingActions } from '../../hooks/use-pending-actions';
 import classes from './PlanApproval.module.css';
 
 export interface PlanApprovalLabels {
+  /** Control that expands a long plan, `Show full plan` by default */
   showFull: string;
+  /** Control that collapses the plan again, `Show less` by default */
   showLess: string;
+  /** Shown instead of the plan text when `plan.summary` is empty, `No plan details provided.` by default */
   empty: string;
+  /** Main button, `Approve` by default */
   approve: string;
+  /** Button that opens the edits field and the button that sends it, `Approve with edits` by default */
   approveWithEdits: string;
+  /** Button that sends the feedback, `Reject` by default */
   reject: string;
+  /** Button that opens the feedback field, `Reject with feedback` by default */
   rejectWithFeedback: string;
+  /** Button that returns from a field to the three actions, `Back` by default */
   back: string;
+  /** Label of the edits field and of the quoted edits, `Edits to the plan` by default */
   editsLabel: string;
+  /** Placeholder of the edits field */
   editsPlaceholder: string;
+  /** Label of the feedback field and of the quoted feedback, `Why is the plan rejected?` by default */
   feedbackLabel: string;
+  /** Placeholder of the feedback field */
   feedbackPlaceholder: string;
+  /** Final state after Approve, `Approved` by default */
   approved: string;
+  /** Final state after Approve with edits, `Approved with edits` by default */
   approvedWithEdits: string;
+  /** Final state after Reject, `Rejected` by default */
   rejected: string;
+  /** Error shown when an action rejects without a message, `Could not send the decision` by default */
   error: string;
+  /** Accessible name of the button that opens the approval modes, `More approval options` by default */
   moreApproveOptions: string;
+  /** Announced to screen readers while an action is running, `Sending the decision` by default */
+  sending: string;
 }
 
 export const DEFAULT_PLAN_APPROVAL_LABELS: PlanApprovalLabels = {
@@ -70,14 +82,18 @@ export const DEFAULT_PLAN_APPROVAL_LABELS: PlanApprovalLabels = {
   rejected: 'Rejected',
   error: 'Could not send the decision',
   moreApproveOptions: 'More approval options',
+  sending: 'Sending the decision',
 };
 
 type Mode = 'idle' | 'edits' | 'reject';
+type NoteMode = Exclude<Mode, 'idle'>;
+
+const SLIDE_FALLBACK_MS = 400;
 
 export interface PlanApprovalProps {
   /** Plan in the same shape as `PlanTool`: `summary` is rendered as Markdown */
   plan: Plan;
-  /** Approves the plan as is, with the picked `approveOptions` value when options are set; buttons show a loader until the promise settles */
+  /** Approves the plan as is, with the picked `approveOptions` value when options are set; the button shows a spinner until the promise settles */
   onApprove: (mode?: string) => void | Promise<void>;
   /** Approval modes such as auto-accept edits; the approve button uses the first one and a menu offers all of them */
   approveOptions?: PlanApproveOption[];
@@ -97,6 +113,22 @@ export interface PlanApprovalProps {
   style?: React.CSSProperties;
 }
 
+function getDecisionLabel(
+  decision: PlanDecision,
+  labels: PlanApprovalLabels,
+  approveOptions: PlanApproveOption[] | undefined
+) {
+  const base =
+    decision.kind === 'approved'
+      ? labels.approved
+      : decision.kind === 'approved-with-edits'
+        ? labels.approvedWithEdits
+        : labels.rejected;
+  const modeLabel =
+    decision.kind === 'rejected' ? undefined : getApproveModeLabel(approveOptions, decision.mode);
+  return modeLabel ? `${base} · ${modeLabel}` : base;
+}
+
 /** Plan review card: collapsible Markdown plan with approve, approve with edits and reject with feedback */
 export const PlanApproval = memo(function PlanApproval({
   plan,
@@ -112,25 +144,75 @@ export const PlanApproval = memo(function PlanApproval({
 }: PlanApprovalProps) {
   const labels = { ...DEFAULT_PLAN_APPROVAL_LABELS, ...labelsProp };
   const [mode, setMode] = useState<Mode>('idle');
-  const [note, setNote] = useState('');
+  const [notes, setNotes] = useState<Record<NoteMode, string>>({ edits: '', reject: '' });
+  const [planExpanded, setPlanExpanded] = useState(false);
   const [internalDecision, setInternalDecision] = useState<PlanDecision | null>(null);
   const { isPending: actionPending, error, tryRun, clearError } = usePendingActions(labels.error);
   const decision = decisionProp === undefined ? internalDecision : decisionProp;
   const isPending = actionPending();
   const summary = plan.summary?.trim() ?? '';
+  const note = mode === 'idle' ? '' : notes[mode];
   const trimmedNote = note.trim();
+  const decisionLabel = decision ? getDecisionLabel(decision, labels, approveOptions) : '';
+  const titleId = useId();
+
+  const editsButtonRef = useRef<HTMLButtonElement>(null);
+  const rejectButtonRef = useRef<HTMLButtonElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const returnTo = useRef<NoteMode | null>(null);
+  const focusResult = useRef(false);
+
+  const { ref: footerRef, height: footerHeight } = useElementSize();
+  const footerKey = decision ? 'result' : mode;
+  const slideKey = `${footerKey}:${error ? 'error' : 'ok'}`;
+  const [shownSlideKey, setShownSlideKey] = useState(slideKey);
+  const [sliding, setSliding] = useState(false);
+  const [moved, setMoved] = useState(false);
+  if (shownSlideKey !== slideKey) {
+    setShownSlideKey(slideKey);
+    setSliding(true);
+    setMoved(true);
+  }
+
+  useEffect(() => {
+    if (!sliding) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setSliding(false), SLIDE_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [sliding, slideKey]);
+
+  useEffect(() => {
+    if (mode === 'idle' && returnTo.current) {
+      const target = returnTo.current === 'edits' ? editsButtonRef : rejectButtonRef;
+      returnTo.current = null;
+      target.current?.focus();
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    if (decision && focusResult.current) {
+      focusResult.current = false;
+      resultRef.current?.focus();
+    }
+  }, [decision]);
 
   const decide = async (next: PlanDecision, action: () => void | Promise<void>) => {
     const ok = await tryRun(next.kind, action, { exclusive: true });
     if (ok) {
+      focusResult.current = true;
+      returnTo.current = mode === 'idle' ? null : mode;
       setInternalDecision(next);
+      setNotes({ edits: '', reject: '' });
       setMode('idle');
     }
   };
 
   const switchMode = (next: Mode) => {
     clearError();
-    setNote('');
+    if (next === 'idle' && mode !== 'idle') {
+      returnTo.current = mode;
+    }
     setMode(next);
   };
 
@@ -140,12 +222,29 @@ export const PlanApproval = memo(function PlanApproval({
       () => (approveMode === undefined ? onApprove() : onApprove(approveMode))
     );
 
+  const submitNote = () => {
+    if (!trimmedNote) {
+      return;
+    }
+    if (mode === 'edits') {
+      decide({ kind: 'approved-with-edits', edits: trimmedNote }, () =>
+        onApproveWithEdits?.(trimmedNote)
+      );
+    } else if (mode === 'reject') {
+      decide({ kind: 'rejected', feedback: trimmedNote }, () => onReject?.(trimmedNote));
+    }
+  };
+
+  const approving = actionPending('approved');
+  const otherPending = isPending && !approving;
+
   const approveButton = (
     <Button
       size="xs"
-      leftSection={<IconCheck size={14} />}
-      loading={actionPending('approved')}
-      disabled={isPending}
+      classNames={{ root: classes.action }}
+      leftSection={approving ? <Spinner size={14} /> : <IconCheck size={14} aria-hidden />}
+      aria-disabled={approving || undefined}
+      disabled={otherPending}
       onClick={() => approve(approveOptions?.[0]?.value)}
     >
       {labels.approve}
@@ -156,20 +255,12 @@ export const PlanApproval = memo(function PlanApproval({
   if (decision) {
     const edits = decision.kind === 'approved-with-edits' ? decision.edits : undefined;
     const feedback = decision.kind === 'rejected' ? decision.feedback : undefined;
-    const modeLabel =
-      decision.kind === 'rejected' ? undefined : getApproveModeLabel(approveOptions, decision.mode);
-    const decisionLabel =
-      decision.kind === 'approved'
-        ? labels.approved
-        : decision.kind === 'approved-with-edits'
-          ? labels.approvedWithEdits
-          : labels.rejected;
     footer = (
-      <Stack gap="xs" role="status">
+      <Stack gap="xs" ref={resultRef} tabIndex={-1} role="status" className={classes.result}>
         <Group gap="xs">
           <StatusBadge
             status={decision.kind === 'rejected' ? 'error' : 'success'}
-            label={modeLabel ? `${decisionLabel} · ${modeLabel}` : decisionLabel}
+            label={decisionLabel}
           />
         </Group>
         {(edits || feedback) && (
@@ -186,6 +277,8 @@ export const PlanApproval = memo(function PlanApproval({
     );
   } else if (mode !== 'idle') {
     const isEdits = mode === 'edits';
+    const noteMode = mode;
+    const SubmitIcon = isEdits ? IconPencil : IconX;
     footer = (
       <Stack gap="xs">
         <Textarea
@@ -197,62 +290,60 @@ export const PlanApproval = memo(function PlanApproval({
           autoFocus
           value={note}
           readOnly={isPending}
-          onChange={(event) => setNote(event.currentTarget.value)}
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            setNotes((current) => ({ ...current, [noteMode]: value }));
+          }}
           onKeyDown={(event) => {
-            if (event.key === 'Escape' && !isPending) {
+            if (isPending) {
+              return;
+            }
+            if (event.key === 'Escape') {
               switchMode('idle');
+            } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+              event.preventDefault();
+              submitNote();
             }
           }}
         />
-        <Group gap="xs" justify="flex-end">
+        <Group justify="flex-end" className={classes.actions}>
           <Button
             size="xs"
-            variant="subtle"
-            color="gray"
+            variant="default"
+            classNames={{ root: cx(classes.action, classes.quiet) }}
             onClick={() => switchMode('idle')}
             disabled={isPending}
           >
             {labels.back}
           </Button>
-          {isEdits ? (
-            <Button
-              size="xs"
-              leftSection={<IconPencil size={14} />}
-              disabled={!trimmedNote}
-              loading={isPending}
-              onClick={() =>
-                decide({ kind: 'approved-with-edits', edits: trimmedNote }, () =>
-                  onApproveWithEdits?.(trimmedNote)
-                )
-              }
-            >
-              {labels.approveWithEdits}
-            </Button>
-          ) : (
-            <Button
-              size="xs"
-              color="var(--ae-danger-fill)"
-              leftSection={<IconX size={14} />}
-              disabled={!trimmedNote}
-              loading={isPending}
-              onClick={() =>
-                decide({ kind: 'rejected', feedback: trimmedNote }, () => onReject?.(trimmedNote))
-              }
-            >
-              {labels.reject}
-            </Button>
-          )}
+          <Button
+            size="xs"
+            classNames={{ root: classes.action }}
+            color={isEdits ? undefined : 'var(--ae-danger-fill)'}
+            leftSection={isPending ? <Spinner size={14} /> : <SubmitIcon size={14} aria-hidden />}
+            disabled={!trimmedNote}
+            aria-disabled={isPending || undefined}
+            onClick={submitNote}
+          >
+            {isEdits ? labels.approveWithEdits : labels.reject}
+          </Button>
         </Group>
       </Stack>
     );
   } else {
     footer = (
-      <Group gap="xs" justify="flex-end">
+      <Group
+        justify="flex-end"
+        className={classes.actions}
+        data-stack={onReject && onApproveWithEdits ? true : undefined}
+        data-split={approveOptions && approveOptions.length > 0 ? true : undefined}
+      >
         {onReject && (
           <Button
+            ref={rejectButtonRef}
             size="xs"
-            variant="subtle"
-            color="gray"
+            variant="default"
+            classNames={{ root: cx(classes.action, classes.quiet) }}
             onClick={() => switchMode('reject')}
             disabled={isPending}
           >
@@ -261,9 +352,10 @@ export const PlanApproval = memo(function PlanApproval({
         )}
         {onApproveWithEdits && (
           <Button
+            ref={editsButtonRef}
             size="xs"
-            variant="subtle"
-            color="gray"
+            variant="default"
+            classNames={{ root: cx(classes.action, classes.quiet) }}
             onClick={() => switchMode('edits')}
             disabled={isPending}
           >
@@ -271,17 +363,19 @@ export const PlanApproval = memo(function PlanApproval({
           </Button>
         )}
         {approveOptions && approveOptions.length > 0 ? (
-          <Button.Group>
+          <Button.Group className={classes.approveGroup}>
             {approveButton}
             <Menu position="bottom-end" disabled={isPending}>
               <Menu.Target>
                 <Button
                   size="xs"
                   px={6}
-                  disabled={isPending}
+                  classNames={{ root: classes.action }}
+                  disabled={otherPending}
+                  aria-disabled={approving || undefined}
                   aria-label={labels.moreApproveOptions}
                 >
-                  <IconChevronDown size={14} />
+                  <IconChevronDown size={14} aria-hidden />
                 </Button>
               </Menu.Target>
               <Menu.Dropdown>
@@ -306,25 +400,39 @@ export const PlanApproval = memo(function PlanApproval({
   }
 
   return (
-    <Paper withBorder radius="md" className={className} style={style}>
-      <Stack gap={4} px="md" pt="sm" pb="xs">
+    <Box
+      className={cx(classes.card, className)}
+      style={style}
+      role="group"
+      aria-labelledby={titleId}
+      aria-busy={isPending || undefined}
+    >
+      <div className={classes.header}>
         <Group gap={6} wrap="nowrap" c="dimmed">
-          <IconFileDescription size={14} aria-hidden />
-          <Text size="xs" c="dimmed" ff="monospace" truncate="end" miw={0}>
+          <IconFileDescription size={14} className={classes.metaIcon} aria-hidden />
+          <Text size="xs" c="dimmed" truncate="end" miw={0} className={classes.metaText}>
             {getPlanFileName(plan)}
           </Text>
         </Group>
-        <Text size="sm" fw={500}>
+        <Text component="h3" id={titleId} className={classes.title}>
           {plan.title}
         </Text>
-      </Stack>
-      <Stack gap={0} px="md" pb="sm">
+      </div>
+      <div className={classes.body}>
         {summary ? (
           <Spoiler
             maxHeight={getCollapsedPlanHeight(collapsedLines)}
             showLabel={labels.showFull}
             hideLabel={labels.showLess}
-            classNames={{ control: classes.spoilerControl }}
+            expanded={planExpanded}
+            onExpandedChange={setPlanExpanded}
+            transitionDuration={380}
+            data-open={planExpanded || undefined}
+            classNames={{
+              root: classes.spoiler,
+              content: classes.spoilerContent,
+              control: classes.spoilerControl,
+            }}
           >
             <Markdown content={summary} />
           </Spoiler>
@@ -333,17 +441,38 @@ export const PlanApproval = memo(function PlanApproval({
             {labels.empty}
           </Text>
         )}
-      </Stack>
-      <Divider />
-      <Stack gap="xs" p="sm">
-        {error && (
-          <Alert color="red" variant="light" p="xs" icon={<IconAlertCircle size={16} />}>
-            {error}
-          </Alert>
-        )}
-        {footer}
-      </Stack>
-    </Paper>
+      </div>
+      <div className={classes.footer}>
+        <div
+          className={classes.footerSlide}
+          data-sliding={sliding || undefined}
+          style={sliding && footerHeight > 0 ? { height: footerHeight } : undefined}
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && event.propertyName === 'height') {
+              setSliding(false);
+            }
+          }}
+        >
+          <div ref={footerRef} className={classes.footerContent}>
+            {error && (
+              <Alert
+                color="red"
+                variant="light"
+                p="xs"
+                className={moved ? classes.appear : undefined}
+                icon={<IconAlertCircle size={16} />}
+              >
+                {error}
+              </Alert>
+            )}
+            <div key={footerKey} className={moved ? classes.appear : undefined}>
+              {footer}
+            </div>
+          </div>
+        </div>
+      </div>
+      <VisuallyHiddenStatus>{isPending ? labels.sending : ''}</VisuallyHiddenStatus>
+    </Box>
   );
 });
 

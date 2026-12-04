@@ -1,12 +1,23 @@
 .root {
+  --send-button-idle-bg: var(--ae-muted);
+
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ae-control-height-md);
-  height: var(--ae-control-height-md);
-  border-radius: 50%;
-  background-color: var(--ae-muted);
+  width: var(--ae-input-control-size, var(--ae-control-height-md));
+  height: var(--ae-input-control-size, var(--ae-control-height-md));
+  border-radius: var(--ae-input-send-radius, 50%);
+  background-color: var(--ae-input-send-idle-bg, var(--send-button-idle-bg));
   cursor: default;
+  transition: background-color 150ms var(--ae-ease);
+
+  @mixin dark {
+    --send-button-idle-bg: alpha(var(--ae-fg), 0.12);
+  }
+
+  &[data-solid] {
+    border-radius: 50%;
+  }
 
   &[data-state='typing'],
   &[data-solid] {
@@ -15,13 +26,15 @@
   }
 
   &[data-state='streaming'] {
+    border-radius: 50%;
     background-color: var(--ae-fg);
     cursor: pointer;
   }
 }
 
 .icon {
-  color: var(--ae-icon-idle);
+  color: var(--ae-input-send-idle-color, var(--ae-icon-idle));
+  transition: color 150ms var(--ae-ease);
 
   .root[data-state='typing'] &,
   .root[data-solid] & {
@@ -30,5 +43,24 @@
 
   .root[data-state='streaming'] & {
     color: var(--ae-bg);
+    animation: send-button-stop-in var(--ae-input-stop-in-duration, 0ms) var(--ae-ease);
   }
+}
+
+@keyframes send-button-stop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-state='streaming'] .icon {
+    animation: none;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-input-send-idle-bg: var(--ae-row-selected-bg);
+  --ae-input-send-idle-color: var(--ae-fg-faint);
 }

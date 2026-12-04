@@ -1,5 +1,249 @@
-.scroll .text {
+.root .mark {
+  box-sizing: border-box;
+  width: var(--ae-thinking-tool-mark-size, rem(12px));
+  height: var(--ae-thinking-tool-mark-size, rem(12px));
+  padding: var(--ae-thinking-tool-mark-inset, 0);
+  overflow: visible;
+
+  & rect {
+    fill: var(--ae-accent);
+    translate: calc(var(--thinking-mark-column) * var(--ae-thinking-tool-mark-spread, 0px))
+      calc(var(--thinking-mark-row) * var(--ae-thinking-tool-mark-spread, 0px));
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 240ms var(--ae-ease);
+  }
+
+  &[data-active] rect {
+    animation: thinking-mark-twinkle 1.2s var(--ae-ease) infinite;
+    animation-delay: calc(var(--thinking-mark-diagonal) * 120ms);
+  }
+
+  &[data-settled] rect {
+    animation: thinking-mark-settle 420ms var(--ae-ease) both;
+    animation-delay: calc(var(--thinking-mark-diagonal) * 60ms);
+  }
+}
+
+.log {
+  padding-inline-start: var(--ae-thinking-tool-inset, 0);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-thinking-tool-step-gap, rem(6px));
+  margin: 0;
+  padding: var(--ae-thinking-tool-steps-padding, rem(6px) 0 rem(2px));
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  padding-inline-start: var(--ae-thinking-tool-step-indent, rem(20px));
+  animation: thinking-step-in 380ms var(--ae-ease) both;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--ae-thinking-tool-node-center, rem(6px)) - rem(0.5px));
+    top: var(--ae-thinking-tool-line-top, rem(14px));
+    bottom: var(--ae-thinking-tool-line-bottom, rem(-10px));
+    width: rem(1px);
+    background-color: var(--ae-thinking-tool-line-color, var(--ae-border));
+    transform-origin: top;
+    animation: thinking-line-draw var(--ae-thinking-tool-line-draw-duration, 0ms) var(--ae-ease)
+      both;
+  }
+
+  &:last-child::before {
+    display: none;
+  }
+}
+
+.log .steps .text {
+  --ae-markdown-text-color: var(--ae-thinking-tool-step-color, var(--ae-fg-muted));
+  --ae-markdown-line-height: var(--ae-thinking-tool-step-line-height, 1.625);
+
+  font-size: var(--ae-font-size-sm);
+  color: var(--ae-thinking-tool-step-color, var(--ae-fg-muted));
+  overflow-wrap: anywhere;
+
+  & strong {
+    color: inherit;
+    font-weight: 500;
+  }
+}
+
+.log .steps .step[data-active] .text {
+  --ae-markdown-text-color: var(--ae-thinking-tool-step-active-color, var(--ae-fg));
+
+  color: var(--ae-thinking-tool-step-active-color, var(--ae-fg));
+}
+
+.dot {
+  position: absolute;
+  inset-inline-start: var(--ae-thinking-tool-node-center, rem(6px));
+  top: rem(10px);
+  width: var(--ae-thinking-tool-dot-size, rem(6px));
+  height: var(--ae-thinking-tool-dot-size, rem(6px));
+  margin-inline-start: calc(var(--ae-thinking-tool-dot-size, rem(6px)) / -2);
+  margin-top: calc(var(--ae-thinking-tool-dot-size, rem(6px)) / -2);
+  border-radius: 50%;
+  background-color: var(--ae-thinking-tool-dot-color, var(--ae-fg-subtle));
+  transition: background-color 240ms var(--ae-ease);
+}
+
+.step[data-active] .dot {
+  width: var(--ae-thinking-tool-dot-active-size, rem(6px));
+  height: var(--ae-thinking-tool-dot-active-size, rem(6px));
+  margin-inline-start: calc(var(--ae-thinking-tool-dot-active-size, rem(6px)) / -2);
+  margin-top: calc(var(--ae-thinking-tool-dot-active-size, rem(6px)) / -2);
+  border-radius: var(--ae-thinking-tool-dot-active-radius, 50%);
+  background-color: var(--ae-accent);
+}
+
+.log[data-single] .step {
+  padding-inline-start: var(--ae-thinking-tool-single-indent, 0);
+}
+
+.log[data-single] .dot {
+  display: var(--ae-thinking-tool-finished-display, none);
+}
+
+.finished {
+  position: relative;
+  display: var(--ae-thinking-tool-finished-display, none);
+  align-items: center;
+  padding-inline-start: var(--ae-thinking-tool-step-indent, rem(20px));
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
-  color: var(--ae-fg-muted);
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.finishedMark {
+  position: absolute;
+  inset-inline-start: var(--ae-thinking-tool-node-center, rem(6px));
+  margin-inline-start: calc(var(--ae-thinking-tool-finished-mark-size, rem(14px)) / -2);
+  top: 50%;
+  margin-top: calc(var(--ae-thinking-tool-finished-mark-size, rem(14px)) / -2);
+
+  & svg {
+    width: var(--ae-thinking-tool-finished-mark-size, rem(14px));
+    height: var(--ae-thinking-tool-finished-mark-size, rem(14px));
+  }
+}
+
+.log[data-live] .finished {
+  display: none;
+}
+
+.log:not([data-live]) .step:last-child::before {
+  display: var(--ae-thinking-tool-finished-display, none);
+}
+
+@keyframes thinking-mark-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes thinking-mark-settle {
+  from {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes thinking-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+@keyframes thinking-line-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (forced-colors: active) {
+  .root .mark rect,
+  .step[data-active] .dot {
+    fill: CanvasText;
+    background-color: CanvasText;
+  }
+
+  .dot,
+  .step::before {
+    background-color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .mark rect,
+  .root .mark[data-active] rect,
+  .root .mark[data-settled] rect,
+  .step,
+  .step::before,
+  .dot {
+    transition: none;
+    animation: none;
+  }
+
+  .root .mark[data-active] rect {
+    opacity: 0.6;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-thinking-tool-inset: rem(8px);
+  --ae-thinking-tool-steps-padding: rem(4px) 0 rem(12px);
+  --ae-thinking-tool-step-gap: rem(12px);
+  --ae-thinking-tool-step-indent: rem(26px);
+  --ae-thinking-tool-single-indent: rem(26px);
+  --ae-thinking-tool-step-line-height: var(--ae-line-height-sm);
+  --ae-thinking-tool-step-active-color: var(--ae-fg-muted);
+  --ae-thinking-tool-node-center: rem(8px);
+  --ae-thinking-tool-dot-size: rem(5px);
+  --ae-thinking-tool-dot-color: var(--ae-fg-faint);
+  --ae-thinking-tool-dot-active-size: rem(6px);
+  --ae-thinking-tool-dot-active-radius: 25%;
+  --ae-thinking-tool-line-top: rem(18px);
+  --ae-thinking-tool-line-bottom: rem(-14px);
+  --ae-thinking-tool-line-color: var(--ae-divider);
+  --ae-thinking-tool-line-draw-duration: 420ms;
+  --ae-thinking-tool-mark-size: rem(16px);
+  --ae-thinking-tool-mark-inset: rem(2px);
+  --ae-thinking-tool-mark-spread: rem(0.5px);
+  --ae-thinking-tool-finished-mark-size: rem(16px);
+  --ae-thinking-tool-finished-display: flex;
+
+  &
+    .root:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-tool-row-base-min-height: rem(36px);
+    --ae-tool-row-base-padding-inline: rem(8px);
+    --ae-tool-row-base-gap: rem(10px);
+    --ae-tool-row-base-icon-size: rem(16px);
+    --ae-tool-row-base-chevron-size: rem(16px);
+    --ae-tool-row-base-chevron-stroke: 1.1;
+    --ae-tool-row-base-trigger-width: fit-content;
+    --ae-tool-row-base-chevron-opacity: 0;
+    --ae-tool-row-base-chevron-color: var(--ae-fg-subtle);
+    --ae-tool-row-base-chevron-hover-color: var(--ae-fg-muted);
+    --ae-tool-row-base-label-hover-opacity: 0.7;
+    --ae-tool-activity-font-size: var(--ae-font-size-sm);
+    --ae-tool-activity-color: var(--ae-fg-muted);
+  }
 }

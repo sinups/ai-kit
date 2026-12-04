@@ -14,14 +14,17 @@ export const DEFAULT_DURATION_UNITS: DurationUnits = {
 };
 
 export function formatElapsedTime(ms: number, units?: Partial<DurationUnits>): string {
-  if (ms < 1000) {
+  if (!Number.isFinite(ms) || ms < 1000) {
     return '';
   }
   return formatDuration(ms, units);
 }
 
-/** `1h 5m`, `2m 3s`, `45s`; under a second in milliseconds, `400ms` */
+/** `1h 5m`, `2m 3s`, `45s`; under a second in milliseconds, `400ms`; an empty string when `ms` is not a finite number */
 export function formatDuration(ms: number, units?: Partial<DurationUnits>): string {
+  if (!Number.isFinite(ms)) {
+    return '';
+  }
   const {
     hours: h,
     minutes: m,

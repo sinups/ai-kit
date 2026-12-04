@@ -7,13 +7,15 @@ import { NoticeBar, type NoticeBarAction } from './NoticeBar';
 export interface IdleReturnPromptLabels {
   /** `{duration}` is replaced, for example `3h` */
   title: string;
-  /** Shown when `tokens` is set, `{tokens}` is replaced, for example `180k` */
+  /** Shown when `tokens` is a positive number, `{tokens}` is replaced, for example `180k` */
   message: string;
-  /** Shown when `tokens` is not set */
+  /** Shown when `tokens` is not set, zero or not a number */
   messageWithoutTokens: string;
   continue: string;
   newChat: string;
   dontAskAgain: string;
+  /** Accessible label of the close button, shown when `onDismiss` is set */
+  close: string;
 }
 
 export interface IdleReturnPromptProps {
@@ -21,12 +23,14 @@ export interface IdleReturnPromptProps {
   awayMs: number;
   /** Size of the conversation in tokens */
   tokens?: number;
-  /** Keeps working in this conversation */
-  onContinue: () => void;
-  /** Starts a new chat carrying over the drafted message, the button is rendered only when set */
-  onNewChat?: () => void;
+  /** Keeps working in this conversation; return a promise to show the button as busy until it settles */
+  onContinue: () => void | Promise<unknown>;
+  /** Starts a new chat carrying over the drafted message, the button is rendered only when set; a returned promise keeps it busy */
+  onNewChat?: () => void | Promise<unknown>;
   /** Turns the prompt off, the button is rendered only when set */
-  onDontAskAgain?: () => void;
+  onDontAskAgain?: () => void | Promise<unknown>;
+  /** Hides the prompt without a choice: renders a close button and closes on Escape inside the prompt */
+  onDismiss?: () => void;
   /** Overrides of the default English labels */
   labels?: Partial<IdleReturnPromptLabels>;
   /** Class name added to the root element */
@@ -42,7 +46,12 @@ export const DEFAULT_IDLE_RETURN_PROMPT_LABELS: IdleReturnPromptLabels = {
   continue: 'Continue',
   newChat: 'New chat with this message',
   dontAskAgain: 'Stop asking',
+  close: 'Dismiss',
 };
+
+function hasTokenCount(tokens: number | undefined): tokens is number {
+  return tokens !== undefined && Number.isFinite(tokens) && tokens > 0;
+}
 
 /** Asks a returning user whether to keep a long conversation or start fresh */
 export const IdleReturnPrompt = memo(function IdleReturnPrompt({
@@ -51,15 +60,15 @@ export const IdleReturnPrompt = memo(function IdleReturnPrompt({
   onContinue,
   onNewChat,
   onDontAskAgain,
+  onDismiss,
   labels: labelsProp,
   className,
   style,
 }: IdleReturnPromptProps) {
   const labels = { ...DEFAULT_IDLE_RETURN_PROMPT_LABELS, ...labelsProp };
-  const message =
-    tokens === undefined
-      ? labels.messageWithoutTokens
-      : fillTemplate(labels.message, { tokens: formatTokens(tokens) });
+  const message = hasTokenCount(tokens)
+    ? fillTemplate(labels.message, { tokens: formatTokens(tokens) })
+    : labels.messageWithoutTokens;
 
   const actions: NoticeBarAction[] = [
     { label: labels.continue, onClick: onContinue, kind: 'primary' },
@@ -76,6 +85,8 @@ export const IdleReturnPrompt = memo(function IdleReturnPrompt({
       title={fillTemplate(labels.title, { duration: formatAwayDuration(awayMs) })}
       description={message}
       actions={actions}
+      onClose={onDismiss}
+      labels={{ close: labels.close }}
       className={className}
       style={style}
     />

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import React from 'react';
 import { render, screen } from '@mantine-tests/core';
 import { act } from '@testing-library/react';
@@ -66,5 +68,43 @@ describe('ErrorMessage/ErrorMessage', () => {
     expect(screen.getByText(/at frame 9$/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Show less' }));
     expect(screen.queryByText(/at frame 9/)).not.toBeInTheDocument();
+  });
+
+  it('breaks a long unbroken message of a row at any point, collapsible or not', () => {
+    const css = readFileSync(join(__dirname, 'ErrorMessage.module.css'), 'utf8');
+    const row = css.slice(css.indexOf(".card[data-layout='row']"), css.indexOf('.mark {'));
+    const message = row.slice(row.indexOf('& .message {'));
+    expect(message.slice(0, message.indexOf('}'))).toContain('overflow-wrap: anywhere');
+    expect(css.slice(css.indexOf('.rowText {'))).toMatch(/min-width: 0/);
+  });
+
+  it('shows a row without a title: a mark, the message and the retry button', async () => {
+    const onRetry = jest.fn();
+    const { container } = render(
+      <ErrorMessage layout="row" title="Ignored" message="Timed out" onRetry={onRetry} />
+    );
+    expect(screen.queryByText('Ignored')).not.toBeInTheDocument();
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+    expect(screen.getByText('Timed out')).toBeInTheDocument();
+    expect(container.querySelector('[data-layout="row"] > svg')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips an invalid reset time instead of failing to render', () => {
+    render(<ErrorMessage variant="warning" message="Limit reached" resetsAt={Number.NaN} />);
+    expect(screen.getByText('Limit reached')).toBeInTheDocument();
+    expect(screen.queryByText(/Available again/)).not.toBeInTheDocument();
+  });
+
+  it('keeps a 40px retry button of the card on touch screens', () => {
+    const css = readFileSync(join(__dirname, 'ErrorMessage.module.css'), 'utf8');
+    const rule = css.slice(css.indexOf('.footer .retry {'));
+    expect(rule.slice(0, rule.indexOf('}\n}'))).toMatch(
+      /pointer: coarse\)\s*{\s*min-height: rem\(40px\)/
+    );
   });
 });

@@ -95,6 +95,7 @@ Show the problems found while validating settings files. Errors are grouped by `
 ### Responsive behavior
 
 - Long file names are cut from the start, so the file name stays visible; the full path is in `title`
+- Modern: each file is a card with the kit card shadow instead of a bordered box, rows are split by the theme hairline, and the counter next to the file name is a neutral chip; the severity stays on each row's icon
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -1,0 +1,54 @@
+.title {
+  font-size: var(--ae-model-settings-title-font-size, inherit);
+  letter-spacing: var(--ae-model-settings-title-letter-spacing, inherit);
+  text-transform: var(--ae-model-settings-title-transform, inherit);
+  color: var(--ae-model-settings-title-color, inherit);
+}
+
+.navIcon {
+  color: var(--ae-model-settings-nav-icon-color, currentColor);
+}
+
+.sectionTitle {
+  display: block;
+  font-size: var(--ae-model-settings-section-title-font-size, inherit);
+  line-height: var(--ae-model-settings-section-title-line-height, inherit);
+  color: var(--ae-model-settings-section-title-color, inherit);
+}
+
+.sectionDescription,
+.rowDescription {
+  display: block;
+  line-height: var(--ae-model-settings-description-line-height, inherit);
+}
+
+.rule {
+  margin-block: var(--ae-model-settings-rule-gap, 0);
+  border-top-width: var(--ae-model-settings-rule-width, var(--divider-size));
+}
+
+.headerRule {
+  display: var(--ae-model-settings-header-rule-display, none);
+  margin-block: 0 var(--ae-model-settings-rule-gap, 0);
+  border-top-width: var(--ae-model-settings-rule-width, var(--divider-size));
+}
+
+:global(.ae-kit) :is(.rule, .headerRule)[data-orientation] {
+  border-color: var(--ae-model-settings-rule-color, var(--ae-border));
+}
+
+:global(.ae-look-modern) {
+  --ae-model-settings-title-font-size: var(--ae-eyebrow-font-size);
+  --ae-model-settings-title-letter-spacing: var(--ae-eyebrow-letter-spacing);
+  --ae-model-settings-title-transform: var(--ae-eyebrow-transform);
+  --ae-model-settings-title-color: var(--ae-fg-muted);
+  --ae-model-settings-nav-icon-color: var(--ae-icon-idle);
+  --ae-model-settings-section-title-font-size: rem(15px);
+  --ae-model-settings-section-title-line-height: rem(24px);
+  --ae-model-settings-section-title-color: var(--ae-fg);
+  --ae-model-settings-description-line-height: var(--ae-line-height-xs);
+  --ae-model-settings-rule-gap: rem(6px);
+  --ae-model-settings-rule-width: var(--ae-divider-width);
+  --ae-model-settings-rule-color: var(--ae-divider);
+  --ae-model-settings-header-rule-display: block;
+}

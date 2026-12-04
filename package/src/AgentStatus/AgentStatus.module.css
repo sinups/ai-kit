@@ -1,17 +1,25 @@
 .root {
+  --agent-status-muted: var(
+    --ae-agent-status-muted-color,
+    light-dark(var(--ae-fg-muted), color-mix(in srgb, var(--ae-fg-muted) 70%, var(--ae-fg)))
+  );
+
   display: flex;
   align-items: center;
   gap: rem(8px);
+  min-width: 0;
+  max-width: 100%;
   min-height: var(--ae-status-row-height);
   padding-inline: 0;
   border: rem(1px) solid transparent;
   border-radius: var(--ae-notice-radius);
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
-  color: var(--ae-fg-muted);
+  letter-spacing: var(--ae-agent-status-letter-spacing, normal);
+  color: var(--agent-status-muted);
   transition:
-    color 2s ease,
-    background-color 300ms ease;
+    color 150ms ease,
+    background-color 150ms ease;
 
   /* The waiting hint is a notice, not a failure: a plate the reader can act on, never red text. */
   &[data-stalled] {
@@ -31,21 +39,275 @@
   color: var(--ae-warning);
 }
 
+.root > :not(.status, .tokens) {
+  flex-shrink: 0;
+}
+
+@media (pointer: coarse) {
+  .root > :not(.status, .meta, .icon, .noticeIcon) {
+    margin-block: calc((var(--ae-status-row-height) - rem(2px) - rem(40px)) / 2);
+  }
+}
+
+.root[data-variant='pill'] {
+  display: inline-flex;
+  gap: rem(6px);
+  max-width: 100%;
+  min-height: rem(32px);
+  padding: 0 rem(10px) 0 rem(8px);
+  border-color: var(--ae-card-border);
+  border-radius: var(--ae-agent-status-pill-radius, var(--ae-control-radius));
+  background-color: var(--ae-agent-status-pill-bg, var(--ae-bg));
+  box-shadow: var(--ae-card-shadow);
+}
+
+.root[data-size='sm'] {
+  gap: rem(5px);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+
+  & .icon {
+    width: rem(14px);
+    height: rem(14px);
+  }
+}
+
+.root[data-variant='pill'][data-size='sm'] {
+  min-height: rem(26px);
+  padding: 0 rem(8px) 0 rem(6px);
+}
+
+.root[data-variant='pill'][data-stalled] {
+  border-color: var(--ae-warning-border);
+  background-color: var(--ae-warning-bg);
+}
+
+.icon {
+  position: relative;
+  flex: none;
+  width: rem(16px);
+  height: rem(16px);
+
+  & svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition:
+      opacity 240ms var(--ae-ease),
+      transform 420ms var(--ae-ease);
+  }
+}
+
+.spinner line {
+  stroke: var(--ae-accent);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.2;
+  animation: agent-status-ray 800ms linear infinite;
+}
+
+.check {
+  opacity: 0;
+  transform: scale(0.6);
+  fill: none;
+  stroke: var(--ae-accent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+}
+
+.icon[data-done] {
+  & .spinner {
+    opacity: 0;
+    transform: scale(0.6) rotate(-45deg);
+  }
+
+  & .check {
+    opacity: 1;
+    transform: none;
+  }
+
+  & .check path {
+    animation: agent-status-draw 360ms var(--ae-ease) 120ms forwards;
+  }
+}
+
+.status {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.text {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 460ms var(--ae-ease);
+}
+
 .label {
+  display: block;
   font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text > .label {
+  flex: none;
+}
+
+.label > .shine {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text[data-gliding] :is(.label, .label > .shine) {
+  text-overflow: clip;
+}
+
+.labelOut {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  animation: agent-status-out 320ms var(--ae-ease) both;
+}
+
+.labelIn {
+  animation: agent-status-in 460ms var(--ae-ease) both;
+}
+
+.shine {
+  font-weight: inherit;
+}
+
+.root[data-done] .label {
+  color: var(--ae-fg);
+  transition: color 240ms var(--ae-ease);
+}
+
+@keyframes agent-status-ray {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes agent-status-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes agent-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+    filter: blur(rem(3px));
+  }
+}
+
+@keyframes agent-status-out {
+  to {
+    opacity: 0;
+    transform: translateY(-70%);
+    filter: blur(rem(3px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon svg,
+  .text {
+    transition: none;
+  }
+
+  .spinner line,
+  .labelIn,
+  .labelOut {
+    animation: none;
+  }
+
+  .spinner line {
+    opacity: 0.6;
+  }
+
+  .labelOut {
+    display: none;
+  }
+
+  .icon[data-done] .check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .meta {
-  display: inline-flex;
-  align-items: center;
-  gap: rem(6px);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   font-variant-numeric: tabular-nums;
-  color: var(--ae-fg-subtle);
+  white-space: nowrap;
+  color: var(--agent-status-muted);
+}
+
+.root[data-stalled] :is(.meta, .stop) {
+  color: var(--ae-agent-status-muted-color, var(--ae-fg));
+}
+
+.tokens {
+  display: flex;
+  flex: 0 1000 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: var(--ae-line-height-xs);
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    height: 100%;
+  }
+}
+
+.elapsed + .tokens {
+  margin-inline-start: rem(-2px);
+}
+
+.root[data-variant='pill'] .elapsed + .tokens,
+.root[data-size='sm'] .elapsed + .tokens {
+  margin-inline-start: 0;
+}
+
+.separator {
+  margin-inline-end: rem(6px);
 }
 
 .stop {
   margin-inline-start: auto;
-  color: var(--ae-fg-muted);
+  color: var(--agent-status-muted);
+}
+
+:global(.ae-look-modern) {
+  --ae-agent-status-letter-spacing: -0.003em;
+  --ae-agent-status-muted-color: var(--ae-fg-muted);
+  --ae-agent-status-pill-radius: var(--ae-field-radius);
+  --ae-agent-status-pill-bg: var(--ae-tool-bg);
+
+  @mixin dark {
+    --ae-agent-status-pill-bg: transparent;
+  }
 }

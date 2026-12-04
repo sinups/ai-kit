@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
-import { Code, Stack } from '@mantine/core';
+import { Code, Group, Stack, Text as Caption } from '@mantine/core';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../_stories/WidthFrame';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import type { QuestionAnswer, QuestionConfig } from './QuestionPrompt';
 import { QuestionTool, QuestionToolPart } from './QuestionTool';
 
@@ -499,3 +500,88 @@ export const ReviewFlow = {
     await expect(canvas.queryByText('Check your answers')).not.toBeInTheDocument();
   },
 };
+
+const LOOK_QUESTIONS: QuestionConfig[] = [
+  {
+    kind: 'single',
+    title: 'Which direction should I take for the session store?',
+    description: 'The service keeps sessions in memory today and loses them on every deploy',
+    options: [
+      {
+        id: 'patch',
+        label: 'Small patch',
+        description: 'Move sessions to Redis and keep the current API',
+        recommended: true,
+      },
+      {
+        id: 'refactor',
+        label: 'Full refactor',
+        description: 'Replace the session layer with signed tokens across every service',
+      },
+      { id: 'later', label: 'Leave it for now' },
+    ],
+    allowCustom: true,
+    customPlaceholder: 'Something else…',
+  },
+  {
+    kind: 'multi',
+    title: 'Which environments should get the migration?',
+    options: [
+      { id: 'dev', label: 'Development' },
+      { id: 'staging', label: 'Staging' },
+      { id: 'prod', label: 'Production', description: 'Needs a maintenance window' },
+    ],
+  },
+  { kind: 'text', title: 'Anything else I should know?', allowNotes: true },
+];
+
+function lookPart(id: string, input: Partial<NonNullable<QuestionToolPart['input']>> = {}) {
+  return {
+    type: 'tool-AskUserQuestion',
+    toolCallId: id,
+    state: 'input-available',
+    input: { questions: LOOK_QUESTIONS, ...input },
+  } satisfies QuestionToolPart;
+}
+
+function LookColumn({ look }: { look: 'default' | 'modern' }) {
+  return (
+    <AiKitProvider look={look}>
+      <Stack gap={16} w={420} maw="100%">
+        <Caption size="xs" fw={500}>
+          {look}
+        </Caption>
+        <QuestionTool part={lookPart(`${look}-single`)} />
+        <QuestionTool part={lookPart(`${look}-multi`, { questionIndex: 2 })} />
+        <QuestionTool part={lookPart(`${look}-text`, { questionIndex: 3 })} />
+        <QuestionTool part={lookPart(`${look}-review`, { review: true })} />
+        <QuestionTool
+          part={{
+            ...lookPart(`${look}-answered`),
+            output: {
+              answers: {
+                1: { kind: 'single', selectedIds: ['patch'] },
+                2: { kind: 'multi', selectedIds: ['dev', 'staging'] },
+                3: { kind: 'skip' },
+              },
+            },
+          }}
+        />
+        <QuestionTool
+          part={lookPart(`${look}-boxes`, {
+            questions: [{ ...LOOK_QUESTIONS[1], control: 'checkbox' }],
+          })}
+        />
+      </Stack>
+    </AiKitProvider>
+  );
+}
+
+export function Looks() {
+  return (
+    <Group p={24} gap={32} align="flex-start">
+      <LookColumn look="default" />
+      <LookColumn look="modern" />
+    </Group>
+  );
+}

@@ -1,12 +1,24 @@
 import React, { memo, useState } from 'react';
-import { Alert, Badge, Box, Button, Checkbox, Group, Paper, Stack, Text } from '@mantine/core';
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Checkbox,
+  Divider,
+  Group,
+  Paper,
+  Stack,
+  Text,
+} from '@mantine/core';
 import { IconAlertCircle, IconCheck, IconX } from '@tabler/icons-react';
 import { usePendingActions } from '../hooks/use-pending-actions';
 import { EntityListItem } from '../primitives/EntityList/EntityListItem';
 import { getMcpServerTarget } from './mcp-server';
-import classes from './Mcp.module.css';
+import classes from './McpDiscoveredServers.module.css';
 import { MCP_TRANSPORT_LABELS, McpTransportIcon } from './McpTransportIcon';
 import type { McpDiscoveredServer, McpTransport } from './types';
+import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
 
 export type McpDiscoveredServersLabels = {
@@ -93,10 +105,10 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
     });
 
   return (
-    <Paper withBorder radius="md" p="sm" className={className} style={style}>
-      <Stack gap="sm">
-        <Stack gap={2}>
-          <Text size="sm" fw={500}>
+    <Paper withBorder radius="md" className={cx(classes.card, className)} style={style}>
+      <Stack gap="sm" className={classes.body}>
+        <Stack gap={2} className={classes.head}>
+          <Text size="sm" fw={500} className={classes.title}>
             {fillTemplate(labels.title, { count: servers.length })}
           </Text>
           <Text size="xs" c="dimmed">
@@ -104,76 +116,85 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
           </Text>
         </Stack>
 
+        <Divider className={classes.rule} />
+
         {action.error && (
-          <Alert
-            color="red"
-            variant="light"
-            icon={<IconAlertCircle size={16} />}
-            withCloseButton
-            closeButtonLabel={labels.dismiss}
-            onClose={() => action.clearError()}
-          >
-            {action.error}
-          </Alert>
+          <Box className={classes.notice}>
+            <Alert
+              color="red"
+              variant="light"
+              icon={<IconAlertCircle size={16} />}
+              withCloseButton
+              closeButtonLabel={labels.dismiss}
+              onClose={() => action.clearError()}
+            >
+              {action.error}
+            </Alert>
+          </Box>
         )}
 
-        <Checkbox
-          size="xs"
-          label={labels.selectAll}
-          checked={allSelected}
-          indeterminate={selectedIds.length > 0 && !allSelected}
-          disabled={pending}
-          onChange={() =>
-            setDeselected(allSelected ? new Set(servers.map((server) => server.id)) : new Set())
-          }
-          px="sm"
-        />
+        <Stack gap="sm" className={classes.list}>
+          <Checkbox
+            size="xs"
+            label={labels.selectAll}
+            checked={allSelected}
+            indeterminate={selectedIds.length > 0 && !allSelected}
+            disabled={pending}
+            onChange={() =>
+              setDeselected(allSelected ? new Set(servers.map((server) => server.id)) : new Set())
+            }
+            px="sm"
+          />
 
-        <Stack
-          gap={4}
-          role="group"
-          aria-label={fillTemplate(labels.title, { count: servers.length })}
-        >
-          {servers.map((server) => (
-            <Group key={server.id} gap={0} wrap="nowrap" align="center">
-              <Checkbox
-                size="xs"
-                px="sm"
-                aria-label={server.name}
-                checked={!deselected.has(server.id)}
-                disabled={pending}
-                onChange={() => toggle(server.id)}
-              />
-              <Box className={classes.header} flex={1}>
-                <EntityListItem
-                  title={server.name}
-                  icon={<McpTransportIcon transport={server.transport} />}
-                  badges={
-                    <Badge size="xs" variant="light" color="gray">
-                      {labels.transports[server.transport]}
-                    </Badge>
-                  }
-                  description={
-                    <>
-                      <span>{getMcpServerTarget(server)}</span>
-                      <br />
-                      <span>{server.source}</span>
-                    </>
-                  }
-                  descriptionLines={2}
-                  disabled={pending}
-                  onClick={() => toggle(server.id)}
-                />
-              </Box>
-            </Group>
-          ))}
+          <Stack
+            gap={4}
+            role="group"
+            aria-label={fillTemplate(labels.title, { count: servers.length })}
+          >
+            {servers.map((server) => (
+              <Group key={server.id} gap={0} wrap="nowrap" align="center">
+                <Box component="label" px="sm" className={classes.check}>
+                  <Checkbox
+                    size="xs"
+                    aria-label={server.name}
+                    checked={!deselected.has(server.id)}
+                    disabled={pending}
+                    onChange={() => toggle(server.id)}
+                  />
+                </Box>
+                <Box className={classes.header} flex={1}>
+                  <EntityListItem
+                    title={server.name}
+                    icon={<McpTransportIcon transport={server.transport} />}
+                    badges={
+                      <Badge size="xs" variant="light" color="gray">
+                        {labels.transports[server.transport]}
+                      </Badge>
+                    }
+                    description={
+                      <>
+                        <span>{getMcpServerTarget(server)}</span>
+                        <br />
+                        <span>{server.source}</span>
+                      </>
+                    }
+                    descriptionLines={2}
+                    disabled={pending}
+                    onClick={() => toggle(server.id)}
+                  />
+                </Box>
+              </Group>
+            ))}
+          </Stack>
         </Stack>
 
-        <Group justify="space-between" wrap="nowrap" gap="xs">
-          <Text size="xs" c="dimmed">
+        <Divider className={classes.rule} />
+
+        <Group justify="space-between" wrap="wrap" gap="xs" className={classes.foot}>
+          <Text size="xs" c="dimmed" aria-live="polite" className={classes.count}>
             {fillTemplate(labels.selected, { count: selectedIds.length })}
           </Text>
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs" wrap="nowrap" className={classes.actions}>
             {onReject && (
               <Button
                 size="xs"

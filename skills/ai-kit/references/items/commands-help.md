@@ -69,6 +69,21 @@ export function Example() {
 }
 ```
 
+#### Without groups
+
+```tsx
+<CommandsHelp commands={commands} onCommandSelect={insertCommand} />
+```
+
+#### Empty
+
+```tsx
+<CommandsHelp
+  commands={[]}
+  labels={{ noResults: "No commands yet", noResultsDescription: "Connect a server to add some" }}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -88,9 +103,10 @@ export function Example() {
 
 ### Accessibility
 
-- The search field is labelled and has a labelled clear button
+- The search field is labelled and has a labelled clear button; clearing the search returns focus to the field
 - Each group is a `role="group"` named after the group
 - With `onCommandSelect` commands are real buttons; without it they are plain text
+- The tab names carry the number of items, such as "Commands (8)"; the Modern look shows the number without brackets
 
 ### Motion
 
@@ -99,6 +115,7 @@ export function Example() {
 ### Responsive behavior
 
 - Fills its container; descriptions wrap and shortcut hints stay on the right
+- In the Modern look group titles are small uppercase labels, commands are plain monospace text without a chip, the description sits under the command at 12px and the shortcut hint takes its own column on the right; on touch screens the hints are hidden because there is no keyboard to press them on
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

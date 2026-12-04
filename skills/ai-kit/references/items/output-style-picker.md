@@ -86,6 +86,7 @@ Choose how the agent writes its answers. Each style is a radio card with its nam
 ### Responsive behavior
 
 - One column by default, two from 440 px and three from 760 px of the container's width
+- In the Modern look the cards have more padding and each sample sits in a quiet well with upright text instead of an italic quote with a side rule
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

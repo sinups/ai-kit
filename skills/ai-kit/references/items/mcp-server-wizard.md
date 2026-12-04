@@ -36,7 +36,7 @@ export function Example() {
 
 ### Notes
 
-Add or edit an MCP server in four steps: Basics (unique name, scope, transport), Connection (command and arguments for stdio, validated URL for HTTP and SSE), Environment or Headers with secrets, and Review. Pasting a full command line splits it into command and arguments. `onSubmit` receives a normalized `McpServerDraft`; a rejected promise is shown in the wizard. With `initialServer` the wizard edits: every step can be opened directly and Save validates them all. Use `McpServerWizard` inline or `McpServerWizardModal`, which closes after a successful submit.
+Add or edit an MCP server in four steps: Basics (unique name, scope, transport), Connection (command and arguments for stdio, validated URL for HTTP and SSE), Environment or Headers with secrets, and Review. Pasting a full command line into an empty Command field, or over the whole selected command, splits it into the command and its arguments and replaces the arguments with the pasted ones. `onSubmit` receives a normalized `McpServerDraft`; while it runs the main button shows the submitting state, and a rejected promise is shown under the step with the values kept. With `initialServer` the wizard edits: every step can be opened directly and Save validates them all. Use `McpServerWizard` inline or `McpServerWizardModal`, which closes after a successful submit. The look of the steps, fields and footer comes from `Wizard` and the theme in both looks; the wizard draws no card of its own, so place the inline form on a `Paper` or in a modal.
 
 ### Examples
 
@@ -89,12 +89,13 @@ Add or edit an MCP server in four steps: Basics (unique name, scope, transport),
 
 ### Responsive behavior
 
-- A vertical stepper from 640 px of wizard width, a compact header with a progress bar below
+- Steps show as a row from 420 px of wizard width and collapse into a compact "Step 2 of 4" header below
+- `McpServerWizardModal` goes full screen on phones
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Transports are the MCP ones: `stdio` asks for a command, `http` (Streamable HTTP) and `sse` for an http(s) URL
-- Pasting a whole command line into an empty Command field splits it into the command and its arguments
+- Pasting a whole command line into an empty Command field, or over the whole selected command, splits it and replaces the arguments
 - `onSubmit` receives a normalized draft: stdio keeps `env` and drops `url` and headers, remote transports the reverse
 - Pass `existingNames` – names are compared without case, the edited server's own name is ignored

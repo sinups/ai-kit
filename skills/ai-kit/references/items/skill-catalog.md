@@ -100,20 +100,22 @@ Browse skills with search and a source filter. The `list` variant shows rows gro
 
 ### Accessibility
 
-- The `list` variant is a `listbox` of `option` rows; in the `grid` variant each card title is a button with `aria-pressed`
+- The `list` variant is a `listbox` named by the `list` label (`Skills`) with `option` rows; in the `grid` variant each card title is a button with `aria-pressed`
+- The selected card is tinted; in Default it is also outlined, in Modern the tint is laid over the raised card surface; in forced colors it gets a Highlight outline
 - Switches and actions buttons are labelled with the skill name
 - A failed toggle shows a dismissible alert above the list
 - Loading is marked `aria-busy`
 
 ### Motion
 
-- Cards fade their background on hover over 150 ms; menus scale in, without animation under `prefers-reduced-motion`
+- Cards change background, border and shadow in 150 ms `ease`, hover only for a mouse; menus scale in; nothing animates under `prefers-reduced-motion`
 
 ### Responsive behavior
 
 - Grid cards use one column, two from 520 px and three from 820 px of container width
 - Search, source filter and New skill share one row from 35 rem of container width and stack below
-- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
+- In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface
+- Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI
 

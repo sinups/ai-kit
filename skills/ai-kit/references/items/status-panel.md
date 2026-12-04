@@ -58,6 +58,25 @@ Summarize the agent environment, like a `/status` command: version, model, accou
 </div>
 ```
 
+#### Nothing connected and a failing action
+
+```tsx
+<StatusPanel
+  version="2.1.4"
+  model="Qwen 2.5 Coder 32B"
+  mcpServers={[]}
+  memoryFiles={[]}
+  actions={[
+    {
+      label: "Run doctor",
+      onClick: async () => {
+        throw new Error("Doctor could not reach the MCP registry");
+      },
+    },
+  ]}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -95,6 +114,7 @@ Summarize the agent environment, like a `/status` command: version, model, accou
 
 - Labels sit beside values, 160 px wide; below 400 px of the panel's width they stack above them
 - Long paths wrap instead of overflowing
+- In the Modern look the title is 15px, version and paths are plain monospace text without a chip, and numbers use tabular figures
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

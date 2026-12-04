@@ -19,6 +19,8 @@ import {
   MCP_COMPONENT_DOCS,
   PERMISSIONS_COMPONENT_DOCS,
 } from '@/app/data/component-docs-settings';
+import { UNIT_DOCS } from '@/app/data/units';
+import { mergeByName } from '@/app/data/units/merge';
 
 export type ComponentBlockType = 'code' | 'usage' | 'example';
 
@@ -76,6 +78,9 @@ export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   SpeakingIndicator: '@sinups/ai-kit',
   TextShimmer: '@sinups/ai-kit',
   SpiralLoader: '@sinups/ai-kit',
+  Spinner: '@sinups/ai-kit',
+  StatusMark: '@sinups/ai-kit',
+  Unfold: '@sinups/ai-kit',
   BashTool: '@sinups/ai-kit',
   EditTool: '@sinups/ai-kit',
   SearchTool: '@sinups/ai-kit',
@@ -84,6 +89,7 @@ export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   ToolGroup: '@sinups/ai-kit',
   SubagentTool: '@sinups/ai-kit',
   McpTool: '@sinups/ai-kit',
+  ToolCallCard: '@sinups/ai-kit',
   ThinkingTool: '@sinups/ai-kit',
   GenericTool: '@sinups/ai-kit',
   QuestionTool: '@sinups/ai-kit',
@@ -94,6 +100,16 @@ export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   ContextUsage: '@sinups/ai-kit',
   CompactBoundary: '@sinups/ai-kit',
 };
+
+/** Components exported next to the documented one and used together with it */
+export const COMPONENT_COMPANION_EXPORTS: Record<string, string[]> = {
+  ToolCallCard: ['ToolCallGroup'],
+};
+
+export const componentImportLine = (name: string) =>
+  `import { ${[name, ...(COMPONENT_COMPANION_EXPORTS[name] ?? [])].join(', ')} } from "${
+    COMPONENT_IMPORT_PATH[name] ?? '@sinups/ai-kit'
+  }";`;
 
 const defaultCodeSnippet = (name: string) => {
   const path = COMPONENT_IMPORT_PATH[name] ?? '@sinups/ai-kit';
@@ -121,7 +137,7 @@ export const buildComponentBlocks = (name: string): ComponentBlock[] => [
   },
 ];
 
-export const COMPONENT_DOCS: ComponentDoc[] = [
+const BASE_COMPONENT_DOCS: ComponentDoc[] = [
   {
     name: 'AgentChat',
     blocks: [
@@ -345,7 +361,7 @@ export function Example() {
         type: 'usage',
         title: 'Labels',
         content:
-          "`labels` translates the whole chat. Its sections merge key by key with the English defaults: `messageList` (including `search`, `toolRuns` and `planning`), `inputBar`, `welcome`, `errorMessage`, `turnSummary`, `toolApproval`, the tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`, `editTool`, `searchTool`, `todoTool`, `planTool`, `toolGroup` and `thinkingTool`, plus `durationUnits`, `errorTitle` and `placeholder`. `durationUnits` (`hours`, `minutes`, `seconds`, `milliseconds`) applies to every duration in the transcript: the turn summary, the working line, running calls and thinking. `messageList.toolRuns` holds the phrases of folded runs, such as `otherTools` and `thought`; `messageList.planning` is the row shown before the first token when `workingRow` is off. `inputBarProps.labels`, `emptyState.labels` and the `labels` of an approval request win over the matching section. A `MessageList` rendered on its own reads the same sections from `ChatLabelsProvider`.",
+          "`labels` translates the whole chat. Its sections merge key by key with the English defaults: `messageList` (including `search`, `toolRuns` and `planning`), `inputBar`, `welcome`, `errorMessage`, `turnSummary`, `toolApproval`, the tool sections `toolTitles`, `toolCall`, `toolCard`, `toolRow`, `mcpTool`, `bashTool`, `editTool`, `searchTool`, `todoTool`, `planTool`, `toolGroup`, `subagentTool` and `thinkingTool`, plus `durationUnits`, `errorTitle` and `placeholder`. `durationUnits` (`hours`, `minutes`, `seconds`, `milliseconds`) applies to every duration in the transcript: the turn summary, the working line, running calls and thinking. `messageList.toolRuns` holds the phrases of folded runs, such as `otherTools` and `thought`; `messageList.planning` is the row shown before the first token when `workingRow` is off. `inputBarProps.labels`, `emptyState.labels` and the `labels` of an approval request win over the matching section. A `MessageList` rendered on its own reads the same sections from `ChatLabelsProvider`.",
       },
       {
         type: 'example',
@@ -2029,24 +2045,24 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Render assistant reasoning in a collapsible row. Use defaultOpen for uncontrolled expand, or expanded + onToggleExpand for controlled state. You can also render from mapped step/state/onComplete instead of part. The row reads `Thinking` with a running timer while the part streams and `Thought for 4s` once it is complete; the duration is measured from when the part first rendered until it finished. `labels.thinking` and `labels.thought(duration)` translate the row, and `duration` is an empty string when the time is unknown. Inside `AgentChat` pass the same keys as `labels.thinkingTool`; the units come from `labels.durationUnits`.',
+          'Render assistant reasoning in a collapsible row. Use defaultOpen for uncontrolled expand, or expanded + onToggleExpand for controlled state. You can also render from mapped step/state/onComplete instead of part. The row reads `Thinking` with a running timer while the part streams and `Thought for 4s` once it is complete; the duration is measured from when the part first rendered until it finished. `labels.thinking` and `labels.thought(duration)` translate the row, and `duration` is an empty string when the time is unknown. Inside `AgentChat` pass the same keys as `labels.thinkingTool`; the units come from `labels.durationUnits`. Opened, the reasoning reads as steps on a timeline: every paragraph (split at blank lines, code blocks kept whole) is one step with a dot, the newest step glows while the model thinks, and a three-by-three mark in front of the label twinkles until the thought is done.',
       },
       {
         type: 'example',
-        title: 'Streaming text',
+        title: 'Steps while it thinks',
         previewId: 'ThinkingTool/streaming',
-        code:
-          'const streamingPart = {\n' +
-          '  type: "tool-Thinking",\n' +
-          '  toolCallId: "think-2",\n' +
-          '  state: "input-streaming",\n' +
-          '  input: {\n' +
-          '    thought: "Drafting a response with tool coverage and previews.\\n" +\n' +
-          '      "First outline the sections, then refine the examples and polish copy.\\n" +\n' +
-          '      "Keep the final response concise and actionable.",\n' +
-          '  },\n' +
-          '};\n\n' +
-          '<ThinkingTool part={streamingPart} defaultOpen />',
+        code: `const [open, setOpen] = useState(true);
+
+const thought =
+  "**Reading the request.** The team wants a two-day offsite in Lisbon.\\n\\n" +
+  "**Checking the calendar.** May 21–22 is free for everyone.\\n\\n" +
+  "**Comparing options.** Flights from Berlin are cheapest on Thursday.";
+
+<ThinkingTool
+  part={{ type: "tool-Thinking", toolCallId: "think-2", state: "input-streaming", input: { thought } }}
+  expanded={open}
+  onToggleExpand={() => setOpen((value) => !value)}
+/>`,
       },
       {
         type: 'example',
@@ -2484,7 +2500,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Show that the agent is working: a shimmering label, live elapsed time and received tokens. Update lastActivityAt on every streamed chunk; when nothing arrives for stallAfterMs (3 seconds by default) the line turns into a quiet notice — a warning-tinted plate with its own icon, not red error text, because waiting is a hint and not a failure. `labels.stalled` writes the sentence, `onStop` puts the Stop button inside the plate and `stalledActions` adds your own buttons next to it, for example "Ask again". The plate keeps the height of the working line (`--ae-status-row-height`), so the transcript does not jump when one replaces the other. Set paused while tools run, since silence is expected then.',
+          'Show that the agent is working: a shimmering label, live elapsed time and received tokens. Update lastActivityAt on every streamed chunk; when nothing arrives for stallAfterMs (3 seconds by default) the line turns into a quiet notice — a warning-tinted plate with its own icon, not red error text, because waiting is a hint and not a failure. `labels.stalled` writes the sentence, `onStop` puts the Stop button inside the plate and `stalledActions` adds your own buttons next to it, for example "Ask again". The plate keeps the height of the working line (`--ae-status-row-height`), so the transcript does not jump when one replaces the other. Set paused while tools run, since silence is expected then. Change `label` as the agent moves between phases (tool calls, retrieval, writing): the old label rolls up and out, the new one rolls in and the line glides to its new width. Set `done` when the first token arrives: the spinner turns into a check and the label into `labels.done` (`Thought for {duration}`, or `labels.doneShort` without `startedAt`). `variant="pill"` puts the line in a small card that sizes to its label; `withSpinner={false}` drops the spinner.',
       },
       {
         type: 'example',
@@ -2496,6 +2512,20 @@ export function Example() {
   lastActivityAt={lastActivityAt}
   labels={{ stalled: "Waiting for response" }}
   onStop={stop}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Phases, then done',
+        previewId: 'AgentStatus/phases',
+        code: `const phases = ["Thinking", "Searching the web", "Reading sources", "Writing response"];
+
+<AgentStatus
+  variant="pill"
+  label={phases[phase]}
+  startedAt={startedAt}
+  paused
+  done={firstTokenArrived}
 />`,
       },
       {
@@ -2626,3 +2656,5 @@ export function Example() {
   ...CONFIG_EXTRA_COMPONENT_DOCS,
   ...COMPOSER_COMPONENT_DOCS,
 ];
+
+export const COMPONENT_DOCS: ComponentDoc[] = mergeByName(BASE_COMPONENT_DOCS, UNIT_DOCS);

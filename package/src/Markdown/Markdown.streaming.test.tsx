@@ -162,4 +162,53 @@ describe('Markdown/Markdown streaming', () => {
     expect(container).toHaveTextContent('Answer grows');
     jest.useRealTimers();
   });
+
+  it('marks a streaming answer as busy and drops the mark when it ends', () => {
+    const { container, rerender } = render(<Markdown streaming content="Half an ans" />);
+    expect(container.querySelector('[data-streaming]')).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('[data-caret]')).toBeNull();
+
+    rerender(
+      <>
+        <Markdown content="Half an answer" />
+      </>
+    );
+    expect(container.querySelector('[aria-busy], [data-streaming]')).toBeNull();
+    expect(screen.getByText('Half an answer')).toBeInTheDocument();
+  });
+
+  it('asks for a caret only while streaming with streamingCaret', () => {
+    const { container, rerender } = render(
+      <Markdown streaming streamingCaret content="Half an ans" />
+    );
+    expect(container.querySelector('[data-caret]')).toHaveTextContent('Half an ans');
+
+    rerender(
+      <>
+        <Markdown streamingCaret content="Half an answer" />
+      </>
+    );
+    expect(container.querySelector('[data-caret]')).toBeNull();
+  });
+
+  it('holds back an unfinished word with tailGranularity word and shows it when the stream ends', () => {
+    const { rerender } = render(
+      <Markdown streaming tailGranularity="word" content="Half an ans" />
+    );
+    expect(document.querySelector('[class*="root"]')?.textContent).toBe('Half an');
+
+    rerender(
+      <>
+        <Markdown streaming tailGranularity="word" content="Half an answer arr" />
+      </>
+    );
+    expect(document.querySelector('[class*="root"]')?.textContent).toBe('Half an answer');
+
+    rerender(
+      <>
+        <Markdown tailGranularity="word" content="Half an answer arr" />
+      </>
+    );
+    expect(document.querySelector('[class*="root"]')?.textContent).toBe('Half an answer arr');
+  });
 });

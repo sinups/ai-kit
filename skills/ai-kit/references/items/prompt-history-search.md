@@ -31,7 +31,9 @@ export function Example({ history, setDraft }: { history: string[]; setDraft: (v
 
   return (
     <>
-      <Button onClick={() => setOpened(true)}>Search prompts</Button>
+      <Button variant="default" onClick={() => setOpened(true)}>
+        Search prompts
+      </Button>
       <PromptHistorySearch
         opened={opened}
         onClose={() => setOpened(false)}
@@ -45,7 +47,7 @@ export function Example({ history, setDraft }: { history: string[]; setDraft: (v
 
 ### Notes
 
-A fuzzy search dialog over prompts the user already sent. Pass `history` oldest first; the dialog lists unique prompts newest first, shows the first line of each and marks multi-line prompts with a line count. Picking a prompt calls `onSelect` and closes the dialog; an empty query shows all prompts, no match shows the `empty` label. It is built on CommandPalette, so it goes full screen on phones. InputBar already includes it: pass `history` to InputBar and Mod+R opens this dialog, while ArrowUp and ArrowDown browse history inline. Use `historySearchHotkey` to change or disable the hotkey, or `onHistorySearch` to open your own dialog. Related helpers for custom composers: `navigatePromptHistory`, `canBrowseOlder`, `canBrowseNewer`, `getSearchablePrompts`.
+A fuzzy search dialog over prompts the user already sent. Pass `history` oldest first; the dialog lists unique prompts newest first, skips empty ones, shows the first line of each (cut at 160 characters) and marks multi-line prompts with a line count. Typing filters by the whole prompt, not only the first line, and highlights matched characters. Picking a prompt calls `onSelect` with the full text and closes the dialog. With no history the list says `labels.noHistory`; a query without matches says `labels.empty`. The dialog is named by `labels.title`. It is built on CommandPalette, so it looks like it in both looks and goes full screen on phones; `modalProps` reaches the Mantine `Modal`. InputBar already includes it: pass `history` to InputBar and Mod+R opens this dialog, while ArrowUp and ArrowDown browse history inline. Use `historySearchHotkey` to change or disable the hotkey, or `onHistorySearch` to open your own dialog. Related helpers for custom composers: `navigatePromptHistory`, `canBrowseOlder`, `canBrowseNewer`, `getSearchablePrompts`.
 
 ### Examples
 
@@ -60,6 +62,18 @@ A fuzzy search dialog over prompts the user already sent. Pass `history` oldest 
 />
 ```
 
+#### No history yet
+
+```tsx
+<PromptHistorySearch
+  opened={opened}
+  onClose={close}
+  history={[]}
+  onSelect={setDraft}
+  labels={{ noHistory: "No prompts sent yet" }}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -69,6 +83,7 @@ A fuzzy search dialog over prompts the user already sent. Pass `history` oldest 
 | history (required) | `string[]` |  | Previously sent prompts, oldest first |
 | onSelect (required) | `(prompt: string) => void` |  | Called with the picked prompt |
 | labels | `Partial<PromptHistorySearchLabels>` |  | Overrides of the default English labels |
+| modalProps | `CommandPaletteModalProps` |  | Props passed to the Mantine `Modal` of the dialog, for example `withinPortal` or `fullScreen` |
 
 ### Keyboard
 
@@ -78,6 +93,7 @@ A fuzzy search dialog over prompts the user already sent. Pass `history` oldest 
 
 ### Accessibility
 
+- The dialog is named by `labels.title` (`Prompt history`)
 - The search field is a `combobox` with `aria-activedescendant` pointing at the highlighted option
 - Results are a `listbox` labeled by `labels.results`; matched characters are marked
 - Multi-line prompts say how many lines they have in their description
@@ -93,5 +109,6 @@ A fuzzy search dialog over prompts the user already sent. Pass `history` oldest 
 
 ### Notes for AI
 
-- `history` is oldest first, like in `InputBar`; the dialog lists it newest first and drops duplicates
+- `history` is oldest first, like in `InputBar`; the dialog lists it newest first and drops duplicates and empty prompts
 - `onSelect` gets the full prompt text; put it into the composer and move the caret to the end
+- Translate all labels together: `search`, `results`, `empty`, `noHistory`, `title`, `close` and `lines` (keep `{lines}` in it)

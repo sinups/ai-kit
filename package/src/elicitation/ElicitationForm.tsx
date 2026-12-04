@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -14,6 +14,7 @@ import {
   Switch,
   Text,
   Textarea,
+  ThemeIcon,
   TextInput,
 } from '@mantine/core';
 import { IconExternalLink, IconForms } from '@tabler/icons-react';
@@ -200,6 +201,7 @@ function FieldControl({ field, value, error, disabled, onChange, onBlur }: Field
                   value={option.value}
                   label={option.label}
                   disabled={disabled}
+                  classNames={{ label: classes.option }}
                 />
               ))}
             </Group>
@@ -233,6 +235,7 @@ function FieldControl({ field, value, error, disabled, onChange, onBlur }: Field
                   value={option.value}
                   label={option.label}
                   disabled={disabled}
+                  classNames={{ label: classes.option }}
                 />
               ))}
             </Stack>
@@ -279,6 +282,30 @@ export const ElicitationForm = memo(function ElicitationForm({
   const [draft, setDraft] = useState(() => getElicitationDraft(fields));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [decision, setDecision] = useState<ElicitationAction | null>(null);
+  const rootRef = useRef<HTMLFormElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const focusStatusRef = useRef(false);
+
+  useEffect(() => {
+    if (decision && focusStatusRef.current) {
+      focusStatusRef.current = false;
+      statusRef.current?.focus();
+    }
+  }, [decision]);
+
+  const decide = (action: ElicitationAction) => {
+    focusStatusRef.current = Boolean(rootRef.current?.contains(document.activeElement));
+    setDecision(action);
+  };
+
+  const focusField = (name: string) => {
+    const cell = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>('[data-field]') ?? []
+    ).find((element) => element.dataset.field === name);
+    cell
+      ?.querySelector<HTMLElement>('input:not([type="hidden"]):not(:disabled), textarea')
+      ?.focus();
+  };
 
   const isLocked = disabled || decision !== null;
   const host = mode === 'url' ? getElicitationHost(url) : null;
@@ -317,10 +344,12 @@ export const ElicitationForm = memo(function ElicitationForm({
     }
     const result = buildElicitationContent(fields, draft);
     setErrors(result.errors);
-    if (Object.keys(result.errors).length > 0) {
+    const firstInvalid = fields.find((field) => result.errors[field.name]);
+    if (firstInvalid) {
+      focusField(firstInvalid.name);
       return;
     }
-    setDecision('accept');
+    decide('accept');
     onAccept?.(result.content);
   };
 
@@ -328,7 +357,7 @@ export const ElicitationForm = memo(function ElicitationForm({
     if (isLocked || !url) {
       return;
     }
-    setDecision('accept');
+    decide('accept');
     onAccept?.({});
   };
 
@@ -336,7 +365,7 @@ export const ElicitationForm = memo(function ElicitationForm({
     if (isLocked) {
       return;
     }
-    setDecision('decline');
+    decide('decline');
     onDecline?.();
   };
 
@@ -344,12 +373,13 @@ export const ElicitationForm = memo(function ElicitationForm({
     if (isLocked) {
       return;
     }
-    setDecision('cancel');
+    decide('cancel');
     onCancel?.();
   };
 
   return (
     <Paper
+      ref={rootRef}
       component="form"
       noValidate
       withBorder
@@ -359,19 +389,22 @@ export const ElicitationForm = memo(function ElicitationForm({
       style={style}
       data-decision={decision ?? undefined}
     >
-      <Group gap={6} wrap="nowrap" px="sm" py={6} className={classes.bar}>
+      <Group gap={6} wrap="nowrap" className={cx(classes.bar, classes.header)}>
         {mode === 'url' ? (
-          <IconExternalLink size={14} className={classes.icon} />
+          <IconExternalLink size={14} className={classes.icon} aria-hidden />
         ) : (
-          <IconForms size={14} className={classes.icon} />
+          <IconForms size={14} className={classes.icon} aria-hidden />
         )}
-        <Text size="xs" fw={500} truncate>
+        <ThemeIcon variant="tile" className={classes.tile} aria-hidden>
+          {mode === 'url' ? <IconExternalLink /> : <IconForms />}
+        </ThemeIcon>
+        <Text size="xs" fw={500} truncate className={classes.title}>
           {serverName ?? title}
         </Text>
       </Group>
       <Divider />
 
-      <Stack gap="xs" p="sm">
+      <Stack gap="xs" className={classes.body}>
         <Text size="sm" className={classes.message}>
           {message}
         </Text>
@@ -383,14 +416,22 @@ export const ElicitationForm = memo(function ElicitationForm({
         {mode === 'form' && fields.length > 0 && (
           <Grid type="container" breakpoints={GRID_BREAKPOINTS} gap="sm" mt={4}>
             {fields.map((field) => (
-              <Grid.Col key={field.name} span={isCompactField(field) ? { base: 12, sm: 6 } : 12}>
+              <Grid.Col
+                key={field.name}
+                span={isCompactField(field) ? { base: 12, sm: 6 } : 12}
+                data-field={field.name}
+              >
                 <FieldControl
                   field={field}
                   value={draft[field.name]}
                   error={errors[field.name]}
                   disabled={isLocked}
                   onChange={(value, validate) => handleChange(field, value, validate)}
-                  onBlur={() => setFieldError(field, draft[field.name])}
+                  onBlur={() => {
+                    if (!isLocked) {
+                      setFieldError(field, draft[field.name]);
+                    }
+                  }}
                 />
               </Grid.Col>
             ))}
@@ -403,18 +444,23 @@ export const ElicitationForm = memo(function ElicitationForm({
         justify="space-between"
         wrap="nowrap"
         gap="xs"
-        pl="sm"
-        pr={8}
-        py={4}
-        className={classes.bar}
+        className={cx(classes.bar, classes.footer)}
       >
-        <Text size="xs" c="dimmed">
+        <Text
+          ref={statusRef}
+          size="xs"
+          c="dimmed"
+          role="status"
+          tabIndex={-1}
+          className={classes.status}
+        >
           {decision ? decisionLabels[decision] : null}
         </Text>
         <Group gap={4} wrap="nowrap">
           {onCancel && (
             <Button
               size="compact-xs"
+              className={classes.action}
               variant="subtle"
               color="gray"
               onClick={handleCancel}
@@ -425,6 +471,7 @@ export const ElicitationForm = memo(function ElicitationForm({
           )}
           <Button
             size="compact-xs"
+            className={classes.action}
             variant="subtle"
             color="gray"
             onClick={handleDecline}
@@ -441,6 +488,7 @@ export const ElicitationForm = memo(function ElicitationForm({
                 target="_blank"
                 rel="noopener noreferrer"
                 size="compact-xs"
+                className={classes.action}
                 disabled={isLocked}
                 onClick={(event: React.MouseEvent) => {
                   if (isLocked) {
@@ -454,7 +502,7 @@ export const ElicitationForm = memo(function ElicitationForm({
               </Button>
             )
           ) : (
-            <Button type="submit" size="compact-xs" disabled={isLocked}>
+            <Button type="submit" size="compact-xs" className={classes.action} disabled={isLocked}>
               {labels.submit}
             </Button>
           )}

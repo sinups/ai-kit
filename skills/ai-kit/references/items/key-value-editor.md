@@ -15,6 +15,7 @@ KeyValueEditor edits environment variables and HTTP headers with key validation,
 
 - Showing values read-only – use `SchemaValues`
 - Fields described by a JSON schema – use `ElicitationForm`
+- A single secret such as an API key – use a Mantine `PasswordInput`
 
 ### Usage
 
@@ -41,7 +42,7 @@ export function Example() {
 
 ### Notes
 
-Edit environment variables or HTTP headers. Keys are validated as you type (empty, duplicate and `validateKey`, `envKeyValidator` by default), secret values use a password field, and pasting `.env` text or `Header: value` lines into a key field expands into rows. Key and value stack when the editor is narrower than 440px. `parseKeyValueText` is exported for imports from files.
+Edit environment variables or HTTP headers. The editor is controlled: `value` is the list of `{ id, key, value, secret? }` rows and `onChange` gets the whole new list after every edit. Keys are validated as you type – a value without a key, a key used twice (exact match) and whatever `validateKey` rejects (`envKeyValidator` by default, `headerKeyValidator` for headers) show an error under the key. With `allowSecrets` every row gets a lock button that switches the value to a password field. Pasting `.env` text or `Header: value` lines into a key field expands into rows, up to `maxRows`. Adding a row moves focus to its key; removing a row moves focus to the Remove button of the next row, of the previous one, or to the add button when the list becomes empty, so a touch screen does not open the keyboard after a delete. Key and value stack when the editor is narrower than 440px. In the Modern look the rows sit in a light well and the add action is a quiet full-width row; Default is unchanged. `parseKeyValueText` is exported for imports from files.
 
 ### Examples
 
@@ -61,6 +62,21 @@ Edit environment variables or HTTP headers. Keys are validated as you type (empt
   addLabel="Add header"
   validateKey={headerKeyValidator}
   allowSecrets
+/>
+```
+
+#### Empty, errors, limit and disabled
+
+```tsx
+<KeyValueEditor
+  value={headers}
+  onChange={setHeaders}
+  keyPlaceholder="Header"
+  addLabel="Add header"
+  validateKey={headerKeyValidator}
+  allowSecrets
+  maxRows={2}
+  disabled={readOnly}
 />
 ```
 
@@ -84,25 +100,27 @@ Edit environment variables or HTTP headers. Keys are validated as you type (empt
 ### Keyboard
 
 - Tab: Moves through key, value, secret and remove controls row by row
-- Enter / Space: On Add: adds a row and moves focus to its key field
+- Enter / Space: On Add: adds a row and moves focus to its key field. On Remove: removes the row and moves focus to the Remove button of the next row, of the previous one, or to Add when the list is empty
 
 ### Accessibility
 
 - Each input is labeled with its placeholder and row number, for example `Key 2`
 - The secret toggle has `aria-pressed`; secret values use a password input
 - Key errors are shown under the field through the input `error`
+- Focus never falls back to the page after a row is removed: it lands on a neighbouring Remove button, never in a field, so a touch screen does not open its keyboard
 
 ### Motion
 
-- It has no motion of its own
+- It has no motion of its own; errors appear with the theme's field message motion
 
 ### Responsive behavior
 
-- Key and value sit side by side in wide containers and stack in narrow ones (container grid)
+- Key and value sit side by side from 440 px of container width and stack below it (container grid)
+- Modern: the rows sit in a 3% well with a hairline edge, 12 px apart so stacked pairs stay distinct, and the add action is a quiet full-width row; Default keeps the tinted add button
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - `value` is `{ id, key, value, secret? }[]` and `onChange` gets the full list; create rows with `createKeyValuePair`
 - Pasting `.env` text into a key field expands it into rows
-- Empty and duplicate keys are always reported; the default `validateKey` is `envKeyValidator` – pass your own for headers
+- Empty and duplicate keys are always reported; duplicates are compared exactly, so `Accept` and `accept` are two keys; the default `validateKey` is `envKeyValidator` – pass `headerKeyValidator` for headers

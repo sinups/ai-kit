@@ -1,4 +1,41 @@
+.label.label {
+  font-size: var(--ae-export-dialog-label-font-size, var(--text-fz, var(--mantine-font-size-md)));
+  line-height: var(
+    --ae-export-dialog-label-line-height,
+    var(--text-lh, var(--mantine-line-height-md))
+  );
+  letter-spacing: var(--ae-eyebrow-letter-spacing, 0);
+  text-transform: var(--ae-eyebrow-transform, none);
+  color: var(--ae-eyebrow-color, var(--mantine-color-dimmed));
+}
+
+.previewFrame {
+  position: relative;
+  border-radius: var(--ae-export-dialog-preview-radius, 0);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--ae-export-dialog-preview-edge, none);
+    pointer-events: none;
+  }
+}
+
 .preview {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-export-dialog-label-font-size: var(--ae-eyebrow-font-size);
+  --ae-export-dialog-label-line-height: var(--ae-line-height-xs);
+  --ae-export-dialog-preview-radius: var(--ae-field-radius);
+  --ae-export-dialog-preview-edge: inset 0 0 0 rem(0.5px) var(--ae-chip-edge);
 }

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Box, Checkbox, Radio, Textarea, TextInput, UnstyledButton } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import React, { useEffect, useRef, useState } from 'react';
+import { Badge, Box, Checkbox, Radio, Textarea, TextInput, UnstyledButton } from '@mantine/core';
+import { useElementSize, useId, useMergedRef } from '@mantine/hooks';
 import { Markdown } from '../Markdown/Markdown';
 import { cx } from '../utils/cx';
 import {
@@ -25,6 +25,8 @@ export type QuestionOption = {
   id: string;
   label: string;
   description?: string;
+  /** Marks the option the agent suggests with a `Recommended` chip */
+  recommended?: boolean;
   /** Shown beside the options when the prompt is wide and under the chosen option when narrow */
   preview?: QuestionOptionPreview;
 };
@@ -32,6 +34,7 @@ export type QuestionOption = {
 export type QuestionConfig = {
   kind: 'single' | 'multi' | 'text';
   title: string;
+  /** Second line under the question, for the context the person needs to answer */
   description?: string;
   options?: QuestionOption[];
   /**
@@ -41,6 +44,7 @@ export type QuestionConfig = {
   control?: 'button' | 'checkbox';
   /** Adds a free-text option after the predefined ones */
   allowCustom?: boolean;
+  /** Accessible name of the free-text option, `labels.customAnswer` by default */
   customLabel?: string;
   customPlaceholder?: string;
   minSelections?: number;
@@ -66,6 +70,7 @@ function optionBadge(idx: number) {
 }
 
 const WIDE_PREVIEW_WIDTH = 640;
+const NARROW_WIDTH = 280;
 
 export interface QuestionPromptLabels {
   /** Primary action on the last question, `Send` by default */
@@ -82,6 +87,10 @@ export interface QuestionPromptLabels {
   answerPlaceholder: string;
   /** Placeholder and accessible label of the notes field, `Add a note (optional)` by default */
   notesPlaceholder: string;
+  /** Chip of an option with `recommended`, `Recommended` by default */
+  recommended: string;
+  /** Accessible name of the free-text option, `Your own answer` by default */
+  customAnswer: string;
 }
 
 export const DEFAULT_QUESTION_PROMPT_LABELS: QuestionPromptLabels = {
@@ -92,6 +101,8 @@ export const DEFAULT_QUESTION_PROMPT_LABELS: QuestionPromptLabels = {
   nextQuestion: 'Next',
   answerPlaceholder: 'Type your answer',
   notesPlaceholder: 'Add a note (optional)',
+  recommended: 'Recommended',
+  customAnswer: 'Your own answer',
 };
 
 export interface QuestionPromptProps {
@@ -125,13 +136,22 @@ export interface QuestionPromptProps {
    * When omitted, skipping is reported as `onSubmit({ kind: 'skip' })`.
    */
   onSkip?: () => void;
+  /**
+   * Moves focus to the chosen option, or to the first answer control, when the prompt mounts.
+   * Set it for the question that replaces an answered one, so focus does not fall back to the page.
+   */
+  autoFocus?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 
-/** Single question form: lettered options for single/multi choice, optional custom answer, or a free-text area */
+/**
+ * Single question form: lettered options for single/multi choice, optional custom answer, or a free-text area.
+ * Inside the lettered options the letter keys pick an option, the arrow keys, Home and End move focus,
+ * and Enter in the custom answer sends it.
+ */
 export function QuestionPrompt({
   questions,
   questionIndex = 1,
@@ -145,6 +165,7 @@ export function QuestionPrompt({
   initialAnswer,
   onSubmit,
   onSkip,
+  autoFocus = false,
   labels: labelsProp,
   className,
   style,
@@ -159,7 +180,11 @@ export function QuestionPrompt({
   const [textValue, setTextValue] = useState(initialState.textValue);
   const [notes, setNotes] = useState(initialState.notes);
   const [activeOptionId, setActiveOptionId] = useState<string | null>(null);
-  const { ref, width } = useElementSize();
+  const { ref: sizeRef, width } = useElementSize();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  const ref = useMergedRef(sizeRef, rootRef);
+  const titleId = useId();
   const customEnabled = activeQuestion?.allowCustom ?? false;
   const asBoxes = activeQuestion?.control === 'checkbox';
   const showNav = resolvedTotal > 1 && (!!onPreviousQuestion || !!onNextQuestion);
@@ -207,6 +232,17 @@ export function QuestionPrompt({
     onSubmit(buildQuestionAnswer(activeQuestion, draft));
   };
 
+  useEffect(() => {
+    if (!autoFocus) {
+      return;
+    }
+    const root = rootRef.current;
+    const target =
+      root?.querySelector<HTMLElement>('[aria-pressed="true"], input:checked') ??
+      root?.querySelector<HTMLElement>('button, input, textarea');
+    target?.focus();
+  }, [autoFocus]);
+
   const handleSkip = () => {
     if (onSkip) {
       onSkip();
@@ -220,6 +256,73 @@ export function QuestionPrompt({
   }
 
   const options = activeQuestion.options ?? [];
+
+  const pickOption = (option: QuestionOption) => {
+    if (activeQuestion.kind === 'single') {
+      handleSingleSelect(option.id);
+      if (customEnabled) {
+        setCustomText('');
+      }
+    } else {
+      toggleMulti(option.id);
+    }
+  };
+
+  const handleOptionsKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (asBoxes || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    const target = event.target as HTMLElement;
+    const typing = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
+    const stops = Array.from(
+      optionsRef.current?.querySelectorAll<HTMLElement>('[data-question-stop]') ?? []
+    );
+    const current = stops.indexOf(target);
+    const moveTo = (index: number) => {
+      event.preventDefault();
+      stops[Math.max(0, Math.min(stops.length - 1, index))]?.focus();
+    };
+    if (event.key === 'ArrowDown') {
+      moveTo(current + 1);
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      moveTo(current - 1);
+      return;
+    }
+    if (typing) {
+      return;
+    }
+    if (event.key === 'Home') {
+      moveTo(0);
+      return;
+    }
+    if (event.key === 'End') {
+      moveTo(stops.length - 1);
+      return;
+    }
+    if (event.key.length !== 1) {
+      return;
+    }
+    const index = event.key.toUpperCase().charCodeAt(0) - 65;
+    if (index >= 0 && index < options.length) {
+      pickOption(options[index]);
+      moveTo(index);
+    } else if (customEnabled && index === options.length) {
+      moveTo(index);
+    }
+  };
+
+  const submitOnEnter = (event: React.KeyboardEvent<HTMLElement>, withModifier: boolean) => {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
+      return;
+    }
+    if (withModifier && !event.metaKey && !event.ctrlKey) {
+      return;
+    }
+    event.preventDefault();
+    handleSubmit();
+  };
   const previewOption =
     activeQuestion.kind !== 'text'
       ? getPreviewOption(options, selectedIds, activeOptionId)
@@ -238,134 +341,156 @@ export function QuestionPrompt({
 
   return (
     <Box ref={ref} className={cx(classes.root, className)} style={style}>
-      <div className={classes.header}>
-        <div className={classes.title}>
-          <span className={classes.indexBadge}>{clampedIndex}</span>
-          <span>{activeQuestion.title}</span>
+      <div className={classes.content}>
+        <div className={classes.header}>
+          <div className={classes.title}>
+            <span className={classes.indexBadge}>{clampedIndex}</span>
+            <span id={titleId} role="heading" aria-level={3} className={classes.titleText}>
+              {activeQuestion.title}
+            </span>
+          </div>
+          {activeQuestion.description && (
+            <div className={classes.description}>{activeQuestion.description}</div>
+          )}
         </div>
-      </div>
 
-      {activeQuestion.kind !== 'text' && options.length > 0 && (
-        <div
-          className={classes.choice}
-          data-wide-preview={(isWide && !!previewOption) || undefined}
-        >
-          <div className={classes.options}>
-            {options.map((option, idx) => {
-              const checked = selectedIds.includes(option.id);
-              const pick = () => {
-                if (activeQuestion.kind === 'single') {
-                  handleSingleSelect(option.id);
-                  if (customEnabled) {
-                    setCustomText('');
-                  }
-                } else {
-                  toggleMulti(option.id);
+        {activeQuestion.kind !== 'text' && options.length > 0 && (
+          <div
+            className={classes.choice}
+            data-wide-preview={(isWide && !!previewOption) || undefined}
+            data-narrow={(width > 0 && width < NARROW_WIDTH) || undefined}
+          >
+            <div
+              ref={optionsRef}
+              role="group"
+              aria-labelledby={titleId}
+              className={classes.options}
+              onKeyDown={handleOptionsKeyDown}
+            >
+              {options.map((option, idx) => {
+                const checked = selectedIds.includes(option.id);
+                const pick = () => pickOption(option);
+                const hover = option.preview ? () => setActiveOptionId(option.id) : undefined;
+                const label = (
+                  <span className={classes.optionLabel}>
+                    <span className={classes.optionTitle}>{option.label}</span>
+                    {option.description && (
+                      <span className={classes.optionDescription}> {option.description}</span>
+                    )}
+                  </span>
+                );
+                const recommended = option.recommended ? (
+                  <Badge size="xs" className={classes.recommended}>
+                    {labels.recommended}
+                  </Badge>
+                ) : null;
+                const inlinePreview =
+                  !isWide &&
+                  previewOption?.id === option.id &&
+                  (checked || activeOptionId === option.id) &&
+                  renderPreview(classes.inlinePreview);
+                if (asBoxes) {
+                  const Control = activeQuestion.kind === 'single' ? Radio : Checkbox;
+                  return (
+                    <React.Fragment key={option.id}>
+                      <Control
+                        size="sm"
+                        checked={checked}
+                        onChange={pick}
+                        onMouseEnter={hover}
+                        onFocus={hover}
+                        className={classes.box}
+                        classNames={{ label: classes.boxLabel }}
+                        label={
+                          <>
+                            {label}
+                            {recommended}
+                          </>
+                        }
+                      />
+                      {inlinePreview}
+                    </React.Fragment>
+                  );
                 }
-              };
-              const hover = option.preview ? () => setActiveOptionId(option.id) : undefined;
-              if (asBoxes) {
-                const Control = activeQuestion.kind === 'single' ? Radio : Checkbox;
                 return (
                   <React.Fragment key={option.id}>
-                    <Control
-                      size="sm"
-                      checked={checked}
-                      onChange={pick}
+                    <UnstyledButton
                       onMouseEnter={hover}
                       onFocus={hover}
-                      className={classes.box}
-                      label={
-                        <span className={classes.optionLabel}>
-                          {option.label}
-                          {option.description && (
-                            <span className={classes.optionDescription}> {option.description}</span>
-                          )}
-                        </span>
-                      }
-                    />
-                    {!isWide &&
-                      previewOption?.id === option.id &&
-                      (checked || activeOptionId === option.id) &&
-                      renderPreview(classes.inlinePreview)}
+                      onClick={pick}
+                      className={classes.option}
+                      data-question-stop
+                      data-checked={checked || undefined}
+                      data-recommended={option.recommended || undefined}
+                      aria-pressed={checked}
+                      aria-keyshortcuts={optionBadge(idx)}
+                    >
+                      <span className={classes.badge} data-checked={checked || undefined}>
+                        {optionBadge(idx)}
+                      </span>
+                      {label}
+                      {recommended}
+                    </UnstyledButton>
+                    {inlinePreview}
                   </React.Fragment>
                 );
-              }
-              return (
-                <React.Fragment key={option.id}>
-                  <UnstyledButton
-                    onMouseEnter={hover}
-                    onFocus={hover}
-                    onClick={pick}
-                    className={classes.option}
-                    data-checked={checked || undefined}
-                    aria-pressed={checked}
+              })}
+
+              {customEnabled && (
+                <div className={classes.custom}>
+                  <span
+                    className={classes.badge}
+                    data-checked={selectedIds.includes(QUESTION_CUSTOM_ID) || undefined}
+                    aria-hidden
                   >
-                    <span className={classes.badge} data-checked={checked || undefined}>
-                      {optionBadge(idx)}
-                    </span>
-                    <span className={classes.optionLabel}>
-                      {option.label}
-                      {option.description && (
-                        <span className={classes.optionDescription}> {option.description}</span>
-                      )}
-                    </span>
-                  </UnstyledButton>
-                  {!isWide &&
-                    previewOption?.id === option.id &&
-                    (checked || activeOptionId === option.id) &&
-                    renderPreview(classes.inlinePreview)}
-                </React.Fragment>
-              );
-            })}
-
-            {customEnabled && (
-              <div className={classes.custom}>
-                <span
-                  className={classes.badge}
-                  data-checked={selectedIds.includes(QUESTION_CUSTOM_ID) || undefined}
-                >
-                  {optionBadge(options.length)}
-                </span>
-                <TextInput
-                  variant="unstyled"
-                  value={customText}
-                  onChange={(event) => handleCustomTextChange(event.currentTarget.value)}
-                  placeholder={activeQuestion.customPlaceholder ?? labels.answerPlaceholder}
-                  classNames={{ root: classes.customInputRoot, input: classes.customInput }}
-                />
-              </div>
-            )}
+                    {optionBadge(options.length)}
+                  </span>
+                  <TextInput
+                    variant="unstyled"
+                    value={customText}
+                    onChange={(event) => handleCustomTextChange(event.currentTarget.value)}
+                    onKeyDown={(event) => submitOnEnter(event, false)}
+                    placeholder={activeQuestion.customPlaceholder ?? labels.answerPlaceholder}
+                    aria-label={activeQuestion.customLabel ?? labels.customAnswer}
+                    data-question-stop
+                    classNames={{ root: classes.customInputRoot, input: classes.customInput }}
+                  />
+                </div>
+              )}
+            </div>
+            {isWide && renderPreview(classes.sidePreview)}
           </div>
-          {isWide && renderPreview(classes.sidePreview)}
-        </div>
-      )}
+        )}
 
-      {activeQuestion.kind === 'text' && (
-        <Textarea
-          variant="unstyled"
-          value={textValue}
-          onChange={(event) => setTextValue(event.currentTarget.value)}
-          placeholder={activeQuestion.placeholder ?? labels.answerPlaceholder}
-          rows={3}
-          resize="vertical"
-          classNames={{ root: classes.textareaRoot, input: classes.textarea }}
-        />
-      )}
+        {activeQuestion.kind === 'text' && (
+          <Textarea
+            variant="unstyled"
+            value={textValue}
+            onChange={(event) => setTextValue(event.currentTarget.value)}
+            onKeyDown={(event) => submitOnEnter(event, true)}
+            placeholder={activeQuestion.placeholder ?? labels.answerPlaceholder}
+            aria-labelledby={titleId}
+            rows={3}
+            resize="vertical"
+            classNames={{ root: classes.textareaRoot, input: classes.textarea }}
+          />
+        )}
 
-      {activeQuestion.allowNotes && (
-        <Textarea
-          variant="unstyled"
-          value={notes}
-          onChange={(event) => setNotes(event.currentTarget.value)}
-          placeholder={activeQuestion.notesPlaceholder ?? labels.notesPlaceholder}
-          aria-label={activeQuestion.notesPlaceholder ?? labels.notesPlaceholder}
-          autosize
-          minRows={1}
-          maxRows={4}
-          classNames={{ root: classes.textareaRoot, input: classes.textarea }}
-        />
-      )}
+        {activeQuestion.allowNotes && (
+          <Textarea
+            variant="unstyled"
+            value={notes}
+            onChange={(event) => setNotes(event.currentTarget.value)}
+            onKeyDown={(event) => submitOnEnter(event, true)}
+            placeholder={activeQuestion.notesPlaceholder ?? labels.notesPlaceholder}
+            aria-label={activeQuestion.notesPlaceholder ?? labels.notesPlaceholder}
+            autosize
+            minRows={1}
+            maxRows={4}
+            classNames={{ root: classes.textareaRoot, input: classes.textarea }}
+          />
+        )}
+      </div>
 
       <div className={classes.footer} data-nav={showNav || undefined}>
         {showNav && (

@@ -133,3 +133,38 @@ export const MaxVisibleFlow = {
     await expect(canvas.queryByText('Read the brief')).not.toBeInTheDocument();
   },
 };
+
+export function TitleAndStates() {
+  return (
+    <Stack p={40} maw={420} gap={32}>
+      <TodoTool
+        title="Port the kit"
+        chatStatus="streaming"
+        part={{
+          type: 'tool-TodoWrite',
+          toolCallId: 'titled',
+          state: 'input-available',
+          input: { todos },
+        }}
+      />
+      <TodoTool
+        part={{
+          type: 'tool-TodoWrite',
+          toolCallId: 'failed',
+          state: 'output-error',
+          input: { todos },
+          errorText: 'Could not write the to-do file: it is locked by another session',
+        }}
+      />
+      <TodoTool
+        chatStatus="ready"
+        part={{
+          type: 'tool-TodoWrite',
+          toolCallId: 'interrupted',
+          state: 'input-available',
+          input: { todos },
+        }}
+      />
+    </Stack>
+  );
+}

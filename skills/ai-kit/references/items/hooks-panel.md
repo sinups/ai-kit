@@ -37,7 +37,7 @@ export function Example() {
 
 ### Notes
 
-Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Hooks are grouped by event with a description of when it runs; each hook shows its matcher, command or prompt, timeout and scope, and can be toggled, edited in `HookWizard` or deleted. Handles loading, error and empty states.
+Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop. Every event is a collapsible section with its label, raw event name and the number of hooks; events with hooks start open. Each hook shows its matcher (or its type for events without matchers), the command or prompt, and its scope, and can be switched on and off, edited in `HookWizard` or deleted after a confirmation; each action appears only when its handler is passed. The panel has no card of its own. In the Modern look the heading carries the total number of hooks, zero counts stay readable at the muted text color, a switched-off hook keeps full contrast and shows its state by the switch, matchers are plain monospace text and a summary line closes the panel ("4 hooks · 1 off"). States: `loading` shows skeleton rows, `error` an alert with Retry when `onRetry` is set, no hooks an empty state with Add hook, and a failed toggle or delete a dismissible alert.
 
 ### Examples
 
@@ -53,6 +53,14 @@ Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop.
 <div style={{ width: 360 }}>
   <HooksPanel hooks={hooks} onSave={saveHook} onToggle={toggleHook} />
 </div>
+```
+
+#### Loading, error and empty
+
+```tsx
+<HooksPanel hooks={[]} loading />
+<HooksPanel hooks={[]} error="Could not read the hooks settings" onRetry={reload} />
+<HooksPanel hooks={[]} onSave={saveHook} />
 ```
 
 ### Props
@@ -83,8 +91,9 @@ Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop.
 
 - Events are a Mantine `Accordion`; each header shows the event label, its raw name and the number of hooks
 - Each enable switch has an `aria-label` that names the hook, such as "Enabled: Bash"
-- The command and prompt icons carry `aria-label`s, and a disabled hook is dimmed and also shows its switch off
-- Loading rows sit in an `aria-busy` container; a failed action shows a dismissible `Alert`
+- The command and prompt icons carry `aria-label`s, and a disabled hook shows its switch off; Default also dims the row, Modern keeps its text at full contrast
+- Loading rows sit in an `aria-busy` container; a failed action shows an `Alert` whose close button is named by `labels.dismiss`
+- The count next to the heading is hidden from screen readers because every event header already says how many hooks it has
 
 ### Motion
 
@@ -101,3 +110,4 @@ Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop.
 - A hook is enabled unless `enabled` is `false`; without `onToggle` the switch is read-only
 - Events with hooks open by default; pass `defaultExpanded` to choose which ones
 - Handlers can return promises – the row shows a loader while they run, and `onSave` gets `create` or `edit` as its second argument
+- The summary words come from `labels.summaryHook`, `labels.summaryHooks` and `labels.summaryDisabled`

@@ -35,7 +35,7 @@ export function Example() {
 
 ### Notes
 
-Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves.
+Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves. In the Modern look the title takes the primary text color and the bookmark icon the idle icon color, so the row reads like a memory entry. When `onUndo` rejects, the notice stays saved and shows the error.
 
 ### Examples
 
@@ -46,6 +46,12 @@ Tell the user that the agent saved something to memory. The collapsed row previe
   <MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} />
   <MemoryNotice content="Prefers answers in Russian" />
 </>
+```
+
+#### Opened
+
+```tsx
+<MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} defaultExpanded />
 ```
 
 ### Props
@@ -72,11 +78,13 @@ Tell the user that the agent saved something to memory. The collapsed row previe
 
 ### Motion
 
-- The saved text unfolds over 150 ms with Mantine `Collapse` and the chevron turns; under the kit theme `prefers-reduced-motion` makes the unfold instant
+- The chevron turns as the notice opens: 150 ms in the Default look, 360 ms on the kit curve in the Modern look; with `prefers-reduced-motion` it turns instantly
 
 ### Responsive behavior
 
 - One row; title and preview truncate
+- When the row is narrower than 280px the preview is hidden and the title takes the whole row; the saved text is still shown when the notice is opened
+- In the Modern look the title is in the primary text color and the bookmark icon in the idle icon color
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

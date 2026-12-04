@@ -82,7 +82,13 @@ function ErrorRow({ error, docsLabel }: { error: SettingsValidationError; docsLa
               </Text>
             )}
             {docsUrl && (
-              <Anchor href={docsUrl} target="_blank" rel="noopener noreferrer" size="xs">
+              <Anchor
+                href={docsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                size="xs"
+                className={classes.docsLink}
+              >
                 <Group gap={2} wrap="nowrap" component="span">
                   {docsLabel}
                   <IconExternalLink size={12} aria-hidden />
@@ -136,7 +142,7 @@ function FileGroup({
                 size="xs"
                 variant="light"
                 color={group.errorCount > 0 ? 'red' : 'yellow'}
-                className={classes.badge}
+                className={cx(classes.badge, classes.count)}
               >
                 {fillValidationTemplate(labels.problems, { count: String(count) })}
               </Badge>

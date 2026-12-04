@@ -32,7 +32,7 @@ export function Example() {
 
 ### Notes
 
-Switch the agent permission mode: Default, Accept edits, Plan or Bypass. Each mode shows its description, and dangerous modes show a warning. `variant="auto"` renders a segmented control when there is room and a select in narrow containers.
+Switch the agent permission mode: Default, Accept edits, Plan or Bypass. The description of the selected mode is shown under the control and announced to screen readers, and a dangerous mode (Bypass, or any mode marked `dangerous` in `labels.modes`) adds a warning in words. `variant="auto"` renders a segmented control from 440 px of its own width and a select below that; `segmented` and `select` force one of them.
 
 ### Examples
 
@@ -46,6 +46,12 @@ Switch the agent permission mode: Default, Accept edits, Plan or Bypass. Each mo
 
 ```tsx
 <PermissionModeSelector value={mode} onChange={setMode} variant="select" />
+```
+
+#### Dangerous mode
+
+```tsx
+<PermissionModeSelector value="bypass" onChange={setMode} />
 ```
 
 ### Props

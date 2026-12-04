@@ -1,14 +1,31 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import { Box } from '@mantine/core';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
 import { getPartInput, getToolStatus } from '../utils/format-tool';
+import { IconTool } from '@tabler/icons-react';
 import { GenericTool } from './GenericTool';
+import { fallbackToolTitle } from './ToolGroup';
 import { useChatLabels } from '../labels/chat-labels';
 import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { useElapsed } from './use-elapsed';
 import classes from './SubagentTool.module.css';
+
+export interface SubagentToolLabels {
+  /** Row label while the sub-agent runs, `Running Subagent` by default */
+  running: string;
+  /** Row label once the sub-agent has finished, `Completed Subagent` by default */
+  completed: string;
+  /** Row label when the chat stopped before the sub-agent finished, `Subagent interrupted` by default */
+  interrupted: string;
+}
+
+export const DEFAULT_SUBAGENT_TOOL_LABELS: SubagentToolLabels = {
+  running: 'Running Subagent',
+  completed: 'Completed Subagent',
+  interrupted: 'Subagent interrupted',
+};
 
 export interface SubagentToolProps {
   /** Tool part in AI SDK v5 shape: `{ type, toolCallId, state, input, output }` */
@@ -17,6 +34,10 @@ export interface SubagentToolProps {
   nestedTools?: ToolPart[];
   /** Chat status from `useChat()`, used to tell a pending tool from an interrupted one */
   chatStatus?: string;
+  /** Opens the list of nested tools on first render, `false` by default */
+  defaultOpen?: boolean;
+  /** Overrides of the default English labels */
+  labels?: Partial<SubagentToolLabels>;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -30,9 +51,14 @@ export const SubagentTool = memo(function SubagentTool({
   part,
   nestedTools = [],
   chatStatus,
+  defaultOpen,
+  labels: labelsProp,
   className,
   style,
 }: SubagentToolProps) {
+  const contextLabels = useChatLabels('subagentTool');
+  const labels = { ...DEFAULT_SUBAGENT_TOOL_LABELS, ...contextLabels, ...labelsProp };
+  const listRef = useRef<HTMLDivElement | null>(null);
   const { isPending, isInterrupted } = getToolStatus(part, chatStatus);
   const input = getPartInput(part);
   const description: string = input.description || '';
@@ -49,6 +75,9 @@ export const SubagentTool = memo(function SubagentTool({
         const nestedSubtitle = meta.subtitle?.(lastTool, titleLabels);
         return nestedSubtitle ? `${title} ${nestedSubtitle}` : title;
       }
+      if (lastTool) {
+        return fallbackToolTitle(lastTool.type);
+      }
     }
     if (!description) {
       return '';
@@ -56,10 +85,18 @@ export const SubagentTool = memo(function SubagentTool({
     return description.length > 60 ? `${description.slice(0, 57)}...` : description;
   })();
 
+  const isStreamingList = isPending && nestedTools.length > MAX_VISIBLE_TOOLS;
+
+  useEffect(() => {
+    if (isStreamingList && listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [isStreamingList, nestedTools.length]);
+
   if (isInterrupted && !part.output) {
     return (
       <ToolRowBase
-        completeLabel="Subagent interrupted"
+        completeLabel={labels.interrupted}
         isAnimating={false}
         className={className}
         style={style}
@@ -67,16 +104,15 @@ export const SubagentTool = memo(function SubagentTool({
     );
   }
 
-  const isStreamingList = isPending && nestedTools.length > MAX_VISIBLE_TOOLS;
-
   return (
     <Box className={cx(classes.root, className)} style={style}>
       <ToolRowBase
-        completeLabel="Completed Subagent"
-        shimmerLabel="Running Subagent"
+        completeLabel={labels.completed}
+        shimmerLabel={labels.running}
         isAnimating={isPending}
         detail={subtitle}
         expandable={hasNestedTools}
+        defaultOpen={defaultOpen}
         trailingContent={
           elapsedTimeDisplay ? (
             <span className={classes.elapsed}>{elapsedTimeDisplay}</span>
@@ -86,31 +122,27 @@ export const SubagentTool = memo(function SubagentTool({
         <div className={classes.body}>
           {isStreamingList && <div className={classes.mask} />}
           <div
+            ref={listRef}
             className={classes.list}
             data-multi={nestedTools.length > 1 || undefined}
             data-stream={isStreamingList || undefined}
           >
             {nestedTools.map((nestedPart, idx) => {
               const nestedMeta = toolRegistry[nestedPart.type];
-              if (!nestedMeta) {
-                return (
-                  <ToolRowBase
-                    key={idx}
-                    completeLabel={nestedPart.type?.replace('tool-', '') ?? 'Tool'}
-                    isAnimating={false}
-                  />
-                );
-              }
               const { isPending: nestedIsPending, isError: nestedIsError } = getToolStatus(
                 nestedPart,
                 chatStatus
               );
               return (
                 <GenericTool
-                  key={idx}
-                  icon={nestedMeta.icon}
-                  title={nestedMeta.title(nestedPart, titleLabels)}
-                  subtitle={nestedMeta.subtitle?.(nestedPart, titleLabels)}
+                  key={nestedPart.toolCallId ?? idx}
+                  icon={nestedMeta ? nestedMeta.icon : IconTool}
+                  title={
+                    nestedMeta
+                      ? nestedMeta.title(nestedPart, titleLabels)
+                      : fallbackToolTitle(nestedPart.type)
+                  }
+                  subtitle={nestedMeta?.subtitle?.(nestedPart, titleLabels)}
                   isPending={nestedIsPending}
                   isError={nestedIsError}
                 />

@@ -1,0 +1,9 @@
+.breakAll {
+  overflow-wrap: anywhere;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-space-2xs);
+}

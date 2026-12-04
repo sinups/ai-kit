@@ -35,7 +35,7 @@ export function Example() {
 
 ### Notes
 
-Document one MCP tool from `tools/list`: title and name, description, behavior annotations with explanations, and `SchemaView` tables for `inputSchema` and `outputSchema`. Add `onTry` to offer running the tool and `onBack` to return to the server.
+Document one MCP tool from `tools/list`: title and raw name, the server it comes from, behavior annotations with explanations in tooltips, the description with its line breaks, and `SchemaView` tables for `inputSchema` and `outputSchema`. A tool without `inputSchema` reads "This tool takes no arguments"; the Output section appears only with `outputSchema`. Add `onTry` to offer running the tool and `onBack` to return to the server. In the Modern look the tool name reads 15/24 medium and Input and Output become small uppercase labels, so the name stays the largest text, and Try tool is a quiet surface button with a ring instead of an accent tint; in Default they keep the 12px heading style of the kit. Long names without spaces wrap instead of running out of the panel.
 
 ### Examples
 
@@ -71,8 +71,8 @@ Document one MCP tool from `tools/list`: title and name, description, behavior a
 
 ### Accessibility
 
-- The tool name is an `h3`; Input and Output are headings
-- Annotations are text badges; their descriptions appear in tooltips on hover
+- The tool name is an `h3`; Input and Output are `h4` headings, shown as small uppercase labels in Modern
+- Annotations are text badges; their descriptions appear in tooltips on hover and focus
 - The raw tool name is shown in code when it differs from `title`
 
 ### Motion
@@ -81,7 +81,8 @@ Document one MCP tool from `tools/list`: title and name, description, behavior a
 
 ### Responsive behavior
 
-- Fills its container; long descriptions keep their line breaks
+- Fills its container; long descriptions keep their line breaks and long names wrap
+- Schema tables come from `SchemaView` and scroll sideways when narrow
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

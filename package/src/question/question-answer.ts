@@ -84,13 +84,30 @@ export function toPreviewMarkdown(preview: NonNullable<QuestionOption['preview']
   return `${fence}${preview.language ?? ''}\n${preview.content}\n${fence}`;
 }
 
-export function formatQuestionAnswer(answer: QuestionAnswer, options: QuestionOption[]): string {
+export type QuestionAnswerLabels = {
+  /** Text of a skipped question, `Skipped` by default */
+  skipped: string;
+  /** Text of an answer that has neither options nor text, `Answered` by default */
+  answered: string;
+};
+
+export const DEFAULT_QUESTION_ANSWER_LABELS: QuestionAnswerLabels = {
+  skipped: 'Skipped',
+  answered: 'Answered',
+};
+
+export function formatQuestionAnswer(
+  answer: QuestionAnswer,
+  options: QuestionOption[],
+  labels: Partial<QuestionAnswerLabels> = {}
+): string {
+  const { skipped, answered } = { ...DEFAULT_QUESTION_ANSWER_LABELS, ...labels };
   if (answer.kind === 'skip') {
-    return 'Skipped';
+    return skipped;
   }
   let result: string;
   if (answer.kind === 'text') {
-    result = answer.text || 'Answered';
+    result = answer.text || answered;
   } else {
     const ids = answer.selectedIds?.length
       ? answer.selectedIds.map((id) => options.find((o) => o.id === id)?.label ?? id).join(', ')
@@ -98,7 +115,7 @@ export function formatQuestionAnswer(answer: QuestionAnswer, options: QuestionOp
     if (answer.text) {
       result = ids ? `${ids} (${answer.text})` : answer.text;
     } else {
-      result = ids || 'Answered';
+      result = ids || answered;
     }
   }
   return answer.notes ? `${result} — ${answer.notes}` : result;

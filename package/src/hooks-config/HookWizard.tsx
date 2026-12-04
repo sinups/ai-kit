@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import {
   Autocomplete,
+  Box,
   Code,
   Group,
   NumberInput,
@@ -59,6 +60,16 @@ export interface HookWizardLabels {
   timeout: string;
   timeoutHint: string;
   exampleInput: string;
+  eventHeading: string;
+  eventDescription: string;
+  matcherHeading: string;
+  matcherDescription: string;
+  actionHeading: string;
+  actionDescription: string;
+  scopeHeading: string;
+  scopeDescription: string;
+  reviewHeading: string;
+  reviewDescription: string;
   events: HookEventTextOverrides;
   scopes: HookScopeTextOverrides;
   messages: Partial<HookMessages>;
@@ -98,10 +109,33 @@ export const DEFAULT_HOOK_WIZARD_LABELS: HookWizardLabels = {
   timeout: 'Timeout',
   timeoutHint: 'Seconds before the hook is stopped, empty for the default',
   exampleInput: 'Example input',
+  eventHeading: 'When should the hook run?',
+  eventDescription: 'Pick the moment in the agent loop that starts it.',
+  matcherHeading: 'Which tools start it?',
+  matcherDescription: 'Only calls to matching tools run the hook.',
+  actionHeading: 'What should it do?',
+  actionDescription: 'Run a shell command or ask a model to decide.',
+  scopeHeading: 'Where should it be saved?',
+  scopeDescription: 'The scope decides which settings file keeps the hook and who shares it.',
+  reviewHeading: 'Check the hook',
+  reviewDescription: 'The example input shows what the hook receives when it runs.',
   events: {},
   scopes: {},
   messages: {},
 };
+
+function StepIntro({ heading, description }: { heading: string; description: string }) {
+  return (
+    <Box className={classes.intro} data-step-intro>
+      <Box component="h3" className={classes.introHeading}>
+        {heading}
+      </Box>
+      <Text size="sm" c="dimmed" className={classes.introDescription}>
+        {description}
+      </Text>
+    </Box>
+  );
+}
 
 function HookSummary({
   values,
@@ -140,16 +174,26 @@ function HookSummary({
 
   return (
     <Stack gap="md">
-      <Table variant="vertical" layout="fixed">
-        <Table.Tbody>
-          {rows.map(([label, value]) => (
-            <Table.Tr key={label}>
-              <Table.Th w="30%">{label}</Table.Th>
-              <Table.Td>{value}</Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
+      <StepIntro heading={labels.reviewHeading} description={labels.reviewDescription} />
+      <Box className={classes.reviewCard}>
+        <Table
+          variant="vertical"
+          layout="fixed"
+          classNames={{
+            th: classes.reviewLabel,
+            td: classes.reviewValue,
+          }}
+        >
+          <Table.Tbody>
+            {rows.map(([label, value]) => (
+              <Table.Tr key={label}>
+                <Table.Th>{label}</Table.Th>
+                <Table.Td>{value}</Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Box>
       <Stack gap={6}>
         <Text size="sm" fw={500}>
           {labels.exampleInput}
@@ -187,36 +231,39 @@ export const HookWizard = memo(function HookWizard({
         label: labels.eventStep,
         validate: (values) => validateEventStep(values, messages),
         render: ({ values, setValue, errors }) => (
-          <Radio.Group
-            value={values.event}
-            onChange={(event) => setValue('event', event as HookDraft['event'])}
-            error={errors.event}
-            aria-label={labels.eventStep}
-          >
-            <Stack gap="xs">
-              {HOOK_EVENT_ORDER.map((event) => {
-                const text = getHookEventText(event, labels.events);
-                return (
-                  <Radio.Card key={event} value={event} radius="md" p="sm">
-                    <Group wrap="nowrap" align="flex-start" gap="sm">
-                      <Radio.Indicator />
-                      <Stack gap={2} miw={0}>
-                        <Group gap="xs">
-                          <Text size="sm" fw={500}>
-                            {text.label}
+          <>
+            <StepIntro heading={labels.eventHeading} description={labels.eventDescription} />
+            <Radio.Group
+              value={values.event}
+              onChange={(event) => setValue('event', event as HookDraft['event'])}
+              error={errors.event}
+              aria-label={labels.eventStep}
+            >
+              <Stack gap="xs">
+                {HOOK_EVENT_ORDER.map((event) => {
+                  const text = getHookEventText(event, labels.events);
+                  return (
+                    <Radio.Card key={event} value={event} radius="md" p="sm">
+                      <Group wrap="nowrap" align="flex-start" gap="sm">
+                        <Radio.Indicator />
+                        <Stack gap={2} miw={0}>
+                          <Group gap="xs">
+                            <Text size="sm" fw={500}>
+                              {text.label}
+                            </Text>
+                            <Code>{event}</Code>
+                          </Group>
+                          <Text size="xs" c="dimmed">
+                            {text.description}
                           </Text>
-                          <Code>{event}</Code>
-                        </Group>
-                        <Text size="xs" c="dimmed">
-                          {text.description}
-                        </Text>
-                      </Stack>
-                    </Group>
-                  </Radio.Card>
-                );
-              })}
-            </Stack>
-          </Radio.Group>
+                        </Stack>
+                      </Group>
+                    </Radio.Card>
+                  );
+                })}
+              </Stack>
+            </Radio.Group>
+          </>
         ),
       },
       {
@@ -225,24 +272,27 @@ export const HookWizard = memo(function HookWizard({
         when: (values) => eventSupportsMatcher(values.event),
         validate: (values) => validateMatcherStep(values, messages),
         render: ({ values, setValue, errors }) => (
-          <Stack gap="sm">
-            <Autocomplete
-              label={labels.matcher}
-              description={labels.matcherHint}
-              inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
-              placeholder="Bash"
-              data={knownTools}
-              value={values.matcher}
-              error={errors.matcher}
-              onChange={(matcher) => setValue('matcher', matcher)}
-              classNames={{ input: classes.mono }}
-            />
-            {!errors.matcher && (
-              <Text size="xs" c="dimmed">
-                {describeMatcher(values.matcher, messages)}
-              </Text>
-            )}
-          </Stack>
+          <>
+            <StepIntro heading={labels.matcherHeading} description={labels.matcherDescription} />
+            <Stack gap="sm">
+              <Autocomplete
+                label={labels.matcher}
+                description={labels.matcherHint}
+                inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
+                placeholder="Bash"
+                data={knownTools}
+                value={values.matcher}
+                error={errors.matcher}
+                onChange={(matcher) => setValue('matcher', matcher)}
+                classNames={{ input: classes.mono }}
+              />
+              {!errors.matcher && (
+                <Text size="xs" c="dimmed">
+                  {describeMatcher(values.matcher, messages)}
+                </Text>
+              )}
+            </Stack>
+          </>
         ),
       },
       {
@@ -250,86 +300,92 @@ export const HookWizard = memo(function HookWizard({
         label: labels.actionStep,
         validate: (values) => validateActionStep(values, messages),
         render: ({ values, setValue, errors }) => (
-          <Stack gap="sm">
-            <SegmentedControl
-              value={values.type}
-              onChange={(type) => setValue('type', type as HookType)}
-              data={[
-                { value: 'command', label: labels.command },
-                { value: 'prompt', label: labels.prompt },
-              ]}
-            />
-            {values.type === 'command' ? (
-              <Textarea
-                label={labels.command}
-                placeholder="npx prettier --write ."
-                autosize
-                minRows={3}
-                maxRows={8}
-                value={values.command}
-                error={errors.command}
-                onChange={(event) => setValue('command', event.currentTarget.value)}
-                classNames={{ input: classes.mono }}
+          <>
+            <StepIntro heading={labels.actionHeading} description={labels.actionDescription} />
+            <Stack gap="sm">
+              <SegmentedControl
+                value={values.type}
+                onChange={(type) => setValue('type', type as HookType)}
+                data={[
+                  { value: 'command', label: labels.command },
+                  { value: 'prompt', label: labels.prompt },
+                ]}
               />
-            ) : (
-              <Textarea
-                label={labels.prompt}
-                placeholder="Allow the call only when..."
-                autosize
-                minRows={3}
-                maxRows={8}
-                value={values.prompt}
-                error={errors.prompt}
-                onChange={(event) => setValue('prompt', event.currentTarget.value)}
+              {values.type === 'command' ? (
+                <Textarea
+                  label={labels.command}
+                  placeholder="npx prettier --write ."
+                  autosize
+                  minRows={3}
+                  maxRows={8}
+                  value={values.command}
+                  error={errors.command}
+                  onChange={(event) => setValue('command', event.currentTarget.value)}
+                  classNames={{ input: classes.mono }}
+                />
+              ) : (
+                <Textarea
+                  label={labels.prompt}
+                  placeholder="Allow the call only when..."
+                  autosize
+                  minRows={3}
+                  maxRows={8}
+                  value={values.prompt}
+                  error={errors.prompt}
+                  onChange={(event) => setValue('prompt', event.currentTarget.value)}
+                />
+              )}
+              <NumberInput
+                label={labels.timeout}
+                description={labels.timeoutHint}
+                inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
+                min={1}
+                max={MAX_HOOK_TIMEOUT}
+                allowDecimal={false}
+                suffix=" s"
+                value={values.timeout}
+                error={errors.timeout}
+                onChange={(timeout) =>
+                  setValue('timeout', typeof timeout === 'number' ? timeout : '')
+                }
               />
-            )}
-            <NumberInput
-              label={labels.timeout}
-              description={labels.timeoutHint}
-              inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
-              min={1}
-              max={MAX_HOOK_TIMEOUT}
-              allowDecimal={false}
-              suffix=" s"
-              value={values.timeout}
-              error={errors.timeout}
-              onChange={(timeout) =>
-                setValue('timeout', typeof timeout === 'number' ? timeout : '')
-              }
-            />
-          </Stack>
+            </Stack>
+          </>
         ),
       },
       {
         id: 'scope',
         label: labels.scopeStep,
         render: ({ values, setValue }) => (
-          <Radio.Group
-            value={values.scope}
-            onChange={(scope) => setValue('scope', scope as HookDraft['scope'])}
-            aria-label={labels.scopeStep}
-          >
-            <Stack gap="xs">
-              {HOOK_SCOPE_ORDER.map((scope) => {
-                const text = getHookScopeText(scope, labels.scopes);
-                return (
-                  <Radio.Card key={scope} value={scope} radius="md" p="sm">
-                    <Group wrap="nowrap" align="flex-start" gap="sm">
-                      <Radio.Indicator />
-                      <Stack gap={2} miw={0}>
-                        <Text size="sm" fw={500}>
-                          {text.label}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {text.description}
-                        </Text>
-                      </Stack>
-                    </Group>
-                  </Radio.Card>
-                );
-              })}
-            </Stack>
-          </Radio.Group>
+          <>
+            <StepIntro heading={labels.scopeHeading} description={labels.scopeDescription} />
+            <Radio.Group
+              value={values.scope}
+              onChange={(scope) => setValue('scope', scope as HookDraft['scope'])}
+              aria-label={labels.scopeStep}
+            >
+              <Stack gap="xs">
+                {HOOK_SCOPE_ORDER.map((scope) => {
+                  const text = getHookScopeText(scope, labels.scopes);
+                  return (
+                    <Radio.Card key={scope} value={scope} radius="md" p="sm">
+                      <Group wrap="nowrap" align="flex-start" gap="sm">
+                        <Radio.Indicator />
+                        <Stack gap={2} miw={0}>
+                          <Text size="sm" fw={500}>
+                            {text.label}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {text.description}
+                          </Text>
+                        </Stack>
+                      </Group>
+                    </Radio.Card>
+                  );
+                })}
+              </Stack>
+            </Radio.Group>
+          </>
         ),
       },
     ],

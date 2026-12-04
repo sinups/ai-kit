@@ -9,13 +9,15 @@ MessageActions adds copy, edit, retry, rewind, branch and feedback actions under
 ### When to use
 
 - Copy, edit, retry, rewind, branch and rating under chat messages
+- Switching between regenerated versions of an answer
 - A custom message renderer that needs the same toolbar
 
 ### When not to use
 
 - Actions on a tool call – use the tool's own controls or `ToolApprovalFooter`
 - Inside `MessageList` – pass `messageActions` instead of rendering it yourself
-- One extra button – use `MessageActionButton` through `actions`
+- One extra button in the bar – use `MessageActionButton` through `actions`
+- A rating outside a message, such as a survey or a review score – use Mantine `Rating` or a form
 
 ### Usage
 
@@ -27,7 +29,6 @@ export function Example() {
     <MessageList
       messages={messages}
       status={status}
-      commands={[{ name: "review", description: "Review changes in a path" }]}
       messageActions={{
         onEdit: (messageId, text) => resendEdited(messageId, text),
         onRetry: (messageId) => regenerate(messageId),
@@ -35,6 +36,9 @@ export function Example() {
         onBranch: (messageId) => branchFrom(messageId),
         onFeedback: (messageId, value, details) => api.sendFeedback(messageId, value, details),
         feedback,
+        versions,
+        version,
+        onVersionChange: (messageId, next) => showVersion(messageId, next),
       }}
     />
   );
@@ -43,7 +47,7 @@ export function Example() {
 
 ### Notes
 
-Add a toolbar under chat messages: copy for every message, edit and rewind for user messages, retry, branch and thumbs up or down for assistant messages. Pass `messageActions` to `MessageList` to get it on every message: edit swaps the message for `EditMessageComposer`, a thumbs down opens `FeedbackForm`, and actions are hidden while the turn is streaming. Async actions show a loader. With `visibility="hover"` (default) the toolbar appears on hover and focus; touch devices always see it. Use `MessageActions` directly in a custom message renderer. `actions` adds your buttons after the built-in ones, and `MessageActionButton` (`label`, `icon`, `onClick`, `active`, `disabled`) gives them the same look, tooltip and `aria-pressed`; in `MessageList` pass them through `messageActions.actions(messageId, role)`.
+Add a toolbar under chat messages: copy for every message, edit and rewind for user messages, retry, branch and thumbs up or down for assistant messages. Pass `messageActions` to `MessageList` to get it on every message: edit swaps the message for `EditMessageComposer`, and actions are off while the turn is streaming. A thumbs down unfolds a feedback row under the bar, inside the message: reasons as quiet buttons, Send on the same line, a text field only for Other. From two `versions` a `‹ 2 / 3 ›` switcher unfolds next to Retry. A promise returned from Retry, Rewind or Branch keeps its button busy, and a rejection shows its message as one line under the bar. With `visibility="hover"` (default) the toolbar lights up on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`; touch devices always see it. `actions` adds your buttons after the built-in ones, and `MessageActionButton` (`label`, `icon`, `onClick`, `active`, `expanded`, `controls`, `loading`, `busy`, `disabled`) gives them the same size, tooltip and `aria-pressed`; in `MessageList` pass them through `messageActions.actions(messageId, role)`.
 
 ### Examples
 
@@ -52,7 +56,89 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 ```tsx
 <>
   <MessageActions messageRole="user" align="end" text={text} timestamp="10:42 AM" onEdit={edit} onRewind={rewind} />
-  <MessageActions messageRole="assistant" text={answer} onRetry={retry} onBranch={branch} onFeedback={sendFeedback} />
+  <MessageActions
+    messageRole="assistant"
+    text={answer}
+    versions={versions}
+    version={version}
+    onVersionChange={setVersion}
+    onRetry={retry}
+    onBranch={branch}
+    onFeedback={sendFeedback}
+  />
+</>
+```
+
+#### States
+
+```tsx
+<>
+  <MessageActions messageRole="assistant" text={answer} onRetry={retry} onFeedback={rate} />
+  <MessageActions
+    messageRole="assistant"
+    text={answer}
+    feedback="up"
+    versions={3}
+    version={1}
+    onRetry={retry}
+    onFeedback={rate}
+    actions={<MessageActionButton label="Pin" icon={<IconPin size={16} />} onClick={pin} />}
+  />
+  <MessageActions messageRole="assistant" text={answer} onRetry={() => regenerate()} onFeedback={rate} />
+  <MessageActions messageRole="assistant" text={answer} disabled onRetry={retry} onFeedback={rate} />
+</>
+```
+
+#### Feedback row
+
+```tsx
+<MessageActions
+  messageRole="assistant"
+  text={answer}
+  onFeedback={(value, details) => api.sendFeedback(messageId, value, details)}
+/>
+```
+
+#### Errors
+
+```tsx
+<MessageActions
+  messageRole="assistant"
+  text={answer}
+  onRetry={() => regenerate()}
+  onBranch={() => branchFrom(messageId)}
+  onFeedback={(value, details) => api.sendFeedback(messageId, value, details)}
+/>
+```
+
+#### Long and narrow
+
+```tsx
+<div style={{ width: 360 }}>
+  <MessageActions messageRole="user" align="end" text={text} timestamp="Yesterday at 10:42 AM, edited" onEdit={edit} onRewind={rewind} />
+  <MessageActions
+    messageRole="assistant"
+    text={answer}
+    versions={12}
+    version={11}
+    onRetry={retry}
+    onBranch={branch}
+    onFeedback={rate}
+    feedbackReasons={[
+      { value: "ignored", label: "Ignored the instructions I gave in the system prompt" },
+      { value: "outdated", label: "Used an outdated API" },
+      { value: "other", label: "Other" },
+    ]}
+  />
+</div>
+```
+
+#### Empty
+
+```tsx
+<>
+  <MessageActions messageRole="assistant" />
+  <MessageActions messageRole="assistant" text={answer} />
 </>
 ```
 
@@ -81,12 +167,15 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 | text | `string` |  | Text copied by the copy action, the action is hidden when empty |
 | timestamp | `string` |  | Time label rendered before the actions |
 | onEdit | `() => void` |  | Opens inline editing of a user message |
-| onRetry | `() => void \| Promise<void>` |  | Regenerates an assistant message; the button shows a loader until the promise settles |
+| onRetry | `() => void \| Promise<void>` |  | Regenerates an assistant message; the arrow keeps turning until the promise settles |
 | onRewind | `() => void \| Promise<void>` |  | Returns the conversation to this message |
 | onBranch | `() => void \| Promise<void>` |  | Starts a new branch from this message |
 | onFeedback | `(value: MessageFeedbackValue, details?: FeedbackDetails) => void \| Promise<void>` |  | Rates an assistant message, adds the thumbs up and thumbs down buttons |
-| feedback | `MessageFeedbackValue \| null` |  | Controlled rating |
+| feedback | `MessageFeedbackValue \| null` |  | Controlled rating of the shown version; uncontrolled, each version keeps its own rating and a new one starts without |
 | feedbackReasons | `FeedbackReason[]` |  | Reasons offered after a thumbs down |
+| versions | `number` | `1` | Number of versions of an assistant message; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` |
+| version | `number` |  | Controlled version, 0-based; uncontrolled, the switcher jumps to each new version |
+| onVersionChange | `(version: number) => void` |  | Called with the version picked in the switcher |
 | disabled | `boolean` | `false` | Disables every action except copy, for example while the agent is responding |
 | visibility | `'hover' \| 'always'` | `'hover'` | `hover` reveals the actions on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`, touch devices always see them; `always` keeps them visible, `hover` by default |
 | align | `'start' \| 'end'` | `'start'` | Horizontal placement of the actions, `start` by default |
@@ -97,30 +186,47 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 
 ### Keyboard
 
-- Tab: Moves through the buttons; there is no arrow-key navigation
-- Enter / Space: Activates the focused action
-- Escape: Closes the feedback popover
+- Tab: Moves into the toolbar and out of it; the toolbar is one stop that returns to the last focused action
+- ← / →: Moves the focus to the previous or next action, wrapping around
+- Home / End: Moves the focus to the first or last action
+- Enter / Space: Activates the focused action; on a reason, picks it
+- Enter: In the Other field: sends the feedback
+- Escape: In the feedback row: folds it away, keeps the plain thumbs down and gives the focus back to Bad response
 
 ### Accessibility
 
-- A `role="toolbar"` named by `labels.toolbar`; every icon button has an `aria-label` and a tooltip
+- A `role="toolbar"` named by `labels.toolbar`; every icon button has an `aria-label` and a tooltip that also shows on keyboard focus
 - Thumbs up and down carry `aria-pressed` and switch to a filled icon, so the rating is not only a color
-- After a thumbs down the feedback popover traps focus until it closes
-- Async actions show a loader in their button and disable retry, rewind and branch until they settle
+- Bad response carries `aria-expanded` and `aria-controls`; the feedback row is a `role="group"` named by its question, and while folded it is `inert` and hidden
+- The focus stays on Send while the feedback is sent and goes back to Bad response when the row folds away
+- A polite live region announces Copied, Marked as bad response, Regenerating, the version, every thanks and every error
+- Retry keeps its arrow turning with `aria-busy`; Rewind and Branch show a loader; while one runs the others are off
+- Error lines and the Thanks! label reach 4.5:1 in light and dark
 
 ### Motion
 
-- With `visibility="hover"` the toolbar sits at 60% opacity and fades to full over 240 ms on hover or focus
-- The copy icon turns into a check; with `prefers-reduced-motion` it switches instantly
+- With `visibility="hover"` the toolbar sits at 60% opacity and fades to full over 240ms on hover or focus
+- Buttons change their background in 150ms, as every kit control does, and their icon shrinks to 90% in 160ms while pressed
+- The copy icon blurs into a check in 200–300ms; in the Modern look the check is green
+- Retry turns its arrow once per press in 640ms and keeps turning, 900ms a turn, while the new answer is written
+- A vote pops the thumb in 420ms; a rating that was already there does not move
+- The version switcher unfolds sideways in 420ms and fades in over 320ms; a new number fades in over 300ms
+- The feedback row unfolds downward in 420ms and fades in over 320ms; the Other field unfolds in 360ms and folds away after thanks
+- Everything runs on the kit curve; with reduced motion nothing moves or turns, colors still change
 
 ### Responsive behavior
 
-- One row that never wraps; `align="end"` puts it under a right-aligned user bubble
-- On touch devices the toolbar is always fully visible
+- The buttons wrap to a second row when the message is too narrow, for example five actions with the version switcher at 360px
+- Reasons wrap; Send stays on their line while it fits and takes its own row below 20rem
+- `align="end"` puts the toolbar under a right-aligned user bubble
+- On touch screens the toolbar is always fully visible, icon buttons are 38px, reasons, Send and the Other field 40px, and the close button answers in a 40px area
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Each action renders only when its callback is set; `onEdit`, `onRewind` show for user messages, `onRetry`, `onBranch`, `onFeedback` for answers
-- Return a promise from an action to get the loader and the error state
-- Pass `feedback` to control the rating; otherwise it is kept inside the component
+- Return a promise from `onRetry`, `onRewind` or `onBranch` that settles when the work is done: the button stays busy until then, and a rejection shows its message under the bar
+- `onFeedback("up")` is called at once; a thumbs down opens the row and calls `onFeedback("down", { reasons, comment })` on Send, or `onFeedback("down")` once when the row is closed without sending
+- Pass `feedback` to control the rating of the shown version; uncontrolled, each version keeps its own rating and a new version starts without one
+- Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`
+- With `visibility="hover"` put `data-message-actions-host` on the message element so hovering the message lights the toolbar

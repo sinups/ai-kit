@@ -1,0 +1,319 @@
+import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
+
+export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
+  'permission-rules-title-font-size': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Font size of the heading of the permission rules panel',
+  },
+  'permission-rules-title-line-height': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Line height of the heading of the permission rules panel',
+  },
+  'permission-rules-title-color': {
+    component: 'PermissionRulesPanel',
+    kind: 'color',
+    description: 'Color of the heading of the permission rules panel',
+  },
+  'permission-rules-count-display': {
+    component: 'PermissionRulesPanel',
+    kind: 'other',
+    description:
+      'CSS display of the rule count next to the heading of the permission rules panel; none hides it',
+  },
+  'permission-rules-description-font-size': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Font size of the line under the heading of the permission rules panel',
+  },
+  'permission-rules-description-line-height': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Line height of the line under the heading of the permission rules panel',
+  },
+  'permission-rules-code-padding': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Padding around a rule pattern and a denied input in the permission rules panel',
+  },
+  'permission-rules-code-bg': {
+    component: 'PermissionRulesPanel',
+    kind: 'color',
+    description:
+      'Background behind a rule pattern and a denied input in the permission rules panel',
+  },
+  'permission-rules-code-font-size': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Font size of a rule pattern and a denied input in the permission rules panel',
+  },
+  'permission-rules-code-line-height': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Line height of a rule pattern and a denied input in the permission rules panel',
+  },
+  'permission-rules-summary-display': {
+    component: 'PermissionRulesPanel',
+    kind: 'other',
+    description:
+      'CSS display of the summary line under the lists of the permission rules panel; none hides it',
+  },
+  'permission-rules-summary-padding': {
+    component: 'PermissionRulesPanel',
+    kind: 'length',
+    description: 'Padding of the summary line under the lists of the permission rules panel',
+  },
+  'permission-rule-wizard-example-radius': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Corner radius of the rule example buttons in the add permission rule wizard',
+  },
+  'permission-rule-input-warning-color': {
+    component: 'PermissionRuleInput',
+    kind: 'color',
+    description:
+      'Text color of the unknown tool and broad rule warning under the permission rule field',
+  },
+  'permission-mode-description-line-height': {
+    component: 'PermissionModeSelector',
+    kind: 'length',
+    description: 'Line height of the description of the selected permission mode',
+  },
+  'hooks-panel-title-font-size': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Font size of the heading of the hooks panel',
+  },
+  'hooks-panel-title-line-height': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Line height of the heading of the hooks panel',
+  },
+  'hooks-panel-title-color': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Color of the heading of the hooks panel',
+  },
+  'hooks-panel-count-display': {
+    component: 'HooksPanel',
+    kind: 'other',
+    description:
+      'CSS display of the hook count next to the heading of the hooks panel; none hides it',
+  },
+  'hooks-panel-description-line-height': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Line height of the line under the heading of the hooks panel',
+  },
+  'hooks-panel-code-padding': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Padding around the tool matcher of a hook in the hooks panel',
+  },
+  'hooks-panel-code-bg': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Background behind the tool matcher of a hook in the hooks panel',
+  },
+  'hooks-panel-code-font-size': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Font size of the tool matcher of a hook in the hooks panel',
+  },
+  'hooks-panel-code-line-height': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Line height of the tool matcher of a hook in the hooks panel',
+  },
+  'hooks-panel-event-count-empty-color': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Color of the zero count of an event without hooks in the hooks panel',
+  },
+  'hooks-panel-empty-event-padding': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Padding of the "No hooks for this event" line in the hooks panel',
+  },
+  'hooks-panel-empty-event-font-size': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Font size of the "No hooks for this event" line in the hooks panel',
+  },
+  'hooks-panel-empty-event-line-height': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Line height of the "No hooks for this event" line in the hooks panel',
+  },
+  'hooks-panel-empty-event-align': {
+    component: 'HooksPanel',
+    kind: 'other',
+    description:
+      'Text alignment of the "No hooks for this event" line in the hooks panel: center or start',
+  },
+  'hooks-panel-summary-display': {
+    component: 'HooksPanel',
+    kind: 'other',
+    description:
+      'CSS display of the summary line under the events of the hooks panel; none hides it',
+  },
+  'hooks-panel-summary-padding': {
+    component: 'HooksPanel',
+    kind: 'length',
+    description: 'Padding of the summary line under the events of the hooks panel',
+  },
+  'hooks-panel-event-add-color': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Text color of the Add hook button inside an event of the hooks panel',
+  },
+  'permission-rule-wizard-review-border-style': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'other',
+    description:
+      'Border style around the review table of the add permission rule wizard: solid or none',
+  },
+  'permission-rule-wizard-review-label-bg': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'color',
+    description:
+      'Background of the label column of the review table of the add permission rule wizard',
+  },
+  'permission-rule-wizard-review-label-weight': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'number',
+    description:
+      'Font weight of the label column of the review table of the add permission rule wizard',
+  },
+  'hook-wizard-review-label-bg': {
+    component: 'HookWizard',
+    kind: 'color',
+    description: 'Background of the label column of the review table of the hook wizard',
+  },
+  'hook-wizard-review-label-weight': {
+    component: 'HookWizard',
+    kind: 'number',
+    description: 'Font weight of the label column of the review table of the hook wizard',
+  },
+  'permission-rule-wizard-indicator-color': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'color',
+    description:
+      'Color of the selected radio in the behavior step of the add permission rule wizard; the behavior color when unset',
+  },
+  'permission-rule-wizard-indicator-icon-color': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'color',
+    description:
+      'Color of the dot inside the selected radio in the behavior step of the add permission rule wizard',
+  },
+  'permission-rule-wizard-intro-display': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'other',
+    description:
+      'CSS display of the heading and description at the top of each step of the add permission rule wizard; none hides them',
+  },
+  'permission-rule-wizard-review-radius': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Corner radius of the review card of the add permission rule wizard',
+  },
+  'permission-rule-wizard-review-shadow': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'shadow',
+    description: 'Shadow of the review card of the add permission rule wizard',
+  },
+  'permission-rule-wizard-review-label-width': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Width of the label column of the review of the add permission rule wizard',
+  },
+  'permission-rule-wizard-review-cell-padding': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Padding of the cells of the review of the add permission rule wizard',
+  },
+  'permission-rule-wizard-code-padding': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Padding around the rule pattern in the review of the add permission rule wizard',
+  },
+  'permission-rule-wizard-code-bg': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'color',
+    description:
+      'Background behind the rule pattern in the review of the add permission rule wizard',
+  },
+  'permission-rule-wizard-code-font-size': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Font size of the rule pattern in the review of the add permission rule wizard',
+  },
+  'permission-rule-wizard-code-line-height': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Line height of the rule pattern in the review of the add permission rule wizard',
+  },
+  'hook-wizard-intro-display': {
+    component: 'HookWizard',
+    kind: 'other',
+    description:
+      'CSS display of the heading and description at the top of each step of the hook wizard; none hides them',
+  },
+  'hook-wizard-review-radius': {
+    component: 'HookWizard',
+    kind: 'length',
+    description: 'Corner radius of the review card of the hook wizard',
+  },
+  'hook-wizard-review-shadow': {
+    component: 'HookWizard',
+    kind: 'shadow',
+    description: 'Shadow of the review card of the hook wizard',
+  },
+  'hook-wizard-review-label-width': {
+    component: 'HookWizard',
+    kind: 'length',
+    description: 'Width of the label column of the review of the hook wizard',
+  },
+  'hook-wizard-review-cell-padding': {
+    component: 'HookWizard',
+    kind: 'length',
+    description: 'Padding of the cells of the review of the hook wizard',
+  },
+  'hooks-panel-disabled-opacity': {
+    component: 'HooksPanel',
+    kind: 'number',
+    description: 'Opacity of a switched-off hook row in the hooks panel',
+  },
+} as const satisfies Record<string, AeComponentTokenMeta>;
+
+export const FAM_PERMISSIONS_TOKEN_FILES: AeComponentTokenFiles = {
+  PermissionRulesPanel: {
+    prefix: 'permission-rules-',
+    files: ['permissions/PermissionRulesPanel.module.css'],
+  },
+  AddPermissionRuleWizard: {
+    prefix: 'permission-rule-wizard-',
+    files: [
+      'permissions/AddPermissionRuleWizard.module.css',
+      'permissions/AddPermissionRuleWizard.tsx',
+    ],
+  },
+  PermissionRuleInput: {
+    prefix: 'permission-rule-input-',
+    files: ['permissions/PermissionRuleInput.module.css'],
+  },
+  PermissionModeSelector: {
+    prefix: 'permission-mode-',
+    files: ['permissions/PermissionModeSelector.module.css'],
+  },
+  HookWizard: {
+    prefix: 'hook-wizard-',
+    files: ['hooks-config/HookWizard.module.css'],
+  },
+  HooksPanel: {
+    prefix: 'hooks-panel-',
+    files: ['hooks-config/HooksPanel.module.css'],
+  },
+};

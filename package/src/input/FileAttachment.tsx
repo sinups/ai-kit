@@ -1,24 +1,28 @@
-import React, { useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { Box, Loader, Progress, RingProgress, UnstyledButton } from '@mantine/core';
+import { useIsomorphicEffect } from '@mantine/hooks';
 import {
+  IconBraces,
   IconFileCode,
   IconFileText,
-  IconFileTypeJs,
   IconPhoto,
   IconRefresh,
   IconX,
 } from '@tabler/icons-react';
 import { ImageLightbox, type ImageLightboxLabels } from '../ImageLightbox/ImageLightbox';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { VisuallyHiddenStatus } from '../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import type { AttachmentUpload } from '../types';
 import { cx } from '../utils/cx';
 import classes from './FileAttachment.module.css';
 
+export type FileAttachmentActionLabel = string | ((filename: string) => string);
+
 export interface FileAttachmentLabels {
-  /** Accessible label of the image thumbnail, `Preview image` by default */
-  preview: string;
-  /** Accessible label of the remove button, `Remove attachment` by default */
-  remove: string;
+  /** Accessible label of the image thumbnail, `Preview image` by default; a string is described by the file name */
+  preview: FileAttachmentActionLabel;
+  /** Accessible label of the remove button, `Remove attachment` by default; a string is described by the file name */
+  remove: FileAttachmentActionLabel;
   /** File size under the name, `1.2 KB` by default */
   size: (bytes: number) => string;
   /** Labels of the fullscreen image preview */
@@ -29,12 +33,16 @@ export interface FileAttachmentLabels {
   uploadFailed: string;
   /** Announced once when the upload fails, `Upload failed: report.pdf. Too large` by default */
   uploadFailedStatus: (filename: string, error?: string) => string;
-  /** Accessible label of the × button during an upload, `Cancel upload` by default */
-  cancelUpload: string;
-  /** Accessible label of the retry button, `Retry upload` by default */
-  retryUpload: string;
+  /** Accessible label of the × button during an upload, `Cancel upload` by default; a string is described by the file name */
+  cancelUpload: FileAttachmentActionLabel;
+  /** Accessible label of the retry button, `Retry upload` by default; a string is described by the file name */
+  retryUpload: FileAttachmentActionLabel;
   /** Text of the upload progress, `42%` by default */
   progress: (percent: number) => string;
+  /** Accessible label of the mark shown after an upload finishes, `Uploaded` by default */
+  uploaded: string;
+  /** Announced once when an upload finishes, `Uploaded: report.pdf` by default */
+  uploadedStatus: (filename: string) => string;
 }
 
 export const DEFAULT_FILE_ATTACHMENT_LABELS: FileAttachmentLabels = {
@@ -48,6 +56,8 @@ export const DEFAULT_FILE_ATTACHMENT_LABELS: FileAttachmentLabels = {
   cancelUpload: 'Cancel upload',
   retryUpload: 'Retry upload',
   progress: (percent) => `${percent}%`,
+  uploaded: 'Uploaded',
+  uploadedStatus: (filename) => `Uploaded: ${filename}`,
 };
 
 export interface FileAttachmentProps extends AttachmentUpload {
@@ -127,23 +137,60 @@ function renderFileIcon(iconName: FileIconName) {
     case 'code':
       return <IconFileCode size={16} className={classes.fileIcon} />;
     case 'data':
-      return <IconFileTypeJs size={16} className={classes.fileIcon} />;
+      return <IconBraces size={16} className={classes.fileIcon} />;
     default:
       return <IconFileText size={16} className={classes.fileIcon} />;
   }
+}
+
+function splitExtension(filename: string): [string, string] | undefined {
+  const match = /^(.+)(\.[A-Za-z0-9]{1,8})$/.exec(filename);
+  return match ? [match[1], match[2]] : undefined;
+}
+
+function useClippedName(filename: string) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [clipped, setClipped] = useState<string>();
+
+  useIsomorphicEffect(() => {
+    const node = ref.current;
+    if (!node) {
+      return undefined;
+    }
+    const measure = () => {
+      if (node.scrollWidth > node.clientWidth) {
+        setClipped(filename);
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [filename]);
+
+  return { ref, parts: clipped === filename ? splitExtension(filename) : undefined };
+}
+
+function actionName(label: FileAttachmentActionLabel, filename: string, describedBy: string) {
+  return typeof label === 'function'
+    ? { 'aria-label': label(filename) }
+    : { 'aria-label': label, 'aria-describedby': describedBy };
 }
 
 function Thumb({
   className,
   canPreview,
   onOpen,
-  previewLabel,
+  name,
   children,
 }: {
   className: string;
   canPreview: boolean;
   onOpen: (event: React.MouseEvent) => void;
-  previewLabel: string;
+  name: ReturnType<typeof actionName>;
   children: React.ReactNode;
 }) {
   if (canPreview) {
@@ -152,7 +199,7 @@ function Thumb({
         className={cx(classes.thumb, className)}
         data-preview
         onClick={onOpen}
-        aria-label={previewLabel}
+        {...name}
       >
         {children}
       </UnstyledButton>
@@ -182,16 +229,36 @@ export function FileAttachment({
 }: FileAttachmentProps) {
   const labels = { ...DEFAULT_FILE_ATTACHMENT_LABELS, ...labelsProp };
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [seenStatus, setSeenStatus] = useState(status);
+  const [uploaded, setUploaded] = useState(false);
+  const [entering, setEntering] = useState(status === 'uploading');
+  const [nudged, setNudged] = useState(false);
+  if (seenStatus !== status) {
+    setSeenStatus(status);
+    setUploaded(seenStatus === 'uploading' && status !== 'error');
+    setEntering(false);
+    setNudged(status === 'error');
+  }
+  const nameId = useId();
+  const errorId = useId();
+  const clippedName = useClippedName(filename);
   const iconName = getFileIconName(filename, isImage);
   const isImageOnly = display === 'image-only' && isImage && !!url;
   const uploading = status === 'uploading';
   const failed = status === 'error';
   const canPreview = Boolean(enableImagePreview && isImage && url && !uploading && !failed);
   const percent =
-    progress === undefined ? undefined : Math.round(Math.min(100, Math.max(0, progress)));
+    progress === undefined || !Number.isFinite(progress)
+      ? undefined
+      : Math.round(Math.min(100, Math.max(0, progress)));
   const cancels = Boolean(uploading && onCancel);
   const dismiss = cancels ? onCancel : onRemove;
   const progressText = percent === undefined ? undefined : labels.progress(percent);
+
+  const describedByError = (label: FileAttachmentActionLabel) =>
+    failed && !isImageOnly
+      ? { 'aria-describedby': typeof label === 'function' ? errorId : `${nameId} ${errorId}` }
+      : {};
 
   const openLightbox = (event: React.MouseEvent) => {
     event.stopPropagation();
@@ -203,6 +270,10 @@ export function FileAttachment({
       className={cx(classes.root, className)}
       data-image-only={isImageOnly || undefined}
       data-status={status}
+      data-entering={entering || undefined}
+      data-nudge={nudged || undefined}
+      role="group"
+      aria-label={filename}
       aria-busy={uploading || undefined}
       style={style}
     >
@@ -211,9 +282,9 @@ export function FileAttachment({
           className={classes.thumbSquare}
           canPreview={canPreview}
           onOpen={openLightbox}
-          previewLabel={labels.preview}
+          name={actionName(labels.preview, filename, nameId)}
         >
-          <img src={url} alt={filename} className={classes.img} />
+          <img src={url} alt={filename} id={nameId} className={classes.img} />
           {uploading &&
             (percent === undefined ? (
               <Loader
@@ -246,24 +317,49 @@ export function FileAttachment({
               className={classes.thumbStretch}
               canPreview={canPreview}
               onOpen={openLightbox}
-              previewLabel={labels.preview}
+              name={actionName(labels.preview, filename, nameId)}
             >
-              <img src={url} alt={filename} className={cx(classes.img, classes.imgSquare)} />
+              <img src={url} alt="" className={cx(classes.img, classes.imgSquare)} />
             </Thumb>
           ) : (
             <div className={classes.iconBox}>{renderFileIcon(iconName)}</div>
           )}
 
           <div className={classes.meta}>
-            <span className={classes.name} title={filename}>
-              {filename}
+            <span className={classes.nameRow}>
+              <span
+                ref={clippedName.ref}
+                id={nameId}
+                className={classes.name}
+                title={filename}
+                data-split={clippedName.parts ? true : undefined}
+              >
+                {clippedName.parts ? (
+                  <>
+                    <span className={classes.nameHead}>{clippedName.parts[0]}</span>
+                    <span className={classes.nameTail}>{clippedName.parts[1]}</span>
+                  </>
+                ) : (
+                  filename
+                )}
+              </span>
+              {uploading && <span className={classes.doneSlot} aria-hidden />}
+              {uploaded && (
+                <StatusMark
+                  status="success"
+                  size={12}
+                  className={classes.done}
+                  aria-label={labels.uploaded}
+                />
+              )}
             </span>
             {uploading ? (
               <div className={classes.line}>
                 <Progress.Root size="xs" className={classes.progress}>
                   <Progress.Section
+                    className={classes.progressSection}
                     value={percent ?? 100}
-                    color="var(--ae-fg-muted)"
+                    color="var(--ae-file-attachment-progress-color, var(--ae-fg-muted))"
                     animated={percent === undefined}
                     withAria={percent !== undefined}
                     role="progressbar"
@@ -273,7 +369,7 @@ export function FileAttachment({
                 </Progress.Root>
               </div>
             ) : failed ? (
-              <span className={classes.size} title={error ?? labels.uploadFailed}>
+              <span id={errorId} className={classes.size} title={error ?? labels.uploadFailed}>
                 {error ?? labels.uploadFailed}
               </span>
             ) : (
@@ -284,7 +380,12 @@ export function FileAttachment({
       )}
 
       {failed && onRetry && (
-        <UnstyledButton className={classes.retry} onClick={onRetry} aria-label={labels.retryUpload}>
+        <UnstyledButton
+          className={classes.retry}
+          onClick={onRetry}
+          {...actionName(labels.retryUpload, filename, nameId)}
+          {...describedByError(labels.retryUpload)}
+        >
           <IconRefresh size={14} />
         </UnstyledButton>
       )}
@@ -296,14 +397,16 @@ export function FileAttachment({
             dismiss();
           }}
           className={classes.remove}
-          aria-label={cancels ? labels.cancelUpload : labels.remove}
+          {...actionName(cancels ? labels.cancelUpload : labels.remove, filename, nameId)}
+          {...describedByError(labels.remove)}
         >
-          <IconX size={12} />
+          <IconX size={12} className={classes.removeIcon} />
         </UnstyledButton>
       )}
 
       <VisuallyHiddenStatus>
         {failed && labels.uploadFailedStatus(filename, error)}
+        {uploaded && labels.uploadedStatus(filename)}
       </VisuallyHiddenStatus>
 
       {canPreview && url && (

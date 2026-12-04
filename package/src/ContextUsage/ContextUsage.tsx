@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   Box,
   ColorSwatch,
@@ -8,17 +8,20 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { useTimeout } from '@mantine/hooks';
+import { VisuallyHiddenStatus } from '../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
+import { Spinner } from '../Spinner/Spinner';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
 import { formatTokens } from '../utils/format-tokens';
 import {
   ContextBreakdown,
   DEFAULT_CONTEXT_BREAKDOWN_LABELS,
+  type ContextBreakdownAction,
   type ContextBreakdownLabels,
 } from './ContextBreakdown';
 import {
   getColorVar,
-  getGroupShade,
+  getGroupColor,
   getGroupTokens,
   type ContextBreakdownGroup,
   type ContextSuggestion,
@@ -40,12 +43,24 @@ export type ContextUsageSegment = {
 export interface ContextUsageLabels {
   /** Compact button, `Compact conversation` by default */
   compact: string;
+  /** Announced while the promise returned by `onCompact` is pending */
+  compacting: string;
+  /** Announced once compaction freed space, `{tokens}` is replaced */
+  compacted: string;
+  /** Announced when usage reaches `warnAt`; `{percent}` is replaced when present */
+  warning: string;
+  /** Announced when usage reaches `dangerAt`; `{percent}` is replaced when present */
+  danger: string;
   /** Labels of the breakdown, `summary` is also the totals line without `breakdown` */
   breakdown: Partial<ContextBreakdownLabels>;
 }
 
 export const DEFAULT_CONTEXT_USAGE_LABELS: ContextUsageLabels = {
   compact: 'Compact conversation',
+  compacting: 'Compacting…',
+  compacted: 'Saved {tokens} tokens',
+  warning: 'Context window is filling up',
+  danger: 'Context window is almost full',
   breakdown: {},
 };
 
@@ -68,8 +83,18 @@ export interface ContextUsageProps {
   size?: number;
   /** Shows the percentage next to the ring, `false` by default */
   withLabel?: boolean;
-  /** Renders the compact button in the details once usage reaches `warnAt` */
-  onCompact?: () => void;
+  /** Renders the compact button in the details once usage reaches `warnAt`; a returned promise keeps the button busy until it settles */
+  onCompact?: () => void | Promise<void>;
+  /** Button in the footer of the breakdown, for example `New chat` */
+  action?: ContextBreakdownAction;
+  /** Adds a remove button to every item of the breakdown */
+  onRemoveItem?: (groupId: string, itemId: string) => void;
+  /** Heading of the breakdown, for example `Context window` */
+  title?: React.ReactNode;
+  /** Model name shown as a tag next to the heading */
+  model?: React.ReactNode;
+  /** Icon before the model name */
+  modelIcon?: React.ReactNode;
   /** Accessible label of the trigger, `Context usage` by default */
   ariaLabel?: string;
   /** Overrides of the default English labels */
@@ -82,8 +107,8 @@ export interface ContextUsageProps {
 
 const LEVEL_COLOR: Record<ContextUsageLevel, MantineColor> = {
   normal: 'gray.6',
-  warning: 'yellow.6',
-  danger: 'red.6',
+  warning: 'var(--context-usage-level-color)',
+  danger: 'var(--context-usage-level-color)',
 };
 
 const SEGMENT_COLORS: MantineColor[] = ['blue.5', 'violet.5', 'teal.5', 'orange.5', 'pink.5'];
@@ -102,6 +127,11 @@ export const ContextUsage = memo(function ContextUsage({
   size = 20,
   withLabel,
   onCompact,
+  action,
+  onRemoveItem,
+  title,
+  model,
+  modelIcon,
   ariaLabel = 'Context usage',
   labels: labelsProp,
   className,
@@ -109,6 +139,10 @@ export const ContextUsage = memo(function ContextUsage({
 }: ContextUsageProps) {
   const labels = { ...DEFAULT_CONTEXT_USAGE_LABELS, ...labelsProp };
   const [openedBy, setOpenedBy] = useState<'hover' | 'click' | null>(null);
+  const [compacting, setCompacting] = useState(false);
+  const [usedBefore, setUsedBefore] = useState<number | null>(null);
+  const [saved, setSaved] = useState<number | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const hoverClose = useTimeout(
     () => setOpenedBy((current) => (current === 'hover' ? null : current)),
     HOVER_CLOSE_DELAY
@@ -128,6 +162,44 @@ export const ContextUsage = memo(function ContextUsage({
   const ratio = getUsageRatio(used, total);
   const level = getUsageLevel(ratio, warnAt, dangerAt);
   const hasBreakdown = Boolean(breakdown && breakdown.length > 0);
+
+  useEffect(() => {
+    if (usedBefore === null) {
+      return;
+    }
+    setSaved(usedBefore > used ? usedBefore - used : null);
+    setUsedBefore(null);
+  }, [usedBefore, used]);
+
+  const compact = () => {
+    if (compacting || !onCompact) {
+      return;
+    }
+    const before = used;
+    trigger.current?.focus();
+    setSaved(null);
+    const result = onCompact();
+    if (result && typeof result.then === 'function') {
+      setCompacting(true);
+      result.then(
+        () => {
+          setCompacting(false);
+          setUsedBefore(before);
+        },
+        () => setCompacting(false)
+      );
+      return;
+    }
+    setUsedBefore(before);
+  };
+
+  const status = compacting
+    ? labels.compacting
+    : saved !== null
+      ? fillTemplate(labels.compacted, { tokens: formatTokens(saved) })
+      : level === 'normal'
+        ? ''
+        : fillTemplate(labels[level], { percent: formatPercent(ratio) });
   const hasSegments = !hasBreakdown && Boolean(segments && segments.length > 0);
   const segmentColor = (segment: ContextUsageSegment, index: number) =>
     segment.color ?? SEGMENT_COLORS[index % SEGMENT_COLORS.length];
@@ -136,7 +208,7 @@ export const ContextUsage = memo(function ContextUsage({
     hasBreakdown && level === 'normal'
       ? breakdown!.map((group, index) => ({
           value: getUsageRatio(getGroupTokens(group), total) * 100,
-          color: getGroupShade(group, index),
+          color: getGroupColor(group, index),
         }))
       : hasSegments && level === 'normal'
         ? segments!.map((segment, index) => ({
@@ -155,13 +227,13 @@ export const ContextUsage = memo(function ContextUsage({
         position="top-end"
         offset={6}
         shadow="lg"
-        radius={10}
         classNames={{
           dropdown: cx(classes.dropdown, hasBreakdown && classes.dropdownBreakdown),
         }}
       >
         <Popover.Target>
           <UnstyledButton
+            ref={trigger}
             className={classes.trigger}
             data-with-label={withLabel || undefined}
             aria-label={`${ariaLabel}: ${formatPercent(ratio)}`}
@@ -191,6 +263,13 @@ export const ContextUsage = memo(function ContextUsage({
               used={used}
               total={total}
               suggestions={suggestions}
+              warnAt={warnAt}
+              dangerAt={dangerAt}
+              action={action}
+              onRemoveItem={onRemoveItem}
+              title={title}
+              model={model}
+              modelIcon={modelIcon}
               labels={labels.breakdown}
             />
           ) : (
@@ -208,14 +287,16 @@ export const ContextUsage = memo(function ContextUsage({
               {hasSegments && (
                 <div className={classes.rows}>
                   {segments!.map((segment, index) => (
-                    <div key={segment.label} className={classes.row}>
+                    <div key={`${segment.label}-${index}`} className={classes.row}>
                       <ColorSwatch
                         size={8}
                         withShadow={false}
                         color={getColorVar(segmentColor(segment, index))}
                         className={classes.swatch}
                       />
-                      <span className={classes.segmentLabel}>{segment.label}</span>
+                      <span className={classes.segmentLabel} title={segment.label}>
+                        {segment.label}
+                      </span>
                       <span className={classes.numeric}>{formatTokens(segment.value)}</span>
                       <span className={classes.numeric}>
                         {formatPercent(getUsageRatio(segment.value, total))}
@@ -227,12 +308,19 @@ export const ContextUsage = memo(function ContextUsage({
             </>
           )}
           {onCompact && level !== 'normal' && (
-            <UnstyledButton className={classes.compact} onClick={onCompact}>
+            <UnstyledButton
+              className={classes.compact}
+              aria-busy={compacting || undefined}
+              data-busy={compacting || undefined}
+              onClick={compact}
+            >
+              {compacting && <Spinner size={12} />}
               {labels.compact}
             </UnstyledButton>
           )}
         </Popover.Dropdown>
       </Popover>
+      <VisuallyHiddenStatus>{status}</VisuallyHiddenStatus>
     </Box>
   );
 });

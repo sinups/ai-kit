@@ -46,6 +46,7 @@ Read only what the task needs. Each is one level from here.
 | [example-approvals.md](example-approvals.md) | A request to run a tool, answered and kept visible |
 | [example-agent-run.md](example-agent-run.md) | Background agents and shell jobs with their sub-agent tree |
 | [theming.md](theming.md) | The project has its own colors, radius or density – `AiKitProvider` and `--ae-*` tokens |
+| [references/looks.md](references/looks.md) | A whole style of its own as data (`AiKitLookConfig`): fields, rules, every token, a complete example, how to check and apply it |
 | [checklist.md](checklist.md) | Before you finish. Always |
 | [INSTRUCTIONS.md](INSTRUCTIONS.md) | Short always-on rules for AGENTS.md, CLAUDE.md or Cursor rules |
 
@@ -238,11 +239,15 @@ Triggers: `ai-kit theme`, "make the kit match our brand", "use our colors in the
 1. Read [theming.md](theming.md).
 2. Find where the brand lives (the Mantine theme, CSS variables, values the user names). Ask for a brand color only
    when there is none.
-3. Pick the look first: `look="clean"` (hairline shadows, translucent text, soft motion) or `default` (bordered
+3. Pick the look first: `look="modern"` (hairline shadows, translucent text, soft motion) or `default` (bordered
    cards). Then accent, radius, density, and `--ae-*` tokens only for what the brand still needs.
 4. Show the `AiKitProvider` props and `--ae-*` values you will set and where; write them after the user agrees,
    unless they already asked you to.
 5. Check contrast in light and dark as theming.md says.
+6. When settings and a few tokens are not enough and the user wants a style of their own, write a custom look:
+   read [references/looks.md](references/looks.md), write the `AiKitLookConfig`, run `validateAiKitLook` (or the
+   `validate_look` tool of the ai-kit MCP server) until it lists no issues, then pass it to
+   `<AiKitProvider looks={[look]} look="<name>">`.
 
 ## When not to use
 

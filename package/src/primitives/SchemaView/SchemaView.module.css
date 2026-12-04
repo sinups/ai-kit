@@ -35,7 +35,7 @@
 }
 
 .chevron {
-  transition: transform 150ms ease;
+  transition: transform 360ms var(--ae-ease);
 
   &[data-expanded] {
     transform: rotate(90deg);
@@ -48,6 +48,10 @@
 
 .breakAll {
   overflow-wrap: anywhere;
+}
+
+.table .breakAll {
+  overflow-wrap: break-word;
 }
 
 @media (prefers-reduced-motion: reduce) {

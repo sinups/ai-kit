@@ -4,6 +4,7 @@ import {
   type MantineTheme,
   type MantineThemeOverride,
 } from '@mantine/core';
+import { AE_COMPONENT_TOKENS } from './component-tokens';
 import type { AeTokenOverrides } from './tokens';
 
 /**
@@ -24,15 +25,67 @@ export const AI_KIT_ACCENTS = Object.keys(AI_KIT_ACCENT_SHADES) as AiKitAccent[]
 export const AI_KIT_RADII = ['sharp', 'default', 'round'] as const;
 export const AI_KIT_DENSITIES = ['default', 'compact'] as const;
 export const AI_KIT_COLOR_SCHEMES = ['light', 'dark', 'auto'] as const;
-export const AI_KIT_LOOKS = ['default', 'clean'] as const;
+export const AI_KIT_LOOKS = ['default', 'modern'] as const;
 
-/** Class that switches a subtree to the `clean` look; `AiKitProvider look="clean"` adds it */
-export const AI_KIT_LOOK_CLEAN_CLASS = 'ae-look-clean';
+/** Class that switches a subtree to the `modern` look; `AiKitProvider look="modern"` adds it */
+export const AI_KIT_LOOK_MODERN_CLASS = 'ae-look-modern';
+
+/** Class of a provider root whose look is not based on `modern`; rules of `modern` stop at it */
+export const AI_KIT_LOOK_DEFAULT_CLASS = 'ae-look-default';
+
+/** Class of the wrapper of a nested `AiKitProvider`: `vars.module.css` restores every kit token on it */
+export const AI_KIT_RESET_CLASS = 'ae-kit-reset';
+
+/**
+ * Class of a provider root and its portals when the kit theme changes a Mantine scale:
+ * `vars.module.css` declares the tokens derived from those scales on it again
+ */
+export const AI_KIT_SCALES_CLASS = 'ae-kit-scales';
+
+/**
+ * Mantine variables the tokens of the `ae-kit-scales` rule in `vars.module.css` are derived from;
+ * `tokens.test.ts` keeps the list equal to what that rule reads
+ */
+export const AI_KIT_SCALE_SOURCES: readonly string[] = [
+  '--mantine-font-family-monospace',
+  '--mantine-font-size-md',
+  '--mantine-font-size-sm',
+  '--mantine-font-size-xs',
+  '--mantine-radius-lg',
+  '--mantine-radius-sm',
+  '--mantine-scale',
+];
+
+/** Whether the variables of a kit subtree change a Mantine scale that kit tokens are derived from */
+export function changesMantineScales(variables: AiKitCssVariables): boolean {
+  return AI_KIT_SCALE_SOURCES.some((name) => name in variables.variables);
+}
+
+/**
+ * Stylesheet that unsets every component token on the wrapper of a nested provider, so components
+ * inside read the fallback of the Default look again. The selector has no specificity: a look that
+ * assigns the token on its own element wins.
+ */
+export function buildAiKitComponentTokenResetCss(): string {
+  const reset = Object.keys(AE_COMPONENT_TOKENS)
+    .map((name) => `--ae-${name}:initial;`)
+    .join('');
+  return `:where(.${AI_KIT_RESET_CLASS}){${reset}}`;
+}
 
 export type AiKitAccent = keyof typeof AI_KIT_ACCENT_SHADES;
 export type AiKitRadius = (typeof AI_KIT_RADII)[number];
 export type AiKitDensity = (typeof AI_KIT_DENSITIES)[number];
 export type AiKitLook = (typeof AI_KIT_LOOKS)[number];
+/** A built-in look or the `name` of a look passed to `AiKitProvider looks` */
+export type AiKitLookName = AiKitLook | (string & {});
+
+/** Shape of a look name: lowercase letters, digits and dashes, starting with a letter */
+export const AI_KIT_LOOK_NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+
+export function isAiKitLookName(value: unknown): value is AiKitLookName {
+  return typeof value === 'string' && AI_KIT_LOOK_NAME_PATTERN.test(value);
+}
 
 /** `theme.defaultRadius` behind each radius step */
 export const AI_KIT_RADIUS_KEYS: Record<AiKitRadius, 'xs' | 'md' | 'lg'> = {
@@ -48,8 +101,8 @@ export interface AiKitThemeSettings {
   radius?: AiKitRadius;
   /** Kit control heights and paddings; `default` matches the original chat surface */
   density?: AiKitDensity;
-  /** `clean` draws cards with a hairline shadow instead of a border, uses translucent text colors and softer appear motion; `default` keeps the bordered look */
-  look?: AiKitLook;
+  /** `modern` draws cards with a hairline shadow instead of a border, uses translucent text colors and softer appear motion; `default` keeps the bordered look; any other value selects a look from `AiKitProvider looks` by its `name` */
+  look?: AiKitLookName;
   /** Applied through Mantine `useMantineColorScheme`, so it changes the color scheme of the whole app */
   colorScheme?: MantineColorScheme;
 }
@@ -130,7 +183,7 @@ const DENSITY: Record<AiKitDensity, DensityValues> = {
 };
 
 export function isAiKitAccent(value: unknown): value is AiKitAccent {
-  return typeof value === 'string' && value in AI_KIT_ACCENT_SHADES;
+  return typeof value === 'string' && Object.hasOwn(AI_KIT_ACCENT_SHADES, value);
 }
 
 export function isAiKitRadius(value: unknown): value is AiKitRadius {
@@ -160,7 +213,7 @@ export function getAiKitOther(theme: MantineTheme): AiKitThemeOther {
   const radiusKey: RadiusKey = RADIUS_KEYS.has(String(theme.defaultRadius))
     ? (theme.defaultRadius as RadiusKey)
     : 'md';
-  const densityValues = DENSITY[density] ?? DENSITY.default;
+  const densityValues = Object.hasOwn(DENSITY, density) ? DENSITY[density] : DENSITY.default;
   return {
     density,
     radii: { ...RADII[radiusKey], ...custom.radii },
@@ -232,7 +285,7 @@ function diff(host: Record<string, string>, kit: Record<string, string>) {
 export function getAiKitCssVariables(
   hostTheme: MantineTheme,
   kitTheme: MantineTheme,
-  tokens?: AeTokenOverrides
+  tokens?: AeTokenOverrides,
 ): AiKitCssVariables {
   const host = defaultCssVariablesResolver(hostTheme) as AiKitCssVariables;
   const kit = defaultCssVariablesResolver(kitTheme) as AiKitCssVariables;
@@ -244,7 +297,7 @@ export function getAiKitCssVariables(
       ...tokens,
     })
       .filter(([, value]) => value !== undefined && value !== '')
-      .map(([name, value]) => [`--ae-${name}`, String(value)])
+      .map(([name, value]) => [`--ae-${name}`, String(value)]),
   );
   const primaryChanged = Object.keys({
     ...diff(host.variables, kit.variables),
@@ -264,6 +317,10 @@ export function getAiKitCssVariables(
     light[name] = kit.light[name];
     dark[name] = kit.dark[name];
   }
+  if (primaryChanged && tokens?.['accent-contrast'] === undefined) {
+    light['--ae-accent-contrast'] = kit.light['--mantine-primary-color-contrast'];
+    dark['--ae-accent-contrast'] = kit.dark['--mantine-primary-color-contrast'];
+  }
   return {
     variables: {
       ...diff(host.variables, kit.variables),
@@ -275,9 +332,56 @@ export function getAiKitCssVariables(
   };
 }
 
+const VARIABLE_NAME = /^--[a-zA-Z0-9_-]+$/;
+const UNSAFE_CSS =
+  /[;{}<>\\@\u0000-\u001f]|\/\*|\*\/|(?:url|expression|image-set|image|cross-fade|element|src|paint|attr)\s*\(/i;
+const QUOTE = /["']/;
+const FONT_VARIABLE = /font/;
+const MAX_CSS_VALUE = 300;
+
+function isBalanced(value: string): boolean {
+  let depth = 0;
+  for (const char of value) {
+    depth += char === '(' ? 1 : char === ')' ? -1 : 0;
+    if (depth < 0) {
+      return false;
+    }
+  }
+  const quotes = (mark: string) => value.split(mark).length - 1;
+  return depth === 0 && quotes('"') % 2 === 0 && quotes("'") % 2 === 0;
+}
+
+export interface SafeCssValueOptions {
+  /** Allows quoted strings, which only a font family needs */
+  quotes?: boolean;
+}
+
+/**
+ * Whether a string can be written as a CSS value without leaving its declaration or loading
+ * anything: no function that takes a resource, no escapes and, unless `quotes` is set, no strings
+ */
+export function isSafeCssValue(value: unknown, options: SafeCssValueOptions = {}): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim() !== '' &&
+    value.length <= MAX_CSS_VALUE &&
+    !UNSAFE_CSS.test(value) &&
+    (options.quotes === true || !QUOTE.test(value)) &&
+    isBalanced(value)
+  );
+}
+
 function declarations(values: Record<string, string>): string {
   return Object.entries(values)
-    .map(([name, value]) => `${name}:${value.replace(/[;{}<>]/g, '')};`)
+    .map(([name, value]) => [name, String(value).replace(/[;{}<>]/g, '')])
+    .filter(
+      ([name, value]) =>
+        VARIABLE_NAME.test(name) &&
+        !UNSAFE_CSS.test(value) &&
+        (FONT_VARIABLE.test(name) || !QUOTE.test(value)) &&
+        isBalanced(value),
+    )
+    .map(([name, value]) => `${name}:${value};`)
     .join('');
 }
 
@@ -309,8 +413,8 @@ export function sanitizeAiKitSettings(value: unknown): AiKitThemeSettings {
   if ((AI_KIT_DENSITIES as readonly unknown[]).includes(raw.density)) {
     settings.density = raw.density as AiKitDensity;
   }
-  if ((AI_KIT_LOOKS as readonly unknown[]).includes(raw.look)) {
-    settings.look = raw.look as AiKitLook;
+  if (isAiKitLookName(raw.look)) {
+    settings.look = raw.look;
   }
   if ((AI_KIT_COLOR_SCHEMES as readonly unknown[]).includes(raw.colorScheme)) {
     settings.colorScheme = raw.colorScheme as MantineColorScheme;
@@ -346,24 +450,61 @@ export function writeAiKitSettings(key: string | undefined, settings: AiKitTheme
   }
 }
 
+/** Mantine primary variables the `modern` look sets in the stylesheet, where the theme diff does not see them */
+export const AI_KIT_MODERN_PRIMARY_VARIABLES = [
+  '--mantine-primary-color-filled',
+  '--mantine-primary-color-filled-hover',
+  '--mantine-primary-color-contrast',
+] as const;
+
+/** Mantine type scale the `modern` look sets in the stylesheet; a nested provider gets the host values back */
+export const AI_KIT_MODERN_SCALE_VARIABLES = [
+  '--mantine-font-size-sm',
+  '--mantine-line-height-sm',
+] as const;
+
+export interface AiKitHostCssVariablesOptions {
+  /** The active look is `modern` or extends it: its stylesheet primary is restored from the host theme for both schemes */
+  modern?: boolean;
+}
+
 /** Host values of the Mantine variables the kit re-declares, for host UI rendered inside the kit subtree */
 export function getAiKitHostCssVariables(
   hostTheme: MantineTheme,
-  kitVariables: AiKitCssVariables
+  kitVariables: AiKitCssVariables,
+  { modern = false }: AiKitHostCssVariablesOptions = {},
 ): AiKitCssVariables {
   const host = defaultCssVariablesResolver(hostTheme) as AiKitCssVariables;
-  const names = Object.keys({ ...kitVariables.variables, ...kitVariables.light }).filter((name) =>
-    name.startsWith('--mantine-')
-  );
+  const names = [
+    ...new Set([
+      ...Object.keys({ ...kitVariables.variables, ...kitVariables.light }),
+      ...(modern ? [...AI_KIT_MODERN_PRIMARY_VARIABLES, ...AI_KIT_MODERN_SCALE_VARIABLES] : []),
+    ]),
+  ].filter((name) => name.startsWith('--mantine-'));
   const pick = (source: Record<string, string>) =>
     Object.fromEntries(names.filter((name) => name in source).map((name) => [name, source[name]]));
   const primary =
-    '--ae-primary' in kitVariables.variables
-      ? { ...AI_KIT_PRIMARY_TOKENS, '--ae-accent': 'var(--mantine-primary-color-filled)' }
+    modern || '--ae-primary' in kitVariables.variables
+      ? {
+          ...AI_KIT_PRIMARY_TOKENS,
+          '--ae-accent': 'var(--mantine-primary-color-filled)',
+          '--ae-accent-contrast': 'var(--mantine-primary-color-contrast)',
+        }
       : {};
+  const variables: Record<string, string> = { ...pick(host.variables), ...primary };
+  if (!modern) {
+    return { variables, light: pick(host.light), dark: pick(host.dark) };
+  }
+  const restored = new Set<string>([
+    ...AI_KIT_MODERN_PRIMARY_VARIABLES,
+    ...Object.keys(AI_KIT_PRIMARY_TOKENS),
+  ]);
+  const perScheme = Object.fromEntries(
+    Object.entries(variables).filter(([name]) => restored.has(name)),
+  );
   return {
-    variables: { ...pick(host.variables), ...primary },
-    light: pick(host.light),
-    dark: pick(host.dark),
+    variables,
+    light: { ...perScheme, ...pick(host.light) },
+    dark: { ...perScheme, ...pick(host.dark) },
   };
 }

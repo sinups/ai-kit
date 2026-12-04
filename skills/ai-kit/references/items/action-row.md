@@ -58,6 +58,7 @@ A row for scripted timelines rather than live tool parts. While `state` is `anim
 | state (required) | `StepState` |  | Animation state of the step, the card shows shimmer while `animating` |
 | onComplete (required) | `() => void` |  | Called once `step.duration` elapses while animating |
 | index (required) | `number` |  | Index of the action in the timeline, selects the shimmer label |
+| shimmerLabels | `readonly string[]` |  | Shimmer labels picked in turn by `index`, the English `Brewing...` set by default |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -77,4 +78,4 @@ A row for scripted timelines rather than live tool parts. While `state` is `anim
 ### Notes for AI
 
 - `onComplete` fires once after `step.duration` ms while `state` is `animating` – move `state` to `complete` there
-- `index` picks the shimmer label (`Brewing…`, `Crafting…`, `Processing…`, `Preparing…`); the labels are fixed English strings
+- `index` picks the shimmer label in turn from `shimmerLabels`, the English `Brewing…`, `Crafting…`, `Processing…`, `Preparing…` by default; a negative or fractional `index` still picks a label

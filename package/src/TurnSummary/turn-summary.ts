@@ -13,22 +13,54 @@ export const DEFAULT_TURN_SUMMARY_LABELS: TurnSummaryLabels = {
   backgroundTasks: (count) => `${count} ${count === 1 ? 'task' : 'tasks'} left running`,
 };
 
+export type TurnSummarySegment = {
+  kind: 'worked' | 'tokens' | 'backgroundTasks';
+  text: string;
+  value?: string;
+};
+
+type TurnSummaryData = {
+  durationMs: number;
+  tokens?: number;
+  tokenBudget?: number;
+  backgroundTasks?: number;
+};
+
+const isPositive = (value: number | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+export function getTurnSummaryParts(
+  summary: TurnSummaryData,
+  labels: TurnSummaryLabels = DEFAULT_TURN_SUMMARY_LABELS,
+  units?: Partial<DurationUnits>
+): TurnSummarySegment[] {
+  const parts: TurnSummarySegment[] = [];
+  const duration = formatDuration(summary.durationMs, units);
+  if (duration) {
+    parts.push({ kind: 'worked', text: labels.worked(duration), value: duration });
+  }
+  if (typeof summary.tokens === 'number' && Number.isFinite(summary.tokens)) {
+    parts.push({
+      kind: 'tokens',
+      text: labels.tokens(
+        formatTokens(Math.max(0, summary.tokens)),
+        isPositive(summary.tokenBudget) ? formatTokens(summary.tokenBudget) : undefined
+      ),
+    });
+  }
+  if (isPositive(summary.backgroundTasks)) {
+    const count = Math.floor(summary.backgroundTasks);
+    if (count > 0) {
+      parts.push({ kind: 'backgroundTasks', text: labels.backgroundTasks(count) });
+    }
+  }
+  return parts;
+}
+
 export function getTurnSummarySegments(
-  summary: { durationMs: number; tokens?: number; tokenBudget?: number; backgroundTasks?: number },
+  summary: TurnSummaryData,
   labels: TurnSummaryLabels = DEFAULT_TURN_SUMMARY_LABELS,
   units?: Partial<DurationUnits>
 ): string[] {
-  const segments = [labels.worked(formatDuration(summary.durationMs, units))];
-  if (summary.tokens !== undefined) {
-    segments.push(
-      labels.tokens(
-        formatTokens(summary.tokens),
-        summary.tokenBudget ? formatTokens(summary.tokenBudget) : undefined
-      )
-    );
-  }
-  if (summary.backgroundTasks) {
-    segments.push(labels.backgroundTasks(summary.backgroundTasks));
-  }
-  return segments;
+  return getTurnSummaryParts(summary, labels, units).map((part) => part.text);
 }

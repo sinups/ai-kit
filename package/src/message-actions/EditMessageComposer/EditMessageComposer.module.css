@@ -1,0 +1,35 @@
+:global(.ae-kit) .root.root {
+  padding: var(--ae-edit-message-composer-padding, var(--mantine-spacing-xs));
+  border-radius: var(--ae-edit-message-composer-radius, var(--paper-radius));
+}
+
+:global(.ae-kit) .root.root[data-with-border] {
+  border-color: var(--ae-edit-message-composer-border-color, var(--ae-border));
+  background-color: var(--ae-edit-message-composer-bg, var(--ae-bg));
+  box-shadow: var(--ae-edit-message-composer-shadow, none);
+}
+
+:global(.ae-kit) .root .action.action {
+  height: var(--ae-edit-message-composer-action-height, var(--button-height));
+}
+
+.hint {
+  @media (hover: none) {
+    visibility: hidden;
+  }
+}
+
+@media (forced-colors: active) {
+  :global(.ae-kit) .root.root[data-with-border] {
+    border-color: CanvasText;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-edit-message-composer-padding: rem(10px) rem(12px);
+  --ae-edit-message-composer-radius: var(--ae-tool-radius);
+  --ae-edit-message-composer-border-color: transparent;
+  --ae-edit-message-composer-bg: var(--ae-tool-bg);
+  --ae-edit-message-composer-shadow: var(--ae-card-shadow);
+  --ae-edit-message-composer-action-height: var(--ae-control-height-sm);
+}

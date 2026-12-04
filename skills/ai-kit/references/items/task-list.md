@@ -16,6 +16,7 @@ TaskList groups background tasks into running, queued and finished with live ela
 - List and detail together – use `BackgroundTasksPanel`
 - A tree of an agent and its sub-agents – use `AgentTree`
 - A one-line summary for a header – use `TaskStatusPill`
+- Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status
 
 ### Usage
 
@@ -38,7 +39,7 @@ export function Example() {
 
 ### Notes
 
-List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states.
+List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.
 
 ### Examples
 
@@ -46,6 +47,54 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 
 ```tsx
 <TaskList tasks={tasks} selectedId={selectedId} onSelect={select} onStop={stop} onRetryTask={retry} onRemove={remove} />
+```
+
+#### Owners, a blocked task and one that just finished
+
+```tsx
+<TaskList
+  tasks={[
+    { id: "review", kind: "agent", title: "Review pull request #482", status: "running", startedAt, owner: { name: "reviewer", color: "grape" }, toolUses: 37, progress: { value: 5, max: 8, label: "5 of 8 files" } },
+    { id: "deploy", kind: "workflow", title: "Deploy preview", status: "queued", blockedBy: ["review"] },
+    { id: "format", kind: "shell", title: "yarn prettier --write", status: "completed", startedAt, endedAt: Date.now() },
+  ]}
+  selectedId={selectedId}
+  onSelect={select}
+/>
+```
+
+#### Wide: the kind filter becomes segments
+
+```tsx
+<TaskList tasks={tasks} selectedId={selectedId} onSelect={select} onStop={stop} onRetryTask={retry} onRemove={remove} />
+```
+
+#### A short list with the rest summed up
+
+```tsx
+<TaskList tasks={tasks} maxVisible={3} onSelect={select} />
+```
+
+#### Compact toolbar
+
+```tsx
+<TaskList tasks={tasks} compact onSelect={select} />
+```
+
+#### Long titles and paths
+
+```tsx
+<TaskList
+  tasks={[
+    {
+      id: "review",
+      kind: "agent",
+      title: "Review pull request #482 for the billing service and every package that depends on it",
+      status: "running",
+      lastActivity: "Reading packages/billing/src/invoices/recurring/proration/calculate-prorated-amount-for-plan-change.ts",
+    },
+  ]}
+/>
 ```
 
 #### Loading, error and empty
@@ -77,6 +126,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 | withKindFilter | `boolean` | `true` | Shows the kind filter when tasks have more than one kind, `true` by default |
 | maxVisible | `number` |  | Shows at most this many tasks, running first, with a summary of the rest and a Show all button; ignored while searching |
 | recentWindowMs | `number` | `RECENT_COMPLETION_MS` | Tasks completed within this many ms are highlighted, `30000` by default; `0` turns it off |
+| announceChanges | `boolean` | `true` | Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default |
 | labels | `Partial<BackgroundTaskLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -86,24 +136,32 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - Up / Down: Moves between tasks
 - Home / End: Jumps to the first or last task
 - Enter / Space: Selects the focused task
-- Enter / Space: On a row's actions button: opens Stop, Retry and Remove
+- Tab: From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order
+- Escape: Closes the actions menu and returns focus to its button; in the search field clears the query
 
 ### Accessibility
 
 - Tasks are a `listbox` with `aria-selected`; Running, Queued and Finished are labelled groups
-- Finished tasks show a status badge with text, the subtask counter has an `aria-label`, and progress bars are labelled
+- Status is text in both looks: a badge on finished tasks in Default, a status line on every task in Modern; subtask and tool call counters are named, and progress bars are labelled
+- A polite live region says how many tasks run, wait and failed when the counts change; turn it off with `announceChanges={false}`
 - Blocked tasks say "Blocked by" and name the blockers in the description
 - A failed action shows a dismissible `Alert` above the list
+- When an action moves or removes the focused task, focus stays in the list
 
 ### Motion
 
-- Elapsed time of running tasks ticks every second
-- A task that finished in the last 30 seconds gets an accent edge that fades out over 1.2 s; this fade is not turned off by `prefers-reduced-motion`
+- Elapsed time of running tasks ticks every second in tabular figures, so the row does not shift
+- A task that finished in the last 30 seconds gets an accent edge; it leaves exactly when the window ends and fades out in 420ms
+- Hover is immediate in Default; the Modern card changes its shadow in 150ms: a stronger edge and a soft drop shadow
+- One status ring spins in the list, at the first running task; it stands still under `prefers-reduced-motion`, and so do the fades
 
 ### Responsive behavior
 
-- Titles and descriptions are cut to one line; elapsed time and progress stay at the end of the row
+- Default: title and description take one line each, cut by width; elapsed time and progress stay at the end of the row
+- Modern: the description takes up to two lines, and the status line stays one line and shortens the status word and time when the row is narrow
+- From 480px of its own width the kind filter is a segmented control, below that a select
 - `compact` puts search behind an icon and the kind filter in one ghost row, for narrow panes
+- On touch screens rows are at least 40px high
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -112,3 +170,5 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - `startedAt` and `endedAt` drive the elapsed time – set `endedAt` when a task finishes
 - Row actions appear only when allowed and handled: Stop for queued and running tasks, Retry for failed and cancelled, Remove for finished
 - `maxVisible` keeps running tasks first and adds a "Show all" button for the rest; it is ignored while searching
+- The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look
+- Do not pass a look: the same props render rows in Default and cards in Modern

@@ -61,12 +61,12 @@ A chip for a large paste that was collapsed out of the composer. It looks like a
 
 ### Accessibility
 
-- The chip is a button with `aria-haspopup="dialog"` and the paste name as its text
-- The preview is a Mantine `Modal` titled with the paste name; the remove button is labeled by `labels.remove`
+- The chip is a `group` named by the paste name; inside it a button with `aria-haspopup="dialog"` shows the name and the line count
+- The preview is a Mantine `Modal` titled with the paste name; the remove button is labeled by `labels.remove` and described by the paste name
 
 ### Motion
 
-- The remove button fades in on hover or keyboard focus and is always shown on touch screens
+- The remove button fades in on hover or keyboard focus in the Default look; in the Modern look and on touch screens it is always visible
 
 ### Responsive behavior
 

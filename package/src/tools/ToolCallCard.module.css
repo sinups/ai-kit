@@ -1,0 +1,487 @@
+.card {
+  container-type: inline-size;
+  min-width: 0;
+  overflow: hidden;
+  border: rem(1px) solid var(--ae-card-border);
+  border-radius: var(--ae-tool-radius);
+  background-color: var(--ae-tool-bg);
+  box-shadow: var(--ae-card-shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-tool-call-header-gap, rem(8px));
+  width: 100%;
+  min-height: var(--ae-tool-call-header-min-height, var(--ae-row-height));
+  padding: var(--ae-tool-call-header-padding, 0 rem(8px) 0 rem(10px));
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-tool-call-header-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-call-header-line-height, var(--ae-line-height-xs));
+  transition: background-color 150ms ease;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ae-tool-call-header-hover-bg, var(--ae-hover));
+    }
+
+    &:hover .chevron {
+      color: var(--ae-fg);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: var(--ae-tool-call-header-min-height-touch, rem(40px));
+  }
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--ae-tool-call-icon-color, var(--ae-fg-muted));
+
+  & svg {
+    width: var(--ae-tool-call-icon-size, rem(14px));
+    height: var(--ae-tool-call-icon-size, rem(14px));
+    stroke-width: var(--ae-tool-call-icon-stroke, 2);
+  }
+}
+
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: rem(8px);
+  min-width: 0;
+}
+
+.name {
+  flex: 0 1 auto;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-family: var(--ae-font-mono);
+  font-size: var(--ae-font-size-xs);
+  font-weight: 500;
+  line-height: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--ae-tool-call-summary-font-size, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ae-tool-call-status-gap, rem(4px));
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: tool-call-status-in var(--ae-tool-call-status-appear-duration, 260ms) var(--ae-ease)
+    backwards;
+
+  &[data-status='error'] {
+    color: var(--ae-danger);
+    font-weight: 500;
+  }
+}
+
+.time[data-live] {
+  min-width: 2ch;
+  text-align: end;
+}
+
+.spinner {
+  flex: none;
+  width: var(--ae-tool-call-spinner-size, rem(12px));
+  height: var(--ae-tool-call-spinner-size, rem(12px));
+  stroke-width: var(--ae-tool-call-spinner-stroke, 1.5);
+  animation: var(--ae-anim-spin) var(--ae-tool-call-spinner-duration, 1s) linear infinite;
+
+  &[data-still] {
+    animation: none;
+  }
+}
+
+.spinnerTrack {
+  stroke: var(--ae-tool-call-spinner-track, transparent);
+  stroke-opacity: 1;
+}
+
+.spinnerArc {
+  transform: none;
+  stroke: var(--ae-tool-call-spinner-color, currentColor);
+  stroke-dasharray: var(--ae-tool-call-spinner-arc, 28);
+  stroke-dashoffset: 7;
+  stroke-linecap: round;
+}
+
+.check {
+  flex: none;
+  width: rem(14px);
+  height: rem(14px);
+  animation: tool-call-pop-in var(--ae-tool-call-success-pop-duration, 0s) var(--ae-ease) both;
+}
+
+.checkDisc {
+  fill: var(--ae-tool-call-success-fill, transparent);
+}
+
+.checkPath {
+  stroke: var(--ae-tool-call-success-color, var(--ae-success));
+  stroke-width: var(--ae-tool-call-success-check-width, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  transform: scale(var(--ae-tool-call-success-check-scale, 1));
+  transform-origin: 12px 12px;
+  animation: tool-call-draw 320ms var(--ae-ease) 80ms both;
+}
+
+.fail {
+  flex: none;
+  width: rem(14px);
+  height: rem(14px);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.failDisc {
+  fill: var(--ae-tool-call-error-fill, transparent);
+}
+
+.failMark {
+  stroke: var(--ae-tool-call-error-mark-color, currentColor);
+}
+
+.chevron {
+  flex: none;
+  color: var(--ae-fg-subtle);
+  transition:
+    transform 360ms var(--ae-ease),
+    color 150ms ease;
+}
+
+.card[data-open] > .header .chevron,
+.group[data-open] > .groupHeader .chevron {
+  transform: rotate(180deg);
+}
+
+.disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 380ms var(--ae-ease),
+    opacity 240ms var(--ae-ease),
+    visibility 0s linear 380ms;
+
+  &[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+.disclosureContent {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-tool-call-body-gap, rem(10px));
+  padding: var(--ae-tool-call-body-padding, rem(10px));
+  border-top: var(--ae-tool-call-body-border-top, rem(1px) solid var(--ae-border));
+  background-color: var(--ae-tool-call-body-bg, var(--ae-bg));
+  box-shadow: var(--ae-tool-call-body-shadow, none);
+}
+
+.code {
+  min-width: 0;
+}
+
+.waiting {
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupHeader {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: rem(8px);
+  max-width: 100%;
+  min-height: var(--ae-tool-call-group-min-height, var(--ae-row-height));
+  margin-left: var(--ae-tool-call-group-offset, rem(-4px));
+  padding: var(--ae-tool-call-group-padding, rem(2px) rem(8px) rem(2px) rem(4px));
+  border-radius: var(--ae-tool-call-group-radius, var(--ae-row-radius));
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-tool-call-group-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-line-height-sm);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ae-hover);
+      color: var(--ae-fg);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.stack {
+  display: flex;
+  flex: none;
+}
+
+.stackIcon {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ae-tool-call-stack-size, rem(20px));
+  height: var(--ae-tool-call-stack-size, rem(20px));
+  border: rem(1px) solid var(--ae-card-border);
+  border-radius: var(--ae-tool-call-stack-radius, var(--ae-row-radius));
+  background-color: var(--ae-bg);
+  box-shadow: var(--ae-card-shadow);
+  color: var(--ae-fg-muted);
+  animation: tool-call-pop 220ms var(--ae-ease) both;
+
+  & + & {
+    margin-left: rem(-4px);
+  }
+
+  & svg {
+    width: var(--ae-tool-call-stack-icon-size, rem(12px));
+    height: var(--ae-tool-call-stack-icon-size, rem(12px));
+    stroke-width: var(--ae-tool-call-stack-icon-stroke, 2);
+  }
+}
+
+.groupTitle {
+  display: flex;
+  align-items: baseline;
+  gap: rem(6px);
+  min-width: 0;
+  white-space: nowrap;
+  animation: tool-call-status-in 260ms var(--ae-ease) backwards;
+}
+
+.groupLabel {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+
+  &[data-done] {
+    color: var(--ae-tool-call-group-label-color, inherit);
+  }
+}
+
+.groupFailed {
+  flex: none;
+  color: var(--ae-danger);
+}
+
+.groupTime {
+  flex: none;
+  color: var(--ae-tool-call-group-time-color, var(--ae-fg-subtle));
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: rem(8px);
+  padding-top: rem(6px);
+}
+
+@container (max-width: 22.5rem) {
+  .header {
+    gap: var(--ae-tool-call-header-gap-narrow, var(--ae-tool-call-header-gap, rem(8px)));
+    padding: var(
+      --ae-tool-call-header-padding-narrow,
+      var(--ae-tool-call-header-padding, 0 rem(8px) 0 rem(10px))
+    );
+  }
+
+  .body {
+    padding: var(--ae-tool-call-body-padding-narrow, var(--ae-tool-call-body-padding, rem(10px)));
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-tool-call-header-gap: rem(10px);
+  --ae-tool-call-header-gap-narrow: rem(8px);
+  --ae-tool-call-header-min-height-touch: rem(52px);
+  --ae-tool-call-header-padding-narrow: 0 rem(12px);
+  --ae-tool-call-icon-color: var(--ae-fg-subtle);
+  --ae-tool-call-body-gap: rem(14px);
+  --ae-tool-call-body-padding: rem(12px) rem(14px) rem(14px);
+  --ae-tool-call-body-padding-narrow: rem(12px);
+  --ae-tool-call-body-bg: transparent;
+  --ae-tool-call-body-border-top: 0;
+  --ae-tool-call-body-shadow: inset 0 0.5px 0 var(--ae-border);
+  --ae-tool-call-header-hover-bg: var(--ae-bg-tertiary);
+  --ae-tool-call-icon-size: rem(16px);
+  --ae-tool-call-icon-stroke: 1.4;
+  --ae-tool-call-summary-font-size: rem(13px);
+  --ae-tool-call-status-gap: rem(6px);
+  --ae-tool-call-status-appear-duration: 360ms;
+  --ae-tool-call-spinner-size: rem(14px);
+  --ae-tool-call-spinner-stroke: 1.6;
+  --ae-tool-call-spinner-duration: 800ms;
+  --ae-tool-call-spinner-track: var(--ae-border);
+  --ae-tool-call-spinner-color: var(--ae-accent);
+  --ae-tool-call-spinner-arc: 17 38;
+  --ae-tool-call-success-fill: var(--ae-accent);
+  --ae-tool-call-success-color: var(--ae-accent-contrast);
+  --ae-tool-call-success-check-scale: 0.6;
+  --ae-tool-call-success-check-width: 4.2;
+  --ae-tool-call-success-pop-duration: 420ms;
+  --ae-tool-call-error-fill: currentColor;
+  --ae-tool-call-error-mark-color: var(--ae-tool-bg);
+  --ae-tool-call-group-min-height: rem(32px);
+  --ae-tool-call-group-offset: rem(-6px);
+  --ae-tool-call-group-padding: rem(4px) rem(10px) rem(4px) rem(6px);
+  --ae-tool-call-group-radius: calc(var(--ae-control-radius) + rem(1px));
+  --ae-tool-call-group-font-size: rem(13px);
+  --ae-tool-call-group-label-color: var(--ae-fg);
+  --ae-tool-call-group-time-color: var(--ae-fg-muted);
+  --ae-tool-call-stack-size: rem(22px);
+  --ae-tool-call-stack-radius: calc(var(--ae-row-radius) + rem(1px));
+  --ae-tool-call-stack-icon-stroke: 1.5;
+
+  & .code:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+    --ae-code-block-margin: 0;
+    --ae-code-block-border: 0;
+    --ae-code-block-shadow: none;
+    --ae-code-block-radius: 0;
+    --ae-code-block-overflow: visible;
+    --ae-code-block-surface: transparent;
+    --ae-code-block-header-height: rem(28px);
+    --ae-code-block-header-padding: 0;
+    --ae-code-block-header-shadow: none;
+    --ae-code-block-label-font-size: var(--ae-font-size-2xs);
+    --ae-code-block-label-letter-spacing: 0.5px;
+    --ae-code-block-label-transform: uppercase;
+    --ae-code-block-label-color: var(--ae-fg-muted);
+    --ae-code-block-copy-size: rem(28px);
+    --ae-code-block-copy-radius: calc(var(--ae-row-radius) + rem(1px));
+    --ae-code-block-copy-bg: var(--ae-tool-bg);
+    --ae-code-block-copy-shadow: var(--ae-card-shadow);
+    --ae-code-block-body-padding: rem(10px) rem(12px);
+    --ae-code-block-body-radius: calc(var(--ae-control-radius) + rem(1px));
+    --ae-code-block-body-bg: var(--ae-bg-tertiary);
+    --ae-code-block-body-shadow: inset 0 0 0 0.5px var(--ae-border);
+    --ae-code-block-color: var(--ae-fg-muted);
+    --ae-code-block-toggle-shadow: none;
+  }
+}
+
+@keyframes tool-call-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(3px));
+    filter: blur(rem(2px));
+  }
+}
+
+@keyframes tool-call-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tool-call-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes tool-call-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+    filter: blur(rem(2px));
+  }
+}
+
+@media (forced-colors: active) {
+  .card {
+    border-color: CanvasText;
+  }
+
+  .stackIcon {
+    border-color: CanvasText;
+  }
+
+  .body {
+    border-top: rem(1px) solid CanvasText;
+  }
+
+  .card .code {
+    --ae-code-block-border: rem(1px) solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status,
+  .groupTitle,
+  .stackIcon,
+  .spinner,
+  .check,
+  .checkPath {
+    animation: none;
+  }
+
+  .chevron {
+    transition: color 150ms ease;
+  }
+
+  .disclosure {
+    transition: none;
+  }
+}

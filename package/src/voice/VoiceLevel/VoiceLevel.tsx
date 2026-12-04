@@ -4,7 +4,7 @@ import { cx } from '../../utils/cx';
 import classes from './VoiceLevel.module.css';
 
 export interface VoiceLevelProps {
-  /** Level from 0 to 1 per bar, three to five bars read best; one number draws three bars around it */
+  /** Level from 0 to 1 per bar, three to five bars read best; one number draws three bars around it, an empty array three flat bars */
   levels: number[] | number;
   /** `user` for the microphone, `assistant` for speech the app plays, `user` by default */
   source?: 'user' | 'assistant';
@@ -23,10 +23,10 @@ function clamp(value: number): number {
 }
 
 function toBars(levels: number[] | number): number[] {
-  if (Array.isArray(levels)) {
+  if (Array.isArray(levels) && levels.length > 0) {
     return levels.map(clamp);
   }
-  const level = clamp(levels);
+  const level = Array.isArray(levels) ? 0 : clamp(levels);
   return [level * 0.6, level, level * 0.6];
 }
 

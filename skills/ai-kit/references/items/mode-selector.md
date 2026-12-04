@@ -75,25 +75,30 @@ Standalone mode selector: agent mode, plan mode, or any custom set. Bring your o
 
 ### Keyboard
 
-- Enter / Space: On the trigger: opens or closes the menu
+- Enter / Space: On the trigger: opens the menu and moves focus to the active mode
+- ↓ / ↑: On the trigger: opens the menu. In the menu: moves to the next or previous mode, in a loop
+- Home / End: In the menu: moves to the first or last mode
 - 1–9: With `shortcuts` and the menu open: picks the mode with that number
+- Tab: Stays inside the open menu
 - Escape: Closes the menu and returns focus to the trigger
 
 ### Accessibility
 
-- The trigger is a button labeled by `labels.trigger`; with `trigger="icon"` the label also names the active mode
+- The trigger is a button named `labels.trigger` followed by the active mode, for example `Select mode: Agent`, in both shapes of the trigger
+- The active mode carries `aria-current` and a check icon, not only color
 - With `shortcuts` each option carries `aria-keyshortcuts`; the visible digit is `aria-hidden`
-- The active mode is marked with a check icon, not only by color
 - With a single mode it renders a static label instead of a button
 
 ### Motion
 
-- The menu scales in from the trigger over 220 ms; with `prefers-reduced-motion` it appears without animation
+- The menu scales in from the trigger over 220 ms; the chevron turns 180° in 300 ms on `--ae-ease` while the menu is open
+- With `prefers-reduced-motion` the menu appears and the chevron flips without animation
 
 ### Responsive behavior
 
 - `trigger="icon"` shrinks the button to the size of the toolbar icon buttons and shows a dot when the mode differs from the first
-- Labels and descriptions in the menu are cut with an ellipsis
+- Labels and descriptions in the menu are cut with an ellipsis; the menu is never wider than the viewport minus 32 px
+- On a touch screen the trigger is at least 40 px high and every mode row has 12 px of padding above and below
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

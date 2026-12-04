@@ -65,10 +65,10 @@ Tell the user that spending in the session passed a threshold: `You've spent $20
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| amount (required) | `number` |  | Money spent in this session |
+| amount (required) | `number` |  | Money spent in this session; the notice renders nothing when it is not a finite number |
 | currency | `string` | `'USD'` | ISO 4217 currency code, `USD` by default |
 | locale | `string` | `'en'` | BCP 47 locale used to format money, `en` by default |
-| limit | `number` |  | Spending limit, shown in the description when set |
+| limit | `number` |  | Spending limit, shown in the description when set to a finite number |
 | description | `React.ReactNode` |  | Extra explanation after the title |
 | actions | `SpendThresholdNoticeAction[]` | `[]` | Buttons, for example View usage or Set a limit |
 | onDismiss | `() => void` |  | Renders a close button when set |
@@ -80,20 +80,26 @@ Tell the user that spending in the session passed a threshold: `You've spent $20
 
 - Tab: Moves through the action buttons and the close button
 - Enter / Space: Activates the focused button
+- Escape: Closes the notice through `onDismiss` while focus is inside it
 
 ### Accessibility
 
-- The notice is a `role="status"` region and is announced politely
+- A hidden `role="status"` region repeats the text after mount and is announced politely; the buttons sit outside it
 - The close button is an icon button named by `labels.close` (`Dismiss` by default)
 - Amounts are formatted text, not color
 
 ### Motion
 
-- The notice appears without animation; buttons fade their background on hover and shrink slightly when pressed
+- The notice comes in once when it mounts, with the kit appear: 150ms and 2px up in the Default look, 380ms with a soft blur in Modern, on the kit curve
+- Buttons change their background over 150ms on hover; pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once
+- With reduced motion the notice appears at once and buttons do not scale; colors still change
 
 ### Responsive behavior
 
-- Actions wrap below the text in narrow containers
+- Text and buttons share one row while the text keeps about 240px (360px in the Modern look); below that the buttons wrap to their own row
+- When the buttons wrap under the text, the Modern look keeps them at the right edge; the Default look keeps them at the left
+- A button label that does not fit ends in an ellipsis inside the button and stays whole in its accessible name; only a cut label shows the whole text as a tooltip under the pointer or on focus
+- On touch screens text buttons grow to 40px and the close button answers in a 40px area
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

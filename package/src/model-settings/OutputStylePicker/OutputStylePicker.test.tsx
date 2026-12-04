@@ -20,4 +20,46 @@ describe('model-settings/OutputStylePicker', () => {
     await userEvent.click(cards[1]);
     expect(onChange).toHaveBeenCalledWith('explanatory');
   });
+
+  it('moves between styles with the arrow keys and respects disabled', async () => {
+    const onChange = jest.fn();
+    const { rerender } = render(
+      <OutputStylePicker styles={styles} value="default" onChange={onChange} label="Output style" />
+    );
+
+    screen.getAllByRole('radio')[0].focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(onChange).toHaveBeenLastCalledWith('explanatory');
+
+    onChange.mockClear();
+    rerender(
+      <OutputStylePicker
+        styles={styles}
+        value="default"
+        onChange={onChange}
+        label="Output style"
+        disabled
+      />
+    );
+    await userEvent.click(screen.getAllByRole('radio')[1]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('names the group by an outside heading through labelledBy', () => {
+    render(
+      <>
+        <h2 id="style-heading">Answer style</h2>
+        <OutputStylePicker
+          styles={styles}
+          value={null}
+          onChange={() => {}}
+          labelledBy="style-heading"
+        />
+      </>
+    );
+    expect(screen.getByRole('radiogroup', { name: 'Answer style' })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('radio').every((card) => card.getAttribute('aria-checked') === 'false')
+    ).toBe(true);
+  });
 });

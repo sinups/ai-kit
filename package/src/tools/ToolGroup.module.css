@@ -16,14 +16,21 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--ae-tool-group-list-gap, 0px);
+  padding: var(--ae-tool-group-list-padding, 0);
 
   &[data-multi] {
-    gap: rem(8px);
+    gap: var(--ae-tool-group-list-gap, rem(8px));
   }
 
   &[data-stream] {
-    height: calc(var(--ae-stream-rows) * rem(28px));
+    --_stream-rows-height: calc(
+      var(--ae-stream-rows) * var(--ae-tool-group-stream-row-height, rem(28px))
+    );
+    --_stream-gaps-height: calc((var(--ae-stream-rows) - 1) * var(--ae-tool-group-list-gap, 0px));
+
+    height: calc(var(--_stream-rows-height) + var(--_stream-gaps-height));
+    padding: var(--ae-tool-group-list-padding-stream, var(--ae-tool-group-list-padding, 0));
     overflow-y: auto;
   }
 }
@@ -32,34 +39,31 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
-  color: alpha(var(--ae-fg-muted), 0.6);
+  color: var(--ae-tool-group-elapsed-color, alpha(var(--ae-fg-muted), 0.6));
 }
 
-:global(.ae-look-clean) {
-  & .elapsed {
-    color: alpha(var(--ae-fg), 0.27);
-  }
+:global(.ae-look-modern) {
+  --ae-tool-group-elapsed-color: var(--ae-fg-muted);
+  --ae-tool-group-list-gap: rem(8px);
+  --ae-tool-group-list-padding: rem(6px) 0 rem(2px);
+  --ae-tool-group-list-padding-stream: rem(6px) rem(1px) rem(2px);
+  --ae-tool-group-stream-row-height: rem(44px);
 
-  & .list {
-    gap: rem(8px);
-    padding: rem(6px) 0 rem(2px);
+  &
+    .list
+    > *:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-tool-row-base-icon-size: rem(16px);
+    --ae-tool-row-base-gap: rem(10px);
 
-    & > * {
-      min-height: rem(44px);
-      padding: 0 rem(14px);
-      justify-content: center;
-      border-radius: var(--ae-tool-radius);
-      background-color: var(--ae-tool-bg);
-      box-shadow: var(--ae-card-shadow);
-    }
-
-    &[data-stream] {
-      height: calc(var(--ae-stream-rows) * rem(44px) + (var(--ae-stream-rows) - 1) * rem(8px));
-      padding-inline: rem(1px);
-    }
-  }
-
-  & .mask {
-    background: linear-gradient(to bottom, var(--ae-bg), transparent);
+    min-height: rem(44px);
+    padding: 0 rem(14px);
+    justify-content: center;
+    border-radius: var(--ae-tool-radius);
+    background-color: var(--ae-tool-bg);
+    box-shadow: var(--ae-card-shadow);
   }
 }

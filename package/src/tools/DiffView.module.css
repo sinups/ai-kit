@@ -1,61 +1,106 @@
 .root {
-  padding: rem(8px) 0;
+  padding: var(--ae-diff-view-padding-y, rem(8px)) 0;
   font-family: var(--ae-font-mono);
   font-size: var(--ae-font-size-xs);
   line-height: rem(18px);
   overflow-x: auto;
   color: var(--ae-fg);
+  background-color: var(--ae-diff-view-bg, transparent);
+  border-radius: var(--ae-diff-view-radius, 0);
+  box-shadow: var(--ae-diff-view-shadow, none);
+  position: relative;
+  isolation: isolate;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--ae-diff-scroll-left, 0px);
+    z-index: 2;
+    width: 100%;
+    border-radius: inherit;
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+    pointer-events: none;
+  }
+}
+
+.body {
+  width: max-content;
+  min-width: 100%;
 }
 
 .line {
+  position: relative;
   display: flex;
   align-items: stretch;
   min-height: rem(18px);
   white-space: pre;
 
   &[data-type='add'] {
-    background-color: var(--ae-diff-added-bg);
-
-    & .gutter {
-      background-color: var(--ae-diff-added-border);
-    }
+    background-color: var(--ae-diff-view-added-bg, var(--ae-diff-added-bg));
   }
 
   &[data-type='remove'] {
-    background-color: var(--ae-diff-removed-bg);
-
-    & .gutter {
-      background-image: repeating-linear-gradient(
-        to bottom,
-        var(--ae-diff-removed-border) 0,
-        var(--ae-diff-removed-border) rem(2px),
-        transparent rem(2px),
-        transparent rem(4px)
-      );
-    }
+    background-color: var(--ae-diff-view-removed-bg, var(--ae-diff-removed-bg));
   }
-}
-
-.gutter {
-  flex-shrink: 0;
-  width: rem(3px);
 }
 
 .number {
+  position: sticky;
+  left: 0;
+  z-index: 1;
   flex-shrink: 0;
   box-sizing: content-box;
-  width: calc(var(--ae-diff-digits, 2) * 1ch);
-  padding: 0 rem(8px) 0 rem(6px);
+  width: calc(var(--ae-diff-digits, 2) * 1ch + var(--ae-diff-view-sign-width, 0px));
+  padding-inline: calc(
+      var(--ae-diff-view-gutter-width, rem(3px)) + var(--ae-diff-view-number-start, rem(6px))
+    )
+    var(--ae-diff-view-number-end, rem(8px));
   text-align: right;
-  color: var(--ae-fg-muted);
+  color: var(--ae-diff-view-number-color, var(--ae-fg-muted));
+  font-variant-numeric: tabular-nums;
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: var(--ae-diff-view-gutter-width, rem(3px)) 100%;
   user-select: none;
 
+  &::after {
+    content: '';
+    display: var(--ae-diff-view-sign-display, none);
+    width: var(--ae-diff-view-sign-width, 0px);
+    text-align: center;
+  }
+
   [data-type='add'] & {
-    color: var(--ae-diff-added-text);
+    color: var(--ae-diff-view-number-color, var(--ae-diff-added-text));
+    background-image: linear-gradient(var(--ae-diff-added-border), var(--ae-diff-added-border));
+
+    &::after {
+      content: '+' / '';
+      color: var(--ae-diff-view-added-sign, var(--ae-diff-added-text));
+    }
   }
 
   [data-type='remove'] & {
-    color: var(--ae-diff-removed-text);
+    color: var(--ae-diff-view-number-color, var(--ae-diff-removed-text));
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--ae-diff-removed-border) 0,
+      var(--ae-diff-removed-border) rem(2px),
+      transparent rem(2px),
+      transparent rem(4px)
+    );
+
+    &::after {
+      content: '\2212' / '';
+      color: var(--ae-diff-view-removed-sign, var(--ae-diff-removed-text));
+    }
   }
 }
 
@@ -63,24 +108,45 @@
   flex: 1;
   min-width: 0;
   padding-right: rem(10px);
+  clip-path: inset(0 0 0 var(--ae-diff-scroll-left, 0px));
+}
+
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.empty {
+  padding: 0 rem(10px);
+  font-family: var(--mantine-font-family);
+  color: var(--ae-fg-muted);
 }
 
 .highlight {
   background-color: transparent;
   color: inherit;
-  border-radius: var(--mantine-radius-xs);
+  border-radius: var(--ae-diff-view-mark-radius, var(--mantine-radius-xs));
 
   [data-type='add'] & {
-    background-color: var(--ae-diff-added-highlight);
+    background-color: var(--ae-diff-view-added-mark, var(--ae-diff-added-highlight));
   }
 
   [data-type='remove'] & {
-    background-color: var(--ae-diff-removed-highlight);
+    background-color: var(--ae-diff-view-removed-mark, var(--ae-diff-removed-highlight));
   }
 }
 
 .root[data-wrap] {
   overflow-x: visible;
+
+  & .body {
+    width: auto;
+  }
 
   & .line {
     white-space: pre-wrap;
@@ -89,4 +155,53 @@
   & .content {
     overflow-wrap: anywhere;
   }
+}
+
+@media (forced-colors: active) {
+  .number {
+    width: calc(var(--ae-diff-digits, 2) * 1ch + rem(14px));
+
+    &::after {
+      display: inline-block;
+      width: rem(14px);
+    }
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-diff-view-bg: var(--ae-bg-secondary);
+  --ae-diff-view-radius: var(--ae-field-radius);
+  --ae-diff-view-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-diff-view-padding-y: rem(6px);
+  --ae-diff-view-gutter-width: 0px;
+  --ae-diff-view-sign-display: inline-block;
+  --ae-diff-view-sign-width: rem(14px);
+  --ae-diff-view-number-color: var(--ae-fg-muted);
+  --ae-diff-view-number-start: rem(10px);
+  --ae-diff-view-number-end: rem(2px);
+  --ae-diff-view-mark-radius: var(--ae-badge-radius-xs);
+  --ae-diff-view-added-sign: light-dark(
+    color-mix(in srgb, var(--ae-diff-added-text) 80%, var(--ae-fg)),
+    var(--ae-diff-added-text)
+  );
+  --ae-diff-view-removed-sign: light-dark(
+    color-mix(in srgb, var(--ae-diff-removed-text) 80%, var(--ae-fg)),
+    var(--ae-diff-removed-text)
+  );
+  --ae-diff-view-added-bg: light-dark(
+    color-mix(in srgb, var(--ae-diff-added-bg) 80%, transparent),
+    color-mix(in srgb, var(--ae-diff-added-bg) 55%, transparent)
+  );
+  --ae-diff-view-removed-bg: light-dark(
+    color-mix(in srgb, var(--ae-diff-removed-bg) 70%, transparent),
+    color-mix(in srgb, var(--ae-diff-removed-bg) 50%, transparent)
+  );
+  --ae-diff-view-added-mark: light-dark(
+    color-mix(in srgb, var(--ae-diff-added-highlight) 60%, transparent),
+    color-mix(in srgb, var(--ae-diff-added-highlight) 50%, transparent)
+  );
+  --ae-diff-view-removed-mark: light-dark(
+    color-mix(in srgb, var(--ae-diff-removed-highlight) 60%, transparent),
+    color-mix(in srgb, var(--ae-diff-removed-highlight) 50%, transparent)
+  );
 }

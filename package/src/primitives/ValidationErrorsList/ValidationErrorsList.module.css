@@ -6,6 +6,65 @@
   overflow: hidden;
 }
 
+:global(.ae-kit) section.group[data-with-border] {
+  border-color: var(--ae-validation-errors-list-group-border, var(--ae-border));
+  border-radius: var(--ae-validation-errors-list-group-radius, var(--paper-radius));
+  background-color: var(--ae-validation-errors-list-group-bg, var(--ae-bg));
+  box-shadow: var(--ae-validation-errors-list-group-shadow, none);
+}
+
+:global(.ae-kit) .notice[data-variant] {
+  padding: var(--ae-validation-errors-list-notice-padding, rem(2px) 0 rem(2px) rem(12px));
+  border-inline-start: var(
+    --ae-validation-errors-list-notice-stripe,
+    rem(2px) solid var(--alert-color)
+  );
+  border-radius: var(--ae-validation-errors-list-notice-radius, 0);
+  background-color: var(--ae-validation-errors-list-notice-bg, transparent);
+  box-shadow: var(--ae-validation-errors-list-notice-shadow, none);
+}
+
+:global(.ae-kit) .notice .noticeClose {
+  color: var(--ae-validation-errors-list-notice-close-color, var(--alert-color));
+}
+
+:global(.ae-kit) .notice .noticeTitle {
+  color: var(--ae-validation-errors-list-notice-title-color, var(--alert-color));
+}
+
+.noticeClose {
+  position: relative;
+  overflow: visible;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, rem(40px));
+      height: max(100%, rem(40px));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+.docsLink {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, rem(40px));
+      height: max(100%, rem(40px));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
 .fileIcon {
   flex-shrink: 0;
   color: var(--ae-fg-muted);
@@ -41,4 +100,39 @@
 
 .message {
   overflow-wrap: anywhere;
+}
+
+:global(.ae-kit) .count[data-variant] {
+  background: var(--ae-validation-errors-list-count-bg, var(--badge-bg));
+  color: var(--ae-validation-errors-list-count-color, var(--badge-color));
+}
+
+:global(.ae-kit) .primaryAction[data-variant] {
+  background: var(--ae-validation-errors-list-action-bg, var(--button-bg));
+  color: var(--ae-validation-errors-list-action-color, var(--button-color));
+}
+
+@media (hover: hover) {
+  :global(.ae-kit) .primaryAction[data-variant]:hover:where(:not(:disabled, [data-disabled])) {
+    background: var(--ae-validation-errors-list-action-hover-bg, var(--button-hover));
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-validation-errors-list-group-border: var(--ae-card-border);
+  --ae-validation-errors-list-group-radius: var(--ae-tool-radius);
+  --ae-validation-errors-list-group-bg: var(--ae-tool-bg);
+  --ae-validation-errors-list-group-shadow: var(--ae-card-shadow);
+  --ae-validation-errors-list-notice-padding: rem(12px) rem(14px) rem(12px) rem(12px);
+  --ae-validation-errors-list-notice-stripe: 0 solid transparent;
+  --ae-validation-errors-list-notice-radius: var(--ae-tool-radius);
+  --ae-validation-errors-list-notice-bg: var(--ae-tool-bg);
+  --ae-validation-errors-list-notice-shadow: var(--ae-card-shadow);
+  --ae-validation-errors-list-notice-title-color: var(--ae-fg);
+  --ae-validation-errors-list-notice-close-color: var(--ae-icon-idle);
+  --ae-validation-errors-list-count-bg: var(--ae-chip-bg);
+  --ae-validation-errors-list-count-color: var(--ae-fg-muted);
+  --ae-validation-errors-list-action-bg: var(--mantine-primary-color-filled);
+  --ae-validation-errors-list-action-color: var(--mantine-primary-color-contrast);
+  --ae-validation-errors-list-action-hover-bg: var(--mantine-primary-color-filled-hover);
 }

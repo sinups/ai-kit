@@ -1,6 +1,7 @@
-import React, { memo } from 'react';
+import React, { memo, useId, useRef, useState } from "react";
 import {
   Alert,
+  Box,
   Button,
   EmptyState,
   Group,
@@ -12,24 +13,30 @@ import {
   Table,
   Text,
   Title,
-  type MantineColor,
-} from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
-import { IconAlertCircle, IconChartBar } from '@tabler/icons-react';
-import { formatTokens } from '../../utils/format-tokens';
-import type { DailyUsage, ModelUsage, UsageLimit, UsagePeriod, UsageSummary } from '../types';
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
+import { useElementSize } from "@mantine/hooks";
+import { IconAlertCircle, IconChartBar } from "@tabler/icons-react";
+import { formatTokens } from "../../utils/format-tokens";
+import type { DailyUsage, ModelUsage, UsageLimit, UsagePeriod, UsageSummary } from "../types";
 import {
   formatCost,
   formatLimitValue,
   formatResetIn,
   formatUsageDay,
+  getDailyAverage,
+  getDisplayPercent,
   getRatio,
   getRelativePercents,
+  getTightestLimit,
   getUsageLevel,
+  getUsageShares,
+  isUnlimited,
   sortDailyUsage,
-  type UsageLevel,
-} from '../usage';
-import classes from './UsagePanel.module.css';
+  type UsageShare,
+} from "../usage";
+import classes from "./UsagePanel.module.css";
 
 export interface UsagePanelLabels {
   title: string;
@@ -46,29 +53,41 @@ export interface UsagePanelLabels {
   empty: string;
   emptyDescription: string;
   retry: string;
+  loading: string;
+  levelWarning: string;
+  levelDanger: string;
+  levelReached: string;
+  unlimited: string;
+  otherModels: string;
+  share: (percent: string) => string;
+  average: (tokens: string) => string;
+  remaining: (value: string, limit: string) => string;
 }
 
 export const DEFAULT_USAGE_PANEL_LABELS: UsagePanelLabels = {
-  title: 'Usage',
-  periods: { day: 'Day', week: 'Week', month: 'Month' },
-  periodLabel: 'Period',
-  tokens: 'Tokens',
-  cost: 'Cost',
-  requests: 'Requests',
-  limits: 'Plan limits',
-  byModel: 'By model',
-  byDay: 'By day',
-  model: 'Model',
+  title: "Usage",
+  periods: { day: "Day", week: "Week", month: "Month" },
+  periodLabel: "Period",
+  tokens: "Tokens",
+  cost: "Cost",
+  requests: "Requests",
+  limits: "Plan limits",
+  byModel: "By model",
+  byDay: "By day",
+  model: "Model",
   resetsIn: (duration) => `Resets in ${duration}`,
-  empty: 'No usage yet',
-  emptyDescription: 'Usage appears here after the first conversation in this period',
-  retry: 'Retry',
-};
-
-const LEVEL_COLOR: Record<UsageLevel, MantineColor> = {
-  normal: 'blue',
-  warning: 'yellow',
-  danger: 'red',
+  empty: "No usage yet",
+  emptyDescription: "Usage appears here after the first conversation in this period",
+  retry: "Retry",
+  loading: "Loading usage",
+  levelWarning: "Approaching the limit",
+  levelDanger: "Close to the limit",
+  levelReached: "Limit reached",
+  unlimited: "No limit",
+  otherModels: "Other",
+  share: (percent) => `${percent} of tokens`,
+  average: (tokens) => `Avg ${tokens} / day`,
+  remaining: (value, limit) => `${value} left · ${limit}`,
 };
 
 export interface UsagePanelProps {
@@ -80,15 +99,15 @@ export interface UsagePanelProps {
   periods?: UsagePeriod[];
   /** Totals of the period */
   summary?: UsageSummary;
-  /** Plan limits with their progress */
+  /** Plan limits with their progress; a limit of `Infinity` has no end */
   limits?: UsageLimit[];
   /** Usage split by model */
   models?: ModelUsage[];
-  /** Usage per day, rendered as horizontal bars */
+  /** Usage per day */
   daily?: DailyUsage[];
-  /** Ratio of a limit at which its bar turns yellow, `0.75` by default */
+  /** Ratio of a limit at which it is marked as approaching its end, `0.75` by default */
   warnAt?: number;
-  /** Ratio of a limit at which its bar turns red, `0.9` by default */
+  /** Ratio of a limit at which it is marked as close to its end, `0.9` by default */
   dangerAt?: number;
   /** Currency of all costs, `USD` by default */
   currency?: string;
@@ -104,6 +123,10 @@ export interface UsagePanelProps {
   locale?: string;
   /** Shows the heading, `true` by default */
   withTitle?: boolean;
+  /** One action under the data, for example an upgrade button; adds a footer with what is left of the tightest limit */
+  action?: React.ReactNode;
+  /** Draws the surface the look gives the panel, `true` by default; pass `false` inside another card */
+  withSurface?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<UsagePanelLabels>;
   /** Class name added to the root element */
@@ -112,24 +135,262 @@ export interface UsagePanelProps {
   style?: React.CSSProperties;
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+const TONES = 5;
+
+function Stat({ label, value, primary }: { label: string; value: string; primary?: boolean }) {
   return (
-    <Stack gap={2}>
-      <Text size="xs" c="dimmed">
+    <Stack gap={2} className={classes.stat} data-primary={primary || undefined}>
+      <Text size="xs" c="dimmed" className={classes.statLabel}>
         {label}
       </Text>
-      <Text size="md" fw={500} className={classes.stat}>
+      <Text size="md" fw={500} className={classes.statValue}>
         {value}
       </Text>
     </Stack>
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function SectionTitle({ id, children }: { id?: string; children: React.ReactNode }) {
   return (
-    <Title order={4} size="h6">
+    <Title id={id} order={4} size="h6" className={classes.sectionTitle}>
       {children}
     </Title>
+  );
+}
+
+function getLevelLabel(
+  level: "normal" | "warning" | "danger",
+  ratio: number,
+  labels: UsagePanelLabels,
+) {
+  if (ratio >= 1) {
+    return labels.levelReached;
+  }
+  if (level === "danger") {
+    return labels.levelDanger;
+  }
+  return level === "warning" ? labels.levelWarning : null;
+}
+
+interface LimitRowProps {
+  limit: UsageLimit;
+  warnAt: number;
+  dangerAt: number;
+  currency: string;
+  locale: string;
+  now?: Date;
+  labels: UsagePanelLabels;
+}
+
+function LimitRow({ limit, warnAt, dangerAt, currency, locale, now, labels }: LimitRowProps) {
+  const unlimited = isUnlimited(limit.limit);
+  const ratio = getRatio(limit.used, limit.limit);
+  const level = getUsageLevel(limit.used, limit.limit, warnAt, dangerAt);
+  const reached = !unlimited && ratio >= 1;
+  const levelLabel = unlimited ? null : getLevelLabel(level, ratio, labels);
+  const reset = formatResetIn(limit.resetsAt, now, locale);
+  const used = formatLimitValue(limit.used, limit.unit, currency, locale);
+  const total = unlimited ? "∞" : formatLimitValue(limit.limit, limit.unit, currency, locale);
+  const tail = unlimited ? ` / ${total}` : ` / ${total} · ${getDisplayPercent(ratio)}%`;
+
+  return (
+    <Stack
+      gap={4}
+      className={classes.limit}
+      data-level={level}
+      data-reached={reached || undefined}
+      data-unlimited={unlimited || undefined}
+    >
+      <Group justify="space-between" gap="xs" wrap="nowrap" className={classes.limitHead}>
+        <Group gap={6} wrap="nowrap" miw={0} className={classes.limitName}>
+          <Text size="sm" truncate="end" miw={0} className={classes.limitLabel}>
+            {limit.label}
+          </Text>
+          {levelLabel && (
+            <Box
+              component="span"
+              role="img"
+              aria-label={levelLabel}
+              className={classes.levelMark}
+            />
+          )}
+        </Group>
+        <Text size="xs" c="dimmed" className={classes.limitValue}>
+          <Text span inherit className={classes.limitUsed}>
+            {used}
+          </Text>
+          {tail}
+        </Text>
+      </Group>
+      <Progress.Root className={classes.limitBar}>
+        <Progress.Section
+          value={ratio * 100}
+          withAria={false}
+          role="progressbar"
+          aria-label={limit.label}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(ratio * 100)}
+          aria-valuetext={unlimited ? `${used}, ${labels.unlimited}` : `${used}${tail}`}
+          className={classes.limitFill}
+        />
+      </Progress.Root>
+      {reset && (
+        <Text size="xs" c="dimmed" className={classes.limitReset}>
+          {labels.resetsIn(reset)}
+        </Text>
+      )}
+    </Stack>
+  );
+}
+
+interface BreakdownProps {
+  shares: UsageShare[];
+  withCost: boolean;
+  currency: string;
+  locale: string;
+  labels: UsagePanelLabels;
+}
+
+function Breakdown({ shares, withCost, currency, locale, labels }: BreakdownProps) {
+  const [active, setActive] = useState<string | null>(null);
+  const hover = (id: string | null) => (event: React.PointerEvent) => {
+    if (event.pointerType === "mouse") {
+      setActive(id);
+    }
+  };
+  const tone = (share: UsageShare, index: number) =>
+    share.rest ? "rest" : String(Math.min(index, TONES - 1));
+  const dimmed = (share: UsageShare) => (active !== null && active !== share.id) || undefined;
+
+  return (
+    <Stack gap={10} className={classes.breakdown}>
+      <Progress.Root className={classes.breakdownBar} aria-hidden>
+        {shares.map((share, index) => (
+          <Tooltip
+            key={share.id}
+            label={`${share.label} · ${formatTokens(share.tokens)} · ${getDisplayPercent(share.ratio)}%`}
+            openDelay={120}
+          >
+            <Progress.Section
+              value={share.ratio * 100}
+              withAria={false}
+              className={classes.segment}
+              data-tone={tone(share, index)}
+              data-dimmed={dimmed(share)}
+              onPointerEnter={hover(share.id)}
+              onPointerLeave={hover(null)}
+            />
+          </Tooltip>
+        ))}
+      </Progress.Root>
+      <Stack component="ul" gap={0} className={classes.legend}>
+        {shares.map((share, index) => {
+          const percent = `${getDisplayPercent(share.ratio)}%`;
+          return (
+            <Group
+              key={share.id}
+              component="li"
+              gap={8}
+              wrap="nowrap"
+              className={classes.legendRow}
+              data-dimmed={dimmed(share)}
+              onPointerEnter={hover(share.id)}
+              onPointerLeave={hover(null)}
+            >
+              <Box
+                component="span"
+                aria-hidden
+                className={classes.swatch}
+                data-tone={tone(share, index)}
+              />
+              <Text span truncate="end" className={classes.legendName}>
+                {share.label}
+              </Text>
+              <Text span className={classes.legendValue}>
+                {formatTokens(share.tokens)}
+              </Text>
+              {withCost && (
+                <Text span className={classes.legendCost}>
+                  {share.cost === undefined ? "—" : formatCost(share.cost, currency, locale)}
+                </Text>
+              )}
+              <Text span className={classes.legendShare} aria-label={labels.share(percent)}>
+                {percent}
+              </Text>
+            </Group>
+          );
+        })}
+      </Stack>
+    </Stack>
+  );
+}
+
+interface SparklineProps {
+  days: DailyUsage[];
+  percents: number[];
+  locale: string;
+  label: string;
+  active: number | null;
+  onActiveChange: (index: number | null) => void;
+}
+
+function Sparkline({ days, percents, locale, label, active, onActiveChange }: SparklineProps) {
+  const bars = useRef<(HTMLButtonElement | null)[]>([]);
+  const [focusable, setFocusable] = useState(days.length - 1);
+  const tabStop = Math.min(Math.max(focusable, 0), days.length - 1);
+
+  const move = (event: React.KeyboardEvent, index: number) => {
+    const targets: Record<string, number> = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: days.length - 1,
+    };
+    const target = targets[event.key];
+    if (target === undefined) {
+      return;
+    }
+    event.preventDefault();
+    bars.current[Math.min(Math.max(target, 0), days.length - 1)]?.focus();
+  };
+
+  return (
+    <Group
+      gap={2}
+      wrap="nowrap"
+      align="flex-end"
+      role="group"
+      aria-label={label}
+      className={classes.sparkline}
+      onPointerLeave={() => onActiveChange(null)}
+    >
+      {days.map((day, index) => (
+        <UnstyledButton
+          key={index}
+          ref={(node: HTMLButtonElement | null) => {
+            bars.current[index] = node;
+          }}
+          className={classes.dayBar}
+          tabIndex={index === tabStop ? 0 : -1}
+          aria-label={`${formatUsageDay(day.date, locale)}: ${formatTokens(day.tokens)}`}
+          data-active={active === index || undefined}
+          style={{ "--usage-panel-day": percents[index] / 100 } as React.CSSProperties}
+          onPointerEnter={(event: React.PointerEvent) => {
+            if (event.pointerType === "mouse") {
+              onActiveChange(index);
+            }
+          }}
+          onClick={() => onActiveChange(index)}
+          onFocus={() => {
+            setFocusable(index);
+            onActiveChange(index);
+          }}
+          onBlur={() => onActiveChange(null)}
+          onKeyDown={(event: React.KeyboardEvent) => move(event, index)}
+        />
+      ))}
+    </Group>
   );
 }
 
@@ -137,20 +398,22 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 export const UsagePanel = memo(function UsagePanel({
   period,
   onPeriodChange,
-  periods = ['day', 'week', 'month'],
+  periods = ["day", "week", "month"],
   summary,
   limits = [],
   models = [],
   daily = [],
   warnAt = 0.75,
   dangerAt = 0.9,
-  currency = 'USD',
+  currency = "USD",
   loading = false,
   error,
   onRetry,
   now,
-  locale = 'en-US',
+  locale = "en-US",
   withTitle = true,
+  action,
+  withSurface = true,
   labels: labelsProp,
   className,
   style,
@@ -161,15 +424,43 @@ export const UsagePanel = memo(function UsagePanel({
     periods: { ...DEFAULT_USAGE_PANEL_LABELS.periods, ...labelsProp?.periods },
   };
   const { ref, width } = useElementSize();
+  const modelsTitleId = useId();
+  const [activeDay, setActiveDay] = useState<number | null>(null);
+  const firstView = useRef<string | null>(null);
+  const switched = useRef(false);
   const isNarrow = width > 0 && width < 420;
   const summaryCurrency = summary?.currency ?? currency;
   const hasModelCost = models.some((item) => item.cost !== undefined);
+  const isEmpty =
+    (!summary || summary.tokens === 0) &&
+    limits.length === 0 &&
+    models.length === 0 &&
+    daily.length === 0;
+
+  let view = `data:${period}`;
+  if (loading) {
+    view = "loading";
+  } else if (error) {
+    view = "error";
+  } else if (isEmpty) {
+    view = "empty";
+  }
+  if (firstView.current === null) {
+    firstView.current = view;
+  } else if (firstView.current !== view) {
+    switched.current = true;
+  }
 
   const header =
     withTitle || onPeriodChange ? (
-      <Group justify="space-between" gap="sm">
+      <Group
+        justify="space-between"
+        gap="sm"
+        className={classes.header}
+        data-narrow={isNarrow || undefined}
+      >
         {withTitle && (
-          <Title order={3} size="h5">
+          <Title order={3} size="h5" className={classes.title}>
             {labels.title}
           </Title>
         )}
@@ -177,6 +468,7 @@ export const UsagePanel = memo(function UsagePanel({
           <SegmentedControl
             size="xs"
             aria-label={labels.periodLabel}
+            className={classes.period}
             value={period}
             onChange={(value) => onPeriodChange(value as UsagePeriod)}
             data={periods.map((value) => ({ value, label: labels.periods[value] }))}
@@ -188,19 +480,45 @@ export const UsagePanel = memo(function UsagePanel({
   let body: React.ReactNode;
   if (loading) {
     body = (
-      <Stack gap="md" aria-busy="true">
-        <SimpleGrid cols={2} spacing="sm">
-          <Skeleton height={56} radius="md" />
-          <Skeleton height={56} radius="md" />
-        </SimpleGrid>
-        <Skeleton height={8} radius="xl" />
-        <Skeleton height={8} width="70%" radius="xl" />
-        <Skeleton height={120} radius="md" />
-      </Stack>
+      <Box key={view} role="status" aria-busy="true" aria-label={labels.loading}>
+        <Box className={classes.detail}>
+          <Stack gap="md">
+            <SimpleGrid cols={2} spacing="sm">
+              <Skeleton height={56} radius="md" />
+              <Skeleton height={56} radius="md" />
+            </SimpleGrid>
+            <Skeleton height={8} radius="xl" />
+            <Skeleton height={8} width="70%" radius="xl" />
+            <Skeleton height={120} radius="md" />
+          </Stack>
+        </Box>
+        <Box className={classes.chart}>
+          <Stack gap={14}>
+            <Skeleton height={32} width="40%" />
+            <Skeleton height={8} />
+            <Stack gap={12}>
+              <Skeleton height={14} width="80%" />
+              <Skeleton height={14} width="65%" />
+              <Skeleton height={14} width="50%" />
+            </Stack>
+            <Skeleton height={32} />
+          </Stack>
+        </Box>
+      </Box>
     );
   } else if (error) {
     body = (
-      <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
+      <Alert
+        key={view}
+        color="red"
+        variant="light"
+        icon={<IconAlertCircle size={16} />}
+        classNames={{
+          root: classes.errorRoot,
+          body: classes.errorBody,
+          message: classes.errorMessage,
+        }}
+      >
         <Stack gap="xs" align="flex-start">
           <Text size="sm">{error}</Text>
           {onRetry && (
@@ -211,14 +529,10 @@ export const UsagePanel = memo(function UsagePanel({
         </Stack>
       </Alert>
     );
-  } else if (
-    (!summary || summary.tokens === 0) &&
-    limits.length === 0 &&
-    models.length === 0 &&
-    daily.length === 0
-  ) {
+  } else if (isEmpty) {
     body = (
       <EmptyState
+        key={view}
         size="sm"
         py="lg"
         icon={<IconChartBar size={24} />}
@@ -228,14 +542,23 @@ export const UsagePanel = memo(function UsagePanel({
     );
   } else {
     const modelPercents = getRelativePercents(models.map((item) => item.tokens));
+    const shares = getUsageShares(models, labels.otherModels, TONES);
     const days = sortDailyUsage(daily);
     const dayPercents = getRelativePercents(days.map((day) => day.tokens));
+    const shownDay = activeDay !== null ? days[activeDay] : undefined;
+    const tightest = getTightestLimit(limits);
+    const tightestReached = tightest ? getRatio(tightest.used, tightest.limit) >= 1 : false;
 
     body = (
-      <Stack gap="lg">
+      <Stack key={view} gap="lg" className={classes.body} data-swap={switched.current || undefined}>
         {summary && (
-          <SimpleGrid type="container" cols={{ base: 2, '520px': 3 }} spacing="sm">
-            <Stat label={labels.tokens} value={formatTokens(summary.tokens)} />
+          <SimpleGrid
+            type="container"
+            cols={{ base: 2, "520px": 3 }}
+            spacing="sm"
+            className={classes.summary}
+          >
+            <Stat primary label={labels.tokens} value={formatTokens(summary.tokens)} />
             {summary.cost !== undefined && (
               <Stat label={labels.cost} value={formatCost(summary.cost, summaryCurrency, locale)} />
             )}
@@ -246,124 +569,180 @@ export const UsagePanel = memo(function UsagePanel({
         )}
 
         {limits.length > 0 && (
-          <Stack gap="sm">
+          <Stack gap="sm" className={classes.limits}>
             <SectionTitle>{labels.limits}</SectionTitle>
-            {limits.map((limit) => {
-              const level = getUsageLevel(limit.used, limit.limit, warnAt, dangerAt);
-              const reset = formatResetIn(limit.resetsAt, now, locale);
-              const percent = Math.round(getRatio(limit.used, limit.limit) * 100);
-              return (
-                <Stack key={limit.id} gap={4} data-level={level}>
-                  <Group justify="space-between" gap="xs" wrap="nowrap">
-                    <Text size="sm" truncate="end" miw={0}>
-                      {limit.label}
-                    </Text>
-                    <Text size="xs" c="dimmed" className={classes.numeric}>
-                      {formatLimitValue(limit.used, limit.unit, currency, locale)} /{' '}
-                      {formatLimitValue(limit.limit, limit.unit, currency, locale)} · {percent}%
-                    </Text>
-                  </Group>
-                  <Progress
-                    value={percent}
-                    color={LEVEL_COLOR[level]}
-                    size="sm"
-                    aria-label={limit.label}
-                  />
-                  {reset && (
-                    <Text size="xs" c="dimmed">
-                      {labels.resetsIn(reset)}
-                    </Text>
-                  )}
-                </Stack>
-              );
-            })}
+            <Box className={classes.limitGrid}>
+              {limits.map((limit) => (
+                <LimitRow
+                  key={limit.id}
+                  limit={limit}
+                  warnAt={warnAt}
+                  dangerAt={dangerAt}
+                  currency={currency}
+                  locale={locale}
+                  now={now}
+                  labels={labels}
+                />
+              ))}
+            </Box>
           </Stack>
         )}
 
         {models.length > 0 && (
-          <Stack gap="xs">
-            <SectionTitle>{labels.byModel}</SectionTitle>
-            <Table verticalSpacing={6} horizontalSpacing="xs" layout="fixed" withRowBorders={false}>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{labels.model}</Table.Th>
-                  <Table.Th className={classes.numeric} w="25%">
-                    {labels.tokens}
-                  </Table.Th>
-                  {hasModelCost && !isNarrow && (
-                    <Table.Th className={classes.numeric} w="20%">
-                      {labels.cost}
+          <Stack gap="xs" className={classes.models}>
+            <SectionTitle id={modelsTitleId}>{labels.byModel}</SectionTitle>
+            <Box className={classes.detail} data-view="table">
+              <Table
+                verticalSpacing={6}
+                horizontalSpacing="xs"
+                layout="fixed"
+                withRowBorders={false}
+                aria-labelledby={modelsTitleId}
+              >
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th scope="col">{labels.model}</Table.Th>
+                    <Table.Th scope="col" className={classes.numeric} w="25%">
+                      {labels.tokens}
                     </Table.Th>
-                  )}
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {models.map((item, index) => (
-                  <Table.Tr key={item.model}>
-                    <Table.Td className={classes.modelCell}>
-                      <Stack gap={4}>
-                        <Text size="sm" truncate="end">
-                          {item.model}
-                        </Text>
-                        <Progress value={modelPercents[index]} size="xs" aria-hidden />
-                      </Stack>
-                    </Table.Td>
-                    <Table.Td className={classes.numeric}>
-                      <Text size="sm">{formatTokens(item.tokens)}</Text>
-                      {hasModelCost && isNarrow && item.cost !== undefined && (
-                        <Text size="xs" c="dimmed">
-                          {formatCost(item.cost, currency, locale)}
-                        </Text>
-                      )}
-                    </Table.Td>
                     {hasModelCost && !isNarrow && (
-                      <Table.Td className={classes.numeric}>
-                        <Text size="sm">
-                          {item.cost === undefined ? '—' : formatCost(item.cost, currency, locale)}
-                        </Text>
-                      </Table.Td>
+                      <Table.Th scope="col" className={classes.numeric} w="20%">
+                        {labels.cost}
+                      </Table.Th>
                     )}
                   </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+                </Table.Thead>
+                <Table.Tbody>
+                  {models.map((item, index) => (
+                    <Table.Tr key={`${index}:${item.model}`}>
+                      <Table.Td className={classes.modelCell}>
+                        <Stack gap={4}>
+                          <Text size="sm" truncate="end">
+                            {item.model}
+                          </Text>
+                          <Progress value={modelPercents[index]} aria-hidden />
+                        </Stack>
+                      </Table.Td>
+                      <Table.Td className={classes.numeric}>
+                        <Text size="sm">{formatTokens(item.tokens)}</Text>
+                        {hasModelCost && isNarrow && item.cost !== undefined && (
+                          <Text size="xs" c="dimmed">
+                            {formatCost(item.cost, currency, locale)}
+                          </Text>
+                        )}
+                      </Table.Td>
+                      {hasModelCost && !isNarrow && (
+                        <Table.Td className={classes.numeric}>
+                          <Text size="sm">
+                            {item.cost === undefined
+                              ? "—"
+                              : formatCost(item.cost, currency, locale)}
+                          </Text>
+                        </Table.Td>
+                      )}
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Box>
+            <Box className={classes.chart} data-view="breakdown">
+              <Breakdown
+                shares={shares}
+                withCost={hasModelCost}
+                currency={currency}
+                locale={locale}
+                labels={labels}
+              />
+            </Box>
           </Stack>
         )}
 
         {days.length > 0 && (
-          <Stack gap={6}>
-            <SectionTitle>{labels.byDay}</SectionTitle>
-            {days.map((day, index) => {
-              const dayLabel = formatUsageDay(day.date, locale);
-              return (
-                <Group key={String(day.date)} gap="xs" wrap="nowrap">
-                  <Text size="xs" c="dimmed" className={classes.dayLabel}>
-                    {dayLabel}
-                  </Text>
-                  <Progress
-                    value={dayPercents[index]}
-                    size="md"
-                    flex={1}
-                    aria-label={`${dayLabel}: ${formatTokens(day.tokens)}`}
-                  />
-                  <Text size="xs" className={classes.dayValue}>
-                    {formatTokens(day.tokens)}
-                  </Text>
-                </Group>
-              );
-            })}
+          <Stack gap={6} className={classes.daily}>
+            <Group justify="space-between" gap="xs" wrap="nowrap">
+              <SectionTitle>{labels.byDay}</SectionTitle>
+              <Text size="xs" c="dimmed" className={`${classes.chart} ${classes.dayReadout}`}>
+                {shownDay
+                  ? `${formatUsageDay(shownDay.date, locale)} · ${formatTokens(shownDay.tokens)}`
+                  : labels.average(formatTokens(getDailyAverage(days)))}
+              </Text>
+            </Group>
+            <Box className={classes.detail} data-view="days">
+              <Stack gap={6}>
+                {days.map((day, index) => {
+                  const dayLabel = formatUsageDay(day.date, locale);
+                  return (
+                    <Group key={`${index}:${String(day.date)}`} gap="xs" wrap="nowrap">
+                      <Text size="xs" c="dimmed" className={classes.dayLabel}>
+                        {dayLabel}
+                      </Text>
+                      <Progress
+                        value={dayPercents[index]}
+                        flex={1}
+                        aria-label={`${dayLabel}: ${formatTokens(day.tokens)}`}
+                      />
+                      <Text size="xs" className={classes.dayValue}>
+                        {formatTokens(day.tokens)}
+                      </Text>
+                    </Group>
+                  );
+                })}
+              </Stack>
+            </Box>
+            <Box className={classes.chart} data-view="sparkline">
+              <Sparkline
+                days={days}
+                percents={dayPercents}
+                locale={locale}
+                label={labels.byDay}
+                active={activeDay}
+                onActiveChange={setActiveDay}
+              />
+            </Box>
           </Stack>
+        )}
+
+        {action && (
+          <Group justify="space-between" gap="sm" wrap="nowrap" className={classes.footer}>
+            <Group gap={6} wrap="nowrap" miw={0} data-reached={tightestReached || undefined}>
+              {tightest && tightestReached && (
+                <Box component="span" aria-hidden className={classes.levelMark} />
+              )}
+              {tightest && (
+                <Text size="xs" truncate="end" className={classes.footerText}>
+                  {tightestReached
+                    ? labels.levelReached
+                    : labels.remaining(
+                        formatLimitValue(
+                          Math.max(0, tightest.limit - tightest.used),
+                          tightest.unit,
+                          currency,
+                          locale,
+                        ),
+                        tightest.label,
+                      )}
+                </Text>
+              )}
+            </Group>
+            {action}
+          </Group>
         )}
       </Stack>
     );
   }
 
   return (
-    <Stack ref={ref} gap="md" className={className} style={style}>
+    <Stack
+      ref={ref}
+      gap="md"
+      className={className ? `${classes.root} ${className}` : classes.root}
+      data-surface={withSurface ? undefined : "false"}
+      style={style}
+    >
       {header}
       {body}
     </Stack>
   );
 });
 
-UsagePanel.displayName = 'UsagePanel';
+UsagePanel.displayName = "UsagePanel";

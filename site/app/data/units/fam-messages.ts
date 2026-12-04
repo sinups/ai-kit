@@ -1,0 +1,427 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: "EditMessageComposer",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { EditMessageComposer } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <EditMessageComposer
+      defaultValue={message.text}
+      onSubmit={(text) => resendEdited(message.id, text)}
+      onCancel={stopEditing}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons; on touch screens the key hint is hidden, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
+      },
+      {
+        type: "example",
+        title: "Inline edit",
+        previewId: "EditMessageComposer/basic",
+        code: `<EditMessageComposer defaultValue={text} onSubmit={resend} onCancel={cancel} />`,
+      },
+      {
+        type: "example",
+        title: "Failed save, no hint",
+        previewId: "EditMessageComposer/states",
+        code: `<EditMessageComposer defaultValue={text} onSubmit={resendThatFails} onCancel={cancel} />
+<EditMessageComposer defaultValue={text} withHint={false} onSubmit={resend} onCancel={cancel} />`,
+      },
+    ],
+  },
+  {
+    name: "FeedbackForm",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { FeedbackForm } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <FeedbackForm
+      value="down"
+      onSubmit={({ reasons, comment }) => api.sendFeedback(messageId, "down", { reasons, comment })}
+      onSkip={() => api.sendFeedback(messageId, "down")}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. A standalone form; `MessageActions` has its own inline feedback row. In the Modern look the reasons are quiet 28px pills with a thin ring that tint under the pointer, and a picked reason is a light fill without a check mark; Skip and Send are 28px. On touch screens every reason is at least 40px high. Once the details are sent, focus moves to the thank-you note so keyboard and screen reader users hear the result; `submitted` shows the note without moving focus.",
+      },
+      {
+        type: "example",
+        title: "Thumbs down and up",
+        previewId: "FeedbackForm/basic",
+        code: `<>
+  <FeedbackForm value="down" onSubmit={sendDetails} onSkip={skip} />
+  <FeedbackForm value="up" />
+</>`,
+      },
+      {
+        type: "example",
+        title: "Failed send and already sent",
+        previewId: "FeedbackForm/states",
+        code: `<FeedbackForm value="down" onSubmit={sendThatFails} onSkip={skip} />
+<FeedbackForm value="down" submitted />`,
+      },
+    ],
+  },
+  {
+    name: "RewindDialog",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { RewindDialog } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <RewindDialog
+      opened={opened}
+      onClose={close}
+      messages={messages}
+      defaultMessageId={rewindTarget}
+      onRewind={({ messageId, mode }) => agent.rewind(messageId, { restoreCode: mode === "conversation-and-code" })}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, a quiet close button with a 16px cross in the muted text color and tighter padding. The close button, Escape and Cancel close the dialog; while an action is in progress the dialog cannot be closed. On touch screens the close button is at least 40px.",
+      },
+      {
+        type: "example",
+        title: "Rewind",
+        previewId: "RewindDialog/basic",
+        code: `<RewindDialog opened={opened} onClose={close} messages={messages} onRewind={rewind} />`,
+      },
+    ],
+  },
+  {
+    name: "ToolResultNotice",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { ToolResultNotice } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <ToolResultNotice
+      variant="rejected"
+      toolName="Edit"
+      detail="src/auth/session.ts"
+      feedback="Add the retry in the client instead."
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Leave a compact trace of a tool call that did not complete: rejected by the user, cancelled, failed or interrupted. The row names the tool and its subject and expands to the user's feedback, the error output or an explanation. In the Modern look the quoted feedback of a rejected call sits in a quiet well with a thin ring instead of a colored bar.",
+      },
+      {
+        type: "example",
+        title: "Variants",
+        previewId: "ToolResultNotice/variants",
+        code: `<>
+  <ToolResultNotice variant="rejected" toolName="Edit" detail="src/auth/session.ts" feedback={feedback} />
+  <ToolResultNotice variant="cancelled" toolName="Bash" detail="yarn test --watch" />
+  <ToolResultNotice variant="error" toolName="Bash" detail="yarn build" errorText={stderr} />
+  <ToolResultNotice variant="interrupted" toolName="git_search" reason="The conversation was stopped." />
+</>`,
+      },
+      {
+        type: "example",
+        title: "Opened",
+        previewId: "ToolResultNotice/opened",
+        code: `<ToolResultNotice variant="rejected" toolName="Edit" detail="src/auth/session.ts" feedback={feedback} defaultExpanded />
+<ToolResultNotice variant="error" toolName="Bash" detail="yarn build" errorText={stderr} defaultExpanded />`,
+      },
+    ],
+  },
+  {
+    name: "MemoryNotice",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { MemoryNotice } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <MemoryNotice
+      content="Use **yarn**, not npm, in this repository."
+      target="AGENTS.md"
+      onOpen={() => openFile("AGENTS.md")}
+      onUndo={() => api.removeMemory(memoryId)}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Tell the user that the agent saved something to memory. The collapsed row previews the first line as plain text, without Markdown markers, and expands to the saved text rendered as Markdown and names where it was saved; Open and Undo buttons appear when their callbacks are set, and the notice switches to the removed state once `onUndo` resolves. In the Modern look the title takes the primary text color and the bookmark icon the idle icon color, so the row reads like a memory entry. When `onUndo` rejects, the notice stays saved and shows the error.",
+      },
+      {
+        type: "example",
+        title: "Saved memories",
+        previewId: "MemoryNotice/basic",
+        code: `<>
+  <MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} />
+  <MemoryNotice content="Prefers answers in Russian" />
+</>`,
+      },
+      {
+        type: "example",
+        title: "Opened",
+        previewId: "MemoryNotice/opened",
+        code: `<MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} defaultExpanded />`,
+      },
+    ],
+  },
+  {
+    name: "CommandChip",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { CommandChip } from "@sinups/ai-kit";
+
+export function Example() {
+  return <CommandChip name="review" args="src/auth --staged" description="Review changes in a path" />;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Show a slash command invocation as a badge followed by its arguments, with the description in a tooltip. Pass `commands` to `MessageList` or `UserMessage` and user messages that start with a known command render this chip automatically. In the Modern look the badge is an 18px chip (22px for `md`) in the interface font with the slash as text instead of an icon; a custom `icon` is still shown. The Default look keeps the monospace badge.",
+      },
+      {
+        type: "example",
+        title: "Sizes",
+        previewId: "CommandChip/basic",
+        code: `<>
+  <CommandChip name="review" args="src/auth --staged" description="Review changes in a path" />
+  <CommandChip name="compact" size="xs" />
+  <CommandChip name="/model" args="qwen-2.5-coder-32b" size="md" />
+</>`,
+      },
+      {
+        type: "example",
+        title: "In a user message",
+        previewId: "CommandChip/in-message",
+        code: `<UserMessage message={{ id: "u1", role: "user", parts: [{ type: "text", text: "/review src/auth --staged" }] }} commands={[{ name: "review", description: "Review changes in a path" }]} />`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  UserMessage: {
+    responsive: [
+      "The bubble is right-aligned and takes up to 95% of the column; long words break",
+      "Thumbnails are capped at 184 × 120px",
+      "In the Modern look the bubble is a quiet well: 8px corners, 6px × 10px padding and a hairline ring; attached images lose the grey frame and sit on the card shadow with 8px corners",
+      "In forced colors the bubble keeps an outline, so it stays visible without its fill",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Pass a `ChatMessage` with `text` and `file` parts; legacy `experimental_attachments` images are read too",
+      "`longMessageThreshold` collapses long pasted text to its head and tail; `true` uses 2000 characters or 30 lines",
+      "Pass `commands` so `/review src/auth` shows as a chip; unknown `/…` text stays plain",
+      "Renders nothing when the message has no text, images or files; text of only spaces counts as no text",
+    ],
+  },
+  MediaPart: {
+    responsive: [
+      "Images are at most 360px wide and 320px high, audio 420px, video 560px, never wider than the column",
+      "In the Modern look a video sits on the card shadow instead of a 1px border, a file chip answers hover with a 3% tint and its focus ring takes the kit focus color",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  ArtifactPanel: {
+    responsive: [
+      "Title and `kind · vN` line truncate; the content scrolls inside the panel",
+      "In the Modern look the line under the header is a 0.5px divider and the title's focus ring takes the kit focus color",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  ErrorMessage: {
+    responsive: [
+      "With `collapsible`, a message over 6 lines or 600 characters is cut behind Show more and long tokens break",
+      "`resetsAt` is shown in the local time format; an invalid date is left out instead of breaking the card",
+      "In the Modern look the card drops its 1px border for a hairline edge in the danger tint, a 5% danger fill, 12px × 14px padding and a 28px Retry; the row layout inside tool cards is unchanged",
+      "On touch screens Retry keeps a 40px target",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  EditMessageComposer: {
+    responsive: [
+      "The textarea grows up to `maxRows` (10 by default); the hint truncates first in narrow widths",
+      "`withHint={false}` drops the hint entirely; on touch screens the hint is hidden but keeps its place",
+      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  FeedbackForm: {
+    keyboard: [
+      { keys: ["Space"], action: "On a reason chip: toggles it" },
+      {
+        keys: ["Mod", "Enter"],
+        action:
+          "In the comment: sends the feedback; a comment of only spaces without a reason is not sent",
+      },
+      { keys: ["Enter", "Space"], action: "On Skip or Send: activates it" },
+    ],
+    accessibility: [
+      "Reasons are Mantine chips – checkbox inputs – so their checked state is announced",
+      "The comment is named by `labels.commentLabel`",
+      'The thank-you note is a `role="status"` region and takes focus after a send or skip, so focus does not drop to the page; send errors show in an alert',
+    ],
+    motion: [
+      "No motion in the Default look",
+      "In the Modern look a reason pill fades its fill and text over 140 ms on the kit curve when it is hovered or picked; with `prefers-reduced-motion` the change is instant",
+    ],
+    responsive: [
+      "Reason chips wrap; the form fits a 300px popover or panel",
+      "On touch screens each reason is at least 40px high",
+      "In the Modern look reasons are 28px pills with a hairline ring and muted 13px labels that take the hover tint and the primary text color under the pointer; a picked reason is a 6% fill in the primary text color without a check mark; Skip and Send are 28px",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  RewindDialog: {
+    responsive: [
+      "A large modal; a search field appears above the list when there are more than five points",
+      "Each point shows one line of the message and the number of later messages",
+      "On touch screens the close button is at least 40px",
+      "In the Modern look the title is 15px, the close button is a quiet 16px cross in the muted text color, and the header and body padding is 20px",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  CommandChip: {
+    responsive: [
+      "Arguments wrap below the badge when space runs out",
+      "`size` is `xs`, `sm` or `md`; colors follow the nearest `AiKitProvider`, in light and dark",
+      "In the Modern look sizes `xs` and `sm` are an 18px chip in the interface font with a 6% fill, 5px corners and the slash as text; `md` is a 22px chip with a 13px name, to sit beside 14px arguments",
+    ],
+  },
+  ToolResultNotice: {
+    responsive: [
+      "One row; the tool name and detail are clamped",
+      "Error output sits in a code block inside the details",
+      "In the Modern look the quoted feedback of a rejected call is a 3% well with a hairline ring and 8px corners instead of a 2px warning bar",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+  MemoryNotice: {
+    motion: [
+      'The chevron turns as the notice opens: 150 ms in the Default look, 360 ms on the kit curve in the Modern look; with `prefers-reduced-motion` it turns instantly',
+    ],
+    responsive: [
+      "One row; title and preview truncate",
+      "When the row is narrower than 280px the preview is hidden and the title takes the whole row; the saved text is still shown when the notice is opened",
+      "In the Modern look the title is in the primary text color and the bookmark icon in the idle icon color",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "UserMessage",
+      description:
+        "Modern look: the bubble is a quiet well with 8px corners, 6px × 10px padding and a hairline ring, and attached images sit on the card shadow without the grey frame. In both looks a message of only spaces no longer draws an empty bubble, and in forced colors the bubble keeps an outline",
+    },
+    {
+      name: "CommandChip",
+      description:
+        "Modern look: an 18px chip (22px for `md`) in the interface font with a 6% fill, 5px corners and the slash as text instead of the icon; a custom `icon` stays. The Default look is unchanged",
+    },
+    {
+      name: "ErrorMessage",
+      description:
+        "Modern look: the card has a hairline edge in the danger tint instead of a 1px border, a 5% danger fill, 12px × 14px padding and a 28px Retry. In both looks an invalid `resetsAt` no longer breaks the render, and Retry keeps its 40px touch target",
+    },
+    {
+      name: "EditMessageComposer",
+      description:
+        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible",
+    },
+    {
+      name: "FeedbackForm",
+      description:
+        "Modern look: reasons are 28px pills with a hairline ring and muted labels, a picked reason is a 6% fill without a check mark, and Skip and Send are 28px. In both looks the thank-you note takes focus after a send or skip, and reasons are at least 40px high on touch screens",
+    },
+    {
+      name: "RewindDialog",
+      description:
+        "Modern look: a 15px title, a quiet close button and 20px header and body padding. In both looks the close button is at least 40px on touch screens",
+    },
+    {
+      name: "ToolResultNotice",
+      description:
+        "Modern look: the quoted feedback of a rejected call is a quiet well with a hairline ring instead of a warning bar. In forced colors the bar stays visible",
+    },
+    {
+      name: "MemoryNotice",
+      description:
+        "Modern look: the title is in the primary text color and the icon in the idle icon color. In both looks a row narrower than 280px hides the preview instead of cutting the title",
+    },
+    {
+      name: "MediaPart",
+      description:
+        "Modern look: a video sits on the card shadow, a file chip has a 3% hover and the kit focus color",
+    },
+    {
+      name: "ArtifactPanel",
+      description:
+        "Modern look: a 0.5px divider under the header and the kit focus color on the title",
+    },
+  ],
+  components: [
+    "UserMessage",
+    "CommandChip",
+    "ErrorMessage",
+    "EditMessageComposer",
+    "FeedbackForm",
+    "RewindDialog",
+    "ToolResultNotice",
+    "MemoryNotice",
+    "MediaPart",
+    "ArtifactPanel",
+  ],
+};
+
+export const heights: UnitHeights = {
+  "EditMessageComposer/states": "380px",
+  "FeedbackForm/states": "520px",
+  "ToolResultNotice/opened": "440px",
+  "MemoryNotice/opened": "440px",
+  "CommandChip/in-message": "260px",
+};

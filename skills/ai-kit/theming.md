@@ -17,7 +17,7 @@ import { MantineProvider } from "@mantine/core";
 import { AiKitProvider } from "@sinups/ai-kit";
 
 <MantineProvider theme={appTheme}>
-  <AiKitProvider look="clean" accent="indigo" radius="default" persistKey="ai-kit-theme">
+  <AiKitProvider look="modern" accent="indigo" radius="default" persistKey="ai-kit-theme">
     <AgentScreens />
   </AiKitProvider>
 </MantineProvider>;
@@ -28,7 +28,7 @@ import { AiKitProvider } from "@sinups/ai-kit";
 | `accent` | `gray`, `blue`, `indigo`, `violet`, `grape`, `pink` | `theme.primaryColor` and the primary shade per scheme; unset keeps the host primary |
 | `radius` | `sharp`, `default`, `round` | `theme.defaultRadius` (xs, md, lg); kit radii follow it |
 | `density` | `default`, `compact` | kit control heights and paddings |
-| `look` | `default`, `clean` | `clean`: cards edged by a hairline shadow instead of a border, translucent text colors, softer appear motion; `default`: bordered cards |
+| `look` | `default`, `modern` | `modern`: cards edged by a hairline shadow instead of a border, translucent text colors, softer appear motion; `default`: bordered cards |
 | `colorScheme` | `light`, `dark`, `auto` | the Mantine color scheme of the whole app |
 | `theme` | `MantineThemeOverride` | overrides on top of the kit theme, for example `components.Button.defaultProps` |
 | `tokens` | `--ae-*` names without the prefix | token values for this subtree; they win over the settings |
@@ -45,8 +45,13 @@ own UI.
 `look` is the one-line way to change the style of every kit component. It switches tokens, not components:
 `--ae-card-border`, `--ae-card-shadow`, `--ae-input-shadow`, `--ae-appear-duration`, `--ae-appear-ease`,
 `--ae-anim-appear` and the neutrals (`fg`, `fg-muted`, `fg-subtle`, `border`, `tool-bg`). Without `AiKitProvider`,
-add the class `ae-look-clean` (`AI_KIT_LOOK_CLEAN_CLASS`) to the element that wraps the kit. Brand tokens set
+add the class `ae-look-modern` (`AI_KIT_LOOK_MODERN_CLASS`) to the element that wraps the kit. Brand tokens set
 through `tokens` still win over the look.
+
+A look of your own is data, not CSS: an `AiKitLookConfig` passed to `<AiKitProvider looks={[look]} look="<name>">`.
+It extends `default` or `modern` and stores settings, Mantine theme values and `--ae-*` tokens for light and dark.
+[references/looks.md](references/looks.md) has the fields, the rules, every token, a complete example and the check
+(`validateAiKitLook`) a look has to pass.
 
 For the kit look across the whole app, not one subtree: `<MantineProvider theme={mergeAiKitTheme(appTheme)}>` and
 the `ae-kit` class on the app root.
@@ -82,6 +87,12 @@ both schemes: use `light-dark()` or Mantine variables that already switch.
 | Motion | `ease`, `duration-unfold`, `fade-in-duration`, `anim-*`, `shimmer-highlight`; composer glow `glow-1` … `glow-4` |
 
 The full list is exported as `AE_TOKENS`; `AeTokenOverrides` types the `tokens` prop.
+
+Inside `AiKitProvider` the theme gives Mantine controls a class of its own and styles it under `.ae-kit`: two
+classes, specificity (0,2,0). A single class of yours on a `Button` or `Paper` loses to them for the properties they
+set (`Button`: `font-weight`, `line-height`, `transition`, `box-shadow` of the default variant; `Paper`:
+`background-color`, `border-color`, `box-shadow`). Prefer a token; when you need a class, raise it to three classes,
+for example `.ae-kit .myButton.myButton`.
 
 ## Matching a brand
 

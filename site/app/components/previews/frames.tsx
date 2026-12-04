@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
+import { Group } from "@mantine/core";
 import { cn } from "@/lib/utils";
 
 export const noop = () => {};
@@ -32,19 +33,36 @@ export function NarrowFrame({
 }
 
 /** A full-width card that stands in for a settings page */
+export function PreviewControls({
+  children,
+  justify = "space-between",
+}: {
+  children: ReactNode;
+  justify?: "space-between" | "flex-start";
+}) {
+  return (
+    <Group justify={justify} gap="xs" wrap="wrap" className="px-4 pt-3 max-sm:px-3">
+      {children}
+    </Group>
+  );
+}
+
 export function WideFrame({
   children,
   height,
   className,
+  bare = false,
 }: {
   children: ReactNode;
   height?: number;
   className?: string;
+  bare?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "w-full overflow-hidden rounded-lg border border-border bg-background",
+        "w-full overflow-hidden",
+        !bare && "rounded-lg border border-border bg-background",
         className,
       )}
       style={height ? { height } : undefined}

@@ -31,8 +31,12 @@ export interface SkillsSettingsPanelProps {
   isEditable?: (skill: Skill) => boolean;
   /** Selected skill id, uncontrolled when omitted */
   selectedId?: string | null;
+  /** Initially selected skill id when uncontrolled */
+  defaultSelectedId?: string | null;
   /** Called when the selected skill changes */
   onSelectedIdChange?: (id: string | null) => void;
+  /** BCP 47 locale of the dates in the detail, the browser locale by default */
+  locale?: string;
   /** Catalog layout, `list` by default */
   catalogVariant?: 'list' | 'grid';
   /** Component width in px from which catalog and detail sit side by side, `720` by default */
@@ -108,7 +112,9 @@ export const SkillsSettingsPanel = memo(function SkillsSettingsPanel({
   onRemove,
   isEditable = defaultIsEditable,
   selectedId: selectedIdProp,
+  defaultSelectedId = null,
   onSelectedIdChange,
+  locale,
   catalogVariant = 'list',
   breakpoint,
   listWidth = 340,
@@ -117,7 +123,7 @@ export const SkillsSettingsPanel = memo(function SkillsSettingsPanel({
   className,
   style,
 }: SkillsSettingsPanelProps) {
-  const [selectedIdState, setSelectedIdState] = useState<string | null>(null);
+  const [selectedIdState, setSelectedIdState] = useState<string | null>(defaultSelectedId);
   const [mode, setMode] = useState<PanelMode>({ kind: 'view' });
   const [editorDirty, setEditorDirty] = useState(false);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
@@ -212,6 +218,7 @@ export const SkillsSettingsPanel = memo(function SkillsSettingsPanel({
         skill={selected}
         onToggle={onToggle}
         onEdit={edit && isEditable(selected) ? edit : undefined}
+        locale={locale}
         labels={labels.detail}
       />
     );

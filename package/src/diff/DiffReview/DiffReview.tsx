@@ -187,10 +187,15 @@ export const DiffReview = memo(function DiffReview({
         : innerSelected;
   const index = order.findIndex((change) => change.path === selectedPath);
   const selected = index === -1 ? undefined : order[index];
+  const shownRef = useRef({ path: selectedPath, open: detailOpen });
 
   useEffect(() => {
-    topRef.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [selectedPath]);
+    const shown = shownRef.current;
+    shownRef.current = { path: selectedPath, open: detailOpen };
+    if (shown.path !== selectedPath || (detailOpen && !shown.open)) {
+      topRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [selectedPath, detailOpen]);
 
   const select = (path: string | null) => {
     setInnerSelected(path);
@@ -271,6 +276,9 @@ export const DiffReview = memo(function DiffReview({
 
   const viewedCount = changes.filter((change) => viewed.has(change.path)).length;
   const bulkPending = actions.isPending('acceptAll') || actions.isPending('rejectAll');
+  const decision = selected ? decisions?.[selected.path] : undefined;
+  const acceptPending = selected ? actions.isPending(`accept:${selected.path}`) : false;
+  const rejectPending = selected ? actions.isPending(`reject:${selected.path}`) : false;
 
   const fileActions = selected && (
     <Group gap="xs" wrap="nowrap">
@@ -284,10 +292,12 @@ export const DiffReview = memo(function DiffReview({
         <Button
           size="compact-xs"
           color="red"
-          variant={decisions?.[selected.path] === 'rejected' ? 'filled' : 'light'}
+          variant={decision === 'rejected' ? 'filled' : 'light'}
+          className={classes.decision}
+          aria-pressed={decision === 'rejected'}
           leftSection={<IconX size={12} />}
-          loading={actions.isPending(`reject:${selected.path}`)}
-          disabled={bulkPending}
+          loading={rejectPending}
+          disabled={bulkPending || acceptPending}
           onClick={() => actions.run(`reject:${selected.path}`, () => onReject(selected))}
         >
           {labels.reject}
@@ -297,10 +307,12 @@ export const DiffReview = memo(function DiffReview({
         <Button
           size="compact-xs"
           color="green"
-          variant={decisions?.[selected.path] === 'accepted' ? 'filled' : 'light'}
+          variant={decision === 'accepted' ? 'filled' : 'light'}
+          className={classes.decision}
+          aria-pressed={decision === 'accepted'}
           leftSection={<IconCheck size={12} />}
-          loading={actions.isPending(`accept:${selected.path}`)}
-          disabled={bulkPending}
+          loading={acceptPending}
+          disabled={bulkPending || rejectPending}
           onClick={() => actions.run(`accept:${selected.path}`, () => onAccept(selected))}
         >
           {labels.accept}
@@ -336,6 +348,7 @@ export const DiffReview = memo(function DiffReview({
         className={cx(
           classes.measured,
           classes.inset,
+          classes.toolbar,
           compact && header !== undefined && classes.panelHeader
         )}
         data-measuring={(compactProp === undefined && measuring) || undefined}
@@ -374,13 +387,13 @@ export const DiffReview = memo(function DiffReview({
               <IconChevronDown size={14} />
             </ActionIcon>
           </Tooltip>
-          <Stack gap={2} miw={0}>
+          <Stack gap={2} miw={0} className={classes.meter}>
             <Text size="xs" c="dimmed" className={classes.counter} aria-live="polite">
               {labels.viewedCount(viewedCount, changes.length)}
             </Text>
             <Progress
               size={compact ? 2 : 3}
-              w={compact ? 64 : 96}
+              className={classes.progress}
               value={changes.length ? (viewedCount / changes.length) * 100 : 0}
               aria-label={labels.viewedCount(viewedCount, changes.length)}
             />
@@ -404,6 +417,7 @@ export const DiffReview = memo(function DiffReview({
               <Button
                 size={compact ? 'compact-xs' : 'xs'}
                 variant={compact ? 'light' : undefined}
+                className={compact ? classes.compactPrimary : undefined}
                 loading={actions.isPending('acceptAll')}
                 disabled={actions.isPending('rejectAll') || changes.length === 0}
                 onClick={() => actions.run('acceptAll', onAcceptAll)}

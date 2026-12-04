@@ -31,6 +31,51 @@ describe('diff/DiffFileView', () => {
     expect(container.querySelectorAll('tbody tr').length).toBeGreaterThan(rowsBefore);
   });
 
+  it('moves focus to the first revealed line after expanding unchanged lines from the keyboard', async () => {
+    render(<DiffFileView change={byPath('invoice.ts')} />);
+    const [gap] = screen.getAllByRole('button', { name: /Show \d+ unchanged lines?/ });
+    gap.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(gap).not.toBeInTheDocument();
+    const focused = document.activeElement as HTMLElement;
+    expect(focused).not.toBe(document.body);
+    expect(focused.tagName).toBe('TD');
+    expect(focused.closest('tr')?.getAttribute('data-type')).toBe('context');
+  });
+
+  it('collapses unchanged lines again when the content of the same path changes', async () => {
+    const change = byPath('invoice.ts');
+    const gapName = /Show \d+ unchanged lines?/;
+    function Harness() {
+      const [current, setCurrent] = React.useState(change);
+      return (
+        <>
+          <button type="button" onClick={() => setCurrent({ ...change })}>
+            Same content
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrent({ ...change, newContent: `${change.newContent}\n` })}
+          >
+            New content
+          </button>
+          <DiffFileView change={current} />
+        </>
+      );
+    }
+    render(<Harness />);
+    const gapsBefore = screen.getAllByRole('button', { name: gapName }).length;
+    await userEvent.click(screen.getAllByRole('button', { name: gapName })[0]);
+    expect(screen.queryAllByRole('button', { name: gapName })).toHaveLength(gapsBefore - 1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Same content' }));
+    expect(screen.queryAllByRole('button', { name: gapName })).toHaveLength(gapsBefore - 1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'New content' }));
+    expect(screen.getAllByRole('button', { name: gapName })).toHaveLength(gapsBefore);
+  });
+
   it('shows stubs for binary, renamed and deleted files', async () => {
     const { rerender, container } = render(<DiffFileView change={byPath('.png')} />);
     expect(screen.getByText('Binary file')).toBeInTheDocument();

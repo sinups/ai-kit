@@ -3,6 +3,7 @@ import { DOC_PAGE_DESCRIPTIONS, INTRODUCTION_DESCRIPTION, summarizeUsage } from 
 import { AGENT_SETUP_STEPS, SKILL_URL } from "@/app/lib/agent-setup";
 import { INSTALL_COMMAND, PACKAGE_VERSION, PEER_DEPENDENCIES } from "@/app/lib/package-info";
 import { PACKAGE_NAME, REPO_URL, SITE_URL, UPSTREAM_NAME } from "@/app/lib/site";
+import { LOOK_JSON_URL } from "@/app/lib/look-docs";
 
 export const dynamic = "force-static";
 
@@ -23,6 +24,7 @@ export function GET() {
   lines.push("- Styles: import `@mantine/core/styles.css` and `@sinups/ai-kit/styles.css` once at the app root.");
   lines.push(`- Full docs in one file: ${SITE_URL}/llms-full.txt`);
   lines.push(`- Skill for coding agents: ${SKILL_URL}`);
+  lines.push(`- Custom looks as data, with the JSON Schema, every token and the rules: ${LOOK_JSON_URL}`);
   lines.push("");
   lines.push("## Transcript options");
   lines.push("");

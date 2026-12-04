@@ -6,20 +6,69 @@
 }
 
 .overlay {
-  border: rem(1px) dashed alpha(var(--ae-fg), 0.25);
-  border-radius: var(--ae-input-radius);
-  background-color: alpha(var(--ae-bg), 0.85);
+  inset: var(--ae-chat-drop-zone-overlay-inset, 0);
+  border: var(--ae-chat-drop-zone-overlay-border, rem(1px) dashed alpha(var(--ae-fg), 0.25));
+  border-radius: var(--ae-chat-drop-zone-overlay-radius, var(--ae-input-radius));
+  background-color: var(--ae-chat-drop-zone-overlay-bg, alpha(var(--ae-bg), 0.85));
   color: var(--ae-fg);
   pointer-events: none;
+  animation: chat-drop-zone-in var(--ae-chat-drop-zone-overlay-duration, 0ms) var(--ae-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.stack.stack {
+  gap: var(--ae-chat-drop-zone-gap, var(--stack-gap));
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ae-chat-drop-zone-text-gap, var(--mantine-spacing-xs));
+  text-align: var(--ae-chat-drop-zone-text-align, start);
 }
 
 .icon {
-  background-color: var(--ae-muted);
-  color: var(--ae-fg-muted);
+  border-radius: var(--ae-chat-drop-zone-icon-radius, var(--ti-radius));
+  background-color: var(--ae-chat-drop-zone-icon-bg, var(--ae-muted));
+  box-shadow: var(--ae-chat-drop-zone-icon-shadow, none);
+  color: var(--ae-chat-drop-zone-icon-color, var(--ae-fg-muted));
+
+  & svg {
+    stroke-width: var(--ae-chat-drop-zone-icon-stroke, 2);
+  }
 }
 
 .hint {
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);
+}
+
+@keyframes chat-drop-zone-in {
+  from {
+    opacity: 0;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-chat-drop-zone-overlay-inset: rem(8px);
+  --ae-chat-drop-zone-overlay-border: rem(1px) dashed var(--ae-accent);
+  --ae-chat-drop-zone-overlay-radius: var(--ae-tool-radius);
+  --ae-chat-drop-zone-overlay-bg: light-dark(
+    color-mix(in srgb, var(--ae-accent) 5%, var(--ae-tool-bg)),
+    color-mix(in srgb, var(--ae-accent) 8%, var(--ae-tool-bg))
+  );
+  --ae-chat-drop-zone-overlay-duration: 200ms;
+  --ae-chat-drop-zone-gap: var(--mantine-spacing-md);
+  --ae-chat-drop-zone-text-gap: 0;
+  --ae-chat-drop-zone-text-align: center;
+  --ae-chat-drop-zone-icon-radius: var(--ae-control-radius);
+  --ae-chat-drop-zone-icon-bg: var(--ae-tile-bg);
+  --ae-chat-drop-zone-icon-shadow: var(--ae-tile-shadow);
+  --ae-chat-drop-zone-icon-color: var(--ae-accent);
+  --ae-chat-drop-zone-icon-stroke: var(--ae-icon-stroke);
 }

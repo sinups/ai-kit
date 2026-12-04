@@ -1,0 +1,312 @@
+import type { UnitChangelog, UnitDocs, UnitGuides, UnitHeights } from "@/app/data/units/types";
+
+export const docs: UnitDocs = [
+  {
+    name: "BackgroundTasksPanel",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { BackgroundTasksPanel, type BackgroundTask } from "@sinups/ai-kit";
+
+export function Tasks({ tasks }: { tasks: BackgroundTask[] }) {
+  return (
+    <div style={{ height: 600 }}>
+      <BackgroundTasksPanel
+        tasks={tasks}
+        onStop={(task) => runner.stop(task.id)}
+        onRetryTask={(task) => runner.retry(task.id)}
+        onRemove={(task) => runner.remove(task.id)}
+      />
+    </div>
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "Monitor background work of an agent session: shell commands, subagents, remote jobs and workflows. `TaskList` and `TaskDetail` sit side by side in `MasterDetail` from 720px of width; narrower, the detail replaces the list with a back action. The selected task can be a subtask, controlled with `selectedId` or uncontrolled with `defaultSelectedId`. `BackgroundTasksDrawer` opens the same panel in a drawer that slides from the bottom on small screens, usually from a `TaskStatusPill`; it takes every prop of the panel plus `opened`, `onClose`, `title`, `size` (720 by default) and `narrowQuery`. A task is `{ id, kind, title, status }` with `kind` one of `shell`, `agent`, `remote`, `workflow` and `status` one of `queued`, `running`, `completed`, `failed`, `cancelled`; optional fields are `description`, `startedAt`, `endedAt`, `progress`, `tokens`, `toolUses`, `lastActivity`, `output`, `error`, `exitCode`, `blockedBy`, `owner`, `messages` and `children`.",
+      },
+      {
+        type: "example",
+        title: "Wide",
+        previewId: "BackgroundTasksPanel/wide",
+        code: `<BackgroundTasksPanel tasks={tasks} onStop={stop} onRetryTask={retry} onRemove={remove} defaultSelectedId="review-agent" />`,
+      },
+      {
+        type: "example",
+        title: "Narrow",
+        previewId: "BackgroundTasksPanel/narrow",
+        code: `<div style={{ width: 360, height: 600 }}>
+  <BackgroundTasksPanel tasks={tasks} onStop={stop} onRetryTask={retry} onRemove={remove} />
+</div>`,
+      },
+      {
+        type: "example",
+        title: "A failed task opened from outside",
+        previewId: "BackgroundTasksPanel/failed",
+        code: `<div style={{ width: 360, height: 560 }}>
+  <BackgroundTasksPanel
+    tasks={tasks}
+    selectedId={selectedId}
+    onSelectedIdChange={setSelectedId}
+    onStop={stop}
+    onRetryTask={retry}
+  />
+</div>`,
+      },
+      {
+        type: "example",
+        title: "Header, a short list and instructions to a running agent",
+        previewId: "BackgroundTasksPanel/steer",
+        code: `<BackgroundTasksPanel
+  tasks={tasks}
+  defaultSelectedId="review-agent"
+  maxVisible={4}
+  header={<Text size="sm" fw={500}>Background tasks</Text>}
+  onStop={stop}
+  onRetryTask={retry}
+  onRemove={remove}
+  onSteer={(taskId, text) => runner.steer(taskId, text)}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Loading, error and empty",
+        previewId: "BackgroundTasksPanel/states",
+        code: `<>
+  <BackgroundTasksPanel tasks={[]} loading />
+  <BackgroundTasksPanel tasks={[]} error="Could not reach the task runner" onRetry={reload} />
+  <BackgroundTasksPanel tasks={[]} />
+</>`,
+      },
+      {
+        type: "example",
+        title: "Drawer from a status pill",
+        previewId: "BackgroundTasksPanel/drawer",
+        code: `<>
+  <TaskStatusPill tasks={flattenTaskTree(tasks)} onOpen={open} />
+  <BackgroundTasksDrawer opened={opened} onClose={close} tasks={tasks} onStop={stop} onRetryTask={retry} onRemove={remove} />
+</>`,
+      },
+    ],
+  },
+  {
+    name: "TaskList",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { TaskList } from "@sinups/ai-kit";
+
+export function Example() {
+  return (
+    <TaskList
+      tasks={tasks}
+      selectedId={selectedId}
+      onSelect={(task) => setSelectedId(task.id)}
+      onStop={stop}
+      onRetryTask={retry}
+      onRemove={remove}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.",
+      },
+      {
+        type: "example",
+        title: "Tasks",
+        previewId: "TaskList/basic",
+        code: `<TaskList tasks={tasks} selectedId={selectedId} onSelect={select} onStop={stop} onRetryTask={retry} onRemove={remove} />`,
+      },
+      {
+        type: "example",
+        title: "Owners, a blocked task and one that just finished",
+        previewId: "TaskList/team",
+        code: `<TaskList
+  tasks={[
+    { id: "review", kind: "agent", title: "Review pull request #482", status: "running", startedAt, owner: { name: "reviewer", color: "grape" }, toolUses: 37, progress: { value: 5, max: 8, label: "5 of 8 files" } },
+    { id: "deploy", kind: "workflow", title: "Deploy preview", status: "queued", blockedBy: ["review"] },
+    { id: "format", kind: "shell", title: "yarn prettier --write", status: "completed", startedAt, endedAt: Date.now() },
+  ]}
+  selectedId={selectedId}
+  onSelect={select}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Wide: the kind filter becomes segments",
+        previewId: "TaskList/wide",
+        code: `<TaskList tasks={tasks} selectedId={selectedId} onSelect={select} onStop={stop} onRetryTask={retry} onRemove={remove} />`,
+      },
+      {
+        type: "example",
+        title: "A short list with the rest summed up",
+        previewId: "TaskList/max-visible",
+        code: `<TaskList tasks={tasks} maxVisible={3} onSelect={select} />`,
+      },
+      {
+        type: "example",
+        title: "Compact toolbar",
+        previewId: "TaskList/compact",
+        code: `<TaskList tasks={tasks} compact onSelect={select} />`,
+      },
+      {
+        type: "example",
+        title: "Long titles and paths",
+        previewId: "TaskList/long",
+        code: `<TaskList
+  tasks={[
+    {
+      id: "review",
+      kind: "agent",
+      title: "Review pull request #482 for the billing service and every package that depends on it",
+      status: "running",
+      lastActivity: "Reading packages/billing/src/invoices/recurring/proration/calculate-prorated-amount-for-plan-change.ts",
+    },
+  ]}
+/>`,
+      },
+      {
+        type: "example",
+        title: "Loading, error and empty",
+        previewId: "TaskList/states",
+        code: `<>
+  <TaskList tasks={[]} loading />
+  <TaskList tasks={[]} error="Could not reach the task runner" onRetry={reload} />
+  <TaskList tasks={[]} />
+</>`,
+      },
+    ],
+  },
+];
+
+export const guides: UnitGuides = {
+  BackgroundTasksPanel: {
+    whenNotToUse: [
+      "A small indicator in a header or status bar – use `TaskStatusPill`",
+      "Only the tree of an agent and its sub-agents – use `AgentTree`",
+      "Tool calls of the current turn – use `ToolGroup` or `SubagentTool` in the transcript",
+      "Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status",
+    ],
+    keyboard: [
+      { keys: ["Up", "Down"], action: "Moves between tasks in the list" },
+      { keys: ["Home", "End"], action: "Jumps to the first or last task" },
+      { keys: ["Enter", "Space"], action: "Opens the focused task in the detail pane" },
+      { keys: ["Tab"], action: "From the current task: its actions button, then the detail; other rows keep their button out of the Tab order" },
+      { keys: ["Escape"], action: "Narrow layout: returns from a subtask to its parent, then to the list; a field, an open menu and a drawer keep Escape for themselves" },
+      { keys: ["Enter"], action: "In the steer field: sends the instruction; Shift+Enter adds a line" },
+    ],
+    accessibility: [
+      "The list is a `listbox` labelled by `labels.title`, grouped into Running, Queued and Finished",
+      "Task status is always text next to its mark, and progress bars carry an `aria-label`",
+      "A polite live region says how many tasks run, wait and failed when the counts change; `BackgroundTasksDrawer` leaves that to its status pill",
+      "Narrow layout: opening a task moves focus to the Back button, and going back returns it to the row that was opened",
+      "Opening a subtask keeps focus in the detail instead of dropping it to the page",
+    ],
+    motion: [
+      "Elapsed times tick every second while a task runs, and a task that just finished is marked for 30 seconds",
+      "One status ring spins in the list, at the first running task; it stands still under `prefers-reduced-motion`",
+      "Rows answer the pointer at once: the Modern card changes its shadow in 150ms",
+    ],
+    responsive: [
+      "List and detail sit side by side from 720 px of the panel's width (`breakpoint`) and stack below that",
+      "Below the breakpoint the list switches to a compact toolbar with search behind an icon; force it with `compact`",
+      "On touch screens the Back button and the rows are at least 40px high",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "`tasks` is the top level only; subtasks go in each task's `children` and open from the Subtasks tab",
+      "Give the panel a height – both panes scroll inside it",
+      "`selectedId` may point at a subtask; control it with `selectedId` and `onSelectedIdChange` to open a task from elsewhere",
+      "`onSteer` shows the instruction field only for running tasks of kind `agent`",
+      "A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers",
+      "Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice",
+    ],
+  },
+  TaskList: {
+    whenNotToUse: [
+      "List and detail together – use `BackgroundTasksPanel`",
+      "A tree of an agent and its sub-agents – use `AgentTree`",
+      "A one-line summary for a header – use `TaskStatusPill`",
+      "Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status",
+    ],
+    keyboard: [
+      { keys: ["Up", "Down"], action: "Moves between tasks" },
+      { keys: ["Home", "End"], action: "Jumps to the first or last task" },
+      { keys: ["Enter", "Space"], action: "Selects the focused task" },
+      { keys: ["Tab"], action: "From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order" },
+      { keys: ["Escape"], action: "Closes the actions menu and returns focus to its button; in the search field clears the query" },
+    ],
+    accessibility: [
+      "Tasks are a `listbox` with `aria-selected`; Running, Queued and Finished are labelled groups",
+      "Status is text in both looks: a badge on finished tasks in Default, a status line on every task in Modern; subtask and tool call counters are named, and progress bars are labelled",
+      "A polite live region says how many tasks run, wait and failed when the counts change; turn it off with `announceChanges={false}`",
+      "Blocked tasks say \"Blocked by\" and name the blockers in the description",
+      "A failed action shows a dismissible `Alert` above the list",
+      "When an action moves or removes the focused task, focus stays in the list",
+    ],
+    motion: [
+      "Elapsed time of running tasks ticks every second in tabular figures, so the row does not shift",
+      "A task that finished in the last 30 seconds gets an accent edge; it leaves exactly when the window ends and fades out in 420ms",
+      "Hover is immediate in Default; the Modern card changes its shadow in 150ms: a stronger edge and a soft drop shadow",
+      "One status ring spins in the list, at the first running task; it stands still under `prefers-reduced-motion`, and so do the fades",
+    ],
+    responsive: [
+      "Default: title and description take one line each, cut by width; elapsed time and progress stay at the end of the row",
+      "Modern: the description takes up to two lines, and the status line stays one line and shortens the status word and time when the row is narrow",
+      "From 480px of its own width the kind filter is a segmented control, below that a select",
+      "`compact` puts search behind an icon and the kind filter in one ghost row, for narrow panes",
+      "On touch screens rows are at least 40px high",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Pass top-level tasks only; `children` are counted on the row and shown in `TaskDetail`",
+      "`startedAt` and `endedAt` drive the elapsed time – set `endedAt` when a task finishes",
+      "Row actions appear only when allowed and handled: Stop for queued and running tasks, Retry for failed and cancelled, Remove for finished",
+      "`maxVisible` keeps running tasks first and adds a \"Show all\" button for the rest; it is ignored while searching",
+      "The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look",
+      "Do not pass a look: the same props render rows in Default and cards in Modern",
+    ],
+  },
+};
+
+export const changelog: UnitChangelog = {
+  updates: [
+    {
+      name: "TaskList",
+      description:
+        "Modern look: every task is a card in the lane of its group – 10px radius, card shadow, a stronger edge on hover and on the selected task; the kind icon sits in the title line in the color of the status; a completed task has a green mark, a failed one a red mark with the word and time in muted text; keyboard focus is a ring on the card itself; the description takes two lines at 13px; every task ends with a status line of a 12px mark, the status word, the time, progress, subtasks and tool calls; group headers show a count. Both looks: hover no longer takes 1.2s to appear; the edge of a just finished task leaves when its window ends and fades in 420ms instead of 1.2s; time uses tabular figures; a polite live region reads the counts; the full title is in the tooltip. New: announceChanges; 34 --ae-task-list-* tokens for looks. Default: the second line is cut by width with an ellipsis instead of at a word, and titles may cut a few pixels earlier",
+    },
+    {
+      name: "BackgroundTasksPanel",
+      description:
+        "Both looks, narrow layout: opening a task moves focus to the Back button, going back returns it to the row, Escape goes back; opening a subtask keeps focus in the detail; the Back button is 40px high on touch. The panel reads task counts to screen readers, and BackgroundTasksDrawer leaves that to its pill. New: announceChanges",
+    },
+    {
+      name: "MasterDetail",
+      description:
+        "Both looks, narrow layout: focus moves to the Back button when the detail replaces the list and returns to the item that opened it; Escape calls onBack unless a field, an open menu or a modal owns the key; the Back button is 40px high on touch",
+    },
+  ],
+  components: [],
+};
+
+export const heights: UnitHeights = {
+  "task-list": "800px",
+  "TaskList/basic": "800px",
+  "TaskList/team": "1000px",
+  "TaskList/wide": "800px",
+  "TaskList/max-visible": "560px",
+  "TaskList/compact": "800px",
+  "TaskList/long": "640px",
+  "BackgroundTasksPanel/states": "420px",
+  "BackgroundTasksPanel/steer": "660px",
+  "BackgroundTasksPanel/failed": "620px",
+};

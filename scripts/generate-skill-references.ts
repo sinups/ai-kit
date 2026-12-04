@@ -104,7 +104,7 @@ async function main() {
         '',
         `- Page: ${SITE_URL}/docs/${slug}`,
         `- Group: ${group.title}`,
-        `- Import: \`import { ${name} } from "@sinups/ai-kit";\``,
+        `- Import: \`${docs.componentImportLine(name)}\``,
       ];
       if (guide?.whenToUse) {
         lines.push('', '### When to use', '', bullets(guide.whenToUse));
@@ -170,6 +170,50 @@ async function main() {
     }
   }
   files.set('catalog.md', `${catalog.join('\n')}\n`);
+
+  const { renderLookMarkdown } = await import(path.join(SITE, 'app/lib/look-docs.ts'));
+  const { AE_KEYFRAMES, AE_TOKEN_META } = await import(
+    path.join(ROOT, 'package/src/theme/token-meta.ts')
+  );
+  const { AE_TOKENS } = await import(path.join(ROOT, 'package/src/theme/tokens.ts'));
+  const { AE_COMPONENT_TOKENS } = await import(
+    path.join(ROOT, 'package/src/theme/component-tokens.ts')
+  );
+  const { AI_KIT_ACCENTS, AI_KIT_DENSITIES, AI_KIT_LOOKS, AI_KIT_RADII } = await import(
+    path.join(ROOT, 'package/src/theme/ai-kit-settings.ts')
+  );
+  const looks: string[] = renderLookMarkdown({
+    values: {
+      looks: AI_KIT_LOOKS,
+      accents: AI_KIT_ACCENTS,
+      radii: AI_KIT_RADII,
+      densities: AI_KIT_DENSITIES,
+      keyframes: AE_KEYFRAMES,
+    },
+    tokens: [
+      ...(AE_TOKENS as string[]).map((name) => ({ name, ...AE_TOKEN_META[name] })),
+      ...Object.entries(
+        AE_COMPONENT_TOKENS as Record<string, { component: string; kind: string; description: string }>
+      ).map(([name, meta]) => ({
+        name,
+        group: meta.component,
+        kind: meta.kind,
+        description: meta.description,
+        perScheme: false,
+      })),
+    ],
+  });
+  files.set(
+    'looks.md',
+    [
+      '# Custom looks',
+      '',
+      'Generated from the docs site – how to write, check and apply a look of the kit as data.',
+      '',
+      ...looks,
+      '',
+    ].join('\n')
+  );
 
   const stale: string[] = [];
   const existing = fs.existsSync(path.join(OUT, 'items'))

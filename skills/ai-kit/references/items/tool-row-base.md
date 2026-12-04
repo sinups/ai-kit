@@ -84,6 +84,7 @@ The single-line row most tool cards are built on: a 12px icon, a label that shim
 | expanded | `boolean` |  | Controlled expanded state |
 | defaultOpen | `boolean` | `false` | Initial expanded state in uncontrolled mode |
 | onToggleExpand | `() => void` |  |  |
+| announcement | `string` |  | Text a screen reader announces politely when it changes, such as the finished label; an empty string stays silent |
 | children | `React.ReactNode` |  |  |
 
 ### Keyboard

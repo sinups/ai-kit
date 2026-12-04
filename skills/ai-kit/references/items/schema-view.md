@@ -78,14 +78,16 @@ Show a JSON Schema, such as an MCP tool `inputSchema`, as a parameter reference.
 - Expand buttons are labeled `Expand <name>` or `Collapse <name>` and carry `aria-expanded`
 - Wide layouts use a real table with column headers
 - Required parameters show a `required` badge, not only a color
+- On touch the expand buttons get a 40 px target from the theme
 
 ### Motion
 
-- The chevron turns over 150 ms when a row opens; this has no `prefers-reduced-motion` override
+- The chevron turns over 360 ms on the kit curve when a row opens; it turns instantly under `prefers-reduced-motion`
 
 ### Responsive behavior
 
 - Measures its own width: from `breakpoint` (560 px) a table, below it stacked rows
+- In the table a parameter name wraps only between words, so short names never break letter by letter
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

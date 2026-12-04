@@ -78,4 +78,10 @@ describe('sessions/ExportDialog', () => {
     rerender(<ExportDialog opened onClose={() => {}} messages={MESSAGES} defaultFormat="text" />);
     expect(await screen.findByRole('radio', { name: 'Plain text' })).toBeChecked();
   });
+
+  it('makes the scrolling preview a labelled region reachable with Tab', async () => {
+    render(<ExportDialog opened onClose={() => {}} messages={MESSAGES} />);
+    const region = await screen.findByRole('region', { name: 'Preview' });
+    expect(region).toHaveAttribute('tabindex', '0');
+  });
 });

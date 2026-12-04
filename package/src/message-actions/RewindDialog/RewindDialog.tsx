@@ -38,6 +38,7 @@ import type {
 import { getErrorMessage } from '../../utils/error-message';
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import { OVERLAY_INNER_CLASS } from '../../styles/overlay';
+import classes from './RewindDialog.module.css';
 
 export interface RewindDialogLabels extends RewindGroupLabels {
   title: string;
@@ -196,7 +197,14 @@ export const RewindDialog = memo(function RewindDialog({
       title={labels.title}
       size="lg"
       closeButtonProps={{ 'aria-label': labels.cancel, disabled: isPending }}
-      classNames={{ inner: OVERLAY_INNER_CLASS }}
+      classNames={{
+        inner: OVERLAY_INNER_CLASS,
+        content: classes.content,
+        header: classes.header,
+        title: classes.title,
+        close: classes.close,
+        body: classes.body,
+      }}
     >
       <FocusTrap.InitialFocus />
       <Stack gap="md">

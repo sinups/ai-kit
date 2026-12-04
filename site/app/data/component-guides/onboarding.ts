@@ -58,6 +58,7 @@ export const ONBOARDING_GUIDES: Record<string, ComponentGuide> = {
     ],
     motion: [
       "A tick pops the circle, draws the check and strikes the label through; the counter rolls in and the bar grows to the new value",
+      "In the Modern look the bar and the checks take the accent color and a light sweeps along the bar until every step is done",
       "With `prefers-reduced-motion` every animation and transition is off",
     ],
     responsive: [

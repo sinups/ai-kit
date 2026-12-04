@@ -36,7 +36,7 @@ describe('agents/AgentList', () => {
 
     await userEvent.clear(screen.getByRole('textbox', { name: 'Search agents' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Search agents' }), 'nothing-here');
-    expect(screen.getByText('No agents match the search')).toBeInTheDocument();
+    expect(screen.getByText('No agents match the search', { selector: 'p' })).toBeInTheDocument();
   });
 
   it('filters agents by source', async () => {

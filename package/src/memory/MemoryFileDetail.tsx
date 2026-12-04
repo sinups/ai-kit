@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Alert, Badge, Button, Divider, Group, Stack, Text, Textarea, Title } from '@mantine/core';
 import {
   IconAlertCircle,
@@ -14,6 +14,7 @@ import { cx } from '../utils/cx';
 import { formatMemoryUpdatedAt, getMemoryFileName, MEMORY_SCOPE_LABELS } from './memory-files';
 import type { MemoryFile, MemoryScope } from './types';
 import classes from './Memory.module.css';
+import detailClasses from './MemoryFileDetail.module.css';
 
 export interface MemoryFileDetailLabels {
   edit: string;
@@ -86,13 +87,39 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
 }: MemoryFileDetailProps) {
   const text = { ...DEFAULT_MEMORY_FILE_DETAIL_LABELS, ...labels };
   const [draft, setDraft] = useState(file.content);
+  const [shownEditing, setShownEditing] = useState(editing);
   const actions = usePendingActions(text.saveError);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  if (shownEditing !== editing) {
+    setShownEditing(editing);
+    if (editing) {
+      setDraft(file.content);
+      actions.clearError();
+    }
+  }
   const saving = actions.isPending('save');
   const dirty = editing && draft !== file.content;
 
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
+
+  const focusTarget = useRef(editing);
+  useEffect(() => {
+    if (focusTarget.current === editing) {
+      return;
+    }
+    focusTarget.current = editing;
+    const active = rootRef.current?.ownerDocument.activeElement;
+    const focusLost = !active || active === active.ownerDocument.body;
+    if (editing) {
+      editorRef.current?.focus();
+    } else if (focusLost || rootRef.current?.contains(active)) {
+      editButtonRef.current?.focus();
+    }
+  }, [editing]);
 
   const save = () =>
     actions.run('save', async () => {
@@ -104,12 +131,19 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
   const FileIcon = file.scope === 'agent' ? IconRobot : IconFileText;
 
   return (
-    <Stack gap="md" p="md" className={cx(classes.content, className)} style={style}>
+    <Stack
+      ref={rootRef}
+      gap="md"
+      className={cx(classes.content, detailClasses.root, className)}
+      style={style}
+    >
       <Stack gap="xs">
         <Group gap="sm" wrap="nowrap" align="flex-start" justify="space-between">
           <Group gap="xs" wrap="nowrap" miw={0}>
-            <FileIcon size={20} className={classes.icon} />
-            <Title order={3} size="h4" className={classes.title}>
+            <span className={detailClasses.tile}>
+              <FileIcon size={20} className={cx(classes.icon, detailClasses.icon)} />
+            </span>
+            <Title order={3} size="h4" className={cx(classes.title, detailClasses.title)}>
               {getMemoryFileName(file.path)}
             </Title>
           </Group>
@@ -130,7 +164,12 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
         {!editing && ((onEdit && onSave) || onOpenLocation) && (
           <Group gap="xs">
             {onEdit && onSave && (
-              <Button size="xs" leftSection={<IconPencil size={14} />} onClick={() => onEdit(file)}>
+              <Button
+                ref={editButtonRef}
+                size="xs"
+                leftSection={<IconPencil size={14} />}
+                onClick={() => onEdit(file)}
+              >
                 {text.edit}
               </Button>
             )}
@@ -153,6 +192,7 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
       {editing ? (
         <Stack gap="sm">
           <Textarea
+            ref={editorRef}
             label={text.content}
             value={draft}
             onChange={(event) => setDraft(event.currentTarget.value)}

@@ -63,16 +63,18 @@ Render the send/stop control. Use state=idle | typing | streaming.
 
 ### Accessibility
 
-- It is a visual only, not a button – wrap it in a button with an `aria-label` that says Send or Stop
+- It is a visual only, not a button – wrap it in a button with an `aria-label` that says Send or Stop, and give that button `border-radius: 50%` so the focus ring is round
 - State is shown by shape too: an up arrow to send, a filled square to stop
+- Empty is not a disabled look you can miss: in dark it keeps a visible fill; mark the wrapping button `aria-disabled` while there is nothing to send
 
 ### Motion
 
-- It has no motion of its own
+- The fill and the arrow fade between empty and ready over 150 ms on `--ae-ease`; in the Modern look the stop square scales in over 220 ms
+- With `prefers-reduced-motion` the stop square appears without scaling
 
 ### Responsive behavior
 
-- Fixed at the control height of the kit, round
+- Round, at the control height of the kit; in the Modern look Send is a 28 px square with 8 px corners and Stop stays round
 - Colors follow the nearest `AiKitProvider` – `--ae-send-button-bg` and `--ae-send-button-color` – in light and dark
 
 ### Notes for AI

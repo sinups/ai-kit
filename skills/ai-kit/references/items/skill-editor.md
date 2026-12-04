@@ -69,8 +69,7 @@ Create or edit a skill: a slug name checked against `existingNames`, description
 
 ### Keyboard
 
-- Enter: In Name: submits the form
-- Enter: In Tags: adds the typed tag
+- Enter: In Name: submits the form. In Tags: adds the typed tag
 - ← / →: On the Write / Preview tabs: switches tabs
 
 ### Accessibility

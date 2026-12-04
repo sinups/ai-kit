@@ -1,6 +1,6 @@
 # McpToolAnnotationBadges
 
-Show the behavior hints an MCP server declares for a tool: read-only (teal), destructive (red), idempotent (gray) and open world (blue), mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`.
+Show the behavior hints an MCP server declares for a tool: read-only, destructive, idempotent and open world, mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` with the defaults of the MCP specification.
 
 - Page: https://sinups.github.io/ai-kit/docs/mcp-tool-annotation-badges
 - Group: MCP
@@ -34,7 +34,7 @@ export function ToolRow({ tool }: { tool: McpToolDefinition }) {
 
 ### Notes
 
-Show the behavior hints an MCP server declares for a tool: read-only (teal), destructive (red), idempotent (gray) and open world (blue), mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. Hints that are false or missing produce no badge; with no hints the component renders nothing. `withTooltips` adds a one-line explanation to each badge; `labels` replaces the label and description of every kind (defaults are in `DEFAULT_MCP_TOOL_ANNOTATION_LABELS`). McpToolDetail and McpServerDetail use it; use it in your own tool lists and approval prompts. `getMcpToolAnnotationKinds` returns the kinds without rendering.
+Show the behavior hints an MCP server declares for a tool: read-only, destructive, idempotent and open world, mapped from `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` with the defaults of the MCP specification. A tool is read-only only when `readOnlyHint` is true; otherwise it is destructive unless `destructiveHint` is false and idempotent only when `idempotentHint` is true. Open world shows unless `openWorldHint` is false, so a tool without annotations shows destructive and open world. In Default the badges are Mantine light badges in teal, red, gray and blue; in Modern they take the status tones of the kit: read-only green, destructive red and open world blue, while idempotent keeps the gray badge. Every badge carries `data-annotation` with its kind. `withTooltips` adds a one-line explanation to each badge; `labels` replaces the label and description of every kind (defaults are in `DEFAULT_MCP_TOOL_ANNOTATION_LABELS`). McpToolDetail and McpServerDetail use it; use it in your own tool lists and approval prompts. `getMcpToolAnnotationKinds` returns the kinds without rendering.
 
 ### Examples
 
@@ -59,7 +59,8 @@ Show the behavior hints an MCP server declares for a tool: read-only (teal), des
 ### Accessibility
 
 - Every badge is a word, not only a color
-- With `withTooltips` a description appears on hover
+- With `withTooltips` a description appears on hover and focus
+- In Modern the badge text keeps at least 4.5:1 against its tint in light and dark
 
 ### Motion
 

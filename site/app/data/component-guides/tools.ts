@@ -311,6 +311,7 @@ export const TOOLS_GUIDES: Record<string, ComponentGuide> = {
     whenToUse: [
       "Model reasoning shown as one line – \"Thinking\" while it runs, \"Thought for 4s\" after",
       "Transcripts where people open the reasoning only when an answer looks wrong",
+      "Reasoning written in short paragraphs – each one becomes a step people can follow",
     ],
     whenNotToUse: [
       "Reasoning mixed with tool calls in one step – use `ToolGroup`",
@@ -324,19 +325,75 @@ export const TOOLS_GUIDES: Record<string, ComponentGuide> = {
       "The row is a real button with `aria-expanded` and `aria-controls` when there is reasoning text",
       "A closed panel is `inert` and `aria-hidden`",
       "The state is in the label text, and the finished label names the duration",
+      "The steps are an ordered list; the mark, the dots and the timeline are `aria-hidden`",
     ],
     motion: [
+      "A three-by-three mark twinkles in the accent color while the model thinks, then settles",
       "The label shimmers while the model thinks and the elapsed time ticks every second",
-      "The panel unfolds and the chevron turns; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text, while the elapsed time keeps counting",
+      "Each new step fades up onto the timeline; the newest dot glows and pulses until the thought is done",
+      "The panel unfolds and the chevron turns; with `prefers-reduced-motion` everything switches instantly and the shimmer becomes plain text, while the elapsed time keeps counting",
     ],
     responsive: [
-      "The opened reasoning scrolls inside a 175px area",
+      "The opened reasoning scrolls inside a 320px area; one paragraph shows without the timeline",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
       "The text is `part.input.thought` or a string `part.output`",
       "A thought restored from history has no live timing – put `startedAt` with `durationMs` or `endedAt` in `part.callProviderMetadata.custom` so the label shows the real duration",
       "Use `expanded` with `onToggleExpand` to control it, or `defaultOpen` to start open",
+      "Keep it open while the model thinks and close it shortly after it finishes, so the answer takes the focus",
+      "Ask the model for short paragraphs separated by blank lines; each paragraph becomes a step",
+    ],
+  },
+
+  ToolCallCard: {
+    whenToUse: [
+      "Tool calls in a run log or a developer view – what was called, with what, and what came back",
+      "Calls you hold as plain data (name, status, args, result) rather than AI SDK parts",
+      "Several calls of one turn – wrap them in `ToolCallGroup` so the answer is not buried under cards",
+    ],
+    whenNotToUse: [
+      "Tool parts of a chat transcript – `ToolRenderer` picks `BashTool`, `EditTool`, `McpTool` and the rest",
+      "Tool rows folded inside a chat answer – `ToolGroup` collapses the rows `ToolRenderer` draws; `ToolCallGroup` only counts `ToolCallCard`",
+      "People who never read JSON – a `GenericTool` row says what happened in one line",
+      "Megabytes of output – trim it first; the card renders the whole string",
+    ],
+    keyboard: [
+      { keys: ["Tab"], action: "Moves to the header of a card or a group, then to Retry, the copy buttons and Show more of an open card; a closed body is skipped" },
+      { keys: ["Enter", "Space"], action: "Opens or closes the card or the group; presses Retry, a copy button or Show more" },
+    ],
+    accessibility: [
+      "The header is a button with `aria-expanded` and `aria-controls`; a closed body is `inert`, so its buttons are skipped by Tab",
+      "A polite live region announces `search_web running`, `finished` or `failed: …`; the group announces `Using tools…` and `Used 3 tools, 1 failed`",
+      "Copy buttons are named `Copy arguments` and `Copy result` and switch to `Copied`",
+      "A failure is the word Failed and a mark, not only red; the error text is shown once, in the body",
+      "Pressing Retry moves focus to the header of the card, so it is not lost when the error row goes away",
+      "The spinner, the check and the marks are `aria-hidden`; the state is in the text",
+    ],
+    motion: [
+      "The body grows with `grid-template-rows` 0fr → 1fr on `--ae-ease` in 380ms and fades in; the chevron turns in 360ms",
+      "A new status rises 3px out of a blur; the success check draws itself, in the modern look on a disc that grows in; the spinner turns while the call runs",
+      "One thing moves per card: `Waiting for result…` is plain text under the spinning header. In a running group only `Using tools…` shimmers and the spinners of its cards stand still",
+      "Nothing shifts while a call runs: the timer shows `0s` from the first tick in tabular figures",
+      "Copy morphs into a check; the group's tool icons pop in",
+      "With `prefers-reduced-motion` the body, the chevron, the status and the icons switch at once, the spinner stands still and the shimmer becomes plain text; the timer keeps counting",
+    ],
+    responsive: [
+      "Fills its container; the name takes at most 55% and the summary truncates first, the status never wraps – works down to 320px",
+      "Arguments and result wrap long lines instead of scrolling sideways and stop after `collapsedLines` with Show more",
+      "Touch screens get 40px headers, 52px in the modern look; Retry and the group header are 40px tall, the copy buttons 36px",
+      "Default and modern looks, light and dark, follow the nearest `AiKitProvider`; the modern look draws the arguments and the result as flat panels with the label above",
+    ],
+    notesForAi: [
+      "Map tool events 1:1: `running` when the call starts, `success` or `error` with its result; pass `startedAt` from the event for an exact timer",
+      "Write `summary` in the progressive while running (Searching…) and in the past once done (Searched…)",
+      "Pass `args` and `result` as objects – do not stringify them; redact secrets first",
+      "Put `ToolCallCard` elements straight into `ToolCallGroup` or into fragments; a wrapper component around a card hides it from the count, the status and the time of the header",
+      "`ToolCallGroup` takes `children`, `label`, `duration`, `defaultOpen`, `open`, `onOpenChange`, `labels`, `className` and `style` – nothing else",
+      "Pass `error` with the real message; the card shows it once and announces it. Wire `onRetry` to the call that runs the tool again and set `status` back to `running`",
+      "When you control `open`, handle `onOpenChange`: the card asks through it to open on failure",
+      "Pass the same `highlighter` you give `CodeBlock` to color arguments and results; the card has no highlighting of its own",
+      "Size the `icon` however you like – the card draws it at its own size",
     ],
   },
 

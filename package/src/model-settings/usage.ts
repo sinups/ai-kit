@@ -1,4 +1,4 @@
-import type { DailyUsage, UsageLimit } from './types';
+import type { DailyUsage, ModelUsage, UsageLimit } from './types';
 
 export type UsageLevel = 'normal' | 'warning' | 'danger';
 
@@ -106,4 +106,78 @@ export function formatUsageDay(date: Date | string, locale = 'en-US'): string {
 export function sortDailyUsage(days: DailyUsage[]): DailyUsage[] {
   const time = (day: DailyUsage) => new Date(day.date).getTime();
   return [...days].sort((a, b) => time(a) - time(b));
+}
+
+export function isUnlimited(limit: number): boolean {
+  return limit === Number.POSITIVE_INFINITY;
+}
+
+export function getDisplayPercent(ratio: number): number {
+  if (!Number.isFinite(ratio) || ratio <= 0) {
+    return 0;
+  }
+  if (ratio >= 1) {
+    return 100;
+  }
+  return Math.min(99, Math.max(1, Math.round(ratio * 100)));
+}
+
+export function getTightestLimit(limits: UsageLimit[]): UsageLimit | null {
+  let tightest: UsageLimit | null = null;
+  for (const limit of limits) {
+    if (isUnlimited(limit.limit) || !Number.isFinite(limit.limit) || limit.limit <= 0) {
+      continue;
+    }
+    if (!tightest || getRatio(limit.used, limit.limit) > getRatio(tightest.used, tightest.limit)) {
+      tightest = limit;
+    }
+  }
+  return tightest;
+}
+
+export type UsageShare = {
+  id: string;
+  label: string;
+  tokens: number;
+  cost?: number;
+  ratio: number;
+  rest: boolean;
+};
+
+export function getUsageShares(models: ModelUsage[], restLabel: string, max = 5): UsageShare[] {
+  const sorted = models
+    .map((item, index) => ({ item, index, tokens: Math.max(0, item.tokens) || 0 }))
+    .sort((a, b) => b.tokens - a.tokens || a.index - b.index);
+  const total = sorted.reduce((sum, entry) => sum + entry.tokens, 0);
+  const ratio = (tokens: number) => (total > 0 ? tokens / total : 0);
+  const head = sorted.length > max ? sorted.slice(0, max - 1) : sorted;
+  const tail = sorted.slice(head.length);
+  const shares: UsageShare[] = head.map(({ item, index, tokens }) => ({
+    id: `${index}:${item.model}`,
+    label: item.model,
+    tokens,
+    cost: item.cost,
+    ratio: ratio(tokens),
+    rest: false,
+  }));
+  if (tail.length > 0) {
+    const tokens = tail.reduce((sum, entry) => sum + entry.tokens, 0);
+    const costs = tail.flatMap((entry) => (entry.item.cost === undefined ? [] : [entry.item.cost]));
+    shares.push({
+      id: 'rest',
+      label: restLabel,
+      tokens,
+      cost: costs.length > 0 ? costs.reduce((sum, cost) => sum + cost, 0) : undefined,
+      ratio: ratio(tokens),
+      rest: true,
+    });
+  }
+  return shares;
+}
+
+export function getDailyAverage(days: DailyUsage[]): number {
+  if (days.length === 0) {
+    return 0;
+  }
+  return days.reduce((sum, day) => sum + (Math.max(0, day.tokens) || 0), 0) / days.length;
 }

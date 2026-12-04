@@ -119,6 +119,7 @@ Use SettingsModal when settings open over the current screen instead of on their
 
 - `70rem` wide by default; full screen below `fullScreenQuery`, `(max-width: 48em)` by default
 - Inside, the layout switches between side navigation and section picker by its own width
+- A line separates the modal header from the layout: 1 px in Default, a 0.5 px hairline in Modern
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -1,9 +1,10 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Alert, Badge, Button, Group, Progress, Stack, Tabs, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle, IconPlayerStop, IconRefresh, IconSend } from '@tabler/icons-react';
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import { ShellOutput } from '../../tools/ShellOutput';
 import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
+import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { cx } from '../../utils/cx';
 import { formatTokens } from '../../utils/format-tokens';
 import { AgentMessage } from '../AgentMessage/AgentMessage';
@@ -22,6 +23,8 @@ import {
 import type { BackgroundTask, BackgroundTaskLabels } from '../types';
 import classes from './TaskDetail.module.css';
 
+export type TaskDetailTab = 'output' | 'subtasks' | 'messages';
+
 export interface TaskDetailProps {
   /** Task to show */
   task: BackgroundTask;
@@ -31,8 +34,12 @@ export interface TaskDetailProps {
   onRetryTask?: (task: BackgroundTask) => void | Promise<void>;
   /** Called when a subtask is chosen in the Subtasks tab */
   onSelectSubtask?: (task: BackgroundTask) => void;
-  /** Tab opened first, `output` by default */
-  defaultTab?: 'output' | 'subtasks' | 'messages';
+  /** Tab opened first and again when another task is shown, `output` by default */
+  defaultTab?: TaskDetailTab;
+  /** Open tab, makes the tabs controlled; a tab without content falls back to `output` */
+  tab?: TaskDetailTab;
+  /** Called when a tab is chosen */
+  onTabChange?: (tab: TaskDetailTab) => void;
   /** Maximum height of the expanded output log, `320` by default */
   outputHeight?: number | string;
   /** Output lines shown from the end before "Show all", `20` by default */
@@ -56,6 +63,8 @@ export const TaskDetail = memo(function TaskDetail({
   onRetryTask,
   onSelectSubtask,
   defaultTab = 'output',
+  tab: tabProp,
+  onTabChange,
   outputHeight = 320,
   outputLines = 20,
   onSteer,
@@ -72,12 +81,67 @@ export const TaskDetail = memo(function TaskDetail({
   const subtasks = task.children ?? [];
   const messages = task.messages ?? [];
   const blockers = task.status === 'queued' ? getOpenBlockers(task, allTasks ?? []) : [];
-  const [tab, setTab] = useState<string | null>(defaultTab);
+  const [innerTab, setInnerTab] = useState<TaskDetailTab>(defaultTab);
   const [instruction, setInstruction] = useState('');
+  const [shownId, setShownId] = useState(task.id);
+  if (shownId !== task.id) {
+    setShownId(task.id);
+    setInnerTab(defaultTab);
+    setInstruction('');
+  }
+  const tab = tabProp ?? innerTab;
   const canSteer = Boolean(onSteer) && task.kind === 'agent' && task.status === 'running';
   const stopKey = `stop:${task.id}`;
   const retryKey = `retry:${task.id}`;
   const steerKey = `steer:${task.id}`;
+  const showStop = Boolean(onStop) && canStopTask(task);
+  const showRetry = Boolean(onRetryTask) && canRetryTask(task);
+  const stopPending = actions.isPending(stopKey);
+  const retryPending = actions.isPending(retryKey);
+  const statusLabel = getTaskStatusLabel(task.status, labels);
+  const titleId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const actionFocusRef = useRef(false);
+  const shownStatusRef = useRef({ id: task.id, status: task.status });
+  const [announcement, setAnnouncement] = useState('');
+
+  const activity =
+    task.status === 'running' && task.lastActivity
+      ? task.lastActivity
+      : blockers.length > 0
+        ? `${labels.blockedBy} ${blockers.join(', ')}`
+        : undefined;
+  const activityTime = activity !== undefined && task.startedAt !== undefined;
+  const actionKind = showStop ? 'stop' : showRetry ? 'retry' : undefined;
+  const [swap, setSwap] = useState({
+    id: task.id,
+    activity,
+    actionKind,
+    activityChanged: false,
+    actionChanged: false,
+  });
+  if (swap.id !== task.id) {
+    setSwap({ id: task.id, activity, actionKind, activityChanged: false, actionChanged: false });
+  } else if (swap.activity !== activity || swap.actionKind !== actionKind) {
+    setSwap({
+      id: task.id,
+      activity,
+      actionKind,
+      activityChanged: swap.activityChanged || swap.activity !== activity,
+      actionChanged: swap.actionChanged || swap.actionKind !== actionKind,
+    });
+  }
+
+  const changeTab = (value: string | null) => {
+    if (value !== 'output' && value !== 'subtasks' && value !== 'messages') {
+      return;
+    }
+    if (tabProp === undefined) {
+      setInnerTab(value);
+    }
+    onTabChange?.(value);
+  };
 
   const sendInstruction = () => {
     const text = instruction.trim();
@@ -94,73 +158,138 @@ export const TaskDetail = memo(function TaskDetail({
     actions.clearError();
   }, [task.id, actions.clearError]);
 
+  useEffect(() => {
+    const shown = shownStatusRef.current;
+    shownStatusRef.current = { id: task.id, status: task.status };
+    if (shown.id !== task.id) {
+      setAnnouncement('');
+    } else if (shown.status !== task.status) {
+      setAnnouncement(`${task.title}: ${statusLabel}`);
+    }
+  }, [task.id, task.status, task.title, statusLabel]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!actionFocusRef.current || !root) {
+      return;
+    }
+    const active = root.ownerDocument.activeElement;
+    const lost =
+      !active ||
+      active === root.ownerDocument.body ||
+      active === root ||
+      (active instanceof HTMLButtonElement &&
+        active.disabled &&
+        Boolean(actionsRef.current?.contains(active)));
+    if (!lost) {
+      return;
+    }
+    const next = actionsRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+    (next ?? root).focus();
+  }, [showStop, showRetry, stopPending, retryPending]);
+
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget;
+    if (next && next !== rootRef.current && !actionsRef.current?.contains(next)) {
+      actionFocusRef.current = false;
+    }
+  };
+
   const activeTab =
     (tab === 'subtasks' && subtasks.length === 0) || (tab === 'messages' && messages.length === 0)
       ? 'output'
       : tab;
 
   return (
-    <Stack gap="md" p="md" className={cx(classes.root, className)} style={style}>
-      <Stack gap="xs">
-        <Group gap="sm" wrap="nowrap" align="flex-start">
-          <TaskKindIcon kind={task.kind} size="lg" />
+    <Stack
+      ref={rootRef}
+      role="region"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      className={cx(classes.root, className)}
+      style={style}
+      data-status={task.status}
+      data-activity-time={activityTime || undefined}
+      onBlurCapture={handleBlur}
+    >
+      <VisuallyHiddenStatus>{announcement}</VisuallyHiddenStatus>
+      <Stack key={task.id} className={classes.summary}>
+        <Group gap="sm" wrap="nowrap" align="flex-start" className={classes.header}>
+          <span className={classes.kind}>
+            <TaskKindIcon kind={task.kind} size="lg" />
+          </span>
           <Stack gap={4} flex={1} miw={0}>
             <Group gap="xs" wrap="wrap">
-              <Text fw={500} size="sm" className={classes.title}>
+              <Text component="h3" id={titleId} fw={500} size="sm" className={classes.title}>
                 {task.title}
               </Text>
-              <StatusBadge
-                status={getTaskUiStatus(task.status)}
-                label={getTaskStatusLabel(task.status, labels)}
-              />
+              <StatusBadge status={getTaskUiStatus(task.status)} label={statusLabel} />
             </Group>
-            <Group gap={6} wrap="wrap">
-              <Text size="xs" c="dimmed">
-                {getTaskKindLabel(task.kind, labels)}
-              </Text>
-              {task.startedAt !== undefined && (
-                <Text size="xs" c="dimmed" className={classes.numeric}>
-                  · <TaskElapsed task={task} />
+            <div className={classes.stats}>
+              <Group gap={0} wrap="wrap" className={classes.statList}>
+                <Text size="xs" c="dimmed" className={classes.stat}>
+                  {getTaskKindLabel(task.kind, labels)}
                 </Text>
-              )}
-              {task.tokens !== undefined && (
-                <Text size="xs" c="dimmed" className={classes.numeric}>
-                  · {formatTokens(task.tokens)} {labels.tokens}
-                </Text>
-              )}
-              {task.toolUses !== undefined && (
-                <Text size="xs" c="dimmed" className={classes.numeric}>
-                  · {task.toolUses} {labels.toolUses}
-                </Text>
-              )}
-            </Group>
+                {task.startedAt !== undefined && (
+                  <Text size="xs" c="dimmed" className={cx(classes.stat, classes.statTime)}>
+                    <TaskElapsed task={task} />
+                  </Text>
+                )}
+                {task.tokens !== undefined && (
+                  <Text size="xs" c="dimmed" className={classes.stat}>
+                    {formatTokens(task.tokens)} {labels.tokens}
+                  </Text>
+                )}
+                {task.toolUses !== undefined && (
+                  <Text size="xs" c="dimmed" className={classes.stat}>
+                    {task.toolUses} {labels.toolUses}
+                  </Text>
+                )}
+              </Group>
+            </div>
           </Stack>
-          <Group gap="xs" wrap="nowrap">
-            {onStop && canStopTask(task) && (
-              <Button
-                size="xs"
-                variant="subtle"
-                color="red"
-                leftSection={<IconPlayerStop size={14} />}
-                loading={actions.isPending(stopKey)}
-                onClick={() => actions.run(stopKey, () => onStop(task))}
-              >
-                {labels.stop}
-              </Button>
-            )}
-            {onRetryTask && canRetryTask(task) && (
-              <Button
-                size="xs"
-                variant="subtle"
-                color="gray"
-                leftSection={<IconRefresh size={14} />}
-                loading={actions.isPending(retryKey)}
-                onClick={() => actions.run(retryKey, () => onRetryTask(task))}
-              >
-                {labels.retry}
-              </Button>
-            )}
-          </Group>
+          {(showStop || showRetry) && (
+            <Group
+              ref={actionsRef}
+              gap="xs"
+              wrap="nowrap"
+              className={classes.actions}
+              onFocusCapture={() => {
+                actionFocusRef.current = true;
+              }}
+            >
+              {showStop && onStop && (
+                <Button
+                  key="stop"
+                  size="xs"
+                  variant="subtle"
+                  color="red"
+                  className={cx(classes.action, classes.stop)}
+                  data-swap={swap.actionChanged || undefined}
+                  leftSection={<IconPlayerStop size={14} />}
+                  loading={stopPending}
+                  onClick={() => actions.run(stopKey, () => onStop(task))}
+                >
+                  {labels.stop}
+                </Button>
+              )}
+              {showRetry && onRetryTask && (
+                <Button
+                  key="retry"
+                  size="xs"
+                  variant="subtle"
+                  color="gray"
+                  className={classes.action}
+                  data-swap={swap.actionChanged || undefined}
+                  leftSection={<IconRefresh size={14} />}
+                  loading={retryPending}
+                  onClick={() => actions.run(retryKey, () => onRetryTask(task))}
+                >
+                  {labels.retry}
+                </Button>
+              )}
+            </Group>
+          )}
         </Group>
         {task.description && (
           <Text size="sm" c="dimmed">
@@ -168,7 +297,7 @@ export const TaskDetail = memo(function TaskDetail({
           </Text>
         )}
         {task.progress && (
-          <Stack gap={4}>
+          <Stack gap={4} className={classes.progress}>
             {task.progress.label && (
               <Text size="xs" c="dimmed">
                 {task.progress.label}
@@ -178,20 +307,28 @@ export const TaskDetail = memo(function TaskDetail({
               size="sm"
               value={getProgressPercent(task.progress)}
               color={task.status === 'failed' ? 'red' : undefined}
-              animated={task.status === 'running'}
-              aria-label={task.progress.label ?? task.title}
+              classNames={{ section: classes.progressSection }}
+              aria-label={task.title}
             />
           </Stack>
         )}
-        {blockers.length > 0 && (
-          <Text size="xs" c="dimmed">
-            {labels.blockedBy} {blockers.join(', ')}
-          </Text>
-        )}
-        {task.status === 'running' && task.lastActivity && (
-          <Text size="xs" c="dimmed">
-            {task.lastActivity}
-          </Text>
+        {activity !== undefined && (
+          <div className={classes.activity}>
+            <Text
+              key={activity}
+              size="xs"
+              className={classes.activityText}
+              data-swap={swap.activityChanged || undefined}
+              title={activity}
+            >
+              {activity}
+            </Text>
+            {activityTime && (
+              <Text span size="xs" className={classes.activityTime}>
+                <TaskElapsed task={task} />
+              </Text>
+            )}
+          </div>
         )}
       </Stack>
 
@@ -248,7 +385,17 @@ export const TaskDetail = memo(function TaskDetail({
         </Alert>
       )}
 
-      <Tabs value={activeTab} onChange={setTab} keepMounted={false}>
+      <Tabs
+        value={activeTab}
+        onChange={changeTab}
+        keepMounted={false}
+        classNames={{
+          list: classes.tabList,
+          tab: classes.tab,
+          tabSection: classes.tabSection,
+          tabLabel: classes.tabLabel,
+        }}
+      >
         <Tabs.List>
           <Tabs.Tab value="output">{labels.output}</Tabs.Tab>
           {subtasks.length > 0 && (
@@ -283,6 +430,7 @@ export const TaskDetail = memo(function TaskDetail({
             exitCode={task.exitCode}
             maxLines={outputLines}
             maxHeight={outputHeight}
+            withLiveIndicator={false}
             labels={{
               noOutput: labels.noOutput,
               copy: labels.copy,

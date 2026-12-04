@@ -20,6 +20,7 @@ import {
   type KeyValidator,
   type KeyValuePair,
 } from './key-value';
+import { cx } from '../../utils/cx';
 import classes from './KeyValueEditor.module.css';
 
 export type KeyValueEditorLabels = {
@@ -70,6 +71,8 @@ export const DEFAULT_KEY_VALUE_EDITOR_LABELS: KeyValueEditorLabels = {
   duplicateKey: 'Duplicate key',
 };
 
+const ADD_BUTTON = 'add';
+
 const GRID_BREAKPOINTS = {
   xs: '360px',
   sm: '440px',
@@ -94,17 +97,18 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   style,
 }: KeyValueEditorProps) {
   const baseId = useId();
-  const [focusRowId, setFocusRowId] = useState<string | null>(null);
+  const [focusTarget, setFocusTarget] = useState<string | null>(null);
   const labels = { ...DEFAULT_KEY_VALUE_EDITOR_LABELS, ...labelsOverride };
   const errors = validateKeyValuePairs(value, validateKey, labels);
   const canAdd = !disabled && (maxRows === undefined || value.length < maxRows);
 
   useEffect(() => {
-    if (focusRowId) {
-      document.getElementById(`${baseId}-${focusRowId}-key`)?.focus();
-      setFocusRowId(null);
+    if (focusTarget) {
+      const target = focusTarget === ADD_BUTTON ? `${baseId}-add` : `${baseId}-${focusTarget}`;
+      document.getElementById(target)?.focus();
+      setFocusTarget(null);
     }
-  }, [baseId, focusRowId]);
+  }, [baseId, focusTarget]);
 
   const updateRow = (id: string, patch: Partial<KeyValuePair>) => {
     onChange(value.map((pair) => (pair.id === id ? { ...pair, ...patch } : pair)));
@@ -113,7 +117,14 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   const addRow = () => {
     const pair = createKeyValuePair();
     onChange([...value, pair]);
-    setFocusRowId(pair.id);
+    setFocusTarget(`${pair.id}-key`);
+  };
+
+  const removeRow = (id: string) => {
+    const index = value.findIndex((pair) => pair.id === id);
+    const neighbour = value[index + 1] ?? value[index - 1];
+    onChange(value.filter((pair) => pair.id !== id));
+    setFocusTarget(neighbour ? `${neighbour.id}-remove` : ADD_BUTTON);
   };
 
   const handleKeyPaste = (id: string, event: React.ClipboardEvent<HTMLInputElement>) => {
@@ -126,7 +137,7 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   };
 
   return (
-    <Stack gap="sm" className={className} style={style}>
+    <Stack gap="sm" className={cx(classes.root, className)} style={style}>
       {value.map((pair, index) => {
         const valueProps = {
           size: 'sm' as const,
@@ -190,12 +201,13 @@ export const KeyValueEditor = memo(function KeyValueEditor({
               )}
               <Tooltip label={labels.remove}>
                 <ActionIcon
+                  id={`${baseId}-${pair.id}-remove`}
                   size="input-sm"
                   variant="subtle"
                   color="gray"
                   aria-label={labels.remove}
                   disabled={disabled}
-                  onClick={() => onChange(value.filter((item) => item.id !== pair.id))}
+                  onClick={() => removeRow(pair.id)}
                 >
                   <IconTrash size={16} />
                 </ActionIcon>
@@ -206,9 +218,12 @@ export const KeyValueEditor = memo(function KeyValueEditor({
       })}
       <Group>
         <Button
+          id={`${baseId}-add`}
           variant="light"
           size="xs"
           leftSection={<IconPlus size={14} />}
+          className={classes.add}
+          classNames={{ inner: classes.addInner }}
           disabled={!canAdd}
           onClick={addRow}
         >

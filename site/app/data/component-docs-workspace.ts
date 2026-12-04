@@ -511,6 +511,67 @@ export function Review({ changes }: { changes: FileChange[] }) {
     ],
   },
   {
+    name: "DiffTimeline",
+    blocks: [
+      {
+        type: "code",
+        title: "Code",
+        content: `import { DiffTimeline, type DiffEdit } from "@sinups/ai-kit";
+
+export function PullRequestRun({
+  edits,
+  elapsed,
+  running,
+}: {
+  edits: DiffEdit[];
+  elapsed: number;
+  running: boolean;
+}) {
+  return (
+    <DiffTimeline
+      agent={{ id: "billing-agent", name: "Billing agent" }}
+      context="PR #482"
+      edits={edits}
+      elapsed={elapsed}
+      live={running}
+    />
+  );
+}`,
+      },
+      {
+        type: "usage",
+        title: "Usage",
+        content:
+          "What a coding agent changed in a pull request, edit by edit. Pass every edit of the run as `edits`: `at` is seconds since the run started, then `file`, `added`, `removed` and optional `diff` lines that start with `+`, `-` or a space; mark images and other binary files with `binary`. The chart draws lines added and removed over time with the net as a dashed line; each file gets a row with one bar piece per edit. `elapsed` hides later edits, so the same data replays the run; `live` names the file being edited, twinkles the agent mark and lets the line ends breathe. The scales come from all edits, so nothing rescales while the run plays. Hover the chart or focus it and press the arrow keys to open an edit with its totals and changed lines; hover a file row to mark its edits on the baseline.",
+      },
+      {
+        type: "example",
+        title: "Live run",
+        previewId: "DiffTimeline/live",
+        code: `<DiffTimeline agent={agent} context="PR #482" edits={edits} elapsed={elapsed} duration={240} live={elapsed < runEnd} />`,
+      },
+      {
+        type: "example",
+        title: "A finished run",
+        previewId: "DiffTimeline/finished",
+        code: `<DiffTimeline agent={agent} context="PR #482" edits={edits} />`,
+      },
+      {
+        type: "example",
+        title: "Replay at a moment",
+        previewId: "DiffTimeline/moment",
+        code: `<Slider min={0} max={runEnd} value={elapsed} onChange={setElapsed} />
+<DiffTimeline agent={agent} context="PR #482" edits={edits} elapsed={elapsed} duration={240} />`,
+      },
+      {
+        type: "example",
+        title: "Narrow",
+        previewId: "DiffTimeline/narrow",
+        code: `<DiffTimeline agent={agent} edits={edits} elapsed={elapsed} live={running} />`,
+      },
+    ],
+  },
+  {
     name: "DiffFileList",
     blocks: [
       {

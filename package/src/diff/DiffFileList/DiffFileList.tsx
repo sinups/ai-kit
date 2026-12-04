@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActionIcon,
   Alert,
@@ -24,8 +24,11 @@ import {
   IconBinaryTree2,
   IconCheck,
   IconChevronRight,
+  IconCircleCheck,
+  IconCircleX,
   IconFileDiff,
   IconFolder,
+  IconFolderOpen,
   IconList,
   IconSearch,
 } from '@tabler/icons-react';
@@ -33,6 +36,7 @@ import { useOverlayAutofocus } from '../../hooks/use-overlay-autofocus';
 import { CompactSearch } from '../../primitives/CompactSearch/CompactSearch';
 import { EntityList } from '../../primitives/EntityList/EntityList';
 import { EntityListItem } from '../../primitives/EntityList/EntityListItem';
+import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { cx } from '../../utils/cx';
 import { DiffStats, FileIcon, FileStatusBadge, getFileStatusLabel } from '../DiffMeta';
 import {
@@ -84,6 +88,8 @@ export interface DiffFileListProps {
   style?: React.CSSProperties;
 }
 
+const ROW_ENTRANCE_MS = 420;
+
 const STATUS_ORDER: FileChangeStatus[] = ['modified', 'added', 'deleted', 'renamed'];
 
 function toTreeData(nodes: FileTreeNode[]): TreeNodeData[] {
@@ -93,6 +99,14 @@ function toTreeData(nodes: FileTreeNode[]): TreeNodeData[] {
     children: node.type === 'folder' ? toTreeData(node.children) : undefined,
     nodeProps: { node },
   }));
+}
+
+function treeDepth(nodes: FileTreeNode[]): number {
+  return nodes.reduce(
+    (deepest, node) =>
+      node.type === 'folder' ? Math.max(deepest, 1 + treeDepth(node.children)) : deepest,
+    1
+  );
 }
 
 function collectFolderValues(nodes: FileTreeNode[]): string[] {
@@ -134,6 +148,46 @@ export const DiffFileList = memo(function DiffFileList({
     () => new Map(changes.map((change) => [change.path, computeFileStats(change)])),
     [changes]
   );
+  const largestChange = useMemo(() => {
+    let largest = 0;
+    for (const change of changes) {
+      if (!change.binary) {
+        const stats = statsByPath.get(change.path);
+        largest = Math.max(largest, (stats?.additions ?? 0) + (stats?.deletions ?? 0));
+      }
+    }
+    return largest;
+  }, [changes, statsByPath]);
+  const knownPathsRef = useRef<Set<string> | null>(null);
+  const entranceTimersRef = useRef(new Set<number>());
+  const [freshPaths, setFreshPaths] = useState<ReadonlySet<string>>(() => new Set());
+  useLayoutEffect(() => {
+    if (knownPathsRef.current === null) {
+      knownPathsRef.current = new Set(changes.map((change) => change.path));
+      return;
+    }
+    const known = knownPathsRef.current;
+    const arrived = changes.map((change) => change.path).filter((path) => !known.has(path));
+    if (arrived.length === 0) {
+      return;
+    }
+    arrived.forEach((path) => known.add(path));
+    setFreshPaths((fresh) => new Set([...fresh, ...arrived]));
+    const timers = entranceTimersRef.current;
+    const timer = window.setTimeout(() => {
+      timers.delete(timer);
+      setFreshPaths((fresh) => {
+        const next = new Set(fresh);
+        arrived.forEach((path) => next.delete(path));
+        return next;
+      });
+    }, ROW_ENTRANCE_MS);
+    timers.add(timer);
+  }, [changes]);
+  useEffect(() => {
+    const timers = entranceTimersRef.current;
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
   const summary = useMemo(() => {
     let additions = 0;
     let deletions = 0;
@@ -162,7 +216,7 @@ export const DiffFileList = memo(function DiffFileList({
     return (
       <>
         {viewed.has(change.path) && (
-          <IconCheck size={14} className={classes.viewed} aria-label={labels.viewed} />
+          <IconCheck size={14} className={classes.viewed} role="img" aria-label={labels.viewed} />
         )}
         {decision && (
           <Badge
@@ -170,9 +224,25 @@ export const DiffFileList = memo(function DiffFileList({
             variant="light"
             color={decision === 'accepted' ? 'green' : 'red'}
             tt="none"
+            className={classes.decision}
           >
             {decision === 'accepted' ? labels.accepted : labels.rejected}
           </Badge>
+        )}
+        {decision && (
+          <span
+            className={classes.decisionMark}
+            data-decision={decision}
+            role="img"
+            aria-label={decision === 'accepted' ? labels.accepted : labels.rejected}
+            title={decision === 'accepted' ? labels.accepted : labels.rejected}
+          >
+            {decision === 'accepted' ? (
+              <IconCircleCheck size={14} aria-hidden />
+            ) : (
+              <IconCircleX size={14} aria-hidden />
+            )}
+          </span>
         )}
       </>
     );
@@ -207,7 +277,7 @@ export const DiffFileList = memo(function DiffFileList({
     body = <EmptyState size="sm" py="lg" icon={<IconFileDiff />} title={labels.noFiles} />;
   } else if (visible.length === 0) {
     body = (
-      <Text size="sm" c="dimmed" ta="center" py="lg">
+      <Text size="sm" c="dimmed" ta="center" py="lg" aria-hidden>
         {labels.noMatchingFiles}
       </Text>
     );
@@ -220,6 +290,8 @@ export const DiffFileList = memo(function DiffFileList({
         labels={labels}
         renderBadges={renderBadges}
         statsByPath={statsByPath}
+        freshPaths={freshPaths}
+        largestChange={largestChange}
       />
     );
   } else {
@@ -238,7 +310,12 @@ export const DiffFileList = memo(function DiffFileList({
               selected={selected}
               icon={<FileIcon path={change.path} />}
               title={
-                <Text span inherit td={change.status === 'deleted' ? 'line-through' : undefined}>
+                <Text
+                  span
+                  inherit
+                  title={name}
+                  td={change.status === 'deleted' ? 'line-through' : undefined}
+                >
                   {name}
                 </Text>
               }
@@ -256,9 +333,21 @@ export const DiffFileList = memo(function DiffFileList({
                 />
               }
               badges={renderBadges(change)}
+              rowProps={{
+                'data-new': freshPaths.has(change.path) || undefined,
+              }}
+              className={classes.row}
               meta={
-                change.binary ? undefined : (
-                  <DiffStats additions={stats.additions} deletions={stats.deletions} />
+                change.binary ? (
+                  <Text span size="xs" c="dimmed">
+                    {labels.binaryFile}
+                  </Text>
+                ) : (
+                  <DiffStats
+                    additions={stats.additions}
+                    deletions={stats.deletions}
+                    max={largestChange}
+                  />
                 )
               }
             />
@@ -276,6 +365,11 @@ export const DiffFileList = memo(function DiffFileList({
     })),
   ];
   const hasData = changes.length > 0 && !loading && !error;
+  const announcement = (
+    <VisuallyHiddenStatus>
+      {hasData && visible.length === 0 ? labels.noMatchingFiles : ''}
+    </VisuallyHiddenStatus>
+  );
 
   const closeSearch = () => {
     setQuery('');
@@ -289,7 +383,7 @@ export const DiffFileList = memo(function DiffFileList({
         gap={4}
         tabIndex={searchAutofocus ? -1 : undefined}
         data-autofocus={searchAutofocus || undefined}
-        className={cx(classes.focusTarget, className)}
+        className={cx(classes.root, classes.focusTarget, className)}
         style={style}
       >
         <Group gap={4} wrap="nowrap" mih={30}>
@@ -348,12 +442,13 @@ export const DiffFileList = memo(function DiffFileList({
           </ActionIcon.Group>
         </Group>
         {body}
+        {announcement}
       </Stack>
     );
   }
 
   return (
-    <Stack ref={rootRef} gap="xs" className={className} style={style}>
+    <Stack ref={rootRef} gap="xs" className={cx(classes.root, className)} style={style}>
       <Group gap="xs" wrap="nowrap">
         <TextInput
           flex={1}
@@ -368,6 +463,7 @@ export const DiffFileList = memo(function DiffFileList({
         />
         <SegmentedControl
           size="xs"
+          aria-label={`${labels.viewList} / ${labels.viewTree}`}
           value={view}
           onChange={changeView}
           data={[
@@ -397,7 +493,7 @@ export const DiffFileList = memo(function DiffFileList({
         />
       </Group>
       {hasData && (
-        <Group gap="xs" wrap="nowrap" justify="space-between">
+        <Group gap="xs" wrap="nowrap" justify="space-between" className={classes.toolbar}>
           <Group gap={6} wrap="nowrap" miw={0}>
             <Text size="xs" c="dimmed" truncate>
               {labels.filesChanged(summary.files)}
@@ -407,7 +503,7 @@ export const DiffFileList = memo(function DiffFileList({
           {statusOptions.length > 1 && (
             <Select
               size="xs"
-              w={140}
+              className={classes.filter}
               aria-label={labels.statusFilter}
               allowDeselect={false}
               value={status}
@@ -418,6 +514,7 @@ export const DiffFileList = memo(function DiffFileList({
         </Group>
       )}
       {body}
+      {announcement}
     </Stack>
   );
 });
@@ -431,6 +528,70 @@ interface FileTreeProps {
   labels: DiffLabels;
   renderBadges: (change: FileChange) => React.ReactNode;
   statsByPath: ReadonlyMap<string, FileStats>;
+  freshPaths: ReadonlySet<string>;
+  largestChange: number;
+}
+
+const TYPEAHEAD_RESET_MS = 500;
+
+function collectVisible(
+  nodes: FileTreeNode[],
+  collapsed: ReadonlySet<string>,
+  into: string[] = []
+): string[] {
+  for (const node of nodes) {
+    if (node.type === 'folder') {
+      const value = `folder:${node.path}`;
+      into.push(value);
+      if (!collapsed.has(value)) {
+        collectVisible(node.children, collapsed, into);
+      }
+    } else {
+      into.push(node.path);
+    }
+  }
+  return into;
+}
+
+function collectNames(
+  nodes: FileTreeNode[],
+  into = new Map<string, string>()
+): Map<string, string> {
+  for (const node of nodes) {
+    if (node.type === 'folder') {
+      into.set(`folder:${node.path}`, node.name);
+      collectNames(node.children, into);
+    } else {
+      into.set(node.path, node.name);
+    }
+  }
+  return into;
+}
+
+function syncTreeItem(
+  label: HTMLElement | null,
+  level: number,
+  expanded: boolean | undefined,
+  tabStop: boolean
+) {
+  const item = label?.parentElement;
+  if (!item) {
+    return;
+  }
+  item.setAttribute('aria-level', String(level));
+  if (expanded === undefined) {
+    item.removeAttribute('aria-expanded');
+  } else {
+    item.setAttribute('aria-expanded', String(expanded));
+  }
+  item.tabIndex = tabStop ? 0 : -1;
+}
+
+function focusTreeItem(item: Element | undefined) {
+  if (item instanceof HTMLElement) {
+    item.setAttribute('data-focus-ring', 'true');
+    item.focus();
+  }
 }
 
 function FileTree({
@@ -440,10 +601,15 @@ function FileTree({
   labels,
   renderBadges,
   statsByPath,
+  freshPaths,
+  largestChange,
 }: FileTreeProps) {
   const nodes = useMemo(() => buildFileTree(changes), [changes]);
   const data = useMemo(() => toTreeData(nodes), [nodes]);
+  const names = useMemo(() => collectNames(nodes), [nodes]);
+  const depth = useMemo(() => treeDepth(nodes), [nodes]);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const typeahead = useRef({ query: '', time: 0 });
 
   const expandedState = useMemo(() => {
     const state: Record<string, boolean> = {};
@@ -452,6 +618,11 @@ function FileTree({
     }
     return state;
   }, [nodes, collapsed]);
+
+  const tabStop = useMemo(() => {
+    const visibleValues = collectVisible(nodes, collapsed);
+    return selectedPath && visibleValues.includes(selectedPath) ? selectedPath : visibleValues[0];
+  }, [nodes, collapsed, selectedPath]);
 
   const tree = useTree({
     expandedState,
@@ -470,22 +641,68 @@ function FileTree({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     const target = event.target as HTMLElement;
-    const change = target.dataset.value ? byPath.get(target.dataset.value) : undefined;
-    if (event.key === 'Enter' && target.getAttribute('role') === 'treeitem' && change) {
+    if (target.getAttribute('role') !== 'treeitem') {
+      return;
+    }
+    const value = target.dataset.value ?? '';
+    const change = byPath.get(value);
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role=treeitem]'));
+
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      onSelect?.(change);
+      if (change) {
+        onSelect?.(change);
+      } else if (value) {
+        tree.toggleExpanded(value);
+      }
+      return;
+    }
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      focusTreeItem(items[event.key === 'Home' ? 0 : items.length - 1]);
+      return;
+    }
+    if (
+      event.key.length === 1 &&
+      event.key !== ' ' &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
+    ) {
+      const now = event.timeStamp;
+      const previous = typeahead.current;
+      const query = (
+        now - previous.time > TYPEAHEAD_RESET_MS ? event.key : previous.query + event.key
+      ).toLowerCase();
+      typeahead.current = { query, time: now };
+      const start = items.indexOf(target);
+      const ordered = [
+        ...items.slice(start + (query.length === 1 ? 1 : 0)),
+        ...items.slice(0, start + (query.length === 1 ? 1 : 0)),
+      ];
+      const match = ordered.find((item) =>
+        (names.get(item.dataset.value ?? '') ?? '').toLowerCase().startsWith(query)
+      );
+      if (match) {
+        event.preventDefault();
+        focusTreeItem(match);
+      }
     }
   };
 
-  const renderNode = ({ node, expanded, selected, elementProps }: RenderTreeNodePayload) => {
+  const renderNode = ({ node, level, expanded, selected, elementProps }: RenderTreeNodePayload) => {
     const item = node.nodeProps?.node as FileTreeNode;
     if (item.type === 'folder') {
       return (
         <Group
           {...elementProps}
+          ref={(label: HTMLDivElement | null) =>
+            syncTreeItem(label, level, expanded, node.value === tabStop)
+          }
           gap={6}
           wrap="nowrap"
           className={cx(elementProps.className, classes.node)}
+          data-expanded={expanded || undefined}
           onClick={(event: React.MouseEvent) => {
             elementProps.onClick(event);
             tree.toggleExpanded(node.value);
@@ -502,8 +719,25 @@ function FileTree({
           >
             <IconChevronRight size={12} />
           </ActionIcon>
-          <IconFolder size={16} className={classes.folderIcon} aria-hidden />
-          <Text size="sm" c="dimmed" truncate="end" miw={0}>
+          <IconFolder
+            size={16}
+            className={cx(classes.folderIcon, classes.folderClosed)}
+            aria-hidden
+          />
+          {expanded && (
+            <IconFolderOpen
+              size={16}
+              className={cx(classes.folderIcon, classes.folderOpen)}
+              aria-hidden
+            />
+          )}
+          <Text
+            size="sm"
+            truncate="end"
+            miw={0}
+            title={item.name}
+            className={cx(classes.name, classes.folderName)}
+          >
             {item.name}
           </Text>
         </Group>
@@ -514,34 +748,47 @@ function FileTree({
     return (
       <Group
         {...elementProps}
+        ref={(label: HTMLDivElement | null) =>
+          syncTreeItem(label, level, undefined, node.value === tabStop)
+        }
         gap={6}
         wrap="nowrap"
         className={cx(elementProps.className, classes.node)}
         data-selected={selected || undefined}
+        data-new={freshPaths.has(item.path) || undefined}
         onClick={(event: React.MouseEvent) => {
           elementProps.onClick(event);
           onSelect?.(item.change);
         }}
       >
+        <span className={classes.chevronSpace} aria-hidden />
         <FileIcon path={item.path} />
         <Text
           size="sm"
           truncate="end"
           miw={0}
           flex={1}
+          title={item.name}
+          className={classes.name}
           td={item.change.status === 'deleted' ? 'line-through' : undefined}
         >
           {item.name}
         </Text>
-        {renderBadges(item.change)}
-        <FileStatusBadge
-          status={item.change.status}
-          untracked={item.change.untracked}
-          label={getFileStatusLabel(item.change.status, labels, item.change.untracked)}
-        />
-        {!item.change.binary && (
-          <DiffStats additions={stats.additions} deletions={stats.deletions} />
-        )}
+        <Group gap={6} wrap="nowrap" className={classes.meta}>
+          {renderBadges(item.change)}
+          <FileStatusBadge
+            status={item.change.status}
+            untracked={item.change.untracked}
+            label={getFileStatusLabel(item.change.status, labels, item.change.untracked)}
+          />
+          {!item.change.binary && (
+            <DiffStats
+              additions={stats.additions}
+              deletions={stats.deletions}
+              max={largestChange}
+            />
+          )}
+        </Group>
       </Group>
     );
   };
@@ -551,10 +798,17 @@ function FileTree({
       data={data}
       tree={tree}
       expandOnClick={false}
-      levelOffset="sm"
+      expandOnSpace={false}
+      levelOffset="var(--dfl-level)"
+      style={{ '--dfl-depth': Math.max(depth - 1, 1) } as React.CSSProperties}
       renderNode={renderNode}
       onKeyDown={handleKeyDown}
       aria-label={labels.filesChanged(changes.length)}
+      classNames={{
+        root: classes.tree,
+        node: classes.item,
+        subtree: classes.subtree,
+      }}
     />
   );
 }
