@@ -127,7 +127,7 @@ describe('ChangeLedger', () => {
     expect(row('deploy')).toHaveAttribute('data-undone');
     expect(row('deploy')).toHaveTextContent('Undone');
     expect(onUndoneChange).toHaveBeenLastCalledWith(['merge', 'deploy']);
-    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent('4 changes2 undone');
+    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent('4 changes, 2 undone');
     expect(button).toHaveAccessibleName('Redo: Merged PR 482 Pricing page v2');
     expect(button).toHaveFocus();
 

@@ -93,7 +93,7 @@
   border-radius: var(--ae-change-ledger-row-radius, var(--ae-row-radius));
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
   animation: change-ledger-grow 380ms var(--ae-ease) backwards;
 
   & > :not(.rule) {
@@ -206,13 +206,13 @@
   max-width: 65%;
   font-weight: 500;
   color: var(--ae-fg);
-  transition: color 160ms ease;
+  transition: color 160ms var(--ae-ease);
 }
 
 .target {
   flex: 0 1 auto;
   color: var(--ae-fg-muted);
-  transition: color 160ms ease;
+  transition: color 160ms var(--ae-ease);
 }
 
 .strike {
@@ -263,7 +263,7 @@
 .after {
   flex: 0 1 auto;
   color: var(--ae-fg-muted);
-  transition: color 160ms ease;
+  transition: color 160ms var(--ae-ease);
 }
 
 .row[data-undone] {
@@ -285,6 +285,11 @@
   & .time {
     color: var(--ae-fg-subtle);
   }
+}
+
+.row:is([data-preview], [data-chain]) .before,
+.row[data-undone]:is([data-preview], [data-chain]) :is(.action, .target, .after, .time) {
+  color: var(--ae-fg-muted);
 }
 
 .end {
@@ -331,8 +336,8 @@
   opacity: 0;
   transition:
     opacity 160ms var(--ae-ease),
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color 150ms var(--ae-ease),
+    color 150ms var(--ae-ease);
 
   &:focus-visible {
     opacity: 1;
@@ -353,6 +358,16 @@
 
 .actLabel {
   display: block;
+}
+
+.root .row[data-preview] .act {
+  background-color: alpha(var(--ae-info), 0.05);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: alpha(var(--ae-info), 0.1);
+    }
+  }
 }
 
 .row:is(:focus-within, [data-preview]) {
@@ -397,7 +412,7 @@
 
 .root .panel .skeletonIcon::after,
 .root .panel .skeletonLine::after {
-  background-color: var(--ae-skeleton-bg, var(--ae-border));
+  background-color: var(--ae-skeleton-bg, alpha(var(--ae-fg), 0.12));
 }
 
 .skeletonIcon {
@@ -434,7 +449,6 @@
 @container change-ledger (max-width: 480px) {
   .summary {
     flex-basis: 100%;
-    justify-content: space-between;
     margin-inline-start: 0;
   }
 
