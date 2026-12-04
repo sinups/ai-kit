@@ -39,7 +39,7 @@
   flex: none;
   width: rem(14px);
   height: rem(14px);
-  color: var(--ae-icon-idle);
+  color: var(--ae-reasoning-summary-mark-color, var(--ae-icon-idle));
   stroke-width: var(--ae-icon-stroke);
 }
 
@@ -153,7 +153,7 @@
 
 .rest {
   flex-basis: 0;
-  background-color: var(--ae-reasoning-summary-rest-bg, var(--ae-muted));
+  background-color: var(--ae-reasoning-summary-rest-bg, var(--ae-border));
 }
 
 .grow {
@@ -243,7 +243,10 @@
   height: rem(20px);
   border-radius: var(--ae-row-radius);
   background-color: color-mix(in srgb, var(--reasoning-summary-kind) 14%, transparent);
-  color: var(--reasoning-summary-kind);
+  color: light-dark(
+    var(--reasoning-summary-kind),
+    color-mix(in srgb, var(--reasoning-summary-kind) 70%, var(--mantine-color-white))
+  );
 
   & svg {
     width: rem(13px);
@@ -376,7 +379,8 @@
 .details {
   display: grid;
   gap: rem(6px);
-  padding: rem(2px) rem(8px) rem(8px) calc(var(--ae-tile-size) + rem(16px));
+  padding: rem(2px) rem(8px) rem(8px)
+    var(--ae-reasoning-summary-details-indent, calc(var(--ae-tile-size) + rem(16px)));
 }
 
 .detailsBar {
@@ -546,10 +550,6 @@
   }
 }
 
-.stepSpinner {
-  color: var(--ae-accent);
-}
-
 .barSkeleton {
   height: var(--ae-reasoning-summary-bar-height, rem(6px));
 }
@@ -567,7 +567,11 @@
     gap: rem(8px);
   }
 
-  .stackLogo:nth-child(n + 3) {
+  .sourcesButton {
+    padding-inline-end: rem(2px);
+  }
+
+  .stackLogo:nth-child(n + 2) {
     display: none;
   }
 }
@@ -631,19 +635,12 @@
   --ae-reasoning-summary-stack-offset: rem(-4px);
   --ae-reasoning-summary-list-padding: rem(4px) rem(12px) rem(12px);
   --ae-reasoning-summary-row-height: rem(30px);
-  --ae-reasoning-summary-search-color: light-dark(
-    var(--mantine-color-red-6),
-    var(--mantine-color-red-4)
-  );
-  --ae-reasoning-summary-read-color: light-dark(
-    var(--mantine-color-cyan-6),
-    var(--mantine-color-cyan-4)
-  );
-  --ae-reasoning-summary-analyze-color: light-dark(
-    var(--mantine-color-yellow-6),
-    var(--ae-warning)
-  );
-  --ae-reasoning-summary-plan-color: var(--ae-chart-4);
-  --ae-reasoning-summary-code-color: light-dark(var(--mantine-color-green-6), var(--ae-success));
-  --ae-reasoning-summary-test-color: light-dark(var(--mantine-color-blue-6), var(--ae-info));
+  --ae-reasoning-summary-details-indent: rem(30px);
+  --ae-reasoning-summary-mark-color: var(--ae-accent);
+  --ae-reasoning-summary-search-color: var(--mantine-color-red-6);
+  --ae-reasoning-summary-read-color: var(--mantine-color-cyan-6);
+  --ae-reasoning-summary-analyze-color: var(--mantine-color-yellow-6);
+  --ae-reasoning-summary-plan-color: var(--mantine-color-violet-6);
+  --ae-reasoning-summary-code-color: var(--mantine-color-green-6);
+  --ae-reasoning-summary-test-color: var(--mantine-color-blue-6);
 }

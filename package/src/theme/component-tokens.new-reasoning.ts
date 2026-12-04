@@ -76,6 +76,16 @@ export const NEW_REASONING_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Minimum height of a row in the Sources and Steps lists',
   },
+  'reasoning-summary-details-indent': {
+    component: 'ReasoningSummary',
+    kind: 'length',
+    description: 'Start padding of the details under a model row, so they line up under its name',
+  },
+  'reasoning-summary-mark-color': {
+    component: 'ReasoningSummary',
+    kind: 'color',
+    description: 'Colour of the mark in front of the header of a finished reasoning summary',
+  },
   'reasoning-summary-search-color': {
     component: 'ReasoningSummary',
     kind: 'color',

@@ -327,6 +327,51 @@ describe('ReasoningSummary/ReasoningSummary', () => {
     expect(container.querySelectorAll('[data-dim]')).toHaveLength(0);
   });
 
+  it('does not keep the fade after a tap unpins a kind or closes a model', () => {
+    const matches = jest.spyOn(Element.prototype, 'matches').mockImplementation(function (
+      this: Element,
+      selector: string
+    ) {
+      return selector === ':focus-visible'
+        ? false
+        : Element.prototype.closest.call(this, selector) === this;
+    });
+    try {
+      const { container } = renderCard();
+      const search = screen.getByRole('button', { name: /^Search\s?3/ });
+      act(() => search.focus());
+      expect(container.querySelectorAll('[data-dim]')).toHaveLength(0);
+      fireEvent.click(search);
+      expect(container.querySelectorAll('[data-dim]').length).toBeGreaterThan(0);
+      fireEvent.click(search);
+      expect(search).toHaveAttribute('aria-pressed', 'false');
+      expect(container.querySelectorAll('[data-dim]')).toHaveLength(0);
+
+      const grok = screen.getByRole('button', { name: /^Grok/ });
+      act(() => grok.focus());
+      fireEvent.click(grok);
+      expect(grok).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(grok);
+      expect(grok).toHaveAttribute('aria-expanded', 'false');
+      expect(container.querySelectorAll('[data-dim]')).toHaveLength(0);
+    } finally {
+      matches.mockRestore();
+    }
+  });
+
+  it('turns one spinner only while it reasons, in the header', () => {
+    renderCard({
+      running: true,
+      defaultPanel: 'steps',
+      steps: [...STEPS.slice(0, 2), { id: 'live', kind: 'analyze', running: true }],
+    });
+    const card = screen.getByRole('region');
+    expect(card.querySelectorAll('svg circle + circle')).toHaveLength(1);
+    expect(
+      within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')
+    ).toHaveLength(3);
+  });
+
   it('lights what belongs to a model under the pointer', () => {
     const { container } = renderCard();
     const grok = screen.getByRole('button', { name: /^Grok/ });

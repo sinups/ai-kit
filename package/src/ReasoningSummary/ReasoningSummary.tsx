@@ -163,6 +163,14 @@ function gridColumns(list: Element | null, fallback: number): number {
   return count > 0 ? count : fallback;
 }
 
+function keyboardFocus(node: Element): boolean {
+  try {
+    return node.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
+
 function moveIndex(key: string, index: number, count: number, columns: number): number | null {
   switch (key) {
     case 'ArrowRight':
@@ -285,6 +293,12 @@ export function ReasoningSummary({
   const sourcesId = `${id}-sources`;
   const stepsId = `${id}-steps`;
   const totalSources = Math.max(sources.length, Math.floor(safeNumber(sourceCount)));
+
+  const onFocusHighlight = (next: Highlight) => (event: React.FocusEvent<HTMLElement>) => {
+    if (keyboardFocus(event.currentTarget)) {
+      setHover(next);
+    }
+  };
 
   const onPointer = (next: Highlight) => (event: React.PointerEvent) => {
     if (event.pointerType !== 'touch') {
@@ -440,9 +454,9 @@ export function ReasoningSummary({
                       aria-pressed={isPinned}
                       onKeyDown={onKindsKeyDown}
                       onClick={() => setPinned(isPinned ? null : entry.kind)}
-                      onFocus={() => {
+                      onFocus={(event) => {
                         setKindFocus(index);
-                        setHover({ type: 'kind', id: entry.kind });
+                        onFocusHighlight({ type: 'kind', id: entry.kind })(event);
                       }}
                       onBlur={() => setHover(null)}
                       onPointerEnter={onPointer({ type: 'kind', id: entry.kind })}
@@ -509,9 +523,9 @@ export function ReasoningSummary({
                       effort: effortWord,
                     })}
                     onClick={() => setOpenModel(open ? null : model.id)}
-                    onFocus={() => {
+                    onFocus={(event) => {
                       setModelFocus(index);
-                      setHover({ type: 'model', id: model.id });
+                      onFocusHighlight({ type: 'model', id: model.id })(event);
                     }}
                     onBlur={() => setHover(null)}
                     onPointerEnter={onPointer({ type: 'model', id: model.id })}
@@ -692,9 +706,6 @@ export function ReasoningSummary({
                       </span>
                     )}
                     <span className={classes.stepTime} data-error={step.error || undefined}>
-                      {step.running && !step.error ? (
-                        <Spinner size={12} className={classes.stepSpinner} />
-                      ) : null}
                       {step.error ? labels.failed : time(times[index])}
                     </span>
                   </li>
