@@ -92,6 +92,7 @@ type Motion = 'next' | 'previous' | 'rise';
 
 const STATUS: Record<ApprovalQueueStatus, AgentUiStatus> = {
   loading: 'pending',
+  error: 'error',
   waiting: 'warning',
   running: 'running',
   done: 'success',
@@ -169,7 +170,7 @@ function DecidedRow({
         onClick={() => setOpen((value) => !value)}
       >
         <StatusMark
-          status={decision === 'declined' ? 'cancelled' : 'success'}
+          status={decision === 'declined' ? 'declined' : 'success'}
           className={classes.rowMark}
         />
         <span className={classes.rowTitle} title={title}>
@@ -265,7 +266,7 @@ export const ApprovalQueue = memo(function ApprovalQueue({
       ),
     [sourceItems, own]
   );
-  const summary = summarizeApprovalQueue(items, { live, loading });
+  const summary = summarizeApprovalQueue(items, { live, loading, error: Boolean(error) });
   const { pending, decided } = summary;
 
   const [chosen, setChosen] = useUncontrolled<string | null>({
@@ -373,6 +374,7 @@ export const ApprovalQueue = memo(function ApprovalQueue({
   const status = summary.status;
   const statusLabel = {
     loading: labels.loading,
+    error: labels.failed,
     waiting: labels.waiting,
     running: labels.running,
     done: labels.done,
@@ -380,10 +382,6 @@ export const ApprovalQueue = memo(function ApprovalQueue({
   const layers = Math.min(Math.max(pending.length - 1, 0), 2);
   const holds = current?.holds ?? [];
   const titled = Boolean(current && isTitled(current, cardLabels));
-  const currentRows = useMemo(
-    () => (current ? readApprovalParams(current.params, { schema: current.schema, locale }) : []),
-    [current, locale]
-  );
   const meta: React.ReactNode[] = [];
   if (current && titled) {
     meta.push(
@@ -399,12 +397,17 @@ export const ApprovalQueue = memo(function ApprovalQueue({
     meta.push(<span key="at">{current.at}</span>);
   }
 
+  const failed = status === 'error';
   const stats = [
-    { key: 'waiting', label: labels.waitingStat, value: String(pending.length) },
+    {
+      key: 'waiting',
+      label: labels.waitingStat,
+      value: failed ? labels.unknown : String(pending.length),
+    },
     {
       key: 'decided',
       label: labels.decidedStat,
-      value: labels.decidedOf(decided.length, items.length),
+      value: failed ? labels.unknown : labels.decidedOf(decided.length, items.length),
     },
     { key: 'run', label: labels.runStat, value: getRunSummary(summary, labels) },
   ];
@@ -468,6 +471,8 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                   tool={current.tool}
                   server={current.server}
                   risk={current.risk}
+                  params={current.params}
+                  schema={current.schema}
                   locale={locale}
                   shortcuts={shortcuts}
                   decision={null}
@@ -478,23 +483,10 @@ export const ApprovalQueue = memo(function ApprovalQueue({
                     current.allowAlways === false ? undefined : answer(current, 'always')
                   }
                 >
-                  {(current.reason ||
-                    current.details ||
-                    meta.length > 0 ||
-                    currentRows.length > 0) && (
+                  {(current.reason || current.details || meta.length > 0) && (
                     <div className={classes.cardExtra}>
                       {meta.length > 0 && <div className={classes.meta}>{meta}</div>}
                       {current.reason && <div className={classes.reason}>{current.reason}</div>}
-                      {currentRows.length > 0 && (
-                        <dl className={classes.cardParams}>
-                          {currentRows.map((row) => (
-                            <React.Fragment key={row.path}>
-                              <dt className={classes.paramName}>{row.label}</dt>
-                              <dd className={classes.paramValue}>{row.value}</dd>
-                            </React.Fragment>
-                          ))}
-                        </dl>
-                      )}
                       {current.details}
                     </div>
                   )}

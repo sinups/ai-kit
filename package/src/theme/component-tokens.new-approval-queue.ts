@@ -100,6 +100,17 @@ export const NEW_APPROVAL_QUEUE_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding of the head of a decided request row in an approval queue',
   },
+  'approval-queue-row-title-weight': {
+    component: 'ApprovalQueue',
+    kind: 'number',
+    description: 'Font weight of the title of a decided request row in an approval queue',
+  },
+  'approval-queue-decided-offset': {
+    component: 'ApprovalQueue',
+    kind: 'length',
+    description:
+      'Extra offset above the Decided list of an approval queue, negative to pull it closer to the stack',
+  },
   'approval-queue-stats-padding': {
     component: 'ApprovalQueue',
     kind: 'length',
@@ -128,8 +139,6 @@ export const NEW_APPROVAL_QUEUE_TOKEN_FILES: AeComponentTokenFiles = {
       'empty-icon-gap',
       'status-mark-success-fill',
       'status-mark-success-color',
-      'tool-approval-params-font-size',
-      'tool-approval-params-line-height',
     ],
   },
 };

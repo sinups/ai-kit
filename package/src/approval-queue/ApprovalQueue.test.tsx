@@ -62,6 +62,13 @@ describe('approval-queue/summarizeApprovalQueue', () => {
     expect(summarizeApprovalQueue(done, {}).status).toBe('done');
     expect(summarizeApprovalQueue(done, { loading: true }).status).toBe('loading');
   });
+
+  it('never reads Done or Nothing waits on you when the requests could not be loaded', () => {
+    const summary = summarizeApprovalQueue([], { error: true });
+    expect(summary.status).toBe('error');
+    expect(getRunSummary(summary, DEFAULT_APPROVAL_QUEUE_LABELS)).toBe('–');
+    expect(summarizeApprovalQueue([], { error: true, loading: true }).status).toBe('loading');
+  });
 });
 
 describe('approval-queue/provider', () => {
@@ -176,7 +183,7 @@ describe('approval-queue/ApprovalQueue', () => {
     expect(screen.getByRole('group', { name: 'Coder asks for Edit' })).toBeInTheDocument();
   });
 
-  it('heads the card with the title as written and puts the meta and the reason before the arguments', () => {
+  it('heads the card with the title as written and lets the card list the arguments before the meta and the reason', () => {
     render(
       <ApprovalQueue
         items={[
@@ -191,8 +198,12 @@ describe('approval-queue/ApprovalQueue', () => {
     );
     const card = screen.getByRole('group', { name: 'Ask {tool} for {agent}' });
     const text = card.textContent ?? '';
-    const order = ['Coder', 'Changes what customers pay from Monday', 'src/billing/pricing.ts'].map(
+    const order = ['src/billing/pricing.ts', 'Coder', 'Changes what customers pay from Monday'].map(
       (part) => text.indexOf(part)
+    );
+    expect(within(card).getByRole('button', { name: 'Arguments of the call' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
     );
     expect(order.every((position) => position >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -306,6 +317,10 @@ describe('approval-queue/ApprovalQueue', () => {
       <ApprovalQueue items={items} error="Could not load the approvals" onRetry={onRetry} />
     );
     expect(screen.getByText('Could not load the approvals')).toBeInTheDocument();
+    expect(screen.getByText('Not loaded')).toBeInTheDocument();
+    expect(screen.queryByText('Done')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nothing waits on you')).not.toBeInTheDocument();
+    expect(screen.getAllByText('–')).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: /Retry/ }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });

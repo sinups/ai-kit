@@ -51,6 +51,10 @@ export interface ApprovalQueueLabels {
   running: string;
   /** Status of a finished run with nothing open, `Done` by default */
   done: string;
+  /** Status when the requests could not be loaded, `Not loaded` by default */
+  failed: string;
+  /** Value of every counter when the requests could not be loaded, `–` by default */
+  unknown: string;
   /** Counter of open requests, `Waiting on you` by default */
   waitingStat: string;
   /** Counter of decided requests, `Decided` by default */
@@ -110,6 +114,8 @@ export const DEFAULT_APPROVAL_QUEUE_LABELS: ApprovalQueueLabels = {
   waiting: 'Waiting on you',
   running: 'Running',
   done: 'Done',
+  failed: 'Not loaded',
+  unknown: '–',
   waitingStat: 'Waiting on you',
   decidedStat: 'Decided',
   runStat: 'Run',
@@ -141,7 +147,7 @@ export const DEFAULT_APPROVAL_QUEUE_LABELS: ApprovalQueueLabels = {
   loading: 'Loading approvals',
 };
 
-export type ApprovalQueueStatus = 'loading' | 'waiting' | 'running' | 'done';
+export type ApprovalQueueStatus = 'loading' | 'error' | 'waiting' | 'running' | 'done';
 
 export type ApprovalQueueSummary = {
   pending: ApprovalQueueItem[];
@@ -164,7 +170,7 @@ export function getOutcomeLabel(decision: ApprovalQueueDecision, labels: Approva
 /** Open requests in the order they came up, decided ones newest first, and the totals of the header */
 export function summarizeApprovalQueue(
   items: ApprovalQueueItem[],
-  options: { live?: boolean; loading?: boolean } = {}
+  options: { live?: boolean; loading?: boolean; error?: boolean } = {}
 ): ApprovalQueueSummary {
   const pending = items.filter((item) => !item.decision);
   const decided = items.filter((item) => item.decision).reverse();
@@ -173,6 +179,9 @@ export function summarizeApprovalQueue(
   if (pending.length > 0) {
     status = 'waiting';
   }
+  if (options.error) {
+    status = 'error';
+  }
   if (options.loading) {
     status = 'loading';
   }
@@ -180,6 +189,9 @@ export function summarizeApprovalQueue(
 }
 
 export function getRunSummary(summary: ApprovalQueueSummary, labels: ApprovalQueueLabels) {
+  if (summary.status === 'error') {
+    return labels.unknown;
+  }
   if (summary.pending.length > 0) {
     return summary.held > 0
       ? labels.runHeld(summary.held, summary.pending.length)
