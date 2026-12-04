@@ -35,6 +35,12 @@ import { renderConfirmDialogPreview } from "@/app/components/previews/units/conf
 import { renderDiffFileListPreview } from "@/app/components/previews/units/diff-file-list";
 import { renderCompactBoundaryPreview } from "@/app/components/previews/units/compact-boundary";
 import { renderIdleReturnPreview } from "@/app/components/previews/units/idle-return";
+import { renderNewLedgerPreview } from "@/app/components/previews/units/new-ledger";
+import { renderNewApprovalQueuePreview } from "@/app/components/previews/units/new-approval-queue";
+import { renderNewResearchPreview } from "@/app/components/previews/units/new-research";
+import { renderNewSourcesPreview } from "@/app/components/previews/units/new-sources";
+import { renderNewCompactionPreview } from "@/app/components/previews/units/new-compaction";
+import { renderNewReasoningPreview } from "@/app/components/previews/units/new-reasoning";
 import { renderFamSettingsPreview } from "@/app/components/previews/units/fam-settings";
 import { renderFamDiffPreview } from "@/app/components/previews/units/fam-diff";
 import { renderFamSessionsPreview } from "@/app/components/previews/units/fam-sessions";
@@ -99,6 +105,12 @@ const UNIT_PREVIEWS: ((previewId: string) => ReactNode | undefined)[] = [
   renderFamSessionsPreview,
   renderFamDiffPreview,
   renderFamSettingsPreview,
+  renderNewReasoningPreview,
+  renderNewCompactionPreview,
+  renderNewSourcesPreview,
+  renderNewResearchPreview,
+  renderNewApprovalQueuePreview,
+  renderNewLedgerPreview,
 ];
 
 export function renderUnitPreview(previewId: string): ReactNode | undefined {

@@ -21,6 +21,12 @@ import { THINKING_COMPONENT_TOKENS } from './component-tokens.thinking';
 import { MODEL_PICKER_COMPONENT_TOKENS } from './component-tokens.model-picker';
 import { MARKDOWN_COMPONENT_TOKENS } from './component-tokens.markdown';
 import { WIZARD_COMPONENT_TOKENS } from './component-tokens.wizard';
+import { NEW_LEDGER_COMPONENT_TOKENS } from './component-tokens.new-ledger';
+import { NEW_APPROVAL_QUEUE_COMPONENT_TOKENS } from './component-tokens.new-approval-queue';
+import { NEW_RESEARCH_COMPONENT_TOKENS } from './component-tokens.new-research';
+import { NEW_SOURCES_COMPONENT_TOKENS } from './component-tokens.new-sources';
+import { NEW_COMPACTION_COMPONENT_TOKENS } from './component-tokens.new-compaction';
+import { NEW_REASONING_COMPONENT_TOKENS } from './component-tokens.new-reasoning';
 import { FAM_SETTINGS_COMPONENT_TOKENS } from './component-tokens.fam-settings';
 import { FAM_DIFF_COMPONENT_TOKENS } from './component-tokens.fam-diff';
 import { FAM_SESSIONS_COMPONENT_TOKENS } from './component-tokens.fam-sessions';
@@ -391,6 +397,12 @@ export const AE_COMPONENT_TOKENS = {
   ...MODEL_PICKER_COMPONENT_TOKENS,
   ...MARKDOWN_COMPONENT_TOKENS,
   ...WIZARD_COMPONENT_TOKENS,
+  ...NEW_LEDGER_COMPONENT_TOKENS,
+  ...NEW_APPROVAL_QUEUE_COMPONENT_TOKENS,
+  ...NEW_RESEARCH_COMPONENT_TOKENS,
+  ...NEW_SOURCES_COMPONENT_TOKENS,
+  ...NEW_COMPACTION_COMPONENT_TOKENS,
+  ...NEW_REASONING_COMPONENT_TOKENS,
   ...FAM_SETTINGS_COMPONENT_TOKENS,
   ...FAM_DIFF_COMPONENT_TOKENS,
   ...FAM_SESSIONS_COMPONENT_TOKENS,

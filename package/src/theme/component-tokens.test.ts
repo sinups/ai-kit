@@ -26,6 +26,12 @@ import { THINKING_TOKEN_FILES } from './component-tokens.thinking';
 import { MODEL_PICKER_TOKEN_FILES } from './component-tokens.model-picker';
 import { MARKDOWN_TOKEN_FILES } from './component-tokens.markdown';
 import { WIZARD_TOKEN_FILES } from './component-tokens.wizard';
+import { NEW_LEDGER_TOKEN_FILES } from './component-tokens.new-ledger';
+import { NEW_APPROVAL_QUEUE_TOKEN_FILES } from './component-tokens.new-approval-queue';
+import { NEW_RESEARCH_TOKEN_FILES } from './component-tokens.new-research';
+import { NEW_SOURCES_TOKEN_FILES } from './component-tokens.new-sources';
+import { NEW_COMPACTION_TOKEN_FILES } from './component-tokens.new-compaction';
+import { NEW_REASONING_TOKEN_FILES } from './component-tokens.new-reasoning';
 import { FAM_SETTINGS_TOKEN_FILES } from './component-tokens.fam-settings';
 import { FAM_DIFF_TOKEN_FILES } from './component-tokens.fam-diff';
 import { FAM_SESSIONS_TOKEN_FILES } from './component-tokens.fam-sessions';
@@ -130,6 +136,12 @@ const FILES: AeComponentTokenFiles = {
   ...MODEL_PICKER_TOKEN_FILES,
   ...MARKDOWN_TOKEN_FILES,
   ...WIZARD_TOKEN_FILES,
+  ...NEW_LEDGER_TOKEN_FILES,
+  ...NEW_APPROVAL_QUEUE_TOKEN_FILES,
+  ...NEW_RESEARCH_TOKEN_FILES,
+  ...NEW_SOURCES_TOKEN_FILES,
+  ...NEW_COMPACTION_TOKEN_FILES,
+  ...NEW_REASONING_TOKEN_FILES,
   ...FAM_SETTINGS_TOKEN_FILES,
   ...FAM_DIFF_TOKEN_FILES,
   ...FAM_SESSIONS_TOKEN_FILES,

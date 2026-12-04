@@ -34,6 +34,12 @@ import * as confirmDialog from "@/app/data/units/confirm-dialog";
 import * as diffFileList from "@/app/data/units/diff-file-list";
 import * as compactBoundary from "@/app/data/units/compact-boundary";
 import * as idleReturn from "@/app/data/units/idle-return";
+import * as newLedger from "@/app/data/units/new-ledger";
+import * as newApprovalQueue from "@/app/data/units/new-approval-queue";
+import * as newResearch from "@/app/data/units/new-research";
+import * as newSources from "@/app/data/units/new-sources";
+import * as newCompaction from "@/app/data/units/new-compaction";
+import * as newReasoning from "@/app/data/units/new-reasoning";
 import * as famSettings from "@/app/data/units/fam-settings";
 import * as famDiff from "@/app/data/units/fam-diff";
 import * as famSessions from "@/app/data/units/fam-sessions";
@@ -99,6 +105,12 @@ export const UNITS: UnitData[] = [
   famSessions,
   famDiff,
   famSettings,
+  newReasoning,
+  newCompaction,
+  newSources,
+  newResearch,
+  newApprovalQueue,
+  newLedger,
 ];
 
 export const UNIT_DOCS = UNITS.flatMap((unit) => unit.docs);
