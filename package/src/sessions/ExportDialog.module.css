@@ -33,9 +33,16 @@
   }
 }
 
+.actions > * {
+  @media (max-width: 36em) {
+    flex: var(--ae-export-dialog-narrow-action-flex, 0 1 auto);
+  }
+}
+
 :global(.ae-look-modern) {
   --ae-export-dialog-label-font-size: var(--ae-eyebrow-font-size);
   --ae-export-dialog-label-line-height: var(--ae-line-height-xs);
   --ae-export-dialog-preview-radius: var(--ae-field-radius);
   --ae-export-dialog-preview-edge: inset 0 0 0 rem(0.5px) var(--ae-chip-edge);
+  --ae-export-dialog-narrow-action-flex: 1 1 0;
 }

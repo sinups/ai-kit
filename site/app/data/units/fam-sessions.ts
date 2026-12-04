@@ -258,14 +258,14 @@ export const guides: UnitGuides = {
       'A list of sessions – use `SessionList`',
     ],
     accessibility: [
-      'The title is a heading; the stats are plain text and read without their icons',
+      'The title is a heading; the stats are plain text and read without their icons, and the Modern middle dot between them is silent for screen readers',
       'While loading, the skeleton container has `aria-busy`; an error is an `Alert` with a Retry button',
       'Messages render through `MessageList`, so they keep the same structure as the live chat',
     ],
     motion: ['No motion of its own; the skeleton pulse stops with `prefers-reduced-motion`'],
     responsive: [
       'Below 26rem of its own width the Resume and Export buttons move under the title, which keeps the full width',
-      'Stats wrap onto more lines in a narrow pane',
+      'Stats wrap onto more lines in a narrow pane; in the Modern look the wrapped lines sit 2px apart (`--ae-session-preview-meta-row-gap`)',
       'Colors, radius and density follow the nearest `AiKitProvider`, in light and dark',
     ],
     notesForAi: [
@@ -293,6 +293,10 @@ export const guides: UnitGuides = {
       'A Mantine `Modal` with focus trapped inside and the title as its accessible name',
       'The format control is labelled by `labels.format`; the preview is a focusable `region` labelled by `labels.preview`',
       'The Copy button changes its text to "Copied" after copying, not only its icon',
+    ],
+    responsive: [
+      'Below 36em the dialog opens full screen; in the Modern look Copy and Download then share the button row equally (`--ae-export-dialog-narrow-action-flex`), in the Default look they stay at the right',
+      'The preview keeps `previewHeight` (320 by default) and scrolls inside',
     ],
   },
   TaskElapsed: {
@@ -322,12 +326,12 @@ export const changelog: UnitChangelog = {
     {
       name: 'SessionPreview',
       description:
-        'Modern look: 16px padding, stats separated by a faint middle dot at the end of each stat (a wrapped line does not start with a dot) without icons, tabular digits. In both looks: below 26rem the buttons move under the title instead of squeezing it to a narrow column; a negative `maxMessages` renders no messages instead of all but the last',
+        'Modern look: 16px padding, stats separated by a faint middle dot at the end of each stat (a wrapped line does not start with a dot, screen readers skip the dot) without icons, tabular digits, wrapped stat lines 2px apart. In both looks: below 26rem the buttons move under the title instead of squeezing it to a narrow column; a negative `maxMessages` renders no messages instead of all but the last',
     },
     {
       name: 'ExportDialog',
       description:
-        'Modern look: the Preview label is an uppercase eyebrow and the preview sits in an 8px well with a hairline edge. In both looks: the scrolling preview is a focusable labelled region, so it can be reached and scrolled with the keyboard',
+        'Modern look: the Preview label is an uppercase eyebrow and the preview sits in an 8px well with a hairline edge; on a full-screen narrow dialog Copy and Download share the row. In both looks: the scrolling preview is a focusable labelled region, so it can be reached and scrolled with the keyboard',
     },
   ],
   components: ['SessionList', 'SessionPreview', 'ExportDialog'],
@@ -335,6 +339,8 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   'SessionList/on-demand': '620px',
+  'session-preview': '700px',
+  'SessionPreview/basic': '700px',
   'SessionPreview/states': '620px',
   'SessionPreview/narrow': '720px',
 };

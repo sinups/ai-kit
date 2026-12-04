@@ -20,6 +20,10 @@
   }
 }
 
+.head .meta {
+  row-gap: var(--ae-session-preview-meta-row-gap, var(--group-gap));
+}
+
 .metaItem {
   font-variant-numeric: var(--ae-session-preview-meta-numeric, normal);
 
@@ -28,6 +32,11 @@
     margin-inline-start: var(--mantine-spacing-xs);
     color: var(--ae-fg-faint);
   }
+}
+
+.metaGroup {
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
 }
 
 .metaGroup:not(:last-child)::after {
@@ -45,7 +54,8 @@
 
 :global(.ae-look-modern) {
   --ae-session-preview-padding: var(--mantine-spacing-lg);
-  --ae-session-preview-meta-separator: '·';
+  --ae-session-preview-meta-separator: '·' / '';
   --ae-session-preview-meta-icon-display: none;
   --ae-session-preview-meta-numeric: tabular-nums;
+  --ae-session-preview-meta-row-gap: var(--ae-space-3xs);
 }

@@ -40,17 +40,8 @@
   }
 }
 
-.item [aria-haspopup][aria-haspopup] {
+.item [aria-haspopup] {
   opacity: 0;
-  transition:
-    background-color 150ms var(--ae-control-ease, ease),
-    color 150ms var(--ae-control-ease, ease),
-    box-shadow 150ms var(--ae-control-ease, ease),
-    opacity var(--ae-session-list-actions-duration, 0ms) var(--ae-ease);
-
-  @media (prefers-reduced-motion: reduce) {
-    transition-property: background-color, color, box-shadow;
-  }
 }
 
 .item:focus-within [aria-haspopup],
@@ -58,25 +49,32 @@
 [aria-selected='true'] > .item [aria-haspopup],
 :focus-visible > .item [aria-haspopup] {
   opacity: 1;
+  animation: session-list-actions-in var(--ae-session-list-actions-duration, 0ms) var(--ae-ease);
 }
 
 @media (hover: hover) {
   .item:hover [aria-haspopup] {
     opacity: 1;
-  }
-}
-
-@starting-style {
-  .item:hover [aria-haspopup],
-  .item:focus-within [aria-haspopup],
-  :focus-visible > .item [aria-haspopup] {
-    opacity: 0;
+    animation: session-list-actions-in var(--ae-session-list-actions-duration, 0ms) var(--ae-ease);
   }
 }
 
 @media (pointer: coarse) {
   .item [aria-haspopup][aria-haspopup] {
     opacity: 1;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item [aria-haspopup][aria-haspopup] {
+    animation: none;
+  }
+}
+
+@keyframes session-list-actions-in {
+  from {
+    opacity: 0;
   }
 }
 

@@ -28,6 +28,11 @@ export const FAM_SESSIONS_COMPONENT_TOKENS = {
     description:
       'Content drawn between the stats of a session preview, a quoted string such as a middle dot',
   },
+  'session-preview-meta-row-gap': {
+    component: 'SessionPreview',
+    kind: 'length',
+    description: 'Gap between wrapped lines of the stats of a session preview',
+  },
   'session-preview-meta-icon-display': {
     component: 'SessionPreview',
     kind: 'other',
@@ -59,6 +64,12 @@ export const FAM_SESSIONS_COMPONENT_TOKENS = {
     component: 'ExportDialog',
     kind: 'shadow',
     description: 'Inset shadow that draws the edge of the export preview well',
+  },
+  'export-dialog-narrow-action-flex': {
+    component: 'ExportDialog',
+    kind: 'other',
+    description:
+      'Flex of the Copy and Download buttons on a screen narrower than 36em, 1 1 0 splits the row between them',
   },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 

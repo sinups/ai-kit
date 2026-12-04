@@ -162,7 +162,7 @@ export const SessionPreview = memo(function SessionPreview({
             </Group>
           )}
         </Group>
-        <Group gap="xs" c="dimmed">
+        <Group gap="xs" c="dimmed" className={classes.meta}>
           <Text size="xs" className={classes.metaItem}>
             {text.updated(formatRelativeTime(session.updatedAt, now ?? new Date(), locale))}
           </Text>

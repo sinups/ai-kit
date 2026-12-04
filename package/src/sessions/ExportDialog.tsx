@@ -151,7 +151,7 @@ function ExportDialogBody({
           </Code>
         </ScrollArea.Autosize>
       </Stack>
-      <Group justify="flex-end" gap="xs">
+      <Group justify="flex-end" gap="xs" className={classes.actions}>
         <CopyButton value={result.content}>
           {({ copied, copy }) => (
             <Button
