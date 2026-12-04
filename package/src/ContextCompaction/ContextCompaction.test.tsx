@@ -201,6 +201,11 @@ describe('ContextCompaction', () => {
     expect(summary).toHaveFocus();
     expect(screen.queryByText('10 entries in one summary')).not.toBeInTheDocument();
 
+    await user.hover(summary);
+    expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
+    await user.unhover(summary);
+    expect(screen.queryByText('10 entries in one summary')).not.toBeInTheDocument();
+
     await user.keyboard('{ArrowDown}{ArrowUp}');
     expect(await screen.findByText('10 entries in one summary')).toBeInTheDocument();
   });

@@ -257,6 +257,7 @@ export const ContextCompaction = memo(function ContextCompaction({
   const [previousCompacting, setPreviousCompacting] = useState(compacting.length);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [dismissedId, setDismissedId] = useState<string | null>(null);
@@ -265,6 +266,7 @@ export const ContextCompaction = memo(function ContextCompaction({
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
   const viewportRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
+  const pointerFocus = useRef(false);
 
   if (initialIds.current === null && !loading && entries.length > 0) {
     initialIds.current = new Set(entries.map((entry) => entry.id));
@@ -320,7 +322,7 @@ export const ContextCompaction = memo(function ContextCompaction({
   const currentEntry = current === -1 ? null : entries[current];
   const linkedId = hoverId ?? (focused ? (currentEntry?.id ?? null) : null);
   const focusedSummaryId =
-    focused && currentEntry?.kind === 'summary' && currentEntry.folded?.length
+    focused && keyboardFocus && currentEntry?.kind === 'summary' && currentEntry.folded?.length
       ? currentEntry.id
       : null;
   const peekId = hoverId ?? focusedSummaryId;
@@ -434,6 +436,8 @@ export const ContextCompaction = memo(function ContextCompaction({
         onFocus={() => {
           setActiveIndex(index);
           setFocused(true);
+          setKeyboardFocus(!pointerFocus.current);
+          pointerFocus.current = false;
           if (dismissedId !== entry.id) {
             setDismissedId(null);
           }
@@ -446,9 +450,17 @@ export const ContextCompaction = memo(function ContextCompaction({
         onPointerLeave={(event) => {
           if (event.pointerType !== 'touch') {
             setHoverId(null);
+            if (dismissedId === entry.id) {
+              setDismissedId(null);
+            }
           }
         }}
+        onPointerDown={() => {
+          pointerFocus.current = true;
+          setKeyboardFocus(false);
+        }}
         onClick={() => {
+          pointerFocus.current = false;
           if (hasCard) {
             togglePinned(entry.id, index);
           }
@@ -614,12 +626,13 @@ export const ContextCompaction = memo(function ContextCompaction({
         </span>
       </div>
 
-      <ScrollArea
+      <ScrollArea.Autosize
         className={classes.scroll}
         classNames={{ content: classes.scrollContent }}
         viewportRef={viewportRef}
         scrollbars="y"
         type="auto"
+        overscrollBehavior="contain"
         style={{ '--context-compaction-rows': rows } as React.CSSProperties}
         onScrollPositionChange={({ y }) => {
           const viewport = viewportRef.current;
@@ -653,7 +666,7 @@ export const ContextCompaction = memo(function ContextCompaction({
             ))}
           </div>
         )}
-      </ScrollArea>
+      </ScrollArea.Autosize>
     </>
   );
 

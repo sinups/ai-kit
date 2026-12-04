@@ -173,9 +173,8 @@
 }
 
 .scroll {
-  height: calc(var(--context-compaction-rows) * var(--context-compaction-row-height));
+  max-height: calc(var(--context-compaction-rows) * var(--context-compaction-row-height));
   margin-inline: calc(-1 * rem(8px));
-  overscroll-behavior: contain;
 
   .root:not([data-with-card]) & {
     margin-inline: 0;
@@ -470,7 +469,8 @@
 
 @container (max-width: 25rem) {
   .was,
-  .legend {
+  .legend,
+  .root:is([data-compacting], [data-over]) .header .model {
     display: none;
   }
 }
