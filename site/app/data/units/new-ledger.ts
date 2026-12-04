@@ -229,7 +229,7 @@ export const heights: UnitHeights = {
   'ChangeLedger/live': '600px',
   'ChangeLedger/chain': '650px',
   'ChangeLedger/controlled': '470px',
-  'ChangeLedger/states': '380px',
+  'ChangeLedger/states': '410px',
   'ChangeLedger/narrow': '490px',
   'ChangeLedger/read-only': '580px',
 };

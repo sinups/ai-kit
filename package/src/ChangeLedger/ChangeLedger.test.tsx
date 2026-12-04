@@ -178,6 +178,24 @@ describe('ChangeLedger', () => {
     expect(row('deploy')).not.toHaveAttribute('data-undone');
   });
 
+  it('reads the summary with the separator from labels', () => {
+    render(
+      <ChangeLedger
+        entries={ENTRIES}
+        now={NOW}
+        defaultUndone={['coupon']}
+        labels={{
+          changes: (count) => `${count}件の変更`,
+          undoneCount: (count) => `${count}件を取り消し`,
+          summarySeparator: '、',
+        }}
+      />
+    );
+    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent(
+      '4件の変更、1件を取り消し'
+    );
+  });
+
   it('keeps the row and shows the error when undo fails', async () => {
     const onUndo = jest.fn().mockRejectedValue(new Error('Stripe is not reachable'));
     render(<ChangeLedger entries={ENTRIES} now={NOW} onUndo={onUndo} />);

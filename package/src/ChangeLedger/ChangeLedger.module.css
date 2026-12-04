@@ -362,6 +362,7 @@
 
 .root .row[data-preview] .act {
   background-color: alpha(var(--ae-info), 0.05);
+  color: var(--ae-fg);
 
   @media (hover: hover) {
     &:hover {
@@ -474,10 +475,16 @@
   .root .act {
     width: calc(var(--ae-control-height-xs) + var(--ae-space-2xs));
     padding-inline: 0;
+    color: var(--ae-fg);
   }
 
   .actSection {
     margin-inline: 0;
+
+    & svg {
+      width: rem(16px);
+      height: rem(16px);
+    }
   }
 
   .actLabel {

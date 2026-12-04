@@ -31,6 +31,8 @@ export interface ChangeLedgerLabels {
   changes: (count: number) => string;
   /** Number of undone changes in the header, `1 undone` by default */
   undoneCount: (count: number) => string;
+  /** Read between the two counts of the header, `, ` by default */
+  summarySeparator: string;
   /** Undo button */
   undo: string;
   /** Redo button */
@@ -63,6 +65,7 @@ export const DEFAULT_CHANGE_LEDGER_LABELS: ChangeLedgerLabels = {
   title: 'Ledger',
   changes: (count) => `${count} ${count === 1 ? 'change' : 'changes'}`,
   undoneCount: (count) => `${count} undone`,
+  summarySeparator: ', ',
   undo: 'Undo',
   redo: 'Redo',
   undone: 'Undone',

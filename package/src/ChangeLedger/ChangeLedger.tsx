@@ -409,7 +409,7 @@ export const ChangeLedger = memo(function ChangeLedger({
             <span>{emphasizeCount(labels.changes(sorted.length), sorted.length)}</span>
             {undoneCount > 0 && (
               <span key="undone" className={classes.undoneCount}>
-                <VisuallyHidden component="span">, </VisuallyHidden>
+                <VisuallyHidden component="span">{labels.summarySeparator}</VisuallyHidden>
                 {emphasizeCount(labels.undoneCount(undoneCount), undoneCount)}
               </span>
             )}
