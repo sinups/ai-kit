@@ -221,9 +221,15 @@
 }
 
 .failed {
-  padding: 0;
+  align-items: flex-start;
+  padding: calc((var(--ae-control-height-sm) - var(--ae-line-height-sm)) / 2) 0;
   color: var(--ae-danger);
   overflow-wrap: anywhere;
+
+  & > :first-child {
+    flex-shrink: 0;
+    margin-top: calc((var(--ae-line-height-sm) - rem(14px)) / 2);
+  }
 }
 
 @keyframes comments-panel-swap {
@@ -274,9 +280,21 @@
   padding: var(--ae-comments-panel-footer-padding, rem(6px) rem(10px) rem(6px) rem(12px));
 }
 
-@container comments-panel (max-width: 340px) {
+.root .footer .send:is(:disabled, [data-disabled]):not([data-loading]) {
+  background: var(
+    --ae-comments-panel-send-idle-bg,
+    var(--ae-comment-send-idle-bg, alpha(var(--ae-fg), 0.06))
+  );
+  color: var(
+    --ae-comments-panel-send-idle-color,
+    var(--ae-comment-send-idle-color, var(--ae-icon-idle))
+  );
+}
+
+@container comments-panel (max-width: 260px) {
   .list {
     --ae-comment-indent: 0;
+    --ae-comments-panel-run-offset: 0;
   }
 }
 
@@ -293,9 +311,10 @@
   --ae-comments-panel-actions-gap: rem(10px);
   --ae-comments-panel-applied-padding: 0 rem(10px) 0 rem(8px);
   --ae-comments-panel-applied-bg: alpha(var(--ae-success), 0.08);
-  --ae-comments-panel-resolved-bg: alpha(var(--ae-success), 0.1);
   --ae-comments-panel-footer-padding: rem(8px) rem(8px) rem(8px) rem(16px);
   --ae-comments-panel-list-max-height: rem(260px);
   --ae-comments-panel-count-active-bg: var(--ae-tool-bg);
   --ae-comments-panel-run-offset: 0;
+  --ae-comments-panel-send-idle-bg: alpha(var(--ae-fg), 0.26);
+  --ae-comments-panel-send-idle-color: var(--ae-tool-bg);
 }

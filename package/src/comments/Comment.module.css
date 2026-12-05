@@ -98,7 +98,7 @@
   }
 
   @media (pointer: coarse) {
-    font-size: rem(16px);
+    font-size: var(--ae-font-size-md);
   }
 }
 

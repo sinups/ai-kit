@@ -258,7 +258,7 @@ export const guides: UnitGuides = {
       "The thread is a `section` named by its title; the messages are an ordered list; every time is a `time` element with the full date in `title`",
       "A status line with details is a button with `aria-expanded` and `aria-controls`; closed details are `inert` and hidden from screen readers. Closed, its name is `Show details: Edit completed`",
       "New messages are announced once in a polite live region – `Atlas is thinking`, then `Atlas replied` – instead of making the whole list live",
-      "The reply field is named by `labels.field`; a failed send shows an `alert` line and keeps the text",
+      "The reply field is named by `labels.field`; a failed send shows an `alert` line and keeps the text; Send returns focus to the field, so a click on Send does not drop focus to the page",
       "Times, counts, details and placeholders use `--ae-fg-muted` and keep 4.5:1 in both looks and schemes (affectUI draws times at 27%)",
       "Forced colours draw the card with a real border",
     ],
@@ -271,9 +271,10 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "Fills its container up to `--ae-comment-thread-max-width` (420px); the messages scroll inside after `--ae-comment-thread-body-max-height` (320px)",
+      "In Modern a card with messages keeps a fixed height (`--ae-comment-thread-height`, 381px as in affectUI): the messages scroll inside and the field stays at the bottom, so the card does not jump when an answer arrives; loading, error and empty keep their own height",
       "The 28px indent under the name stays down to 360px screens; only a container narrower than 260px lines the text, details and status lines up with the avatar",
       "Long names end in … with the full name on hover; long words and links wrap",
-      "Touch screens get 40px status lines, close and send buttons, and a 16px field so the page does not zoom",
+      "Touch screens get 40px status lines, close and send buttons, and the field takes the kit's touch text size (`--ae-font-size-md`) as every other kit field",
     ],
     notesForAi: [
       "The component does not add messages: append the reply in `onReply` and, when the assistant is asked, add its message with `pending: true` and replace it with the answer when your request returns – do not fake it with timers",
@@ -308,6 +309,7 @@ export const guides: UnitGuides = {
       "The panel is a `section` named by its title; the filters are a radio group named `Filter comments`, and Edits reads its count – `Edits, 2 edits to run`",
       "Sort is a menu of radio items; resolve is a toggle button with `aria-pressed`, named Resolve comment or Reopen comment",
       "Running… keeps the button focusable with `aria-disabled`; Edit applied, Edit failed and comments from other people are announced once in a polite live region",
+      "Focus never falls to the page: when Run edit settles it moves to Undo or Retry (or to the Edit applied / Edit failed line when there is no button), Undo hands it back to Run edit, Send returns it to the comment field, and Show all moves it to the All filter",
       "A resolved comment recedes as in affectUI, without a strikethrough, but its name and text turn `--ae-fg-muted` (4.5:1) instead of fading with opacity; only the avatar fades (`--ae-comment-muted-avatar-opacity`)",
       "The resolve button is hidden until the row is hovered or focused only on devices that hover; touch screens always show it",
       "Forced colours draw the card with a real border",
@@ -322,9 +324,9 @@ export const guides: UnitGuides = {
     responsive: [
       "Fills its container; set `--ae-comments-panel-max-width` or wrap it to keep a sidebar width",
       "The list scrolls inside after `--ae-comments-panel-list-max-height` (360px in Default, 260px in Modern as in affectUI); header, filters and the field stay",
-      "Narrower than 340px the text and the edit actions lose their 28px indent",
+      "The 28px indent under the name stays down to 360px screens; only a container narrower than 260px lines the text and the edit actions up with the avatar",
       "Edit actions wrap under each other when the row is narrow; long names end in …",
-      "Touch screens get 40px buttons, the resolve button always shown and a 16px field",
+      "Touch screens get 40px buttons, the resolve button always shown and the field at the kit's touch text size (`--ae-font-size-md`)",
     ],
     notesForAi: [
       "Wire `onRunEdit` to the real edit and return its promise – the panel shows Running…, then Edit applied or Edit failed with `error.message`. If the edit runs elsewhere (a queue, another tab), set `editStatus` and `editError` on the comment instead",

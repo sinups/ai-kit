@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActionIcon, Avatar, Text, Textarea } from '@mantine/core';
 import { IconArrowUp } from '@tabler/icons-react';
 import { AgentAvatar } from '../agents/AgentAvatar/AgentAvatar';
 import { CommandChip } from '../message-actions/CommandChip/CommandChip';
+import { cx } from '../utils/cx';
 import {
   authorName,
   parseCommentText,
@@ -104,6 +105,7 @@ export function CommentComposer({
   sendLabel,
   failedLabel,
   author,
+  sendClassName,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -113,7 +115,9 @@ export function CommentComposer({
   sendLabel: string;
   failedLabel: string;
   author?: CommentAuthor;
+  sendClassName?: string;
 }) {
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const text = value.trim();
@@ -125,6 +129,7 @@ export function CommentComposer({
     const draft = value;
     setFailed(false);
     onChange('');
+    fieldRef.current?.focus();
     let result: void | Promise<unknown>;
     try {
       result = onSubmit(text);
@@ -157,6 +162,7 @@ export function CommentComposer({
       >
         {author && <CommentAvatar author={author} />}
         <Textarea
+          ref={fieldRef}
           variant="unstyled"
           autosize
           minRows={1}
@@ -187,7 +193,7 @@ export function CommentComposer({
           aria-label={sendLabel}
           disabled={!text && !sending}
           loading={sending}
-          className={classes.send}
+          className={cx(classes.send, sendClassName)}
         >
           <IconArrowUp size={14} aria-hidden />
         </ActionIcon>

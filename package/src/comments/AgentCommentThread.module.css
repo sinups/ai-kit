@@ -10,6 +10,10 @@
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
 
+  &[data-with-surface][data-has-messages] {
+    height: var(--ae-comment-thread-height, auto);
+  }
+
   &:not([data-with-surface]) {
     max-width: none;
     background-color: transparent;
@@ -65,11 +69,16 @@
 }
 
 .body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-height: 0;
   background-color: var(--ae-comment-thread-body-bg, var(--ae-bg));
 }
 
 .scroll {
+  flex: 0 1 auto;
+  min-height: 0;
   max-height: var(--ae-comment-thread-body-max-height, rem(320px));
 }
 
@@ -268,6 +277,7 @@
 }
 
 :global(.ae-look-modern) {
+  --ae-comment-thread-height: rem(381px);
   --ae-comment-thread-head-height: rem(48px);
   --ae-comment-thread-head-padding: rem(10px) rem(10px) rem(10px) rem(16px);
   --ae-comment-thread-title-color: var(--ae-fg);

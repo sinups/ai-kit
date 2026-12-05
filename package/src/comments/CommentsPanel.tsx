@@ -138,59 +138,87 @@ function EditActions({
   onRun?: () => void;
   onUndo?: () => void;
 }) {
-  if (status === 'applied') {
-    return (
-      <div className={classes.actions}>
-        <span className={classes.applied}>
-          <IconCircleCheckFilled size={16} aria-hidden className={classes.appliedMark} />
-          {labels.applied}
-        </span>
-        {onUndo && (
-          <Button variant="subtle" color="gray" size="sm" onClick={onUndo}>
-            {labels.undo}
-          </Button>
-        )}
-      </div>
-    );
-  }
-  if (status === 'failed') {
-    return (
-      <div className={classes.actions} data-failed>
-        <span className={classes.failed}>
-          <StatusMark status="error" size={14} />
-          <span>{error ? `${labels.failed}: ${error}` : labels.failed}</span>
-        </span>
-        {onRun && (
-          <Button variant="default" size="sm" onClick={onRun}>
-            {labels.retry}
-          </Button>
-        )}
-      </div>
-    );
-  }
-  if (!onRun && status !== 'running') {
+  const ref = useRef<HTMLDivElement>(null);
+  const focusInside = useRef(false);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !focusInside.current || root.contains(document.activeElement)) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) {
+      focusInside.current = false;
+      return;
+    }
+    root.querySelector<HTMLElement>('button, [tabindex="-1"]')?.focus();
+  }, [status]);
+
+  if (status !== 'applied' && status !== 'failed' && !onRun && status !== 'running') {
     return null;
   }
   const running = status === 'running';
+
   return (
-    <div className={classes.actions}>
-      <Button
-        variant="default"
-        size="sm"
-        className={classes.run}
-        data-running={running || undefined}
-        aria-disabled={running || undefined}
-        leftSection={
-          running ? (
-            <Spinner size={12} />
-          ) : (
-            <IconPlayerPlayFilled size={12} aria-hidden className={classes.play} />
-          )
+    <div
+      ref={ref}
+      className={classes.actions}
+      data-failed={status === 'failed' || undefined}
+      onFocus={() => {
+        focusInside.current = true;
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && !event.currentTarget.contains(next)) {
+          focusInside.current = false;
         }
-        onClick={running ? undefined : onRun}
-      >
-        {running ? labels.running : labels.runEdit}
-      </Button>
+      }}
+    >
+      {status === 'applied' && (
+        <>
+          <span className={classes.applied} tabIndex={onUndo ? undefined : -1}>
+            <IconCircleCheckFilled size={16} aria-hidden className={classes.appliedMark} />
+            {labels.applied}
+          </span>
+          {onUndo && (
+            <Button variant="subtle" color="gray" size="sm" onClick={onUndo}>
+              {labels.undo}
+            </Button>
+          )}
+        </>
+      )}
+      {status === 'failed' && (
+        <>
+          <span className={classes.failed} tabIndex={onRun ? undefined : -1}>
+            <StatusMark status="error" size={14} />
+            <span>{error ? `${labels.failed}: ${error}` : labels.failed}</span>
+          </span>
+          {onRun && (
+            <Button variant="default" size="sm" onClick={onRun}>
+              {labels.retry}
+            </Button>
+          )}
+        </>
+      )}
+      {status !== 'applied' && status !== 'failed' && (
+        <Button
+          variant="default"
+          size="sm"
+          className={classes.run}
+          data-running={running || undefined}
+          aria-disabled={running || undefined}
+          leftSection={
+            running ? (
+              <Spinner size={12} />
+            ) : (
+              <IconPlayerPlayFilled size={12} aria-hidden className={classes.play} />
+            )
+          }
+          onClick={running ? undefined : onRun}
+        >
+          {running ? labels.running : labels.runEdit}
+        </Button>
+      )}
     </div>
   );
 }
@@ -322,6 +350,16 @@ export function CommentsPanel({
   const [runs, setRuns] = useState<Record<string, EditRun>>({});
   const [resolvedLocal, setResolvedLocal] = useState<Record<string, boolean>>({});
   const [announcement, setAnnouncement] = useState('');
+  const barRef = useRef<HTMLDivElement>(null);
+  const focusFilter = useRef(false);
+
+  useEffect(() => {
+    if (!focusFilter.current) {
+      return;
+    }
+    focusFilter.current = false;
+    barRef.current?.querySelector<HTMLInputElement>(`input[value="${filter}"]`)?.focus();
+  }, [filter]);
 
   const [seen] = useState(() => new Set<string>());
   const known = useRef<Set<string> | null>(null);
@@ -494,7 +532,14 @@ export function CommentsPanel({
           <Text component="p" className={classes.emptyFilterText}>
             {labels.emptyFilter(filter)}
           </Text>
-          <Button variant="default" size="sm" onClick={() => setFilter('all')}>
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => {
+              focusFilter.current = true;
+              setFilter('all');
+            }}
+          >
             {labels.showAll}
           </Button>
         </div>
@@ -561,7 +606,7 @@ export function CommentsPanel({
         )}
       </header>
       {!loading && !error && comments.length > 0 && (
-        <div className={classes.bar}>
+        <div ref={barRef} className={classes.bar}>
           <SegmentedControl
             size="sm"
             data={filters}
@@ -620,6 +665,7 @@ export function CommentsPanel({
                 sendLabel={labels.send}
                 failedLabel={labels.sendFailed}
                 author={currentUser}
+                sendClassName={classes.send}
               />
             )}
           </div>

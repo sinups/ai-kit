@@ -57,7 +57,7 @@ interface ToolActivityChartDay {
 type ToolActivityChartCell = { toolId: string; day: string }; // day = day.id ?? day.label
 
 // From a flat list of calls, e.g. ToolPart.toolName plus your own timestamps
-toolActivityChartFromCalls(
+declare function toolActivityChartFromCalls(
   calls: { toolName: string; at: Date | number | string; count?: number }[],
   // options.tools: every id must equal a toolName in calls, or that row stays at zero
   options?: { days?: number; now?: Date | number; tools?: ToolActivityChartTool[];
@@ -65,7 +65,10 @@ toolActivityChartFromCalls(
 ): { tools: ToolActivityChartTool[]; days: ToolActivityChartDay[] };
 
 // The same sums the tile shows, for your own views
-layoutToolActivityChart(tools, days): { total, today, dayIds, peak, dots };`,
+declare function layoutToolActivityChart(
+  tools: ToolActivityChartTool[],
+  days: ToolActivityChartDay[],
+): { total: number; today: number; dayIds: string[]; peak: Record<string, number>; dots: unknown[] };`,
       },
       {
         type: 'example',

@@ -401,6 +401,7 @@ export function AgentCommentThread({
       aria-labelledby={titleId}
       aria-busy={loading || undefined}
       data-with-surface={withSurface || undefined}
+      data-has-messages={(!loading && !error && messages.length > 0) || undefined}
     >
       {content}
     </Paper>

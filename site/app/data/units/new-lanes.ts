@@ -11,7 +11,6 @@ export const docs: UnitDocs = [
 
 import { AgentLanes, type AgentLane, type AgentLaneTask } from "@sinups/ai-kit";
 import { IconAsterisk, IconBrandGoogle, IconBrandNotion, IconSparkles } from "@tabler/icons-react";
-import { api } from "./api";
 
 const agents: AgentLane[] = [
   { id: "researcher", name: "Researcher", model: "Opus 5.5", icon: <IconAsterisk /> },
@@ -45,13 +44,19 @@ const tasks: AgentLaneTask[] = [
   },
 ];
 
-export function Team() {
+export function Team({
+  onApprove,
+  onReject,
+}: {
+  onApprove: (taskId: string) => void;
+  onReject: (taskId: string) => void;
+}) {
   return (
     <AgentLanes
       agents={agents}
       tasks={tasks}
-      onApprove={(task) => api.approve(task.id)}
-      onReject={(task) => api.reject(task.id)}
+      onApprove={(task) => onApprove(task.id)}
+      onReject={(task) => onReject(task.id)}
     />
   );
 }`,

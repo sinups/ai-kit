@@ -59,6 +59,7 @@ describe('CommentsPanel', () => {
     expect(screen.getByText('No questions')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Show all' }));
     expect(names()).toEqual(['Lena', 'Theo']);
+    expect(screen.getByRole('radio', { name: 'All' })).toHaveFocus();
   });
 
   it('sorts oldest first from the menu', async () => {
@@ -90,13 +91,16 @@ describe('CommentsPanel', () => {
     expect(onRunEdit).toHaveBeenCalledWith(COMMENTS[0]);
     const running = screen.getByRole('button', { name: 'Running…' });
     expect(running).toHaveAttribute('aria-disabled', 'true');
+    expect(running).toHaveFocus();
     await act(async () => finish());
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Edit applied');
     expect(screen.getAllByText('Edit applied')).toHaveLength(2);
     expect(screen.getByText('1 edit to run', { exact: false })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(onUndoEdit).toHaveBeenCalledWith(COMMENTS[0]);
     expect(screen.getAllByRole('button', { name: 'Run edit' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Run edit' })[0]).toHaveFocus();
   });
 
   it('shows a failed edit with its message and Retry', async () => {
@@ -104,6 +108,7 @@ describe('CommentsPanel', () => {
     render(<CommentsPanel comments={COMMENTS} now={NOW} onRunEdit={onRunEdit} />);
     await userEvent.click(screen.getAllByRole('button', { name: 'Run edit' })[0]);
     expect(await screen.findByText('Edit failed: Page is locked')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRunEdit).toHaveBeenCalledTimes(2);
   });
@@ -159,7 +164,7 @@ describe('CommentsPanel', () => {
             onAdd={(text) =>
               setComments((c) => [
                 ...c,
-                { id: 'n', author: { id: 'noah', name: 'Noah' }, createdAt: NOW, text },
+                { id: `n${c.length}`, author: { id: 'noah', name: 'Noah' }, createdAt: NOW, text },
               ])
             }
           />
@@ -171,6 +176,10 @@ describe('CommentsPanel', () => {
     expect(field).toHaveAttribute('placeholder', 'Add a comment or /edit…');
     await userEvent.type(field, '/edit Make it green{Enter}');
     expect(names()[0]).toBe('Noah');
+    await userEvent.type(field, 'Thanks');
+    await userEvent.click(screen.getByRole('button', { name: 'Send comment' }));
+    expect(names()[0]).toBe('Noah');
+    expect(field).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('');
     await userEvent.click(screen.getByRole('button', { name: 'arrive' }));
     expect(screen.getByRole('status')).toHaveTextContent('New comment from Sofia');
