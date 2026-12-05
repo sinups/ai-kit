@@ -19,7 +19,7 @@ export interface SearchToolLabels {
   searching: string;
   /** Row label once the search has finished, `Found 3 results` by default */
   found: (count: number) => string;
-  /** Caption before the query in the results panel, `Searched for` by default */
+  /** Caption before the query in the results panel, shown when the row has no `detail`, `Searched for` by default */
   searchedFor: string;
   /** Query shown when no step carries one, `searching...` by default */
   unknownQuery: string;
@@ -41,7 +41,7 @@ export interface SearchGroupRichProps {
   onStepComplete: (id: string) => void;
   /** Results shown in the expandable panel */
   results?: SearchResult[];
-  /** Paths of matched files, listed after `results` in the expandable panel */
+  /** Paths of matched files, listed after `results` in the expandable panel; repeated paths are shown once */
   files?: string[];
   /** Initial expanded state of the results panel */
   defaultOpen?: boolean;
@@ -49,7 +49,7 @@ export interface SearchGroupRichProps {
   completeLabel?: string;
   /** Icon before the row label */
   icon?: React.ReactNode;
-  /** Muted text after the row label, such as the searched pattern */
+  /** Muted text after the row label, such as the searched pattern; when set, the panel drops its `Searched for` header so the query is not shown twice */
   detail?: string;
   /** Overrides of the default English labels */
   labels?: Partial<SearchToolLabels>;
@@ -78,7 +78,7 @@ export function SearchGroupRich({
   stepStates,
   onStepComplete,
   results = [],
-  files = [],
+  files: filesProp,
   defaultOpen,
   completeLabel,
   icon,
@@ -91,6 +91,7 @@ export function SearchGroupRich({
   const labels = { ...DEFAULT_SEARCH_TOOL_LABELS, ...contextLabels, ...labelsProp };
   const anyAnimating = toolSteps.some((s) => stepStates[s.id] === 'animating');
   const searchQuery = toolSteps.find((s) => s.searchQuery)?.searchQuery ?? labels.unknownQuery;
+  const files = useMemo(() => [...new Set(filesProp ?? [])], [filesProp]);
   const totalResults = results.length;
   const hasExpandableContent = totalResults > 0 || files.length > 0;
 
@@ -116,10 +117,12 @@ export function SearchGroupRich({
         style={style}
       >
         <div className={classes.panel}>
-          <div className={classes.header}>
-            <span className={classes.headerLabel}>{labels.searchedFor}</span>{' '}
-            <span className={classes.query}>&ldquo;{searchQuery}&rdquo;</span>
-          </div>
+          {!detail && (
+            <div className={classes.header}>
+              <span className={classes.headerLabel}>{labels.searchedFor}</span>{' '}
+              <span className={classes.query}>&ldquo;{searchQuery}&rdquo;</span>
+            </div>
+          )}
           <div className={classes.list}>
             <div className={classes.items}>
               {results.map((result, i) => (

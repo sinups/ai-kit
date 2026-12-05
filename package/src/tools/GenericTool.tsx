@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { IconTool } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { StepState, ToolCallStep } from '../types/timeline';
@@ -38,6 +39,8 @@ export function GenericToolRow({ step, state, onComplete, className, style }: Ge
 export interface GenericToolProps {
   /** Icon component rendered in the 12x12 slot before the title */
   icon?: React.ComponentType<{ className?: string }>;
+  /** Icon of the leading column when `icon` is not set, shown only by a look that turns that column on (Modern) so every row starts at the same x, `IconTool` by default */
+  fallbackIcon?: React.ComponentType<{ className?: string }>;
   /** Row label, shown with shimmer while `isPending` */
   title: string;
   /** Muted, truncated text after the title */
@@ -59,6 +62,7 @@ export interface GenericToolProps {
 /** Single-line tool row driven by registry metadata (title/subtitle/icon) */
 export const GenericTool = memo(function GenericTool({
   icon,
+  fallbackIcon = IconTool,
   title,
   subtitle,
   isPending,
@@ -69,10 +73,13 @@ export const GenericTool = memo(function GenericTool({
   style,
 }: GenericToolProps) {
   const Icon = icon;
+  const FallbackIcon = fallbackIcon;
 
   return (
     <ToolRowBase
-      icon={Icon ? <Icon className={classes.icon} /> : undefined}
+      icon={
+        Icon ? <Icon className={classes.icon} /> : <FallbackIcon className={classes.fallbackIcon} />
+      }
       shimmerLabel={title}
       completeLabel={title}
       isAnimating={isPending}

@@ -126,4 +126,51 @@ describe('tools/SearchTool', () => {
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('shows a repeated file path once', () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        files={['src/a.ts', 'src/a.ts', 'src/b.ts']}
+        defaultOpen
+      />
+    );
+    expect(screen.getAllByText('src/a.ts')).toHaveLength(1);
+    expect(screen.getByText('src/b.ts')).toBeInTheDocument();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it('does not repeat the pattern of a Grep in the panel', () => {
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-Grep',
+          toolCallId: 'g2',
+          state: 'output-available',
+          input: { pattern: 'refreshToken', path: 'src' },
+          output: { numFiles: 1, filenames: ['src/a.ts'] },
+        }}
+        defaultOpen
+      />
+    );
+    expect(screen.queryByText('Searched for')).not.toBeInTheDocument();
+    expect(screen.getByText('src/a.ts')).toBeInTheDocument();
+  });
+
+  it('keeps the query header of a web search', () => {
+    render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[{ source: 'web', title: 'A result' }]}
+        defaultOpen
+      />
+    );
+    expect(screen.getByText('Searched for')).toBeInTheDocument();
+  });
 });

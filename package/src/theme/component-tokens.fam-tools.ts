@@ -153,6 +153,23 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the tool icon before the title of a generic tool row',
   },
+  'generic-tool-fallback-icon-display': {
+    component: 'GenericTool',
+    kind: 'other',
+    description:
+      'Display of the icon column of a row given no icon, none by default and flex in Modern',
+  },
+  'mcp-tool-row-icon-display': {
+    component: 'McpTool',
+    kind: 'other',
+    description:
+      'Display of the server icon before the title of an MCP row, none by default and flex in Modern',
+  },
+  'mcp-tool-row-icon-color': {
+    component: 'McpTool',
+    kind: 'color',
+    description: 'Color of the server icon before the title of an MCP row',
+  },
   'bash-tool-header-gap': {
     component: 'BashTool',
     kind: 'length',
@@ -319,6 +336,10 @@ export const FAM_TOOLS_TOKEN_FILES: AeComponentTokenFiles = {
     prefix: 'generic-tool-',
     files: ['tools/GenericTool.module.css'],
     shared: ['tool-label-color', 'tool-label-weight'],
+  },
+  McpTool: {
+    prefix: 'mcp-tool-row-',
+    files: ['tools/McpTool.module.css'],
   },
   BashTool: {
     prefix: 'bash-tool-',

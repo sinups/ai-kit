@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { Box, Text } from '@mantine/core';
+import { IconPlug } from '@tabler/icons-react';
 import { CodeBlock } from '../CodeBlock/CodeBlock';
 import { Markdown } from '../Markdown/Markdown';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
@@ -379,6 +380,7 @@ export const McpTool = memo(function McpTool({
   return (
     <Box className={cx(classes.root, className)} style={style}>
       <ToolRowBase
+        icon={<IconPlug className={classes.icon} />}
         shimmerLabel={title}
         completeLabel={title}
         isAnimating={isPending}

@@ -324,7 +324,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text clipped at 80px (120px in Modern) with no way to expand it; when it is cut, its last line fades out so the cut is visible. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
+          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text held at 80px (120px in Modern); a longer output scrolls inside the card (it takes keyboard focus so arrow keys and End scroll it too) and fades out at the bottom until it is scrolled to the end. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
       },
       {
         type: 'example',
@@ -480,6 +480,7 @@ export const guides: UnitGuides = {
       "The query is read from `part.input.query` or `part.input.pattern`",
       "Results come from `part.output.results` as `{ source, title, date? }[]`; entries without a string `source` and `title` are dropped – pass `results` to map your own shape",
       "For `tool-Grep` and `tool-Glob` the finished label and the pattern after it come from the tool registry; the label counts `output.numFiles`, or the length of `output.filenames` when it is missing, and the row opens into the paths of `output.filenames` – pass `files` to list your own",
+      "A repeated path in `files` or `output.filenames` is listed once; when the row carries a `detail` (Grep and Glob always do), the panel drops its `Searched for` header so the pattern is not shown twice",
     ],
   },
   BashTool: {
@@ -489,7 +490,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "The header is one line cut with an ellipsis; the command itself breaks anywhere so long paths never push the card wider",
-      "Plain output is clipped at 80px (120px in Modern) and cannot be expanded, and a cut output fades out at the bottom; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all",
+      "Plain output is held at 80px (120px in Modern) and scrolls inside the card, with a fade at the bottom until it is scrolled to the end; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all",
       "Modern: a 16px terminal icon before the title and the command in an inset well",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -593,6 +594,7 @@ export const guides: UnitGuides = {
     responsive: [
       "The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis",
       "Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card",
+      "Modern: a row without `icon` still shows a leading icon (`fallbackIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-fallback-icon-display`)",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -617,7 +619,7 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "SearchTool",
-      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon` and `detail` on `SearchGroupRich`",
+      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped; that panel lists each path once and has no `Searched for` header, because the pattern is already on the row. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon` and `detail` on `SearchGroupRich`",
     },
     {
       name: "ActionRow",
@@ -626,20 +628,24 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "GenericTool",
-      description: "Modern: the icon takes the idle icon color, 45% ink",
+      description: "Modern: the icon takes the idle icon color, 45% ink. New optional prop `fallbackIcon`: a row without `icon` shows it (or `IconTool`) in Modern so every row in a list starts at the same x; Default does not show it. `ToolRenderer` passes the registry icon of a known tool as `fallbackIcon`",
     },
     {
       name: "BashTool",
       description:
-        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink. In both looks a plain output that is cut at its maximum height fades out at the bottom instead of stopping mid-line. Modern: with `formatOutput` or `withOutputMeta` the output sits on the same inset well as the command instead of drawing a second block inside it",
+        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink. In both looks a plain output that is cut at its maximum height fades out at the bottom instead of stopping mid-line, scrolls inside the card and takes keyboard focus when it is cut, and drops the fade once scrolled to the end. Modern: with `formatOutput` or `withOutputMeta` the output sits on the same inset well as the command instead of drawing a second block inside it",
     },
     {
       name: "ShellOutput",
       description:
-        "New tokens `--ae-shell-output-compact-log-bg` and `--ae-shell-output-compact-log-radius` for the log of the `compact` variant; Default keeps its tinted block, Modern makes it transparent so the parent card's surface shows through",
+        "New tokens `--ae-shell-output-compact-log-bg` and `--ae-shell-output-compact-log-radius` for the log of the `compact` variant; Default keeps its tinted block, Modern makes it transparent so the parent card's surface shows through. On touch screens the copy button has a 40px hit area around its unchanged 20–28px face",
+    },
+    {
+      name: "McpTool",
+      description: "Modern: the row starts with a 12px server icon in the idle icon color, so MCP rows line up with the other tool rows (`--ae-mcp-tool-row-icon-display`, `--ae-mcp-tool-row-icon-color`); Default does not show it",
     },
   ],
-  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool", "ShellOutput"],
+  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool", "ShellOutput", "McpTool"],
 };
 
 export const heights: UnitHeights = {

@@ -295,6 +295,7 @@ function renderToolCard({
   if (meta) {
     return (
       <GenericTool
+        fallbackIcon={meta.icon}
         title={registryTitle}
         subtitle={registrySubtitle}
         isPending={isPending}

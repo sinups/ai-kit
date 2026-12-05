@@ -107,4 +107,11 @@ describe('tools/ShellOutput', () => {
     expect(screen.queryByText('Running')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy output' })).toBeInTheDocument();
   });
+
+  it('marks the copy button for its touch hit area in both variants', () => {
+    const { rerender } = render(<ShellOutput output="ok" />);
+    expect(screen.getByRole('button', { name: 'Copy output' })).toHaveClass('copy');
+    rerender(<ShellOutput output="ok" variant="compact" />);
+    expect(screen.getByRole('button', { name: 'Copy output' })).toHaveClass('copy');
+  });
 });

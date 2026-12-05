@@ -59,6 +59,18 @@
   align-self: flex-start;
 }
 
+:global(.ae-kit) .copy {
+  @media (pointer: coarse) {
+    overflow: visible;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: calc((var(--ai-size) - rem(40px)) / 2);
+    }
+  }
+}
+
 :global(.ae-kit) .panel:not([data-variant='compact'] *) {
   background-color: var(--ae-shell-output-panel-bg, var(--ae-bg-tertiary));
   box-shadow: var(--ae-shell-output-panel-shadow, none);
