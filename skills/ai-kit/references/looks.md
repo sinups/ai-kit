@@ -1304,6 +1304,50 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `rerank-list-bar-edge` | color | RerankList | no |  | Hairline edge of a similarity bar before the reranker scored the chunk, and of a left-out chunk |
+| `rerank-list-bar-edge-scored` | color | RerankList | no |  | Hairline edge of a relevance bar of a scored chunk that is not left out |
+| `rerank-list-bar-fill` | color | RerankList | no |  | Fill of a similarity bar before the reranker scored the chunk, and of a left-out chunk |
+| `rerank-list-bar-fill-scored` | color | RerankList | no |  | Fill of a relevance bar of a scored chunk that is not left out |
+| `rerank-list-bar-height` | length | RerankList | no |  | Height of the score bar of a chunk |
+| `rerank-list-bar-radius` | length | RerankList | no |  | Corner radius of the score bar of a chunk |
+| `rerank-list-bar-track` | color | RerankList | no |  | Track behind the score bar of a chunk |
+| `rerank-list-bar-width` | length | RerankList | no |  | Width of the score bar column |
+| `rerank-list-cols-padding` | length | RerankList | no |  | Padding around the line with the chunk count and the score column header |
+| `rerank-list-cut-height` | length | RerankList | no |  | Height of the line that cuts off what goes into the prompt |
+| `rerank-list-cut-label-padding` | length | RerankList | no |  | Space between the label of the cut line and its two lines |
+| `rerank-list-cut-mark-size` | length | RerankList | no |  | Size of the small squares at both ends of the cut label; 0 hides them |
+| `rerank-list-cut-mark-width` | length | RerankList | no |  | Border width of the small squares at both ends of the cut label |
+| `rerank-list-favicon-size` | length | RerankList | no |  | Size of the source logo inside its tile |
+| `rerank-list-gap` | length | RerankList | no |  | Space between the head, the question and the list |
+| `rerank-list-head-gap` | length | RerankList | no |  | Space between the reranker mark, its name and the tag |
+| `rerank-list-head-padding` | length | RerankList | no |  | Padding around the head with the reranker |
+| `rerank-list-dropped-opacity` | number | RerankList | no |  | Opacity of the logo, bar and move arrow of a chunk the reranker left out; its text keeps full contrast |
+| `rerank-list-favicon-bg` | color | RerankList | no |  | Background behind the letter that stands for a source without a logo |
+| `rerank-list-kept-bg` | color | RerankList | no |  | Background of a chunk that goes into the prompt |
+| `rerank-list-kept-shadow` | shadow | RerankList | no |  | Shadow of a chunk that goes into the prompt, also kept under the ring of a selected chunk |
+| `rerank-list-logo-size` | length | RerankList | no |  | Size of the tile with the source logo of a chunk |
+| `rerank-list-model-color` | color | RerankList | no |  | Color of the reranker mark in the head |
+| `rerank-list-model-radius` | length | RerankList | no |  | Corner radius of the tile with the reranker mark |
+| `rerank-list-model-size` | length | RerankList | no |  | Size of the tile with the reranker mark |
+| `rerank-list-move-width` | length | RerankList | no |  | Width of the column that says how many places a chunk moved |
+| `rerank-list-name-line-height` | length | RerankList | no |  | Line height of the reranker name in the head |
+| `rerank-list-padding` | length | RerankList | no |  | Padding inside the card of the rerank list |
+| `rerank-list-panel-bg` | color | RerankList | no |  | Background of the panel that holds the chunks |
+| `rerank-list-panel-padding` | length | RerankList | no |  | Padding inside the panel that holds the chunks |
+| `rerank-list-panel-radius` | length | RerankList | no |  | Corner radius of the panel that holds the chunks |
+| `rerank-list-panel-shadow` | shadow | RerankList | no |  | Edge of the panel that holds the chunks |
+| `rerank-list-query-bg` | color | RerankList | no |  | Background of the question line |
+| `rerank-list-query-height` | length | RerankList | no |  | Minimum height of the question line |
+| `rerank-list-query-padding-x` | length | RerankList | no |  | Side padding of the question line |
+| `rerank-list-query-radius` | length | RerankList | no |  | Corner radius of the question line |
+| `rerank-list-query-shadow` | shadow | RerankList | no |  | Edge of the question line |
+| `rerank-list-rank-width` | length | RerankList | no |  | Width of the rank column |
+| `rerank-list-row-gap-x` | length | RerankList | no |  | Space between the columns of a chunk row |
+| `rerank-list-row-height` | length | RerankList | no |  | Height of a chunk row; every row keeps it |
+| `rerank-list-row-padding-x` | length | RerankList | no |  | Side padding of a chunk row |
+| `rerank-list-score-width` | length | RerankList | no |  | Width of the score column |
+| `rerank-list-small-size` | length | RerankList | no |  | Font size of the rank, the move, the score, the column headers and the cut label |
+| `rerank-list-snippet-size` | length | RerankList | no |  | Font size of the one-line snippet under a chunk title |
 | `fan-out-grid-cell-gap` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid |
 | `fan-out-grid-cell-gap-narrow` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid narrower than 520px |
 | `fan-out-grid-cell-radius` | length | FanOutGrid | no |  | Corner radius of a cell of a fan-out grid; the legend swatches follow it |

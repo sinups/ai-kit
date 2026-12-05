@@ -1111,6 +1111,22 @@ export type {
   FanOutSummary,
   FanOutCounts,
 } from './FanOutGrid/fan-out-grid';
+export { RerankList } from './RerankList/RerankList';
+export type { RerankListProps } from './RerankList/RerankList';
+export {
+  DEFAULT_RERANK_LIST_LABELS,
+  DEFAULT_RERANK_TOP_K,
+  defaultFormatRerankScore,
+  rankChunks,
+} from './RerankList/rerank-list';
+export type {
+  RerankChunk,
+  RerankModel,
+  RerankListLabels,
+  RerankPhase,
+  RankedChunk,
+  RerankSummary,
+} from './RerankList/rerank-list';
 export { HandoffTrail } from './HandoffTrail/HandoffTrail';
 export type { HandoffTrailProps } from './HandoffTrail/HandoffTrail';
 export {

@@ -51,6 +51,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | ReasoningSummary | `reasoning-summary` | Use ReasoningSummary above or below an answer to show where it came from: how long the agent reasoned, a bar with one segment per step as wide as its share of the time, the time per kind of step (search, read, analyze, plan, code, test or kinds of your own), the models that took part with an effort meter, their role and time, the sources it searched and the list of steps. |
 | ContextUsage | `context-usage` | ContextUsage is a compact ring showing how full the context window is, with a per-segment breakdown and a compact action near the limit. |
 | ContextBreakdown | `context-breakdown` | Shows what fills the context window, group by group. |
+| RerankList | `rerank-list` | Use RerankList to show one retrieval step of a RAG pipeline: what the vector search found for a question and which chunks the reranker kept for the prompt. |
 | ContextCompaction | `context-compaction` | A card of an agent's context window: what sits in it, how close it is to compacting, and what a compaction folded. |
 | CompactBoundary | `compact-boundary` | CompactBoundary marks where earlier conversation history was replaced with a summary, with token counts and an expandable summary. |
 | ContextEventRow | `context-event-row` | Record something the agent pulled into its context: a file it read, a directory it listed, a memory file, an MCP resource, a skill, or diagnostics. |

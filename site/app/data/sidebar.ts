@@ -59,6 +59,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "ReasoningSummary",
       "ContextUsage",
       "ContextBreakdown",
+      "RerankList",
       "ContextCompaction",
       "CompactBoundary",
       "ContextEventRow",
