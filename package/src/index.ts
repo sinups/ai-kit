@@ -1538,6 +1538,22 @@ export type {
   ConflictCellState,
   ConflictMatrixLabels,
 } from './ConflictMatrix/conflict-matrix';
+export { JobQueue } from './JobQueue/JobQueue';
+export type { JobQueueProps } from './JobQueue/JobQueue';
+export { DEFAULT_JOB_QUEUE_LABELS, formatJobTime } from './JobQueue/job-queue';
+export type {
+  QueueJob,
+  QueueJobStatus,
+  QueueJobKind,
+  QueueJobPriority,
+  QueueTime,
+  QueueWorker,
+  QueueRateLimit,
+  QueueDepthPoint,
+  JobQueueTotals,
+  JobQueueState,
+  JobQueueLabels,
+} from './JobQueue/job-queue';
 export { PromptLibrary } from './PromptLibrary/PromptLibrary';
 export type { PromptLibraryProps } from './PromptLibrary/PromptLibrary';
 export {

@@ -202,6 +202,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | ExportDialog | `export-dialog` | ExportDialog exports a conversation as Markdown, JSON or text with options for tool calls, thinking and timestamps, a live preview, copy and download. |
 | RunRecap | `run-recap` | What the agents did while the person was away, in one card. |
 | BackgroundTasksPanel | `background-tasks-panel` | BackgroundTasksPanel monitors agent background tasks with a grouped task list and a detail pane with output logs and subtasks, also available as a drawer. |
+| JobQueue | `job-queue` | Use JobQueue as the operations view of a job queue that agents work through: how many jobs wait, which worker runs what, how fast the backlog drains, and the controls to pause the queue or change the number of workers. |
 | TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |

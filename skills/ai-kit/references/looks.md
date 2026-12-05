@@ -1310,6 +1310,63 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `job-queue-body-bg` | color | JobQueue | no |  | Background of the stats, flow and chart under the header of a job queue |
+| `job-queue-header-height` | length | JobQueue | no |  | Minimum height of the header with the title, status, Pause and the worker stepper of a job queue |
+| `job-queue-header-padding` | length | JobQueue | no |  | Padding of the header row of a job queue |
+| `job-queue-icon-color` | color | JobQueue | no |  | Colour of the stack glyph in front of the title of a job queue |
+| `job-queue-title-font-size` | length | JobQueue | no |  | Font size of the title and the queue name in the header of a job queue |
+| `job-queue-title-line-height` | length | JobQueue | no |  | Line height of the title and the queue name in the header of a job queue |
+| `job-queue-stepper-shadow` | shadow | JobQueue | no |  | Ring or shadow around the worker stepper (− N +) of a job queue; none by default |
+| `job-queue-resume-color` | color | JobQueue | no |  | Text colour of the Resume button while a job queue is paused |
+| `job-queue-stats-padding` | length | JobQueue | no |  | Padding of the band with Waiting, Running, Throughput and Wait p95 of a job queue |
+| `job-queue-stat-padding` | length | JobQueue | no |  | Padding of one number in the stats band of a job queue |
+| `job-queue-stat-font-size` | length | JobQueue | no |  | Font size of the numbers in the stats band of a job queue |
+| `job-queue-stat-line-height` | length | JobQueue | no |  | Line height of the numbers in the stats band of a job queue |
+| `job-queue-well-bg` | color | JobQueue | no |  | Background of the wells (worker slots, Done and Failed bins, the overflow of the queue) of a job queue |
+| `job-queue-well-ring` | shadow | JobQueue | no |  | Inset ring of the wells of a job queue |
+| `job-queue-well-radius` | length | JobQueue | no |  | Corner radius of the overflow well and of the fact list in a job card of a job queue |
+| `job-queue-flow-padding` | length | JobQueue | no |  | Padding of the flow with the queue, the workers and the bins of a job queue |
+| `job-queue-flow-gap` | length | JobQueue | no |  | Gap between the queue, workers and bins columns of a job queue |
+| `job-queue-queue-width` | other | JobQueue | no |  | Grid track of the queue column next to the 2fr workers column of a job queue |
+| `job-queue-nothing-height` | length | JobQueue | no |  | Minimum height of the Nothing waiting message in the queue column of a job queue |
+| `job-queue-nothing-height-narrow` | length | JobQueue | no |  | Minimum height of the Nothing waiting message when the job queue is 600px wide or less |
+| `job-queue-row-gap` | length | JobQueue | no |  | Gap between queued jobs and between worker slots of a job queue |
+| `job-queue-job-height` | length | JobQueue | no |  | Height of a job button, queued or running, of a job queue |
+| `job-queue-job-radius` | length | JobQueue | no |  | Corner radius of a job button and of the rail it runs on in a job queue |
+| `job-queue-job-bg` | color | JobQueue | no |  | Background of a job button of a job queue |
+| `job-queue-job-shadow` | shadow | JobQueue | no |  | Ring or shadow of a job button of a job queue |
+| `job-queue-job-hover-shadow` | shadow | JobQueue | no |  | Ring or shadow of a job button under the mouse of a job queue |
+| `job-queue-job-open-shadow` | shadow | JobQueue | no |  | Ring or shadow of the job button whose card is open in a job queue |
+| `job-queue-kind-size` | length | JobQueue | no |  | Size of the tinted mark of the job kind (LLM, tool, sub-agent, human) of a job queue |
+| `job-queue-kind-radius` | length | JobQueue | no |  | Corner radius of the kind mark and of the bin icons of a job queue |
+| `job-queue-mark-size` | length | JobQueue | no |  | Size of the small square for each queued job beyond the visible ones in a job queue |
+| `job-queue-mark-radius` | length | JobQueue | no |  | Corner radius of the small squares of the queue overflow of a job queue |
+| `job-queue-overflow-height` | length | JobQueue | no |  | Minimum height of the overflow well under the visible queued jobs of a job queue |
+| `job-queue-slot-height` | length | JobQueue | no |  | Minimum height of a worker slot of a job queue |
+| `job-queue-slot-radius` | length | JobQueue | no |  | Corner radius of a worker slot of a job queue |
+| `job-queue-who-width` | other | JobQueue | no |  | Share of a worker slot taken by the model tile and name of a job queue |
+| `job-queue-model-tile-size` | length | JobQueue | no |  | Size of the model tile in a worker slot of a job queue |
+| `job-queue-model-tile-radius` | length | JobQueue | no |  | Corner radius of the model tile in a worker slot of a job queue |
+| `job-queue-model-icon-size` | length | JobQueue | no |  | Size of the model icon on its tile in a worker slot of a job queue |
+| `job-queue-model-tile-shadow` | shadow | JobQueue | no |  | Ring or shadow of the model tile in a worker slot of a job queue |
+| `job-queue-rail-ring` | shadow | JobQueue | no |  | Inset ring of the rail a running job sits on in a worker slot of a job queue |
+| `job-queue-bin-width` | length | JobQueue | no |  | Width of the Done and Failed column of a job queue |
+| `job-queue-bins-offset` | length | JobQueue | no |  | Space above the Done and Failed bins that lines them up with the worker slots of a job queue |
+| `job-queue-bin-padding` | length | JobQueue | no |  | Padding of the Done and Failed bins of a job queue |
+| `job-queue-bin-radius` | length | JobQueue | no |  | Corner radius of the Done and Failed bins of a job queue |
+| `job-queue-bin-icon-size` | length | JobQueue | no |  | Size of the tinted check and cross icons of the Done and Failed bins of a job queue |
+| `job-queue-count-font-size` | length | JobQueue | no |  | Font size of the Done and Failed counts of a job queue |
+| `job-queue-count-line-height` | length | JobQueue | no |  | Line height of the Done and Failed counts of a job queue |
+| `job-queue-count-letter-spacing` | length | JobQueue | no |  | Letter spacing of the Done and Failed counts of a job queue |
+| `job-queue-chart-padding` | length | JobQueue | no |  | Padding of the queue depth chart of a job queue |
+| `job-queue-plot-height` | length | JobQueue | no |  | Height of the plot of the queue depth chart of a job queue |
+| `job-queue-line-color` | color | JobQueue | no |  | Colour of the depth line, its area and its end dot in the chart of a job queue |
+| `job-queue-line-width` | length | JobQueue | no |  | Stroke width of the depth line in the chart of a job queue |
+| `job-queue-area-opacity` | number | JobQueue | no |  | Opacity of the area under the depth line at its top in the chart of a job queue, from 0 to 1 |
+| `job-queue-area-fade-opacity` | number | JobQueue | no |  | Opacity of the area under the depth line at the baseline in the chart of a job queue; lower than the top fades it out |
+| `job-queue-band-fill` | color | JobQueue | no |  | Fill of the rate-limited stretches behind the depth chart of a job queue |
+| `job-queue-facts-bg` | color | JobQueue | no |  | Background of the fact list (Waited, Running, Worker, Priority, Attempt) in a job card of a job queue |
+| `job-queue-facts-ring` | shadow | JobQueue | no |  | Inset ring of the fact list in a job card of a job queue |
 | `conflict-matrix-body-bg` | color | ConflictMatrix | no |  | Background under the matrix and the ways, below the header of a conflict matrix |
 | `conflict-matrix-header-height` | length | ConflictMatrix | no |  | Height of the header with the title and the status or Merge button of a conflict matrix |
 | `conflict-matrix-header-padding` | length | ConflictMatrix | no |  | Padding of the header row of a conflict matrix |
