@@ -4,6 +4,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Group } from '@mantine/core';
 import {
   IconBrandFigma,
+  IconBrandGoogle,
+  IconFileText,
   IconBrandGithub,
   IconBrandNotion,
   IconBrandOpenai,
@@ -256,6 +258,237 @@ function LivePreview() {
   );
 }
 
+const PLAN_RUN: TraceSpan = {
+  id: 'ship',
+  title: 'Orchestrator',
+  kind: 'agent',
+  status: 'running',
+  input: 'Ship the pricing page',
+  start: 0,
+  children: [
+    {
+      id: 'brief',
+      title: 'Read the brief',
+      start: 0,
+      end: 16_000,
+      plannedStart: 0,
+      plannedEnd: 20_000,
+      cost: 0.04,
+    },
+    {
+      id: 'copy',
+      title: 'Draft the copy',
+      start: 16_000,
+      end: 68_000,
+      plannedStart: 20_000,
+      plannedEnd: 60_000,
+      cost: 0.21,
+    },
+    {
+      id: 'layout',
+      title: 'Build the layout',
+      start: 16_000,
+      end: 101_000,
+      plannedStart: 20_000,
+      plannedEnd: 80_000,
+      cost: 0.34,
+    },
+    {
+      id: 'tests',
+      title: 'Write the tests',
+      start: 68_000,
+      end: 96_000,
+      plannedStart: 60_000,
+      plannedEnd: 90_000,
+      cost: 0.12,
+    },
+    {
+      id: 'stripe',
+      title: 'Wire up Stripe',
+      start: 101_000,
+      end: 139_000,
+      plannedStart: 80_000,
+      plannedEnd: 125_000,
+      cost: 0.18,
+    },
+    {
+      id: 'fix',
+      title: 'Run tests and fix',
+      start: 139_000,
+      end: 194_000,
+      plannedStart: 125_000,
+      plannedEnd: 160_000,
+      cost: 0.26,
+    },
+    {
+      id: 'pr',
+      title: 'Open the pull request',
+      start: 194_000,
+      end: 211_000,
+      plannedStart: 160_000,
+      plannedEnd: 175_000,
+      cost: 0.03,
+    },
+  ].map((step) => ({
+    ...step,
+    kind: 'llm' as const,
+    status: 'completed' as const,
+    model: 'Opus 5.5',
+  })),
+};
+
+const PLAN_END = 211_000;
+const PLAN_BUDGET = { cost: 1.03 };
+
+function planAt(time: number): TraceSpan {
+  const steps = (PLAN_RUN.children ?? []).map((step): TraceSpan => {
+    if (step.start > time) {
+      return { ...step, status: 'queued', end: undefined, cost: undefined };
+    }
+    const finished = step.end !== undefined && step.end <= time;
+    return finished ? step : { ...step, status: 'running', end: undefined, cost: undefined };
+  });
+  const done = time >= PLAN_END;
+  return {
+    ...PLAN_RUN,
+    status: done ? 'completed' : 'running',
+    end: done ? PLAN_END : undefined,
+    children: steps,
+  };
+}
+
+function usePlanReplay() {
+  const [time, setTime] = useState(0);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    setTime(0);
+    const id = window.setInterval(() => {
+      setTime((current) => {
+        const next = current + 2000;
+        if (next >= PLAN_END) {
+          window.clearInterval(id);
+          return PLAN_END;
+        }
+        return next;
+      });
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [run]);
+  return { time, replay: () => setRun((value) => value + 1), done: time >= PLAN_END };
+}
+
+function PlanPreview() {
+  const { time, replay, done } = usePlanReplay();
+  return (
+    <>
+      <PreviewControls justify="flex-start">
+        <Button size="xs" variant="default" onClick={replay} disabled={!done}>
+          Replay the run
+        </Button>
+      </PreviewControls>
+      <Pad>
+        <TraceWaterfall view="plan" root={planAt(time)} now={time} budget={PLAN_BUDGET} />
+      </Pad>
+    </>
+  );
+}
+
+const REPORT_RUN: TraceSpan = {
+  id: 'report-run',
+  title: 'Orchestrator',
+  kind: 'agent',
+  status: 'completed',
+  input: 'Report on LLM API prices in 2026',
+  start: 0,
+  end: 17_600,
+  children: [
+    {
+      id: 'outline',
+      title: 'Plan the report',
+      kind: 'llm',
+      status: 'completed',
+      model: 'Opus 5.5',
+      start: 0,
+      end: 3000,
+      cost: 0.04,
+      tokensIn: 4100,
+      tokensOut: 960,
+      input: 'Plan a short report on LLM API prices in 2026',
+      output: 'Search the price pages, compare per million tokens, write it up',
+    },
+    {
+      id: 'researcher',
+      title: 'Researcher',
+      kind: 'subagent',
+      status: 'completed',
+      model: 'Gemini 3.8 Flash',
+      icon: <IconBrandGoogle />,
+      start: 3100,
+      end: 11_600,
+      children: [
+        {
+          id: 'prices',
+          title: 'web_search',
+          kind: 'tool',
+          status: 'completed',
+          detail: 'API prices 2026',
+          icon: <IconSearch />,
+          start: 3200,
+          end: 4500,
+          cost: 0.01,
+        },
+        {
+          id: 'fetch',
+          title: 'Read price pages',
+          kind: 'tool',
+          status: 'completed',
+          detail: '6 pages',
+          icon: <IconWorld />,
+          start: 4600,
+          end: 8100,
+          cost: 0.004,
+        },
+        {
+          id: 'compare',
+          title: 'Compare prices',
+          kind: 'llm',
+          status: 'completed',
+          model: 'Gemini 3.8 Flash',
+          icon: <IconBrandGoogle />,
+          start: 8200,
+          end: 11_500,
+          cost: 0.016,
+          tokensIn: 38_400,
+          tokensOut: 1300,
+        },
+      ],
+    },
+    {
+      id: 'write',
+      title: 'Write the report',
+      kind: 'llm',
+      status: 'completed',
+      model: 'Opus 5.5',
+      start: 11_700,
+      end: 16_900,
+      cost: 0.21,
+      tokensIn: 21_800,
+      tokensOut: 3900,
+      output: 'A two-page report with a price table per million tokens',
+    },
+    {
+      id: 'save',
+      title: 'Save report.md',
+      kind: 'tool',
+      status: 'completed',
+      detail: 'Workspace',
+      icon: <IconFileText />,
+      start: 17_000,
+      end: 17_500,
+    },
+  ],
+};
+
 function Pad({ children }: { children: ReactNode }) {
   return <div className="p-4 max-sm:p-3">{children}</div>;
 }
@@ -347,6 +580,52 @@ export function renderNewTracePreview(previewId: string): ReactNode | undefined 
       );
     case 'TraceWaterfall/states':
       return <States />;
+    case 'TraceWaterfall/plan':
+      return (
+        <ClientOnly>
+          <PlanPreview />
+        </ClientOnly>
+      );
+    case 'TraceWaterfall/plan-done':
+      return (
+        <Pad>
+          <TraceWaterfall view="plan" root={planAt(PLAN_END)} budget={PLAN_BUDGET} />
+        </Pad>
+      );
+    case 'TraceWaterfall/plan-ahead':
+      return (
+        <Pad>
+          <TraceWaterfall view="plan" root={planAt(24_000)} now={24_000} budget={PLAN_BUDGET} />
+        </Pad>
+      );
+    case 'TraceWaterfall/spend':
+      return (
+        <Pad>
+          <TraceWaterfall view="cost" root={REPORT_RUN} />
+        </Pad>
+      );
+    case 'TraceWaterfall/tokens':
+      return (
+        <Pad>
+          <TraceWaterfall view="cost" root={REPORT_RUN} defaultMeasure="tokens" />
+        </Pad>
+      );
+    case 'TraceWaterfall/spend-narrow':
+      return (
+        <NarrowFrame>
+          <div className="p-3">
+            <TraceWaterfall view="cost" root={REPORT_RUN} defaultCollapsed={['researcher']} />
+          </div>
+        </NarrowFrame>
+      );
+    case 'TraceWaterfall/plan-narrow':
+      return (
+        <NarrowFrame>
+          <div className="p-3">
+            <TraceWaterfall view="plan" root={planAt(150_000)} now={150_000} budget={PLAN_BUDGET} />
+          </div>
+        </NarrowFrame>
+      );
     default:
       return undefined;
   }

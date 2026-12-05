@@ -561,7 +561,8 @@
   color: var(--ae-fg-muted);
 }
 
-.track .tag .slow {
+.track .tag .slow,
+.row .name .top {
   flex: none;
   height: var(--ae-trace-waterfall-slow-height, var(--badge-height));
   padding-inline: var(--ae-trace-waterfall-slow-padding, var(--badge-padding-x));
@@ -692,6 +693,507 @@
 .message {
   padding: var(--ae-space-md);
   background-color: var(--trace-surface);
+}
+
+.root[data-view] {
+  --trace-num: var(--ae-trace-waterfall-number-width, rem(52px));
+  --trace-num-gap: var(--ae-trace-waterfall-number-gap, var(--ae-space-sm));
+  --trace-numbers: calc(4 * var(--trace-num) + 3 * var(--trace-num-gap));
+  --trace-ghost: var(--ae-trace-waterfall-ghost-color, var(--ae-fg-subtle));
+  --trace-over-fill: var(--ae-trace-waterfall-over-fill, var(--trace-fill));
+  --trace-gap-fill: var(--ae-trace-waterfall-gap-fill, 8%);
+}
+
+.root[data-view] .row {
+  height: var(
+    --ae-trace-waterfall-step-row-height,
+    var(--ae-trace-waterfall-row-height, var(--ae-row-height))
+  );
+}
+
+.rows[data-flat] .fold {
+  display: none;
+}
+
+.root[data-view='plan'] .bar[data-kind]:not([data-status='failed']) {
+  --trace-kind: var(--ae-trace-waterfall-actual-color, var(--ae-chart-4));
+}
+
+.bar[data-expected] {
+  background-color: var(
+    --ae-trace-waterfall-expected-bg,
+    color-mix(in srgb, var(--ae-fg) 8%, transparent)
+  );
+  box-shadow: none;
+}
+
+.over {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--w) * 100%) 0;
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+  background-color: color-mix(
+    in srgb,
+    var(--ae-warning) var(--trace-over-fill),
+    var(--trace-surface)
+  );
+  box-shadow: inset 0 0 0 rem(0.5px)
+    color-mix(in srgb, var(--ae-warning) var(--trace-edge), transparent);
+}
+
+.out {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: calc(var(--w) * 100%);
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+  background-color: color-mix(
+    in srgb,
+    var(--trace-kind) var(--ae-trace-waterfall-out-fill, 40%),
+    transparent
+  );
+  transition: width 320ms var(--ae-ease);
+}
+
+.ghost {
+  position: absolute;
+  inset-block-start: calc(50% - var(--trace-bar-height) / 2);
+  inset-inline-start: calc(var(--s) / var(--trace-range) * 100%);
+  box-sizing: border-box;
+  width: max(rem(2px), calc(var(--d) / var(--trace-range) * 100%));
+  height: var(--trace-bar-height);
+  border: rem(1px) dashed var(--trace-ghost);
+  border-radius: var(--trace-bar-radius);
+  pointer-events: none;
+  transition:
+    inset-inline-start 320ms var(--ae-ease),
+    width 320ms var(--ae-ease);
+}
+
+.stepMark,
+.stepDone {
+  flex: none;
+  margin-inline-end: var(--ae-trace-waterfall-icon-gap, var(--ae-space-xs));
+}
+
+.stepDone {
+  color: var(--ae-trace-waterfall-step-done-color, var(--ae-success));
+  stroke-width: 2;
+}
+
+.row .name .top {
+  flex: none;
+  margin-inline-start: rem(6px);
+}
+
+.root[data-view='plan'] .tagText {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(5px);
+
+  &:not([data-queued]) {
+    color: var(--ae-trace-waterfall-plan-value-color, var(--ae-fg-muted));
+  }
+}
+
+.root .delta {
+  flex: none;
+  font-size: var(--ae-trace-waterfall-delta-font-size, var(--badge-fz));
+  font-variant-numeric: tabular-nums;
+  animation: trace-waterfall-pop 220ms var(--ae-ease) backwards;
+}
+
+.root :is(.delta, .verdict, .chip)[data-tone='early'] {
+  color: var(
+    --ae-trace-waterfall-early-color,
+    color-mix(in srgb, var(--ae-success) 82%, var(--ae-fg))
+  );
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, var(--trace-num));
+  column-gap: var(--trace-num-gap);
+  align-items: center;
+  min-width: 0;
+}
+
+.number {
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg-muted);
+}
+
+.row .number[data-column='amount'] {
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.row .number[data-empty] {
+  font-weight: 400;
+  color: var(--ae-fg-subtle);
+}
+
+.root[data-view='cost'] :is(.row, .axis) {
+  grid-template-columns: var(--trace-name) minmax(0, 1fr) var(--trace-numbers);
+}
+
+.root[data-view='cost'] .layer {
+  inset-inline-end: calc(var(--trace-pad-end) + var(--trace-numbers) + var(--trace-gap));
+}
+
+.root[data-view='cost'] .tag {
+  display: none;
+}
+
+.root[data-view='cost'] .stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.statSub {
+  margin-inline-start: rem(6px);
+  font-size: var(--ae-font-size-xs);
+  font-weight: 400;
+  color: var(--ae-fg-muted);
+}
+
+.topButton {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  max-width: calc(100% + rem(8px));
+  min-width: 0;
+  margin-inline: rem(-4px);
+  padding-inline: rem(4px);
+  border-radius: var(--ae-row-radius);
+  font: inherit;
+  color: inherit;
+  transition: background-color 150ms var(--ae-ease);
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ae-row-hover-bg, var(--ae-hover));
+    }
+  }
+
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 100%;
+      min-width: rem(40px);
+      height: rem(40px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+.statValue:has(> .topButton) {
+  display: flex;
+  overflow: visible;
+}
+
+.topButton .statSub {
+  flex: none;
+}
+
+.topName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planStats {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-trace-waterfall-plan-stats-gap, var(--ae-space-md));
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg-muted);
+}
+
+.planStat {
+  display: flex;
+  gap: rem(6px);
+
+  & dt,
+  & dd {
+    margin: 0;
+  }
+}
+
+.planValue {
+  font-weight: 500;
+  color: var(--ae-fg);
+  transition: color 150ms var(--ae-ease);
+
+  &[data-over] {
+    color: var(--ae-warning);
+  }
+}
+
+.verdict {
+  font-variant-numeric: tabular-nums;
+}
+
+.gapBand {
+  position: absolute;
+  inset-block: var(--trace-axis-height) 0;
+  inset-inline-start: calc(var(--v) / var(--trace-range) * 100%);
+  width: calc(var(--w) / var(--trace-range) * 100%);
+  background-color: color-mix(in srgb, var(--ae-warning) var(--trace-gap-fill), transparent);
+  animation: trace-waterfall-fade 200ms var(--ae-ease) backwards;
+  transition:
+    inset-inline-start 320ms var(--ae-ease),
+    width 320ms var(--ae-ease);
+
+  &[data-tone='early'] {
+    background-color: color-mix(in srgb, var(--ae-success) var(--trace-gap-fill), transparent);
+  }
+}
+
+.planLine,
+.etaLine {
+  position: absolute;
+  inset-block: var(--trace-axis-height) 0;
+  inset-inline-start: calc(var(--v) / var(--trace-range) * 100%);
+  width: rem(1px);
+  transition: inset-inline-start 320ms var(--ae-ease);
+}
+
+.planLine {
+  border-inline-start: rem(1px) dashed var(--trace-ghost);
+}
+
+.etaLine {
+  background-color: var(--trace-ghost);
+
+  &[data-tone='late'] {
+    background-color: var(--ae-warning);
+  }
+
+  &[data-tone='early'] {
+    background-color: var(--ae-success);
+  }
+}
+
+.foot {
+  display: grid;
+  grid-template-columns: var(--trace-name) minmax(0, 1fr);
+  column-gap: var(--trace-gap);
+  align-items: center;
+  min-height: var(--ae-trace-waterfall-foot-height, rem(32px));
+  padding-inline: var(--trace-pad-start) var(--trace-pad-end);
+  background-color: var(--trace-surface);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(4px) var(--ae-space-md);
+  min-width: 0;
+  padding-inline-start: rem(6px);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6px);
+  white-space: nowrap;
+}
+
+.swatch {
+  flex: none;
+  box-sizing: border-box;
+  width: rem(16px);
+  height: rem(10px);
+  border-radius: var(--trace-bar-radius);
+
+  &[data-key='plan'] {
+    border: rem(1px) dashed var(--trace-ghost);
+  }
+
+  &[data-key='actual'] {
+    --trace-kind: var(--ae-trace-waterfall-actual-color, var(--ae-chart-4));
+
+    background-color: color-mix(in srgb, var(--trace-kind) var(--trace-fill), transparent);
+    box-shadow: inset 0 0 0 rem(0.5px)
+      color-mix(in srgb, var(--trace-kind) var(--trace-edge), transparent);
+  }
+
+  &[data-key='over'] {
+    background-color: color-mix(in srgb, var(--ae-warning) var(--trace-over-fill), transparent);
+    box-shadow: inset 0 0 0 rem(0.5px)
+      color-mix(in srgb, var(--ae-warning) var(--trace-edge), transparent);
+  }
+}
+
+.finish {
+  position: relative;
+  align-self: stretch;
+  min-height: rem(24px);
+}
+
+.chipLane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+
+  &[data-anchor='end'] {
+    flex-direction: row-reverse;
+  }
+}
+
+.chipSpace {
+  flex: 0 1 calc(var(--v) / var(--trace-range) * 100%);
+  min-width: 0;
+  transition: flex-basis 320ms var(--ae-ease);
+
+  [data-anchor='end'] > & {
+    flex-basis: calc(100% - var(--v) / var(--trace-range) * 100%);
+  }
+}
+
+.chip {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@container trace-waterfall (max-width: 719px) {
+  .root[data-view='cost'] {
+    --trace-numbers: calc(2 * var(--trace-num) + var(--trace-num-gap));
+  }
+
+  .root[data-view='cost'] .numbers {
+    grid-template-columns: repeat(2, var(--trace-num));
+  }
+
+  .root[data-view='cost'] .number:is([data-column='in'], [data-column='out']) {
+    display: none;
+  }
+}
+
+@container trace-waterfall (max-width: 559px) {
+  .root[data-view] .row {
+    height: auto;
+  }
+
+  .root[data-view='cost'] :is(.row, .axis) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .root[data-view='cost'] .numbers {
+    display: none;
+  }
+
+  .root[data-view='cost'] .layer {
+    inset-inline-end: var(--trace-pad-end);
+  }
+
+  .root[data-view='cost'] .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .root[data-view='cost'] .statSub {
+    display: block;
+    margin-inline-start: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .root[data-view='cost'] .stat:nth-child(3) {
+    grid-column: 1 / -1;
+
+    & .statRule {
+      display: none;
+    }
+  }
+
+  .root[data-view='plan'] .narrowValue {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(5px);
+    color: var(--ae-trace-waterfall-plan-value-color, var(--ae-fg-muted));
+  }
+
+  .root[data-view='cost'] .header,
+  .root[data-view='plan'] .header {
+    padding-block: var(--ae-space-xs);
+  }
+
+  .root[data-view='cost'] .task {
+    display: none;
+  }
+
+  .root[data-view='cost'] .topButton .statSub {
+    display: inline;
+    margin-inline-start: rem(6px);
+  }
+
+  .root[data-view='plan'] .header {
+    flex-wrap: wrap;
+    row-gap: rem(2px);
+  }
+
+  .root[data-view='plan'] .headerEnd {
+    display: contents;
+  }
+
+  .root[data-view='plan'] .task {
+    display: none;
+  }
+
+  .root[data-view='plan'] .run {
+    margin-inline-start: auto;
+  }
+
+  .root[data-view='plan'] .planStats {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: rem(4px);
+    padding-block: var(--ae-space-xs);
+  }
+}
+
+@media (forced-colors: active) {
+  .over,
+  .swatch {
+    border: rem(1px) solid CanvasText;
+  }
+
+  .etaLine {
+    background-color: Highlight;
+  }
+
+  .gapBand {
+    background-color: transparent;
+  }
 }
 
 @container trace-waterfall (max-width: 559px) {
@@ -862,6 +1364,17 @@
   --ae-trace-waterfall-slow-padding: rem(5px);
   --ae-trace-waterfall-slow-font-size: var(--ae-font-size-2xs);
   --ae-trace-waterfall-slow-letter-spacing: 0.3px;
+  --ae-trace-waterfall-step-row-height: rem(32px);
+  --ae-trace-waterfall-number-gap: rem(12px);
+  --ae-trace-waterfall-out-fill: 20%;
+  --ae-trace-waterfall-over-fill: 15%;
+  --ae-trace-waterfall-ghost-color: var(--ae-fg-faint);
+  --ae-trace-waterfall-plan-value-color: var(--ae-fg);
+  --ae-trace-waterfall-plan-stats-gap: rem(14px);
+  --ae-trace-waterfall-gap-fill: 7%;
+  --ae-trace-waterfall-foot-height: rem(40px);
+  --ae-trace-waterfall-step-done-color: var(--ae-fg-muted);
+  --ae-trace-waterfall-delta-font-size: var(--ae-font-size-xs);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -871,7 +1384,10 @@
   .tick,
   .tickLabel,
   .mark,
-  .track .tag .slow {
+  .track .tag .slow,
+  .row .name .top,
+  .root .delta,
+  .gapBand {
     animation: none;
   }
 
@@ -880,7 +1396,13 @@
   .now,
   .bar,
   .tag,
-  .fold svg {
+  .fold svg,
+  .ghost,
+  .out,
+  .gapBand,
+  .planLine,
+  .etaLine,
+  .chipSpace {
     transition: none;
   }
 }

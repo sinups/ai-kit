@@ -3,9 +3,18 @@ import { formatDuration } from '../utils/format-elapsed';
 
 export type TraceSpanKind = 'agent' | 'subagent' | 'llm' | 'tool';
 
-export type TraceSpanStatus = 'running' | 'completed' | 'failed' | 'cancelled';
+export type TraceSpanStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
 
-export type TraceMeasure = 'time' | 'cost';
+export type TraceMeasure = 'time' | 'cost' | 'tokens';
+
+export type TraceWaterfallView = 'trace' | 'cost' | 'plan';
+
+export interface TraceBudget {
+  /** Time the run may take in ms; the end of the plan by default */
+  duration?: number;
+  /** Money the run may spend, in the unit of `cost` */
+  cost?: number;
+}
 
 export type TraceRunStatus = 'live' | 'done' | 'failed';
 
@@ -16,12 +25,16 @@ export interface TraceSpan {
   title: string;
   /** What the span is: it picks the tint of the bar */
   kind: TraceSpanKind;
-  /** Lifecycle status; a `running` span has no `end` yet and grows into "now" */
+  /** Lifecycle status; a `running` span has no `end` yet and grows into "now", a `queued` step of a plan has not started */
   status: TraceSpanStatus;
-  /** Start in ms from the start of the run */
+  /** Start in ms from the start of the run; ignored while the span is `queued` */
   start: number;
   /** End in ms from the start of the run; leave it out while the span runs */
   end?: number;
+  /** Planned start in ms from the start of the run, for `view="plan"` */
+  plannedStart?: number;
+  /** Planned end in ms from the start of the run, for `view="plan"`; the step is planned to take `plannedEnd - plannedStart` */
+  plannedEnd?: number;
   /** A few muted words after the name, for example the query; `model` is shown without it */
   detail?: string;
   /** Model that served the span, for example `Opus 5.5` */
@@ -73,6 +86,58 @@ export interface TraceWaterfallLabels {
   measureTime: string;
   /** Option of the switch that lays the bars out by cost */
   measureCost: string;
+  /** Option of the switch that lays the bars out by tokens */
+  measureTokens: string;
+  /** Heading of `view="cost"`, `Run cost` by default */
+  costTitle: string;
+  /** Heading of `view="plan"`, `Plan vs actual` by default */
+  planTitle: string;
+  /** Heading of the column of steps in `view="cost"` and `view="plan"` */
+  step: string;
+  /** Total cost in the summary of `view="cost"` */
+  totalCost: string;
+  /** Total tokens in the summary of `view="cost"` */
+  totalTokens: string;
+  /** Muted split of the total tokens, `4.1k in · 960 out` */
+  tokensSplit: (tokensIn: string, tokensOut: string) => string;
+  /** Most expensive step in the summary of `view="cost"`; it opens that step */
+  mostExpensive: string;
+  /** Tag on the most expensive call in `view="cost"` */
+  top: string;
+  /** Column of input tokens in `view="cost"` */
+  columnIn: string;
+  /** Column of output tokens in `view="cost"` */
+  columnOut: string;
+  /** Column of durations in `view="cost"` */
+  columnTime: string;
+  /** Run time against the plan in the header of `view="plan"` */
+  time: string;
+  /** Verdict of a run that keeps to its plan */
+  onPlan: string;
+  /** Verdict of a run expected to finish early, with the gap */
+  ahead: (gap: string) => string;
+  /** Verdict of a run expected to finish late, with the gap */
+  behind: (gap: string) => string;
+  /** Read for a step that took longer than planned */
+  late: (gap: string) => string;
+  /** Read for a step that took less than planned */
+  early: (gap: string) => string;
+  /** Planned duration of a step, in its name and details */
+  planned: (duration: string) => string;
+  /** When a queued step is expected to start */
+  expectedAt: (time: string) => string;
+  /** Chip under the line of the planned finish */
+  planFinish: (time: string) => string;
+  /** Chip under the line of the expected finish */
+  eta: (time: string) => string;
+  /** Legend of the dashed planned bar */
+  legendPlan: string;
+  /** Legend of the bar of what really ran */
+  legendActual: string;
+  /** Legend of the part past the plan */
+  legendOver: string;
+  /** Planned duration in the details */
+  plannedDuration: string;
   /** Kind `agent` */
   kindAgent: string;
   /** Kind `subagent` */
@@ -81,6 +146,8 @@ export interface TraceWaterfallLabels {
   kindLlm: string;
   /** Kind `tool` */
   kindTool: string;
+  /** Status `queued` */
+  statusQueued: string;
   /** Status `running` */
   statusRunning: string;
   /** Status `completed` */
@@ -130,10 +197,37 @@ export const DEFAULT_TRACE_WATERFALL_LABELS: TraceWaterfallLabels = {
   measure: 'Axis',
   measureTime: 'Time',
   measureCost: 'Cost',
+  measureTokens: 'Tokens',
+  costTitle: 'Run cost',
+  planTitle: 'Plan vs actual',
+  step: 'Step',
+  totalCost: 'Total cost',
+  totalTokens: 'Total tokens',
+  tokensSplit: (tokensIn, tokensOut) => `${tokensIn} in · ${tokensOut} out`,
+  mostExpensive: 'Most expensive',
+  top: 'Top',
+  columnIn: 'In',
+  columnOut: 'Out',
+  columnTime: 'Time',
+  time: 'Time',
+  onPlan: 'On plan',
+  ahead: (gap) => `${gap} ahead`,
+  behind: (gap) => `+${gap} behind`,
+  late: (gap) => `${gap} late`,
+  early: (gap) => `${gap} early`,
+  planned: (duration) => `planned ${duration}`,
+  expectedAt: (time) => `expected at ${time}`,
+  planFinish: (time) => `Plan ${time}`,
+  eta: (time) => `ETA ${time}`,
+  legendPlan: 'Plan',
+  legendActual: 'Actual',
+  legendOver: 'Over plan',
+  plannedDuration: 'Planned',
   kindAgent: 'Agent',
   kindSubagent: 'Sub-agent',
   kindLlm: 'LLM call',
   kindTool: 'Tool call',
+  statusQueued: 'Queued',
   statusRunning: 'Running',
   statusCompleted: 'Done',
   statusFailed: 'Failed',
@@ -160,6 +254,8 @@ export interface TraceRow {
   descendants: number;
   duration: number;
   cost: number;
+  tokensIn: number;
+  tokensOut: number;
   offset: number;
   extent: number;
 }
@@ -184,6 +280,9 @@ export interface TraceLayout {
 const NICE_STEPS = [1, 2, 2.5, 5, 10];
 const HEADROOM = 1.15;
 const MAX_TICKS = 5;
+export const CLOCK_TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].map(
+  (seconds) => seconds * 1000
+);
 
 function finite(value: number | undefined): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
@@ -220,7 +319,7 @@ export function getRunStatus(root: TraceSpan): TraceRunStatus {
   if (root.status === 'failed') {
     return 'failed';
   }
-  return root.status === 'running' ? 'live' : 'done';
+  return root.status === 'running' || root.status === 'queued' ? 'live' : 'done';
 }
 
 export function niceStep(span: number, maxTicks = MAX_TICKS): number {
@@ -233,12 +332,16 @@ export function niceStep(span: number, maxTicks = MAX_TICKS): number {
   return step * power;
 }
 
-export function getAxis(extent: number, minRange: number): { range: number; ticks: number[] } {
+export function getAxis(
+  extent: number,
+  minRange: number,
+  steps?: readonly number[]
+): { range: number; ticks: number[] } {
   const target = Math.max(minRange, extent * HEADROOM);
   if (!(target > 0)) {
     return { range: 1, ticks: [0] };
   }
-  const step = niceStep(target);
+  const step = steps?.find((candidate) => candidate * MAX_TICKS >= target) ?? niceStep(target);
   const range = Math.ceil(target / step - 1e-9) * step;
   const ticks: number[] = [];
   for (let tick = 0; tick < range - step / 2; tick += step) {
@@ -247,8 +350,14 @@ export function getAxis(extent: number, minRange: number): { range: number; tick
   return { range, ticks };
 }
 
+function sortKey(span: TraceSpan): number {
+  return span.status === 'queued' && span.plannedStart !== undefined
+    ? finite(span.plannedStart)
+    : finite(span.start);
+}
+
 function byStart(a: TraceSpan, b: TraceSpan) {
-  return finite(a.start) - finite(b.start);
+  return sortKey(a) - sortKey(b);
 }
 
 export function layoutTrace(
@@ -290,14 +399,17 @@ export function layoutTrace(
     level: number,
     parentId: string | undefined,
     hidden: boolean
-  ): { descendants: number; cost: number } => {
+  ): { descendants: number; cost: number; tokensIn: number; tokensOut: number } => {
     if (seen.has(span.id)) {
-      return { descendants: 0, cost: 0 };
+      return { descendants: 0, cost: 0, tokensIn: 0, tokensOut: 0 };
     }
     seen.add(span.id);
+    const queued = span.status === 'queued';
     const start = finite(span.start);
-    const end = spanEnd(span, now);
+    const end = queued ? start : spanEnd(span, now);
     const own = Math.max(0, finite(span.cost));
+    const ownIn = Math.max(0, finite(span.tokensIn));
+    const ownOut = Math.max(0, finite(span.tokensOut));
     const row: TraceRow = {
       span,
       level,
@@ -306,14 +418,18 @@ export function layoutTrace(
       descendants: 0,
       duration: end - start,
       cost: own,
+      tokensIn: ownIn,
+      tokensOut: ownOut,
       offset: 0,
       extent: 0,
     };
     rows.push(row);
-    first = Math.min(first, start);
-    last = Math.max(last, end);
+    if (!queued) {
+      first = Math.min(first, start);
+      last = Math.max(last, end);
+    }
     totals.cost += own;
-    totals.tokens += Math.max(0, finite(span.tokensIn)) + Math.max(0, finite(span.tokensOut));
+    totals.tokens += ownIn + ownOut;
     if (span.kind === 'llm') {
       totals.llmCalls += 1;
     }
@@ -324,21 +440,28 @@ export function layoutTrace(
       totals.errors += 1;
     }
     const costStart = cumulative;
-    cumulative += own;
+    cumulative += measure === 'tokens' ? ownIn + ownOut : own;
     const childHidden = hidden || folded.has(span.id);
     for (const child of [...(span.children ?? [])].sort(byStart)) {
       const nested = visit(child, level + 1, span.id, childHidden);
       row.descendants += nested.descendants + 1;
       row.cost += nested.cost;
+      row.tokensIn += nested.tokensIn;
+      row.tokensOut += nested.tokensOut;
     }
-    if (measure === 'cost') {
+    if (measure !== 'time') {
       row.offset = costStart;
       row.extent = cumulative - costStart;
     } else {
       row.offset = start;
       row.extent = end - start;
     }
-    return { descendants: row.descendants, cost: row.cost };
+    return {
+      descendants: row.descendants,
+      cost: row.cost,
+      tokensIn: row.tokensIn,
+      tokensOut: row.tokensOut,
+    };
   };
 
   visit(root, 1, undefined, false);
@@ -356,7 +479,7 @@ export function layoutTrace(
     }
   }
 
-  const extent = measure === 'cost' ? cumulative : last;
+  const extent = measure === 'time' ? last : cumulative;
   const axis = getAxis(extent, measure === 'time' ? minRange : 0);
   return { rows, totals, ...axis, slowestId };
 }
@@ -457,4 +580,119 @@ export function placeTag(
   return startPx >= labelPx + slow + TAG_GAP
     ? { side: 'before', slowSide: 'with' }
     : { side: 'after', slowSide: 'with' };
+}
+
+export interface TracePlanRow {
+  plannedOffset: number;
+  plannedExtent: number;
+  offset: number;
+  extent: number;
+  within: number;
+  delta: number | undefined;
+  expected: boolean;
+}
+
+export interface TracePlan {
+  rows: Record<string, TracePlanRow>;
+  plannedFinish: number;
+  eta: number;
+  gap: number;
+  hasPlan: boolean;
+}
+
+const ON_PLAN_MS = 1000;
+
+function plannedRange(span: TraceSpan): [number, number] | null {
+  const { plannedStart, plannedEnd } = span;
+  if (
+    typeof plannedStart !== 'number' ||
+    typeof plannedEnd !== 'number' ||
+    !Number.isFinite(plannedStart) ||
+    !Number.isFinite(plannedEnd)
+  ) {
+    return null;
+  }
+  return [plannedStart, Math.max(plannedStart, plannedEnd)];
+}
+
+export function layoutPlan(rows: TraceRow[], now: number): TracePlan {
+  const result: Record<string, TracePlanRow> = {};
+  const settled: { plannedEnd: number; slip: number }[] = [];
+  let plannedFinish = 0;
+  let eta = 0;
+  let hasPlan = false;
+  const ordered = rows
+    .map((row) => ({ row, range: plannedRange(row.span) }))
+    .sort(
+      (a, b) =>
+        (a.range ? a.range[0] : finite(a.row.span.start)) -
+        (b.range ? b.range[0] : finite(b.row.span.start))
+    );
+  for (const { row, range } of ordered) {
+    const { span } = row;
+    const queued = span.status === 'queued';
+    const start = finite(span.start);
+    if (!range) {
+      const end = queued ? start : start + row.duration;
+      result[span.id] = {
+        plannedOffset: start,
+        plannedExtent: 0,
+        offset: start,
+        extent: queued ? 0 : row.duration,
+        within: queued ? 0 : row.duration,
+        delta: undefined,
+        expected: false,
+      };
+      eta = Math.max(eta, end);
+      continue;
+    }
+    hasPlan = true;
+    const [plannedStart, plannedEnd] = range;
+    const plannedExtent = plannedEnd - plannedStart;
+    plannedFinish = Math.max(plannedFinish, plannedEnd);
+    let offset: number;
+    let extent: number;
+    let expectedEnd: number;
+    let delta: number | undefined;
+    if (queued) {
+      const before = settled.filter((item) => item.plannedEnd <= plannedStart + 1e-9);
+      const slip = before.length ? Math.max(...before.map((item) => item.slip)) : 0;
+      offset = Math.max(now, plannedStart + slip);
+      extent = plannedExtent;
+      expectedEnd = offset + plannedExtent;
+    } else if (span.status === 'running') {
+      offset = start;
+      extent = row.duration;
+      expectedEnd = Math.max(start + row.duration, start + plannedExtent, now);
+      delta = row.duration > plannedExtent ? row.duration - plannedExtent : undefined;
+    } else {
+      offset = start;
+      extent = row.duration;
+      expectedEnd = start + row.duration;
+      delta = span.status === 'completed' ? row.duration - plannedExtent : undefined;
+    }
+    settled.push({ plannedEnd, slip: expectedEnd - plannedEnd });
+    eta = Math.max(eta, expectedEnd);
+    result[span.id] = {
+      plannedOffset: plannedStart,
+      plannedExtent,
+      offset,
+      extent,
+      within: queued ? extent : Math.min(extent, plannedExtent),
+      delta,
+      expected: queued,
+    };
+  }
+  const gap = hasPlan ? eta - plannedFinish : 0;
+  return {
+    rows: result,
+    plannedFinish,
+    eta,
+    gap: Math.abs(gap) < ON_PLAN_MS ? 0 : gap,
+    hasPlan,
+  };
+}
+
+export function getPlanExtent(plan: TracePlan, now: number, last: number): number {
+  return Math.max(plan.plannedFinish, plan.eta, now, last);
 }

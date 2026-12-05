@@ -1557,6 +1557,7 @@ export type { TraceWaterfallProps } from './TraceWaterfall/TraceWaterfall';
 export {
   DEFAULT_TRACE_WATERFALL_LABELS,
   layoutTrace,
+  layoutPlan,
   formatTraceDuration,
   formatTraceCost,
 } from './TraceWaterfall/trace-waterfall';
@@ -1567,6 +1568,10 @@ export type {
   TraceMeasure,
   TraceRunStatus,
   TraceWaterfallLabels,
+  TraceWaterfallView,
+  TraceBudget,
+  TracePlan,
+  TracePlanRow,
 } from './TraceWaterfall/trace-waterfall';
 export { ToolCallLog } from './ToolCallLog/ToolCallLog';
 export type { ToolCallLogProps } from './ToolCallLog/ToolCallLog';

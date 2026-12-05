@@ -10228,6 +10228,81 @@ var NEW_TRACE_COMPONENT_TOKENS = {
     component: "TraceWaterfall",
     kind: "length",
     description: "Space under the last span row of a trace waterfall, where the tree guides stop"
+  },
+  "trace-waterfall-step-row-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: 'Height of a step row in `view="cost"` and `view="plan"` of a trace waterfall; the span row height by default'
+  },
+  "trace-waterfall-number-width": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: 'Width of one number column (In, Out, Cost, Time) in `view="cost"` of a trace waterfall'
+  },
+  "trace-waterfall-number-gap": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: 'Space between the number columns in `view="cost"` of a trace waterfall'
+  },
+  "trace-waterfall-out-fill": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: "Share of the kind color in the output-token part of a bar on the tokens axis of a trace waterfall, a percentage such as 20%"
+  },
+  "trace-waterfall-over-fill": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: 'Share of the warning color in the part of a step bar past its plan in `view="plan"` of a trace waterfall, a percentage; the bar fill by default'
+  },
+  "trace-waterfall-actual-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: 'Color of the bars of what really ran in `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-expected-bg": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: 'Fill of the expected bar of a queued step in `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-ghost-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: 'Color of the dashed planned bar, the planned finish line and the plan swatch in `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-plan-value-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: 'Text color of the duration next to a started step in `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-plan-stats-gap": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: 'Space between Time and Cost in the header of `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-gap-fill": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: 'Share of the warning or success color in the band between the planned and the expected finish in `view="plan"` of a trace waterfall, a percentage such as 7%'
+  },
+  "trace-waterfall-foot-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: 'Minimum height of the footer with the legend and the finish chips in `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-step-done-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: 'Color of the check before a finished step in `view="plan"` of a trace waterfall; the success color by default'
+  },
+  "trace-waterfall-delta-font-size": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: 'Text size of the `+12s` / `\u22124s` tag next to a step bar in `view="plan"` of a trace waterfall'
+  },
+  "trace-waterfall-early-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: 'Text color of what finished ahead of plan \u2013 the `\u22124s` tag, the ahead verdict and an early ETA chip \u2013 in `view="plan"` of a trace waterfall'
   }
 };
 

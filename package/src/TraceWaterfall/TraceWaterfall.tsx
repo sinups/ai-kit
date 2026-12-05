@@ -9,12 +9,15 @@ import {
   SegmentedControl,
   Skeleton,
   ThemeIcon,
+  UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core';
 import { useIsomorphicEffect, useUncontrolled } from '@mantine/hooks';
 import {
   IconChartBar,
+  IconCheck,
   IconChevronRight,
+  IconTimeline,
   IconRobot,
   IconSparkles,
   IconTool,
@@ -32,33 +35,46 @@ import {
   formatTraceCost,
   formatTraceDuration,
   formatTraceTick,
+  CLOCK_TICK_STEPS,
+  getAxis,
   getHiddenCalls,
+  getPlanExtent,
   getRunStatus,
   hasRunningSpan,
   latestEnd,
+  layoutPlan,
   layoutTrace,
   placeTag,
+  type TraceBudget,
   type TraceMeasure,
+  type TracePlanRow,
   type TraceRow as TraceLayoutRow,
   type TraceRunStatus,
   type TraceSpan,
   type TraceSpanKind,
   type TraceSpanStatus,
   type TraceWaterfallLabels,
+  type TraceWaterfallView,
 } from './trace-waterfall';
 import classes from './TraceWaterfall.module.css';
 
 export interface TraceWaterfallProps {
   /** The whole run as a tree of spans; pass it again on every change, ids keep rows in place */
   root?: TraceSpan | null;
-  /** Axis of the bars when controlled: `time` lays them out by start and end, `cost` steps them across to the total cost */
+  /** What the waterfall shows: `trace` every span on a time axis with the totals of the run, `cost` the steps of the run stepping across to its cost or tokens with In, Out, Cost and Time columns, `plan` every step over its dashed planned bar with the expected finish; `trace` by default */
+  view?: TraceWaterfallView;
+  /** Axis of the bars when controlled: `time` lays them out by start and end, `cost` and `tokens` step them across to the total; `view="plan"` always uses `time` */
   measure?: TraceMeasure;
-  /** Axis of the bars when uncontrolled, `time` by default */
+  /** Axis of the bars when uncontrolled, `time` by default and `cost` in `view="cost"` */
   defaultMeasure?: TraceMeasure;
   /** Called when the axis is switched */
   onMeasureChange?: (measure: TraceMeasure) => void;
-  /** Shows the Time / Cost switch in the header */
+  /** Shows the switch between `measures` in the header; `true` by default in `view="cost"` */
   withMeasureSwitch?: boolean;
+  /** Options of the switch, `['time', 'cost']` by default and `['cost', 'tokens']` in `view="cost"` */
+  measures?: TraceMeasure[];
+  /** Time and money the run may take, shown against the run in the header of `view="plan"`; the time is the end of the plan by default */
+  budget?: TraceBudget;
   /** Clock of the run in ms from its start, for a replay or a faster demo; wins over `startedAt` */
   now?: number;
   /** When the run started; without `now` the waterfall ticks its own clock from here while a span runs */
@@ -100,6 +116,12 @@ export interface TraceWaterfallProps {
 }
 
 const TICK_MS = 200;
+const NUMBER_COLUMNS = ['in', 'out', 'amount', 'time'] as const;
+const DEFAULT_MEASURES: Record<TraceWaterfallView, TraceMeasure[]> = {
+  trace: ['time', 'cost'],
+  cost: ['cost', 'tokens'],
+  plan: [],
+};
 const SKELETON_ROWS = 4;
 const SLOW_GAP = 6;
 const REOPEN_GUARD_MS = 400;
@@ -135,6 +157,7 @@ function kindLabel(kind: TraceSpanKind, labels: TraceWaterfallLabels) {
 
 function statusLabel(status: TraceSpanStatus, labels: TraceWaterfallLabels) {
   return {
+    queued: labels.statusQueued,
     running: labels.statusRunning,
     completed: labels.statusCompleted,
     failed: labels.statusFailed,
@@ -173,13 +196,30 @@ function useRunTime(
   return ticking && start !== undefined ? Math.max(settled, wall - start) : settled;
 }
 
-/** Waterfall of one agent run: every sub-agent, model call and tool call as a bar on a time or cost axis, with the totals of the run */
+function spanMark(status: TraceSpanStatus) {
+  return status === 'completed'
+    ? 'success'
+    : status === 'failed'
+      ? 'error'
+      : status === 'cancelled'
+        ? 'cancelled'
+        : status;
+}
+
+function signed(ms: number, formatDuration: (ms: number) => string) {
+  return `${ms < 0 ? '\u2212' : '+'}${formatDuration(Math.abs(ms))}`;
+}
+
+/** Waterfall of one agent run: every sub-agent, model call and tool call as a bar on a time, cost or tokens axis, with the totals of the run, or every step of a plan against what really ran */
 export const TraceWaterfall = memo(function TraceWaterfall({
   root,
+  view = 'trace',
   measure: measureProp,
   defaultMeasure,
   onMeasureChange,
-  withMeasureSwitch = false,
+  withMeasureSwitch = view === 'cost',
+  measures,
+  budget,
   now: nowProp,
   startedAt,
   collapsed: collapsedProp,
@@ -206,9 +246,11 @@ export const TraceWaterfall = memo(function TraceWaterfall({
   const [measure, setMeasure] = useUncontrolled<TraceMeasure>({
     value: measureProp,
     defaultValue: defaultMeasure,
-    finalValue: 'time',
+    finalValue: view === 'cost' ? 'cost' : 'time',
     onChange: onMeasureChange,
   });
+  const axisMeasure: TraceMeasure = view === 'plan' ? 'time' : measure;
+  const switchMeasures = measures ?? DEFAULT_MEASURES[view];
   const [collapsed, setCollapsed] = useUncontrolled<string[]>({
     value: collapsedProp,
     defaultValue: defaultCollapsed,
@@ -232,26 +274,49 @@ export const TraceWaterfall = memo(function TraceWaterfall({
   const [slowWidth, setSlowWidth] = useState(0);
   const now = useRunTime(root, nowProp, startedAt);
 
-  const layout = useMemo(
-    () => layoutTrace(root, { now, measure, collapsed, minRange, markSlowest }),
-    [root, now, measure, collapsed, minRange, markSlowest]
-  );
+  const skipRoot = view !== 'trace' && !!root?.children?.length;
+  const levelShift = skipRoot ? 1 : 0;
+  const { layout, plan, rows } = useMemo(() => {
+    const traced = layoutTrace(root, {
+      now,
+      measure: axisMeasure,
+      collapsed,
+      minRange,
+      markSlowest: markSlowest && view === 'trace',
+    });
+    const steps = skipRoot ? traced.rows.filter((row) => row.level > 1) : traced.rows;
+    if (view !== 'plan') {
+      return { layout: traced, plan: null, rows: steps };
+    }
+    const planned = layoutPlan(steps, now);
+    const axis = getAxis(getPlanExtent(planned, now, latestEnd(root)), minRange, CLOCK_TICK_STEPS);
+    return { layout: { ...traced, ...axis }, plan: planned, rows: steps };
+  }, [root, now, axisMeasure, collapsed, minRange, markSlowest, view, skipRoot]);
 
   if (initialIds.current === null && !loading && root) {
     initialIds.current = new Set(layout.rows.map((row) => row.span.id));
   }
 
-  const visible = layout.rows.filter((row) => !row.hidden);
+  const visible = rows.filter((row) => !row.hidden);
   const folded = new Set(collapsed);
   const treeRows: TreeRow[] = visible.map((row) => ({
-    level: row.level,
+    level: row.level - levelShift,
     expanded: row.descendants > 0 ? !folded.has(row.span.id) : undefined,
   }));
+  const flat = view !== 'trace' && rows.every((row) => row.descendants === 0);
+  const calls = rows.filter((row) => row.span.kind === 'llm' || row.span.kind === 'tool');
+  const priciest =
+    view === 'cost'
+      ? calls.reduce<TraceLayoutRow | null>(
+          (best, row) => (row.cost > 0 && (!best || row.cost > best.cost) ? row : best),
+          null
+        )
+      : null;
   const focusIndex = Math.max(
     0,
     visible.findIndex((row) => row.span.id === focusId)
   );
-  const live = measure === 'time' && hasRunningSpan(root);
+  const live = axisMeasure === 'time' && hasRunningSpan(root);
   const runStatus = root ? getRunStatus(root) : null;
   const runLabel = runStatus ? labels[runStatus] : '';
 
@@ -298,6 +363,21 @@ export const TraceWaterfall = memo(function TraceWaterfall({
   const focusRow = (id: string) => {
     setFocusId(id);
     rowRefs.current.get(id)?.focus();
+  };
+
+  const revealStep = (id: string) => {
+    const ancestors = new Set<string>();
+    let parent = layout.rows.find((row) => row.span.id === id)?.parentId;
+    while (parent) {
+      ancestors.add(parent);
+      const current = parent;
+      parent = layout.rows.find((row) => row.span.id === current)?.parentId;
+    }
+    if (collapsed.some((item) => ancestors.has(item))) {
+      setCollapsed(collapsed.filter((item) => !ancestors.has(item)));
+    }
+    setFocusId(id);
+    setOpenId(id);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -382,9 +462,20 @@ export const TraceWaterfall = memo(function TraceWaterfall({
   const renderDetails = (row: TraceLayoutRow) => {
     const { span } = row;
     const nameId = `${baseId}-details-${span.id}`;
+    const planRow = plan?.rows[span.id];
     const facts = [
-      { label: labels.duration, value: formatDuration(row.duration) },
-      { label: labels.started, value: `+${formatDuration(span.start)}` },
+      {
+        label: labels.duration,
+        value: span.status === 'queued' ? undefined : formatDuration(row.duration),
+      },
+      {
+        label: labels.plannedDuration,
+        value: planRow?.plannedExtent ? formatDuration(planRow.plannedExtent) : undefined,
+      },
+      {
+        label: labels.started,
+        value: span.status === 'queued' ? undefined : `+${formatDuration(span.start)}`,
+      },
       { label: labels.cost, value: row.cost > 0 ? formatCost(row.cost) : undefined },
       {
         label: labels.tokensIn,
@@ -424,7 +515,9 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                   ? 'error'
                   : span.status === 'cancelled'
                     ? 'idle'
-                    : 'success'
+                    : span.status === 'queued'
+                      ? 'pending'
+                      : 'success'
             }
             label={statusLabel(span.status, labels)}
             withIcon={span.status !== 'completed'}
@@ -470,18 +563,94 @@ export const TraceWaterfall = memo(function TraceWaterfall({
     );
   };
 
+  const renderNumbers = (row: TraceLayoutRow) => {
+    const values = {
+      in: row.tokensIn > 0 ? formatTokens(row.tokensIn) : '–',
+      out: row.tokensOut > 0 ? formatTokens(row.tokensOut) : '–',
+      amount:
+        measure === 'tokens'
+          ? row.tokensIn + row.tokensOut > 0
+            ? formatTokens(row.tokensIn + row.tokensOut)
+            : '–'
+          : row.cost > 0
+            ? formatCost(row.cost)
+            : '–',
+      time: row.span.status === 'queued' ? '–' : formatDuration(row.duration),
+    };
+    return (
+      <div className={classes.numbers} aria-hidden>
+        {NUMBER_COLUMNS.map((column) => (
+          <span
+            key={column}
+            className={classes.number}
+            data-column={column}
+            data-empty={values[column] === '–' || undefined}
+          >
+            {values[column]}
+          </span>
+        ))}
+      </div>
+    );
+  };
+
+  const renderPlanTrack = (row: TraceLayoutRow, planRow: TracePlanRow) => {
+    const { span } = row;
+    return (
+      <>
+        <span
+          className={classes.bar}
+          data-kind={span.kind}
+          data-status={span.status}
+          data-expected={planRow.expected || undefined}
+          style={{ '--s': planRow.offset, '--d': planRow.extent } as React.CSSProperties}
+        >
+          {planRow.extent > planRow.within && (
+            <span
+              className={classes.over}
+              style={
+                {
+                  '--w': planRow.extent > 0 ? planRow.within / planRow.extent : 0,
+                } as React.CSSProperties
+              }
+            />
+          )}
+        </span>
+        {planRow.plannedExtent > 0 && (
+          <span
+            className={classes.ghost}
+            style={
+              {
+                '--s': planRow.plannedOffset,
+                '--d': planRow.plannedExtent,
+              } as React.CSSProperties
+            }
+          />
+        )}
+      </>
+    );
+  };
+
   const renderRow = (row: TraceLayoutRow) => {
     const { span } = row;
     const index = visible.indexOf(row);
     const hasChildren = row.descendants > 0;
     const isFolded = hasChildren && folded.has(span.id);
     const isOpen = openId === span.id;
-    const isSlowest = measure === 'time' && layout.slowestId === span.id;
+    const isSlowest = view === 'trace' && measure === 'time' && layout.slowestId === span.id;
+    const isTop = priciest?.span.id === span.id;
+    const planRow = plan?.rows[span.id];
+    const queued = span.status === 'queued';
+    const tagStart = planRow
+      ? Math.min(planRow.offset, planRow.plannedExtent > 0 ? planRow.plannedOffset : Infinity)
+      : row.offset;
+    const tagEnd = planRow
+      ? Math.max(planRow.offset + planRow.extent, planRow.plannedOffset + planRow.plannedExtent)
+      : row.offset + row.extent;
     const { side, slowSide } = placeTag(
       trackWidth,
       layout.range,
-      row.offset,
-      row.extent,
+      tagStart,
+      tagEnd - tagStart,
       labelWidths[span.id],
       isSlowest ? slowWidth + SLOW_GAP : 0
     );
@@ -498,29 +667,90 @@ export const TraceWaterfall = memo(function TraceWaterfall({
       </Badge>
     );
     const tagStyle = {
-      '--s': row.offset,
-      '--e': row.offset + row.extent,
+      '--s': tagStart,
+      '--e': tagEnd,
     } as React.CSSProperties;
-    const valueText =
-      measure === 'cost'
-        ? [formatCost(row.cost), row.duration > 0 ? formatDuration(row.duration) : '']
+    const amountValue = measure === 'tokens' ? row.tokensIn + row.tokensOut : row.cost;
+    const amount =
+      view === 'cost' && amountValue <= 0
+        ? ''
+        : measure === 'tokens'
+          ? formatTokens(amountValue)
+          : formatCost(amountValue);
+    const valueText = planRow
+      ? [queued ? formatDuration(planRow.plannedExtent) : formatDuration(row.duration), '']
+      : measure === 'cost' || measure === 'tokens'
+        ? [amount, row.duration > 0 ? formatDuration(row.duration) : '']
         : [formatDuration(row.duration), row.cost > 0 ? formatCost(row.cost) : ''];
     const [mainValue, sideValue] = valueText;
-    const accessibleName = [
-      span.title,
-      kindLabel(span.kind, labels),
-      statusLabel(span.status, labels),
-      [mainValue, sideValue].filter(Boolean).join(' · '),
-      isSlowest ? labels.slowest : '',
-    ]
+    const delta = planRow?.delta;
+    const deltaText =
+      delta !== undefined && Math.abs(delta) >= 1000 ? signed(delta, formatDuration) : '';
+    const deltaBadge = deltaText && (
+      <Badge
+        key={deltaText.charAt(0)}
+        size="xs"
+        color={(delta as number) > 0 ? 'var(--ae-warning)' : 'var(--ae-success)'}
+        className={classes.delta}
+        data-tone={(delta as number) > 0 ? 'late' : 'early'}
+      >
+        {deltaText}
+      </Badge>
+    );
+    const planWords = planRow
+      ? queued
+        ? [
+            planRow.plannedExtent > 0 ? labels.planned(formatDuration(planRow.plannedExtent)) : '',
+            labels.expectedAt(formatDuration(planRow.offset)),
+          ]
+        : [
+            mainValue,
+            planRow.plannedExtent > 0 ? labels.planned(formatDuration(planRow.plannedExtent)) : '',
+            deltaText
+              ? (delta as number) > 0
+                ? labels.late(formatDuration(Math.abs(delta as number)))
+                : labels.early(formatDuration(Math.abs(delta as number)))
+              : '',
+          ]
+      : null;
+    const accessibleName = (
+      planWords
+        ? [span.title, statusLabel(span.status, labels), ...planWords]
+        : view === 'cost'
+          ? [
+              span.title,
+              kindLabel(span.kind, labels),
+              statusLabel(span.status, labels),
+              [mainValue, sideValue].filter(Boolean).join(' · '),
+              row.tokensIn + row.tokensOut > 0
+                ? labels.tokensSplit(formatTokens(row.tokensIn), formatTokens(row.tokensOut))
+                : '',
+              isTop ? labels.top : '',
+            ]
+          : [
+              span.title,
+              kindLabel(span.kind, labels),
+              statusLabel(span.status, labels),
+              [mainValue, sideValue].filter(Boolean).join(' · '),
+              isSlowest ? labels.slowest : '',
+            ]
+    )
       .filter(Boolean)
       .join(', ');
     const treeProps =
       index === -1
-        ? { role: 'treeitem' as const, tabIndex: -1 as const, 'aria-level': row.level }
+        ? {
+            role: 'treeitem' as const,
+            tabIndex: -1 as const,
+            'aria-level': row.level - levelShift,
+          }
         : getTreeItemProps(treeRows, index, { current: focusIndex, selected: isOpen });
     const hiddenCalls = isFolded ? getHiddenCalls(layout.rows, layout.rows.indexOf(row)) : [];
     const detail = span.detail ?? span.model;
+    const outShare =
+      measure === 'tokens' && !hasChildren && row.tokensIn + row.tokensOut > 0
+        ? row.tokensOut / (row.tokensIn + row.tokensOut)
+        : 0;
 
     return (
       <div
@@ -565,7 +795,7 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                 data-enter={
                   (initialIds.current !== null && !initialIds.current.has(span.id)) || undefined
                 }
-                style={{ '--trace-level': row.level - 1 } as React.CSSProperties}
+                style={{ '--trace-level': row.level - 1 - levelShift } as React.CSSProperties}
                 onFocus={(event) => {
                   if (event.target === event.currentTarget) {
                     setFocusId(span.id);
@@ -594,63 +824,88 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                   >
                     <IconChevronRight size={14} />
                   </span>
-                  {renderTile(span)}
+                  {planRow && span.status === 'completed' ? (
+                    <IconCheck size={14} className={classes.stepDone} aria-hidden />
+                  ) : planRow ? (
+                    <StatusMark
+                      size={14}
+                      still
+                      status={spanMark(span.status)}
+                      className={classes.stepMark}
+                    />
+                  ) : (
+                    renderTile(span)
+                  )}
                   <span className={classes.label}>
                     <span className={classes.title} title={span.title} dir="auto">
                       {span.title}
                     </span>
-                    {detail && (
+                    {detail && !planRow && (
                       <span className={classes.detail} title={detail} dir="auto">
                         {detail}
                       </span>
                     )}
                   </span>
+                  {isTop && (
+                    <Badge size="xs" color="var(--ae-warning)" className={classes.top} aria-hidden>
+                      {labels.top}
+                    </Badge>
+                  )}
                   {isFolded && (
                     <Badge size="xs" className={classes.more} aria-hidden>
                       +{row.descendants}
                     </Badge>
                   )}
-                  {(span.status === 'running' ||
-                    span.status === 'failed' ||
-                    span.status === 'cancelled') && (
-                    <StatusMark
-                      size={12}
-                      still
-                      status={
-                        span.status === 'running'
-                          ? 'running'
-                          : span.status === 'failed'
-                            ? 'error'
-                            : 'cancelled'
-                      }
-                      className={classes.state}
-                    />
-                  )}
+                  {!planRow &&
+                    (span.status === 'running' ||
+                      span.status === 'failed' ||
+                      span.status === 'cancelled' ||
+                      span.status === 'queued') && (
+                      <StatusMark
+                        size={12}
+                        still
+                        status={spanMark(span.status)}
+                        className={classes.state}
+                      />
+                    )}
                   {isSlowest && <span className={classes.narrowSlow} aria-hidden />}
-                  <span className={classes.narrowValue}>{mainValue}</span>
+                  <span className={classes.narrowValue}>
+                    {mainValue || '\u2013'}
+                    {deltaBadge}
+                  </span>
                 </div>
                 <div className={classes.track} aria-hidden>
-                  <span
-                    className={classes.bar}
-                    data-kind={span.kind}
-                    data-status={span.status}
-                    style={{ '--s': row.offset, '--d': row.extent } as React.CSSProperties}
-                  >
-                    {hiddenCalls.map((call) => (
-                      <span
-                        key={call.span.id}
-                        className={classes.mark}
-                        data-kind={call.span.kind}
-                        data-status={call.span.status}
-                        style={
-                          {
-                            '--ms': row.extent > 0 ? (call.offset - row.offset) / row.extent : 0,
-                            '--md': row.extent > 0 ? call.extent / row.extent : 0,
-                          } as React.CSSProperties
-                        }
-                      />
-                    ))}
-                  </span>
+                  {planRow ? (
+                    renderPlanTrack(row, planRow)
+                  ) : (
+                    <span
+                      className={classes.bar}
+                      data-kind={span.kind}
+                      data-status={span.status}
+                      style={{ '--s': row.offset, '--d': row.extent } as React.CSSProperties}
+                    >
+                      {outShare > 0 && (
+                        <span
+                          className={classes.out}
+                          style={{ '--w': outShare } as React.CSSProperties}
+                        />
+                      )}
+                      {hiddenCalls.map((call) => (
+                        <span
+                          key={call.span.id}
+                          className={classes.mark}
+                          data-kind={call.span.kind}
+                          data-status={call.span.status}
+                          style={
+                            {
+                              '--ms': row.extent > 0 ? (call.offset - row.offset) / row.extent : 0,
+                              '--md': row.extent > 0 ? call.extent / row.extent : 0,
+                            } as React.CSSProperties
+                          }
+                        />
+                      ))}
+                    </span>
+                  )}
                   <span className={classes.tag} data-side={side} style={tagStyle}>
                     <span
                       ref={(node) => {
@@ -661,9 +916,11 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                         }
                       }}
                       className={classes.tagText}
+                      data-queued={(planRow && queued) || undefined}
                     >
                       {mainValue}
                       {sideValue && <span className={classes.tagSide}>{` · ${sideValue}`}</span>}
+                      {deltaBadge}
                     </span>
                     {slowSide === 'with' && slowTag}
                   </span>
@@ -673,6 +930,7 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                     </span>
                   )}
                 </div>
+                {view === 'cost' && renderNumbers(row)}
                 {isFolded && <VisuallyHidden>{labels.hiddenSpans(row.descendants)}</VisuallyHidden>}
               </div>
             </Popover.Target>
@@ -683,14 +941,73 @@ export const TraceWaterfall = memo(function TraceWaterfall({
     );
   };
 
-  const stats = [
-    { key: 'duration', label: labels.duration, value: formatDuration(layout.totals.duration) },
-    { key: 'cost', label: labels.cost, value: formatCost(layout.totals.cost) },
-    { key: 'tokens', label: labels.tokens, value: formatTokens(layout.totals.tokens) },
-    { key: 'llm', label: labels.llmCalls, value: String(layout.totals.llmCalls) },
-    { key: 'tool', label: labels.toolCalls, value: String(layout.totals.toolCalls) },
-    { key: 'errors', label: labels.errors, value: String(layout.totals.errors) },
-  ];
+  const rootRow = layout.rows[0];
+  const stats: { key: string; label: string; value: React.ReactNode; sub?: string }[] =
+    view === 'cost'
+      ? [
+          { key: 'cost', label: labels.totalCost, value: formatCost(layout.totals.cost) },
+          {
+            key: 'tokens',
+            label: labels.totalTokens,
+            value: formatTokens(layout.totals.tokens),
+            sub:
+              rootRow && layout.totals.tokens > 0
+                ? labels.tokensSplit(
+                    formatTokens(rootRow.tokensIn),
+                    formatTokens(rootRow.tokensOut)
+                  )
+                : undefined,
+          },
+          {
+            key: 'top',
+            label: labels.mostExpensive,
+            value: priciest ? (
+              <UnstyledButton
+                className={classes.topButton}
+                onClick={() => revealStep(priciest.span.id)}
+              >
+                <span className={classes.topName} title={priciest.span.title} dir="auto">
+                  {priciest.span.title}
+                </span>
+                <span className={classes.statSub}>{formatCost(priciest.cost)}</span>
+              </UnstyledButton>
+            ) : (
+              '\u2013'
+            ),
+          },
+        ]
+      : [
+          {
+            key: 'duration',
+            label: labels.duration,
+            value: formatDuration(layout.totals.duration),
+          },
+          { key: 'cost', label: labels.cost, value: formatCost(layout.totals.cost) },
+          { key: 'tokens', label: labels.tokens, value: formatTokens(layout.totals.tokens) },
+          { key: 'llm', label: labels.llmCalls, value: String(layout.totals.llmCalls) },
+          { key: 'tool', label: labels.toolCalls, value: String(layout.totals.toolCalls) },
+          { key: 'errors', label: labels.errors, value: String(layout.totals.errors) },
+        ];
+  const planLate = !!plan && plan.gap > 0;
+  const planTone = !plan || plan.gap === 0 ? 'on' : plan.gap > 0 ? 'late' : 'early';
+  const plannedTime = budget?.duration ?? plan?.plannedFinish ?? 0;
+  const verdict = plan
+    ? plan.gap === 0
+      ? labels.onPlan
+      : planLate
+        ? labels.behind(formatDuration(plan.gap))
+        : labels.ahead(formatDuration(-plan.gap))
+    : '';
+  const planChips = plan?.hasPlan
+    ? [
+        {
+          key: 'plan',
+          at: plan.plannedFinish,
+          text: labels.planFinish(formatDuration(plan.plannedFinish)),
+        },
+        { key: 'eta', at: plan.eta, text: labels.eta(formatDuration(plan.eta)) },
+      ].sort((a, b) => a.at - b.at || (a.key === 'plan' ? -1 : 1))
+    : [];
 
   const renderBody = () => {
     if (loading) {
@@ -726,45 +1043,144 @@ export const TraceWaterfall = memo(function TraceWaterfall({
       );
     }
     return (
-      <div className={classes.body}>
-        <div className={classes.axis} aria-hidden>
-          <span className={cx(classes.eyebrow, classes.axisLabel)}>{labels.span}</span>
-          <span ref={scaleRef} className={classes.scale}>
+      <>
+        <div className={classes.body}>
+          <div className={classes.axis} aria-hidden>
+            <span className={cx(classes.eyebrow, classes.axisLabel)}>
+              {view === 'trace' ? labels.span : labels.step}
+            </span>
+            <span ref={scaleRef} className={classes.scale}>
+              {layout.ticks.map((tick) => (
+                <span
+                  key={`${measure}-${tick}`}
+                  className={classes.tickLabel}
+                  style={{ '--v': tick } as React.CSSProperties}
+                >
+                  {axisMeasure === 'cost'
+                    ? formatCost(tick)
+                    : axisMeasure === 'tokens'
+                      ? formatTokens(tick)
+                      : view === 'plan' && tick > 0
+                        ? formatDuration(tick)
+                        : formatDuration === formatTraceDuration
+                          ? formatTraceTick(tick, layout.ticks[1] ?? layout.range)
+                          : formatDuration(tick)}
+                </span>
+              ))}
+            </span>
+            {view === 'cost' && (
+              <span className={classes.numbers}>
+                {NUMBER_COLUMNS.map((column) => (
+                  <span
+                    key={column}
+                    className={cx(classes.eyebrow, classes.number)}
+                    data-column={column}
+                  >
+                    {
+                      {
+                        in: labels.columnIn,
+                        out: labels.columnOut,
+                        amount: measure === 'tokens' ? labels.tokens : labels.cost,
+                        time: labels.columnTime,
+                      }[column]
+                    }
+                  </span>
+                ))}
+              </span>
+            )}
+          </div>
+          <Divider />
+          <div className={classes.layer} aria-hidden>
             {layout.ticks.map((tick) => (
               <span
                 key={`${measure}-${tick}`}
-                className={classes.tickLabel}
+                className={classes.tick}
                 style={{ '--v': tick } as React.CSSProperties}
-              >
-                {measure === 'cost'
-                  ? formatCost(tick)
-                  : formatDuration === formatTraceDuration
-                    ? formatTraceTick(tick, layout.ticks[1] ?? layout.range)
-                    : formatDuration(tick)}
-              </span>
+              />
             ))}
-          </span>
+            {plan?.hasPlan && (
+              <>
+                {planTone !== 'on' && (
+                  <span
+                    className={classes.gapBand}
+                    data-tone={planTone}
+                    style={
+                      {
+                        '--v': Math.min(plan.plannedFinish, plan.eta),
+                        '--w': Math.abs(plan.eta - plan.plannedFinish),
+                      } as React.CSSProperties
+                    }
+                  />
+                )}
+                <span
+                  className={classes.planLine}
+                  style={{ '--v': plan.plannedFinish } as React.CSSProperties}
+                />
+                <span
+                  className={classes.etaLine}
+                  data-tone={planTone}
+                  style={{ '--v': plan.eta } as React.CSSProperties}
+                />
+              </>
+            )}
+            {live && <span className={classes.now} style={{ '--v': now } as React.CSSProperties} />}
+          </div>
+          <div
+            role="tree"
+            aria-labelledby={titleId}
+            className={classes.rows}
+            data-flat={flat || undefined}
+            onKeyDown={handleKeyDown}
+          >
+            {rows.map(renderRow)}
+          </div>
         </div>
-        <Divider />
-        <div className={classes.layer} aria-hidden>
-          {layout.ticks.map((tick) => (
-            <span
-              key={`${measure}-${tick}`}
-              className={classes.tick}
-              style={{ '--v': tick } as React.CSSProperties}
-            />
-          ))}
-          {live && <span className={classes.now} style={{ '--v': now } as React.CSSProperties} />}
-        </div>
-        <div
-          role="tree"
-          aria-labelledby={titleId}
-          className={classes.rows}
-          onKeyDown={handleKeyDown}
-        >
-          {layout.rows.map(renderRow)}
-        </div>
-      </div>
+        {plan?.hasPlan && (
+          <>
+            <Divider />
+            <div className={classes.foot}>
+              <span className={classes.legend} aria-hidden>
+                {[
+                  { key: 'plan', text: labels.legendPlan },
+                  { key: 'actual', text: labels.legendActual },
+                  { key: 'over', text: labels.legendOver },
+                ].map((item) => (
+                  <span key={item.key} className={classes.legendItem}>
+                    <span className={classes.swatch} data-key={item.key} />
+                    {item.text}
+                  </span>
+                ))}
+              </span>
+              <span className={classes.finish}>
+                {planChips.map((chip, index) => (
+                  <span
+                    key={chip.key}
+                    className={classes.chipLane}
+                    data-anchor={index === 0 ? 'end' : 'start'}
+                    style={{ '--v': chip.at } as React.CSSProperties}
+                  >
+                    <span className={classes.chipSpace} />
+                    <Badge
+                      size="xs"
+                      color={
+                        chip.key === 'eta' && planTone !== 'on'
+                          ? planTone === 'late'
+                            ? 'var(--ae-warning)'
+                            : 'var(--ae-success)'
+                          : undefined
+                      }
+                      className={classes.chip}
+                      data-tone={chip.key === 'eta' ? planTone : undefined}
+                    >
+                      {chip.text}
+                    </Badge>
+                  </span>
+                ))}
+              </span>
+            </div>
+          </>
+        )}
+      </>
     );
   };
 
@@ -778,13 +1194,23 @@ export const TraceWaterfall = memo(function TraceWaterfall({
       className={cx(classes.root, className)}
       style={{ '--trace-range': layout.range, ...style } as React.CSSProperties}
       aria-labelledby={titleId}
-      data-measure={measure}
+      data-measure={axisMeasure}
+      data-view={view === 'trace' ? undefined : view}
       data-live={live || undefined}
     >
       <div className={classes.header}>
-        <IconChartBar size={16} className={classes.headerMark} aria-hidden />
+        {React.createElement(view === 'plan' ? IconTimeline : IconChartBar, {
+          size: 16,
+          className: classes.headerMark,
+          'aria-hidden': true,
+        })}
         <span id={titleId} className={classes.heading}>
-          {title ?? labels.title}
+          {title ??
+            (view === 'cost'
+              ? labels.costTitle
+              : view === 'plan'
+                ? labels.planTitle
+                : labels.title)}
         </span>
         {task && (
           <span className={classes.task} title={task} dir="auto">
@@ -792,32 +1218,86 @@ export const TraceWaterfall = memo(function TraceWaterfall({
           </span>
         )}
         <span className={classes.headerEnd}>
-          {withMeasureSwitch && (
+          {plan && !loading && !error && root && (
+            <dl className={classes.planStats}>
+              <div className={classes.planStat}>
+                <dt>{labels.time}</dt>
+                <dd>
+                  <span
+                    className={classes.planValue}
+                    data-over={(plannedTime > 0 && now > plannedTime) || undefined}
+                  >
+                    {formatDuration(now)}
+                  </span>
+                  {plannedTime > 0 && ` / ${formatDuration(plannedTime)}`}
+                </dd>
+              </div>
+              <div className={classes.planStat}>
+                <dt>{labels.cost}</dt>
+                <dd>
+                  <span
+                    className={classes.planValue}
+                    data-over={
+                      (budget?.cost !== undefined && layout.totals.cost > budget.cost) || undefined
+                    }
+                  >
+                    {formatCost(layout.totals.cost)}
+                  </span>
+                  {budget?.cost !== undefined && ` / ${formatCost(budget.cost)}`}
+                </dd>
+              </div>
+            </dl>
+          )}
+          {withMeasureSwitch && view !== 'plan' && switchMeasures.length > 1 && (
             <SegmentedControl
               size="xs"
               aria-label={labels.measure}
               value={measure}
               onChange={(value) => setMeasure(value as TraceMeasure)}
-              data={[
-                { value: 'time', label: labels.measureTime },
-                { value: 'cost', label: labels.measureCost },
-              ]}
+              data={switchMeasures.map((value) => ({
+                value,
+                label:
+                  value === 'cost'
+                    ? labels.measureCost
+                    : value === 'tokens'
+                      ? labels.measureTokens
+                      : labels.measureTime,
+              }))}
             />
           )}
           <span role="status" aria-live="polite" className={classes.run}>
-            {runStatus && !loading && !error && (
-              <StatusBadge
-                size="xs"
-                status={RUN_STATUS[runStatus]}
-                label={runLabel}
-                withIcon={runStatus === 'live'}
-              />
+            {plan && runStatus !== 'failed' && !loading && !error && root && plan.hasPlan && (
+              <Badge
+                size="sm"
+                className={classes.verdict}
+                data-tone={planTone}
+                color={
+                  planTone === 'late'
+                    ? 'var(--ae-warning)'
+                    : planTone === 'early'
+                      ? 'var(--ae-success)'
+                      : undefined
+                }
+              >
+                {verdict}
+              </Badge>
             )}
+            {runStatus &&
+              !loading &&
+              !error &&
+              (!plan || runStatus === 'failed' || !plan.hasPlan) && (
+                <StatusBadge
+                  size="xs"
+                  status={RUN_STATUS[runStatus]}
+                  label={runLabel}
+                  withIcon={runStatus === 'live'}
+                />
+              )}
           </span>
         </span>
       </div>
       <Divider />
-      {!error && (loading || root) && (
+      {!error && (loading || root) && view !== 'plan' && (
         <>
           <dl className={classes.stats} aria-busy={loading || undefined}>
             {stats.map((stat, index) => (
@@ -831,6 +1311,7 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                   data-alert={(stat.key === 'errors' && layout.totals.errors > 0) || undefined}
                 >
                   {loading ? <Skeleton className={classes.skeletonValue} /> : stat.value}
+                  {!loading && stat.sub && <span className={classes.statSub}>{stat.sub}</span>}
                 </dd>
               </div>
             ))}
