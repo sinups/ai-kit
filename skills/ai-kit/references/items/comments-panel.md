@@ -132,6 +132,7 @@ const [sort, setSort] = useState<CommentsSort>("oldest");
 - The panel is a `section` named by its title; the filters are a radio group named `Filter comments`, and Edits reads its count – `Edits, 2 edits to run`
 - Sort is a menu of radio items; resolve is a toggle button with `aria-pressed`, named Resolve comment or Reopen comment
 - Running… keeps the button focusable with `aria-disabled`; Edit applied, Edit failed and comments from other people are announced once in a polite live region
+- Focus never falls to the page: when Run edit settles it moves to Undo or Retry (or to the Edit applied / Edit failed line when there is no button), Undo hands it back to Run edit, Send returns it to the comment field, and Show all moves it to the All filter
 - A resolved comment recedes as in affectUI, without a strikethrough, but its name and text turn `--ae-fg-muted` (4.5:1) instead of fading with opacity; only the avatar fades (`--ae-comment-muted-avatar-opacity`)
 - The resolve button is hidden until the row is hovered or focused only on devices that hover; touch screens always show it
 - Forced colours draw the card with a real border
@@ -148,9 +149,9 @@ const [sort, setSort] = useState<CommentsSort>("oldest");
 
 - Fills its container; set `--ae-comments-panel-max-width` or wrap it to keep a sidebar width
 - The list scrolls inside after `--ae-comments-panel-list-max-height` (360px in Default, 260px in Modern as in affectUI); header, filters and the field stay
-- Narrower than 340px the text and the edit actions lose their 28px indent
+- The 28px indent under the name stays down to 360px screens; only a container narrower than 260px lines the text and the edit actions up with the avatar
 - Edit actions wrap under each other when the row is narrow; long names end in …
-- Touch screens get 40px buttons, the resolve button always shown and a 16px field
+- Touch screens get 40px buttons, the resolve button always shown and the field at the kit's touch text size (`--ae-font-size-md`)
 
 ### Notes for AI
 

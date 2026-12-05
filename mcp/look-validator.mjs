@@ -5558,6 +5558,11 @@ var NEW_COMMENTS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Widest a comment thread card grows inside its container"
   },
+  "comment-thread-height": {
+    component: "AgentCommentThread",
+    kind: "length",
+    description: "Fixed height of a thread card with messages; the messages scroll inside and the field stays at the bottom, content height by default"
+  },
   "comment-thread-head-height": {
     component: "AgentCommentThread",
     kind: "length",
@@ -5692,6 +5697,16 @@ var NEW_COMMENTS_COMPONENT_TOKENS = {
     component: "CommentsPanel",
     kind: "color",
     description: "Fill of the edits count chip inside the selected filter, the chip fill by default"
+  },
+  "comments-panel-send-idle-bg": {
+    component: "CommentsPanel",
+    kind: "color",
+    description: "Fill of the send button of a comments panel while its field is empty, the thread value by default"
+  },
+  "comments-panel-send-idle-color": {
+    component: "CommentsPanel",
+    kind: "color",
+    description: "Arrow colour of the send button of a comments panel while its field is empty, the thread value by default"
   },
   "comments-panel-run-offset": {
     component: "CommentsPanel",

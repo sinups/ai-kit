@@ -128,7 +128,7 @@ Use AgentCommentThread for one conversation pinned to a place – a selected sen
 - The thread is a `section` named by its title; the messages are an ordered list; every time is a `time` element with the full date in `title`
 - A status line with details is a button with `aria-expanded` and `aria-controls`; closed details are `inert` and hidden from screen readers. Closed, its name is `Show details: Edit completed`
 - New messages are announced once in a polite live region – `Atlas is thinking`, then `Atlas replied` – instead of making the whole list live
-- The reply field is named by `labels.field`; a failed send shows an `alert` line and keeps the text
+- The reply field is named by `labels.field`; a failed send shows an `alert` line and keeps the text; Send returns focus to the field, so a click on Send does not drop focus to the page
 - Times, counts, details and placeholders use `--ae-fg-muted` and keep 4.5:1 in both looks and schemes (affectUI draws times at 27%)
 - Forced colours draw the card with a real border
 
@@ -143,9 +143,10 @@ Use AgentCommentThread for one conversation pinned to a place – a selected sen
 ### Responsive behavior
 
 - Fills its container up to `--ae-comment-thread-max-width` (420px); the messages scroll inside after `--ae-comment-thread-body-max-height` (320px)
+- In Modern a card with messages keeps a fixed height (`--ae-comment-thread-height`, 381px as in affectUI): the messages scroll inside and the field stays at the bottom, so the card does not jump when an answer arrives; loading, error and empty keep their own height
 - The 28px indent under the name stays down to 360px screens; only a container narrower than 260px lines the text, details and status lines up with the avatar
 - Long names end in … with the full name on hover; long words and links wrap
-- Touch screens get 40px status lines, close and send buttons, and a 16px field so the page does not zoom
+- Touch screens get 40px status lines, close and send buttons, and the field takes the kit's touch text size (`--ae-font-size-md`) as every other kit field
 
 ### Notes for AI
 
