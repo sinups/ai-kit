@@ -124,18 +124,22 @@ export const guides: UnitGuides = {
       'Every finding starts with its severity as a word for screen readers ("Critical: Reentrancy in withdraw()"); the mark is hidden, colour never carries the severity alone',
       'A finding that arrives after the first render is announced in a polite live region with its severity, text and agent',
       'The finding that slid out of the feed stays for its fade but is `aria-hidden` and `inert`',
-      'Other agents are dimmed by their avatar, bar and counts only; names and steps keep a contrast of at least 4.5:1. In forced colors the chosen agent gets an outline and the bars are drawn in CanvasText',
+      'Other agents are dimmed by their avatar, bar and counts only; names and steps keep a contrast of at least 4.5:1. This is a deliberate difference from affectUI, which fades the whole row: the chosen agent stands out a little less, but every name stays readable. In forced colors the chosen agent gets an outline and the bars are drawn in CanvasText',
+      'Zero counts are muted but keep a contrast of at least 4.5:1 in both looks; only the `·` between the agent and the file is fainter, and it is hidden from screen readers',
     ],
     motion: [
       'A new finding fades and drops into the top of the feed (260ms on `--ae-ease`, 4px and a 2px blur) while the others glide one row down (380ms); the oldest fades out below. The feed grows to `rows` findings in the same 380ms',
       'Progress bars grow in 420ms; a changed step swaps in from 2px below (160ms) and a changed count rolls in (240ms); nothing animates on the first render',
+      'One progress event can move several of these at once – a bar, its count, the step, the rows of the feed and the arriving finding – each with its own duration from the vocabulary, all on `--ae-ease`',
       'Filtering dims the other agents in 220ms; the agent chip pops in like every pill of the kit',
-      'There is no endless motion: the bars do not shimmer, so the arriving finding stays the one movement of the block',
+      'There is no endless motion: the bars do not shimmer and nothing pulses, so the block is still between events',
       'Reduced motion turns movement off: findings appear in place, bars and counts change at once',
     ],
     responsive: [
       'Fills the width of its container; the layout follows the container, not the viewport',
-      'Below 480px of container width the "of 64 checks" summary and the `done/total` counts drop, the bars narrow to 64px and the agent and file of a finding are only read by screen readers, so every row keeps one line',
+      'Below 480px of container width the "of 64 checks" summary and the `done/total` counts drop, the bars narrow to 56px and the agent and file of a finding are only read by screen readers, so every row keeps one line',
+      'A failed agent is the exception: below 480px its reason wraps under the name and the bar across the full row, up to three lines, so it can be read on touch screens without hover',
+      'Below 260px of container width the header totals shorten to a dot and a number ("● 1 ● 1"); screen readers still hear "1 critical, 1 warning"',
       'On touch screens findings are at least 40px tall; agent rows are 48px',
       'Long names, steps, findings and paths end in … with the full text on hover',
       'Broken data holds: a bad date sorts last and shows no age, `done` above `total` is clamped, a filter for an unknown agent shows all findings',
@@ -156,7 +160,12 @@ export const changelog: UnitChangelog = {
     {
       name: 'FindingsFeed',
       description:
-        'New feed for agents that check something in parallel: a header with the checks done of all agents and the critical and warning counts, a row per agent with its avatar, current step, progress bar, done/total and counts by severity, and "Latest findings" with the severity mark, text, agent, file:line and age. New findings slide in at the top, pressing an agent filters the feed (controlled or uncontrolled), `onOpen` makes findings buttons, loading, empty, no agents and error states, labels for every text and 31 component tokens; Modern follows the affectUI agent findings: 48px agent rows, a 128px tinted bar, 40px finding rows and an uppercase eyebrow',
+        'New feed for agents that check something in parallel: a header with the checks done of all agents and the critical and warning counts, a row per agent with its avatar, current step, progress bar, done/total and counts by severity, and "Latest findings" with the severity mark, text, agent, file:line and age. New findings slide in at the top, pressing an agent filters the feed (controlled or uncontrolled), `onOpen` makes findings buttons, loading, empty, no agents and error states, labels for every text and 33 component tokens; Modern follows the affectUI agent findings: 48px agent rows, a 128px tinted bar, 40px finding rows and an uppercase eyebrow',
+    },
+    {
+      name: 'StatusBadge',
+      description:
+        'The label of the `dot` variant reads `--ae-status-badge-dot-label-color`, `--ae-status-badge-dot-label-warning` and `--ae-status-badge-dot-label-danger`, so a component can colour its own totals; every fallback ends in the dimmed colour of before, so Default and Modern of StatusBadge look the same',
     },
   ],
   components: ['FindingsFeed'],

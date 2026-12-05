@@ -37,7 +37,7 @@
 
 .title {
   flex: 0 1 auto;
-  min-width: min(100%, 7.5em);
+  min-width: 0;
   overflow: hidden;
   font-size: var(--ae-findings-feed-title-font-size, var(--ae-font-size-xs));
   font-weight: 500;
@@ -249,7 +249,7 @@
 
   &[data-zero] {
     font-weight: 400;
-    color: var(--ae-fg-faint, var(--ae-fg-muted));
+    color: var(--ae-fg-muted);
   }
 }
 
@@ -505,16 +505,45 @@
   }
 
   .agents .agent[data-status='error'] {
+    row-gap: 0;
     height: auto;
     min-height: var(--ae-findings-feed-agent-height, rem(40px));
-    padding-block: var(--ae-space-2xs);
+    padding-block: var(--ae-space-xs);
+
+    & .who {
+      display: contents;
+    }
+
+    & .avatar {
+      grid-row: 1 / span 2;
+    }
+
+    & .name {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    & .stepLine {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    & > :is(.track, .found) {
+      grid-row: 1;
+    }
+
+    & .step {
+      display: -webkit-box;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
   }
 
-  .agent[data-status='error'] .step {
-    display: -webkit-box;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+  .totals,
+  .totalsShort {
+    gap: var(--ae-space-sm);
   }
 
   .found {
@@ -542,7 +571,7 @@
   }
 }
 
-@container findings-feed (max-width: 340px) {
+@container findings-feed (max-width: 260px) {
   .totals {
     position: absolute;
     width: rem(1px);
@@ -618,9 +647,9 @@
       color-mix(in srgb, var(--ae-accent) 32%, transparent),
       color-mix(in srgb, var(--ae-accent) 50%, transparent)
     );
-  --ae-findings-feed-fill-done: color-mix(in srgb, var(--ae-fg) 6%, transparent);
+  --ae-findings-feed-fill-done: color-mix(in srgb, var(--ae-fg) 20%, transparent);
   --ae-findings-feed-fill-done-edge: inset 0 0 0 0.5px
-    color-mix(in srgb, var(--ae-fg) 12%, transparent);
+    color-mix(in srgb, var(--ae-fg) 30%, transparent);
   --ae-findings-feed-fill-failed: color-mix(in srgb, var(--ae-danger) 10%, transparent);
   --ae-findings-feed-fill-failed-edge: inset 0 0 0 0.5px
     color-mix(in srgb, var(--ae-danger) 34%, transparent);
