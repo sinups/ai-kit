@@ -47,6 +47,7 @@
   --ae-error-bg: alpha(var(--mantine-color-red-6), 0.1);
   --ae-warning-border: alpha(var(--mantine-color-yellow-6), 0.35);
   --ae-warning-bg: alpha(var(--mantine-color-yellow-6), 0.1);
+  --ae-warning-mark: initial;
   --ae-danger: var(--mantine-color-red-text);
   --ae-danger-fill: var(--mantine-color-red-9);
   --ae-success: var(--mantine-color-green-text);
@@ -566,6 +567,7 @@
     --ae-info: rgb(0, 104, 200);
     --ae-error-bg: rgb(240, 68, 56, 0.1);
     --ae-warning-bg: rgb(242, 138, 46, 0.12);
+    --ae-warning-mark: rgb(206, 116, 0);
     --ae-card-shadow:
       0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(1px) rem(-1px) rgb(0, 0, 0, 0.1),
       0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.05);
@@ -643,6 +645,7 @@
     --ae-info: rgb(79, 176, 254);
     --ae-error-bg: rgb(255, 107, 95, 0.14);
     --ae-warning-bg: rgb(242, 161, 92, 0.14);
+    --ae-warning-mark: rgb(255, 179, 92);
     --ae-card-shadow: 0 0 0 0.5px rgb(255, 255, 255, 0.1), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
     --ae-popover-shadow:
       0 0 0 0.5px rgb(255, 255, 255, 0.12), 0 rem(12px) rem(32px) rem(-8px) rgb(0, 0, 0, 0.6);

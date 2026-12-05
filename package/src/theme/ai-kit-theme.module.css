@@ -255,6 +255,15 @@
   background-color: var(--ae-segmented-bg, transparent);
 }
 
+:global(.ae-look-modern) .segmented:where([data-variant='tray']):where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+  --ae-segmented-gap: 0;
+  --ae-segmented-padding: rem(2px);
+  --ae-segmented-bg: var(--ae-chip-bg);
+  --ae-segmented-indicator-bg: light-dark(var(--ae-tool-bg), var(--ae-chip-bg));
+  --ae-segmented-indicator-shadow: var(--ae-card-shadow);
+  --ae-segmented-item-shadow: none;
+}
+
 :global(.ae-kit) .segmentedIndicator {
   border: 0;
   border-radius: var(

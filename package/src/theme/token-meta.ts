@@ -1052,19 +1052,19 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     'text',
     'color',
     false,
-    'Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color'
+    'Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color',
   ),
   'button-fill': token(
     'action',
     'color',
     false,
-    'Fill of a filled primary Button; unset by default, where it is the primary fill. In the Default look the kit sets a darker primary shade here when white text on the host shade is under 4.5:1'
+    'Fill of a filled primary Button; unset by default, where it is the primary fill. In the Default look the kit sets a darker primary shade here when white text on the host shade is under 4.5:1',
   ),
   'button-fill-hover': token(
     'action',
     'color',
     false,
-    'Hover fill of a filled primary Button; unset by default, where it is the primary hover fill'
+    'Hover fill of a filled primary Button; unset by default, where it is the primary hover fill',
   ),
   'button-padding-x-sm': token(
     'size',
@@ -1402,6 +1402,12 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
   ),
   'warning-bg': token('status', 'color', true, 'Fill of a warning card and of the warning alert'),
   'warning-border': token('status', 'color', false, 'Border of a warning card'),
+  'warning-mark': token(
+    'status',
+    'color',
+    true,
+    'Color of a warning glyph that is not text, such as the waiting mark of a decision; the warning color when unset',
+  ),
 };
 
 const GLOBAL_KEYWORDS = 'initial|inherit|unset|revert';

@@ -259,6 +259,7 @@ export const AE_TOKENS = [
   'warning',
   'warning-bg',
   'warning-border',
+  'warning-mark',
 ] as const;
 
 /** Name of a `--ae-*` design token without the `--ae-` prefix */
