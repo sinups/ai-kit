@@ -1081,6 +1081,44 @@ export { useNow } from './tasks/use-now';
 export { AgentTree } from './tasks/AgentTree/AgentTree';
 export type { AgentTreeProps, AgentTreeLabels } from './tasks/AgentTree/AgentTree';
 export { DEFAULT_AGENT_TREE_LABELS } from './tasks/AgentTree/AgentTree';
+export { AgentFleet } from './AgentFleet/AgentFleet';
+export type { AgentFleetProps, AgentFleetTreeLabels } from './AgentFleet/AgentFleet';
+export {
+  DEFAULT_AGENT_FLEET_LABELS,
+  summarizeBranch as summarizeAgentFleetBranch,
+  summarizeFleet as summarizeAgentFleet,
+  getBranchPhrase as getAgentFleetBranchPhrase,
+} from './AgentFleet/agent-fleet';
+export type {
+  AgentFleetAgent,
+  AgentFleetLabels,
+  AgentFleetBranchSummary,
+  AgentFleetSummary,
+  AgentFleetPhraseKind,
+  NeedsAttention as AgentFleetNeedsAttention,
+} from './AgentFleet/agent-fleet';
+export { HandoffTrail } from './HandoffTrail/HandoffTrail';
+export type { HandoffTrailProps } from './HandoffTrail/HandoffTrail';
+export {
+  DEFAULT_HANDOFF_TRAIL_LABELS,
+  countDropped as countDroppedHandoffItems,
+  defaultFormatHandoffCost,
+  getAgentStatusLabel as getHandoffAgentStatusLabel,
+  getHandoffWord,
+  groupHandoffs,
+  splitHandoffItems,
+} from './HandoffTrail/handoff-trail';
+export type {
+  Handoff,
+  HandoffAgent,
+  HandoffAgentStatus,
+  HandoffAgentTask,
+  HandoffColumn,
+  HandoffContextItem,
+  HandoffContextKind,
+  HandoffStatus,
+  HandoffTrailLabels,
+} from './HandoffTrail/handoff-trail';
 export { BackgroundTasksDrawer } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export type { BackgroundTasksDrawerProps } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export { BackgroundTasksPanel } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';

@@ -1304,6 +1304,57 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `handoff-trail-agent-radius` | length | HandoffTrail | no |  | Corner radius of an agent card in a handoff trail |
+| `handoff-trail-agent-padding` | other | HandoffTrail | no |  | Padding inside an agent card of a handoff trail |
+| `handoff-trail-agent-gap` | length | HandoffTrail | no |  | Space between the header, the description and the current task of an agent card |
+| `handoff-trail-face-size` | length | HandoffTrail | no |  | Size of the tile that holds the logo or initial of an agent |
+| `handoff-trail-face-radius` | length | HandoffTrail | no |  | Corner radius of the tile that holds the logo or initial of an agent |
+| `handoff-trail-column-face-radius` | length | HandoffTrail | no |  | Corner radius of the small agent tiles in the header of a handoff column |
+| `handoff-trail-meta-font-size` | length | HandoffTrail | no |  | Font size of the model and the cost in the header of an agent card |
+| `handoff-trail-meta-line-height` | length | HandoffTrail | no |  | Line height of the model and the cost in the header of an agent card |
+| `handoff-trail-description-font-size` | length | HandoffTrail | no |  | Font size of the two-line description of an agent |
+| `handoff-trail-description-line-height` | length | HandoffTrail | no |  | Line height of the two-line description of an agent |
+| `handoff-trail-now-bg` | color | HandoffTrail | no |  | Fill of the box that shows the task an agent holds or the next one in its queue |
+| `handoff-trail-link-height` | length | HandoffTrail | no |  | Height of the row of lines between the agent cards and the handoff columns |
+| `handoff-trail-link-color` | color | HandoffTrail | no |  | Color of the lines and port dots that join an agent to its handoff columns; keep it opaque, the lines of one agent overlap |
+| `handoff-trail-column-bg` | color | HandoffTrail | no |  | Fill of the tray that holds the handoffs between two agents, none by default |
+| `handoff-trail-column-padding` | length | HandoffTrail | no |  | Padding inside the tray of handoffs between two agents |
+| `handoff-trail-column-radius` | length | HandoffTrail | no |  | Corner radius of the tray of handoffs between two agents |
+| `handoff-trail-card-padding` | other | HandoffTrail | no |  | Padding of the clickable part of a handoff card |
+| `handoff-trail-card-gap` | length | HandoffTrail | no |  | Space between the handoff cards of one column |
+| `handoff-trail-title-line-height` | length | HandoffTrail | no |  | Line height of the task title of a handoff card |
+| `handoff-trail-item-bg` | color | HandoffTrail | no |  | Fill of a context item that went along with a handoff |
+| `handoff-trail-lost-bg` | color | HandoffTrail | no |  | Fill of a context item that a handoff dropped |
+| `handoff-trail-lost-edge` | shadow | HandoffTrail | no |  | Inset edge drawn around a context item that a handoff dropped |
+| `agent-fleet-branch-indent` | length | AgentFleet | no |  | Indent of the tree that opens under its card in a narrow fleet |
+| `agent-fleet-card-gap` | length | AgentFleet | no |  | Space between the lead agent cards of a fleet |
+| `agent-fleet-card-height` | length | AgentFleet | no |  | Height of a lead agent card, auto in Default so its lines set it |
+| `agent-fleet-card-hover-bg` | color | AgentFleet | no |  | Background of a lead agent card under the pointer |
+| `agent-fleet-card-hover-shadow` | shadow | AgentFleet | no |  | Shadow of a lead agent card under the pointer |
+| `agent-fleet-card-open-border` | color | AgentFleet | no |  | Border color of the lead agent card whose tree is open |
+| `agent-fleet-card-padding` | length | AgentFleet | no |  | Padding of a lead agent card |
+| `agent-fleet-card-row-gap` | length | AgentFleet | no |  | Space between the lines of a lead agent card |
+| `agent-fleet-column-gap` | length | AgentFleet | no |  | Space between the column of lead agent cards and the open tree |
+| `agent-fleet-column-width` | length | AgentFleet | no |  | Width of the column of lead agent cards when the tree opens beside it |
+| `agent-fleet-dim-name-color` | color | AgentFleet | no |  | Name and cost color of lead agents that are not open while one is |
+| `agent-fleet-dim-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength |
+| `agent-fleet-foot-font-size` | length | AgentFleet | no |  | Font size of the phrase, cost and time at the bottom of a lead agent card |
+| `agent-fleet-header-gap` | length | AgentFleet | no |  | Space between the header and the cards of an agent fleet |
+| `agent-fleet-link-display` | other | AgentFleet | no |  | Display of the connector from the open card to its sub-agents, none hides it |
+| `agent-fleet-mark-color` | color | AgentFleet | no |  | Color of the mark before the heading of an agent fleet |
+| `agent-fleet-model-font-size` | length | AgentFleet | no |  | Font size of the model under the name of a lead agent |
+| `agent-fleet-model-line-height` | length | AgentFleet | no |  | Line height of the model under the name of a lead agent |
+| `agent-fleet-name-line-height` | length | AgentFleet | no |  | Line height of the name of a lead agent |
+| `agent-fleet-phrase-color` | color | AgentFleet | no |  | Text color the Needs you and failed phrases of an agent fleet start from before the status tint |
+| `agent-fleet-phrase-font-weight` | number | AgentFleet | no |  | Font weight of the sub-agent phrase at the bottom of a lead agent card |
+| `agent-fleet-phrase-tint` | other | AgentFleet | no |  | Share of the status color in the Needs you and failed phrases of an agent fleet, a percentage; 0% keeps them gray |
+| `agent-fleet-pill-display` | other | AgentFleet | no |  | Display of the TaskStatusPill in the header of an agent fleet, none in Modern where a plain running count stands instead |
+| `agent-fleet-ring-track` | color | AgentFleet | no |  | Track color of the small ring that shows how many sub-agents are through |
+| `agent-fleet-running-display` | other | AgentFleet | no |  | Display of the plain running count in the header of an agent fleet, none in Default where the TaskStatusPill says it |
+| `agent-fleet-title-color` | color | AgentFleet | no |  | Text color of the heading of an agent fleet |
+| `agent-fleet-title-font-size` | length | AgentFleet | no |  | Font size of the heading of an agent fleet |
+| `agent-fleet-title-line-height` | length | AgentFleet | no |  | Line height of the heading of an agent fleet |
+| `agent-fleet-tree-width` | length | AgentFleet | no |  | Largest width of the open tree beside the column of an agent fleet |
 | `tool-activity-chart-axis-font-size` | length | ToolActivityChart | no |  | Font size of the day labels under the dot field |
 | `tool-activity-chart-plot-gap` | length | ToolActivityChart | no |  | Space between the dot field and the day labels |
 | `tool-activity-chart-plot-narrow-padding` | length | ToolActivityChart | no |  | Padding of the dot field column in a container up to 400px wide |

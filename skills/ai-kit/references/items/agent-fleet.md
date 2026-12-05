@@ -1,0 +1,246 @@
+# AgentFleet
+
+Use AgentFleet when several lead agents work at the same time – a launch, the support queue, a release – and each one starts sub-agents of its own.
+
+- Page: https://sinups.github.io/ai-kit/docs/agent-fleet
+- Group: Sessions & tasks
+- Import: `import { AgentFleet } from "@sinups/ai-kit";`
+
+### When to use
+
+- Several agents working at the same time – a launch, the support queue, a release – each with sub-agents of its own
+- Seeing at a glance which agent needs you, which one failed and what the whole fleet costs, without every tree open at once
+- A fleet overview on a dashboard: one tree open, the others folded to a single card
+
+### When not to use
+
+- One run with one orchestrator and its sub-agents – use `AgentTree`
+- A flat list of shell commands and subagents with their output – use `BackgroundTasksPanel` or `TaskList`
+- One task tried several ways at once to keep the best – use `ParallelAttempts`
+- Only a running count in a status bar or header – use `TaskStatusPill`
+- Decisions waiting for a person across agents – use `ApprovalQueue` or `DecisionInbox`
+
+### Usage
+
+```tsx
+"use client";
+
+import { AgentFleet, type AgentFleetAgent } from "@sinups/ai-kit";
+import { IconAsterisk, IconBrandOpenai } from "@tabler/icons-react";
+
+const agents: AgentFleetAgent[] = [
+  {
+    id: "launch",
+    kind: "agent",
+    title: "Launch lead",
+    model: "Opus 5.5",
+    icon: <IconAsterisk color="var(--mantine-color-orange-6)" />,
+    description: "Launch the new pricing page by Friday",
+    status: "running",
+    startedAt: Date.parse("2026-12-05T12:00:00Z"),
+    cost: 0.46,
+    children: [
+      {
+        id: "researcher",
+        kind: "agent",
+        title: "Researcher",
+        model: "Sonnet 5.5",
+        description: "Compare the pricing of five competitors",
+        status: "completed",
+        startedAt: Date.parse("2026-12-05T12:00:00Z"),
+        endedAt: Date.parse("2026-12-05T12:07:00Z"),
+        tokens: 38400,
+        cost: 0.31,
+      },
+      {
+        id: "writer",
+        kind: "agent",
+        title: "Writer",
+        model: "Sonnet 5.5",
+        description: "Write the copy for the three plans",
+        status: "running",
+        cost: 0.18,
+      },
+    ],
+  },
+  {
+    id: "release",
+    kind: "agent",
+    title: "Release manager",
+    model: "GPT-6 Sol",
+    icon: <IconBrandOpenai />,
+    description: "Ship version 2.4 to the App Store",
+    status: "running",
+    cost: 0.33,
+    children: [
+      {
+        id: "ios",
+        kind: "agent",
+        title: "iOS build",
+        model: "GPT-6 Mini",
+        description: "Sign and upload the iOS build",
+        status: "failed",
+        error: "The signing certificate expired yesterday",
+        cost: 0.06,
+      },
+    ],
+  },
+];
+
+export function Fleet() {
+  return (
+    <AgentFleet
+      agents={agents}
+      needsAttention={(agent) => agent.id === "writer"}
+      onSelect={(agent, lead) => openConversation(lead.id, agent.id)}
+    />
+  );
+}
+```
+
+### Notes
+
+Use AgentFleet when several lead agents work at the same time – a launch, the support queue, a release – and each one starts sub-agents of its own. Every lead agent is a card in one column: its `icon` on a small tile, its name (`title`) and `model`, a status badge (`Needs you` when `needsAttention` returns `true` for it), its task (`description`) on one line, and a footer with the most urgent thing about its sub-agents – `1 needs you`, then `1 failed`, then `2/4 running`, `2 queued` or `All 3 done` – next to a small ring that fills as sub-agents finish, the cost of the whole branch and the agent's live time. A click (or Enter, Space) opens that agent's sub-agents as an `AgentTree` beside the column, centered on its card, with a connector drawn from the card; a second click folds it. When the container is narrower than 640px the tree opens under its card instead and pushes the other cards down. The header sums up the fleet: lead agents and sub-agents, how many need you and the total cost; Default adds a `TaskStatusPill` with running, queued and failed counts, Modern a plain `7 running` instead. The status mark on a lead card stays still – the open tree is the one place that moves. The data is `AgentFleetAgent` – a `BackgroundTask` with `model`, `cost` (the agent's own spend; the component adds up each branch, so do not pre-sum), `icon` and nested `children`. In the tree a sub-agent shows its `model` under its name (unless it has an `owner`), `lastActivity` or else `description` as its task line, its time, tokens, tool uses and own `cost` (through `formatCost`), and the `error` of a failed one. The open agent works uncontrolled (`defaultOpenId`, the first agent by default, `null` for none) or controlled (`openId` with `onOpenChange`); `onSelect` reports the sub-agent clicked in the tree with its lead, and `selectedId` marks it. States: `loading` shows three placeholder cards, an empty `agents` says no agents are running, `error` with `onRetry` shows a row with Retry. Costs go through `formatCost` (US dollars by default); texts of the fleet through `labels`, texts of the tree and the pill through `treeLabels`.
+
+### Examples
+
+#### Open the agent that needs you
+
+```tsx
+const [picked, setPicked] = useState<{ id: string; path: string } | null>(null);
+
+<AgentFleet
+  agents={agents}
+  defaultOpenId="launch"
+  needsAttention={(agent) => agent.id === "writer"}
+  selectedId={picked?.id ?? null}
+  onSelect={(agent, lead) => setPicked({ id: agent.id, path: `${lead.title} › ${agent.title}` })}
+/>
+```
+
+#### All folded at first, controlled
+
+```tsx
+const [openId, setOpenId] = useState<string | null>(null);
+
+<AgentFleet agents={agents} openId={openId} onOpenChange={setOpenId} />
+```
+
+#### Credits instead of dollars
+
+```tsx
+<AgentFleet
+  agents={agents}
+  title="Launch week"
+  defaultOpenId="release"
+  formatCost={(amount) => `${Math.round(amount * 100).toLocaleString("en-US")} credits`}
+/>
+```
+
+#### Narrow: the tree opens under its card
+
+```tsx
+<div style={{ width: 360 }}>
+  <AgentFleet agents={agents} defaultOpenId="release" />
+</div>
+```
+
+#### Long names, models and tasks
+
+```tsx
+<AgentFleet
+  agents={[
+    {
+      id: "migration",
+      kind: "agent",
+      title: "Database migration coordinator for the billing and invoicing services",
+      model: "Claude Opus 5.5 with extended thinking, 1M context",
+      description: "Move every customer invoice from the old Postgres cluster to the new one without downtime…",
+      status: "running",
+      cost: 12.84,
+      children: [/* … */],
+    },
+    { id: "docs", kind: "agent", title: "Docs", description: "Update the runbook", status: "queued" },
+  ]}
+  defaultOpenId="migration"
+/>
+```
+
+#### Loading, empty and error
+
+```tsx
+<AgentFleet agents={[]} loading />
+<AgentFleet agents={[]} />
+<AgentFleet
+  agents={[]}
+  error="Could not load the fleet: the run service did not answer."
+  onRetry={reload}
+/>
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| agents (required) | `AgentFleetAgent[]` |  | Lead agents in the order of the column, each with its sub-agents in `children`; pass the whole fleet again whenever something changes |
+| openId | `string \| null` |  | Controlled id of the lead agent whose tree is open; `null` folds them all |
+| defaultOpenId | `string \| null` |  | Id of the lead agent open at first in uncontrolled mode; the first agent by default, `null` for none |
+| onOpenChange | `(openId: string \| null) => void` |  | Called with the id of the agent that was opened, or `null` when the open one was folded with a second click |
+| needsAttention | `NeedsAttention` |  | Returns `true` for an agent that waits for a person; it reads `Needs you`, leads the phrase on its lead card and is counted in the header |
+| selectedId | `string \| null` |  | Id of the selected sub-agent in the open tree |
+| onSelect | `(agent: AgentFleetAgent, lead: AgentFleetAgent) => void` |  | Called when a sub-agent of the open tree is clicked or chosen with Enter, with the lead agent it belongs to |
+| title | `React.ReactNode` |  | Heading of the fleet, `labels.title` (`Fleet`) by default |
+| formatCost | `(amount: number) => string` | `defaultFormatFleetCost` | Formats every cost, US dollars by default |
+| loading | `boolean` | `false` | Shows placeholder cards while the fleet loads |
+| error | `string` |  | Message shown instead of the cards when the fleet could not be loaded |
+| onRetry | `() => void` |  | Adds Retry to `error` |
+| labels | `Partial<AgentFleetLabels>` |  | Overrides of the default English labels of the fleet |
+| treeLabels | `AgentFleetTreeLabels` |  | Overrides of the labels of the open `AgentTree` and the header `TaskStatusPill`: status words, `expand`, `collapse`, `tokens`, `pillRunning` |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Tab: Moves to each lead agent card, then into the open tree
+- ArrowUp / ArrowDown: Moves between the lead agent cards
+- Home / End: Jumps to the first or the last lead agent
+- Enter / Space: On a lead agent: opens its tree, or folds it when it is open
+- ArrowUp / ArrowDown / ArrowLeft / ArrowRight / Enter: Inside the open tree: the keyboard of `AgentTree` – move, expand, collapse and choose a sub-agent
+
+### Accessibility
+
+- The fleet is a `section` named by its title; every lead agent is a button with `aria-expanded`, and the open one points at its tree with `aria-controls`
+- The open tree is a region and a tree named "Sub-agents of …"; every sub-agent is a treeitem with its name, status and activity
+- The counts in the header – agents, sub-agents and how many need you – are a polite live region; the task pill announces when tasks fail or all finish; the total cost is read with its name and not on every change
+- Status is never color alone: every card spells it out in a badge, and the phrase in its footer says what the ring shows
+- Cards that step back while another is open fade only their tile, the sign of their status and their ring; the status word, the name and every number keep a contrast of 4.5:1, and the card comes back to full strength under the pointer or focus
+- Focus shows a 2px ring in `--ae-focus`; in forced colors every card gets a border and the open one an outline
+
+### Motion
+
+- The open tree rises in (260ms, 4px on `--ae-ease`) while its connector draws itself out of the card (420ms) and the dot on the card edge fades in
+- Beside the column the tree stands centered on its card as far as the column reaches; when it grows or another agent opens it glides to its new place (380ms)
+- In Modern the cards that are not open fade their tile, status sign and ring to half (320ms); hover or focus brings one forward again
+- Nothing on a lead card loops: its Running mark is still, and the only endless movement in the fleet is the spinner of a running node in the open tree
+- Hover changes only the shadow or the fill (150ms); nothing moves or changes size
+- Reduced motion turns it off: the tree, the connector and the glide switch at once, only the color fades stay
+
+### Responsive behavior
+
+- Adapts to the width of its container, not to the window
+- From 640px of container width the tree opens to the right of the column of cards (288px in Modern, 280px in Default) and is at most 34rem wide
+- Narrower, the tree opens under its card, indented, and pushes the agents below down; the header wraps its counts under the title
+- In Modern every lead card has a fixed height – one line of task, one line of numbers – so nothing jumps when a status changes; long names, models and tasks end in … with the full text on hover
+- Cards are 96px tall in Modern, well over the 40px touch target; touch screens skip the hover effects
+
+### Notes for AI
+
+- Pass the whole fleet every time something changes – ids keep the cards in place; build it from the real events of the agents, not from a timer
+- Give each lead agent and sub-agent `id`, `kind: "agent"`, `title` (its name), `description` (its task), `status` and, when known, `model`, `startedAt`, `endedAt`, `cost`, `tokens` and `toolUses`; nest sub-agents in `children`
+- `cost` is the agent's own spend; the card adds up its branch and the header the whole fleet, so do not pre-sum
+- Mark agents that wait for a person with `needsAttention` (for example `(agent) => pendingQuestions.has(agent.id)`), not with a status – they read Needs you and lead the phrase of their card
+- Use `lastActivity` for what a sub-agent does right now; without it the tree shows its `description`; put the error of a failed one in `error`
+- Put the provider logo in `icon` as a 16px SVG; without it the card shows a robot
+- Use `onSelect` to open the conversation or detail of a sub-agent and pass it back as `selectedId`; control the open agent with `openId` and `onOpenChange` when another part of the screen needs to open it
+- Use `formatCost` for credits or another currency, `labels` for the texts of the fleet (`runningCount` is the plain running count of the Modern header) and `treeLabels` for the status words and counts of the tree and the pill – for example `treeLabels={{ statusCompleted: "Done" }}`
+- Not in this version: a row of integration icons before the task of a lead card and an Answer button on a sub-agent that needs you; put a reply action next to the fleet with `onSelect`
