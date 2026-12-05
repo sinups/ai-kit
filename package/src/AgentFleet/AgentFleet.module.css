@@ -105,9 +105,9 @@
   text-align: start;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    background-color 150ms var(--ae-ease),
+    border-color 150ms var(--ae-ease),
+    box-shadow 150ms var(--ae-ease);
 
   &:focus-visible {
     outline: rem(2px) solid var(--ae-focus);
@@ -207,6 +207,11 @@
 .root .card .status [data-position='left'] {
   opacity: var(--agent-fleet-quiet);
   transition: opacity 320ms var(--ae-ease);
+}
+
+.root .card .status:is([data-status='running'], [data-status='pending']) {
+  --ae-status-badge-glyph-display: none;
+  --ae-status-badge-dot-display: inline-block;
 }
 
 .root .card .status *,
@@ -330,6 +335,20 @@
 
   &[data-short] {
     width: 40%;
+  }
+
+  &[data-wide] {
+    width: 85%;
+  }
+}
+
+.skeletonFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ae-space-sm);
+
+  & .skeletonLine {
+    width: 30%;
   }
 }
 

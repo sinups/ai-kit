@@ -6,7 +6,7 @@
   --agent-loop-arc-w: var(--ae-agent-loop-arc-width, rem(1px));
   --agent-loop-arc-first: rem(18px);
   --agent-loop-lane-gap: var(--ae-agent-loop-lane-gap, rem(26px));
-  --agent-loop-lane-narrow: rem(40px);
+  --agent-loop-lane-narrow: rem(24px);
   --agent-loop-head: rem(14px);
   --agent-loop-shift: rem(8px);
   --agent-loop-line: var(
@@ -168,9 +168,9 @@
   color: var(--ae-fg);
   text-align: start;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    background-color 150ms var(--ae-ease),
+    border-color 150ms var(--ae-ease),
+    box-shadow 150ms var(--ae-ease);
 }
 
 .step[data-status='queued'] {
@@ -203,10 +203,6 @@
 
 .step[data-open]:not([data-status='running']) {
   box-shadow: var(--ae-agent-loop-hover-shadow, var(--ae-card-shadow));
-}
-
-.arc[data-dim] {
-  opacity: 0.45;
 }
 
 .stepTop {
@@ -275,7 +271,7 @@
 }
 
 .toolTile + .toolTile {
-  margin-inline-start: rem(-4px);
+  margin-inline-start: var(--ae-agent-loop-tool-gap, rem(2px));
 }
 
 .moreTools {
@@ -332,8 +328,8 @@
   color: var(--agent-loop-line-taken);
   pointer-events: none;
   transition:
-    color 150ms ease,
-    opacity 150ms ease;
+    color 150ms var(--ae-ease),
+    opacity 150ms var(--ae-ease);
   animation: agent-loop-draw-row 320ms var(--ae-ease) backwards;
   animation-delay: calc(200ms + var(--agent-loop-lane) * 60ms);
 
@@ -356,21 +352,21 @@
 
 .arc[data-never] {
   border-style: dashed;
-  color: var(--agent-loop-line);
+  color: var(--ae-agent-loop-never-color, var(--agent-loop-line));
 }
 
 .arc[data-recent] {
   color: var(--ae-accent);
 }
 
+.arc[data-dim] {
+  color: color-mix(in srgb, var(--agent-loop-line) 45%, var(--agent-loop-surface));
+}
+
 .count {
   position: absolute;
   top: calc(100% + var(--agent-loop-arc-w) / 2);
-  --agent-loop-half-pitch: calc(
-    (100% - 2 * var(--agent-loop-pad)) / (2 * max(var(--agent-loop-span), 1))
-  );
-
-  left: min(50%, calc(var(--agent-loop-pad) + var(--agent-loop-half-pitch)));
+  left: 50%;
   display: inline-flex;
   align-items: center;
   gap: rem(5px);
@@ -388,8 +384,8 @@
   color: var(--ae-fg-muted);
   transform: translate(-50%, -50%);
   transition:
-    box-shadow 150ms ease,
-    color 150ms ease;
+    box-shadow 150ms var(--ae-ease),
+    color 150ms var(--ae-ease);
   animation: agent-loop-pop 220ms var(--ae-ease) backwards;
   animation-delay: calc(420ms + var(--agent-loop-lane) * 60ms);
 
@@ -497,6 +493,26 @@
   color: var(--ae-fg);
 }
 
+.route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px);
+  min-width: 0;
+  color: var(--ae-fg);
+}
+
+.routeStep {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.routeArrow {
+  flex: none;
+  color: var(--ae-icon-idle, var(--ae-fg-muted));
+  stroke-width: var(--ae-icon-stroke);
+}
+
 .cardFacts {
   font-variant-numeric: tabular-nums;
 }
@@ -563,7 +579,7 @@
     display: grid;
     grid-template-columns:
       minmax(0, 1fr)
-      calc(rem(50px) + (var(--agent-loop-lanes) - 1) * var(--agent-loop-lane-narrow));
+      calc(rem(44px) + (var(--agent-loop-lanes) - 1) * var(--agent-loop-lane-narrow));
     max-width: none;
   }
 
@@ -620,7 +636,7 @@
   .count {
     top: 50%;
     left: calc(100% + var(--agent-loop-arc-w) / 2);
-    padding: 0 rem(6px);
+    padding: 0 rem(5px);
   }
 
   .countLabel {
@@ -719,6 +735,8 @@
     0 rem(2px) rem(4px) 0 alpha(var(--mantine-color-black), 0.06);
   --ae-agent-loop-arc-width: rem(1.5px);
   --ae-agent-loop-arc-color: color-mix(in srgb, var(--ae-fg) 18%, var(--ae-tool-bg));
+  --ae-agent-loop-never-color: color-mix(in srgb, var(--ae-fg) 14%, var(--ae-tool-bg));
+  --ae-agent-loop-tool-gap: rem(-4px);
   --ae-agent-loop-count-border: rem(1px) solid transparent;
   --ae-agent-loop-count-shadow: var(--ae-card-shadow);
   --ae-agent-loop-count-font-size: rem(11px);

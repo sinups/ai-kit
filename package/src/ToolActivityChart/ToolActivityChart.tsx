@@ -143,6 +143,7 @@ export const ToolActivityChart = memo(function ToolActivityChart({
     [pointed, layout.dots]
   );
   const shown = pointedDot ?? pickedDot;
+  const narrow = plotWidth > 0 && plotWidth < NARROW_PLOT_PX;
   const labelStep = getToolActivityChartLabelStep(days);
   const heading = title ?? labels.title;
   const headingText = typeof heading === 'string' ? heading : labels.title;
@@ -180,6 +181,11 @@ export const ToolActivityChart = memo(function ToolActivityChart({
     return { toolId: tools[row].id, day: layout.dayIds[column] };
   };
 
+  const edge = (dot: ToolActivityChartDot | undefined, column: number) => ({
+    toolId: tools[dot ? dot.row : 0].id,
+    day: layout.dayIds[column],
+  });
+
   const move = (dot: ToolActivityChartDot | undefined, columnStep: number, rowStep: number) => {
     if (!dot) {
       return { toolId: tools[0].id, day: layout.dayIds[days.length - 1] };
@@ -205,10 +211,10 @@ export const ToolActivityChart = memo(function ToolActivityChart({
         next = move(pickedDot, 0, -1);
         break;
       case 'Home':
-        next = move(pickedDot, -days.length, 0);
+        next = edge(pickedDot, 0);
         break;
       case 'End':
-        next = move(pickedDot, days.length, 0);
+        next = edge(pickedDot, days.length - 1);
         break;
       case 'Escape':
         if (!pickedDot) {
@@ -235,14 +241,19 @@ export const ToolActivityChart = memo(function ToolActivityChart({
     }
   };
 
+  const toneOf = (row: number) => ({
+    tone: (row % TOOL_ACTIVITY_CHART_TONES) + 1,
+    style: (tools[row].color ? { '--tool-activity-color': tools[row].color } : undefined) as
+      | React.CSSProperties
+      | undefined,
+  });
+
   const renderTip = (columns: number) => {
-    if (!shown) {
+    if (!shown || narrow) {
       return null;
     }
-    const narrow = plotWidth < NARROW_PLOT_PX;
     const tool = tools[shown.row];
-    const tone = (shown.row % TOOL_ACTIVITY_CHART_TONES) + 1;
-    const colorVar = tool.color ? { '--tool-activity-color': tool.color } : null;
+    const { tone, style: colorVar } = toneOf(shown.row);
     return (
       <Popover
         opened
@@ -252,14 +263,13 @@ export const ToolActivityChart = memo(function ToolActivityChart({
         returnFocus={false}
         closeOnEscape={false}
         closeOnClickOutside={false}
-        position={narrow ? 'top' : shown.column >= columns / 2 ? 'left' : 'right'}
-        offset={narrow ? 8 : 6}
+        position={shown.column >= columns / 2 ? 'left' : 'right'}
+        offset={6}
       >
         <Popover.Target>
           <span
-            key={narrow ? `column-${shown.column}` : `${shown.row}-${shown.column}`}
+            key={`${shown.row}-${shown.column}`}
             className={classes.pin}
-            data-narrow={narrow || undefined}
             style={
               {
                 '--tool-activity-x': `${((shown.column + 0.5) / columns) * 100}%`,
@@ -268,12 +278,7 @@ export const ToolActivityChart = memo(function ToolActivityChart({
             }
           />
         </Popover.Target>
-        <Popover.Dropdown
-          className={classes.tip}
-          aria-hidden
-          data-tone={tone}
-          style={colorVar as React.CSSProperties | undefined}
-        >
+        <Popover.Dropdown className={classes.tip} aria-hidden data-tone={tone} style={colorVar}>
           <span className={classes.tipHead}>
             <i className={classes.tipMark} />
             <span className={classes.tipName} dir="auto">
@@ -430,6 +435,27 @@ export const ToolActivityChart = memo(function ToolActivityChart({
           title={labels.empty}
           description={labels.emptyDescription}
         />
+      );
+    }
+    if (narrow && shown) {
+      const { tone, style: colorVar } = toneOf(shown.row);
+      return (
+        <>
+          <div className={classes.now} data-readout aria-hidden>
+            <span className={classes.readHead} data-tone={tone} style={colorVar}>
+              <i className={classes.tipMark} />
+              <span className={classes.tipName} dir="auto">
+                {tools[shown.row].name}
+              </span>
+            </span>
+            <span className={classes.total}>
+              {format(shown.count)} <span className={classes.unit}>{labels.unit(shown.count)}</span>
+            </span>
+            <span className={classes.summary}>{dayTitle(shown.column)}</span>
+            <Divider orientation="vertical" className={classes.rule} aria-hidden />
+          </div>
+          {renderField()}
+        </>
       );
     }
     return (

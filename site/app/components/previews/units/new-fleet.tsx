@@ -143,15 +143,7 @@ function useNarrow() {
 
 function MainPreview() {
   const agents = useFleet();
-  const narrow = useNarrow();
-  return (
-    <AgentFleet
-      key={narrow ? "narrow" : "wide"}
-      agents={agents}
-      defaultOpenId={narrow ? null : undefined}
-      needsAttention={needsAttention}
-    />
-  );
+  return <AgentFleet agents={agents} needsAttention={needsAttention} />;
 }
 
 function NeedsYouPreview() {

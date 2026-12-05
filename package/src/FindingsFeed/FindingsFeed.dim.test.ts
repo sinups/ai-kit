@@ -16,4 +16,8 @@ describe('FindingsFeed dimmed agent rows', () => {
       /\[data-dim\][^{]*(\.avatar|\.count|\.found|\.name|\.foundItem)[^{]*\{\s*opacity/
     );
   });
+
+  it('puts the avatar on the feed background so hover and selection keep its initials at 4.5:1', () => {
+    expect(css).toMatch(/& > \.avatar \{\s*background-color: var\(--ae-bg\);/);
+  });
 });

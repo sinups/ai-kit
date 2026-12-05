@@ -1,4 +1,7 @@
 .root {
+  --ae-tool-row-base-chevron-rotate: var(--ae-subagent-tool-chevron-rotate, 0deg);
+  --ae-tool-row-base-chevron-open-rotate: var(--ae-subagent-tool-chevron-open-rotate, 0deg);
+
   width: 100%;
 }
 
@@ -47,6 +50,8 @@
   --ae-subagent-tool-list-padding: rem(6px) 0 rem(2px);
   --ae-subagent-tool-list-padding-stream: rem(6px) rem(1px) rem(2px);
   --ae-subagent-tool-stream-max-height: calc(rem(44px) * 3 + rem(8px) * 2 + rem(8px));
+  --ae-subagent-tool-chevron-rotate: 90deg;
+  --ae-subagent-tool-chevron-open-rotate: 180deg;
 
   &
     .list

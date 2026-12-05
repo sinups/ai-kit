@@ -142,7 +142,7 @@ export function renderNewToolActivityPreview(previewId: string): ReactNode | und
             title="Runs by trigger, three weeks"
             labels={{
               unit: (count) => (count === 1 ? 'run' : 'runs'),
-              summary: (days, triggers) => `${days} days · ${triggers} triggers`,
+              summary: (days, triggers) => `${days}\u00a0days · ${triggers}\u00a0triggers`,
             }}
           />
         </Tile>

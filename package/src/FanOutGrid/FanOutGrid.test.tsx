@@ -1,7 +1,7 @@
 import React from 'react';
 import { createEvent, fireEvent } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import type { FanOutTask } from './fan-out-grid';
+import type { FanOutTask, FanOutTaskStatus } from './fan-out-grid';
 import { FanOutGrid } from './FanOutGrid';
 
 const TASKS: FanOutTask[] = [
@@ -112,9 +112,11 @@ describe('FanOutGrid', () => {
     render(<FanOutGrid tasks={TASKS} />);
     await userEvent.tab();
     expect(grid()).toHaveFocus();
-    await userEvent.keyboard('{ArrowRight}');
     expect(cells()[0]).toHaveAttribute('data-active');
-    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    expect(grid()).toHaveAttribute('aria-activedescendant', cells()[0].id);
+    await userEvent.keyboard('{ArrowRight}');
+    expect(cells()[1]).toHaveAttribute('data-active');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     expect(cells()[3]).toHaveAttribute('data-active');
     const details = await screen.findByRole('tooltip');
     expect(details).toHaveTextContent('umbrella.co');
@@ -134,7 +136,7 @@ describe('FanOutGrid', () => {
     const onSelect = jest.fn();
     render(<FanOutGrid tasks={TASKS} onSelect={onSelect} />);
     await userEvent.tab();
-    await userEvent.keyboard('{ArrowRight}{ArrowRight}{Enter}');
+    await userEvent.keyboard('{ArrowRight}{Enter}');
     expect(onSelect).toHaveBeenLastCalledWith(TASKS[1]);
     expect(cells()[1]).toHaveAttribute('data-pinned');
     expect(cells()[1]).toHaveAttribute('aria-selected', 'true');
@@ -189,6 +191,26 @@ describe('FanOutGrid', () => {
     expect(cells()[5]).toHaveAttribute('data-status', 'completed');
     expect(cells()[5]).not.toHaveAttribute('data-settled');
     expect(cells()[0]).toHaveAttribute('data-settled');
+  });
+
+  it('takes a new baseline when the grid gets a different job', () => {
+    const { rerender } = render(<FanOutGrid tasks={TASKS} />);
+    const next = TASKS.map((task) => ({
+      ...task,
+      id: `next-${task.id}`,
+      status: 'completed' as const,
+    }));
+    rerender(<FanOutGrid tasks={next} />);
+    cells().forEach((cell) => expect(cell).toHaveAttribute('data-settled'));
+  });
+
+  it('keeps a cell that finished, ran again and finished again landing', () => {
+    const { rerender } = render(<FanOutGrid tasks={TASKS} />);
+    const withStatus = (status: FanOutTaskStatus) =>
+      TASKS.map((task, index) => (index === 0 ? { ...task, status } : task));
+    rerender(<FanOutGrid tasks={withStatus('running')} />);
+    rerender(<FanOutGrid tasks={withStatus('completed')} />);
+    expect(cells()[0]).not.toHaveAttribute('data-settled');
   });
 
   it('lets the pointer into the details window only while a task is pinned', async () => {

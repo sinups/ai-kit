@@ -2,15 +2,17 @@ import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   EmptyState,
   Paper,
+  Divider,
   Popover,
   Progress,
   rem,
   Skeleton,
   ThemeIcon,
   UnstyledButton,
+  VisuallyHidden,
 } from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
-import { IconRepeat } from '@tabler/icons-react';
+import { IconArrowRight, IconRepeat } from '@tabler/icons-react';
 import { ErrorMessage } from '../ErrorMessage/ErrorMessage';
 import { StatusBadge } from '../primitives/StatusBadge/StatusBadge';
 import { StatusMark } from '../primitives/StatusMark/StatusMark';
@@ -174,10 +176,11 @@ export const AgentLoop = memo(function AgentLoop({
   const titleId = `${baseId}-title`;
   const ready = !loading && !error && steps.length > 0;
 
-  const [focusCard, setFocusCard] = useState(false);
+  const [userTarget, setUserTarget] = useState<AgentLoopTarget | null>(null);
   const toggle = (next: AgentLoopTarget) => {
-    setFocusCard(true);
-    setTarget(sameTarget(target, next) ? null : next);
+    const value = sameTarget(target, next) ? null : next;
+    setUserTarget(value);
+    setTarget(value);
   };
   const close = (current: AgentLoopTarget) => {
     if (sameTarget(target, current)) {
@@ -325,19 +328,29 @@ export const AgentLoop = memo(function AgentLoop({
   const renderLoopCard = (lane: AgentLoopLane) => {
     const headingId = `${baseId}-loop-card-${lane.id}`;
     const reasons = lane.loop.reasons ?? [];
+    const from = steps[lane.fromIndex].label;
+    const to = steps[lane.toIndex].label;
     return (
       <Popover.Dropdown aria-labelledby={headingId}>
         <div className={classes.card} tabIndex={-1} data-autofocus>
           <div className={classes.cardTop}>
-            <span className={classes.cardMuted}>{labels.wentBack}</span>
+            <StatusBadge size="xs" status="idle" label={labels.wentBack} withIcon={false} />
             <span className={classes.cardCount}>{labels.times(lane.loop.count)}</span>
           </div>
           <p id={headingId} className={classes.cardTitle} dir="auto">
             {lane.loop.label ?? labels.loopLabel}
           </p>
-          <p className={classes.cardText} dir="auto">
-            {labels.backTo(steps[lane.fromIndex].label, steps[lane.toIndex].label)}
+          <p className={classes.route}>
+            <VisuallyHidden>{labels.backTo(from, to)}</VisuallyHidden>
+            <span className={classes.routeStep} dir="auto" aria-hidden>
+              {from}
+            </span>
+            <IconArrowRight size={12} className={classes.routeArrow} aria-hidden />
+            <span className={classes.routeStep} dir="auto" aria-hidden>
+              {to}
+            </span>
           </p>
+          {(reasons.length > 0 || lane.loop.count > 0) && <Divider />}
           {reasons.length > 0 ? (
             <ol className={classes.reasons} aria-label={labels.reasons}>
               {reasons.map((reason, position) => (
@@ -376,7 +389,7 @@ export const AgentLoop = memo(function AgentLoop({
           offset={6}
           returnFocus
           closeOnEscape
-          trapFocus={focusCard}
+          trapFocus={sameTarget(userTarget, current)}
         >
           <Popover.Target>
             <UnstyledButton
@@ -472,7 +485,7 @@ export const AgentLoop = memo(function AgentLoop({
           offset={6}
           returnFocus
           closeOnEscape
-          trapFocus={focusCard}
+          trapFocus={sameTarget(userTarget, current)}
         >
           <Popover.Target>
             <UnstyledButton
@@ -527,7 +540,8 @@ export const AgentLoop = memo(function AgentLoop({
               size="xs"
               status={RUN_UI_STATUS[run.status]}
               label={runLabel}
-              withIcon={!barSweeps}
+              withIcon
+              staticSign={barSweeps}
             />
           </span>
         </div>

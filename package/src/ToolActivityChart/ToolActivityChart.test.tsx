@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import type { ToolActivityChartCell, ToolActivityChartDay } from './tool-activity-chart';
 import { ToolActivityChart } from './ToolActivityChart';
@@ -70,6 +70,48 @@ describe('ToolActivityChart', () => {
     await userEvent.keyboard('{Escape}');
     expect(onActiveCellChange).toHaveBeenLastCalledWith(null);
     expect(grid).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('starts Home and End at the first tool when no dot is picked', async () => {
+    const onActiveCellChange = jest.fn();
+    render(<ToolActivityChart tools={TOOLS} days={DAYS} onActiveCellChange={onActiveCellChange} />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Home}');
+    expect(onActiveCellChange).toHaveBeenLastCalledWith({ toolId: 'search', day: '24' });
+    await userEvent.keyboard('{Escape}{End}');
+    expect(onActiveCellChange).toHaveBeenLastCalledWith({ toolId: 'search', day: '26' });
+  });
+
+  it('reads the picked dot in the left column instead of a tooltip in a narrow field', async () => {
+    const NativeResizeObserver = window.ResizeObserver;
+    window.ResizeObserver = class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe() {
+        this.callback(
+          [{ contentRect: { width: 150, height: 82 } } as ResizeObserverEntry],
+          this as unknown as ResizeObserver
+        );
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const { container } = render(
+        <ToolActivityChart
+          tools={TOOLS}
+          days={DAYS}
+          defaultActiveCell={{ toolId: 'code', day: '25' }}
+        />
+      );
+      await waitFor(() => expect(container.querySelector('[data-readout]')).not.toBeNull());
+      const readout = container.querySelector('[data-readout]');
+      expect(readout).toHaveAttribute('aria-hidden', 'true');
+      expect(readout).toHaveTextContent('Code runner2 callsNov 25');
+      expect(container.querySelector('.mantine-Popover-dropdown')).toBeNull();
+      expect(screen.queryByText('Today')).toBeNull();
+    } finally {
+      window.ResizeObserver = NativeResizeObserver;
+    }
   });
 
   it('shows the picked dot, fades the others and keeps its day label', () => {

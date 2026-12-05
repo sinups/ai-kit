@@ -1,3 +1,8 @@
+.root {
+  --ae-tool-row-base-chevron-rotate: var(--ae-tool-group-chevron-rotate, 0deg);
+  --ae-tool-row-base-chevron-open-rotate: var(--ae-tool-group-chevron-open-rotate, 0deg);
+}
+
 .body {
   position: relative;
 }
@@ -48,6 +53,8 @@
   --ae-tool-group-list-padding: rem(6px) 0 rem(2px);
   --ae-tool-group-list-padding-stream: rem(6px) rem(1px) rem(2px);
   --ae-tool-group-stream-row-height: rem(44px);
+  --ae-tool-group-chevron-rotate: 90deg;
+  --ae-tool-group-chevron-open-rotate: 180deg;
 
   &
     .list

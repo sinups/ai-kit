@@ -155,6 +155,35 @@ function isFinished(status: FanOutTaskStatus) {
   return status === 'completed' || status === 'failed';
 }
 
+function isFocusVisible(element: HTMLElement) {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
+
+type Baseline = Map<string, FanOutTaskStatus | null>;
+
+function takeBaseline(tasks: FanOutTask[]): Baseline {
+  return new Map(tasks.map((task) => [task.id, task.status]));
+}
+
+function updateBaseline(current: Baseline | null, tasks: FanOutTask[]): Baseline {
+  if (current === null || !tasks.some((task) => current.has(task.id))) {
+    return takeBaseline(tasks);
+  }
+  let next: Baseline | null = null;
+  for (const task of tasks) {
+    const status = current.get(task.id);
+    if (status !== undefined && status !== null && status !== task.status) {
+      next ??= new Map(current);
+      next.set(task.id, null);
+    }
+  }
+  return next ?? current;
+}
+
 function cellFromEvent(event: React.SyntheticEvent): number | null {
   const target =
     event.target instanceof Element ? event.target.closest('[data-fan-out-cell]') : null;
@@ -209,15 +238,12 @@ export const FanOutGrid = memo(function FanOutGrid({
   const lastStep = useRef<string | null>(null);
   const scrub = useRef<{ start: number | null; moved: boolean } | null>(null);
   const skipClick = useRef(false);
-  const settled = useRef<Map<string, FanOutTaskStatus> | null>(null);
+  const ready = !loading && !error && tasks.length > 0;
+  const [baseline, setBaseline] = useState<Baseline | null>(() =>
+    ready ? takeBaseline(tasks) : null
+  );
 
   const summary = useMemo(() => summarizeFanOut(tasks, { workers, now }), [tasks, workers, now]);
-  const ready = !loading && !error && tasks.length > 0;
-  if (ready && settled.current === null) {
-    settled.current = new Map(
-      tasks.filter((task) => isFinished(task.status)).map((task) => [task.id, task.status])
-    );
-  }
   const done = summary.counts.completed;
   const failed = summary.counts.failed;
   const cost = summary.cost === undefined ? undefined : formatCost(summary.cost);
@@ -234,6 +260,12 @@ export const FanOutGrid = memo(function FanOutGrid({
           : null;
   const shownTask = shownIndex === null ? undefined : tasks[shownIndex];
   const opened = shownTask !== undefined && anchor !== null && anchor.index === shownIndex;
+
+  useIsomorphicEffect(() => {
+    if (ready) {
+      setBaseline((current) => updateBaseline(current, tasks));
+    }
+  }, [ready, tasks]);
 
   useIsomorphicEffect(() => {
     const grid = gridRef.current;
@@ -440,6 +472,13 @@ export const FanOutGrid = memo(function FanOutGrid({
         aria-activedescendant={keyboard ? `${baseId}-cell-${activeIndex}` : undefined}
         aria-describedby={opened ? detailsId : undefined}
         onKeyDown={handleKeyDown}
+        onFocus={(event) => {
+          if (event.target === event.currentTarget && isFocusVisible(event.currentTarget)) {
+            setHoverIndex(null);
+            setCursor(pinnedIndex >= 0 ? pinnedIndex : 0);
+            setKeyboard(true);
+          }
+        }}
         onBlur={() => setKeyboard(false)}
         onPointerDown={(event) => {
           skipClick.current = false;
@@ -505,30 +544,26 @@ export const FanOutGrid = memo(function FanOutGrid({
           }
         }}
       >
-        {tasks.map((task, index) => {
-          const settledStatus = settled.current?.get(task.id);
-          if (settledStatus !== undefined && settledStatus !== task.status) {
-            settled.current?.delete(task.id);
-          }
-          return (
-            <span
-              key={task.id}
-              id={`${baseId}-cell-${index}`}
-              role="option"
-              aria-label={`${task.title}, ${getFanOutStatusLabel(task.status, labels)}`}
-              aria-selected={index === pinnedIndex}
-              className={classes.cell}
-              data-fan-out-cell
-              data-index={index}
-              data-status={task.status}
-              data-active={index === shownIndex || undefined}
-              data-pinned={index === pinnedIndex || undefined}
-              data-dim={(filter !== null && filter !== task.status) || undefined}
-              data-settled={settledStatus === task.status || undefined}
-              style={{ '--fan-out-i': index } as React.CSSProperties}
-            />
-          );
-        })}
+        {tasks.map((task, index) => (
+          <span
+            key={task.id}
+            id={`${baseId}-cell-${index}`}
+            role="option"
+            aria-label={`${task.title}, ${getFanOutStatusLabel(task.status, labels)}`}
+            aria-selected={index === pinnedIndex}
+            className={classes.cell}
+            data-fan-out-cell
+            data-index={index}
+            data-status={task.status}
+            data-active={index === shownIndex || undefined}
+            data-pinned={index === pinnedIndex || undefined}
+            data-dim={(filter !== null && filter !== task.status) || undefined}
+            data-settled={
+              (isFinished(task.status) && baseline?.get(task.id) === task.status) || undefined
+            }
+            style={{ '--fan-out-i': index } as React.CSSProperties}
+          />
+        ))}
         {anchor && (
           <Popover.Target>
             <span

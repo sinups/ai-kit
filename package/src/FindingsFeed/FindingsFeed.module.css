@@ -123,6 +123,7 @@
   }
 
   & > .avatar {
+    background-color: var(--ae-bg);
     transition: filter 220ms var(--ae-ease);
   }
 

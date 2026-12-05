@@ -105,7 +105,7 @@
   &[data-status='running'] {
     --fan-out-bg: var(
       --ae-fan-out-grid-running-bg,
-      color-mix(in srgb, var(--ae-info) 45%, transparent)
+      color-mix(in srgb, var(--ae-info) 35%, transparent)
     );
     --fan-out-edge: var(--ae-fan-out-grid-running-edge, transparent);
     --fan-out-ink: var(--ae-info);
@@ -114,7 +114,7 @@
   &[data-status='retrying'] {
     --fan-out-bg: var(
       --ae-fan-out-grid-retrying-bg,
-      color-mix(in srgb, var(--ae-warning) 50%, transparent)
+      color-mix(in srgb, var(--ae-warning) 40%, transparent)
     );
     --fan-out-edge: var(--ae-fan-out-grid-retrying-edge, transparent);
     --fan-out-ink: var(--ae-warning);
@@ -123,7 +123,7 @@
   &[data-status='completed'] {
     --fan-out-bg: var(
       --ae-fan-out-grid-completed-bg,
-      color-mix(in srgb, var(--ae-success) 60%, transparent)
+      color-mix(in srgb, var(--ae-success) 40%, transparent)
     );
     --fan-out-edge: var(--ae-fan-out-grid-completed-edge, transparent);
     --fan-out-ink: var(--ae-success);
@@ -132,7 +132,7 @@
   &[data-status='failed'] {
     --fan-out-bg: var(
       --ae-fan-out-grid-failed-bg,
-      color-mix(in srgb, var(--ae-danger) 75%, transparent)
+      color-mix(in srgb, var(--ae-danger) 50%, transparent)
     );
     --fan-out-edge: var(--ae-fan-out-grid-failed-edge, transparent);
     --fan-out-ink: var(--ae-danger);
@@ -157,8 +157,8 @@
   box-shadow: inset 0 0 0 rem(0.5px) var(--fan-out-edge);
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease,
+    background-color 150ms var(--ae-ease),
+    box-shadow 150ms var(--ae-ease),
     opacity 220ms var(--ae-ease),
     transform 160ms var(--ae-ease);
   animation: fan-out-grid-in 220ms var(--ae-ease) calc(min(var(--fan-out-i, 0), 120) * 2ms)
@@ -170,12 +170,18 @@
     background: linear-gradient(
         110deg,
         transparent 25%,
-        var(--ae-shimmer-highlight) 50%,
+        var(
+            --ae-fan-out-grid-shine,
+            light-dark(
+              color-mix(in srgb, var(--ae-shimmer-highlight) 60%, transparent),
+              color-mix(in srgb, var(--ae-shimmer-highlight) 20%, transparent)
+            )
+          )
+          50%,
         transparent 75%
       )
       0 0 / 300% 100%;
     content: '';
-    opacity: 0.6;
     animation: fan-out-grid-sweep 1300ms linear calc(var(--fan-out-i, 0) * -97ms) infinite;
   }
 
@@ -308,8 +314,8 @@
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color 150ms var(--ae-ease),
+    color 150ms var(--ae-ease);
 
   &[aria-pressed='true'] {
     background-color: var(--ae-row-selected-bg, var(--ae-hover));
@@ -383,6 +389,10 @@
     margin-inline-start: 0;
   }
 
+  .foot {
+    align-items: flex-start;
+  }
+
   .legend {
     display: grid;
     grid-template-columns: repeat(2, max-content);
@@ -449,6 +459,10 @@
   --ae-fan-out-grid-mark-color: var(--ae-accent);
   --ae-fan-out-grid-cell-radius: rem(3px);
   --ae-fan-out-grid-dim-opacity: 0.18;
+  --ae-fan-out-grid-shine: light-dark(
+    color-mix(in srgb, var(--mantine-color-white) 64%, transparent),
+    color-mix(in srgb, var(--mantine-color-white) 22%, transparent)
+  );
   --ae-fan-out-grid-queued-bg: light-dark(
     color-mix(in srgb, var(--ae-fg) 4%, transparent),
     color-mix(in srgb, var(--ae-fg) 6%, transparent)

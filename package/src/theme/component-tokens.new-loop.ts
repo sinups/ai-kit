@@ -126,6 +126,17 @@ export const NEW_LOOP_COMPONENT_TOKENS = {
     description:
       'Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross',
   },
+  'agent-loop-never-color': {
+    component: 'AgentLoop',
+    kind: 'color',
+    description: 'Colour of the dashed arc of a way back the run never took; keep it opaque',
+  },
+  'agent-loop-tool-gap': {
+    component: 'AgentLoop',
+    kind: 'length',
+    description:
+      'Space between the tool tiles of a step; a negative value overlaps them, for tiles with a ring of their own',
+  },
   'agent-loop-lane-gap': {
     component: 'AgentLoop',
     kind: 'length',

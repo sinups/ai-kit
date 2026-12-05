@@ -157,6 +157,12 @@ export const NEW_FLEET_TOKEN_FILES: AeComponentTokenFiles = {
   AgentFleet: {
     prefix: 'agent-fleet-',
     files: ['AgentFleet/AgentFleet.module.css', 'AgentFleet/AgentFleet.tsx'],
-    shared: ['agent-tree-link-color', 'agent-tree-link-width', 'task-status-pill-loader-display'],
+    shared: [
+      'agent-tree-link-color',
+      'agent-tree-link-width',
+      'task-status-pill-loader-display',
+      'status-badge-glyph-display',
+      'status-badge-dot-display',
+    ],
   },
 };

@@ -412,6 +412,11 @@ export const AgentFleet = memo(function AgentFleet({
                   <Skeleton className={classes.skeletonLine} data-short />
                 </span>
               </span>
+              <Skeleton className={classes.skeletonLine} data-wide />
+              <span className={classes.skeletonFoot}>
+                <Skeleton className={classes.skeletonLine} />
+                <Skeleton className={classes.skeletonLine} />
+              </span>
             </Paper>
           ))}
         </div>

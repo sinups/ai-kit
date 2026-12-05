@@ -3,6 +3,7 @@ import { Box } from '@mantine/core';
 import { IconTerminal2 } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import { IconThinSpinner } from '../icons';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { TextShimmer } from '../TextShimmer/TextShimmer';
 import type { ToolPart } from '../types';
 import type { StepState, ToolCallStep } from '../types/timeline';
@@ -154,7 +155,11 @@ export function BashToolTerminalCard({
             <span className={classes.title}>{fillTemplate(labels.ran, { command: summary })}</span>
           )}
         </div>
-        {isPending && <IconThinSpinner size={12} className={classes.spinner} />}
+        {isPending ? (
+          <IconThinSpinner size={12} className={classes.spinner} />
+        ) : (
+          <StatusMark status={run?.exitCode ? 'error' : 'success'} className={classes.statusMark} />
+        )}
       </div>
       <div className={classes.body}>
         <div className={classes.commandLine}>

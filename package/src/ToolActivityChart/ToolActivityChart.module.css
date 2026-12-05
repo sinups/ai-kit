@@ -111,6 +111,24 @@
   white-space: nowrap;
 }
 
+.readHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-xs);
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--ae-tool-activity-chart-pill-height, auto);
+  margin-bottom: var(--ae-tool-activity-chart-pill-gap, var(--ae-space-2xs));
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.now[data-readout] > :not(.rule) {
+  animation: tool-activity-readout 160ms var(--ae-ease) both;
+}
+
 .sep {
   color: var(--ae-fg-faint, var(--ae-fg-subtle));
 }
@@ -281,13 +299,6 @@
   height: var(--tool-activity-dot-base);
   pointer-events: none;
   transform: translate(-50%, -50%);
-
-  &[data-narrow] {
-    top: 0;
-    bottom: 0;
-    height: auto;
-    transform: translateX(-50%);
-  }
 }
 
 .root .tip.tip {
@@ -430,6 +441,12 @@
   }
 }
 
+@keyframes tool-activity-readout {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes tool-activity-in {
   from {
     opacity: 0;
@@ -458,7 +475,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dot,
-  .dot[data-used] {
+  .dot[data-used],
+  .now[data-readout] > :not(.rule) {
     animation: none;
   }
 
@@ -523,8 +541,8 @@
   --ae-tool-activity-chart-plot-padding: 0 rem(14px);
   --ae-tool-activity-chart-plot-narrow-padding: 0 rem(10px);
   --ae-tool-activity-chart-plot-gap: rem(10px);
-  --ae-tool-activity-chart-plot-radius: 0 var(--ae-tool-radius) var(--ae-tool-radius) 0;
-  --ae-tool-activity-chart-focus-offset: rem(-2px);
+  --ae-tool-activity-chart-plot-radius: var(--ae-tool-radius);
+  --ae-tool-activity-chart-focus-offset: rem(-4px);
   --ae-tool-activity-chart-fade: rem(22px);
   --ae-tool-activity-chart-axis-font-size: var(--ae-font-size-2xs);
   --ae-tool-activity-chart-color-1: var(--ae-accent);

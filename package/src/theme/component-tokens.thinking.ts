@@ -69,6 +69,42 @@ export const THINKING_COMPONENT_TOKENS = {
     kind: 'number',
     description: 'Opacity of the label while the pointer is over an expandable tool row',
   },
+  'tool-row-base-content-grow': {
+    component: 'ToolRowBase',
+    kind: 'number',
+    description:
+      'Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge',
+  },
+  'tool-row-base-body-gap': {
+    component: 'ToolRowBase',
+    kind: 'length',
+    description:
+      'Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height',
+  },
+  'tool-row-base-body-offset': {
+    component: 'ToolRowBase',
+    kind: 'length',
+    description:
+      'Space above the opened body of an expandable tool row, inside the part that unfolds',
+  },
+  'tool-row-base-row-grow': {
+    component: 'ToolRowBase',
+    kind: 'number',
+    description:
+      'Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card',
+  },
+  'tool-row-base-chevron-rotate': {
+    component: 'ToolRowBase',
+    kind: 'other',
+    description:
+      'Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right',
+  },
+  'tool-row-base-chevron-open-rotate': {
+    component: 'ToolRowBase',
+    kind: 'other',
+    description:
+      'Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn',
+  },
   'tool-activity-font-size': {
     component: 'ToolActivity',
     kind: 'length',

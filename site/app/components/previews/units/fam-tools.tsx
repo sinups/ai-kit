@@ -323,6 +323,8 @@ export function renderFamToolsPreview(previewId: string): ReactNode | undefined 
     case "ActionRow":
     case "ActionRow/basic":
       return <ActionRowPreview />;
+    case "GenericTool":
+      return <GenericTool title="Custom tool" subtitle="Preview" isPending={false} isError={false} lookStatusMark />;
     case "GenericTool/completed":
       return <GenericTool title="Custom tool" subtitle="Preview" isPending={false} lookStatusMark />;
     case "GenericTool/pending":

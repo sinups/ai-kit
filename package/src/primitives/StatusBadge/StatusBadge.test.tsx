@@ -240,4 +240,21 @@ describe('primitives/StatusBadge', () => {
     const running = render(<StatusBadge status="running" variant="dot" signShape="icon" />);
     expect(running.container.querySelector('svg')).not.toBeInTheDocument();
   });
+
+  it('draws a still dot instead of the loader with staticSign', () => {
+    const badge = render(<StatusBadge status="running" staticSign />);
+    expect(badge.container.querySelector('.mantine-Loader-root')).not.toBeInTheDocument();
+    expect(badge.container.querySelector('[data-sign="dot"]')).toBeInTheDocument();
+    expect(badge.container.querySelector('[data-live]')).not.toBeInTheDocument();
+    badge.unmount();
+
+    const dot = render(<StatusBadge status="running" variant="dot" staticSign />);
+    expect(dot.container.querySelector('.mantine-Loader-root')).not.toBeInTheDocument();
+    expect(dot.container.querySelector('[data-keep]')).toBeInTheDocument();
+    expect(dot.container.querySelector('[data-live]')).not.toBeInTheDocument();
+    dot.unmount();
+
+    const done = render(<StatusBadge status="success" staticSign />);
+    expect(done.container.querySelector('svg')).toBeInTheDocument();
+  });
 });

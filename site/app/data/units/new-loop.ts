@@ -183,7 +183,7 @@ export const guides: UnitGuides = {
       "On first view the steps come in one after another (in, 260ms, 40ms apart), the arcs draw themselves (draw, 320ms) and the counts pop in (pop, 220ms), all on `--ae-ease`",
       "When the run goes back, that arc turns to the accent and its count swaps in (swap, 160ms)",
       "The running step without `progress` sweeps its bar on the shimmer timing (2s, linear) – the only endless motion of the loop; with `progress` the bar simply fills",
-      "Pointing at a step or a count fades the unrelated arcs and counts in 150ms; hover changes shadow and fill in 150ms",
+      "Pointing at a step or a count fades the lines of the unrelated arcs in 150ms, their counts keep full contrast; hover changes shadow and fill in 150ms",
       "Reduced motion turns it all off – steps, arcs and counts simply change; the bar stands still",
     ],
     responsive: [
