@@ -1304,6 +1304,70 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `time-split-color-1` | color | TimeSplit | no |  | Color of the first part of a time split: its ticks, legend square and line |
+| `time-split-color-2` | color | TimeSplit | no |  | Color of the second part of a time split |
+| `time-split-color-3` | color | TimeSplit | no |  | Color of the third part of a time split |
+| `time-split-color-4` | color | TimeSplit | no |  | Color of the fourth part of a time split |
+| `time-split-color-other` | color | TimeSplit | no |  | Color of the Other part that merges the parts past the third largest |
+| `time-split-frame-bg` | color | TimeSplit | no |  | Background of the frame that holds the header and the panel of a time split; transparent by default |
+| `time-split-frame-padding` | length | TimeSplit | no |  | Space between the frame of a time split and its panel |
+| `time-split-frame-radius` | length | TimeSplit | no |  | Corner radius of the frame of a time split |
+| `time-split-frame-shadow` | shadow | TimeSplit | no |  | Shadow or inset line around the frame of a time split |
+| `time-split-header-gap` | length | TimeSplit | no |  | Space between the icon, the heading and Open in the header of a time split |
+| `time-split-header-height` | length | TimeSplit | no |  | Minimum height of the header of a time split |
+| `time-split-header-padding` | length | TimeSplit | no |  | Padding of the header of a time split |
+| `time-split-icon-color` | color | TimeSplit | no |  | Color of the mark before the heading of a time split |
+| `time-split-icon-radius` | length | TimeSplit | no |  | Corner radius of the tile before the heading of a time split |
+| `time-split-icon-size` | length | TimeSplit | no |  | Size of the tile that holds the mark before the heading of a time split |
+| `time-split-panel-height` | length | TimeSplit | no |  | Minimum height of the panel with the total, the strip and the parts of a time split |
+| `time-split-panel-narrow-padding` | length | TimeSplit | no |  | Padding of the panel of a time split in a container up to 420px wide |
+| `time-split-panel-padding` | length | TimeSplit | no |  | Padding of the panel of a time split |
+| `time-split-share-font-size` | length | TimeSplit | no |  | Font size of the share under the time of every part |
+| `time-split-share-line-height` | length | TimeSplit | no |  | Line height of the share under the time of every part |
+| `time-split-strip-fill-size` | length | TimeSplit | no |  | Width of the solid layer of the strip: 100% draws one continuous bar per part, 0 leaves only the ticks |
+| `time-split-strip-gap` | length | TimeSplit | no |  | Space between the parts of a continuous strip; 0 when the strip is split into ticks |
+| `time-split-strip-height` | length | TimeSplit | no |  | Height of the strip of a time split |
+| `time-split-strip-radius` | length | TimeSplit | no |  | Corner radius of the ends of the strip of a time split |
+| `time-split-tick-gap` | length | TimeSplit | no |  | Space between the ticks of the strip; 0 draws a continuous strip |
+| `time-split-time-narrow-font-size` | length | TimeSplit | no |  | Font size of the time of every part in a container up to 420px wide |
+| `time-split-title-color` | color | TimeSplit | no |  | Color of the heading of a time split |
+| `time-split-title-font-size` | length | TimeSplit | no |  | Font size of the heading of a time split |
+| `time-split-title-line-height` | length | TimeSplit | no |  | Line height of the heading of a time split |
+| `time-split-total-font-size` | length | TimeSplit | no |  | Font size of the total time of a time split |
+| `time-split-total-letter-spacing` | length | TimeSplit | no |  | Letter spacing of the total time of a time split |
+| `time-split-total-line-height` | length | TimeSplit | no |  | Line height of the total time of a time split |
+| `time-split-total-narrow-font-size` | length | TimeSplit | no |  | Font size of the total time in a container up to 420px wide |
+| `time-split-total-narrow-line-height` | length | TimeSplit | no |  | Line height of the total time in a container up to 420px wide |
+| `time-split-icon-glyph-size` | length | TimeSplit | no |  | Size of the glyph inside the icon tile of a time split |
+| `time-split-icon-stroke` | number | TimeSplit | no |  | Stroke width of the glyph inside the icon tile of a time split |
+| `time-split-panel-bg` | color | TimeSplit | no |  | Background of the panel that holds the total, the strip and the parts of a time split |
+| `time-split-strip-dim` | number | TimeSplit | no |  | Opacity of the ticks of the parts that step back while another part is highlighted |
+| `time-split-tick-narrow-gap` | length | TimeSplit | no |  | Space between two ticks of a time split below 420px of container width |
+| `run-recap-action-color` | color | RunRecap | no |  | Text colour of the main action of a card (Approve, Merge, Retry); the button colour on its fill |
+| `run-recap-action-fill` | color | RunRecap | no |  | Fill laid over the main action of a card; transparent leaves the raised default button |
+| `run-recap-action-fill-hover` | color | RunRecap | no |  | Fill of the main action of a card under the pointer; transparent leaves the default hover |
+| `run-recap-away-color` | color | RunRecap | no |  | Text colour of the chip with the time away next to Since 6:40 PM |
+| `run-recap-board-offset` | length | RunRecap | no |  | Space between the time labels under the chart and the three lanes of the recap |
+| `run-recap-card-bg` | color | RunRecap | no |  | Background of an event card inside a lane of the recap |
+| `run-recap-card-hot-shadow` | shadow | RunRecap | no |  | Shadow of the event card that is pointed at, focused or lit from the chart |
+| `run-recap-card-hot-tint` | color | RunRecap | no |  | Tint laid over the event card that is pointed at, focused or lit from the chart |
+| `run-recap-card-padding` | length | RunRecap | no |  | Padding of an event card in the recap |
+| `run-recap-cards-gap` | length | RunRecap | no |  | Space between the event cards of one lane |
+| `run-recap-chart-height` | length | RunRecap | no |  | Height of the line chart of the night with one peak per event |
+| `run-recap-chart-offset` | length | RunRecap | no |  | Space between the heading of the recap and its chart, empty line or load error |
+| `run-recap-dot-size` | length | RunRecap | no |  | Size of the dot on the peak of every event in the chart |
+| `run-recap-grid-display` | other | RunRecap | no |  | Display of the faint grid and frame behind the chart, none hides them |
+| `run-recap-lane-bg` | color | RunRecap | no |  | Background of the well that holds the cards of one lane |
+| `run-recap-lane-head-height` | length | RunRecap | no |  | Height of the lane heading with its mark, name and count |
+| `run-recap-lane-head-padding` | length | RunRecap | no |  | Padding of the lane heading with its mark, name and count |
+| `run-recap-lane-padding` | length | RunRecap | no |  | Padding of the well around the heading and the cards of one lane |
+| `run-recap-lane-radius` | length | RunRecap | no |  | Corner radius of the well that holds one lane |
+| `run-recap-lane-shadow` | shadow | RunRecap | no |  | Edge of the well that holds the cards of one lane |
+| `run-recap-line-color` | color | RunRecap | no |  | Colour of the line of the chart of the night |
+| `run-recap-padding` | length | RunRecap | no |  | Padding of the recap card around its heading, chart and lanes |
+| `run-recap-radius` | length | RunRecap | no |  | Corner radius of the recap card |
+| `run-recap-title-font-size` | length | RunRecap | no |  | Text size of the recap heading, While you were away |
+| `run-recap-title-line-height` | length | RunRecap | no |  | Line height of the recap heading, While you were away |
 | `checkpoint-trail-title-font-size` | length | CheckpointTrail | no |  | Text size of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-line-height` | length | CheckpointTrail | no |  | Line height of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-color` | color | CheckpointTrail | no |  | Text color of the title of a checkpoint trail |

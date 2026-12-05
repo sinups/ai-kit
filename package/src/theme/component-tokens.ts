@@ -21,6 +21,26 @@ import { THINKING_COMPONENT_TOKENS } from './component-tokens.thinking';
 import { MODEL_PICKER_COMPONENT_TOKENS } from './component-tokens.model-picker';
 import { MARKDOWN_COMPONENT_TOKENS } from './component-tokens.markdown';
 import { WIZARD_COMPONENT_TOKENS } from './component-tokens.wizard';
+import { NEW_DELEGATE_COMPONENT_TOKENS } from './component-tokens.new-delegate';
+import { NEW_COMMENTS_COMPONENT_TOKENS } from './component-tokens.new-comments';
+import { NEW_SCHEDULE_COMPONENT_TOKENS } from './component-tokens.new-schedule';
+import { NEW_JOB_QUEUE_COMPONENT_TOKENS } from './component-tokens.new-job-queue';
+import { NEW_LANES_COMPONENT_TOKENS } from './component-tokens.new-lanes';
+import { NEW_SOURCE_MAP_COMPONENT_TOKENS } from './component-tokens.new-source-map';
+import { NEW_CONFLICTS_COMPONENT_TOKENS } from './component-tokens.new-conflicts';
+import { NEW_ISSUES_COMPONENT_TOKENS } from './component-tokens.new-issues';
+import { NEW_DRAFT_REVIEW_COMPONENT_TOKENS } from './component-tokens.new-draft-review';
+import { NEW_TIPS_COMPONENT_TOKENS } from './component-tokens.new-tips';
+import { NEW_RECOMMENDATION_COMPONENT_TOKENS } from './component-tokens.new-recommendation';
+import { NEW_RERANK_COMPONENT_TOKENS } from './component-tokens.new-rerank';
+import { NEW_FAN_OUT_COMPONENT_TOKENS } from './component-tokens.new-fan-out';
+import { NEW_LOOP_COMPONENT_TOKENS } from './component-tokens.new-loop';
+import { NEW_HANDOFF_COMPONENT_TOKENS } from './component-tokens.new-handoff';
+import { NEW_FLEET_COMPONENT_TOKENS } from './component-tokens.new-fleet';
+import { NEW_TOOL_ACTIVITY_COMPONENT_TOKENS } from './component-tokens.new-tool-activity';
+import { NEW_TOKEN_BUDGET_COMPONENT_TOKENS } from './component-tokens.new-token-budget';
+import { NEW_TIME_SPLIT_COMPONENT_TOKENS } from './component-tokens.new-time-split';
+import { NEW_RECAP_COMPONENT_TOKENS } from './component-tokens.new-recap';
 import { NEW_CHECKPOINTS_COMPONENT_TOKENS } from './component-tokens.new-checkpoints';
 import { NEW_COMMITS_COMPONENT_TOKENS } from './component-tokens.new-commits';
 import { NEW_DECISIONS_COMPONENT_TOKENS } from './component-tokens.new-decisions';
@@ -407,6 +427,26 @@ export const AE_COMPONENT_TOKENS = {
   ...MODEL_PICKER_COMPONENT_TOKENS,
   ...MARKDOWN_COMPONENT_TOKENS,
   ...WIZARD_COMPONENT_TOKENS,
+  ...NEW_DELEGATE_COMPONENT_TOKENS,
+  ...NEW_COMMENTS_COMPONENT_TOKENS,
+  ...NEW_SCHEDULE_COMPONENT_TOKENS,
+  ...NEW_JOB_QUEUE_COMPONENT_TOKENS,
+  ...NEW_LANES_COMPONENT_TOKENS,
+  ...NEW_SOURCE_MAP_COMPONENT_TOKENS,
+  ...NEW_CONFLICTS_COMPONENT_TOKENS,
+  ...NEW_ISSUES_COMPONENT_TOKENS,
+  ...NEW_DRAFT_REVIEW_COMPONENT_TOKENS,
+  ...NEW_TIPS_COMPONENT_TOKENS,
+  ...NEW_RECOMMENDATION_COMPONENT_TOKENS,
+  ...NEW_RERANK_COMPONENT_TOKENS,
+  ...NEW_FAN_OUT_COMPONENT_TOKENS,
+  ...NEW_LOOP_COMPONENT_TOKENS,
+  ...NEW_HANDOFF_COMPONENT_TOKENS,
+  ...NEW_FLEET_COMPONENT_TOKENS,
+  ...NEW_TOOL_ACTIVITY_COMPONENT_TOKENS,
+  ...NEW_TOKEN_BUDGET_COMPONENT_TOKENS,
+  ...NEW_TIME_SPLIT_COMPONENT_TOKENS,
+  ...NEW_RECAP_COMPONENT_TOKENS,
   ...NEW_CHECKPOINTS_COMPONENT_TOKENS,
   ...NEW_COMMITS_COMPONENT_TOKENS,
   ...NEW_DECISIONS_COMPONENT_TOKENS,

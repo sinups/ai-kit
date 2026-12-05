@@ -34,6 +34,26 @@ import * as confirmDialog from "@/app/data/units/confirm-dialog";
 import * as diffFileList from "@/app/data/units/diff-file-list";
 import * as compactBoundary from "@/app/data/units/compact-boundary";
 import * as idleReturn from "@/app/data/units/idle-return";
+import * as newDelegate from "@/app/data/units/new-delegate";
+import * as newComments from "@/app/data/units/new-comments";
+import * as newSchedule from "@/app/data/units/new-schedule";
+import * as newJobQueue from "@/app/data/units/new-job-queue";
+import * as newLanes from "@/app/data/units/new-lanes";
+import * as newSourceMap from "@/app/data/units/new-source-map";
+import * as newConflicts from "@/app/data/units/new-conflicts";
+import * as newIssues from "@/app/data/units/new-issues";
+import * as newDraftReview from "@/app/data/units/new-draft-review";
+import * as newTips from "@/app/data/units/new-tips";
+import * as newRecommendation from "@/app/data/units/new-recommendation";
+import * as newRerank from "@/app/data/units/new-rerank";
+import * as newFanOut from "@/app/data/units/new-fan-out";
+import * as newLoop from "@/app/data/units/new-loop";
+import * as newHandoff from "@/app/data/units/new-handoff";
+import * as newFleet from "@/app/data/units/new-fleet";
+import * as newToolActivity from "@/app/data/units/new-tool-activity";
+import * as newTokenBudget from "@/app/data/units/new-token-budget";
+import * as newTimeSplit from "@/app/data/units/new-time-split";
+import * as newRecap from "@/app/data/units/new-recap";
 import * as newCheckpoints from "@/app/data/units/new-checkpoints";
 import * as newCommits from "@/app/data/units/new-commits";
 import * as newDecisions from "@/app/data/units/new-decisions";
@@ -131,6 +151,26 @@ export const UNITS: UnitData[] = [
   newDecisions,
   newCommits,
   newCheckpoints,
+  newRecap,
+  newTimeSplit,
+  newTokenBudget,
+  newToolActivity,
+  newFleet,
+  newHandoff,
+  newLoop,
+  newFanOut,
+  newRerank,
+  newRecommendation,
+  newTips,
+  newDraftReview,
+  newIssues,
+  newConflicts,
+  newSourceMap,
+  newLanes,
+  newJobQueue,
+  newSchedule,
+  newComments,
+  newDelegate,
 ];
 
 export const UNIT_DOCS = UNITS.flatMap((unit) => unit.docs);
