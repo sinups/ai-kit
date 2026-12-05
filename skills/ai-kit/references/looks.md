@@ -1342,6 +1342,63 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `scheduled-runs-stack-width` | length | ScheduledRuns | no |  | Width of the To schedule stack next to the week |
 | `scheduled-runs-title-font-size` | length | ScheduledRuns | no |  | Text size of the heading of scheduled runs and of the title in the details |
 | `scheduled-runs-title-line-height` | length | ScheduledRuns | no |  | Line height of the heading of scheduled runs and of the title in the details |
+| `job-queue-body-bg` | color | JobQueue | no |  | Background of the stats, flow and chart under the header of a job queue |
+| `job-queue-header-height` | length | JobQueue | no |  | Minimum height of the header with the title, status, Pause and the worker stepper of a job queue |
+| `job-queue-header-padding` | length | JobQueue | no |  | Padding of the header row of a job queue |
+| `job-queue-icon-color` | color | JobQueue | no |  | Colour of the stack glyph in front of the title of a job queue |
+| `job-queue-title-font-size` | length | JobQueue | no |  | Font size of the title and the queue name in the header of a job queue |
+| `job-queue-title-line-height` | length | JobQueue | no |  | Line height of the title and the queue name in the header of a job queue |
+| `job-queue-stepper-shadow` | shadow | JobQueue | no |  | Ring or shadow around the worker stepper (− N +) of a job queue; none by default |
+| `job-queue-resume-color` | color | JobQueue | no |  | Text colour of the Resume button while a job queue is paused |
+| `job-queue-stats-padding` | length | JobQueue | no |  | Padding of the band with Waiting, Running, Throughput and Wait p95 of a job queue |
+| `job-queue-stat-padding` | length | JobQueue | no |  | Padding of one number in the stats band of a job queue |
+| `job-queue-stat-font-size` | length | JobQueue | no |  | Font size of the numbers in the stats band of a job queue |
+| `job-queue-stat-line-height` | length | JobQueue | no |  | Line height of the numbers in the stats band of a job queue |
+| `job-queue-well-bg` | color | JobQueue | no |  | Background of the wells (worker slots, Done and Failed bins, the overflow of the queue) of a job queue |
+| `job-queue-well-ring` | shadow | JobQueue | no |  | Inset ring of the wells of a job queue |
+| `job-queue-well-radius` | length | JobQueue | no |  | Corner radius of the overflow well and of the fact list in a job card of a job queue |
+| `job-queue-flow-padding` | length | JobQueue | no |  | Padding of the flow with the queue, the workers and the bins of a job queue |
+| `job-queue-flow-gap` | length | JobQueue | no |  | Gap between the queue, workers and bins columns of a job queue |
+| `job-queue-queue-width` | other | JobQueue | no |  | Grid track of the queue column next to the 2fr workers column of a job queue |
+| `job-queue-nothing-height` | length | JobQueue | no |  | Minimum height of the Nothing waiting message in the queue column of a job queue |
+| `job-queue-nothing-height-narrow` | length | JobQueue | no |  | Minimum height of the Nothing waiting message when the job queue is 600px wide or less |
+| `job-queue-row-gap` | length | JobQueue | no |  | Gap between queued jobs and between worker slots of a job queue |
+| `job-queue-job-height` | length | JobQueue | no |  | Height of a job button, queued or running, of a job queue |
+| `job-queue-job-radius` | length | JobQueue | no |  | Corner radius of a job button and of the rail it runs on in a job queue |
+| `job-queue-job-bg` | color | JobQueue | no |  | Background of a job button of a job queue |
+| `job-queue-job-shadow` | shadow | JobQueue | no |  | Ring or shadow of a job button of a job queue |
+| `job-queue-job-hover-shadow` | shadow | JobQueue | no |  | Ring or shadow of a job button under the mouse of a job queue |
+| `job-queue-job-open-shadow` | shadow | JobQueue | no |  | Ring or shadow of the job button whose card is open in a job queue |
+| `job-queue-kind-size` | length | JobQueue | no |  | Size of the tinted mark of the job kind (LLM, tool, sub-agent, human) of a job queue |
+| `job-queue-kind-radius` | length | JobQueue | no |  | Corner radius of the kind mark and of the bin icons of a job queue |
+| `job-queue-mark-size` | length | JobQueue | no |  | Size of the small square for each queued job beyond the visible ones in a job queue |
+| `job-queue-mark-radius` | length | JobQueue | no |  | Corner radius of the small squares of the queue overflow of a job queue |
+| `job-queue-overflow-height` | length | JobQueue | no |  | Minimum height of the overflow well under the visible queued jobs of a job queue |
+| `job-queue-slot-height` | length | JobQueue | no |  | Minimum height of a worker slot of a job queue |
+| `job-queue-slot-radius` | length | JobQueue | no |  | Corner radius of a worker slot of a job queue |
+| `job-queue-who-width` | other | JobQueue | no |  | Share of a worker slot taken by the model tile and name of a job queue |
+| `job-queue-model-tile-size` | length | JobQueue | no |  | Size of the model tile in a worker slot of a job queue |
+| `job-queue-model-tile-radius` | length | JobQueue | no |  | Corner radius of the model tile in a worker slot of a job queue |
+| `job-queue-model-icon-size` | length | JobQueue | no |  | Size of the model icon on its tile in a worker slot of a job queue |
+| `job-queue-model-tile-shadow` | shadow | JobQueue | no |  | Ring or shadow of the model tile in a worker slot of a job queue |
+| `job-queue-rail-ring` | shadow | JobQueue | no |  | Inset ring of the rail a running job sits on in a worker slot of a job queue |
+| `job-queue-bin-width` | length | JobQueue | no |  | Width of the Done and Failed column of a job queue |
+| `job-queue-bins-offset` | length | JobQueue | no |  | Space above the Done and Failed bins that lines them up with the worker slots of a job queue |
+| `job-queue-bin-padding` | length | JobQueue | no |  | Padding of the Done and Failed bins of a job queue |
+| `job-queue-bin-radius` | length | JobQueue | no |  | Corner radius of the Done and Failed bins of a job queue |
+| `job-queue-bin-icon-size` | length | JobQueue | no |  | Size of the tinted check and cross icons of the Done and Failed bins of a job queue |
+| `job-queue-count-font-size` | length | JobQueue | no |  | Font size of the Done and Failed counts of a job queue |
+| `job-queue-count-line-height` | length | JobQueue | no |  | Line height of the Done and Failed counts of a job queue |
+| `job-queue-count-letter-spacing` | length | JobQueue | no |  | Letter spacing of the Done and Failed counts of a job queue |
+| `job-queue-chart-padding` | length | JobQueue | no |  | Padding of the queue depth chart of a job queue |
+| `job-queue-plot-height` | length | JobQueue | no |  | Height of the plot of the queue depth chart of a job queue |
+| `job-queue-line-color` | color | JobQueue | no |  | Colour of the depth line, its area and its end dot in the chart of a job queue |
+| `job-queue-line-width` | length | JobQueue | no |  | Stroke width of the depth line in the chart of a job queue |
+| `job-queue-area-opacity` | number | JobQueue | no |  | Opacity of the area under the depth line at its top in the chart of a job queue, from 0 to 1 |
+| `job-queue-area-fade-opacity` | number | JobQueue | no |  | Opacity of the area under the depth line at the baseline in the chart of a job queue; lower than the top fades it out |
+| `job-queue-band-fill` | color | JobQueue | no |  | Fill of the rate-limited stretches behind the depth chart of a job queue |
+| `job-queue-facts-bg` | color | JobQueue | no |  | Background of the fact list (Waited, Running, Worker, Priority, Attempt) in a job card of a job queue |
+| `job-queue-facts-ring` | shadow | JobQueue | no |  | Inset ring of the fact list in a job card of a job queue |
 | `agent-lanes-agent-gap` | length | AgentLanes | no |  | Space between the tile of an agent and its name in the column of agent lanes |
 | `agent-lanes-agent-padding` | length | AgentLanes | no |  | Padding of the name of an agent in the column of agent lanes |
 | `agent-lanes-avatar-size` | length | AgentLanes | no |  | Size of the tile or avatar of an agent in agent lanes |
@@ -1418,6 +1475,66 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `source-map-chip-shadow` | shadow | ExtractionSourceMap | no |  | Ring of the chip that says where a value came from or that it is not in the input |
 | `source-map-chip-radius` | length | ExtractionSourceMap | no |  | Corner radius of the origin chip and the Not in input chip |
 | `source-map-wire-width` | number | ExtractionSourceMap | no |  | Stroke width of a line from the words to their field at rest |
+| `conflict-matrix-body-bg` | color | ConflictMatrix | no |  | Background under the matrix and the ways, below the header of a conflict matrix |
+| `conflict-matrix-header-height` | length | ConflictMatrix | no |  | Height of the header with the title and the status or Merge button of a conflict matrix |
+| `conflict-matrix-header-padding` | length | ConflictMatrix | no |  | Padding of the header row of a conflict matrix |
+| `conflict-matrix-header-gap` | length | ConflictMatrix | no |  | Gap between the radar glyph, the title and the status in the header of a conflict matrix |
+| `conflict-matrix-icon-color` | color | ConflictMatrix | no |  | Colour of the radar glyph in front of the title of a conflict matrix |
+| `conflict-matrix-title-font-size` | length | ConflictMatrix | no |  | Font size of the title of a conflict matrix |
+| `conflict-matrix-title-line-height` | length | ConflictMatrix | no |  | Line height of the title of a conflict matrix |
+| `conflict-matrix-title-color` | color | ConflictMatrix | no |  | Colour of the title of a conflict matrix |
+| `conflict-matrix-status-height` | length | ConflictMatrix | no |  | Height of the status pill that stands in for Merge until it can be used of a conflict matrix |
+| `conflict-matrix-status-padding` | length | ConflictMatrix | no |  | Padding of the status pill of a conflict matrix |
+| `conflict-matrix-status-radius` | length | ConflictMatrix | no |  | Corner radius of the status pill of a conflict matrix |
+| `conflict-matrix-status-shadow` | shadow | ConflictMatrix | no |  | Ring that draws the edge of the status pill of a conflict matrix |
+| `conflict-matrix-head-height` | length | ConflictMatrix | no |  | Height of the head row with the legend and the agent columns of a conflict matrix |
+| `conflict-matrix-row-height` | length | ConflictMatrix | no |  | Height of a file row of a conflict matrix |
+| `conflict-matrix-file-width` | length | ConflictMatrix | no |  | Width of the file column on containers wider than 440px of a conflict matrix |
+| `conflict-matrix-file-padding` | length | ConflictMatrix | no |  | Padding of the file column, the legend and the placeholder rows of a conflict matrix |
+| `conflict-matrix-file-gap` | length | ConflictMatrix | no |  | Gap between the state dot and the path in a file row of a conflict matrix |
+| `conflict-matrix-file-font-size` | length | ConflictMatrix | no |  | Font size of the file paths of a conflict matrix |
+| `conflict-matrix-file-line-height` | length | ConflictMatrix | no |  | Line height of the file paths of a conflict matrix |
+| `conflict-matrix-grid-color` | color | ConflictMatrix | no |  | Colour of the lines between rows and columns of the matrix of a conflict matrix |
+| `conflict-matrix-tile-size` | length | ConflictMatrix | no |  | Size of the agent tile in the column heads, the ways and the hover card of a conflict matrix |
+| `conflict-matrix-tile-radius` | length | ConflictMatrix | no |  | Corner radius of the agent tile of a conflict matrix |
+| `conflict-matrix-tile-icon-size` | length | ConflictMatrix | no |  | Size of the model logo inside the agent tile of a conflict matrix |
+| `conflict-matrix-mark-width` | length | ConflictMatrix | no |  | Width of the bar that marks a changed, conflicting or kept file in a cell of a conflict matrix |
+| `conflict-matrix-mark-height` | length | ConflictMatrix | no |  | Height of the bar in a cell of a conflict matrix |
+| `conflict-matrix-mark-radius` | length | ConflictMatrix | no |  | Corner radius of the bar in a cell and of the legend swatches of a conflict matrix |
+| `conflict-matrix-mark-fill` | other | ConflictMatrix | no |  | Share of the state colour in the fill of a bar, a percentage of a conflict matrix |
+| `conflict-matrix-mark-ring` | other | ConflictMatrix | no |  | Share of the state colour in the hairline ring of a bar, a percentage of a conflict matrix |
+| `conflict-matrix-conflict-row-bg` | color | ConflictMatrix | no |  | Background of the open conflict whose ways are shown of a conflict matrix |
+| `conflict-matrix-active-row-bg` | color | ConflictMatrix | no |  | Background of the settled conflict whose ways are shown of a conflict matrix |
+| `conflict-matrix-card-padding` | length | ConflictMatrix | no |  | Padding inside the hover card of an agent, added to the dropdown padding of a conflict matrix |
+| `conflict-matrix-tip-padding` | length | ConflictMatrix | no |  | Padding inside the hover card of a cell, added to the dropdown padding of a conflict matrix |
+| `conflict-matrix-pick-padding` | length | ConflictMatrix | no |  | Padding around the heading and the ways of a conflict of a conflict matrix |
+| `conflict-matrix-pick-title-font-size` | length | ConflictMatrix | no |  | Font size of Pick a way and Settled of a conflict matrix |
+| `conflict-matrix-pick-title-line-height` | length | ConflictMatrix | no |  | Line height of Pick a way and Settled of a conflict matrix |
+| `conflict-matrix-ways-padding` | length | ConflictMatrix | no |  | Padding around the grid of ways of a conflict matrix |
+| `conflict-matrix-way-padding` | length | ConflictMatrix | no |  | Padding inside one way of a conflict matrix |
+| `conflict-matrix-way-gap` | length | ConflictMatrix | no |  | Gap between the agent line and the sentence of a way of a conflict matrix |
+| `conflict-matrix-way-radius` | length | ConflictMatrix | no |  | Corner radius of one way of a conflict matrix |
+| `conflict-matrix-way-name-font-size` | length | ConflictMatrix | no |  | Font size of the agent name in a way of a conflict matrix |
+| `conflict-matrix-way-name-line-height` | length | ConflictMatrix | no |  | Line height of the agent name in a way of a conflict matrix |
+| `conflict-matrix-way-summary-line-height` | length | ConflictMatrix | no |  | Line height of the sentence of a way of a conflict matrix |
+| `conflict-matrix-calm-height` | length | ConflictMatrix | no |  | Least height of the line shown while there is nothing to settle, so the card keeps its size of a conflict matrix |
+| `conflict-matrix-calm-font-size` | length | ConflictMatrix | no |  | Font size of the line shown while there is nothing to settle of a conflict matrix |
+| `conflict-matrix-calm-line-height` | length | ConflictMatrix | no |  | Line height of the line shown while there is nothing to settle of a conflict matrix |
+| `conflict-matrix-row-stripe-bg` | color | ConflictMatrix | no |  | Background of every other file row, the zebra of a conflict matrix |
+| `conflict-matrix-tile-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of the agent tiles in the column heads and the ways of a conflict matrix |
+| `conflict-matrix-mark-ring-width` | length | ConflictMatrix | no |  | Width of the ring around a bar of a conflict matrix |
+| `conflict-matrix-dropped-fill` | other | ConflictMatrix | no |  | Share of the text colour in the fill of the short bar of an edit that was not kept, a percentage of a conflict matrix |
+| `conflict-matrix-dropped-ring` | other | ConflictMatrix | no |  | Share of the text colour in the ring of the short bar of an edit that was not kept, a percentage of a conflict matrix |
+| `conflict-matrix-dropped-tile-opacity` | number | ConflictMatrix | no |  | Opacity of the agent tile in a way that was not kept of a conflict matrix |
+| `conflict-matrix-way-bg` | color | ConflictMatrix | no |  | Background of a way that is not kept of a conflict matrix |
+| `conflict-matrix-way-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of a way that is not kept of a conflict matrix |
+| `conflict-matrix-way-hover-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of a way under the pointer of a conflict matrix |
+| `conflict-matrix-way-checked-border` | color | ConflictMatrix | no |  | Border colour of the kept way of a conflict matrix |
+| `conflict-matrix-way-checked-bg` | color | ConflictMatrix | no |  | Background of the kept way of a conflict matrix |
+| `conflict-matrix-way-checked-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of the kept way of a conflict matrix |
+| `conflict-matrix-kept-summary-color` | color | ConflictMatrix | no |  | Colour of the sentence of the kept way of a conflict matrix |
+| `conflict-matrix-narrow-agent-width` | length | ConflictMatrix | no |  | Width of an agent column when the matrix is 440px wide or less of a conflict matrix |
+| `conflict-matrix-narrow-mark-width` | length | ConflictMatrix | no |  | Width of a bar when the matrix is 440px wide or less of a conflict matrix |
 | `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
 | `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
 | `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |

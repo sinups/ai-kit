@@ -5493,7 +5493,293 @@ var NEW_SCHEDULE_COMPONENT_TOKENS = {
 };
 
 // package/src/theme/component-tokens.new-job-queue.ts
-var NEW_JOB_QUEUE_COMPONENT_TOKENS = {};
+var NEW_JOB_QUEUE_COMPONENT_TOKENS = {
+  "job-queue-body-bg": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Background of the stats, flow and chart under the header of a job queue"
+  },
+  "job-queue-header-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Minimum height of the header with the title, status, Pause and the worker stepper of a job queue"
+  },
+  "job-queue-header-padding": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Padding of the header row of a job queue"
+  },
+  "job-queue-icon-color": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Colour of the stack glyph in front of the title of a job queue"
+  },
+  "job-queue-title-font-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Font size of the title and the queue name in the header of a job queue"
+  },
+  "job-queue-title-line-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Line height of the title and the queue name in the header of a job queue"
+  },
+  "job-queue-stepper-shadow": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Ring or shadow around the worker stepper (\u2212 N +) of a job queue; none by default"
+  },
+  "job-queue-resume-color": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Text colour of the Resume button while a job queue is paused"
+  },
+  "job-queue-stats-padding": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Padding of the band with Waiting, Running, Throughput and Wait p95 of a job queue"
+  },
+  "job-queue-stat-padding": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Padding of one number in the stats band of a job queue"
+  },
+  "job-queue-stat-font-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Font size of the numbers in the stats band of a job queue"
+  },
+  "job-queue-stat-line-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Line height of the numbers in the stats band of a job queue"
+  },
+  "job-queue-well-bg": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Background of the wells (worker slots, Done and Failed bins, the overflow of the queue) of a job queue"
+  },
+  "job-queue-well-ring": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Inset ring of the wells of a job queue"
+  },
+  "job-queue-well-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of the overflow well and of the fact list in a job card of a job queue"
+  },
+  "job-queue-flow-padding": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Padding of the flow with the queue, the workers and the bins of a job queue"
+  },
+  "job-queue-flow-gap": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Gap between the queue, workers and bins columns of a job queue"
+  },
+  "job-queue-queue-width": {
+    component: "JobQueue",
+    kind: "other",
+    description: "Grid track of the queue column next to the 2fr workers column of a job queue"
+  },
+  "job-queue-nothing-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Minimum height of the Nothing waiting message in the queue column of a job queue"
+  },
+  "job-queue-nothing-height-narrow": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Minimum height of the Nothing waiting message when the job queue is 600px wide or less"
+  },
+  "job-queue-row-gap": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Gap between queued jobs and between worker slots of a job queue"
+  },
+  "job-queue-job-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Height of a job button, queued or running, of a job queue"
+  },
+  "job-queue-job-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of a job button and of the rail it runs on in a job queue"
+  },
+  "job-queue-job-bg": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Background of a job button of a job queue"
+  },
+  "job-queue-job-shadow": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Ring or shadow of a job button of a job queue"
+  },
+  "job-queue-job-hover-shadow": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Ring or shadow of a job button under the mouse of a job queue"
+  },
+  "job-queue-job-open-shadow": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Ring or shadow of the job button whose card is open in a job queue"
+  },
+  "job-queue-kind-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Size of the tinted mark of the job kind (LLM, tool, sub-agent, human) of a job queue"
+  },
+  "job-queue-kind-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of the kind mark and of the bin icons of a job queue"
+  },
+  "job-queue-mark-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Size of the small square for each queued job beyond the visible ones in a job queue"
+  },
+  "job-queue-mark-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of the small squares of the queue overflow of a job queue"
+  },
+  "job-queue-overflow-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Minimum height of the overflow well under the visible queued jobs of a job queue"
+  },
+  "job-queue-slot-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Minimum height of a worker slot of a job queue"
+  },
+  "job-queue-slot-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of a worker slot of a job queue"
+  },
+  "job-queue-who-width": {
+    component: "JobQueue",
+    kind: "other",
+    description: "Share of a worker slot taken by the model tile and name of a job queue"
+  },
+  "job-queue-model-tile-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Size of the model tile in a worker slot of a job queue"
+  },
+  "job-queue-model-tile-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of the model tile in a worker slot of a job queue"
+  },
+  "job-queue-model-icon-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Size of the model icon on its tile in a worker slot of a job queue"
+  },
+  "job-queue-model-tile-shadow": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Ring or shadow of the model tile in a worker slot of a job queue"
+  },
+  "job-queue-rail-ring": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Inset ring of the rail a running job sits on in a worker slot of a job queue"
+  },
+  "job-queue-bin-width": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Width of the Done and Failed column of a job queue"
+  },
+  "job-queue-bins-offset": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Space above the Done and Failed bins that lines them up with the worker slots of a job queue"
+  },
+  "job-queue-bin-padding": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Padding of the Done and Failed bins of a job queue"
+  },
+  "job-queue-bin-radius": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Corner radius of the Done and Failed bins of a job queue"
+  },
+  "job-queue-bin-icon-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Size of the tinted check and cross icons of the Done and Failed bins of a job queue"
+  },
+  "job-queue-count-font-size": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Font size of the Done and Failed counts of a job queue"
+  },
+  "job-queue-count-line-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Line height of the Done and Failed counts of a job queue"
+  },
+  "job-queue-count-letter-spacing": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Letter spacing of the Done and Failed counts of a job queue"
+  },
+  "job-queue-chart-padding": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Padding of the queue depth chart of a job queue"
+  },
+  "job-queue-plot-height": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Height of the plot of the queue depth chart of a job queue"
+  },
+  "job-queue-line-color": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Colour of the depth line, its area and its end dot in the chart of a job queue"
+  },
+  "job-queue-line-width": {
+    component: "JobQueue",
+    kind: "length",
+    description: "Stroke width of the depth line in the chart of a job queue"
+  },
+  "job-queue-area-opacity": {
+    component: "JobQueue",
+    kind: "number",
+    description: "Opacity of the area under the depth line at its top in the chart of a job queue, from 0 to 1"
+  },
+  "job-queue-area-fade-opacity": {
+    component: "JobQueue",
+    kind: "number",
+    description: "Opacity of the area under the depth line at the baseline in the chart of a job queue; lower than the top fades it out"
+  },
+  "job-queue-band-fill": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Fill of the rate-limited stretches behind the depth chart of a job queue"
+  },
+  "job-queue-facts-bg": {
+    component: "JobQueue",
+    kind: "color",
+    description: "Background of the fact list (Waited, Running, Worker, Priority, Attempt) in a job card of a job queue"
+  },
+  "job-queue-facts-ring": {
+    component: "JobQueue",
+    kind: "shadow",
+    description: "Inset ring of the fact list in a job card of a job queue"
+  }
+};
 
 // package/src/theme/component-tokens.new-lanes.ts
 var NEW_LANES_COMPONENT_TOKENS = {
@@ -5869,7 +6155,308 @@ var NEW_SOURCE_MAP_COMPONENT_TOKENS = {
 };
 
 // package/src/theme/component-tokens.new-conflicts.ts
-var NEW_CONFLICTS_COMPONENT_TOKENS = {};
+var NEW_CONFLICTS_COMPONENT_TOKENS = {
+  "conflict-matrix-body-bg": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Background under the matrix and the ways, below the header of a conflict matrix"
+  },
+  "conflict-matrix-header-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Height of the header with the title and the status or Merge button of a conflict matrix"
+  },
+  "conflict-matrix-header-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding of the header row of a conflict matrix"
+  },
+  "conflict-matrix-header-gap": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Gap between the radar glyph, the title and the status in the header of a conflict matrix"
+  },
+  "conflict-matrix-icon-color": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Colour of the radar glyph in front of the title of a conflict matrix"
+  },
+  "conflict-matrix-title-font-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Font size of the title of a conflict matrix"
+  },
+  "conflict-matrix-title-line-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Line height of the title of a conflict matrix"
+  },
+  "conflict-matrix-title-color": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Colour of the title of a conflict matrix"
+  },
+  "conflict-matrix-status-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Height of the status pill that stands in for Merge until it can be used of a conflict matrix"
+  },
+  "conflict-matrix-status-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding of the status pill of a conflict matrix"
+  },
+  "conflict-matrix-status-radius": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Corner radius of the status pill of a conflict matrix"
+  },
+  "conflict-matrix-status-shadow": {
+    component: "ConflictMatrix",
+    kind: "shadow",
+    description: "Ring that draws the edge of the status pill of a conflict matrix"
+  },
+  "conflict-matrix-head-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Height of the head row with the legend and the agent columns of a conflict matrix"
+  },
+  "conflict-matrix-row-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Height of a file row of a conflict matrix"
+  },
+  "conflict-matrix-file-width": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Width of the file column on containers wider than 440px of a conflict matrix"
+  },
+  "conflict-matrix-file-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding of the file column, the legend and the placeholder rows of a conflict matrix"
+  },
+  "conflict-matrix-file-gap": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Gap between the state dot and the path in a file row of a conflict matrix"
+  },
+  "conflict-matrix-file-font-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Font size of the file paths of a conflict matrix"
+  },
+  "conflict-matrix-file-line-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Line height of the file paths of a conflict matrix"
+  },
+  "conflict-matrix-grid-color": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Colour of the lines between rows and columns of the matrix of a conflict matrix"
+  },
+  "conflict-matrix-tile-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Size of the agent tile in the column heads, the ways and the hover card of a conflict matrix"
+  },
+  "conflict-matrix-tile-radius": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Corner radius of the agent tile of a conflict matrix"
+  },
+  "conflict-matrix-tile-icon-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Size of the model logo inside the agent tile of a conflict matrix"
+  },
+  "conflict-matrix-mark-width": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Width of the bar that marks a changed, conflicting or kept file in a cell of a conflict matrix"
+  },
+  "conflict-matrix-mark-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Height of the bar in a cell of a conflict matrix"
+  },
+  "conflict-matrix-mark-radius": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Corner radius of the bar in a cell and of the legend swatches of a conflict matrix"
+  },
+  "conflict-matrix-mark-fill": {
+    component: "ConflictMatrix",
+    kind: "other",
+    description: "Share of the state colour in the fill of a bar, a percentage of a conflict matrix"
+  },
+  "conflict-matrix-mark-ring": {
+    component: "ConflictMatrix",
+    kind: "other",
+    description: "Share of the state colour in the hairline ring of a bar, a percentage of a conflict matrix"
+  },
+  "conflict-matrix-conflict-row-bg": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Background of the open conflict whose ways are shown of a conflict matrix"
+  },
+  "conflict-matrix-active-row-bg": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Background of the settled conflict whose ways are shown of a conflict matrix"
+  },
+  "conflict-matrix-card-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding inside the hover card of an agent, added to the dropdown padding of a conflict matrix"
+  },
+  "conflict-matrix-tip-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding inside the hover card of a cell, added to the dropdown padding of a conflict matrix"
+  },
+  "conflict-matrix-pick-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding around the heading and the ways of a conflict of a conflict matrix"
+  },
+  "conflict-matrix-pick-title-font-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Font size of Pick a way and Settled of a conflict matrix"
+  },
+  "conflict-matrix-pick-title-line-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Line height of Pick a way and Settled of a conflict matrix"
+  },
+  "conflict-matrix-ways-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding around the grid of ways of a conflict matrix"
+  },
+  "conflict-matrix-way-padding": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Padding inside one way of a conflict matrix"
+  },
+  "conflict-matrix-way-gap": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Gap between the agent line and the sentence of a way of a conflict matrix"
+  },
+  "conflict-matrix-way-radius": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Corner radius of one way of a conflict matrix"
+  },
+  "conflict-matrix-way-name-font-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Font size of the agent name in a way of a conflict matrix"
+  },
+  "conflict-matrix-way-name-line-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Line height of the agent name in a way of a conflict matrix"
+  },
+  "conflict-matrix-way-summary-line-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Line height of the sentence of a way of a conflict matrix"
+  },
+  "conflict-matrix-calm-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Least height of the line shown while there is nothing to settle, so the card keeps its size of a conflict matrix"
+  },
+  "conflict-matrix-calm-font-size": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Font size of the line shown while there is nothing to settle of a conflict matrix"
+  },
+  "conflict-matrix-calm-line-height": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Line height of the line shown while there is nothing to settle of a conflict matrix"
+  },
+  "conflict-matrix-row-stripe-bg": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Background of every other file row, the zebra of a conflict matrix"
+  },
+  "conflict-matrix-tile-shadow": {
+    component: "ConflictMatrix",
+    kind: "shadow",
+    description: "Ring and shadow of the agent tiles in the column heads and the ways of a conflict matrix"
+  },
+  "conflict-matrix-mark-ring-width": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Width of the ring around a bar of a conflict matrix"
+  },
+  "conflict-matrix-dropped-fill": {
+    component: "ConflictMatrix",
+    kind: "other",
+    description: "Share of the text colour in the fill of the short bar of an edit that was not kept, a percentage of a conflict matrix"
+  },
+  "conflict-matrix-dropped-ring": {
+    component: "ConflictMatrix",
+    kind: "other",
+    description: "Share of the text colour in the ring of the short bar of an edit that was not kept, a percentage of a conflict matrix"
+  },
+  "conflict-matrix-dropped-tile-opacity": {
+    component: "ConflictMatrix",
+    kind: "number",
+    description: "Opacity of the agent tile in a way that was not kept of a conflict matrix"
+  },
+  "conflict-matrix-way-bg": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Background of a way that is not kept of a conflict matrix"
+  },
+  "conflict-matrix-way-shadow": {
+    component: "ConflictMatrix",
+    kind: "shadow",
+    description: "Ring and shadow of a way that is not kept of a conflict matrix"
+  },
+  "conflict-matrix-way-hover-shadow": {
+    component: "ConflictMatrix",
+    kind: "shadow",
+    description: "Ring and shadow of a way under the pointer of a conflict matrix"
+  },
+  "conflict-matrix-way-checked-border": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Border colour of the kept way of a conflict matrix"
+  },
+  "conflict-matrix-way-checked-bg": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Background of the kept way of a conflict matrix"
+  },
+  "conflict-matrix-way-checked-shadow": {
+    component: "ConflictMatrix",
+    kind: "shadow",
+    description: "Ring and shadow of the kept way of a conflict matrix"
+  },
+  "conflict-matrix-kept-summary-color": {
+    component: "ConflictMatrix",
+    kind: "color",
+    description: "Colour of the sentence of the kept way of a conflict matrix"
+  },
+  "conflict-matrix-narrow-agent-width": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Width of an agent column when the matrix is 440px wide or less of a conflict matrix"
+  },
+  "conflict-matrix-narrow-mark-width": {
+    component: "ConflictMatrix",
+    kind: "length",
+    description: "Width of a bar when the matrix is 440px wide or less of a conflict matrix"
+  }
+};
 
 // package/src/theme/component-tokens.new-issues.ts
 var NEW_ISSUES_COMPONENT_TOKENS = {
