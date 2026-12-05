@@ -140,6 +140,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "KeyValueEditor",
       "SchemaView",
       "SchemaValues",
+      "ExtractionSourceMap",
       "ValidationErrorsList",
       "InvalidSettingsNotice",
     ],

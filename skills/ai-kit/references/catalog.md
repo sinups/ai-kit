@@ -137,6 +137,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | KeyValueEditor | `key-value-editor` | KeyValueEditor edits environment variables and HTTP headers with key validation, secret masking and .env paste support. |
 | SchemaView | `schema-view` | SchemaView renders a JSON Schema as a parameter table with types, required badges, defaults, enums and collapsible nested objects. |
 | SchemaValues | `schema-values` | Show the arguments of a tool call the way its schema describes them, instead of a blob of JSON. |
+| ExtractionSourceMap | `extraction-source-map` | Use ExtractionSourceMap when an agent has pulled typed fields out of a text – an email, a chat message, a contract page, a ticket – and people need to see where every value stands. |
 | ValidationErrorsList | `validation-errors-list` | Show the problems found while validating settings files. |
 | InvalidSettingsNotice | `invalid-settings-notice` | Tell the user that a settings file failed validation and is ignored, and offer a way out. |
 
