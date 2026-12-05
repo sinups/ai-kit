@@ -1310,6 +1310,40 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `agent-lanes-agent-gap` | length | AgentLanes | no |  | Space between the tile of an agent and its name in the column of agent lanes |
+| `agent-lanes-agent-padding` | length | AgentLanes | no |  | Padding of the name of an agent in the column of agent lanes |
+| `agent-lanes-avatar-size` | length | AgentLanes | no |  | Size of the tile or avatar of an agent in agent lanes |
+| `agent-lanes-axis-height` | length | AgentLanes | no |  | Height kept above the lanes for the time labels and the now mark |
+| `agent-lanes-block-height` | length | AgentLanes | no |  | Height of a task block in agent lanes |
+| `agent-lanes-block-min-width` | length | AgentLanes | no |  | Smallest width of a task block, so a task that just started can still be clicked |
+| `agent-lanes-block-padding` | length | AgentLanes | no |  | Padding of a task block in agent lanes |
+| `agent-lanes-body-padding-bottom` | length | AgentLanes | no |  | Space under the last lane of agent lanes |
+| `agent-lanes-body-padding-end` | length | AgentLanes | no |  | Space between the now edge of the lanes and the side of the card |
+| `agent-lanes-body-bg` | color | AgentLanes | no |  | Background of the lanes under the header of agent lanes |
+| `agent-lanes-curve-color` | color | AgentLanes | no |  | Color of the dashed hand-off curve between two task blocks |
+| `agent-lanes-done-bg` | color | AgentLanes | no |  | Background of a done or cancelled task block |
+| `agent-lanes-flag-bg` | color | AgentLanes | no |  | Background of the Needs you flag on a waiting task block |
+| `agent-lanes-flag-shadow` | shadow | AgentLanes | no |  | Ring or shadow of the Needs you flag on a waiting task block |
+| `agent-lanes-grid-color` | color | AgentLanes | no |  | Color of the vertical time lines behind the lanes |
+| `agent-lanes-grid-style` | other | AgentLanes | no |  | Line style of the vertical time lines behind the lanes: solid or dashed |
+| `agent-lanes-grid-width` | length | AgentLanes | no |  | Width of the vertical time lines behind the lanes |
+| `agent-lanes-header-font-size` | length | AgentLanes | no |  | Text size of the header of agent lanes |
+| `agent-lanes-header-gap` | length | AgentLanes | no |  | Space between the parts of the header of agent lanes |
+| `agent-lanes-header-height` | length | AgentLanes | no |  | Smallest height of the header of agent lanes |
+| `agent-lanes-header-line-height` | length | AgentLanes | no |  | Line height of the header of agent lanes |
+| `agent-lanes-header-padding` | length | AgentLanes | no |  | Padding of the header of agent lanes |
+| `agent-lanes-mark-color` | color | AgentLanes | no |  | Color of the mark before the heading of agent lanes |
+| `agent-lanes-names-width` | length | AgentLanes | no |  | Width of the column of agent names; under 520px of container it shrinks to the tiles |
+| `agent-lanes-now-bg` | color | AgentLanes | no |  | Background of the now mark at the right edge of the lanes |
+| `agent-lanes-now-color` | color | AgentLanes | no |  | Text color of the now mark at the right edge of the lanes |
+| `agent-lanes-radius` | length | AgentLanes | no |  | Corner radius of the card of agent lanes |
+| `agent-lanes-row-height` | length | AgentLanes | no |  | Height of the lane of one agent |
+| `agent-lanes-rule-color` | color | AgentLanes | no |  | Color of the line under each lane |
+| `agent-lanes-running-color` | color | AgentLanes | no |  | Text color of a running task block |
+| `agent-lanes-running-tint` | color | AgentLanes | no |  | Color a running task block and the running dot in the header are tinted with |
+| `agent-lanes-tick-color` | color | AgentLanes | no |  | Color of the time labels above the lanes |
+| `agent-lanes-tick-font-size` | length | AgentLanes | no |  | Text size of the time labels and the now mark above the lanes |
+| `agent-lanes-title-color` | color | AgentLanes | no |  | Color of the heading of agent lanes |
 | `source-map-tone-1` | color | ExtractionSourceMap | no |  | Colour number 1 that pairs words and fields of a source map, blue by default |
 | `source-map-tone-2` | color | ExtractionSourceMap | no |  | Colour number 2 that pairs words and fields of a source map, violet by default |
 | `source-map-tone-3` | color | ExtractionSourceMap | no |  | Colour number 3 that pairs words and fields of a source map, teal by default |
@@ -1352,6 +1386,32 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `source-map-chip-shadow` | shadow | ExtractionSourceMap | no |  | Ring of the chip that says where a value came from or that it is not in the input |
 | `source-map-chip-radius` | length | ExtractionSourceMap | no |  | Corner radius of the origin chip and the Not in input chip |
 | `source-map-wire-width` | number | ExtractionSourceMap | no |  | Stroke width of a line from the words to their field at rest |
+| `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
+| `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
+| `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
+| `issue-stack-foot-gap` | length | IssueStack | no |  | Space between the text of an issue card and its line of priority, users and agent |
+| `issue-stack-front-shadow` | shadow | IssueStack | no |  | Shadow of the issue card in front; the cards behind keep the card shadow |
+| `issue-stack-gap` | length | IssueStack | no |  | Space between the stack and the Previous and Next buttons under it |
+| `issue-stack-head-gap` | length | IssueStack | no |  | Space between the head of an issue card (tile, ref, time) and its title |
+| `issue-stack-max-width` | length | IssueStack | no |  | Largest width of an issue stack |
+| `issue-stack-meta-gap` | length | IssueStack | no |  | Space between the marks in the bottom line of an issue card |
+| `issue-stack-move-duration` | duration | IssueStack | no |  | How long the cards of an issue stack take to move to their new place |
+| `issue-stack-peek` | length | IssueStack | no |  | How far each card behind peeks out above the one in front of it |
+| `issue-stack-peek-1-opacity` | number | IssueStack | no |  | Opacity of the first card behind the front one |
+| `issue-stack-peek-2-opacity` | number | IssueStack | no |  | Opacity of the second card behind the front one |
+| `issue-stack-peek-3-opacity` | number | IssueStack | no |  | Opacity of the third card behind the front one, 0 hides it |
+| `issue-stack-peek-scale` | number | IssueStack | no |  | How much smaller each card behind gets, as a share of the front card |
+| `issue-stack-skeleton-height` | length | IssueStack | no |  | Height of the loading placeholder and of the empty state of an issue stack |
+| `issue-stack-strip-gap` | length | IssueStack | no |  | Space between a strip and the open card in the cycle |
+| `issue-stack-strip-height` | length | IssueStack | no |  | Height of the strip of the next or the previous issue in the cycle |
+| `issue-stack-strip-inset` | length | IssueStack | no |  | How much narrower a strip is than the open card on each side in the cycle |
+| `issue-stack-strip-padding` | length | IssueStack | no |  | Padding of the strip of the next or the previous issue in the cycle |
+| `issue-stack-strip-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work on a strip in the cycle |
+| `issue-stack-text-font-size` | length | IssueStack | no |  | Font size of the text under the title of an issue card |
+| `issue-stack-text-line-height` | length | IssueStack | no |  | Line height of the text under the title of an issue card; the card keeps two lines of it |
+| `issue-stack-tile-icon-size` | length | IssueStack | no |  | Size of the glyph of the kind of work on its tile |
+| `issue-stack-tile-radius` | length | IssueStack | no |  | Corner radius of the tile of the kind of work |
+| `issue-stack-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work in the head of an issue card |
 | `draft-review-max-width` | length | DraftReviewCard | no |  | Widest a draft card grows; none fills its container |
 | `draft-review-header-padding` | other | DraftReviewCard | no |  | Padding of the header with the title, tag, value and subtitle |
 | `draft-review-title-font-size` | length | DraftReviewCard | no |  | Text size of the title and the value in the header |
@@ -1380,6 +1440,21 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `draft-review-receipt-padding` | other | DraftReviewCard | no |  | Padding of the one-line receipt after Send or Discard |
 | `draft-review-footer-height` | length | DraftReviewCard | no |  | Least height of the footer, so it keeps its size when the buttons leave after Send or Discard |
 | `draft-review-footer-padding` | other | DraftReviewCard | no |  | Padding of the footer with the author, the status and the buttons |
+| `tips-panel-max-width` | length | TipsPanel | no |  | Widest the card of a tips panel grows |
+| `tips-panel-head-padding` | length | TipsPanel | no |  | Padding of the head row with the title and the done counter of a tips panel |
+| `tips-panel-title-font-size` | length | TipsPanel | no |  | Font size of the title of a tips panel |
+| `tips-panel-title-line-height` | length | TipsPanel | no |  | Line height of the title of a tips panel |
+| `tips-panel-grid-padding` | length | TipsPanel | no |  | Padding around the grid of tips and around the empty and error states of a tips panel |
+| `tips-panel-tip-padding` | length | TipsPanel | no |  | Padding inside one tip of a tips panel |
+| `tips-panel-tip-radius` | length | TipsPanel | no |  | Corner radius of one tip and of its loading placeholder in a tips panel |
+| `tips-panel-tip-shadow` | shadow | TipsPanel | no |  | Inset ring that draws the edge of one tip of a tips panel |
+| `tips-panel-done-bg` | color | TipsPanel | no |  | Background of a tip of a tips panel once its action is taken |
+| `tips-panel-text-margin` | length | TipsPanel | no |  | Margin around the description of a tip, the space to the title above and the action below |
+| `tips-panel-text-font-size` | length | TipsPanel | no |  | Font size of the description of a tip of a tips panel |
+| `tips-panel-text-line-height` | length | TipsPanel | no |  | Line height of the description of a tip of a tips panel |
+| `tips-panel-foot-padding` | length | TipsPanel | no |  | Padding of the foot row with the Close button of a tips panel |
+| `tips-panel-action-bg` | color | TipsPanel | no |  | Fill of the quiet action button of a tip, the one that is not primary |
+| `tips-panel-action-hover` | color | TipsPanel | no |  | Fill of the quiet action button of a tip under the pointer |
 | `recommendation-card-max-width` | length | RecommendationCard | no |  | Widest a recommendation card grows; none fills its container |
 | `recommendation-card-header-height` | length | RecommendationCard | no |  | Height of the header button with the icon, title and chevron |
 | `recommendation-card-header-padding` | other | RecommendationCard | no |  | Padding of the header button |
@@ -1410,6 +1485,50 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `recommendation-card-option-signal-color` | color | RecommendationCard | no |  | Filled signal bars of an option in the list of alternatives |
 | `recommendation-card-option-signal-strong` | color | RecommendationCard | no |  | Filled signal bars of an option with a strong signal (3) |
 | `recommendation-card-option-signal-weak` | color | RecommendationCard | no |  | Filled signal bars of an option with a weak or medium signal (1, 2) |
+| `rerank-list-bar-edge` | color | RerankList | no |  | Hairline edge of a similarity bar before the reranker scored the chunk, and of a left-out chunk |
+| `rerank-list-bar-edge-scored` | color | RerankList | no |  | Hairline edge of a relevance bar of a scored chunk that is not left out |
+| `rerank-list-bar-fill` | color | RerankList | no |  | Fill of a similarity bar before the reranker scored the chunk, and of a left-out chunk |
+| `rerank-list-bar-fill-scored` | color | RerankList | no |  | Fill of a relevance bar of a scored chunk that is not left out |
+| `rerank-list-bar-height` | length | RerankList | no |  | Height of the score bar of a chunk |
+| `rerank-list-bar-radius` | length | RerankList | no |  | Corner radius of the score bar of a chunk |
+| `rerank-list-bar-track` | color | RerankList | no |  | Track behind the score bar of a chunk |
+| `rerank-list-bar-width` | length | RerankList | no |  | Width of the score bar column |
+| `rerank-list-cols-padding` | length | RerankList | no |  | Padding around the line with the chunk count and the score column header |
+| `rerank-list-cut-height` | length | RerankList | no |  | Height of the line that cuts off what goes into the prompt |
+| `rerank-list-cut-label-padding` | length | RerankList | no |  | Space between the label of the cut line and its two lines |
+| `rerank-list-cut-mark-size` | length | RerankList | no |  | Size of the small squares at both ends of the cut label; 0 hides them |
+| `rerank-list-cut-mark-width` | length | RerankList | no |  | Border width of the small squares at both ends of the cut label |
+| `rerank-list-favicon-size` | length | RerankList | no |  | Size of the source logo inside its tile |
+| `rerank-list-gap` | length | RerankList | no |  | Space between the head, the question and the list |
+| `rerank-list-head-gap` | length | RerankList | no |  | Space between the reranker mark, its name and the tag |
+| `rerank-list-head-padding` | length | RerankList | no |  | Padding around the head with the reranker |
+| `rerank-list-dropped-opacity` | number | RerankList | no |  | Opacity of the logo, bar and move arrow of a chunk the reranker left out; its text keeps full contrast |
+| `rerank-list-favicon-bg` | color | RerankList | no |  | Background behind the letter that stands for a source without a logo |
+| `rerank-list-kept-bg` | color | RerankList | no |  | Background of a chunk that goes into the prompt |
+| `rerank-list-kept-shadow` | shadow | RerankList | no |  | Shadow of a chunk that goes into the prompt, also kept under the ring of a selected chunk |
+| `rerank-list-logo-size` | length | RerankList | no |  | Size of the tile with the source logo of a chunk |
+| `rerank-list-model-color` | color | RerankList | no |  | Color of the reranker mark in the head |
+| `rerank-list-model-radius` | length | RerankList | no |  | Corner radius of the tile with the reranker mark |
+| `rerank-list-model-size` | length | RerankList | no |  | Size of the tile with the reranker mark |
+| `rerank-list-move-width` | length | RerankList | no |  | Width of the column that says how many places a chunk moved |
+| `rerank-list-name-line-height` | length | RerankList | no |  | Line height of the reranker name in the head |
+| `rerank-list-padding` | length | RerankList | no |  | Padding inside the card of the rerank list |
+| `rerank-list-panel-bg` | color | RerankList | no |  | Background of the panel that holds the chunks |
+| `rerank-list-panel-padding` | length | RerankList | no |  | Padding inside the panel that holds the chunks |
+| `rerank-list-panel-radius` | length | RerankList | no |  | Corner radius of the panel that holds the chunks |
+| `rerank-list-panel-shadow` | shadow | RerankList | no |  | Edge of the panel that holds the chunks |
+| `rerank-list-query-bg` | color | RerankList | no |  | Background of the question line |
+| `rerank-list-query-height` | length | RerankList | no |  | Minimum height of the question line |
+| `rerank-list-query-padding-x` | length | RerankList | no |  | Side padding of the question line |
+| `rerank-list-query-radius` | length | RerankList | no |  | Corner radius of the question line |
+| `rerank-list-query-shadow` | shadow | RerankList | no |  | Edge of the question line |
+| `rerank-list-rank-width` | length | RerankList | no |  | Width of the rank column |
+| `rerank-list-row-gap-x` | length | RerankList | no |  | Space between the columns of a chunk row |
+| `rerank-list-row-height` | length | RerankList | no |  | Height of a chunk row; every row keeps it |
+| `rerank-list-row-padding-x` | length | RerankList | no |  | Side padding of a chunk row |
+| `rerank-list-score-width` | length | RerankList | no |  | Width of the score column |
+| `rerank-list-small-size` | length | RerankList | no |  | Font size of the rank, the move, the score, the column headers and the cut label |
+| `rerank-list-snippet-size` | length | RerankList | no |  | Font size of the one-line snippet under a chunk title |
 | `fan-out-grid-cell-gap` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid |
 | `fan-out-grid-cell-gap-narrow` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid narrower than 520px |
 | `fan-out-grid-cell-radius` | length | FanOutGrid | no |  | Corner radius of a cell of a fan-out grid; the legend swatches follow it |

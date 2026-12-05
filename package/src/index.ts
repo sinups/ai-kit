@@ -421,6 +421,8 @@ export type {
   ProgressTrackerLabels,
   ProgressTrackerStep,
 } from './onboarding/ProgressTracker/ProgressTracker';
+export { TipsPanel, DEFAULT_TIPS_PANEL_LABELS } from './TipsPanel/TipsPanel';
+export type { TipsPanelProps, TipsPanelLabels, TipsPanelTip } from './TipsPanel/TipsPanel';
 
 export { Wizard, DEFAULT_WIZARD_LABELS, WIZARD_REVIEW_STEP_ID } from './primitives/Wizard/Wizard';
 export type { WizardProps, WizardLabels } from './primitives/Wizard/Wizard';
@@ -1131,6 +1133,37 @@ export type {
   AgentFleetPhraseKind,
   NeedsAttention as AgentFleetNeedsAttention,
 } from './AgentFleet/agent-fleet';
+export { IssueStack, type IssueStackProps } from './IssueStack/IssueStack';
+export {
+  DEFAULT_ISSUE_STACK_LABELS,
+  type IssueStackIssue,
+  type IssueStackLabels,
+  type IssueStackLabelOverrides,
+  type IssueStackOwner,
+  type IssueStackPriority,
+  type IssueStackRef,
+  type IssueStackRefKind,
+  type IssueStackVariant,
+} from './IssueStack/issue-stack';
+export { AgentLanes, type AgentLanesProps } from './AgentLanes/AgentLanes';
+export {
+  DEFAULT_AGENT_LANES_LABELS,
+  DEFAULT_AGENT_LANES_RANGE,
+  mergeAgentLanesLabels,
+  layoutLanes as layoutAgentLanes,
+  getLaneTicks as getAgentLaneTicks,
+  type AgentLane,
+  type AgentLaneTask,
+  type AgentLaneTaskStatus,
+  type AgentLaneState,
+  type AgentLaneDecision,
+  type AgentLaneBlock,
+  type AgentLaneRow,
+  type AgentLaneHandoff,
+  type AgentLanesLayout,
+  type AgentLanesLabels,
+  type AgentLanesLabelOverrides,
+} from './AgentLanes/agent-lanes';
 export { FanOutGrid } from './FanOutGrid/FanOutGrid';
 export type { FanOutGridProps } from './FanOutGrid/FanOutGrid';
 export {
@@ -1145,6 +1178,22 @@ export type {
   FanOutSummary,
   FanOutCounts,
 } from './FanOutGrid/fan-out-grid';
+export { RerankList } from './RerankList/RerankList';
+export type { RerankListProps } from './RerankList/RerankList';
+export {
+  DEFAULT_RERANK_LIST_LABELS,
+  DEFAULT_RERANK_TOP_K,
+  defaultFormatRerankScore,
+  rankChunks,
+} from './RerankList/rerank-list';
+export type {
+  RerankChunk,
+  RerankModel,
+  RerankListLabels,
+  RerankPhase,
+  RankedChunk,
+  RerankSummary,
+} from './RerankList/rerank-list';
 export { HandoffTrail } from './HandoffTrail/HandoffTrail';
 export type { HandoffTrailProps } from './HandoffTrail/HandoffTrail';
 export {
