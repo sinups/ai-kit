@@ -1119,6 +1119,18 @@ export type {
   HandoffStatus,
   HandoffTrailLabels,
 } from './HandoffTrail/handoff-trail';
+export { AgentLoop } from './AgentLoop/AgentLoop';
+export type { AgentLoopProps } from './AgentLoop/AgentLoop';
+export { DEFAULT_AGENT_LOOP_LABELS } from './AgentLoop/agent-loop';
+export type {
+  AgentLoopBack,
+  AgentLoopLabels,
+  AgentLoopRunStatus,
+  AgentLoopStep,
+  AgentLoopStepStatus,
+  AgentLoopTarget,
+  AgentLoopTool,
+} from './AgentLoop/agent-loop';
 export { BackgroundTasksDrawer } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export type { BackgroundTasksDrawerProps } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export { BackgroundTasksPanel } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';
