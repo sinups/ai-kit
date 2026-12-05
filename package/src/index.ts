@@ -1573,6 +1573,26 @@ export type {
   JobQueueState,
   JobQueueLabels,
 } from './JobQueue/job-queue';
+export { DelegateBoard } from './DelegateBoard/DelegateBoard';
+export type { DelegateBoardProps } from './DelegateBoard/DelegateBoard';
+export {
+  DEFAULT_DELEGATE_BOARD_LABELS,
+  formatDelegateMinutes,
+  formatDelegateTime,
+  getBusyUntil,
+  getFreeFirstAgent,
+  getHandoff,
+  moveDelegateTask,
+} from './DelegateBoard/delegate-board';
+export type {
+  DelegateAgent,
+  DelegateTask,
+  DelegateTaskTool,
+  DelegateMode,
+  DelegateSuggestion,
+  DelegateHandoff,
+  DelegateBoardLabels,
+} from './DelegateBoard/delegate-board';
 export { PromptLibrary } from './PromptLibrary/PromptLibrary';
 export type { PromptLibraryProps } from './PromptLibrary/PromptLibrary';
 export {

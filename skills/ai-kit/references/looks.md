@@ -1310,6 +1310,39 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `delegate-board-body-bg` | color | DelegateBoard | no |  | Background of the pile and agents area under the bar of a delegate board |
+| `delegate-board-bar-height` | length | DelegateBoard | no |  | Minimum height of the bar with the title, hint and Auto switch of a delegate board |
+| `delegate-board-bar-padding` | length | DelegateBoard | no |  | Padding of the bar of a delegate board |
+| `delegate-board-bar-gap` | length | DelegateBoard | no |  | Gap between the glyph, title, hint and Auto switch in the bar of a delegate board |
+| `delegate-board-spark-color` | color | DelegateBoard | no |  | Colour of the spark glyph in front of the title of a delegate board |
+| `delegate-board-pile-width` | length | DelegateBoard | no |  | Width of the Unassigned column next to the agents of a delegate board |
+| `delegate-board-pile-bg` | color | DelegateBoard | no |  | Background of the Unassigned well of a delegate board |
+| `delegate-board-pile-ring` | shadow | DelegateBoard | no |  | Inset ring around the Unassigned well of a delegate board |
+| `delegate-board-zone-ring` | shadow | DelegateBoard | no |  | Ring every drop zone (agent rows, Unassigned) gets while a task is dragged in a delegate board |
+| `delegate-board-head-font-weight` | number | DelegateBoard | no |  | Font weight of the Unassigned and Agents headings of a delegate board |
+| `delegate-board-task-radius` | length | DelegateBoard | no |  | Corner radius of an unassigned task card of a delegate board |
+| `delegate-board-task-bg` | color | DelegateBoard | no |  | Background of an unassigned task card of a delegate board |
+| `delegate-board-task-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of an unassigned task card of a delegate board |
+| `delegate-board-task-hover-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of a task card or queued chip under the mouse in a delegate board |
+| `delegate-board-row-radius` | length | DelegateBoard | no |  | Corner radius of an agent row and its drop target in a delegate board |
+| `delegate-board-tile-size` | length | DelegateBoard | no |  | Size of the tile with the model mark or avatar of an agent in a delegate board |
+| `delegate-board-tile-radius` | length | DelegateBoard | no |  | Corner radius of the agent tile of a delegate board |
+| `delegate-board-tile-icon-size` | length | DelegateBoard | no |  | Size of the model mark or avatar glyph inside the agent tile of a delegate board |
+| `delegate-board-preview-bg` | color | DelegateBoard | no |  | Background of the hand-off preview tag (+20m until 00:18) of a delegate board |
+| `delegate-board-preview-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of the hand-off preview tag of a delegate board |
+| `delegate-board-chip-height` | length | DelegateBoard | no |  | Height of a task chip in the queue of an agent in a delegate board |
+| `delegate-board-chip-bg` | color | DelegateBoard | no |  | Background of a queued task chip in a delegate board |
+| `delegate-board-chip-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of a queued task chip in a delegate board |
+| `delegate-board-running-bg` | color | DelegateBoard | no |  | Background of the running task chip, the first in a queue, of a delegate board |
+| `delegate-board-running-color` | color | DelegateBoard | no |  | Text and spinner colour of the running task chip of a delegate board |
+| `delegate-board-count-height` | length | DelegateBoard | no |  | Height and minimum width of the count chip next to the Unassigned heading of a delegate board |
+| `delegate-board-count-padding` | length | DelegateBoard | no |  | Inline padding of the Unassigned count chip of a delegate board |
+| `delegate-board-count-bg` | color | DelegateBoard | no |  | Background of the Unassigned count chip of a delegate board |
+| `delegate-board-count-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of the Unassigned count chip of a delegate board |
+| `delegate-board-count-font-size` | length | DelegateBoard | no |  | Font size of the Unassigned count chip of a delegate board |
+| `delegate-board-count-color` | color | DelegateBoard | no |  | Text colour of the Unassigned count chip of a delegate board |
+| `delegate-board-tool-size` | length | DelegateBoard | no |  | Size of the tool marks before the estimate of a task card or queued chip of a delegate board |
+| `delegate-board-task-meta-height` | length | DelegateBoard | no |  | Minimum height of the line with the tool marks and estimate under a task title of a delegate board |
 | `job-queue-body-bg` | color | JobQueue | no |  | Background of the stats, flow and chart under the header of a job queue |
 | `job-queue-header-height` | length | JobQueue | no |  | Minimum height of the header with the title, status, Pause and the worker stepper of a job queue |
 | `job-queue-header-padding` | length | JobQueue | no |  | Padding of the header row of a job queue |
@@ -1367,6 +1400,40 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `job-queue-band-fill` | color | JobQueue | no |  | Fill of the rate-limited stretches behind the depth chart of a job queue |
 | `job-queue-facts-bg` | color | JobQueue | no |  | Background of the fact list (Waited, Running, Worker, Priority, Attempt) in a job card of a job queue |
 | `job-queue-facts-ring` | shadow | JobQueue | no |  | Inset ring of the fact list in a job card of a job queue |
+| `agent-lanes-agent-gap` | length | AgentLanes | no |  | Space between the tile of an agent and its name in the column of agent lanes |
+| `agent-lanes-agent-padding` | length | AgentLanes | no |  | Padding of the name of an agent in the column of agent lanes |
+| `agent-lanes-avatar-size` | length | AgentLanes | no |  | Size of the tile or avatar of an agent in agent lanes |
+| `agent-lanes-axis-height` | length | AgentLanes | no |  | Height kept above the lanes for the time labels and the now mark |
+| `agent-lanes-block-height` | length | AgentLanes | no |  | Height of a task block in agent lanes |
+| `agent-lanes-block-min-width` | length | AgentLanes | no |  | Smallest width of a task block, so a task that just started can still be clicked |
+| `agent-lanes-block-padding` | length | AgentLanes | no |  | Padding of a task block in agent lanes |
+| `agent-lanes-body-padding-bottom` | length | AgentLanes | no |  | Space under the last lane of agent lanes |
+| `agent-lanes-body-padding-end` | length | AgentLanes | no |  | Space between the now edge of the lanes and the side of the card |
+| `agent-lanes-body-bg` | color | AgentLanes | no |  | Background of the lanes under the header of agent lanes |
+| `agent-lanes-curve-color` | color | AgentLanes | no |  | Color of the dashed hand-off curve between two task blocks |
+| `agent-lanes-done-bg` | color | AgentLanes | no |  | Background of a done or cancelled task block |
+| `agent-lanes-flag-bg` | color | AgentLanes | no |  | Background of the Needs you flag on a waiting task block |
+| `agent-lanes-flag-shadow` | shadow | AgentLanes | no |  | Ring or shadow of the Needs you flag on a waiting task block |
+| `agent-lanes-grid-color` | color | AgentLanes | no |  | Color of the vertical time lines behind the lanes |
+| `agent-lanes-grid-style` | other | AgentLanes | no |  | Line style of the vertical time lines behind the lanes: solid or dashed |
+| `agent-lanes-grid-width` | length | AgentLanes | no |  | Width of the vertical time lines behind the lanes |
+| `agent-lanes-header-font-size` | length | AgentLanes | no |  | Text size of the header of agent lanes |
+| `agent-lanes-header-gap` | length | AgentLanes | no |  | Space between the parts of the header of agent lanes |
+| `agent-lanes-header-height` | length | AgentLanes | no |  | Smallest height of the header of agent lanes |
+| `agent-lanes-header-line-height` | length | AgentLanes | no |  | Line height of the header of agent lanes |
+| `agent-lanes-header-padding` | length | AgentLanes | no |  | Padding of the header of agent lanes |
+| `agent-lanes-mark-color` | color | AgentLanes | no |  | Color of the mark before the heading of agent lanes |
+| `agent-lanes-names-width` | length | AgentLanes | no |  | Width of the column of agent names; under 520px of container it shrinks to the tiles |
+| `agent-lanes-now-bg` | color | AgentLanes | no |  | Background of the now mark at the right edge of the lanes |
+| `agent-lanes-now-color` | color | AgentLanes | no |  | Text color of the now mark at the right edge of the lanes |
+| `agent-lanes-radius` | length | AgentLanes | no |  | Corner radius of the card of agent lanes |
+| `agent-lanes-row-height` | length | AgentLanes | no |  | Height of the lane of one agent |
+| `agent-lanes-rule-color` | color | AgentLanes | no |  | Color of the line under each lane |
+| `agent-lanes-running-color` | color | AgentLanes | no |  | Text color of a running task block |
+| `agent-lanes-running-tint` | color | AgentLanes | no |  | Color a running task block and the running dot in the header are tinted with |
+| `agent-lanes-tick-color` | color | AgentLanes | no |  | Color of the time labels above the lanes |
+| `agent-lanes-tick-font-size` | length | AgentLanes | no |  | Text size of the time labels and the now mark above the lanes |
+| `agent-lanes-title-color` | color | AgentLanes | no |  | Color of the heading of agent lanes |
 | `conflict-matrix-body-bg` | color | ConflictMatrix | no |  | Background under the matrix and the ways, below the header of a conflict matrix |
 | `conflict-matrix-header-height` | length | ConflictMatrix | no |  | Height of the header with the title and the status or Merge button of a conflict matrix |
 | `conflict-matrix-header-padding` | length | ConflictMatrix | no |  | Padding of the header row of a conflict matrix |

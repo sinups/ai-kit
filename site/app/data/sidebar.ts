@@ -202,6 +202,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "RunRecap",
       "BackgroundTasksPanel",
       "JobQueue",
+      "DelegateBoard",
       "TaskList",
       "TaskDetail",
       "AgentTree",
