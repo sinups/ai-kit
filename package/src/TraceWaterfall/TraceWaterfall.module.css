@@ -11,6 +11,12 @@
   );
   --trace-fill: var(--ae-trace-waterfall-bar-fill, 22%);
   --trace-edge: var(--ae-trace-waterfall-bar-edge, 55%);
+  --trace-fill-dark: var(--ae-trace-waterfall-bar-fill-dark, var(--trace-fill));
+  --trace-edge-dark: var(--ae-trace-waterfall-bar-edge-dark, var(--trace-edge));
+  --trace-open-bg: var(
+    --ae-trace-waterfall-open-bg,
+    var(--ae-row-selected-bg, var(--ae-bg-secondary))
+  );
   --trace-rule: var(--ae-trace-waterfall-rule-color, var(--ae-border));
   --trace-axis-height: var(--ae-trace-waterfall-axis-height, rem(24px));
   --trace-surface: var(--ae-trace-waterfall-body-bg, var(--ae-bg));
@@ -150,7 +156,7 @@
 
 .body {
   position: relative;
-  padding-block-end: var(--ae-space-xs);
+  padding-block-end: var(--ae-trace-waterfall-body-padding-end, var(--ae-space-xs));
   background-color: var(--trace-surface);
 }
 
@@ -274,7 +280,7 @@
   }
 
   &[data-open] {
-    background-color: var(--ae-row-selected-bg, var(--ae-bg-secondary));
+    background-color: var(--trace-open-bg);
   }
 
   &:focus-visible {
@@ -444,9 +450,15 @@
   width: max(rem(2px), calc(var(--d) / var(--trace-range) * 100%));
   height: var(--trace-bar-height);
   border-radius: var(--trace-bar-radius);
-  background-color: color-mix(in srgb, var(--trace-kind) var(--trace-fill), transparent);
+  background-color: light-dark(
+    color-mix(in srgb, var(--trace-kind) var(--trace-fill), transparent),
+    color-mix(in srgb, var(--trace-kind) var(--trace-fill-dark), transparent)
+  );
   box-shadow: inset 0 0 0 rem(0.5px)
-    color-mix(in srgb, var(--trace-kind) var(--trace-edge), transparent);
+    light-dark(
+      color-mix(in srgb, var(--trace-kind) var(--trace-edge), transparent),
+      color-mix(in srgb, var(--trace-kind) var(--trace-edge-dark), transparent)
+    );
   transform-origin: left center;
   transition:
     inset-inline-start 320ms var(--ae-ease),
@@ -461,7 +473,10 @@
     background-image: linear-gradient(
       to right,
       transparent calc(100% - rem(48px)),
-      color-mix(in srgb, var(--trace-kind) var(--trace-edge), transparent)
+      light-dark(
+        color-mix(in srgb, var(--trace-kind) var(--trace-edge), transparent),
+        color-mix(in srgb, var(--trace-kind) var(--trace-edge-dark), transparent)
+      )
     );
   }
 }
@@ -475,6 +490,15 @@
   border-radius: calc(var(--trace-bar-radius) / 2);
   background-color: color-mix(in srgb, var(--trace-kind) 72%, transparent);
   animation: trace-waterfall-fade 200ms var(--ae-ease) backwards;
+
+  &[data-status='failed'] {
+    z-index: 1;
+    background-color: color-mix(
+      in srgb,
+      var(--trace-kind) var(--ae-trace-waterfall-failed-mark-mix, 72%),
+      var(--ae-trace-waterfall-failed-mark-base, transparent)
+    );
+  }
 }
 
 .tag {
@@ -487,8 +511,8 @@
   border-radius: var(--trace-bar-radius);
   transform: translateY(-50%);
   white-space: nowrap;
-  font-size: var(--ae-font-size-xs);
-  line-height: var(--ae-line-height-xs);
+  font-size: var(--ae-trace-waterfall-value-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-trace-waterfall-value-line-height, var(--ae-line-height-xs));
   font-variant-numeric: tabular-nums;
   color: var(--ae-fg-muted);
   transition:
@@ -512,10 +536,7 @@
   background-color: var(--trace-surface);
 
   .row[data-open] & {
-    background-image: linear-gradient(
-      var(--ae-row-selected-bg, var(--ae-bg-secondary)),
-      var(--ae-row-selected-bg, var(--ae-bg-secondary))
-    );
+    background-image: linear-gradient(var(--trace-open-bg), var(--trace-open-bg));
   }
 
   @media (hover: hover) {
@@ -817,8 +838,19 @@
   --ae-trace-waterfall-bar-radius: calc(var(--ae-row-radius) - rem(2px));
   --ae-trace-waterfall-bar-fill: 10%;
   --ae-trace-waterfall-bar-edge: 30%;
+  --ae-trace-waterfall-bar-fill-dark: 16%;
+  --ae-trace-waterfall-bar-edge-dark: 38%;
+  --ae-trace-waterfall-failed-mark-mix: 60%;
+  --ae-trace-waterfall-failed-mark-base: var(--ae-tool-bg);
+  --ae-trace-waterfall-open-bg: color-mix(in srgb, var(--ae-accent) 6%, transparent);
+  --ae-trace-waterfall-value-font-size: var(--ae-font-size-sm);
+  --ae-trace-waterfall-value-line-height: rem(18px);
+  --ae-trace-waterfall-body-padding-end: rem(18px);
   --ae-trace-waterfall-rule-color: var(--ae-divider);
-  --ae-trace-waterfall-tool-color: var(--ae-chart-1);
+  --ae-trace-waterfall-tool-color: light-dark(
+    var(--mantine-color-cyan-6),
+    var(--mantine-color-cyan-4)
+  );
   --ae-trace-waterfall-icon-tint: 100%;
   --ae-trace-waterfall-title-weight: 400;
   --ae-trace-waterfall-parent-title-weight: 500;

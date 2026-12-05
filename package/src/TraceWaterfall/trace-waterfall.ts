@@ -415,3 +415,46 @@ export function formatTraceCost(amount: number): string {
   }
   return `$${amount.toFixed(2)}`;
 }
+
+const INSIDE_FROM = 0.74;
+const TAG_PAD = 8;
+const TAG_GAP = 4;
+
+export type TraceTagSide = 'after' | 'inside' | 'before';
+
+export interface TraceTagPlace {
+  side: TraceTagSide;
+  slowSide: 'with' | 'after' | 'before';
+}
+
+export function placeTag(
+  trackWidth: number,
+  range: number,
+  offset: number,
+  extent: number,
+  label: number | undefined,
+  slow: number
+): TraceTagPlace {
+  const end = (offset + extent) / range;
+  if (!trackWidth || label === undefined) {
+    return end > INSIDE_FROM
+      ? { side: 'inside', slowSide: 'before' }
+      : { side: 'after', slowSide: 'with' };
+  }
+  const startPx = (trackWidth * offset) / range;
+  const barPx = (trackWidth * extent) / range;
+  const endPx = startPx + barPx;
+  const labelPx = label + TAG_PAD;
+  if (endPx + TAG_GAP + labelPx + slow <= trackWidth) {
+    return { side: 'after', slowSide: 'with' };
+  }
+  if (labelPx + TAG_GAP <= barPx) {
+    if (!slow || endPx + TAG_GAP + slow <= trackWidth) {
+      return { side: 'inside', slowSide: 'after' };
+    }
+    return { side: 'inside', slowSide: 'before' };
+  }
+  return startPx >= labelPx + slow + TAG_GAP
+    ? { side: 'before', slowSide: 'with' }
+    : { side: 'after', slowSide: 'with' };
+}

@@ -37,6 +37,7 @@ import {
   hasRunningSpan,
   latestEnd,
   layoutTrace,
+  placeTag,
   type TraceMeasure,
   type TraceRow as TraceLayoutRow,
   type TraceRunStatus,
@@ -100,9 +101,6 @@ export interface TraceWaterfallProps {
 
 const TICK_MS = 200;
 const SKELETON_ROWS = 4;
-const INSIDE_FROM = 0.74;
-const TAG_PAD = 8;
-const TAG_GAP = 4;
 const SLOW_GAP = 6;
 const REOPEN_GUARD_MS = 400;
 
@@ -125,32 +123,6 @@ const KIND_ICON: Record<TraceSpanKind, typeof IconRobot> = {
   llm: IconSparkles,
   tool: IconTool,
 };
-
-type TagSide = 'after' | 'inside' | 'before';
-
-function placeTag(
-  trackWidth: number,
-  range: number,
-  offset: number,
-  extent: number,
-  label: number | undefined,
-  slow: number
-): TagSide {
-  const end = (offset + extent) / range;
-  if (!trackWidth || label === undefined) {
-    return end > INSIDE_FROM ? 'inside' : 'after';
-  }
-  const startPx = (trackWidth * offset) / range;
-  const barPx = (trackWidth * extent) / range;
-  const labelPx = label + TAG_PAD;
-  if (startPx + barPx + TAG_GAP + labelPx + slow <= trackWidth) {
-    return 'after';
-  }
-  if (labelPx + TAG_GAP <= barPx) {
-    return 'inside';
-  }
-  return startPx >= labelPx + slow + TAG_GAP ? 'before' : 'after';
-}
 
 function kindLabel(kind: TraceSpanKind, labels: TraceWaterfallLabels) {
   return {
@@ -505,7 +477,7 @@ export const TraceWaterfall = memo(function TraceWaterfall({
     const isFolded = hasChildren && folded.has(span.id);
     const isOpen = openId === span.id;
     const isSlowest = measure === 'time' && layout.slowestId === span.id;
-    const side = placeTag(
+    const { side, slowSide } = placeTag(
       trackWidth,
       layout.range,
       row.offset,
@@ -563,7 +535,7 @@ export const TraceWaterfall = memo(function TraceWaterfall({
             opened={isOpen}
             onChange={(opened) => !opened && closeDetails()}
             onClose={closeDetails}
-            position="bottom-start"
+            position="bottom-end"
             offset={4}
             width={340}
             withRoles={false}
@@ -693,10 +665,10 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                       {mainValue}
                       {sideValue && <span className={classes.tagSide}>{` · ${sideValue}`}</span>}
                     </span>
-                    {side !== 'inside' && slowTag}
+                    {slowSide === 'with' && slowTag}
                   </span>
-                  {side === 'inside' && slowTag && (
-                    <span className={classes.tag} data-side="before" style={tagStyle}>
+                  {slowSide !== 'with' && slowTag && (
+                    <span className={classes.tag} data-side={slowSide} style={tagStyle}>
                       {slowTag}
                     </span>
                   )}

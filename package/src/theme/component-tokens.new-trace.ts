@@ -184,6 +184,50 @@ export const NEW_TRACE_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Letter spacing of the Slowest tag of a trace waterfall',
   },
+  'trace-waterfall-bar-fill-dark': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description:
+      'Share of the kind color in the fill of a span bar in the dark scheme, a percentage; the light value by default',
+  },
+  'trace-waterfall-bar-edge-dark': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description:
+      'Share of the kind color in the hairline edge of a span bar in the dark scheme, a percentage; the light value by default',
+  },
+  'trace-waterfall-failed-mark-mix': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description:
+      'Share of the danger color in the mark of a failed call on a folded bar of a trace waterfall, a percentage',
+  },
+  'trace-waterfall-failed-mark-base': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description:
+      'Color the danger color is mixed into for the mark of a failed call on a folded bar; transparent by default, a surface makes it opaque',
+  },
+  'trace-waterfall-open-bg': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description: 'Background of the row whose details are open in a trace waterfall',
+  },
+  'trace-waterfall-value-font-size': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Text size of the duration and cost label of a span bar of a trace waterfall',
+  },
+  'trace-waterfall-value-line-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Line height of the duration and cost label of a span bar of a trace waterfall',
+  },
+  'trace-waterfall-body-padding-end': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Space under the last span row of a trace waterfall, where the tree guides stop',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const NEW_TRACE_TOKEN_FILES: AeComponentTokenFiles = {

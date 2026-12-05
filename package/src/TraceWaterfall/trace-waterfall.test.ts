@@ -10,6 +10,7 @@ import {
   latestEnd,
   layoutTrace,
   niceStep,
+  placeTag,
   type TraceSpan,
 } from './trace-waterfall';
 
@@ -117,5 +118,13 @@ describe('trace-waterfall', () => {
     expect(formatTraceCost(0.042)).toBe('$0.042');
     expect(formatTraceCost(0.12)).toBe('$0.12');
     expect(formatTraceCost(1.5)).toBe('$1.50');
+  });
+
+  it('keeps the Slowest tag next to the value label', () => {
+    expect(placeTag(500, 100, 10, 20, 60, 70)).toEqual({ side: 'after', slowSide: 'with' });
+    expect(placeTag(500, 100, 40, 40, 80, 70)).toEqual({ side: 'inside', slowSide: 'after' });
+    expect(placeTag(500, 100, 20, 70, 80, 70)).toEqual({ side: 'inside', slowSide: 'before' });
+    expect(placeTag(500, 100, 85, 5, 80, 0)).toEqual({ side: 'before', slowSide: 'with' });
+    expect(placeTag(0, 100, 80, 10, undefined, 70)).toEqual({ side: 'inside', slowSide: 'before' });
   });
 });
