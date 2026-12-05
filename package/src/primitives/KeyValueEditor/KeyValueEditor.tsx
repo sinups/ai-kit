@@ -188,7 +188,7 @@ export const KeyValueEditor = memo(function KeyValueEditor({
                 </Grid.Col>
               </Grid>
             </Box>
-            <Group gap={4} wrap="nowrap">
+            <Group gap={4} wrap="nowrap" className={classes.rowActions}>
               {allowSecrets && (
                 <Tooltip label={secretLabel}>
                   <ActionIcon

@@ -144,21 +144,38 @@ describe('tools/SearchTool', () => {
     errors.mockRestore();
   });
 
-  it('does not repeat the pattern of a Grep in the panel', () => {
+  it('keeps the full Grep pattern in the panel when the row detail is shortened', () => {
+    const pattern = 'refreshToken|withRetry|DEFAULT_RETRY|sessionRefreshTimeoutMs';
     render(
       <SearchTool
         part={{
           type: 'tool-Grep',
           toolCallId: 'g2',
           state: 'output-available',
-          input: { pattern: 'refreshToken', path: 'src' },
+          input: { pattern, path: 'src/auth' },
           output: { numFiles: 1, filenames: ['src/a.ts'] },
         }}
         defaultOpen
       />
     );
-    expect(screen.queryByText('Searched for')).not.toBeInTheDocument();
-    expect(screen.getByText('src/a.ts')).toBeInTheDocument();
+    expect(screen.getByText('Searched for')).toBeInTheDocument();
+    expect(screen.getByTitle(pattern)).toHaveTextContent(pattern);
+    expect(screen.getByText('Grepped 1 file')).toBeInTheDocument();
+  });
+
+  it('marks a failed search for the look status mark', () => {
+    const { container } = render(
+      <SearchTool
+        part={{
+          type: 'tool-Grep',
+          toolCallId: 'g3',
+          state: 'output-error',
+          input: { pattern: 'x' },
+          errorText: 'boom',
+        }}
+      />
+    );
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'error');
   });
 
   it('keeps the query header of a web search', () => {

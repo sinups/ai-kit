@@ -343,7 +343,7 @@ button.toggle::after {
 }
 
 .description {
-  color: alpha(var(--ae-fg-muted), 0.8);
+  color: var(--ae-fg-muted);
 }
 
 .suggestions {
@@ -398,7 +398,7 @@ button.toggle::after {
 
 .savings {
   display: block;
-  color: alpha(var(--ae-fg-muted), 0.8);
+  color: var(--ae-fg-muted);
   font-variant-numeric: tabular-nums;
 
   &::first-letter {

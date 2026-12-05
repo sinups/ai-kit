@@ -128,7 +128,7 @@ export const DIFF_VIEW_TOKEN_FILES: AeComponentTokenFiles = {
   DiffView: {
     prefix: 'diff-view-',
     files: ['tools/DiffView.module.css'],
-    shared: ['diff-digits', 'diff-scroll-left'],
+    shared: ['diff-digits', 'diff-scroll-left', 'code-comment'],
   },
   EditTool: {
     prefix: 'edit-tool-',

@@ -150,6 +150,29 @@ const bashRichPart: ToolPart = {
   output: { stdout: failedTestOutput, exitCode: 1, durationMs: 2_410 },
 };
 
+const bashLongPart: ToolPart = {
+  type: "tool-Bash",
+  toolCallId: "bash-long",
+  state: "output-available",
+  input: { command: "git log --oneline -12" },
+  output: {
+    stdout: [
+      "9537ff6 chore: regenerate look schema",
+      "409dd06 fix: voice session chip",
+      "04f8b34 fix(primitives): section titles",
+      "f6fe24b fix(tools): family round 6",
+      "9828efa fix(messages): edit labels",
+      "64b144e fix(tools): copy button size",
+      "7fbae4a feat: wizard footer",
+      "153a013 feat: media and upload ui",
+      "3fcb670 feat: quiet transcript",
+      "8efdc79 feat!: grow the chat components",
+      "2c41d0e docs: component pages",
+      "1a0b9f3 chore: initial import",
+    ].join("\n"),
+  },
+};
+
 const bashApprovalPart: ToolPart = {
   type: "tool-Bash",
   toolCallId: "bash-3",
@@ -207,7 +230,7 @@ export function renderFamToolsPreview(previewId: string): ReactNode | undefined 
     case "ToolRenderer":
     case "ToolRenderer/built-in":
       return (
-        <Stack gap={4} className="w-full max-w-2xl">
+        <Stack gap="var(--ae-tool-group-list-gap, 4px)" className="w-full max-w-2xl">
           {rendererParts.map((part) => (
             <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
           ))}
@@ -221,6 +244,12 @@ export function renderFamToolsPreview(previewId: string): ReactNode | undefined 
       );
     case "BashTool/approval":
       return <BashTool part={bashApprovalPart} />;
+    case "BashTool/long":
+      return (
+        <div className="w-full max-w-xl">
+          <BashTool part={bashLongPart} />
+        </div>
+      );
     case "BashTool/rich":
       return (
         <div className="w-full max-w-xl">

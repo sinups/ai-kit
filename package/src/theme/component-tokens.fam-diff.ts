@@ -169,7 +169,7 @@ export const FAM_DIFF_TOKEN_FILES: AeComponentTokenFiles = {
   DiffFileView: {
     prefix: 'diff-file-view-',
     files: ['diff/DiffFileView/DiffFileView.module.css'],
-    shared: ['diff-digits'],
+    shared: ['diff-digits', 'code-comment'],
   },
   DiffReview: {
     prefix: 'diff-review-',

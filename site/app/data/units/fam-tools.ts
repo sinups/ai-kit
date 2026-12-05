@@ -324,7 +324,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text held at 80px (120px in Modern); a longer output scrolls inside the card (it takes keyboard focus so arrow keys and End scroll it too) and fades out at the bottom until it is scrolled to the end. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
+          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text held at 80px (120px in Modern); a longer output scrolls inside the card (it becomes a `region` named by `labels.outputRegion`, `Command output` by default, and takes keyboard focus so arrow keys and End scroll it too; a long unbroken token is clipped at the right edge, not scrolled sideways) and fades out at the bottom until it is scrolled to the end. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
       },
       {
         type: 'example',
@@ -347,6 +347,20 @@ export function Example() {
           '  output: { stdout: testOutputWithAnsiColors, exitCode: 1, durationMs: 2410 },\n' +
           '};\n\n' +
           '<BashTool part={part} formatOutput withOutputMeta />',
+      },
+      {
+        type: 'example',
+        title: 'Long output that scrolls',
+        previewId: 'BashTool/long',
+        code:
+          'const longPart = {\n' +
+          '  type: "tool-Bash",\n' +
+          '  toolCallId: "bash-long",\n' +
+          '  state: "output-available",\n' +
+          '  input: { command: "git log --oneline -12" },\n' +
+          '  output: { stdout: twelveCommitLines },\n' +
+          '};\n\n' +
+          '<BashTool part={longPart} />',
       },
       {
         type: 'example',
@@ -413,7 +427,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). A row with nothing to list does not open. `defaultOpen` starts it open.',
+          'Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). The open panel always starts with `Searched for "…"` and the full query, because the pattern on the row is cut at 40 characters. A row with nothing to list does not open. `defaultOpen` starts it open. In Modern the row is a 44px card with a 16px icon and a status mark at the end of the row (spinner, check, or warning for a failed call).',
       },
       {
         type: 'example',
@@ -480,7 +494,9 @@ export const guides: UnitGuides = {
       "The query is read from `part.input.query` or `part.input.pattern`",
       "Results come from `part.output.results` as `{ source, title, date? }[]`; entries without a string `source` and `title` are dropped – pass `results` to map your own shape",
       "For `tool-Grep` and `tool-Glob` the finished label and the pattern after it come from the tool registry; the label counts `output.numFiles`, or the length of `output.filenames` when it is missing, and the row opens into the paths of `output.filenames` – pass `files` to list your own",
-      "A repeated path in `files` or `output.filenames` is listed once; when the row carries a `detail` (Grep and Glob always do), the panel drops its `Searched for` header so the pattern is not shown twice",
+      "A repeated path in `files` or `output.filenames` is listed once",
+      "The row `detail` of Grep and Glob is the pattern cut at 40 characters; the full pattern stays in the panel header, so do not rely on the row to show it",
+      "Pass `isError` to `SearchGroupRich` for a failed search; `SearchTool` reads it from `part.state === 'output-error'`. Only a look with the status mark on (Modern) shows it",
     ],
   },
   BashTool: {
@@ -508,7 +524,9 @@ export const guides: UnitGuides = {
       "Keys of `toolRenderers` are part types (`tool-Deploy`) or, for `mcp__user-tools__<name>`, the bare `<name>`; a custom renderer gets `input`, `output`, `result` (MCP `CallToolResult`), `status` and `onAction`, which reaches `onToolAction(toolCallId, action, payload)`",
       "`tool-Task` and `tool-Agent` become a `ToolGroup` – pass their children as `nestedTools`, not as separate parts",
       "The built-in `tool-Bash` card shows plain output without ANSI colors; for colors and the exit code register `\"tool-Bash\": ({ part }) => <BashTool part={part} formatOutput withOutputMeta />` in `toolRenderers`",
-      "The `tool-Grep` and `tool-Glob` rows count `output.numFiles`, or the length of `output.filenames` when `numFiles` is missing; with neither they read `No matches` / `No files found`. The row shows the pattern after the label and opens into the list of `output.filenames`",
+      "The `tool-Grep` and `tool-Glob` rows count `output.numFiles`, or the length of `output.filenames` when `numFiles` is missing; with neither they read `No matches` / `No files found`. One file reads `Grepped 1 file` / `Found 1 file` (`labels.toolTitles.greppedOne`, `foundOneFile`); a host that overrides only the plural gets its plural for one file too. The row shows the pattern after the label and opens into the list of `output.filenames`",
+      "Modern turns every one-line call (registry tools, MCP tools, Grep, Glob, web search, unknown tools) into a 44px card with a 16px icon, 14px inline padding and a status mark at the end of the row, so it lines up with the Bash and Edit cards. Default keeps plain rows. There is no time on finished rows: a tool part carries no duration; pass `showActivity` to show the running time",
+      "The gap between calls belongs to the list that renders them: `MessageList` sets it in a transcript; in your own list use 8px in Modern to match the tool-call stack",
     ],
   },
   ToolGroup: {
@@ -591,10 +609,16 @@ export const guides: UnitGuides = {
     ],
   },
   GenericTool: {
+    notesForAi: [
+      "`icon` shows in every look; `lookIcon` is drawn only when `icon` is missing and only by a look that turns the icon column on (Modern). Do pass `icon` when the icon carries meaning; do not pass `lookIcon` expecting it in Default",
+      "`lookStatusMark` adds a spinner, check or warning at the end of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone=\"quiet\"`) never get one. `ToolRenderer` turns it on; `ToolGroup` and `SubagentTool` leave it off",
+      "Write `title` in past tense for a finished call and present progressive while `isPending`; `subtitle` is cut with an ellipsis",
+    ],
     responsive: [
       "The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis",
       "Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card",
-      "Modern: a row without `icon` still shows a leading icon (`fallbackIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-fallback-icon-display`)",
+      "Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow); Default keeps a plain line",
+      "Modern: a row without `icon` still shows a leading icon (`lookIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-look-icon-display`)",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -619,7 +643,7 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "SearchTool",
-      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped; that panel lists each path once and has no `Searched for` header, because the pattern is already on the row. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon` and `detail` on `SearchGroupRich`",
+      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped; that panel lists each path once and keeps its `Searched for` header with the full pattern (hover shows it whole when it is cut). Modern: the row is a 44px card with a 16px icon and a status mark. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon`, `detail` and `isError` on `SearchGroupRich`",
     },
     {
       name: "ActionRow",
@@ -628,12 +652,12 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "GenericTool",
-      description: "Modern: the icon takes the idle icon color, 45% ink. New optional prop `fallbackIcon`: a row without `icon` shows it (or `IconTool`) in Modern so every row in a list starts at the same x; Default does not show it. `ToolRenderer` passes the registry icon of a known tool as `fallbackIcon`",
+      description: "Modern: the icon takes the idle icon color, 45% ink, and the row is a 44px card with a 16px icon. New optional props `lookIcon` (a row without `icon` shows it, or `IconTool`, in Modern so every row in a list starts at the same x; Default does not show it) and `lookStatusMark` (spinner, check or warning at the end of the row in Modern). `ToolRenderer` passes the registry icon as `lookIcon` and turns `lookStatusMark` on",
     },
     {
       name: "BashTool",
       description:
-        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink. In both looks a plain output that is cut at its maximum height fades out at the bottom instead of stopping mid-line, scrolls inside the card and takes keyboard focus when it is cut, and drops the fade once scrolled to the end. Modern: with `formatOutput` or `withOutputMeta` the output sits on the same inset well as the command instead of drawing a second block inside it",
+        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink. In both looks a plain output that is cut at its maximum height fades out at the bottom instead of stopping mid-line, scrolls inside the card and, when it is cut, becomes a focusable `region` named `Command output` (new label `outputRegion`), and drops the fade once scrolled to the end; a long unbroken token is clipped at the right edge as before. Modern: with `formatOutput` or `withOutputMeta` the output sits on the same inset well as the command instead of drawing a second block inside it",
     },
     {
       name: "ShellOutput",
@@ -641,11 +665,16 @@ export const changelog: UnitChangelog = {
         "New tokens `--ae-shell-output-compact-log-bg` and `--ae-shell-output-compact-log-radius` for the log of the `compact` variant; Default keeps its tinted block, Modern makes it transparent so the parent card's surface shows through. On touch screens the copy button has a 40px hit area around its unchanged 20–28px face",
     },
     {
+      name: "ToolRenderer",
+      description:
+        "Modern: one-line calls (registry tools, MCP, Grep, Glob, web search, unknown tools) are 44px cards with a 16px icon and a status mark, so they line up with the Bash and Edit cards. `tool-Grep` and `tool-Glob` count one file in the singular (`Grepped 1 file`, `Found 1 file`, new labels `greppedOne` and `foundOneFile` in `toolTitles`)",
+    },
+    {
       name: "McpTool",
-      description: "Modern: the row starts with a 12px server icon in the idle icon color, so MCP rows line up with the other tool rows (`--ae-mcp-tool-row-icon-display`, `--ae-mcp-tool-row-icon-color`); Default does not show it",
+      description: "Modern: the row is a 44px card with a 16px server icon in the idle icon color and a status mark at the end (running, done, failed, waiting for a decision, declined), so MCP rows line up with the other tool rows; the interrupted row keeps the same icon. Default does not show the icon or the mark",
     },
   ],
-  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool", "ShellOutput", "McpTool"],
+  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool", "ShellOutput", "McpTool", "ToolRenderer"],
 };
 
 export const heights: UnitHeights = {
@@ -659,7 +688,8 @@ export const heights: UnitHeights = {
   "ElicitationForm/disabled": "500px",
   "shell-output": "540px",
   "ShellOutput/basic": "540px",
-  "tool-renderer": "580px",
-  "ToolRenderer/built-in": "580px",
+  "tool-renderer": "640px",
+  "ToolRenderer/built-in": "640px",
+  "BashTool/long": "240px",
   "SearchTool/grep": "240px",
 };

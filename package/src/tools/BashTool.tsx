@@ -35,6 +35,8 @@ export interface BashToolLabels {
   running: string;
   /** Header once the command finished, `{command}` is replaced, `Ran command: {command}` by default */
   ran: string;
+  /** Accessible name of the plain output once it is cut and scrolls, `Command output` by default */
+  outputRegion: string;
   /** Labels of the output panel */
   output: Partial<ShellOutputLabels>;
 }
@@ -42,6 +44,7 @@ export interface BashToolLabels {
 export const DEFAULT_BASH_TOOL_LABELS: BashToolLabels = {
   running: 'Running command: {command}',
   ran: 'Ran command: {command}',
+  outputRegion: 'Command output',
   output: {},
 };
 
@@ -183,6 +186,8 @@ export function BashToolTerminalCard({
                 className={classes.output}
                 data-clipped={outputOverflow.hiddenBelow || undefined}
                 tabIndex={outputOverflow.scrollable ? 0 : undefined}
+                role={outputOverflow.scrollable ? 'region' : undefined}
+                aria-label={outputOverflow.scrollable ? labels.outputRegion : undefined}
               >
                 {plainOutput}
               </div>

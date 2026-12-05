@@ -148,7 +148,7 @@
 }
 
 .infoBarDescription {
-  color: alpha(var(--ae-fg-muted), 0.8);
+  color: var(--ae-fg-muted);
 }
 
 .infoBarActions {
@@ -201,7 +201,7 @@
   height: rem(24px);
   flex-shrink: 0;
   border-radius: var(--ae-row-radius);
-  color: alpha(var(--ae-fg-muted), 0.7);
+  color: var(--ae-fg-muted);
 
   @media (pointer: coarse) {
     position: relative;

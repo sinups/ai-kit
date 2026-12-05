@@ -89,7 +89,7 @@
   color: var(--ae-fg-muted);
   white-space: pre-line;
   max-height: var(--ae-bash-tool-output-max-height, rem(80px));
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 

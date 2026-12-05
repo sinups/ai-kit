@@ -1,5 +1,5 @@
 import React, { memo, useState } from 'react';
-import { Alert, Button, Group, Paper, Stack, Text, Textarea } from '@mantine/core';
+import { Alert, Button, Group, Paper, Stack, Text, Textarea, VisuallyHidden } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { ShortcutHint } from '../../primitives/ShortcutHint/ShortcutHint';
 import { usePendingActions } from '../../hooks/use-pending-actions';
@@ -123,9 +123,9 @@ export const EditMessageComposer = memo(function EditMessageComposer({
                 wrap="nowrap"
                 miw={0}
                 role="note"
-                aria-label={labels.hint}
                 className={cx(classes.hint, classes.keys)}
               >
+                <VisuallyHidden>{labels.hint}</VisuallyHidden>
                 <ShortcutHint keys="enter" aria-hidden />
                 <Text
                   component="span"
@@ -146,7 +146,7 @@ export const EditMessageComposer = memo(function EditMessageComposer({
               size="xs"
               variant="subtle"
               color="gray"
-              className={classes.action}
+              className={cx(classes.action, classes.secondary)}
               onClick={onCancel}
               disabled={isPending}
             >

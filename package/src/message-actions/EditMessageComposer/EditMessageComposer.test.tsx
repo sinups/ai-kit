@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { waitFor } from '@testing-library/react';
+import { waitFor, within } from '@testing-library/react';
 import { EditMessageComposer } from './EditMessageComposer';
 
 describe('message-actions/EditMessageComposer', () => {
@@ -69,16 +69,23 @@ describe('message-actions/EditMessageComposer', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('names the single key hint with the sentence hint', () => {
+  it('reads the sentence hint as text inside the single key hint', () => {
     render(<EditMessageComposer defaultValue="Hi" onSubmit={() => {}} onCancel={() => {}} />);
-    const hint = screen.getByRole('note', {
-      name: 'Enter to send, Shift+Enter for a new line, Esc to cancel',
-    });
-    expect(hint).toHaveTextContent('to send');
+    const hint = screen.getByRole('note');
+    expect(hint).not.toHaveAttribute('aria-label');
+    expect(
+      within(hint).getByText('Enter to send, Shift+Enter for a new line, Esc to cancel')
+    ).not.toHaveAttribute('aria-hidden');
+    expect(within(hint).getByText('to send')).toHaveAttribute('aria-hidden', 'true');
     expect(hint).not.toHaveTextContent('Cancel');
     expect(
-      screen.getByText('Enter to send, Shift+Enter for a new line, Esc to cancel')
-    ).toBeInTheDocument();
+      screen.getAllByText('Enter to send, Shift+Enter for a new line, Esc to cancel')
+    ).toHaveLength(2);
+  });
+
+  it('marks Cancel as the secondary button so the look can raise it', () => {
+    render(<EditMessageComposer defaultValue="Hi" onSubmit={() => {}} onCancel={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Cancel' }).className).toMatch(/secondary/);
   });
 
   it('keeps the key hint when only the sentence is translated', () => {
@@ -90,10 +97,8 @@ describe('message-actions/EditMessageComposer', () => {
         onCancel={() => {}}
       />
     );
-    expect(screen.getByText('Entrée pour envoyer')).toBeInTheDocument();
-    expect(screen.getByRole('note', { name: 'Entrée pour envoyer' })).toHaveTextContent(
-      'pour envoyer'
-    );
+    expect(screen.getAllByText('Entrée pour envoyer')).toHaveLength(2);
+    expect(screen.getByRole('note')).toHaveTextContent('pour envoyer');
   });
 
   it('drops both hints without the hint', () => {

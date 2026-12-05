@@ -23,7 +23,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set and passes its `labels.editMessage` to it. The footer hint is quiet. In the Default look it is the sentence `labels.hint` in small dimmed text, cut with an ellipsis when the row is short. In the Modern look it is one combination, the Enter key followed by `labels.hintSend` (\"to send\"), and it is hidden in a composer of 400px or less. Screen readers hear `labels.hint` in both looks, so translate `hint` and `hintSend` together. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons. On touch screens the hint is hidden but keeps its place, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
+          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set and passes its `labels.editMessage` to it. The footer hint is quiet. In the Default look it is the sentence `labels.hint` in small dimmed text, cut with an ellipsis when the row is short. In the Modern look it is one combination, the Enter key followed by `labels.hintSend` (\"to send\"), and it is hidden when less than 80px is left for it beside the buttons, so the composer keeps its own width in a right-aligned or shrink-to-fit parent. Screen readers hear `labels.hint` in both looks, so translate `hint` and `hintSend` together. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons, and Cancel is a raised secondary button with a hairline ring like every secondary button of the kit; in the Default look Cancel stays a quiet text button. On touch screens the hint is hidden but keeps its place, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
       },
       {
         type: "example",
@@ -62,7 +62,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. A standalone form; `MessageActions` has its own inline feedback row. In the Modern look the reasons are quiet 28px pills with a thin ring that tint under the pointer, and a picked reason is a light fill without a check mark; Skip and Send are 28px. On touch screens every reason is at least 40px high. Once the details are sent, focus moves to the thank-you note so keyboard and screen reader users hear the result; `submitted` shows the note without moving focus.",
+          "Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. A standalone form; `MessageActions` has its own inline feedback row. In the Modern look the reasons are quiet 28px pills with a thin ring that tint under the pointer, and a picked reason is a light fill without a check mark; Skip and Send are 28px, and Skip is a raised secondary button with a hairline ring (a quiet text button in the Default look). On touch screens every reason is at least 40px high. Once the details are sent, focus moves to the thank-you note so keyboard and screen reader users hear the result; `submitted` shows the note without moving focus.",
       },
       {
         type: "example",
@@ -285,15 +285,15 @@ export const guides: UnitGuides = {
   EditMessageComposer: {
     accessibility: [
       "The textarea is named by `labels.input`",
-      "In the Modern look the key hint is a `note` named by `labels.hint`, so screen readers hear the full sentence instead of the key cap; in the Default look the same sentence is plain text",
+      "In the Modern look the key hint is a `note` that holds `labels.hint` as visually hidden text while the key cap and `labels.hintSend` are hidden from screen readers, so they read the full sentence; in the Default look the same sentence is plain text",
       "While sending, the textarea is read-only and Cancel is disabled",
       "A failed send shows an error alert inside the composer",
       "The hint text and the key cap keep at least 4.5:1 contrast in both looks, light and dark",
     ],
     responsive: [
-      "The textarea grows up to `maxRows` (10 by default). In the Default look a long hint is cut with an ellipsis; in the Modern look the key hint is hidden in a composer of 400px or less",
+      "The textarea grows up to `maxRows` (10 by default). In the Default look a long hint is cut with an ellipsis; in the Modern look the key hint is hidden when less than 80px is left for it beside the buttons",
       "`withHint={false}` drops the hint entirely; on touch screens the hint is hidden but keeps its place",
-      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons; the hint is one Enter key chip followed by \"to send\" in the muted text color",
+      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons; Cancel is a raised secondary button with a hairline ring; the hint is one Enter key chip followed by \"to send\" in the muted text color",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -319,7 +319,7 @@ export const guides: UnitGuides = {
     responsive: [
       "Reason chips wrap; the form fits a 300px popover or panel",
       "On touch screens each reason is at least 40px high",
-      "In the Modern look reasons are 28px pills with a hairline ring and muted 13px labels that take the hover tint and the primary text color under the pointer; a picked reason is a 6% fill in the primary text color without a check mark; Skip and Send are 28px",
+      "In the Modern look reasons are 28px pills with a hairline ring and muted 13px labels that take the hover tint and the primary text color under the pointer; a picked reason is a 6% fill in the primary text color without a check mark; Skip and Send are 28px and Skip is a raised secondary button with a hairline ring (new tokens `--ae-feedback-form-skip-*`)",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -336,7 +336,7 @@ export const guides: UnitGuides = {
       "A large modal; a search field appears above the list when there are more than five points",
       "Each point shows one line of the message and the number of later messages",
       "On touch screens the close button keeps the kit's 40px touch area around its 28px box",
-      "In the Modern look the title is 15px, the close button is a quiet 16px cross in the muted text color, the header padding is 16px top, 14px right and 20px left, and the body padding is 4px top, 20px sides and 16px bottom",
+      "In the Modern look the title is 15px, there is no close button (Escape, Cancel and a click outside close the dialog), the header padding is 16px top, 14px right and 20px left, and the body padding is 4px top, 20px sides and 16px bottom",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -391,17 +391,17 @@ export const changelog: UnitChangelog = {
     {
       name: "EditMessageComposer",
       description:
-        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible. In the Modern look the footer hint is one quiet combination, the Enter key and `labels.hintSend` (new label, \"to send\"), hidden in a composer of 400px or less; the Default look keeps its sentence hint",
+        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible. In the Modern look the footer hint is one quiet combination, the Enter key and `labels.hintSend` (new label, \"to send\"), hidden when less than 80px is left for it beside the buttons; Cancel is a raised secondary button with a hairline ring through the new `--ae-edit-message-composer-cancel-*` tokens; the Default look keeps its sentence hint and quiet Cancel. Screen readers read `labels.hint` from visually hidden text inside the note",
     },
     {
       name: "FeedbackForm",
       description:
-        "Modern look: reasons are 28px pills with a hairline ring and muted labels, a picked reason is a 6% fill without a check mark, and Skip and Send are 28px. In both looks the thank-you note takes focus after a send or skip, and reasons are at least 40px high on touch screens",
+        "Modern look: reasons are 28px pills with a hairline ring and muted labels, a picked reason is a 6% fill without a check mark, and Skip and Send are 28px; Skip is a raised secondary button with a hairline ring through the new `--ae-feedback-form-skip-*` tokens. In both looks the thank-you note takes focus after a send or skip, and reasons are at least 40px high on touch screens",
     },
     {
       name: "RewindDialog",
       description:
-        "Modern look: a 15px title, a quiet 16px close button in the muted text color, header padding 16px 14px 0 20px and body padding 4px 20px 16px. In both looks the close button is named by the new `labels.close` (Close) instead of sharing the name Cancel with the footer button",
+        "Modern look: a 15px title, no close button (Escape, Cancel and a click outside close it), header padding 16px 14px 0 20px and body padding 4px 20px 16px. In both looks the close button is named by the new `labels.close` (Close) instead of sharing the name Cancel with the footer button",
     },
     {
       name: "ToolResultNotice",

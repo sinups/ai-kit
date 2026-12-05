@@ -1,7 +1,7 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: rem(4px);
+  gap: var(--ae-tool-row-base-body-gap, rem(4px));
   width: 100%;
 }
 
@@ -27,6 +27,12 @@
 .disclosureContent {
   min-height: 0;
   overflow: hidden;
+
+  &::before {
+    content: '';
+    display: block;
+    height: var(--ae-tool-row-base-body-offset, 0);
+  }
 }
 
 .trigger {
@@ -70,6 +76,7 @@
 
 .content {
   display: flex;
+  flex-grow: var(--ae-tool-row-base-content-grow, 0);
   align-items: center;
   gap: var(--ae-tool-row-base-gap, rem(8px));
   min-width: 0;
@@ -193,4 +200,6 @@
   --ae-tool-row-base-label-font-weight: 500;
   --ae-tool-row-base-chevron-size: rem(16px);
   --ae-tool-row-base-detail-color: var(--ae-fg-muted);
+  --ae-tool-row-base-body-gap: 0;
+  --ae-tool-row-base-body-offset: rem(4px);
 }

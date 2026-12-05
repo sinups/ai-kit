@@ -3,6 +3,7 @@ import { Box, Text } from '@mantine/core';
 import { IconPlug } from '@tabler/icons-react';
 import { CodeBlock } from '../CodeBlock/CodeBlock';
 import { Markdown } from '../Markdown/Markdown';
+import { StatusMark, type StatusMarkStatus } from '../primitives/StatusMark/StatusMark';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
@@ -371,14 +372,31 @@ export const McpTool = memo(function McpTool({
 
   if (isInterrupted && !part.output && !isWaitingForDecision) {
     return (
-      <Text component="span" className={cx(classes.interrupted, className)} style={style}>
+      <Text
+        component="span"
+        className={cx(classes.card, classes.interrupted, className)}
+        style={style}
+      >
+        <span className={classes.interruptedIcon}>
+          <IconPlug className={classes.icon} />
+        </span>
         {fillTemplate(labels.interrupted, { name: mcpInfo.displayName })}
       </Text>
     );
   }
 
+  const markStatus: StatusMarkStatus = isWaitingForDecision
+    ? 'waiting'
+    : isRejected
+      ? 'declined'
+      : isError
+        ? 'error'
+        : isPending
+          ? 'running'
+          : 'success';
+
   return (
-    <Box className={cx(classes.root, className)} style={style}>
+    <Box className={cx(classes.root, classes.card, className)} style={style}>
       <ToolRowBase
         icon={<IconPlug className={classes.icon} />}
         shimmerLabel={title}
@@ -386,7 +404,12 @@ export const McpTool = memo(function McpTool({
         isAnimating={isPending}
         detail={subtitle || undefined}
         detailLines={isReadable ? 2 : 1}
-        trailingContent={trailingContent}
+        trailingContent={
+          <>
+            {trailingContent}
+            <StatusMark status={markStatus} className={classes.statusMark} />
+          </>
+        }
         expandable={hasExpandableContent}
         defaultOpen={defaultOpen}
       >

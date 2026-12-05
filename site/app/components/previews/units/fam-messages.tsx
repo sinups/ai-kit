@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Box, Stack, Text } from "@mantine/core";
+import { Box, Paper, Stack, Text } from "@mantine/core";
 import {
+  ArtifactPanel,
   CommandChip,
   EditMessageComposer,
   FeedbackForm,
+  Markdown,
   MemoryNotice,
   ToolResultNotice,
   UserMessage,
@@ -198,8 +200,25 @@ function MemoryNoticeStates() {
   );
 }
 
+const ARTIFACT_TEXT = `## Release 2.4\n\nThe upload queue now retries failed parts three times with a growing delay.\n\n- Retries stop after the third attempt\n- Progress survives a page reload\n- Errors name the file that failed`;
+
+function ArtifactPanelOnHost() {
+  return (
+    <Paper variant="card" radius="md" h={360} w="100%" maw="28rem" style={{ overflow: "hidden" }}>
+      <ArtifactPanel
+        artifact={{ id: "launch-notes", title: "Launch notes", kind: "Document", version: 2 }}
+        onClose={noop}
+      >
+        <Markdown content={ARTIFACT_TEXT} />
+      </ArtifactPanel>
+    </Paper>
+  );
+}
+
 export function renderFamMessagesPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "ArtifactPanel":
+      return <ArtifactPanelOnHost />;
     case "CommandChip/in-message":
       return <CommandChipInMessage />;
     case "EditMessageComposer/states":

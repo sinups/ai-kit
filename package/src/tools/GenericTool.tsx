@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { IconTool } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { StepState, ToolCallStep } from '../types/timeline';
 import { cx } from '../utils/cx';
@@ -39,8 +40,10 @@ export function GenericToolRow({ step, state, onComplete, className, style }: Ge
 export interface GenericToolProps {
   /** Icon component rendered in the 12x12 slot before the title */
   icon?: React.ComponentType<{ className?: string }>;
-  /** Icon of the leading column when `icon` is not set, shown only by a look that turns that column on (Modern) so every row starts at the same x, `IconTool` by default */
-  fallbackIcon?: React.ComponentType<{ className?: string }>;
+  /** Look-only icon: drawn only by a look that turns the leading icon column on (Modern) and only when `icon` is not set, so every row of a list starts at the same x; Default shows no icon for it. `IconTool` by default */
+  lookIcon?: React.ComponentType<{ className?: string }>;
+  /** Look-only status mark at the end of the row (spinner, check or warning from `isPending` / `isError`), drawn only by a look that turns it on (Modern); Default shows nothing. `false` by default */
+  lookStatusMark?: boolean;
   /** Row label, shown with shimmer while `isPending` */
   title: string;
   /** Muted, truncated text after the title */
@@ -62,7 +65,8 @@ export interface GenericToolProps {
 /** Single-line tool row driven by registry metadata (title/subtitle/icon) */
 export const GenericTool = memo(function GenericTool({
   icon,
-  fallbackIcon = IconTool,
+  lookIcon = IconTool,
+  lookStatusMark = false,
   title,
   subtitle,
   isPending,
@@ -73,19 +77,32 @@ export const GenericTool = memo(function GenericTool({
   style,
 }: GenericToolProps) {
   const Icon = icon;
-  const FallbackIcon = fallbackIcon;
+  const LookIcon = lookIcon;
+  const status = isError ? 'error' : isPending ? 'running' : 'success';
 
   return (
     <ToolRowBase
-      icon={
-        Icon ? <Icon className={classes.icon} /> : <FallbackIcon className={classes.fallbackIcon} />
-      }
+      icon={Icon ? <Icon className={classes.icon} /> : <LookIcon className={classes.lookIcon} />}
       shimmerLabel={title}
       completeLabel={title}
       isAnimating={isPending}
       detail={subtitle}
-      trailingContent={trailingContent}
-      className={cx(tone === 'quiet' && classes.quiet, isError && classes.error, className)}
+      trailingContent={
+        lookStatusMark && tone !== 'quiet' ? (
+          <>
+            {trailingContent}
+            <StatusMark status={status} className={classes.statusMark} />
+          </>
+        ) : (
+          trailingContent
+        )
+      }
+      className={cx(
+        classes.root,
+        tone === 'quiet' && classes.quiet,
+        isError && classes.error,
+        className
+      )}
       data-error={isError || undefined}
       style={style}
     />

@@ -14,6 +14,12 @@
   min-width: 0;
 }
 
+@media (pointer: coarse) {
+  :global(.ae-kit) .rowActions {
+    gap: rem(16px);
+  }
+}
+
 :global(.ae-kit) .add[data-variant] {
   width: var(--ae-key-value-editor-add-width, auto);
   height: var(--ae-key-value-editor-add-height, var(--button-height));

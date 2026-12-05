@@ -1,3 +1,24 @@
+.card {
+  --ae-tool-row-base-icon-size: var(--ae-search-tool-icon-size, rem(12px));
+  --ae-tool-row-base-gap: var(--ae-search-tool-gap, rem(8px));
+
+  min-height: var(--ae-search-tool-min-height, auto);
+  padding: var(--ae-search-tool-padding, 0);
+  justify-content: center;
+  border-radius: var(--ae-tool-radius);
+  background-color: var(--ae-search-tool-bg, transparent);
+  box-shadow: var(--ae-search-tool-shadow, none);
+}
+
+.card[data-open] {
+  padding-bottom: var(--ae-search-tool-open-padding-bottom, 0);
+}
+
+.card .statusMark {
+  display: var(--ae-search-tool-status-mark-display, none);
+  margin-inline-start: rem(2px);
+}
+
 .panel {
   border: rem(1px) solid var(--ae-card-border);
   box-shadow: var(--ae-card-shadow);
@@ -100,4 +121,16 @@
   --ae-search-tool-list-bg: var(--ae-tool-bg);
   --ae-search-tool-item-radius: var(--ae-row-radius);
   --ae-search-tool-icon-color: var(--ae-icon-idle);
+  --ae-search-tool-status-mark-display: inline-flex;
+  --ae-search-tool-icon-size: rem(16px);
+  --ae-search-tool-gap: rem(10px);
+  --ae-search-tool-min-height: rem(44px);
+  --ae-search-tool-padding: rem(12px) rem(14px);
+  --ae-search-tool-open-padding-bottom: rem(12px);
+  --ae-search-tool-bg: var(--ae-tool-bg);
+  --ae-search-tool-shadow: var(--ae-card-shadow);
+
+  @media (pointer: coarse) {
+    --ae-search-tool-padding: rem(2px) rem(14px);
+  }
 }

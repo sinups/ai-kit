@@ -2,11 +2,13 @@ import React, { memo, useMemo } from 'react';
 import { IconFileText } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import type { SourceType } from '../icons/source-icons';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import type { StepState, ToolCallStep } from '../types/timeline';
+import { cx } from '../utils/cx';
 import { formatCount } from '../utils/format-count';
-import { getPartOutput } from '../utils/format-tool';
+import { getPartOutput, getToolStatus } from '../utils/format-tool';
 import { useChatLabels } from '../labels/chat-labels';
 import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { noopComplete, useToolStep } from './use-tool-step';
@@ -19,7 +21,7 @@ export interface SearchToolLabels {
   searching: string;
   /** Row label once the search has finished, `Found 3 results` by default */
   found: (count: number) => string;
-  /** Caption before the query in the results panel, shown when the row has no `detail`, `Searched for` by default */
+  /** Caption before the full query at the top of the results panel, `Searched for` by default */
   searchedFor: string;
   /** Query shown when no step carries one, `searching...` by default */
   unknownQuery: string;
@@ -49,8 +51,10 @@ export interface SearchGroupRichProps {
   completeLabel?: string;
   /** Icon before the row label */
   icon?: React.ReactNode;
-  /** Muted text after the row label, such as the searched pattern; when set, the panel drops its `Searched for` header so the query is not shown twice */
+  /** Muted text after the row label, such as the searched pattern; it may be shortened, so the panel header keeps the full `searchQuery` */
   detail?: string;
+  /** Whether the search failed, the look status mark (Modern) then shows an error instead of a check */
+  isError?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<SearchToolLabels>;
   /** Class name added to the root element */
@@ -83,6 +87,7 @@ export function SearchGroupRich({
   completeLabel,
   icon,
   detail,
+  isError = false,
   labels: labelsProp,
   className,
   style,
@@ -111,18 +116,24 @@ export function SearchGroupRich({
         isAnimating={anyAnimating}
         icon={icon}
         detail={detail}
+        trailingContent={
+          <StatusMark
+            status={anyAnimating ? 'running' : isError ? 'error' : 'success'}
+            className={classes.statusMark}
+          />
+        }
         expandable={hasExpandableContent}
         defaultOpen={defaultOpen}
-        className={className}
+        className={cx(classes.card, className)}
         style={style}
       >
         <div className={classes.panel}>
-          {!detail && (
-            <div className={classes.header}>
-              <span className={classes.headerLabel}>{labels.searchedFor}</span>{' '}
-              <span className={classes.query}>&ldquo;{searchQuery}&rdquo;</span>
-            </div>
-          )}
+          <div className={classes.header}>
+            <span className={classes.headerLabel}>{labels.searchedFor}</span>{' '}
+            <span className={classes.query} title={searchQuery}>
+              &ldquo;{searchQuery}&rdquo;
+            </span>
+          </div>
           <div className={classes.list}>
             <div className={classes.items}>
               {results.map((result, i) => (
@@ -222,6 +233,7 @@ export const SearchTool = memo(function SearchTool({
     part.type === 'tool-Grep' || part.type === 'tool-Glob' ? toolRegistry[part.type] : undefined;
   const titleLabels = resolveToolTitleLabels(useChatLabels('toolTitles'));
   const RegistryIcon = registryMeta?.icon;
+  const { isError } = getToolStatus(part);
 
   return (
     <SearchGroupRich
@@ -233,6 +245,7 @@ export const SearchTool = memo(function SearchTool({
       completeLabel={registryMeta?.title(part, titleLabels)}
       icon={RegistryIcon ? <RegistryIcon className={classes.rowIcon} /> : undefined}
       detail={registryMeta?.subtitle?.(part, titleLabels) || undefined}
+      isError={isError}
       labels={labels}
       defaultOpen={defaultOpen}
       className={className}

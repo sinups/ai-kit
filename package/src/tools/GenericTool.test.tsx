@@ -11,19 +11,17 @@ describe('tools/GenericTool', () => {
       <GenericTool icon={IconSearch} title="Searched" isPending={false} />
     );
     expect(container.querySelector('.tabler-icon-search')).toHaveClass('icon');
-    expect(container.querySelector('.fallbackIcon')).toBeNull();
+    expect(container.querySelector('.lookIcon')).toBeNull();
   });
 
   it('keeps a look-only tool icon for a row without an icon', () => {
     const { container } = render(<GenericTool title="Deploy" isPending={false} />);
-    expect(container.querySelector('.tabler-icon-tool')).toHaveClass('fallbackIcon');
+    expect(container.querySelector('.tabler-icon-tool')).toHaveClass('lookIcon');
   });
 
-  it('takes the look-only icon from fallbackIcon', () => {
-    const { container } = render(
-      <GenericTool title="Read" fallbackIcon={IconEye} isPending={false} />
-    );
-    expect(container.querySelector('.tabler-icon-eye')).toHaveClass('fallbackIcon');
+  it('takes the look-only icon from lookIcon', () => {
+    const { container } = render(<GenericTool title="Read" lookIcon={IconEye} isPending={false} />);
+    expect(container.querySelector('.tabler-icon-eye')).toHaveClass('lookIcon');
   });
 
   it('passes the registry icon of a known tool as the look-only icon', () => {
@@ -38,7 +36,50 @@ describe('tools/GenericTool', () => {
         }}
       />
     );
-    expect(container.querySelector('.fallbackIcon')).toHaveClass('tabler-icon-eye');
+    expect(container.querySelector('.lookIcon')).toHaveClass('tabler-icon-eye');
+  });
+
+  it('adds a look-only status mark only when asked', () => {
+    const { container, rerender } = render(<GenericTool title="Read" isPending={false} />);
+    expect(container.querySelector('.statusMark')).toBeNull();
+    rerender(<GenericTool title="Read" isPending lookStatusMark />);
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'running');
+    rerender(<GenericTool title="Read" isPending={false} isError lookStatusMark />);
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'error');
+    rerender(<GenericTool title="Read" isPending={false} lookStatusMark tone="quiet" />);
+    expect(container.querySelector('.statusMark')).toBeNull();
+  });
+
+  it('gives a ToolRenderer row a look-only status mark', () => {
+    const { container } = render(
+      <ToolRenderer
+        part={{
+          type: 'tool-Read',
+          toolCallId: 'r2',
+          state: 'output-available',
+          input: { file_path: 'src/a.ts' },
+          output: 'x',
+        }}
+      />
+    );
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'success');
+  });
+
+  it('keeps the server icon on an interrupted MCP row', () => {
+    const { container } = render(
+      <McpTool
+        part={{
+          type: 'tool-mcp__db__query',
+          toolCallId: 'm2',
+          state: 'input-available',
+          input: { sql: 'select 1' },
+        }}
+        mcpInfo={{ serverName: 'db', toolName: 'query', displayName: 'query', category: 'mcp' }}
+        chatStatus="ready"
+      />
+    );
+    expect(screen.getByText(/query interrupted/i)).toBeInTheDocument();
+    expect(container.querySelector('.interruptedIcon .tabler-icon-plug')).toHaveClass('icon');
   });
 
   it('gives an MCP row a look-only server icon', () => {

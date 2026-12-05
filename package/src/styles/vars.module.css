@@ -321,7 +321,7 @@
   --ae-code-string: rgb(107, 205, 192);
   --ae-code-function: rgb(144, 191, 255);
   --ae-code-number: rgb(244, 175, 117);
-  --ae-code-comment: #a3a3a3;
+  --ae-code-comment: #ababab;
   --ae-icon-idle: var(--mantine-color-dark-3);
   --ae-terminal-prompt: #fbbf24;
   --ae-diff-added-bg: rgb(34, 197, 94, 0.15);

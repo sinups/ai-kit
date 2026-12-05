@@ -13,10 +13,6 @@
   height: var(--ae-edit-message-composer-action-height, var(--button-height));
 }
 
-.root {
-  container-type: var(--ae-edit-message-composer-container-type, normal);
-}
-
 .hint {
   @media (hover: none) {
     visibility: hidden;
@@ -29,6 +25,8 @@
 
 .keys.keys {
   display: var(--ae-edit-message-composer-hint-keys-display, none);
+  flex: 1 1 0;
+  container-type: inline-size;
 }
 
 .actions {
@@ -39,9 +37,42 @@
   color: var(--ae-fg-muted);
 }
 
-@container (max-width: 25rem) {
-  .keys.keys {
+@container (max-width: 5rem) {
+  .keys > * {
     display: none;
+  }
+}
+
+:global(.ae-kit)
+  .root
+  .secondary.secondary:where(:not(:disabled, [data-disabled]), [data-loading]) {
+  border-color: var(--ae-edit-message-composer-cancel-border-color, transparent);
+  background-color: var(--ae-edit-message-composer-cancel-bg, var(--button-bg));
+  box-shadow: var(--ae-edit-message-composer-cancel-shadow, none);
+  color: var(--ae-edit-message-composer-cancel-color, var(--button-color));
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading])) {
+      background-color: var(--ae-edit-message-composer-cancel-hover-bg, var(--button-hover));
+      box-shadow: var(
+        --ae-edit-message-composer-cancel-hover-shadow,
+        var(--ae-edit-message-composer-cancel-shadow, none)
+      );
+      color: var(
+        --ae-edit-message-composer-cancel-color,
+        var(--button-hover-color, var(--button-color))
+      );
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading])) {
+      background-color: var(--ae-edit-message-composer-cancel-hover-bg, var(--button-hover));
+      color: var(
+        --ae-edit-message-composer-cancel-color,
+        var(--button-hover-color, var(--button-color))
+      );
+    }
   }
 }
 
@@ -58,7 +89,12 @@
   --ae-edit-message-composer-bg: var(--ae-tool-bg);
   --ae-edit-message-composer-shadow: var(--ae-card-shadow);
   --ae-edit-message-composer-action-height: var(--ae-control-height-sm);
-  --ae-edit-message-composer-container-type: inline-size;
+  --ae-edit-message-composer-cancel-border-color: var(--mantine-color-default-border);
+  --ae-edit-message-composer-cancel-bg: var(--mantine-color-default);
+  --ae-edit-message-composer-cancel-shadow: var(--ae-control-surface-shadow);
+  --ae-edit-message-composer-cancel-color: var(--mantine-color-default-color);
+  --ae-edit-message-composer-cancel-hover-bg: var(--mantine-color-default-hover);
+  --ae-edit-message-composer-cancel-hover-shadow: var(--ae-control-surface-shadow-hover);
   --ae-edit-message-composer-hint-text-display: none;
   --ae-edit-message-composer-hint-keys-display: flex;
 }

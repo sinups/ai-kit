@@ -38,7 +38,7 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
-  color: var(--ae-subagent-tool-elapsed-color, alpha(var(--ae-fg-muted), 0.6));
+  color: var(--ae-subagent-tool-elapsed-color, var(--ae-fg-muted));
 }
 
 :global(.ae-look-modern) {

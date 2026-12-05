@@ -153,11 +153,48 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the tool icon before the title of a generic tool row',
   },
-  'generic-tool-fallback-icon-display': {
+  'generic-tool-look-icon-display': {
     component: 'GenericTool',
     kind: 'other',
     description:
-      'Display of the icon column of a row given no icon, none by default and flex in Modern',
+      'Display of the look-only icon (`lookIcon`) of a row given no icon, none by default and flex in Modern',
+  },
+  'generic-tool-status-mark-display': {
+    component: 'GenericTool',
+    kind: 'other',
+    description:
+      'Display of the status mark at the end of a generic tool row, none by default and inline-flex in Modern',
+  },
+  'generic-tool-icon-size': {
+    component: 'GenericTool',
+    kind: 'length',
+    description: 'Side of the leading icon of a generic tool row',
+  },
+  'generic-tool-gap': {
+    component: 'GenericTool',
+    kind: 'length',
+    description: 'Gap between the icon, label and detail of a generic tool row',
+  },
+  'generic-tool-min-height': {
+    component: 'GenericTool',
+    kind: 'length',
+    description: 'Minimum height of a generic tool row, 44px in Modern where the row is a card',
+  },
+  'generic-tool-padding-inline': {
+    component: 'GenericTool',
+    kind: 'length',
+    description: 'Inline padding of a generic tool row, 14px in Modern',
+  },
+  'generic-tool-bg': {
+    component: 'GenericTool',
+    kind: 'color',
+    description:
+      'Background of a generic tool row, transparent by default and the tool surface in Modern',
+  },
+  'generic-tool-shadow': {
+    component: 'GenericTool',
+    kind: 'shadow',
+    description: 'Shadow of a generic tool row, none by default and the card shadow in Modern',
   },
   'mcp-tool-row-icon-display': {
     component: 'McpTool',
@@ -169,6 +206,54 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     component: 'McpTool',
     kind: 'color',
     description: 'Color of the server icon before the title of an MCP row',
+  },
+  'mcp-tool-row-status-mark-display': {
+    component: 'McpTool',
+    kind: 'other',
+    description:
+      'Display of the status mark at the end of an MCP row, none by default and inline-flex in Modern',
+  },
+  'mcp-tool-row-icon-size': {
+    component: 'McpTool',
+    kind: 'length',
+    description: 'Side of the leading icon of an MCP row',
+  },
+  'mcp-tool-row-gap': {
+    component: 'McpTool',
+    kind: 'length',
+    description: 'Gap between the icon, label and detail of an MCP row',
+  },
+  'mcp-tool-row-min-height': {
+    component: 'McpTool',
+    kind: 'length',
+    description: 'Minimum height of an MCP row, 44px in Modern where the row is a card',
+  },
+  'mcp-tool-row-padding': {
+    component: 'McpTool',
+    kind: 'length',
+    description: 'Padding of an MCP row, 12px 14px in Modern',
+  },
+  'mcp-tool-row-open-padding-bottom': {
+    component: 'McpTool',
+    kind: 'length',
+    description:
+      'Bottom padding of an MCP row that is open or shows result lines, 12px in Modern so the panel does not touch the card edge',
+  },
+  'mcp-tool-row-bg': {
+    component: 'McpTool',
+    kind: 'color',
+    description: 'Background of an MCP row, transparent by default and the tool surface in Modern',
+  },
+  'mcp-tool-row-shadow': {
+    component: 'McpTool',
+    kind: 'shadow',
+    description: 'Shadow of an MCP row, none by default and the card shadow in Modern',
+  },
+  'mcp-tool-row-interrupted-display': {
+    component: 'McpTool',
+    kind: 'other',
+    description:
+      'Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up',
   },
   'bash-tool-header-gap': {
     component: 'BashTool',
@@ -281,6 +366,49 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the Grep or Glob icon before the row label',
   },
+  'search-tool-status-mark-display': {
+    component: 'SearchTool',
+    kind: 'other',
+    description:
+      'Display of the status mark at the end of a search row, none by default and inline-flex in Modern',
+  },
+  'search-tool-icon-size': {
+    component: 'SearchTool',
+    kind: 'length',
+    description: 'Side of the leading icon of a search row',
+  },
+  'search-tool-gap': {
+    component: 'SearchTool',
+    kind: 'length',
+    description: 'Gap between the icon, label and detail of a search row',
+  },
+  'search-tool-min-height': {
+    component: 'SearchTool',
+    kind: 'length',
+    description: 'Minimum height of a search row, 44px in Modern where the row is a card',
+  },
+  'search-tool-padding': {
+    component: 'SearchTool',
+    kind: 'length',
+    description: 'Padding of a search row, 12px 14px in Modern',
+  },
+  'search-tool-open-padding-bottom': {
+    component: 'SearchTool',
+    kind: 'length',
+    description:
+      'Bottom padding of an open search row, 12px in Modern so the panel does not touch the card edge',
+  },
+  'search-tool-bg': {
+    component: 'SearchTool',
+    kind: 'color',
+    description:
+      'Background of a search row, transparent by default and the tool surface in Modern',
+  },
+  'search-tool-shadow': {
+    component: 'SearchTool',
+    kind: 'shadow',
+    description: 'Shadow of a search row, none by default and the card shadow in Modern',
+  },
   'shell-output-compact-log-bg': {
     component: 'ShellOutput',
     kind: 'color',
@@ -318,6 +446,24 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height of one row used to compute the height of a streaming list',
   },
+  'tool-row-base-content-grow': {
+    component: 'ToolRowBase',
+    kind: 'number',
+    description:
+      'Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge',
+  },
+  'tool-row-base-body-gap': {
+    component: 'ToolRowBase',
+    kind: 'length',
+    description:
+      'Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height',
+  },
+  'tool-row-base-body-offset': {
+    component: 'ToolRowBase',
+    kind: 'length',
+    description:
+      'Space above the opened body of an expandable tool row, inside the part that unfolds',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 const TOOL_ROW_BASE_CARD = ['tool-row-base-icon-size', 'tool-row-base-gap'];
@@ -335,11 +481,12 @@ export const FAM_TOOLS_TOKEN_FILES: AeComponentTokenFiles = {
   GenericTool: {
     prefix: 'generic-tool-',
     files: ['tools/GenericTool.module.css'],
-    shared: ['tool-label-color', 'tool-label-weight'],
+    shared: ['tool-label-color', 'tool-label-weight', ...TOOL_ROW_BASE_CARD],
   },
   McpTool: {
     prefix: 'mcp-tool-row-',
     files: ['tools/McpTool.module.css'],
+    shared: TOOL_ROW_BASE_CARD,
   },
   BashTool: {
     prefix: 'bash-tool-',
@@ -349,7 +496,7 @@ export const FAM_TOOLS_TOKEN_FILES: AeComponentTokenFiles = {
   SearchTool: {
     prefix: 'search-tool-',
     files: ['tools/SearchTool.module.css'],
-    shared: TOOL_CALL_HEADER_TOKENS,
+    shared: [...TOOL_CALL_HEADER_TOKENS, ...TOOL_ROW_BASE_CARD],
   },
   ToolGroup: {
     prefix: 'tool-group-',

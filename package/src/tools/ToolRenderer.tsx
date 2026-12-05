@@ -295,7 +295,8 @@ function renderToolCard({
   if (meta) {
     return (
       <GenericTool
-        fallbackIcon={meta.icon}
+        lookIcon={meta.icon}
+        lookStatusMark
         title={registryTitle}
         subtitle={registrySubtitle}
         isPending={isPending}
@@ -308,6 +309,7 @@ function renderToolCard({
   return (
     <GenericTool
       title={isPending ? fillTemplate(cardLabels.running, { name: toolName }) : toolName}
+      lookStatusMark
       isPending={isPending}
       isError={isError}
       trailingContent={activity}

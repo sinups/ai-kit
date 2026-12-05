@@ -75,7 +75,7 @@ export function WideFrame({
 export function ResultBlock({ value }: { value: unknown }) {
   if (value === null || value === undefined) return null;
   return (
-    <pre className="mt-3 max-h-48 overflow-auto rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground whitespace-pre-wrap">
+    <pre className="mt-3 max-h-48 overflow-auto rounded-md bg-muted px-3 py-2 text-xs text-foreground whitespace-pre-wrap">
       {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
     </pre>
   );

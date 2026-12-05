@@ -227,6 +227,7 @@ describe('tools/BashTool', () => {
     const output = screen.getByText(/line 0/);
     expect(output).toHaveAttribute('data-clipped', 'true');
     expect(output).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('region', { name: 'Command output' })).toBe(output);
     scrollHeight.mockRestore();
     clientHeight.mockRestore();
   });
@@ -278,5 +279,6 @@ describe('tools/BashTool', () => {
     );
     expect(screen.getByText('/repo')).not.toHaveAttribute('data-clipped');
     expect(screen.getByText('/repo')).not.toHaveAttribute('tabindex');
+    expect(screen.queryByRole('region')).toBeNull();
   });
 });
