@@ -18,7 +18,12 @@ export const docs: UnitDocs = [
           '};\n\n' +
           'const nestedTools = [\n' +
           '  { type: "tool-Bash", state: "output-available", input: { command: "pnpm lint" } },\n' +
-          '  { type: "tool-Grep", state: "output-available", input: { pattern: "InputBar" } },\n' +
+          '  {\n' +
+          '    type: "tool-Grep",\n' +
+          '    state: "output-available",\n' +
+          '    input: { pattern: "InputBar" },\n' +
+          '    output: { numFiles: 2, filenames: ["src/input/InputBar.tsx", "src/chat/AgentChat.tsx"] },\n' +
+          '  },\n' +
           '  { type: "tool-Read", state: "output-available", input: { file_path: "/package/src/input/InputBar.tsx" } },\n' +
           '];\n\n' +
           'export function Example() {\n' +
@@ -126,7 +131,12 @@ export const docs: UnitDocs = [
           '};\n\n' +
           'const nestedTools = [\n' +
           '  { type: "tool-Bash", state: "output-available", input: { command: "pnpm lint" } },\n' +
-          '  { type: "tool-Grep", state: "output-available", input: { pattern: "InputBar" } },\n' +
+          '  {\n' +
+          '    type: "tool-Grep",\n' +
+          '    state: "output-available",\n' +
+          '    input: { pattern: "InputBar" },\n' +
+          '    output: { numFiles: 2, filenames: ["src/input/InputBar.tsx", "src/chat/AgentChat.tsx"] },\n' +
+          '  },\n' +
           '  { type: "tool-Read", state: "output-available", input: { file_path: "/package/src/input/InputBar.tsx" } },\n' +
           '];\n\n' +
           'export function Example() {\n' +
@@ -314,7 +324,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text clipped at 80px (120px in Modern) with no way to expand it, and ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
+          'Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text clipped at 80px (120px in Modern) with no way to expand it; when it is cut, its last line fades out so the cut is visible. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.',
       },
       {
         type: 'example',
@@ -374,9 +384,104 @@ export function Example() {
       },
     ],
   },
+  {
+    name: 'SearchTool',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content:
+          'import { SearchTool } from "@sinups/ai-kit";\n\n' +
+          'const mockResults = {\n' +
+          '  results: [\n' +
+          '    { source: "google", title: "United UA837 SFO→NRT · $1,105 economy", date: "google.com/flights" },\n' +
+          '    { source: "expedia", title: "SFO–Tokyo · 14 results from $1,089", date: "expedia.com" },\n' +
+          '  ],\n' +
+          '};\n\n' +
+          'const part = {\n' +
+          '  type: "tool-WebSearch",\n' +
+          '  toolCallId: "search-1",\n' +
+          '  state: "output-available",\n' +
+          '  input: { query: "best flights to Tokyo" },\n' +
+          '  output: mockResults,\n' +
+          '};\n\n' +
+          'export function Example() {\n' +
+          '  return <SearchTool part={part} />;\n' +
+          '}',
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). A row with nothing to list does not open. `defaultOpen` starts it open.',
+      },
+      {
+        type: 'example',
+        title: 'Rich results',
+        previewId: 'SearchTool/rich',
+        code: `<SearchTool
+  part={part}
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Grep with matched files',
+        previewId: 'SearchTool/grep',
+        code:
+          'const grepPart = {\n' +
+          '  type: "tool-Grep",\n' +
+          '  toolCallId: "grep-1",\n' +
+          '  state: "output-available",\n' +
+          '  input: { pattern: "refreshToken", path: "src" },\n' +
+          '  output: { numFiles: 2, filenames: ["src/upload/client.ts", "src/auth/session.ts"] },\n' +
+          '};\n\n' +
+          '<SearchTool part={grepPart} defaultOpen />',
+      },
+      {
+        type: 'example',
+        title: 'Pending search',
+        previewId: 'SearchTool/pending',
+        code:
+          'const pendingPart = {\n' +
+          '  type: "tool-WebSearch",\n' +
+          '  toolCallId: "search-2",\n' +
+          '  state: "input-streaming",\n' +
+          '  input: { query: "redis sliding window rate limiting" },\n' +
+          '};\n\n' +
+          '<SearchTool part={pendingPart} />',
+      },
+      {
+        type: 'example',
+        title: 'Alt source set',
+        previewId: 'SearchTool/alt',
+        code:
+          'const altResults = {\n' +
+          '  results: [\n' +
+          '    { source: "arxiv", title: "Quantum error correction below threshold · Acharya 2024", date: "arxiv.org" },\n' +
+          '    { source: "scholar", title: "Utility of quantum computing · Kim et al · 567 cites", date: "scholar.google.com" },\n' +
+          '  ],\n' +
+          '};\n\n' +
+          'const altPart = {\n' +
+          '  type: "tool-WebSearch",\n' +
+          '  toolCallId: "search-3",\n' +
+          '  state: "output-available",\n' +
+          '  input: { query: "quantum error correction" },\n' +
+          '  output: altResults,\n' +
+          '};\n\n' +
+          '<SearchTool part={altPart} />',
+      },
+    ],
+  },
 ];
 
 export const guides: UnitGuides = {
+  SearchTool: {
+    notesForAi: [
+      "The query is read from `part.input.query` or `part.input.pattern`",
+      "Results come from `part.output.results` as `{ source, title, date? }[]`; entries without a string `source` and `title` are dropped – pass `results` to map your own shape",
+      "For `tool-Grep` and `tool-Glob` the finished label and the pattern after it come from the tool registry; the label counts `output.numFiles`, or the length of `output.filenames` when it is missing, and the row opens into the paths of `output.filenames` – pass `files` to list your own",
+    ],
+  },
   BashTool: {
     motion: [
       "While the command runs the header shimmers and a small spinner turns at the end of it",
@@ -384,7 +489,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "The header is one line cut with an ellipsis; the command itself breaks anywhere so long paths never push the card wider",
-      "Plain output is clipped at 80px (120px in Modern) and cannot be expanded; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all",
+      "Plain output is clipped at 80px (120px in Modern) and cannot be expanded, and a cut output fades out at the bottom; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all",
       "Modern: a 16px terminal icon before the title and the command in an inset well",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -402,7 +507,7 @@ export const guides: UnitGuides = {
       "Keys of `toolRenderers` are part types (`tool-Deploy`) or, for `mcp__user-tools__<name>`, the bare `<name>`; a custom renderer gets `input`, `output`, `result` (MCP `CallToolResult`), `status` and `onAction`, which reaches `onToolAction(toolCallId, action, payload)`",
       "`tool-Task` and `tool-Agent` become a `ToolGroup` – pass their children as `nestedTools`, not as separate parts",
       "The built-in `tool-Bash` card shows plain output without ANSI colors; for colors and the exit code register `\"tool-Bash\": ({ part }) => <BashTool part={part} formatOutput withOutputMeta />` in `toolRenderers`",
-      "The `tool-Grep` and `tool-Glob` rows count `output.numFiles`; an output without it reads as `No matches`",
+      "The `tool-Grep` and `tool-Glob` rows count `output.numFiles`, or the length of `output.filenames` when `numFiles` is missing; with neither they read `No matches` / `No files found`. The row shows the pattern after the label and opens into the list of `output.filenames`",
     ],
   },
   ToolGroup: {
@@ -512,7 +617,7 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "SearchTool",
-      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers",
+      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon` and `detail` on `SearchGroupRich`",
     },
     {
       name: "ActionRow",
@@ -526,10 +631,15 @@ export const changelog: UnitChangelog = {
     {
       name: "BashTool",
       description:
-        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink",
+        "In both looks the plain output (without `formatOutput` or `withOutputMeta`) no longer prints raw ANSI escape codes; colors are dropped, the text stays. Modern: the header follows the tool card grammar, a 16px terminal icon, 10px gap and the title at 500 weight in full ink. In both looks a plain output that is cut at its maximum height fades out at the bottom instead of stopping mid-line. Modern: with `formatOutput` or `withOutputMeta` the output sits on the same inset well as the command instead of drawing a second block inside it",
+    },
+    {
+      name: "ShellOutput",
+      description:
+        "New tokens `--ae-shell-output-compact-log-bg` and `--ae-shell-output-compact-log-radius` for the log of the `compact` variant; Default keeps its tinted block, Modern makes it transparent so the parent card's surface shows through",
     },
   ],
-  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool"],
+  components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool", "ShellOutput"],
 };
 
 export const heights: UnitHeights = {
@@ -545,4 +655,5 @@ export const heights: UnitHeights = {
   "ShellOutput/basic": "540px",
   "tool-renderer": "580px",
   "ToolRenderer/built-in": "580px",
+  "SearchTool/grep": "240px",
 };

@@ -1,7 +1,7 @@
 import React from 'react';
-import { render, screen } from '@mantine-tests/core';
+import { render, screen, userEvent } from '@mantine-tests/core';
 import type { ToolCallStep } from '../types/timeline';
-import { SearchGroupRich } from './SearchTool';
+import { SearchGroupRich, SearchTool } from './SearchTool';
 
 const toolSteps: ToolCallStep[] = [
   {
@@ -54,5 +54,76 @@ describe('tools/SearchTool', () => {
       />
     );
     expect(screen.getByText('Found 2 results')).toBeInTheDocument();
+  });
+
+  it('lists the files of a Grep with the pattern after the label', async () => {
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-Grep',
+          toolCallId: 'g1',
+          state: 'output-available',
+          input: { pattern: 'refreshToken', path: 'src' },
+          output: { numFiles: 2, filenames: ['src/upload/client.ts', 'src/auth/session.ts'] },
+        }}
+      />
+    );
+    expect(screen.getByText('Grepped 2 files')).toBeInTheDocument();
+    expect(screen.getByTitle('refreshToken in src')).toBeInTheDocument();
+    const row = screen.getByRole('button', { name: /Grepped 2 files/ });
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('src/upload/client.ts')).toBeInTheDocument();
+    expect(screen.getByText('src/auth/session.ts')).toBeInTheDocument();
+  });
+
+  it('does not open a Glob that found nothing', () => {
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-Glob',
+          toolCallId: 'gl1',
+          state: 'output-available',
+          input: { pattern: '**/*.snap' },
+          output: { numFiles: 0, filenames: [] },
+        }}
+      />
+    );
+    expect(screen.getByText('No files found')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /No files found/ })).not.toBeInTheDocument();
+  });
+
+  it('prefers the files prop over the output', () => {
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-Glob',
+          toolCallId: 'gl2',
+          state: 'output-available',
+          input: { pattern: '*.ts' },
+          output: { numFiles: 1, filenames: ['a.ts'] },
+        }}
+        files={['b.ts']}
+        defaultOpen
+      />
+    );
+    expect(screen.getByText('b.ts')).toBeInTheDocument();
+    expect(screen.queryByText('a.ts')).not.toBeInTheDocument();
+  });
+
+  it('leaves web search rows without files', () => {
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-WebSearch',
+          toolCallId: 'w1',
+          state: 'output-available',
+          input: { query: 'mantine' },
+          output: { filenames: ['x.ts'] },
+        }}
+      />
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
