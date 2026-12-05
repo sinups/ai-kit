@@ -57,7 +57,12 @@ export function Answer({ text, streaming }: { text: string; streaming: boolean }
         type: 'example',
         title: 'Streaming answer',
         previewId: 'Markdown/streaming',
-        code: `function Answer({ stream }: { stream: AsyncIterable<string> }) {
+        code: `"use client";
+
+import { useEffect, useState } from "react";
+import { Markdown } from "@sinups/ai-kit";
+
+export function Answer({ stream }: { stream: AsyncIterable<string> }) {
   const [content, setContent] = useState("");
   const [streaming, setStreaming] = useState(true);
 
