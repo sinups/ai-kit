@@ -140,7 +140,7 @@ export const guides: UnitGuides = {
       "Only a running count in a status bar – use `TaskStatusPill`",
     ],
     keyboard: [
-      { keys: ["Tab"], action: "Moves into the grid (one stop), then to the legend keys and Retry failed" },
+      { keys: ["Tab"], action: "Moves into the grid (one stop) on the pinned or the first cell and shows its details, then to the legend keys and Retry failed" },
       { keys: ["ArrowLeft", "ArrowRight"], action: "Moves to the previous or the next cell and shows its details" },
       { keys: ["ArrowUp", "ArrowDown"], action: "Moves a row up or down" },
       { keys: ["Home", "End"], action: "Jumps to the first or the last cell" },
@@ -195,11 +195,11 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "fan-out-grid": "380px",
-  "FanOutGrid/open-task": "460px",
-  "FanOutGrid/credits": "300px",
-  "FanOutGrid/finished": "420px",
-  "FanOutGrid/narrow": "340px",
-  "FanOutGrid/long": "400px",
-  "FanOutGrid/states": "560px",
+  "fan-out-grid": "clamp(320px, calc(440px - (100vw - 720px) * 40), 440px)",
+  "FanOutGrid/open-task": "clamp(380px, calc(490px - (100vw - 720px) * 40), 490px)",
+  "FanOutGrid/credits": "clamp(260px, calc(340px - (100vw - 720px) * 40), 340px)",
+  "FanOutGrid/finished": "clamp(320px, calc(400px - (100vw - 720px) * 40), 400px)",
+  "FanOutGrid/narrow": "clamp(300px, calc(360px - (100vw - 720px) * 40), 360px)",
+  "FanOutGrid/long": "clamp(250px, calc(330px - (100vw - 720px) * 40), 330px)",
+  "FanOutGrid/states": "clamp(540px, calc(560px - (100vw - 720px) * 40), 560px)",
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { waitFor, within } from '@testing-library/react';
-import type { AgentLoopBack, AgentLoopStep } from './agent-loop';
+import type { AgentLoopBack, AgentLoopStep, AgentLoopTarget } from './agent-loop';
 import { AgentLoop } from './AgentLoop';
 
 const STEPS: AgentLoopStep[] = [
@@ -134,6 +134,28 @@ describe('AgentLoop', () => {
     await waitFor(() => expect(card.contains(document.activeElement)).toBe(true));
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+
+  it('leaves focus in place when a host opens a card after the user opened one', async () => {
+    const Host = () => {
+      const [opened, setOpened] = React.useState<AgentLoopTarget | null>(null);
+      return (
+        <>
+          <button type="button" onClick={() => setOpened({ type: 'step', id: 'build' })}>
+            Show build
+          </button>
+          <AgentLoop steps={STEPS} loops={LOOPS} opened={opened} onOpenedChange={setOpened} />
+        </>
+      );
+    };
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: /^Plan, Step 1/ }));
+    await screen.findByRole('dialog', { name: 'Plan' });
+    await userEvent.keyboard('{Escape}');
+    const show = screen.getByRole('button', { name: 'Show build' });
+    await userEvent.click(show);
+    await screen.findByRole('dialog', { name: 'Build' });
+    expect(show).toHaveFocus();
   });
 
   it('closes the open card on a click outside', async () => {

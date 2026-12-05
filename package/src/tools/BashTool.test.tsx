@@ -281,4 +281,32 @@ describe('tools/BashTool', () => {
     expect(screen.getByText('/repo')).not.toHaveAttribute('tabindex');
     expect(screen.queryByRole('region')).toBeNull();
   });
+
+  it('marks a finished command as done or failed by its exit code, and none while it runs', () => {
+    const part = (state: 'input-available' | 'output-available', exitCode?: number) => ({
+      type: 'tool-Bash',
+      toolCallId: 'b-mark',
+      state,
+      input: { command: 'yarn test' },
+      output: state === 'output-available' ? { stdout: 'ok', exitCode } : undefined,
+    });
+    const { container, rerender } = render(<BashTool part={part('output-available', 0)} />);
+    expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'success');
+    rerender(<BashTool part={part('output-available', 2)} />);
+    expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'error');
+    rerender(<BashTool part={part('input-available')} />);
+    expect(container.querySelector('[data-status]')).toBeNull();
+    rerender(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-mark',
+          state: 'output-error',
+          input: { command: 'yarn test' },
+          errorText: 'Command timed out',
+        }}
+      />
+    );
+    expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'error');
+  });
 });

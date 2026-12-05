@@ -201,7 +201,7 @@ export const guides: UnitGuides = {
       "The open tree rises in (260ms, 4px on `--ae-ease`) while its connector draws itself out of the card (420ms) and the dot on the card edge fades in",
       "Beside the column the tree stands centered on its card as far as the column reaches; when it grows or another agent opens it glides to its new place (380ms)",
       "In Modern the cards that are not open fade their tile, status sign and ring to half (320ms); hover or focus brings one forward again",
-      "Nothing on a lead card loops: its Running mark is still, and the only endless movement in the fleet is the spinner of a running node in the open tree",
+      "Nothing on a lead card loops: a running or pending lead shows a still dot in both looks instead of a loader, and the only endless movement in the fleet is the spinner of a running node in the open tree",
       "Hover changes only the shadow or the fill (150ms); nothing moves or changes size",
       "Reduced motion turns it off: the tree, the connector and the glide switch at once, only the color fades stay",
     ],
@@ -221,6 +221,7 @@ export const guides: UnitGuides = {
       "Put the provider logo in `icon` as a 16px SVG; without it the card shows a robot",
       "Use `onSelect` to open the conversation or detail of a sub-agent and pass it back as `selectedId`; control the open agent with `openId` and `onOpenChange` when another part of the screen needs to open it",
       "Use `formatCost` for credits or another currency, `labels` for the texts of the fleet (`runningCount` is the plain running count of the Modern header) and `treeLabels` for the status words and counts of the tree and the pill – for example `treeLabels={{ statusCompleted: \"Done\" }}`",
+      "The two headers count differently on purpose: the Modern `runningCount` leaves out running agents that need you (they are counted in `needsYou`), while the Default `TaskStatusPill` counts every running agent, including those that need you",
       "Not in this version: a row of integration icons before the task of a lead card and an Answer button on a sub-agent that needs you; put a reply action next to the fleet with `onSelect`",
     ],
   },
@@ -238,11 +239,11 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-fleet": "620px",
+  "agent-fleet": "clamp(620px, calc(1040px - (100vw - 1080px) * 40), 1040px)",
   "AgentFleet/needs-you": "720px",
   "AgentFleet/folded": "640px",
   "AgentFleet/credits": "560px",
   "AgentFleet/narrow": "920px",
-  "AgentFleet/long": "540px",
+  "AgentFleet/long": "600px",
   "AgentFleet/states": "860px",
 };

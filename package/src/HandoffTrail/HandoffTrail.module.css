@@ -1,7 +1,7 @@
 .root {
   --handoff-trail-gap: var(--ae-space-lg);
   --handoff-trail-port: rem(14px);
-  --handoff-trail-line-width: 1px;
+  --handoff-trail-line-width: var(--ae-handoff-trail-line-width, 1px);
   --handoff-trail-line: var(
     --ae-handoff-trail-link-color,
     color-mix(in srgb, var(--ae-fg) 22%, var(--ae-bg))
@@ -261,7 +261,7 @@
   line-height: var(--ae-line-height-sm);
   text-align: start;
   color: inherit;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
 
   &:focus-visible {
     outline: rem(2px) solid var(--ae-focus);
@@ -307,7 +307,12 @@
   margin-block-start: rem(3px);
 }
 
-.cardStatus {
+.root .cardStatus {
+  --ae-status-badge-text-font-size-xs: var(
+    --ae-handoff-trail-foot-font-size,
+    var(--mantine-font-size-xs)
+  );
+
   min-width: 0;
 }
 
@@ -376,8 +381,8 @@
   background-color: var(--ae-handoff-trail-lost-bg, var(--ae-error-bg));
   box-shadow: var(--ae-handoff-trail-lost-edge, inset 0 0 0 rem(1px) var(--ae-error-border));
   text-align: start;
-  color: var(--ae-fg-muted);
-  transition: background-color 150ms ease;
+  color: var(--ae-handoff-trail-lost-color, var(--ae-fg-muted));
+  transition: background-color 150ms var(--ae-ease);
 
   & .itemLabel {
     text-decoration: line-through;
@@ -479,7 +484,7 @@
     &[data-overflow~='right'] {
       mask-image: linear-gradient(
         to right,
-        currentColor calc(100% - var(--handoff-trail-fade)),
+        black calc(100% - var(--handoff-trail-fade)),
         transparent
       );
     }
@@ -487,7 +492,7 @@
     &[data-overflow~='left'] {
       mask-image: linear-gradient(
         to left,
-        currentColor calc(100% - var(--handoff-trail-fade)),
+        black calc(100% - var(--handoff-trail-fade)),
         transparent
       );
     }
@@ -496,8 +501,8 @@
       mask-image: linear-gradient(
         to right,
         transparent,
-        currentColor var(--handoff-trail-fade),
-        currentColor calc(100% - var(--handoff-trail-fade)),
+        black var(--handoff-trail-fade),
+        black calc(100% - var(--handoff-trail-fade)),
         transparent
       );
     }
@@ -637,8 +642,10 @@
   --ae-handoff-trail-link-height: rem(72px);
   --ae-handoff-trail-link-color: light-dark(
     color-mix(in srgb, var(--ae-accent-text) 48%, var(--ae-bg)),
-    color-mix(in srgb, var(--ae-accent-text) 88%, var(--ae-bg))
+    var(--ae-accent-text)
   );
+  --ae-handoff-trail-line-width: 1.5px;
+  --ae-handoff-trail-foot-font-size: var(--ae-font-size-xs);
   --ae-handoff-trail-meta-font-size: rem(11px);
   --ae-handoff-trail-meta-line-height: rem(14px);
   --ae-handoff-trail-description-font-size: rem(12.5px);
@@ -653,6 +660,7 @@
   --ae-handoff-trail-lost-bg: color-mix(in srgb, var(--ae-danger) 6%, transparent);
   --ae-handoff-trail-lost-edge: inset 0 0 0 0.5px
     color-mix(in srgb, var(--ae-danger) 35%, transparent);
+  --ae-handoff-trail-lost-color: var(--ae-danger);
 }
 
 @media (prefers-reduced-motion: reduce) {
