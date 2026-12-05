@@ -1304,6 +1304,34 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `draft-review-max-width` | length | DraftReviewCard | no |  | Widest a draft card grows; none fills its container |
+| `draft-review-header-padding` | other | DraftReviewCard | no |  | Padding of the header with the title, tag, value and subtitle |
+| `draft-review-title-font-size` | length | DraftReviewCard | no |  | Text size of the title and the value in the header |
+| `draft-review-title-line-height` | length | DraftReviewCard | no |  | Line height of the title and the value in the header |
+| `draft-review-body-bg` | color | DraftReviewCard | no |  | Fill behind the recipient row, the text and the receipt |
+| `draft-review-meta-padding` | other | DraftReviewCard | no |  | Padding of the row with the recipient and the attachment |
+| `draft-review-meta-gap` | length | DraftReviewCard | no |  | Gap between the recipient and the attachment in their row |
+| `draft-review-recipient-padding` | other | DraftReviewCard | no |  | Padding of the recipient button |
+| `draft-review-recipient-gap` | length | DraftReviewCard | no |  | Gap between the name, the address and the chevron in the recipient button |
+| `draft-review-file-gap` | length | DraftReviewCard | no |  | Gap between the clip, the file name and the remove button |
+| `draft-review-icon-size` | length | DraftReviewCard | no |  | Size of the chevron, the clip and the plus in the recipient row |
+| `draft-review-recipient-shadow` | shadow | DraftReviewCard | no |  | Ring of the recipient button |
+| `draft-review-menu-width` | length | DraftReviewCard | no |  | Width of the list of recipients |
+| `draft-review-check-color` | color | DraftReviewCard | no |  | Check next to the picked recipient in the list |
+| `draft-review-avatar-size` | length | DraftReviewCard | no |  | Size of the photo or initials in the list of recipients |
+| `draft-review-avatar-radius` | length | DraftReviewCard | no |  | Corner radius of the photo or initials in the list of recipients |
+| `draft-review-avatar-bg` | color | DraftReviewCard | no |  | Fill behind the initials in the list of recipients |
+| `draft-review-avatar-color` | color | DraftReviewCard | no |  | Colour of the initials; keep it at 4.5:1 on the avatar fill |
+| `draft-review-body-padding` | other | DraftReviewCard | no |  | Padding around the text of the draft |
+| `draft-review-link-color` | color | DraftReviewCard | no |  | Colour of the link after the text; keep it at 4.5:1 on the card |
+| `draft-review-link-decoration` | other | DraftReviewCard | no |  | Underline of the link after the text at rest, for example underline or none |
+| `draft-review-editor-bg` | color | DraftReviewCard | no |  | Fill of the field the text turns into while it is edited |
+| `draft-review-editor-shadow` | shadow | DraftReviewCard | no |  | Ring of the edit field |
+| `draft-review-editor-shadow-focus` | shadow | DraftReviewCard | no |  | Ring of the edit field while it has focus |
+| `draft-review-tune-padding` | other | DraftReviewCard | no |  | Padding of the row with the tones, the edit button and the shortcut hint |
+| `draft-review-receipt-padding` | other | DraftReviewCard | no |  | Padding of the one-line receipt after Send or Discard |
+| `draft-review-footer-height` | length | DraftReviewCard | no |  | Least height of the footer, so it keeps its size when the buttons leave after Send or Discard |
+| `draft-review-footer-padding` | other | DraftReviewCard | no |  | Padding of the footer with the author, the status and the buttons |
 | `recommendation-card-max-width` | length | RecommendationCard | no |  | Widest a recommendation card grows; none fills its container |
 | `recommendation-card-header-height` | length | RecommendationCard | no |  | Height of the header button with the icon, title and chevron |
 | `recommendation-card-header-padding` | other | RecommendationCard | no |  | Padding of the header button |

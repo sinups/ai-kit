@@ -43,6 +43,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "FeedbackForm",
       "RewindDialog",
       "PlanApproval",
+      "DraftReviewCard",
       "CommandChip",
       "ToolResultNotice",
       "MemoryNotice",

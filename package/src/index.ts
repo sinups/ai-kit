@@ -144,6 +144,18 @@ export {
   type RecommendationOption,
   type RecommendationSignal,
 } from './RecommendationCard/recommendation-card';
+export { DraftReviewCard, type DraftReviewCardProps } from './DraftReviewCard/DraftReviewCard';
+export {
+  DEFAULT_DRAFT_REVIEW_CARD_LABELS,
+  type DraftAttachment,
+  type DraftRecipient,
+  type DraftReviewBadge,
+  type DraftReviewCardLabels,
+  type DraftReviewLink,
+  type DraftReviewPhase,
+  type DraftReviewResult,
+  type DraftTone,
+} from './DraftReviewCard/draft-review';
 export { filterFiles, useFileIntake } from './input/file-intake';
 export type {
   FileIntake,

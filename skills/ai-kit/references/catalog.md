@@ -35,6 +35,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | FeedbackForm | `feedback-form` | FeedbackForm collects reasons and a comment for a thumbs down on an AI answer and shows a thank-you note after sending. |
 | RewindDialog | `rewind-dialog` | RewindDialog returns an agent conversation to an earlier user message and can also restore code changes. |
 | PlanApproval | `plan-approval` | PlanApproval lets the user review an agent plan and approve it, approve with edits or reject with feedback. |
+| DraftReviewCard | `draft-review-card` | Use DraftReviewCard when an agent has written something that goes out to people – an email, a chat reply, a ticket comment – and a person approves it first. |
 | CommandChip | `command-chip` | CommandChip renders a slash command invocation as a badge with its arguments and a description tooltip. |
 | ToolResultNotice | `tool-result-notice` | ToolResultNotice leaves a compact, expandable trace of a rejected, cancelled, failed or interrupted tool call. |
 | MemoryNotice | `memory-notice` | MemoryNotice tells the user the agent saved something to memory, with the saved text, open and undo actions. |
