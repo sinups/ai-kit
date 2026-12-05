@@ -13,6 +13,11 @@ export const NEW_SCHEDULE_COMPONENT_TOKENS = {
     description:
       'Edge or shadow of the chip that says why the aimed session cannot take the held card',
   },
+  'scheduled-runs-blocked-hatch': {
+    component: 'ScheduledRuns',
+    kind: 'color',
+    description: 'Color of the thin diagonal lines on sessions that cannot take the held card',
+  },
   'scheduled-runs-count-bg': {
     component: 'ScheduledRuns',
     kind: 'color',

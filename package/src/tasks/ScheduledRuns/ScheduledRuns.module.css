@@ -15,7 +15,10 @@
   );
   --sr-meter-size: rem(4px);
   --sr-accent: var(--ae-accent, var(--mantine-primary-color-filled));
-  --sr-hatch: color-mix(in srgb, var(--ae-fg) 5%, transparent);
+  --sr-hatch: var(
+    --ae-scheduled-runs-blocked-hatch,
+    color-mix(in srgb, var(--ae-fg) 8%, transparent)
+  );
 
   container: scheduled-runs / inline-size;
   min-width: 0;
@@ -224,7 +227,8 @@
 .stackEmpty {
   display: grid;
   flex: 1 1 auto;
-  place-items: center;
+  align-content: start;
+  justify-items: center;
   margin: 0;
   padding: var(--ae-space-lg) var(--ae-space-sm);
   font-size: var(--ae-font-size-xs);
@@ -491,7 +495,7 @@
     background-image: repeating-linear-gradient(
       135deg,
       transparent 0 rem(6px),
-      var(--sr-hatch) rem(6px) rem(12px)
+      var(--sr-hatch) rem(6px) rem(8px)
     );
   }
 
@@ -510,17 +514,19 @@
 }
 
 .aimReason {
-  position: absolute;
-  inset: auto 0 rem(24px);
+  position: relative;
   z-index: 1;
   display: flex;
+  align-items: flex-start;
   justify-content: center;
+  height: 0;
   padding-inline: var(--ae-space-xs);
   pointer-events: none;
 }
 
 .aimChip {
   max-width: 100%;
+  margin-block-start: var(--ae-space-xs);
   overflow: hidden;
   padding: rem(2px) var(--ae-space-sm);
   border-radius: var(--ae-scheduled-runs-aim-chip-radius, var(--ae-row-radius));
@@ -691,7 +697,7 @@
 
   .stack {
     contain: none;
-    max-height: calc(var(--sr-card-height) * 3 + rem(60px));
+    max-height: calc(var(--sr-card-height) * 3.5 + rem(60px));
   }
 
   .skeletonStack {
@@ -738,7 +744,8 @@
   --ae-scheduled-runs-card-shadow-hover: var(--ae-control-surface-shadow-hover);
   --ae-scheduled-runs-past-opacity: 0.45;
   --ae-scheduled-runs-stack-shadow: none;
-  --ae-scheduled-runs-count-bg: alpha(var(--ae-accent), 0.08);
+  --ae-scheduled-runs-count-bg: color-mix(in srgb, var(--ae-accent) 8%, var(--ae-bg));
+  --ae-scheduled-runs-blocked-hatch: color-mix(in srgb, var(--ae-fg) 6%, transparent);
   --ae-scheduled-runs-count-color: var(--ae-accent-text);
   --ae-scheduled-runs-aim-chip-radius: var(--ae-control-radius);
   --ae-scheduled-runs-aim-chip-shadow: var(--ae-card-shadow);

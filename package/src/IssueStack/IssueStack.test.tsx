@@ -122,6 +122,9 @@ describe('IssueStack', () => {
     expect(cards[0]).toHaveAttribute('data-leave');
     expect(cards[0]).toHaveAttribute('data-pos', '2');
     expect(cards[1]).toHaveAttribute('data-pos', '0');
+    const depth = (card: HTMLElement) => Number(card.style.zIndex);
+    expect(depth(cards[0])).toBeLessThan(depth(cards[2]));
+    expect(depth(cards[2])).toBeLessThan(depth(cards[1]));
     fireEvent.keyDown(region, { key: 'ArrowLeft' });
     expect(cards[0]).toHaveAttribute('data-enter');
     expect(cards[0]).toHaveAttribute('data-current');

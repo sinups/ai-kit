@@ -78,6 +78,15 @@
   }
 }
 
+.stage[data-variant='stack'] .card .body {
+  transition: opacity 260ms var(--ae-ease);
+}
+
+.stage[data-variant='stack'] .card:not([data-current]) .body {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+
 .card[data-leave='odd'] {
   animation: issue-stack-leave-odd var(--_move) var(--ae-ease);
 }
@@ -179,6 +188,7 @@
   height: var(--_strip);
   border-radius: var(--ae-tool-radius);
   cursor: pointer;
+  transition: background-color 150ms var(--ae-ease);
 
   &[data-side='above'] {
     top: 0;
@@ -197,6 +207,12 @@
   &:focus-visible {
     outline: rem(2px) solid var(--ae-focus);
     outline-offset: rem(2px);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: alpha(var(--ae-fg), 0.04);
+    }
   }
 
   @media (pointer: coarse) {
@@ -243,7 +259,7 @@
 
 .stripRef {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: none;
   align-items: center;
   gap: var(--ae-space-2xs);
   min-width: 0;
@@ -526,14 +542,26 @@
     opacity: 1;
   }
 
-  45% {
+  30% {
     opacity: 1;
   }
 
-  100% {
+  60% {
     transform: translateY(var(--ae-issue-stack-peek, rem(8px)))
       scale(calc(1 - var(--ae-issue-stack-peek-scale, 0.03)));
     opacity: 0;
+  }
+
+  61% {
+    transform: translateY(calc(var(--_pos) * var(--ae-issue-stack-peek, rem(8px)) * -1))
+      scale(calc(1 - var(--_pos) * var(--ae-issue-stack-peek-scale, 0.03)));
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(calc(var(--_pos) * var(--ae-issue-stack-peek, rem(8px)) * -1))
+      scale(calc(1 - var(--_pos) * var(--ae-issue-stack-peek-scale, 0.03)));
+    opacity: var(--_opacity);
   }
 }
 
@@ -543,14 +571,26 @@
     opacity: 1;
   }
 
-  45% {
+  30% {
     opacity: 1;
   }
 
-  100% {
+  60% {
     transform: translateY(var(--ae-issue-stack-peek, rem(8px)))
       scale(calc(1 - var(--ae-issue-stack-peek-scale, 0.03)));
     opacity: 0;
+  }
+
+  61% {
+    transform: translateY(calc(var(--_pos) * var(--ae-issue-stack-peek, rem(8px)) * -1))
+      scale(calc(1 - var(--_pos) * var(--ae-issue-stack-peek-scale, 0.03)));
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(calc(var(--_pos) * var(--ae-issue-stack-peek, rem(8px)) * -1))
+      scale(calc(1 - var(--_pos) * var(--ae-issue-stack-peek-scale, 0.03)));
+    opacity: var(--_opacity);
   }
 }
 

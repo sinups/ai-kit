@@ -74,7 +74,7 @@
   padding: 0 var(--ae-rerank-list-query-padding-x, var(--ae-space-sm));
   border-radius: var(--ae-rerank-list-query-radius, var(--ae-control-radius));
   background-color: var(--ae-rerank-list-query-bg, var(--ae-bg));
-  box-shadow: var(--ae-rerank-list-query-shadow, none);
+  box-shadow: var(--ae-rerank-list-query-shadow, inset 0 0 0 rem(1px) var(--ae-border));
 }
 
 .queryIcon {
@@ -276,8 +276,8 @@
 }
 
 .moveIcon {
-  width: rem(8px);
-  height: rem(8px);
+  width: rem(12px);
+  height: rem(12px);
   transition: opacity 260ms var(--ae-ease);
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -85,6 +85,20 @@ export interface RecommendationCardProps {
   style?: React.CSSProperties;
 }
 
+const MENU_INSET = 8;
+
+function getMenuShift(root: HTMLElement | null, target: HTMLElement | null): number {
+  if (!root || !target) {
+    return 0;
+  }
+  const card = root.getBoundingClientRect();
+  const button = target.getBoundingClientRect();
+  if (getComputedStyle(root).direction === 'rtl') {
+    return button.right - card.right + MENU_INSET;
+  }
+  return card.left + MENU_INSET - button.left;
+}
+
 function SignalBars({ level }: { level: RecommendationSignal }) {
   return (
     <span className={classes.bars} data-level={level} aria-hidden>
@@ -161,6 +175,10 @@ export function RecommendationCard({
   const focusAfter = useRef<string | null | undefined>(undefined);
   const previousAccepted = useRef(accepted);
   const acceptRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const alternativesRef = useRef<HTMLButtonElement>(null);
+  const [menuOpened, setMenuOpened] = useState(false);
+  const [menuShift, setMenuShift] = useState(0);
   const undoRef = useRef<HTMLButtonElement>(null);
   const doneRef = useRef<HTMLSpanElement>(null);
 
@@ -187,6 +205,18 @@ export function RecommendationCard({
     }
   }, [accepted, labels]);
 
+  const savingFocus = useRef(accepting);
+  useLayoutEffect(() => {
+    const active = typeof document === 'undefined' ? null : document.activeElement;
+    if (accepting && !savingFocus.current && active === acceptRef.current) {
+      rootRef.current?.focus({ preventScroll: true });
+    }
+    if (savingFocus.current && !accepting && !accepted && active === rootRef.current) {
+      acceptRef.current?.focus({ preventScroll: true });
+    }
+    savingFocus.current = accepting;
+  }, [accepting, accepted]);
+
   const wasAccepting = useRef(accepting);
   useEffect(() => {
     if (wasAccepting.current && !accepting) {
@@ -194,6 +224,19 @@ export function RecommendationCard({
     }
     wasAccepting.current = accepting;
   }, [accepting]);
+
+  useEffect(() => {
+    if (accepted) {
+      setMenuOpened(false);
+    }
+  }, [accepted]);
+
+  const toggleMenu = (next: boolean) => {
+    if (next) {
+      setMenuShift(getMenuShift(rootRef.current, alternativesRef.current));
+    }
+    setMenuOpened(next);
+  };
 
   const pick = (id: string) => {
     const option = findOption(options, id);
@@ -228,9 +271,10 @@ export function RecommendationCard({
   const renderBody = () => {
     if (loading) {
       return (
-        <div className={classes.reason} aria-hidden>
-          <Skeleton className={classes.skeletonLine} />
-          <Skeleton className={classes.skeletonLine} data-short />
+        <div className={classes.reason} role="status">
+          <VisuallyHidden>{labels.loading}</VisuallyHidden>
+          <Skeleton className={classes.skeletonLine} aria-hidden />
+          <Skeleton className={classes.skeletonLine} data-short aria-hidden />
         </div>
       );
     }
@@ -318,13 +362,16 @@ export function RecommendationCard({
       <>
         {options.length > 1 && (
           <Menu
+            opened={menuOpened}
+            onChange={toggleMenu}
             position="top-start"
-            offset={6}
+            offset={{ mainAxis: 6, crossAxis: menuShift }}
             width={`var(--ae-recommendation-card-menu-width, ${rem(248)})`}
             disabled={disabled}
           >
             <Menu.Target>
               <Button
+                ref={alternativesRef}
                 variant="default"
                 size="sm"
                 className={classes.action}
@@ -413,6 +460,8 @@ export function RecommendationCard({
   );
 
   const rootProps = {
+    ref: rootRef,
+    tabIndex: -1,
     className: cx(classes.root, className),
     style,
     'aria-labelledby': titleId,

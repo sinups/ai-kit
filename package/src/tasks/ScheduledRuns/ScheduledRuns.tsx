@@ -640,24 +640,6 @@ export const ScheduledRuns = memo(function ScheduledRuns({
         data-target={(aimed && check === 'ok') || undefined}
         data-aim={aimed || undefined}
         data-droppable={(held && held.via !== 'keyboard' && check === 'ok') || undefined}
-        onDragOver={(event) => {
-          if (held?.via === 'drag' && check === 'ok') {
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'move';
-            if (!sameSlot(held.aim, slot)) {
-              setHeld({ ...held, aim: slot });
-            }
-          }
-        }}
-        onDragLeave={() => {
-          if (held?.via === 'drag' && sameSlot(held.aim, slot)) {
-            setHeld({ ...held, aim: null });
-          }
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          drop(slot);
-        }}
       >
         {showNow && (
           <span className={classes.now}>
@@ -678,6 +660,24 @@ export const ScheduledRuns = memo(function ScheduledRuns({
             aria-label={labels.moveHere(slotLabel(slot))}
             data-drop-index={index}
             onClick={() => drop(slot)}
+            onDragOver={(event) => {
+              if (held.via === 'drag') {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+                if (!sameSlot(held.aim, slot)) {
+                  setHeld({ ...held, aim: slot });
+                }
+              }
+            }}
+            onDragLeave={() => {
+              if (held.via === 'drag' && sameSlot(held.aim, slot)) {
+                setHeld({ ...held, aim: null });
+              }
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              drop(slot);
+            }}
           />
         )}
         <Progress
@@ -729,7 +729,9 @@ export const ScheduledRuns = memo(function ScheduledRuns({
           style={{ '--sr-days': days.length } as React.CSSProperties}
         >
           <div role="row" className={classes.row}>
-            <span role="columnheader" />
+            <span role="columnheader">
+              <VisuallyHidden>{labels.session}</VisuallyHidden>
+            </span>
             {days.map((day, index) => (
               <span
                 key={index}
@@ -836,6 +838,7 @@ export const ScheduledRuns = memo(function ScheduledRuns({
             <span className={classes.total}>{labels.total(tasks.length)}</span>
             <SegmentedControl
               size="xs"
+              variant="tray"
               value={mode}
               onChange={changeMode}
               aria-label={labels.mode}

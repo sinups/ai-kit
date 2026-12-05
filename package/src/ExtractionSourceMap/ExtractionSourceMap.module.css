@@ -174,10 +174,18 @@
   mask-image: linear-gradient(
     to bottom,
     transparent,
-    black rem(12px),
-    black calc(100% - rem(12px)),
+    black var(--source-map-fade-top, 0%),
+    black calc(100% - var(--source-map-fade-bottom, 0%)),
     transparent
   );
+}
+
+.well[data-fade-top] .viewport {
+  --source-map-fade-top: rem(12px);
+}
+
+.well[data-fade-bottom] .viewport {
+  --source-map-fade-bottom: rem(12px);
 }
 
 .doc {
@@ -234,6 +242,7 @@
   background-color: color-mix(in srgb, var(--source-map-tone) 14%, transparent);
   color: var(--ae-fg);
   box-decoration-break: clone;
+  cursor: pointer;
   transition:
     background-color 150ms var(--ae-ease),
     color 150ms var(--ae-ease),

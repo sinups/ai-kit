@@ -203,7 +203,7 @@
 
 .root .table .row {
   height: var(--conflict-matrix-row);
-  transition: background-color 160ms ease;
+  transition: background-color 160ms var(--ae-ease);
 
   &:nth-child(even) {
     background-color: var(--ae-conflict-matrix-row-stripe-bg, transparent);
@@ -316,7 +316,7 @@
     margin-block-start: rem(-0.5px);
     background-color: color-mix(
       in srgb,
-      var(--conflict-matrix-link, var(--conflict-matrix-conflict)) 55%,
+      var(--conflict-matrix-conflict) 55%,
       var(--conflict-matrix-surface)
     );
     transition: background-color 320ms var(--ae-ease);
@@ -333,10 +333,6 @@
     content: '';
     inset-inline: rem(-1px) 50%;
   }
-}
-
-.root .table .row[data-state='settled'] {
-  --conflict-matrix-link: alpha(var(--ae-fg), 0.2);
 }
 
 .markHit {
@@ -680,6 +676,14 @@
   padding: var(--ae-space-xl) var(--ae-space-lg);
 }
 
+.emptyIcon {
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.root .body .footDivider {
+  display: none;
+}
+
 @container conflict-matrix (max-width: 440px) {
   .dir,
   .agentName {
@@ -693,6 +697,20 @@
   .root .table .agentHead {
     width: var(--ae-conflict-matrix-narrow-agent-width, rem(32px));
     padding-inline: 0;
+
+    @media (pointer: coarse) {
+      width: max(var(--ae-conflict-matrix-narrow-agent-width, rem(32px)), rem(40px));
+    }
+  }
+
+  .root .body .footDivider {
+    display: block;
+  }
+
+  .agent {
+    @media (pointer: coarse) {
+      min-width: rem(40px);
+    }
   }
 
   .table,
@@ -727,6 +745,10 @@
     grid-template-columns:
       1fr var(--ae-conflict-matrix-narrow-agent-width, rem(32px))
       var(--ae-conflict-matrix-narrow-agent-width, rem(32px));
+
+    @media (pointer: coarse) {
+      grid-template-columns: 1fr rem(40px) rem(40px);
+    }
   }
 }
 
@@ -813,7 +835,7 @@
   --ae-conflict-matrix-way-gap: var(--ae-space-sm);
   --ae-conflict-matrix-way-radius: rem(8px);
   --ae-conflict-matrix-way-bg: alpha(var(--ae-fg), 0.03);
-  --ae-conflict-matrix-way-shadow: none;
+  --ae-conflict-matrix-way-shadow: var(--ae-card-shadow);
   --ae-conflict-matrix-way-hover-shadow: var(--ae-field-shadow-hover);
   --ae-conflict-matrix-way-checked-border: transparent;
   --ae-conflict-matrix-way-checked-bg: var(--ae-tool-bg);

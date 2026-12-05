@@ -37,7 +37,7 @@ const files: ConflictFile[] = [
   { path: "src/lib/stripe.ts", edits: [{ agentId: "stripe", startLine: 1, endLine: 120 }] },
 ];
 
-export function ParallelBranches() {
+export function ParallelBranches({ onMerge }: { onMerge: (kept: ConflictResolutions) => void }) {
   const [resolutions, setResolutions] = useState<ConflictResolutions>({});
   return (
     <ConflictMatrix
@@ -45,7 +45,7 @@ export function ParallelBranches() {
       files={files}
       resolutions={resolutions}
       onResolve={(_path, _agentId, next) => setResolutions(next)}
-      onMerge={(kept) => git.merge(agents, kept)}
+      onMerge={onMerge}
     />
   );
 }`,
@@ -153,10 +153,10 @@ export const guides: UnitGuides = {
       "Every cell reads its state in words, with lines and overlaps: “Conflict, Lines 52–80 · overlaps Checkout, Retries”, “Changed, Lines 12–30”, “Kept”, “Not changed”; the bars, dots and links are hidden from screen readers",
       "A conflict row has a button named “Show the ways to settle <path>” with `aria-pressed` for the open one; the ways are a radio group labelled “Pick a way” or “Settled” and described by the file and its lines",
       "The header status is a polite live region: “2 conflicts to settle”, “Waiting for 1 agent”, “3 branches ready to merge”",
-      "After a pick the focus stays on the kept way: the panel does not jump to the next conflict",
+      "After a pick the focus stays on the kept way: the panel does not jump to the next conflict, and the settled row drops its link line, keeping only the green kept bar and the short grey bars",
       "Each agent column head is a button named by the agent with `aria-expanded`; its card (model, branch, state, counts) opens on hover, click, tap, Enter or Space and closes on Escape, so keyboard, touch and screen-reader users reach the same information",
       "Hover cards on bars repeat information that is already in the cell text and are hidden from screen readers; colour never carries meaning alone (a conflict is also linked across its agents, a kept edit sits in a settled row, a lost edit is a shorter bar, a failed agent has a dot on its tile), every muted text keeps 4.5:1 and in Default every bar has a ring of its full colour, at least 3:1 against the surface",
-      "Touch: conflict rows, ways and agent column heads are at least 40px tall (a column head at 440px and below is as wide as its 32px column); forced colors give the bars a border and the open row an outline",
+      "Touch: conflict rows, ways and agent column heads are at least 40px tall (at 440px and below an agent column on a touch screen widens from 32px to 40px, so its head is a 40×40 target); forced colors give the bars a border and the open row an outline",
     ],
     motion: [
       "Bars pop in when an agent touches a file (220ms on `--ae-ease`); their colour, width and ring change in 320ms when a conflict appears or is settled, and the dot of the file follows",
@@ -167,9 +167,10 @@ export const guides: UnitGuides = {
     responsive: [
       "Fills the width of its container and adapts to that width, not to the window",
       "Above 440px the file column takes 44%, the legend sits in the head row, agent heads show their names and the ways stand side by side",
-      "At 440px and below folders drop out of the paths, agent columns narrow to 32px with 20px bars and keep only their tiles (`--ae-conflict-matrix-narrow-agent-width`, `--ae-conflict-matrix-narrow-mark-width`), so a file name keeps its room, the legend moves under the matrix and the ways stack in one column with a one-line sentence (the full sentence is in its title)",
+      "At 440px and below folders drop out of the paths, agent columns narrow to 32px with 20px bars and keep only their tiles (`--ae-conflict-matrix-narrow-agent-width`, `--ae-conflict-matrix-narrow-mark-width`), (40px on touch screens), so a file name keeps its room, the legend moves under the matrix and the ways stack in one column with a one-line sentence (the full sentence is in its title)",
       "Long paths end in … with the full path on hover and for screen readers; long agent names end in …",
-      "Touch screens get 40px rows for conflicts, 40px ways and a 40px Merge button",
+      "Touch screens get 40px rows for conflicts, 40px agent columns and heads, 40px ways and a 40px Merge button",
+      "At 440px and below a divider separates the legend under the matrix from Pick a way",
     ],
     notesForAi: [
       "Keep one ConflictMatrix per parallel run and pass every agent from the start, `status: \"running\"`; flip each to `done` or `failed` from real events of its run, not from a timer",
@@ -196,10 +197,10 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "conflict-matrix": "780px",
-  "ConflictMatrix/settle": "750px",
-  "ConflictMatrix/controlled": "770px",
-  "ConflictMatrix/states": "750px",
+  "conflict-matrix": "max(600px, min(780px, calc((1000px - 100vw) * 100)))",
+  "ConflictMatrix/settle": "max(600px, min(750px, calc((1000px - 100vw) * 100)))",
+  "ConflictMatrix/controlled": "max(600px, min(770px, calc((1000px - 100vw) * 100)))",
+  "ConflictMatrix/states": "max(700px, min(750px, calc((1000px - 100vw) * 100)))",
   "ConflictMatrix/narrow": "660px",
-  "ConflictMatrix/read-only": "730px",
+  "ConflictMatrix/read-only": "max(560px, min(730px, calc((1000px - 100vw) * 100)))",
 };

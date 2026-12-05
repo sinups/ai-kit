@@ -264,12 +264,18 @@ export function ExtractionSourceMap({
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
   const frame = useRef(0);
   const [wires, setWires] = useState<Wire[]>([]);
+  const [fade, setFade] = useState({ top: false, bottom: false });
 
   const measure = useCallback(() => {
     const stage = stageRef.current;
     const input = inputRef.current;
     const output = outputRef.current;
     const viewport = viewportRef.current;
+    if (viewport) {
+      const top = viewport.scrollTop > 1;
+      const bottom = viewport.scrollTop + viewport.clientHeight < viewport.scrollHeight - 1;
+      setFade((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+    }
     if (!withConnectors || loading || !stage || !input || !output || !viewport) {
       setWires((prev) => (prev.length ? [] : prev));
       return;
@@ -637,7 +643,7 @@ export function ExtractionSourceMap({
         }
       }}
     >
-      <div ref={stageRef} className={classes.stage} data-hot={hot !== null || undefined}>
+      <div ref={stageRef} className={classes.stage} data-hot={highlighted !== null || undefined}>
         <Paper
           ref={inputRef}
           variant="card"
@@ -651,9 +657,14 @@ export function ExtractionSourceMap({
             fallbackIcon={fallbackSourceIcon}
             nameId={inputNameId}
           />
-          <div className={classes.well}>
+          <div
+            className={classes.well}
+            data-fade-top={fade.top || undefined}
+            data-fade-bottom={fade.bottom || undefined}
+          >
             <ScrollArea.Autosize
               className={classes.scroll}
+              classNames={{ viewport: classes.viewport }}
               viewportRef={viewportRef}
               scrollbars="y"
               type="hover"
@@ -662,7 +673,6 @@ export function ExtractionSourceMap({
                 tabIndex: 0,
                 role: 'region',
                 'aria-label': labels.text,
-                className: classes.viewport,
               }}
             >
               <div
@@ -674,6 +684,13 @@ export function ExtractionSourceMap({
                   )
                 }
                 onMouseLeave={() => setHoverId(null)}
+                onClick={(event) => {
+                  const lead = (event.target as HTMLElement).closest<HTMLElement>('mark[data-lead]')
+                    ?.dataset.lead;
+                  if (lead && (window.getSelection()?.isCollapsed ?? true)) {
+                    setSelected(selected === lead ? null : lead);
+                  }
+                }}
               >
                 {(doc.title || doc.meta) && !loading && (
                   <div className={classes.docHead}>

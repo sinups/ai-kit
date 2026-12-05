@@ -146,6 +146,16 @@ describe('RecommendationCard', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus());
   });
 
+  it('keeps focus in the card while the accept is saved and gives it back when it fails', async () => {
+    render(<Saving fails />);
+    const accept = screen.getByRole('button', { name: 'Accept incremental sync' });
+    accept.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('region', { name: 'Smart recommendation' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'fail' }));
+    expect(accept).toHaveFocus();
+  });
+
   it('forgets the focus move when a controlled save fails', async () => {
     render(<Saving fails />);
     await userEvent.click(screen.getByRole('button', { name: 'Accept incremental sync' }));
@@ -178,6 +188,7 @@ describe('RecommendationCard', () => {
     const onRetry = jest.fn();
     const { rerender } = render(<RecommendationCard options={[]} loading />);
     expect(screen.getByRole('region')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent('Loading recommendation');
     expect(screen.queryByRole('button', { name: /Accept/ })).not.toBeInTheDocument();
     rerender(<RecommendationCard options={[]} />);
     expect(screen.getByText('Nothing to recommend right now')).toBeInTheDocument();

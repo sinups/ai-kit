@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { SegmentedControl, Stack } from "@mantine/core";
+import { SegmentedControl, Stack, ThemeIcon } from "@mantine/core";
 import {
   IconBook,
   IconBrandGithub,
@@ -11,17 +11,26 @@ import {
   IconMessage,
   IconNews,
   IconWorld,
+  type TablerIcon,
 } from "@tabler/icons-react";
 import { RerankList, type RerankChunk } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, PreviewControls, ResultBlock } from "@/app/components/previews/frames";
 
 const RERANKER = { name: "Reranker", description: "Cross-encoder" };
 
-const DOCS = <IconFileText color="var(--mantine-color-blue-6)" />;
-const CHANGELOG = <IconNews color="var(--mantine-color-orange-6)" />;
-const THREAD = <IconMessage color="var(--mantine-color-violet-6)" />;
-const RUNBOOK = <IconFileAlert color="var(--mantine-color-red-6)" />;
-const WEBSITE = <IconWorld color="var(--mantine-color-teal-6)" />;
+function SourceMark({ icon: Icon, color }: { icon: TablerIcon; color: string }) {
+  return (
+    <ThemeIcon variant="filled" color={color} size="100%" radius="xs">
+      <Icon stroke={2} style={{ width: "88%", height: "88%" }} />
+    </ThemeIcon>
+  );
+}
+
+const DOCS = <SourceMark icon={IconFileText} color="blue" />;
+const CHANGELOG = <SourceMark icon={IconNews} color="orange" />;
+const THREAD = <SourceMark icon={IconMessage} color="violet" />;
+const RUNBOOK = <SourceMark icon={IconFileAlert} color="red" />;
+const WEBSITE = <SourceMark icon={IconWorld} color="teal" />;
 
 const ROTATE: RerankChunk[] = [
   {

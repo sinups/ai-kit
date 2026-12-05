@@ -45,6 +45,7 @@ describe('ScheduledRuns', () => {
     expect(screen.getByRole('region', { name: 'This week' })).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'This week' });
     expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
+    expect(within(table).getByRole('columnheader', { name: 'Session' })).toBeInTheDocument();
     expect(within(table).getByRole('rowheader', { name: '12:00' })).toBeInTheDocument();
     expect(screen.getByText('4 tasks')).toBeInTheDocument();
   });
@@ -62,6 +63,10 @@ describe('ScheduledRuns', () => {
     week({ defaultMode: 'manual', onModeChange });
     const stack = screen.getByRole('region', { name: 'To schedule' });
     expect(within(stack).getAllByRole('button')).toHaveLength(2);
+    expect(screen.getByRole('radiogroup', { name: 'Scheduling' })).toHaveAttribute(
+      'data-variant',
+      'tray'
+    );
     await userEvent.click(screen.getByRole('radio', { name: 'Auto' }));
     expect(onModeChange).toHaveBeenCalledWith('auto');
     expect(screen.getByText("Everything's scheduled")).toBeInTheDocument();
@@ -155,6 +160,22 @@ describe('ScheduledRuns', () => {
       expect.any(Array)
     );
     expect(screen.queryByRole('button', { name: /^Move here/ })).not.toBeInTheDocument();
+  });
+
+  it('moves a card by mouse drag onto a session that takes it', () => {
+    const onPlace = jest.fn();
+    week({ defaultMode: 'manual', onPlace });
+    const dataTransfer = { setData: jest.fn(), effectAllowed: '', dropEffect: '' };
+    fireEvent.dragStart(card(/^Public API reference/), { dataTransfer });
+    const target = screen.getByRole('button', { name: 'Move here: Thu 29, 17:00' });
+    fireEvent.dragOver(target, { dataTransfer });
+    expect(target.closest('[role="cell"]')).toHaveAttribute('data-target');
+    fireEvent.drop(target, { dataTransfer });
+    expect(onPlace).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'api' }),
+      { day: 2, session: 2 },
+      expect.any(Array)
+    );
   });
 
   it('says why a card past its session cannot move', () => {

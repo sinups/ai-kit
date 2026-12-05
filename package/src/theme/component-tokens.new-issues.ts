@@ -10,7 +10,7 @@ export const NEW_ISSUES_COMPONENT_TOKENS = {
     component: 'IssueStack',
     kind: 'length',
     description:
-      'Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack',
+      'Corner radius of an issue card, of its loading placeholder and of the focus ring of the stack; the strips of the cycle keep the tool radius',
   },
   'issue-stack-depth': {
     component: 'IssueStack',

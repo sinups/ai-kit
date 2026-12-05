@@ -581,7 +581,7 @@
   --ae-token-budget-pill-bg: var(--ae-tool-bg);
   --ae-token-budget-pill-shadow: var(--ae-card-shadow);
   --ae-token-budget-pill-sep-color: var(--ae-fg-faint);
-  --ae-token-budget-axis-color: var(--ae-fg-faint);
+  --ae-token-budget-axis-color: var(--ae-fg-muted);
   --ae-token-budget-bar-alpha: 70%;
   --ae-token-budget-dim: 0.3;
   --ae-token-budget-limit-alpha: 50%;

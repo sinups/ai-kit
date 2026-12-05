@@ -351,7 +351,7 @@
 }
 
 .arc[data-never] {
-  border-style: dashed;
+  border-style: var(--ae-agent-loop-never-style, dashed);
   color: var(--ae-agent-loop-never-color, var(--agent-loop-line));
 }
 
@@ -735,7 +735,8 @@
     0 rem(2px) rem(4px) 0 alpha(var(--mantine-color-black), 0.06);
   --ae-agent-loop-arc-width: rem(1.5px);
   --ae-agent-loop-arc-color: color-mix(in srgb, var(--ae-fg) 18%, var(--ae-tool-bg));
-  --ae-agent-loop-never-color: color-mix(in srgb, var(--ae-fg) 14%, var(--ae-tool-bg));
+  --ae-agent-loop-never-color: color-mix(in srgb, var(--ae-fg) 18%, var(--ae-tool-bg));
+  --ae-agent-loop-never-style: solid;
   --ae-agent-loop-tool-gap: rem(-4px);
   --ae-agent-loop-count-border: rem(1px) solid transparent;
   --ae-agent-loop-count-shadow: var(--ae-card-shadow);

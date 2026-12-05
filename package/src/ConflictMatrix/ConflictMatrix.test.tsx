@@ -111,6 +111,33 @@ describe('ConflictMatrix', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 conflict to settle');
   });
 
+  it('drops the conflict link once a way is kept', async () => {
+    const { container } = render(<ConflictMatrix agents={AGENTS} files={FILES} />);
+    const row = () => container.querySelector('tr[data-active]') as HTMLElement;
+    expect(row().querySelectorAll('td[data-link]')).toHaveLength(3);
+    await userEvent.click(screen.getByRole('radio', { name: /Stripe v2/ }));
+    expect(row()).toHaveAttribute('data-state', 'settled');
+    expect(row().querySelectorAll('td[data-link]')).toHaveLength(0);
+  });
+
+  it('inks the Kept badge darker than its tint', () => {
+    render(
+      <ConflictMatrix
+        agents={AGENTS}
+        files={FILES}
+        defaultResolutions={{ 'src/checkout/payment.ts': 'stripe' }}
+        defaultActiveFile="src/checkout/payment.ts"
+      />
+    );
+    const badge = screen
+      .getAllByText('Kept')
+      .map((node) => node.closest('[style*="--badge-color"]'))
+      .find(Boolean);
+    expect(badge).toHaveStyle({
+      '--badge-color': 'color-mix(in srgb, var(--ae-success) 72%, var(--ae-fg))',
+    });
+  });
+
   it('follows controlled resolutions', async () => {
     const onResolve = jest.fn();
     render(

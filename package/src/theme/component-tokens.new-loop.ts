@@ -129,7 +129,13 @@ export const NEW_LOOP_COMPONENT_TOKENS = {
   'agent-loop-never-color': {
     component: 'AgentLoop',
     kind: 'color',
-    description: 'Colour of the dashed arc of a way back the run never took; keep it opaque',
+    description: 'Colour of the arc of a way back the run never took; keep it opaque',
+  },
+  'agent-loop-never-style': {
+    component: 'AgentLoop',
+    kind: 'other',
+    description:
+      'Border style of the arc of a way back the run never took: dashed in Default, solid in Modern',
   },
   'agent-loop-tool-gap': {
     component: 'AgentLoop',

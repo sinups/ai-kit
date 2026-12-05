@@ -170,6 +170,22 @@ describe('ExtractionSourceMap', () => {
     expect(container.querySelector('mark[data-lit]')?.textContent).toBe('Northwind Studio');
   });
 
+  it('puts the viewport class on the scrolling text area', () => {
+    renderMap();
+    expect(screen.getByRole('region', { name: 'Input text' })).toHaveClass('viewport');
+  });
+
+  it('pins the field of a marked word on a tap or click', () => {
+    const onSelectedFieldChange = jest.fn();
+    const { container } = renderMap({ onSelectedFieldChange });
+    fireEvent.click(screen.getByText('$4,280.00'));
+    expect(onSelectedFieldChange).toHaveBeenLastCalledWith('amount', FIELDS[2]);
+    expect(screen.getByRole('button', { name: /^amount/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelector('[data-hot]')).toBeNull();
+    fireEvent.click(screen.getByText('$4,280.00'));
+    expect(onSelectedFieldChange).toHaveBeenLastCalledWith(null, null);
+  });
+
   it('ignores the mouse events a touch screen sends after a tap', () => {
     const { container } = renderMap();
     const root = screen.getByRole('region', { name: 'Source map' });

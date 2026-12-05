@@ -99,6 +99,10 @@ const STATE_COLOR: Partial<Record<ConflictCellState, string>> = {
   kept: 'var(--ae-success)',
 };
 
+const badgeInk = (tone: string) => () => ({
+  root: { '--badge-color': `color-mix(in srgb, ${tone} 72%, var(--ae-fg))` },
+});
+
 const AGENT_STATUS: Record<ConflictAgentStatus, 'running' | 'success' | 'error'> = {
   running: 'running',
   done: 'success',
@@ -400,6 +404,7 @@ export const ConflictMatrix = memo(function ConflictMatrix({
                     size="xs"
                     variant="light"
                     color={STATE_COLOR[state]}
+                    vars={badgeInk(STATE_COLOR[state] ?? 'var(--ae-fg)')}
                     className={classes.stateBadge}
                   >
                     {stateWord(state)}
@@ -432,7 +437,7 @@ export const ConflictMatrix = memo(function ConflictMatrix({
     const kept = conflict ? getKept(file, agentIds, resolutions) : undefined;
     const rowState = conflict ? (kept === undefined ? 'conflict' : 'settled') : undefined;
     const isActive = conflict && active?.path === file.path;
-    const span = getLinkSpan(file, agents, agentIds);
+    const span = rowState === 'conflict' ? getLinkSpan(file, agents, agentIds) : undefined;
     return (
       <Table.Tr
         key={file.path}
@@ -521,6 +526,7 @@ export const ConflictMatrix = memo(function ConflictMatrix({
                       size="xs"
                       variant="light"
                       color="var(--ae-success)"
+                      vars={badgeInk('var(--ae-success)')}
                       className={classes.keptBadge}
                       leftSection={<IconCheck size={12} aria-hidden />}
                     >
@@ -569,7 +575,7 @@ export const ConflictMatrix = memo(function ConflictMatrix({
       return (
         <EmptyState
           className={classes.empty}
-          icon={<IconRadar2 />}
+          icon={<IconRadar2 className={classes.emptyIcon} />}
           title={labels.empty}
           description={labels.emptyDescription}
         />
@@ -592,6 +598,7 @@ export const ConflictMatrix = memo(function ConflictMatrix({
         </Table>
         <Divider />
         {renderLegend('foot')}
+        <Divider className={classes.footDivider} />
         <div className={classes.pick}>
           <div key={active?.path ?? 'calm'} className={classes.pickBody}>
             {renderPick()}

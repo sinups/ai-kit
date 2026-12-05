@@ -460,7 +460,7 @@ export const IssueStack = memo(function IssueStack({
                 data-slot={stacked ? undefined : getCycleSlot(offset, total)}
                 data-leave={leaving ? parity : undefined}
                 data-enter={entering ? parity : undefined}
-                style={{ zIndex: leaving ? total * 2 - 1 : (total - offset) * 2 }}
+                style={{ zIndex: (total - offset) * 2 }}
               >
                 {variant === 'cycle' && <IssueStrip issue={issue} />}
                 <IssueBody issue={issue} labels={labels} locale={locale} interactive={current} />
