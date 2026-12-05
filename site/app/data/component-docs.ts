@@ -84,6 +84,8 @@ export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   MessageList: '@sinups/ai-kit',
   InputBar: '@sinups/ai-kit',
   Suggestions: '@sinups/ai-kit',
+  RecommendationCard: '@sinups/ai-kit',
+  DraftReviewCard: '@sinups/ai-kit',
   PromptLibrary: '@sinups/ai-kit',
   ModelPicker: '@sinups/ai-kit',
   ModelBadge: '@sinups/ai-kit',

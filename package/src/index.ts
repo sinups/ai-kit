@@ -137,6 +137,25 @@ export { SendButton } from './input/SendButton';
 export type { SendButtonProps } from './input/SendButton';
 export { Suggestions } from './input/Suggestions';
 export type { SuggestionsProps, SuggestionItem } from './input/Suggestions';
+export { RecommendationCard, type RecommendationCardProps } from './RecommendationCard/RecommendationCard';
+export {
+  DEFAULT_RECOMMENDATION_CARD_LABELS,
+  type RecommendationCardLabels,
+  type RecommendationOption,
+  type RecommendationSignal,
+} from './RecommendationCard/recommendation-card';
+export { DraftReviewCard, type DraftReviewCardProps } from './DraftReviewCard/DraftReviewCard';
+export {
+  DEFAULT_DRAFT_REVIEW_CARD_LABELS,
+  type DraftAttachment,
+  type DraftRecipient,
+  type DraftReviewBadge,
+  type DraftReviewCardLabels,
+  type DraftReviewLink,
+  type DraftReviewPhase,
+  type DraftReviewResult,
+  type DraftTone,
+} from './DraftReviewCard/draft-review';
 export { filterFiles, useFileIntake } from './input/file-intake';
 export type {
   FileIntake,
@@ -1099,6 +1118,18 @@ export type {
   AgentFleetPhraseKind,
   NeedsAttention as AgentFleetNeedsAttention,
 } from './AgentFleet/agent-fleet';
+export { IssueStack, type IssueStackProps } from './IssueStack/IssueStack';
+export {
+  DEFAULT_ISSUE_STACK_LABELS,
+  type IssueStackIssue,
+  type IssueStackLabels,
+  type IssueStackLabelOverrides,
+  type IssueStackOwner,
+  type IssueStackPriority,
+  type IssueStackRef,
+  type IssueStackRefKind,
+  type IssueStackVariant,
+} from './IssueStack/issue-stack';
 export { FanOutGrid } from './FanOutGrid/FanOutGrid';
 export type { FanOutGridProps } from './FanOutGrid/FanOutGrid';
 export {

@@ -1370,6 +1370,60 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `conflict-matrix-kept-summary-color` | color | ConflictMatrix | no |  | Colour of the sentence of the kept way of a conflict matrix |
 | `conflict-matrix-narrow-agent-width` | length | ConflictMatrix | no |  | Width of an agent column when the matrix is 440px wide or less of a conflict matrix |
 | `conflict-matrix-narrow-mark-width` | length | ConflictMatrix | no |  | Width of a bar when the matrix is 440px wide or less of a conflict matrix |
+| `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
+| `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
+| `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
+| `issue-stack-foot-gap` | length | IssueStack | no |  | Space between the text of an issue card and its line of priority, users and agent |
+| `issue-stack-front-shadow` | shadow | IssueStack | no |  | Shadow of the issue card in front; the cards behind keep the card shadow |
+| `issue-stack-gap` | length | IssueStack | no |  | Space between the stack and the Previous and Next buttons under it |
+| `issue-stack-head-gap` | length | IssueStack | no |  | Space between the head of an issue card (tile, ref, time) and its title |
+| `issue-stack-max-width` | length | IssueStack | no |  | Largest width of an issue stack |
+| `issue-stack-meta-gap` | length | IssueStack | no |  | Space between the marks in the bottom line of an issue card |
+| `issue-stack-move-duration` | duration | IssueStack | no |  | How long the cards of an issue stack take to move to their new place |
+| `issue-stack-peek` | length | IssueStack | no |  | How far each card behind peeks out above the one in front of it |
+| `issue-stack-peek-1-opacity` | number | IssueStack | no |  | Opacity of the first card behind the front one |
+| `issue-stack-peek-2-opacity` | number | IssueStack | no |  | Opacity of the second card behind the front one |
+| `issue-stack-peek-3-opacity` | number | IssueStack | no |  | Opacity of the third card behind the front one, 0 hides it |
+| `issue-stack-peek-scale` | number | IssueStack | no |  | How much smaller each card behind gets, as a share of the front card |
+| `issue-stack-skeleton-height` | length | IssueStack | no |  | Height of the loading placeholder and of the empty state of an issue stack |
+| `issue-stack-strip-gap` | length | IssueStack | no |  | Space between a strip and the open card in the cycle |
+| `issue-stack-strip-height` | length | IssueStack | no |  | Height of the strip of the next or the previous issue in the cycle |
+| `issue-stack-strip-inset` | length | IssueStack | no |  | How much narrower a strip is than the open card on each side in the cycle |
+| `issue-stack-strip-padding` | length | IssueStack | no |  | Padding of the strip of the next or the previous issue in the cycle |
+| `issue-stack-strip-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work on a strip in the cycle |
+| `issue-stack-text-font-size` | length | IssueStack | no |  | Font size of the text under the title of an issue card |
+| `issue-stack-text-line-height` | length | IssueStack | no |  | Line height of the text under the title of an issue card; the card keeps two lines of it |
+| `issue-stack-tile-icon-size` | length | IssueStack | no |  | Size of the glyph of the kind of work on its tile |
+| `issue-stack-tile-radius` | length | IssueStack | no |  | Corner radius of the tile of the kind of work |
+| `issue-stack-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work in the head of an issue card |
+| `draft-review-max-width` | length | DraftReviewCard | no |  | Widest a draft card grows; none fills its container |
+| `draft-review-header-padding` | other | DraftReviewCard | no |  | Padding of the header with the title, tag, value and subtitle |
+| `draft-review-title-font-size` | length | DraftReviewCard | no |  | Text size of the title and the value in the header |
+| `draft-review-title-line-height` | length | DraftReviewCard | no |  | Line height of the title and the value in the header |
+| `draft-review-body-bg` | color | DraftReviewCard | no |  | Fill behind the recipient row, the text and the receipt |
+| `draft-review-meta-padding` | other | DraftReviewCard | no |  | Padding of the row with the recipient and the attachment |
+| `draft-review-meta-gap` | length | DraftReviewCard | no |  | Gap between the recipient and the attachment in their row |
+| `draft-review-recipient-padding` | other | DraftReviewCard | no |  | Padding of the recipient button |
+| `draft-review-recipient-gap` | length | DraftReviewCard | no |  | Gap between the name, the address and the chevron in the recipient button |
+| `draft-review-file-gap` | length | DraftReviewCard | no |  | Gap between the clip, the file name and the remove button |
+| `draft-review-icon-size` | length | DraftReviewCard | no |  | Size of the chevron, the clip and the plus in the recipient row |
+| `draft-review-recipient-shadow` | shadow | DraftReviewCard | no |  | Ring of the recipient button |
+| `draft-review-menu-width` | length | DraftReviewCard | no |  | Width of the list of recipients |
+| `draft-review-check-color` | color | DraftReviewCard | no |  | Check next to the picked recipient in the list |
+| `draft-review-avatar-size` | length | DraftReviewCard | no |  | Size of the photo or initials in the list of recipients |
+| `draft-review-avatar-radius` | length | DraftReviewCard | no |  | Corner radius of the photo or initials in the list of recipients |
+| `draft-review-avatar-bg` | color | DraftReviewCard | no |  | Fill behind the initials in the list of recipients |
+| `draft-review-avatar-color` | color | DraftReviewCard | no |  | Colour of the initials; keep it at 4.5:1 on the avatar fill |
+| `draft-review-body-padding` | other | DraftReviewCard | no |  | Padding around the text of the draft |
+| `draft-review-link-color` | color | DraftReviewCard | no |  | Colour of the link after the text; keep it at 4.5:1 on the card |
+| `draft-review-link-decoration` | other | DraftReviewCard | no |  | Underline of the link after the text at rest, for example underline or none |
+| `draft-review-editor-bg` | color | DraftReviewCard | no |  | Fill of the field the text turns into while it is edited |
+| `draft-review-editor-shadow` | shadow | DraftReviewCard | no |  | Ring of the edit field |
+| `draft-review-editor-shadow-focus` | shadow | DraftReviewCard | no |  | Ring of the edit field while it has focus |
+| `draft-review-tune-padding` | other | DraftReviewCard | no |  | Padding of the row with the tones, the edit button and the shortcut hint |
+| `draft-review-receipt-padding` | other | DraftReviewCard | no |  | Padding of the one-line receipt after Send or Discard |
+| `draft-review-footer-height` | length | DraftReviewCard | no |  | Least height of the footer, so it keeps its size when the buttons leave after Send or Discard |
+| `draft-review-footer-padding` | other | DraftReviewCard | no |  | Padding of the footer with the author, the status and the buttons |
 | `tips-panel-max-width` | length | TipsPanel | no |  | Widest the card of a tips panel grows |
 | `tips-panel-head-padding` | length | TipsPanel | no |  | Padding of the head row with the title and the done counter of a tips panel |
 | `tips-panel-title-font-size` | length | TipsPanel | no |  | Font size of the title of a tips panel |
@@ -1385,6 +1439,36 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tips-panel-foot-padding` | length | TipsPanel | no |  | Padding of the foot row with the Close button of a tips panel |
 | `tips-panel-action-bg` | color | TipsPanel | no |  | Fill of the quiet action button of a tip, the one that is not primary |
 | `tips-panel-action-hover` | color | TipsPanel | no |  | Fill of the quiet action button of a tip under the pointer |
+| `recommendation-card-max-width` | length | RecommendationCard | no |  | Widest a recommendation card grows; none fills its container |
+| `recommendation-card-header-height` | length | RecommendationCard | no |  | Height of the header button with the icon, title and chevron |
+| `recommendation-card-header-padding` | other | RecommendationCard | no |  | Padding of the header button |
+| `recommendation-card-icon-color` | color | RecommendationCard | no |  | Colour of the icon before the title |
+| `recommendation-card-icon-fill` | color | RecommendationCard | no |  | Fill of the default sparkle: none draws it outlined, currentColor solid; icons passed through `icon` keep their own |
+| `recommendation-card-head-rule-display` | other | RecommendationCard | no |  | Display of the line under the header: block draws it, none drops it |
+| `recommendation-card-body-bg` | color | RecommendationCard | no |  | Fill behind the reason between the header and the footer |
+| `recommendation-card-body-padding` | other | RecommendationCard | no |  | Padding around the reason |
+| `recommendation-card-footer-padding` | other | RecommendationCard | no |  | Padding of the footer with the signal and the actions |
+| `recommendation-card-signal-color` | color | RecommendationCard | no |  | Filled bars of the signal in the footer; the Modern look uses the track, so the word carries the level |
+| `recommendation-card-signal-track` | color | RecommendationCard | no |  | Empty bars of the signal |
+| `recommendation-card-accepted-bg` | color | RecommendationCard | no |  | Fill of the accepted status in the footer; keep the success text at 4.5:1 on it |
+| `recommendation-card-accepted-padding` | other | RecommendationCard | no |  | Padding of the accepted status in the footer |
+| `recommendation-card-menu-width` | length | RecommendationCard | no |  | Width of the list of alternatives |
+| `recommendation-card-option-selected-bg` | color | RecommendationCard | no |  | Fill of the picked option in the list of alternatives |
+| `recommendation-card-option-selected-shadow` | shadow | RecommendationCard | no |  | Ring of the picked option in the list of alternatives |
+| `recommendation-card-check-display` | other | RecommendationCard | no |  | Display of the check before the picked option: inline-flex shows it, none leaves the fill and ring alone |
+| `recommendation-card-tag-bg` | color | RecommendationCard | no |  | Fill of the Recommended tag in the list of alternatives |
+| `recommendation-card-tag-color` | color | RecommendationCard | no |  | Text of the Recommended tag; keep it at 4.5:1 on the tag fill |
+| `recommendation-card-pill-height` | length | RecommendationCard | no |  | Height of the Alternative tag next to the title |
+| `recommendation-card-pill-font-size` | length | RecommendationCard | no |  | Text size of the Alternative tag next to the title |
+| `recommendation-card-pill-bg` | color | RecommendationCard | no |  | Fill of the Alternative tag next to the title |
+| `recommendation-card-pill-color` | color | RecommendationCard | no |  | Text of the Alternative tag; keep it at 4.5:1 on the tag fill in both schemes |
+| `recommendation-card-option-height` | length | RecommendationCard | no |  | Height of an option in the list of alternatives; touch screens keep 40px |
+| `recommendation-card-option-padding` | other | RecommendationCard | no |  | Padding of an option in the list of alternatives |
+| `recommendation-card-option-font-size` | length | RecommendationCard | no |  | Text size of an option in the list of alternatives |
+| `recommendation-card-option-line-height` | length | RecommendationCard | no |  | Line height of an option in the list of alternatives |
+| `recommendation-card-option-signal-color` | color | RecommendationCard | no |  | Filled signal bars of an option in the list of alternatives |
+| `recommendation-card-option-signal-strong` | color | RecommendationCard | no |  | Filled signal bars of an option with a strong signal (3) |
+| `recommendation-card-option-signal-weak` | color | RecommendationCard | no |  | Filled signal bars of an option with a weak or medium signal (1, 2) |
 | `rerank-list-bar-edge` | color | RerankList | no |  | Hairline edge of a similarity bar before the reranker scored the chunk, and of a left-out chunk |
 | `rerank-list-bar-edge-scored` | color | RerankList | no |  | Hairline edge of a relevance bar of a scored chunk that is not left out |
 | `rerank-list-bar-fill` | color | RerankList | no |  | Fill of a similarity bar before the reranker scored the chunk, and of a left-out chunk |

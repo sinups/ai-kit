@@ -43,6 +43,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "FeedbackForm",
       "RewindDialog",
       "PlanApproval",
+      "DraftReviewCard",
       "CommandChip",
       "ToolResultNotice",
       "MemoryNotice",
@@ -103,6 +104,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
     components: [
       "InputBar",
       "Suggestions",
+      "RecommendationCard",
       "PromptLibrary",
       "ModelPicker",
       "ModeSelector",
@@ -203,6 +205,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "TaskDetail",
       "AgentTree",
       "AgentFleet",
+      "IssueStack",
       "FanOutGrid",
       "HandoffTrail",
       "AgentLoop",
