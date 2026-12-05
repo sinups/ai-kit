@@ -159,7 +159,7 @@ const [active, setActive] = useState<string | null>("1213");
 - The runs are a single tab stop; the tip of the picked run is the chart's description and a polite live region, so each run is read as it is picked
 - How many runs went over is said in words, not only in color, and announced politely when it changes
 - The bars, the axis, the limit line and the legend repeat what the words say and are hidden from screen readers
-- Text keeps a contrast of at least 4.5:1 in both looks and schemes, the over-limit text included; only the zero on the axis and the dot in the Limit pill are decorative
+- Text keeps a contrast of at least 4.5:1 in both looks and schemes, the over-limit text and the zero on the axis included; only the dot in the Limit pill is decorative
 - Touch: a tap picks the nearest run, a second tap opens it; the whole slot of a run is its target and the chart is 56px tall. In forced colors the bars and keys keep their colors and the tile gets a border
 
 ### Motion

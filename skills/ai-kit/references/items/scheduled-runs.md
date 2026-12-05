@@ -28,7 +28,6 @@ Use ScheduledRuns to plan a week of work for agents that run in sessions with a 
 import { useState } from "react";
 import { ScheduledRuns, type ScheduledSlot, type ScheduledTask } from "@sinups/ai-kit";
 import { IconAsterisk, IconBrandGithub, IconBrandOpenai, IconFile, IconGitPullRequest } from "@tabler/icons-react";
-import { api } from "./api";
 
 const tasks: ScheduledTask[] = [
   {
@@ -52,7 +51,7 @@ const tasks: ScheduledTask[] = [
   { id: "api", title: "Public API reference", agent: "Codex", usage: 45, icon: <IconBrandOpenai /> },
 ];
 
-export function Week() {
+export function Week({ onBook }: { onBook: (taskId: string, to: ScheduledSlot) => void }) {
   const [placements, setPlacements] = useState<Record<string, ScheduledSlot>>({});
   return (
     <ScheduledRuns
@@ -68,7 +67,7 @@ export function Week() {
       ]}
       placements={placements}
       onPlacementsChange={setPlacements}
-      onPlace={(task, to) => api.book(task.id, to)}
+      onPlace={(task, to) => onBook(task.id, to)}
     />
   );
 }
@@ -76,7 +75,30 @@ export function Week() {
 
 ### Notes
 
-Use ScheduledRuns to plan a week of work for agents that run in sessions with a usage limit – coding agents with a 5-hour window, API quotas, rate-limited tools. Columns are `days`, rows are `sessions` (when each session starts), and every task takes `usage` – its share of one session's `limit`, 100 by default, so `40` reads as 40% of a session. A session holds at most `capacity` cards (2 by default) and as much usage as its limit; the bar at its foot shows how much is booked. Tasks with `at` are booked: they start in that session. The rest wait in the To schedule stack. In Auto (the default) the stack is sorted in at once: a task that fits one session waits for a session with room for all of it, a task over the limit is split across sessions from now on (no piece smaller than `minPiece`), numbered `1/2`, `2/2`. Manual leaves the stack for the person; switching back to Auto sorts in what is left. A person moves a card with the keyboard (Space, arrows, Space), with Move in its details and a Move here button on every session that takes it, or by dragging it with the mouse; a moved task becomes a hand placement and runs on into the next sessions with room if it does not fit. Sessions before `now` are over: they are dimmed, a line marks where the running one starts, their cards cannot move and nothing new goes there. While a card is held, sessions that take it light up and the others are striped; the aimed one that can't take it says why in a chip – Over, Full or No room. Tasks placed by Auto give way to a hand placement: a session that already holds `capacity` cards sorted in by Auto still takes a moved card, and the Auto tasks are sorted in again around it. Tasks that do not fit anywhere stay in the stack marked No room this week; a task without a usable `usage` (NaN) says it can't be scheduled. Agent toggles in the header fade the other agents' tasks (`activeAgent`, controlled or not). States: `loading` shows a placeholder week, no `tasks` an empty state, `error` with `onRetry` the error with Retry.
+Use ScheduledRuns to plan a week of work for agents that run in sessions with a usage limit – coding agents with a 5-hour window, API quotas, rate-limited tools. Columns are `days`, rows are `sessions` (when each session starts), and every task takes `usage` – its share of one session's `limit`, 100 by default, so `40` reads as 40% of a session. Tasks with `at` are booked into that session; the rest wait in the To schedule stack. Auto (the default) sorts the stack in at once, Manual leaves it to the person.
+
+### Scheduling rules
+
+- A session holds at most `capacity` cards (2 by default) and as much usage as its `limit`; the bar at its foot shows how much is booked.
+- A task that fits one session waits for a session with room for all of it.
+- A task over the limit is split across sessions from now on, no piece smaller than `minPiece`, numbered `1/2`, `2/2`.
+- Switching from Manual back to Auto sorts in what is left.
+- Sessions before `now` are over: dimmed, a line marks where the running one starts, their cards cannot move and nothing new goes there.
+- A hand placement wins over Auto: a session already holding `capacity` Auto cards still takes a moved card, and the Auto tasks are sorted in again around it. Booked (`at`) and other hand placements never give way.
+- Tasks that fit nowhere stay in the stack marked No room this week; `usage` NaN says Can't be scheduled.
+
+### Moving cards
+
+- Keyboard: Space picks a card up, arrows aim, Space or Enter drops, Escape puts it back.
+- Buttons: Move in the card's details turns every session that takes it into a Move here button.
+- Mouse: drag the card.
+- While a card is held, sessions that take it light up and the others get faint diagonal lines; the aimed one that can't take it says why in a chip under its cards – Over, Full or No room.
+- A moved task becomes a hand placement (`placements`, `onPlace`) and runs on into the next sessions with room if it does not fit.
+- Agent toggles in the header fade the other agents' tasks (`activeAgent`, controlled or not).
+
+### States
+
+`loading` shows a placeholder week; no `tasks` shows an empty state; `error` with `onRetry` shows the error with Retry; an empty stack says Everything's scheduled at its top; long titles and reasons end with an ellipsis and keep the full text in `title`.
 
 ### Data model
 
@@ -220,14 +242,14 @@ const [mode, setMode] = useState<ScheduledRunsMode>("manual");
 
 - A card that lands in a session – sorted in by Auto or moved by hand – rises 4px and fades in over 240ms on `--ae-ease`, one after another 40ms apart
 - Picking an agent fans its logo out of the overlap and slides its name open in 320ms
-- A session that takes the held card lights up with the accent, sessions that don't are striped, both in 150ms; the reason chip on an aimed blocked session fades in over 150ms
+- A session that takes the held card lights up with the accent, sessions that don't get faint diagonal lines, both in 150ms; the reason chip on an aimed blocked session fades in over 150ms
 - A pressed card scales to 98% in 120ms; details use the popover motion of the theme
 - Reduced motion: cards appear in place, the reason chip appears at once, the logos and the name switch at once; colors still change
 
 ### Responsive behavior
 
 - Fills its container; from 640px the stack sits left of the week
-- Under 640px of container the stack moves on top (about three cards tall, scrolls inside) and the week scrolls sideways; day columns keep at least 132px
+- Under 640px of container the stack moves on top (three and a half cards tall, so the cut card shows there is more, scrolls inside) and the week scrolls sideways; day columns keep at least 132px
 - Every session keeps its height for `capacity` cards, so the board does not jump when cards move
 - Long titles and descriptions end with …, the full text is in the title tooltip and in the details
 - Touch: cards are 60–64px tall, Move and Move here are full buttons, agent toggles get a 40px target; drag is mouse only

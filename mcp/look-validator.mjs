@@ -5340,6 +5340,11 @@ var NEW_SCHEDULE_COMPONENT_TOKENS = {
     kind: "shadow",
     description: "Edge or shadow of the chip that says why the aimed session cannot take the held card"
   },
+  "scheduled-runs-blocked-hatch": {
+    component: "ScheduledRuns",
+    kind: "color",
+    description: "Color of the thin diagonal lines on sessions that cannot take the held card"
+  },
   "scheduled-runs-count-bg": {
     component: "ScheduledRuns",
     kind: "color",
@@ -6468,7 +6473,7 @@ var NEW_ISSUES_COMPONENT_TOKENS = {
   "issue-stack-card-radius": {
     component: "IssueStack",
     kind: "length",
-    description: "Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack"
+    description: "Corner radius of an issue card, of its loading placeholder and of the focus ring of the stack; the strips of the cycle keep the tool radius"
   },
   "issue-stack-depth": {
     component: "IssueStack",
@@ -7457,7 +7462,12 @@ var NEW_LOOP_COMPONENT_TOKENS = {
   "agent-loop-never-color": {
     component: "AgentLoop",
     kind: "color",
-    description: "Colour of the dashed arc of a way back the run never took; keep it opaque"
+    description: "Colour of the arc of a way back the run never took; keep it opaque"
+  },
+  "agent-loop-never-style": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Border style of the arc of a way back the run never took: dashed in Default, solid in Modern"
   },
   "agent-loop-tool-gap": {
     component: "AgentLoop",

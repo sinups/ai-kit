@@ -154,7 +154,8 @@ Use RecommendationCard when the app or an agent has one best next step and wants
 - The card is a `section` named by its title; the header is a button with `aria-expanded` and `aria-controls` on the reason
 - The alternatives are a menu of radio items (`menuitemradio`, `aria-checked` on the picked one); each reads its name, the Recommended tag and its signal in words
 - The signal is written out next to the bars; the bars are decoration. In the list of alternatives Modern colours them by level – green when strong, amber when weak or medium, empty when there is none – and the word is there for screen readers
-- After Accept focus moves to Undo (to the accepted status when `withUndo` is off), after Undo back to Accept; both changes are announced in a polite live region – Full refresh accepted, Full refresh undone. With a controlled `acceptedId` the announcement and the focus move wait until `acceptedId` really changes, so a save that fails announces nothing
+- After Accept focus moves to Undo (to the accepted status when `withUndo` is off), after Undo back to Accept; both changes are announced in a polite live region – Full refresh accepted, Full refresh undone. With a controlled `acceptedId` the announcement and the focus move wait until `acceptedId` really changes, so a save that fails announces nothing. While `accepting` is on the accept button is disabled, so the focus waits on the card itself and comes back to Accept if the save fails
+- While `loading` the body is a status that reads `labels.loading` (Loading recommendation); the placeholders are hidden from screen readers
 - Text keeps a contrast of 4.5:1, including the accepted status and the tags; touch screens get 40px buttons and header; in forced colours the card gets a border and the picked option an outline
 
 ### Motion
@@ -162,7 +163,7 @@ Use RecommendationCard when the app or an agent has one best next step and wants
 - The reason folds and unfolds on its height (420ms on `--ae-ease`) and the chevron turns (360ms)
 - Picking an alternative swaps the reason in (swap, 220ms: opacity, 2px and a 2px blur); the Alternative tag appears without motion, so only one thing moves
 - The accepted status comes in from 4px below (in, 220ms); Undo brings the buttons back without motion
-- The menu grows from its button (theme); hover changes the header fill in 150ms, mouse only
+- The alternatives open upward from the start edge of the card, 8px in, whatever the place of the button; the menu grows in from the theme. Hover changes the header fill in 150ms, mouse only
 - Reduced motion turns the swap, the status and the chevron turn off; the reason folds at once
 
 ### Responsive behavior

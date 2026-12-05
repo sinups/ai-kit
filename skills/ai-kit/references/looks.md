@@ -1312,6 +1312,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
 | `scheduled-runs-aim-chip-radius` | length | ScheduledRuns | no |  | Corner radius of the chip that says why the aimed session cannot take the held card |
 | `scheduled-runs-aim-chip-shadow` | shadow | ScheduledRuns | no |  | Edge or shadow of the chip that says why the aimed session cannot take the held card |
+| `scheduled-runs-blocked-hatch` | color | ScheduledRuns | no |  | Color of the thin diagonal lines on sessions that cannot take the held card |
 | `scheduled-runs-count-bg` | color | ScheduledRuns | no |  | Background of the count chip in the To schedule head |
 | `scheduled-runs-count-color` | color | ScheduledRuns | no |  | Text color of the count chip in the To schedule head |
 | `scheduled-runs-stack-shadow` | shadow | ScheduledRuns | no |  | Inner edge of the To schedule stack |
@@ -1536,7 +1537,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `conflict-matrix-narrow-agent-width` | length | ConflictMatrix | no |  | Width of an agent column when the matrix is 440px wide or less of a conflict matrix |
 | `conflict-matrix-narrow-mark-width` | length | ConflictMatrix | no |  | Width of a bar when the matrix is 440px wide or less of a conflict matrix |
 | `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
-| `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
+| `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of its loading placeholder and of the focus ring of the stack; the strips of the cycle keep the tool radius |
 | `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
 | `issue-stack-foot-gap` | length | IssueStack | no |  | Space between the text of an issue card and its line of priority, users and agent |
 | `issue-stack-front-shadow` | shadow | IssueStack | no |  | Shadow of the issue card in front; the cards behind keep the card shadow |
@@ -1729,7 +1730,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-loop-hover-shadow` | shadow | AgentLoop | no |  | Shadow of a step card or a loop count under the mouse or with its card open |
 | `agent-loop-arc-width` | length | AgentLoop | no |  | Stroke width of the arcs drawn for every way the run went back |
 | `agent-loop-arc-color` | color | AgentLoop | no |  | Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross |
-| `agent-loop-never-color` | color | AgentLoop | no |  | Colour of the dashed arc of a way back the run never took; keep it opaque |
+| `agent-loop-never-color` | color | AgentLoop | no |  | Colour of the arc of a way back the run never took; keep it opaque |
+| `agent-loop-never-style` | other | AgentLoop | no |  | Border style of the arc of a way back the run never took: dashed in Default, solid in Modern |
 | `agent-loop-tool-gap` | length | AgentLoop | no |  | Space between the tool tiles of a step; a negative value overlaps them, for tiles with a ring of their own |
 | `agent-loop-lane-gap` | length | AgentLoop | no |  | Vertical space between two nested arcs under the row of steps |
 | `agent-loop-count-height` | length | AgentLoop | no |  | Height of the count chip on an arc |
