@@ -1310,6 +1310,40 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `agent-lanes-agent-gap` | length | AgentLanes | no |  | Space between the tile of an agent and its name in the column of agent lanes |
+| `agent-lanes-agent-padding` | length | AgentLanes | no |  | Padding of the name of an agent in the column of agent lanes |
+| `agent-lanes-avatar-size` | length | AgentLanes | no |  | Size of the tile or avatar of an agent in agent lanes |
+| `agent-lanes-axis-height` | length | AgentLanes | no |  | Height kept above the lanes for the time labels and the now mark |
+| `agent-lanes-block-height` | length | AgentLanes | no |  | Height of a task block in agent lanes |
+| `agent-lanes-block-min-width` | length | AgentLanes | no |  | Smallest width of a task block, so a task that just started can still be clicked |
+| `agent-lanes-block-padding` | length | AgentLanes | no |  | Padding of a task block in agent lanes |
+| `agent-lanes-body-padding-bottom` | length | AgentLanes | no |  | Space under the last lane of agent lanes |
+| `agent-lanes-body-padding-end` | length | AgentLanes | no |  | Space between the now edge of the lanes and the side of the card |
+| `agent-lanes-body-bg` | color | AgentLanes | no |  | Background of the lanes under the header of agent lanes |
+| `agent-lanes-curve-color` | color | AgentLanes | no |  | Color of the dashed hand-off curve between two task blocks |
+| `agent-lanes-done-bg` | color | AgentLanes | no |  | Background of a done or cancelled task block |
+| `agent-lanes-flag-bg` | color | AgentLanes | no |  | Background of the Needs you flag on a waiting task block |
+| `agent-lanes-flag-shadow` | shadow | AgentLanes | no |  | Ring or shadow of the Needs you flag on a waiting task block |
+| `agent-lanes-grid-color` | color | AgentLanes | no |  | Color of the vertical time lines behind the lanes |
+| `agent-lanes-grid-style` | other | AgentLanes | no |  | Line style of the vertical time lines behind the lanes: solid or dashed |
+| `agent-lanes-grid-width` | length | AgentLanes | no |  | Width of the vertical time lines behind the lanes |
+| `agent-lanes-header-font-size` | length | AgentLanes | no |  | Text size of the header of agent lanes |
+| `agent-lanes-header-gap` | length | AgentLanes | no |  | Space between the parts of the header of agent lanes |
+| `agent-lanes-header-height` | length | AgentLanes | no |  | Smallest height of the header of agent lanes |
+| `agent-lanes-header-line-height` | length | AgentLanes | no |  | Line height of the header of agent lanes |
+| `agent-lanes-header-padding` | length | AgentLanes | no |  | Padding of the header of agent lanes |
+| `agent-lanes-mark-color` | color | AgentLanes | no |  | Color of the mark before the heading of agent lanes |
+| `agent-lanes-names-width` | length | AgentLanes | no |  | Width of the column of agent names; under 520px of container it shrinks to the tiles |
+| `agent-lanes-now-bg` | color | AgentLanes | no |  | Background of the now mark at the right edge of the lanes |
+| `agent-lanes-now-color` | color | AgentLanes | no |  | Text color of the now mark at the right edge of the lanes |
+| `agent-lanes-radius` | length | AgentLanes | no |  | Corner radius of the card of agent lanes |
+| `agent-lanes-row-height` | length | AgentLanes | no |  | Height of the lane of one agent |
+| `agent-lanes-rule-color` | color | AgentLanes | no |  | Color of the line under each lane |
+| `agent-lanes-running-color` | color | AgentLanes | no |  | Text color of a running task block |
+| `agent-lanes-running-tint` | color | AgentLanes | no |  | Color a running task block and the running dot in the header are tinted with |
+| `agent-lanes-tick-color` | color | AgentLanes | no |  | Color of the time labels above the lanes |
+| `agent-lanes-tick-font-size` | length | AgentLanes | no |  | Text size of the time labels and the now mark above the lanes |
+| `agent-lanes-title-color` | color | AgentLanes | no |  | Color of the heading of agent lanes |
 | `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
 | `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
 | `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
