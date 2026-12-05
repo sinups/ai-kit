@@ -51,6 +51,7 @@ export function PreviewCodeTabs({
   useEffect(() => {
     if (!resetHotkey) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key !== "r" && event.key !== "R") return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
