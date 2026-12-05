@@ -1304,6 +1304,108 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `tool-activity-chart-axis-font-size` | length | ToolActivityChart | no |  | Font size of the day labels under the dot field |
+| `tool-activity-chart-plot-gap` | length | ToolActivityChart | no |  | Space between the dot field and the day labels |
+| `tool-activity-chart-plot-narrow-padding` | length | ToolActivityChart | no |  | Padding of the dot field column in a container up to 400px wide |
+| `tool-activity-chart-plot-padding` | length | ToolActivityChart | no |  | Padding of the column that holds the dot field and the day labels |
+| `tool-activity-chart-plot-radius` | length | ToolActivityChart | no |  | Corner radius of the dot field column, which its focus ring follows |
+| `tool-activity-chart-color-1` | color | ToolActivityChart | no |  | Color of the first tool's dots and of every ninth tool after it |
+| `tool-activity-chart-color-2` | color | ToolActivityChart | no |  | Color of the second tool's dots |
+| `tool-activity-chart-color-3` | color | ToolActivityChart | no |  | Color of the third tool's dots |
+| `tool-activity-chart-color-4` | color | ToolActivityChart | no |  | Color of the fourth tool's dots |
+| `tool-activity-chart-color-5` | color | ToolActivityChart | no |  | Color of the fifth tool's dots |
+| `tool-activity-chart-color-6` | color | ToolActivityChart | no |  | Color of the sixth tool's dots |
+| `tool-activity-chart-color-7` | color | ToolActivityChart | no |  | Color of the seventh tool's dots |
+| `tool-activity-chart-color-8` | color | ToolActivityChart | no |  | Color of the eighth tool's dots |
+| `tool-activity-chart-dot-narrow-size` | length | ToolActivityChart | no |  | Largest size of a dot in a container up to 400px wide |
+| `tool-activity-chart-dot-size` | length | ToolActivityChart | no |  | Largest size of a dot; dots shrink to fit many days or tools |
+| `tool-activity-chart-fade` | length | ToolActivityChart | no |  | Width of the fade that hides the oldest days at the left edge of the field; 0 shows them in full |
+| `tool-activity-chart-field-height` | length | ToolActivityChart | no |  | Height of the dot field with five or more tools |
+| `tool-activity-chart-focus-offset` | length | ToolActivityChart | no |  | Offset of the focus ring around the dot field; negative draws it inside |
+| `tool-activity-chart-frame-bg` | color | ToolActivityChart | no |  | Background of the frame that holds the header and the panel; transparent by default |
+| `tool-activity-chart-frame-padding` | length | ToolActivityChart | no |  | Space between the frame and the panel |
+| `tool-activity-chart-frame-radius` | length | ToolActivityChart | no |  | Corner radius of the frame |
+| `tool-activity-chart-frame-shadow` | shadow | ToolActivityChart | no |  | Shadow or inset line around the frame |
+| `tool-activity-chart-header-gap` | length | ToolActivityChart | no |  | Space between the icon, the heading and Open in the header |
+| `tool-activity-chart-header-height` | length | ToolActivityChart | no |  | Minimum height of the header |
+| `tool-activity-chart-header-padding` | length | ToolActivityChart | no |  | Padding of the header |
+| `tool-activity-chart-icon-color` | color | ToolActivityChart | no |  | Color of the mark before the heading |
+| `tool-activity-chart-icon-glyph-size` | length | ToolActivityChart | no |  | Size of the glyph inside the icon tile |
+| `tool-activity-chart-icon-radius` | length | ToolActivityChart | no |  | Corner radius of the tile before the heading |
+| `tool-activity-chart-icon-size` | length | ToolActivityChart | no |  | Size of the tile that holds the mark before the heading |
+| `tool-activity-chart-icon-stroke` | number | ToolActivityChart | no |  | Stroke width of the glyph inside the icon tile |
+| `tool-activity-chart-now-narrow-padding` | length | ToolActivityChart | no |  | Padding of the left column in a container up to 400px wide |
+| `tool-activity-chart-now-padding` | length | ToolActivityChart | no |  | Padding of the left column with today, the total and the summary |
+| `tool-activity-chart-off` | color | ToolActivityChart | no |  | Color of a dot on a day its tool was not used |
+| `tool-activity-chart-panel-bg` | color | ToolActivityChart | no |  | Background of the panel that holds the numbers and the dot field |
+| `tool-activity-chart-panel-gap` | length | ToolActivityChart | no |  | Space between the left column and the dot field |
+| `tool-activity-chart-panel-height` | length | ToolActivityChart | no |  | Minimum height of the panel |
+| `tool-activity-chart-panel-padding` | length | ToolActivityChart | no |  | Padding of the panel |
+| `tool-activity-chart-pill-bg` | color | ToolActivityChart | no |  | Background of the Today chip |
+| `tool-activity-chart-pill-color` | color | ToolActivityChart | no |  | Text color of the Today chip |
+| `tool-activity-chart-pill-gap` | length | ToolActivityChart | no |  | Space between the Today chip and the total |
+| `tool-activity-chart-pill-height` | length | ToolActivityChart | no |  | Minimum height of the Today chip |
+| `tool-activity-chart-pill-padding` | length | ToolActivityChart | no |  | Padding of the Today chip |
+| `tool-activity-chart-pill-radius` | length | ToolActivityChart | no |  | Corner radius of the Today chip |
+| `tool-activity-chart-pill-shadow` | shadow | ToolActivityChart | no |  | Shadow of the Today chip |
+| `tool-activity-chart-rule-display` | other | ToolActivityChart | no |  | Display of the line between the left column and the dot field: none hides it, block shows it |
+| `tool-activity-chart-title-color` | color | ToolActivityChart | no |  | Color of the heading |
+| `tool-activity-chart-title-font-size` | length | ToolActivityChart | no |  | Font size of the heading |
+| `tool-activity-chart-title-line-height` | length | ToolActivityChart | no |  | Line height of the heading |
+| `tool-activity-chart-today-color` | color | ToolActivityChart | no |  | Color of today's count in the Today chip; keep it at 4.5:1 against the panel |
+| `tool-activity-chart-total-font-size` | length | ToolActivityChart | no |  | Font size of the total |
+| `tool-activity-chart-total-letter-spacing` | length | ToolActivityChart | no |  | Letter spacing of the total |
+| `tool-activity-chart-total-line-height` | length | ToolActivityChart | no |  | Line height of the total |
+| `tool-activity-chart-total-narrow-font-size` | length | ToolActivityChart | no |  | Font size of the total in a container up to 400px wide |
+| `tool-activity-chart-total-narrow-line-height` | length | ToolActivityChart | no |  | Line height of the total in a container up to 400px wide |
+| `token-budget-axis-color` | color | TokenBudget | no |  | Color of the zero on the axis of a token budget; the limit on the axis takes the over-limit text color |
+| `token-budget-bar-alpha` | other | TokenBudget | no |  | Opacity of the model color in the bars of a token budget as a percentage; the picked run is always solid |
+| `token-budget-bar-width` | length | TokenBudget | no |  | Width of one bar of a token budget; bars get thinner when the runs do not fit |
+| `token-budget-chart-height` | length | TokenBudget | no |  | Height of the bar chart of a token budget |
+| `token-budget-color-1` | color | TokenBudget | no |  | Color of the bars and the legend key of the first model of a token budget |
+| `token-budget-color-2` | color | TokenBudget | no |  | Color of the second model of a token budget |
+| `token-budget-color-3` | color | TokenBudget | no |  | Color of the third model of a token budget |
+| `token-budget-color-4` | color | TokenBudget | no |  | Color of the fourth model of a token budget |
+| `token-budget-color-5` | color | TokenBudget | no |  | Color of the fifth model of a token budget; the sixth model starts again from the first color |
+| `token-budget-color-unknown` | color | TokenBudget | no |  | Color of the bars of runs without a known model in a token budget |
+| `token-budget-dim` | number | TokenBudget | no |  | Opacity of the bars that step back while another run of a token budget is picked |
+| `token-budget-fade-size` | length | TokenBudget | no |  | Width of the fade that lets the oldest runs of a token budget disappear at the start edge |
+| `token-budget-frame-bg` | color | TokenBudget | no |  | Background of the frame that holds the header and the panel of a token budget; transparent by default |
+| `token-budget-frame-padding` | length | TokenBudget | no |  | Space between the frame of a token budget and its panel |
+| `token-budget-frame-radius` | length | TokenBudget | no |  | Corner radius of the frame of a token budget |
+| `token-budget-frame-shadow` | shadow | TokenBudget | no |  | Shadow or inset line around the frame of a token budget |
+| `token-budget-header-gap` | length | TokenBudget | no |  | Space between the icon, the heading and Open in the header of a token budget |
+| `token-budget-header-height` | length | TokenBudget | no |  | Minimum height of the header of a token budget |
+| `token-budget-header-padding` | length | TokenBudget | no |  | Padding of the header of a token budget |
+| `token-budget-icon-color` | color | TokenBudget | no |  | Color of the mark before the heading of a token budget |
+| `token-budget-icon-glyph-size` | length | TokenBudget | no |  | Size of the glyph inside the icon tile of a token budget |
+| `token-budget-icon-radius` | length | TokenBudget | no |  | Corner radius of the tile before the heading of a token budget |
+| `token-budget-icon-size` | length | TokenBudget | no |  | Size of the tile that holds the mark before the heading of a token budget |
+| `token-budget-limit-alpha` | other | TokenBudget | no |  | Opacity of the limit line of a token budget as a percentage of the over-limit color |
+| `token-budget-over-color` | color | TokenBudget | no |  | Fill of the part of a bar above the limit and of the limit line of a token budget |
+| `token-budget-over-text` | color | TokenBudget | no |  | Color of the over-budget count, the limit number and Over by in a token budget; keep it at 4.5:1 on the panel |
+| `token-budget-panel-bg` | color | TokenBudget | no |  | Background of the panel with the average, the chart and the legend of a token budget |
+| `token-budget-panel-gap` | length | TokenBudget | no |  | Space between the top row, the chart and the legend of a token budget |
+| `token-budget-panel-height` | length | TokenBudget | no |  | Minimum height of the panel of a token budget, kept while loading and when empty |
+| `token-budget-panel-narrow-padding` | length | TokenBudget | no |  | Padding of the panel of a token budget in a container up to 420px wide |
+| `token-budget-panel-padding` | length | TokenBudget | no |  | Padding of the panel of a token budget |
+| `token-budget-pill-bg` | color | TokenBudget | no |  | Background of the Limit pill in the top row of a token budget |
+| `token-budget-pill-color` | color | TokenBudget | no |  | Color of the word Limit in the pill of a token budget |
+| `token-budget-pill-height` | length | TokenBudget | no |  | Height of the Limit pill of a token budget |
+| `token-budget-pill-radius` | length | TokenBudget | no |  | Corner radius of the Limit pill of a token budget |
+| `token-budget-pill-sep-color` | color | TokenBudget | no |  | Color of the dot between Limit and its number in the pill of a token budget |
+| `token-budget-pill-shadow` | shadow | TokenBudget | no |  | Shadow or ring of the Limit pill of a token budget |
+| `token-budget-tip-padding` | length | TokenBudget | no |  | Padding of the tip that shows the picked run of a token budget |
+| `token-budget-tip-radius` | length | TokenBudget | no |  | Corner radius of the tip that shows the picked run of a token budget |
+| `token-budget-title-color` | color | TokenBudget | no |  | Color of the heading of a token budget |
+| `token-budget-title-font-size` | length | TokenBudget | no |  | Font size of the heading of a token budget |
+| `token-budget-title-line-height` | length | TokenBudget | no |  | Line height of the heading of a token budget |
+| `token-budget-value-font-size` | length | TokenBudget | no |  | Font size of the average tokens per run of a token budget |
+| `token-budget-value-letter-spacing` | length | TokenBudget | no |  | Letter spacing of the average tokens per run of a token budget |
+| `token-budget-value-line-height` | length | TokenBudget | no |  | Line height of the average tokens per run of a token budget |
+| `token-budget-value-narrow-font-size` | length | TokenBudget | no |  | Font size of the average tokens per run in a container up to 420px wide |
+| `token-budget-value-narrow-line-height` | length | TokenBudget | no |  | Line height of the average tokens per run in a container up to 420px wide |
+| `token-budget-way-mask` | other | TokenBudget | no |  | Mask image that fades the ends of the line around the Limit pill of a token budget |
 | `time-split-color-1` | color | TimeSplit | no |  | Color of the first part of a time split: its ticks, legend square and line |
 | `time-split-color-2` | color | TimeSplit | no |  | Color of the second part of a time split |
 | `time-split-color-3` | color | TimeSplit | no |  | Color of the third part of a time split |

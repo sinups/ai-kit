@@ -1,0 +1,190 @@
+# TokenBudget
+
+Use TokenBudget as a dashboard tile that says how many tokens an agent's runs take against a per-run limit and which model burned them.
+
+- Page: https://sinups.github.io/ai-kit/docs/token-budget
+- Group: Settings
+- Import: `import { TokenBudget } from "@sinups/ai-kit";`
+
+### When to use
+
+- How many tokens an agent's runs take against a per-run limit – and which model burned them
+- A dashboard tile next to other agent cards such as `TimeSplit` and `UsagePanel`, live as new runs come in
+- Spotting the runs that blow the budget, to look at them one by one
+
+### When not to use
+
+- How full the context window of one run is – use `ContextUsage` or `ContextBreakdown`
+- Tokens and money over a day, a week or a month, by model, with limits that reset – use `UsagePanel`
+- Where an agent's time went – use `TimeSplit`; the steps of one run in time – use `TraceWaterfall`
+- The totals of one turn in the transcript – use `TurnSummary`
+
+### Usage
+
+```tsx
+"use client";
+
+import { TokenBudget, type TokenBudgetModel, type TokenBudgetRun } from "@sinups/ai-kit";
+
+const models: TokenBudgetModel[] = [
+  { id: "opus", name: "Opus 5.5" },
+  { id: "gpt", name: "GPT-5" },
+  { id: "gemini", name: "Gemini Pro" },
+  { id: "haiku", name: "Haiku 5.5" },
+];
+
+const runs: TokenBudgetRun[] = [
+  { id: "1201", tokens: 126_400, model: "opus" },
+  { id: "1202", tokens: 141_300, model: "opus" },
+  { id: "1203", tokens: 55_200, model: "haiku" },
+  { id: "1204", tokens: 371_000, model: "opus" },
+  { id: "1205", tokens: 153_900, model: "gpt" },
+];
+
+export function ResearchAgentTokens() {
+  return (
+    <div style={{ maxWidth: 500 }}>
+      <TokenBudget
+        runs={runs}
+        limit={250_000}
+        models={models}
+        title="Research agent tokens"
+        onOpen={() => openUsageReport()}
+      />
+    </div>
+  );
+}
+```
+
+### Notes
+
+Use TokenBudget as a dashboard tile that says how many tokens an agent's runs take against a per-run limit and which model burned them. The average tokens per run of the runs shown sits on top in large type, next to a Limit pill and a count in words: `1 over budget`, or `Within budget` when no run went over. Under it every run is one bar in its model's color, oldest on the left and the latest on the right; the part of a bar above `limit` is drawn in the warning color, a line marks the limit and its number sits on the axis. The scale follows the usual runs, not one outlier: it leaves room above the 90th percentile and the limit, so the limit sits at about 80% of the height, and a run past the top is cut off with a small break. A run is `{ id, tokens, model?, label? }`: `tokens` is a plain count, a negative or broken count leaves the run out, `model` is the id of one of `models`, and `label` names the run in the tip (`Run <id>` by default). A model is `{ id, name, color? }` – a `ModelOption` from the model picker fits as it is; colors go by the order of `models` (five colors, then they repeat) and `color` sets one. Without `models` the list is built from `run.model` in order of appearance. A run without a known model is gray. The legend shows up to four models; with more, the first three and `+n more`; keys that do not fit the line drop out of sight instead of squeezing. Only the latest `maxRuns` runs are shown (40 by default) – keep a recent stretch of 20–40 runs, not a whole history. Pointing at the chart, tapping it or walking it with the arrow keys picks a run: the other bars step back and a tip shows the run, its model, its tokens and how far it went over. The picked run is uncontrolled by default and controlled with `activeRun` and `onActiveRunChange`, so a runs table next to the tile can highlight the same run. `onRunClick` opens the picked run on a click, a second tap, Enter or Space. `onOpen` adds an Open button to the header. `formatTokens` formats every count (`184k`, `1.2M` by default) – with `labels` it turns the tile into credits or any other unit. `loading`, `error` with `onRetry` and no runs have their own states; every text goes through `labels`.
+
+### Examples
+
+#### Live: new runs come in on the right
+
+```tsx
+const [runs, setRuns] = useState<TokenBudgetRun[]>(initialRuns);
+useEffect(
+  () =>
+    agent.onRunFinished((run) =>
+      setRuns((list) => [...list, { id: run.id, tokens: run.usage.totalTokens, model: run.model }]),
+    ),
+  [],
+);
+
+<TokenBudget runs={runs} limit={250_000} models={models} title="Research agent tokens" onOpen={openReport} />
+```
+
+#### Picked run linked to a table
+
+```tsx
+const [active, setActive] = useState<string | null>("1213");
+
+<TokenBudget
+  runs={runs}
+  limit={250_000}
+  models={models}
+  activeRun={active}
+  onActiveRunChange={setActive}
+  onRunClick={(run) => openRun(run.id)}
+/>
+<YourRunsTable runs={runs} highlighted={active} onHover={setActive} />
+```
+
+#### Credits instead of tokens, every run within budget
+
+```tsx
+<TokenBudget
+  runs={creditRuns}
+  limit={40}
+  models={models}
+  title="Support agent credits"
+  formatTokens={(credits) => `${credits} cr`}
+  labels={{ title: "Credit budget", perRun: "avg / run", tokens: "Credits" }}
+/>
+```
+
+#### Narrow, 280px – a phone screen of 360px
+
+```tsx
+<div style={{ width: 280 }}>
+  <TokenBudget runs={runs} limit={250_000} models={models} title="Research agent tokens" onOpen={openReport} />
+</div>
+```
+
+#### Loading, no runs and error
+
+```tsx
+<TokenBudget runs={[]} limit={250_000} loading title="Research agent tokens" />
+<TokenBudget runs={[]} limit={250_000} title="New agent" />
+<TokenBudget runs={[]} limit={250_000} title="Research agent tokens" error="Could not load the runs of this agent." onRetry={reload} />
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| runs (required) | `TokenBudgetRun[]` |  | Runs, oldest first and the latest last; ids keep the bars in place as new runs come in |
+| limit (required) | `number` |  | Tokens per run to stay under: a line with its number on the axis, and the part of a bar above it in the warning color; without a positive number there is no limit |
+| models | `TokenBudgetModel[]` |  | Models of the runs, in the order of their colors and the legend; built from `run.model` when left out |
+| maxRuns | `number` |  | How many of the latest runs to show, 1–200, `40` by default |
+| title | `React.ReactNode` |  | Heading, `labels.title` by default |
+| icon | `React.ReactNode` |  | Mark on the tile before the heading, a database by default |
+| activeRun | `string \| null` |  | Id of the picked run, controlled; `null` picks none. Pointing, a tap or the arrow keys pick a run; leaving the chart, moving focus away or Escape report `null`, ignore it to keep a run pinned |
+| defaultActiveRun | `string \| null` |  | Id of the run picked at first, uncontrolled |
+| onActiveRunChange | `(id: string \| null) => void` |  | Called when the picked run changes |
+| onRunClick | `(run: TokenBudgetRun) => void` |  | Called with the picked run on a click, a second tap, Enter or Space |
+| onOpen | `() => void` |  | Shows Open on the top right and calls this when it is pressed |
+| formatTokens | `(tokens: number) => string` |  | Formats every count: `184k`, `1.2M` by default |
+| loading | `boolean` | `false` | Shows placeholders while the runs load |
+| error | `string` |  | Message shown instead of the chart when the runs could not be loaded |
+| onRetry | `() => void` |  | Adds Retry to `error` |
+| labels | `Partial<TokenBudgetLabels>` |  | Overrides of the default English labels |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Tab: Moves to Open and then into the runs, which are a single tab stop
+- ArrowLeft / ArrowRight: Walks the runs and shows each one's model, tokens and how far it went over; with no run picked ArrowLeft starts from the latest and ArrowRight from the oldest
+- Home / End: Jumps to the oldest and to the latest run
+- Enter / Space: Opens the picked run with `onRunClick`
+- Escape: Lets go of the picked run
+
+### Accessibility
+
+- The component is a `section` named by its heading; the chart is a group named in words: `Tokens per run, 26 runs, 1 over the limit – arrow keys show each one`
+- The runs are a single tab stop; the tip of the picked run is the chart's description and a polite live region, so each run is read as it is picked
+- How many runs went over is said in words, not only in color, and announced politely when it changes
+- The bars, the axis, the limit line and the legend repeat what the words say and are hidden from screen readers
+- Text keeps a contrast of at least 4.5:1 in both looks and schemes, the over-limit text included; only the zero on the axis and the dot in the Limit pill are decorative
+- Touch: a tap picks the nearest run, a second tap opens it; the whole slot of a run is its target and the chart is 56px tall. In forced colors the bars and keys keep their colors and the tile gets a border
+
+### Motion
+
+- Bars grow up from the base when the tile appears (300ms on `--ae-ease`, 8ms apart, at most 160ms of delay)
+- A new run comes in on the right and grows; the others glide to their new place in 320ms
+- When the scale changes, the bars, the limit line and its number glide to their new heights in 320ms
+- Picking a run fades the others back in 200ms; the tip appears in 160ms beside the run and stays inside the chart: it moves to the other side or slides in when it does not fit
+- With `prefers-reduced-motion` everything changes at once; only the fade of the other bars stays
+
+### Responsive behavior
+
+- Fills the width of its container and adapts to that width, not to the window
+- Below 420px of container width the Limit pill and its line step aside – the limit stays on the chart as a line and a number – the average gets smaller and the legend keys sit closer
+- Bars are 5px and get thinner when many runs share a narrow chart; past `maxRuns` only the latest runs are shown, and the oldest fade out at the left edge
+- The legend is one line: keys that do not fit drop out of sight, more than four models show three and `+n more`
+- In Modern the tile keeps the size of every agent chart card – a 48px header and a 150px panel – while loading and when empty too; an error replaces the panel with one error row and Retry
+
+### Notes for AI
+
+- Pass `runs` oldest first with the latest last and append each finished run from the real run event, not from a timer; keep the id of a run stable
+- Pass `tokens` as the plain total of a run (input plus output, or what your budget counts); the component averages, scales and counts the runs over `limit` by itself
+- Pass `models` in the order the colors should go – the model picker's `ModelOption[]` fits as it is – and set `run.model` to a model id; a run without a known model is drawn gray
+- Keep 20–40 recent runs; `maxRuns` (40) cuts older ones off – this tile is a recent stretch, not a history
+- Use `activeRun` and `onActiveRunChange` to highlight the same run in a table next to the tile, and `onRunClick` to open a run; `onOpen` only adds the Open button, the report it opens is yours. The kit has no runs table: `YourRunsTable` in the example is your own component
+- In controlled mode the chart reports `null` through `onActiveRunChange` when the pointer leaves it, focus moves on or Escape is pressed; to keep a run pinned, ignore that `null` instead of passing it back to `activeRun`
+- For credits or money set `formatTokens` and `labels` (`perRun`, `tokens`, `title`); for other languages set every text in `labels`
+- Colors are the component tokens `--ae-token-budget-color-1` … `-5` and `--ae-token-budget-color-unknown`; the part over the limit is `--ae-token-budget-over-color` and its text `--ae-token-budget-over-text`

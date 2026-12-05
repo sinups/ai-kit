@@ -1502,6 +1502,46 @@ export type {
   TimeSplitLayout,
   TimeSplitSlice,
 } from './TimeSplit/time-split';
+export { TokenBudget } from './TokenBudget/TokenBudget';
+export type { TokenBudgetProps } from './TokenBudget/TokenBudget';
+export {
+  DEFAULT_TOKEN_BUDGET_LABELS,
+  TOKEN_BUDGET_DEFAULT_MAX_RUNS,
+  TOKEN_BUDGET_MAX_RUNS,
+  layoutTokenBudget,
+  clampTokenBudgetMaxRuns,
+} from './TokenBudget/token-budget';
+export type {
+  TokenBudgetRun,
+  TokenBudgetModel,
+  TokenBudgetLabels,
+  TokenBudgetLayout,
+  TokenBudgetLayoutOptions,
+  TokenBudgetBar,
+  TokenBudgetLegendKey,
+  TokenBudgetTone,
+} from './TokenBudget/token-budget';
+export { ToolActivityChart } from './ToolActivityChart/ToolActivityChart';
+export type { ToolActivityChartProps } from './ToolActivityChart/ToolActivityChart';
+export {
+  DEFAULT_TOOL_ACTIVITY_CHART_LABELS,
+  TOOL_ACTIVITY_CHART_TONES,
+  layoutToolActivityChart,
+  toolActivityChartFromCalls,
+  defaultFormatToolActivityChartValue,
+  getToolActivityChartDayId,
+  getToolActivityChartLabelStep,
+} from './ToolActivityChart/tool-activity-chart';
+export type {
+  ToolActivityChartTool,
+  ToolActivityChartDay,
+  ToolActivityChartCell,
+  ToolActivityChartLabels,
+  ToolActivityChartDot,
+  ToolActivityChartLayout,
+  ToolActivityChartCall,
+  ToolActivityChartFromCallsOptions,
+} from './ToolActivityChart/tool-activity-chart';
 export { VoiceSession } from './voice/VoiceSession/VoiceSession';
 export type { VoiceSessionProps, VoiceSessionMic } from './voice/VoiceSession/VoiceSession';
 export {

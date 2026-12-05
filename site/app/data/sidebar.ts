@@ -218,6 +218,8 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "EffortSelector",
       "OutputStylePicker",
       "TimeSplit",
+      "ToolActivityChart",
+      "TokenBudget",
       "UsagePanel",
       "StatusPanel",
       "MemoryPanel",

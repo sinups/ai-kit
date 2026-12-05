@@ -228,6 +228,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | EffortSelector | `effort-selector` | EffortSelector picks the reasoning effort level with an extended thinking switch, as a segmented control, a select or a compact toolbar menu. |
 | OutputStylePicker | `output-style-picker` | OutputStylePicker lets users choose how the agent writes answers with radio cards showing a description and a sample answer. |
 | TimeSplit | `time-split` | Use TimeSplit as a dashboard tile that says where an agent's time went over a day, a week or a run. |
+| ToolActivityChart | `tool-activity-chart` | Use ToolActivityChart as a dashboard tile that says which tools an agent reached for, day by day, and how busy it was. |
+| TokenBudget | `token-budget` | Use TokenBudget as a dashboard tile that says how many tokens an agent's runs take against a per-run limit and which model burned them. |
 | UsagePanel | `usage-panel` | UsagePanel shows token and cost usage per period with plan limits, reset countdowns, usage by model and per day. |
 | StatusPanel | `status-panel` | StatusPanel summarizes the agent environment: version, model, account, working directory, MCP servers, memory files and context usage. |
 | MemoryPanel | `memory-panel` | Let the user read and edit the instruction files the agent loads as memory. |
