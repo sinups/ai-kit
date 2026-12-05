@@ -5671,6 +5671,16 @@ var NEW_RECAP_COMPONENT_TOKENS = {
     component: "RunRecap",
     kind: "length",
     description: "Line height of the recap heading, While you were away"
+  },
+  "run-recap-tile-resolved-bg": {
+    component: "RunRecap",
+    kind: "color",
+    description: "Background of the mark tile of a card the user has approved or retried, behind the green check"
+  },
+  "run-recap-tile-resolved-shadow": {
+    component: "RunRecap",
+    kind: "shadow",
+    description: "Shadow of the mark tile of a card the user has approved or retried"
   }
 };
 
@@ -5975,6 +5985,22 @@ var NEW_PROMPTS_COMPONENT_TOKENS = {
     "color",
     "Background of the variable field being typed in"
   ),
+  "prompt-library-field-touch-scale": token2(
+    "other",
+    "Font size of the sentence divided by 16px: on touch screens a variable field types at 16px, so the page does not zoom on focus, and is drawn at this scale to match the sentence"
+  ),
+  "prompt-library-use-disabled-bg": token2(
+    "color",
+    "Background of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme"
+  ),
+  "prompt-library-use-disabled-color": token2(
+    "color",
+    "Text color of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme"
+  ),
+  "prompt-library-use-disabled-opacity": token2(
+    "other",
+    "Opacity of Use prompt while variables are missing; 0.6 like every disabled Button of the theme"
+  ),
   "prompt-library-meter-display": token2(
     "other",
     'Display of the squares before "N of M filled"; `none` leaves only the words'
@@ -6055,6 +6081,16 @@ var NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     component: "VoiceSession",
     kind: "length",
     description: "Padding of the header row of a voice session"
+  },
+  "voice-session-header-height-coarse": {
+    component: "VoiceSession",
+    kind: "length",
+    description: "Minimum height of the header row of a voice session on touch screens, room for the 40px target of the settings icon"
+  },
+  "voice-session-header-padding-coarse": {
+    component: "VoiceSession",
+    kind: "length",
+    description: "Padding of the header row of a voice session on touch screens, room for the 40px target of the settings icon"
   },
   "voice-session-header-font-size": {
     component: "VoiceSession",
@@ -6145,6 +6181,11 @@ var NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     component: "VoiceSession",
     kind: "length",
     description: "Top offset of the budget badge next to the voice to voice number"
+  },
+  "voice-session-legend-columns": {
+    component: "VoiceSession",
+    kind: "other",
+    description: "CSS grid-template-columns of the latency legend of a voice session wider than 380px; equal columns put each value at the end of its column"
   },
   "voice-session-legend-gap": {
     component: "VoiceSession",

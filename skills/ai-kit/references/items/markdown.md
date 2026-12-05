@@ -69,7 +69,12 @@ const content = [
 #### Streaming answer
 
 ```tsx
-function Answer({ stream }: { stream: AsyncIterable<string> }) {
+"use client";
+
+import { useEffect, useState } from "react";
+import { Markdown } from "@sinups/ai-kit";
+
+export function Answer({ stream }: { stream: AsyncIterable<string> }) {
   const [content, setContent] = useState("");
   const [streaming, setStreaming] = useState(true);
 

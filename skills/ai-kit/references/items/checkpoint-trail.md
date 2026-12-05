@@ -32,10 +32,10 @@ import { CheckpointTrail, ConfirmDialog, type Checkpoint } from "@sinups/ai-kit"
 import { IconBrandGithub, IconBrandNotion, IconBrandSlack } from "@tabler/icons-react";
 
 const checkpoints: Checkpoint[] = [
-  { id: "brief", title: "Read the brief", icon: <IconBrandSlack style={{ color: "var(--mantine-color-grape-6)" }} />, at: 9_000 },
-  { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 30_000, files: 4, cost: 0.06 },
-  { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion style={{ color: "var(--ae-fg)" }} />, at: 47_000, files: 1, cost: 0.04 },
-  { id: "tests", title: "Tests failing – 4 of 12", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 88_000, status: "stopped" },
+  { id: "brief", title: "Read the brief", icon: <IconBrandSlack color="var(--mantine-color-grape-6)" />, at: 9_000 },
+  { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub color="var(--ae-fg)" />, at: 30_000, files: 4, cost: 0.06 },
+  { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion color="var(--ae-fg)" />, at: 47_000, files: 1, cost: 0.04 },
+  { id: "tests", title: "Tests failing – 4 of 12", icon: <IconBrandGithub color="var(--ae-fg)" />, at: 88_000, status: "stopped" },
   { id: "elements", title: "Switched to Stripe Elements", parentId: "scaffold", at: 126_000, files: 3 },
 ];
 
@@ -70,15 +70,15 @@ Use CheckpointTrail to keep the saved states of an agent run in view: every `Che
 ```tsx
 <CheckpointTrail
   checkpoints={[
-    { id: "brief", title: "Read the brief", icon: <IconBrandSlack style={{ color: "var(--mantine-color-grape-6)" }} />, at: 9_000 },
-    { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 30_000, files: 4 },
-    { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion style={{ color: "var(--ae-fg)" }} />, at: 47_000, files: 1 },
-    { id: "table", title: "Built the pricing table", icon: <IconBrandFigma style={{ color: "var(--mantine-color-orange-6)" }} />, at: 81_000, files: 3 },
-    { id: "checkout", title: "Added Stripe checkout", icon: <IconBrandStripe style={{ color: "var(--mantine-color-indigo-6)" }} />, at: 122_000, files: 5 },
-    { id: "failing", title: "Tests failing – 4 of 12", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 148_000, status: "stopped" },
-    { id: "elements", title: "Switched to Stripe Elements", parentId: "scaffold", icon: <IconBrandStripe style={{ color: "var(--mantine-color-indigo-6)" }} />, at: 186_000, files: 3 },
-    { id: "pass", title: "Tests pass – 12 of 12", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 210_000 },
-    { id: "pr", title: "Opened the pull request", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 221_000, files: 1, status: "failed" },
+    { id: "brief", title: "Read the brief", icon: <IconBrandSlack color="var(--mantine-color-grape-6)" />, at: 9_000 },
+    { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub color="var(--ae-fg)" />, at: 30_000, files: 4 },
+    { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion color="var(--ae-fg)" />, at: 47_000, files: 1 },
+    { id: "table", title: "Built the pricing table", icon: <IconBrandFigma color="var(--mantine-color-orange-6)" />, at: 81_000, files: 3 },
+    { id: "checkout", title: "Added Stripe checkout", icon: <IconBrandStripe color="var(--mantine-color-indigo-6)" />, at: 122_000, files: 5 },
+    { id: "failing", title: "Tests failing – 4 of 12", icon: <IconBrandGithub color="var(--ae-fg)" />, at: 148_000, status: "stopped" },
+    { id: "elements", title: "Switched to Stripe Elements", parentId: "scaffold", icon: <IconBrandStripe color="var(--mantine-color-indigo-6)" />, at: 186_000, files: 3 },
+    { id: "pass", title: "Tests pass – 12 of 12", icon: <IconBrandGithub color="var(--ae-fg)" />, at: 210_000 },
+    { id: "pr", title: "Opened the pull request", icon: <IconBrandGithub color="var(--ae-fg)" />, at: 221_000, files: 1, status: "failed" },
   ]}
   task="Ship the pricing page"
   onRewind={(checkpoint) => openRewind(checkpoint)}
@@ -200,7 +200,7 @@ const [pending, setPending] = useState<Checkpoint | null>(null);
 - Never remove checkpoints after a rewind: add the new one with the rewound-to checkpoint as `parentId`; the attempt left behind stays and fades by itself
 - Mark the checkpoint the agent was working toward when the rewind happened as `status: "stopped"`; mark a step in progress as `running` and set it to `done` or `failed` from the real event, not from a timer
 - Lanes come from parent links alone: the first child keeps its parent's lane, every later child opens a new attempt; leave `parentId` out for a straight run
-- Set `at` in milliseconds since the start of the run, `files` to the number of files the step changed and `icon` to the logo of the tool or app the step used; the tile sets its size, so pass no `size`, and a colour on the icon (`style={{ color: "var(--mantine-color-grape-6)" }}` or a coloured `<img>`) is kept, as the brand colours of the examples show
+- Set `at` in milliseconds since the start of the run, `files` to the number of files the step changed and `icon` to the logo of the tool or app the step used; the tile sets its size, so pass no `size`, a full-colour logo (`<img>` or an SVG with its own fills) is kept as it is, and a one-colour glyph takes the `color` prop of the icon (`<IconBrandSlack color="var(--mantine-color-grape-6)" />`), never a static `style`
 - Use `onRewind` to open `RewindDialog` with `defaultMessageId={checkpoint.id}` (or your own confirmation) and only then rewind the agent and move `head`; without `onRewind` the trail is read-only
 - For a chat, build the checkpoints with `checkpointsFromRewindPoints(buildRewindPoints(messages))`; ids are the user message ids
 - Use `formatTime` (default `m:ss`, `h:mm:ss` past an hour) and `formatCost` (default US dollars) for other formats and `labels` for other languages; pass `labels.untitled` as the second argument of `checkpointsFromRewindPoints` too

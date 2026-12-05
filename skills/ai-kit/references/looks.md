@@ -1368,6 +1368,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `run-recap-radius` | length | RunRecap | no |  | Corner radius of the recap card |
 | `run-recap-title-font-size` | length | RunRecap | no |  | Text size of the recap heading, While you were away |
 | `run-recap-title-line-height` | length | RunRecap | no |  | Line height of the recap heading, While you were away |
+| `run-recap-tile-resolved-bg` | color | RunRecap | no |  | Background of the mark tile of a card the user has approved or retried, behind the green check |
+| `run-recap-tile-resolved-shadow` | shadow | RunRecap | no |  | Shadow of the mark tile of a card the user has approved or retried |
 | `checkpoint-trail-title-font-size` | length | CheckpointTrail | no |  | Text size of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-line-height` | length | CheckpointTrail | no |  | Line height of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-color` | color | CheckpointTrail | no |  | Text color of the title of a checkpoint trail |
@@ -1451,6 +1453,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `prompt-library-field-edge` | shadow | PromptLibrary | no |  | Inner edge of an empty variable field |
 | `prompt-library-field-filled-bg` | color | PromptLibrary | no |  | Background of a filled variable field |
 | `prompt-library-field-focus-bg` | color | PromptLibrary | no |  | Background of the variable field being typed in |
+| `prompt-library-field-touch-scale` | other | PromptLibrary | no |  | Font size of the sentence divided by 16px: on touch screens a variable field types at 16px, so the page does not zoom on focus, and is drawn at this scale to match the sentence |
+| `prompt-library-use-disabled-bg` | color | PromptLibrary | no |  | Background of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme |
+| `prompt-library-use-disabled-color` | color | PromptLibrary | no |  | Text color of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme |
+| `prompt-library-use-disabled-opacity` | other | PromptLibrary | no |  | Opacity of Use prompt while variables are missing; 0.6 like every disabled Button of the theme |
 | `prompt-library-meter-display` | other | PromptLibrary | no |  | Display of the squares before "N of M filled"; `none` leaves only the words |
 | `prompt-library-preview-bg` | color | PromptLibrary | no |  | Background of the assembled prompt |
 | `prompt-library-preview-edge` | shadow | PromptLibrary | no |  | Inner edge of the assembled prompt |
@@ -1471,6 +1477,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `voice-session-header-margin` | length | VoiceSession | no |  | Margin around the header row of a voice session |
 | `voice-session-header-margin-narrow` | length | VoiceSession | no |  | Margin around the header row of a voice session narrower than 380px |
 | `voice-session-header-padding` | length | VoiceSession | no |  | Padding of the header row of a voice session |
+| `voice-session-header-height-coarse` | length | VoiceSession | no |  | Minimum height of the header row of a voice session on touch screens, room for the 40px target of the settings icon |
+| `voice-session-header-padding-coarse` | length | VoiceSession | no |  | Padding of the header row of a voice session on touch screens, room for the 40px target of the settings icon |
 | `voice-session-header-font-size` | length | VoiceSession | no |  | Text size of the title and the topic of a voice session |
 | `voice-session-header-line-height` | length | VoiceSession | no |  | Line height of the title and the topic of a voice session |
 | `voice-session-header-rule-display` | other | VoiceSession | no |  | CSS display of the line under the header of a voice session; none hides it |
@@ -1489,6 +1497,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `voice-session-number-line-height` | length | VoiceSession | no |  | Line height of the voice to voice number of a voice session |
 | `voice-session-number-letter-spacing` | length | VoiceSession | no |  | Letter spacing of the voice to voice number of a voice session |
 | `voice-session-badge-offset` | length | VoiceSession | no |  | Top offset of the budget badge next to the voice to voice number |
+| `voice-session-legend-columns` | other | VoiceSession | no |  | CSS grid-template-columns of the latency legend of a voice session wider than 380px; equal columns put each value at the end of its column |
 | `voice-session-legend-gap` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session |
 | `voice-session-legend-gap-narrow` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session narrower than 380px |
 | `voice-session-legend-icon-gap` | length | VoiceSession | no |  | Gap between the stage icon and its name in the latency legend of a voice session |
