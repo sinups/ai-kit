@@ -95,6 +95,7 @@ export const AE_TOKENS = [
   'message-radius-inner',
   'message-radius-inner-offset',
   'muted',
+  'neutral-tint-fg',
   'notice-radius',
   'panel-header-height',
   'popover-bg',

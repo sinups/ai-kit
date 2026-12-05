@@ -121,6 +121,29 @@ describe.each(['default', 'modern'] as const)('theme/palette %s', (look) => {
   });
 });
 
+function neutralTintText(look: 'default' | 'modern', scheme: Scheme, under: string): string {
+  const own = [PALETTE[look][scheme], PALETTE.default[scheme]]
+    .map((palette) => palette.get('neutral-tint-fg'))
+    .find(Boolean);
+  return resolve(look, scheme, own && own !== 'initial' ? 'neutral-tint-fg' : 'fg-muted', under);
+}
+
+describe.each(['default', 'modern'] as const)('theme/palette %s gray tint', (look) => {
+  it.each(['light', 'dark'] as const)(
+    'keeps gray light Badge text and Avatar initials at 4.5:1 on their tint (%s)',
+    (scheme) => {
+      const card = resolve(look, scheme, 'tool-bg', PAGE[scheme]);
+      for (const name of SURFACES[look][scheme]) {
+        const surface = resolve(look, scheme, name, name === 'tool-bg' ? PAGE[scheme] : card);
+        const fg = tokenRgba(look, scheme, 'fg');
+        const tint = blend(`rgba(${fg.r}, ${fg.g}, ${fg.b}, ${fg.a * 0.08})`, surface);
+        const ratio = contrastRatio(neutralTintText(look, scheme, tint), tint);
+        expect({ name, ratio: ratio >= TEXT_CONTRAST }).toEqual({ name, ratio: true });
+      }
+    }
+  );
+});
+
 describe('theme/palette Modern dark surface', () => {
   it('raises the card surface above the page, as a lit surface does in the dark', () => {
     const page = resolve('modern', 'dark', 'bg', PAGE.dark);

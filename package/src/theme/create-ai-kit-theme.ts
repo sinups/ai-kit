@@ -178,7 +178,8 @@ export const aiKitVariantColorResolver: VariantColorsResolver = (input) => {
             : tone === 'neutral'
               ? fgAlpha(8)
               : `color-mix(in srgb, ${text} 10%, transparent)`;
-      return result({ background: tint, hover: hoverMix(tint), color: text, border: none });
+      const color = tone === 'neutral' ? 'var(--ae-neutral-tint-fg, var(--ae-fg-muted))' : text;
+      return result({ background: tint, hover: hoverMix(tint), color, border: none });
     }
     case 'outline':
       return result({

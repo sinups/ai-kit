@@ -240,6 +240,7 @@
   --ae-fg: #1a1a1a;
   --ae-fg-muted: #666;
   --ae-fg-subtle: #6b6b6b;
+  --ae-neutral-tint-fg: #636363;
   --ae-border: rgb(0, 0, 0, 0.08);
   --ae-danger: #b52626;
   --ae-success: #217031;
@@ -294,6 +295,7 @@
   --ae-fg: var(--mantine-color-text);
   --ae-fg-muted: #a8a8a8;
   --ae-fg-subtle: #969696;
+  --ae-neutral-tint-fg: initial;
   --ae-border: var(--mantine-color-dark-5);
   --ae-danger: var(--mantine-color-red-text);
   --ae-success: var(--mantine-color-green-text);
@@ -543,6 +545,7 @@
     --ae-fg: rgb(0, 0, 0, 0.88);
     --ae-fg-muted: rgb(0, 0, 0, 0.61);
     --ae-fg-subtle: rgb(0, 0, 0, 0.56);
+    --ae-neutral-tint-fg: initial;
     --ae-input-placeholder: rgb(0, 0, 0, 0.36);
     --ae-border: rgb(0, 0, 0, 0.08);
     --ae-tool-border: rgb(0, 0, 0, 0.08);

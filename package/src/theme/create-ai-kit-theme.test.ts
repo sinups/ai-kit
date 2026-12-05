@@ -53,7 +53,7 @@ describe('theme/aiKitVariantColorResolver', () => {
   it('renders light as a soft tag tinted by tone and default as a ghost button', () => {
     expect(resolve('light', 'gray')).toMatchObject({
       background: 'color-mix(in srgb, var(--ae-fg) 8%, transparent)',
-      color: 'var(--ae-fg-muted)',
+      color: 'var(--ae-neutral-tint-fg, var(--ae-fg-muted))',
     });
     expect(resolve('light', 'teal').color).toBe('var(--mantine-color-teal-text)');
     expect(resolve('light', 'red').background).toBe('var(--ae-error-bg)');

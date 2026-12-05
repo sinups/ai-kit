@@ -70,6 +70,7 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Text", "fg", "text"),
           color("Muted", "fg-muted", "text"),
           color("Subtle", "fg-subtle", "text"),
+          color("On a gray tint", "neutral-tint-fg", "text"),
           color("Placeholder", "input-placeholder", "text"),
         ],
       },
