@@ -1130,6 +1130,25 @@ export {
   type IssueStackRefKind,
   type IssueStackVariant,
 } from './IssueStack/issue-stack';
+export { AgentLanes, type AgentLanesProps } from './AgentLanes/AgentLanes';
+export {
+  DEFAULT_AGENT_LANES_LABELS,
+  DEFAULT_AGENT_LANES_RANGE,
+  mergeAgentLanesLabels,
+  layoutLanes as layoutAgentLanes,
+  getLaneTicks as getAgentLaneTicks,
+  type AgentLane,
+  type AgentLaneTask,
+  type AgentLaneTaskStatus,
+  type AgentLaneState,
+  type AgentLaneDecision,
+  type AgentLaneBlock,
+  type AgentLaneRow,
+  type AgentLaneHandoff,
+  type AgentLanesLayout,
+  type AgentLanesLabels,
+  type AgentLanesLabelOverrides,
+} from './AgentLanes/agent-lanes';
 export { FanOutGrid } from './FanOutGrid/FanOutGrid';
 export type { FanOutGridProps } from './FanOutGrid/FanOutGrid';
 export {
