@@ -302,7 +302,7 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 | busy | `boolean` |  | Blocks navigation, cancel and the step content while the host is busy, for example saving a draft |
 | nonLinear | `boolean` |  | Allows jumping to any step and finishing from any step, every visible step is validated on finish |
 | scrollContent | `boolean` |  | Keeps the steps and the action buttons in place and scrolls only the step content; the parent must limit the height, as `WizardModal` does |
-| orientation | `'auto' \| 'horizontal' \| 'vertical'` |  | `auto` shows the step row when the wizard is at least 420px wide and a compact "Step 2 of 4" header otherwise; `vertical` lists the steps beside the content; `auto` by default |
+| orientation | `'auto' \| 'horizontal' \| 'vertical'` |  | `auto` shows the step row when the wizard is at least 420px wide and a compact "Step 2 of 4" header otherwise; `vertical` lists the steps beside the content and falls back to the compact header below 480px; `auto` by default |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 

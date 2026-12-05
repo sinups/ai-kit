@@ -267,6 +267,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `message-radius-inner` | length | radius | no |  | Corner radius of an image inside the user message bubble |
 | `message-radius-inner-offset` | length | radius | no |  | How much smaller the inner radius of a bubble is than the bubble radius |
 | `muted` | color | surface | yes |  | Quiet fill: attachment tiles, the drop zone and the disabled send button |
+| `neutral-tint-fg` | color | text | yes |  | Text and initials on a gray tint: light Badge, Avatar, ThemeIcon and buttons in gray; unset by default, where it is the muted text color. The Default look sets a shade that reads at 4.5:1 on the tint in light |
 | `notice-radius` | length | radius | no |  | Corner radius of notices: error cards, alerts and the agent status card; equals the tool radius in the Modern style |
 | `panel-header-height` | length | size | no |  | Height of the header shared by the chat, artifact, diff and task panels; unset by default, each panel falls back to 48px |
 | `popover-bg` | color | surface | yes |  | Surface of menus, popovers, comboboxes and modals inside AiKitProvider |
