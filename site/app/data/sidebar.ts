@@ -85,6 +85,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "ToolApprovalFooter",
       "ToolApprovalCard",
       "ApprovalQueue",
+      "DecisionInbox",
       "ReviewQueue",
       "ChangeLedger",
       "FindingsFeed",
@@ -101,6 +102,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
     components: [
       "InputBar",
       "Suggestions",
+      "PromptLibrary",
       "ModelPicker",
       "ModeSelector",
       "SendButton",
@@ -116,7 +118,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
   },
   {
     title: "Voice",
-    components: ["MicButton", "VoiceLevel", "SpeakingIndicator"],
+    components: ["VoiceSession", "MicButton", "VoiceLevel", "SpeakingIndicator"],
   },
   {
     title: "Primitives",
@@ -201,12 +203,13 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "TraceWaterfall",
       "ResearchProgress",
       "ParallelAttempts",
+      "CheckpointTrail",
       "TaskStatusPill",
       "TaskElapsed",
       "AgentMessage",
     ],
   },
-  { title: "Diff", components: ["DiffReview", "DiffTimeline", "DiffFileList", "DiffFileView", "DiffStats"] },
+  { title: "Diff", components: ["DiffReview", "DiffTimeline", "CommitTrail", "DiffFileList", "DiffFileView", "DiffStats"] },
   {
     title: "Settings",
     components: [

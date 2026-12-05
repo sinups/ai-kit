@@ -16,6 +16,7 @@ The form for one question the agent asks the user.
 - A question that comes from an agent tool call – use `QuestionTool`
 - Docking questions above the composer – pass `questionBar` to `InputBar`
 - A form generated from a JSON schema – use `ElicitationForm`
+- Several yes / no decisions that wait on a person – use `DecisionInbox`
 
 ### Usage
 

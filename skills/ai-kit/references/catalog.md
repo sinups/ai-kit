@@ -77,6 +77,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | ToolApprovalFooter | `tool-approval-footer` | ToolApprovalFooter asks the user to confirm a tool call, with approval scopes (once, session, always), a reason line, and rejection with feedback for the agent. |
 | ToolApprovalCard | `tool-approval-card` | Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. |
 | ApprovalQueue | `approval-queue` | Every approval request of one agent run in one block. |
+| DecisionInbox | `decision-inbox` | Decisions that wait on a person, in one card. |
 | ReviewQueue | `review-queue` | A workspace where a person signs off what agents produced, one item at a time. |
 | ChangeLedger | `change-ledger` | Use ChangeLedger to list what an agent changed outside the chat – a merged pull request, a deploy, a new price, a sent email – and to take those changes back one by one. |
 | FindingsFeed | `findings-feed` | Use FindingsFeed when several agents check one thing in parallel – a security review, a code audit, a test run, a data check – and people want to follow along without reading every step. |
@@ -93,6 +94,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | --- | --- | --- |
 | InputBar | `input-bar` | InputBar is the agent composer: multiline input, file attachments, suggestions, send/stop controls, and slot overrides. Hook it up to the Vercel AI SDK in one line. |
 | Suggestions | `suggestions` | Suggestions renders quick-action chips above the InputBar so users can kick off common agent flows like Write, Plan, Code, or Learn with one tap. |
+| PromptLibrary | `prompt-library` | Use PromptLibrary where people reuse the same prompts with a few words changed. |
 | ModelPicker | `model-picker` | ModelPicker is a standalone dropdown for switching between LLM models (Llama, Qwen, Mistral, or your own). Drop it into InputBar via leftActions, a header, or a settings sheet. |
 | ModeSelector | `mode-selector` | ModeSelector is a standalone toggle for agent modes (Agent, Plan, or your own set). Composable into InputBar via leftActions or used anywhere else. |
 | SendButton | `send-button` | SendButton toggles between send and stop states based on the agent status - ready, submitted, streaming - from the Vercel AI SDK. |
@@ -109,6 +111,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 
 | Component | Slug | What it is |
 | --- | --- | --- |
+| VoiceSession | `voice-session` | Use VoiceSession for one live voice call with an agent. |
 | MicButton | `mic-button` | Microphone button for the composer toolbar. |
 | VoiceLevel | `voice-level` | Bars that follow a sound level you pass in, for the microphone (`source="user"`) or for speech the app plays (`source="assistant"`). |
 | SpeakingIndicator | `speaking-indicator` | Shows that the assistant is speaking: the output level as `VoiceLevel` bars, the caption `labels.speaking` and, when `onStop` is set, a stop button. |
@@ -200,6 +203,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | TraceWaterfall | `trace-waterfall` | Use TraceWaterfall to show where the time and the money of one agent run went. |
 | ResearchProgress | `research-progress` | ResearchProgress shows a deep research run: the sources an agent finds, the report it writes section by section with citations, and live totals. |
 | ParallelAttempts | `parallel-attempts` | Use ParallelAttempts when an agent tries one task several ways at once – different models, prompts or approaches – and keeps the best result. |
+| CheckpointTrail | `checkpoint-trail` | Use CheckpointTrail to keep the saved states of an agent run in view: every `Checkpoint` is a row on a rail with a dot, its source on a small tile (`icon`, for example the logo of the tool the step used), its `title`, the number of changed `files` and the time since the start of the run (`at`, formatted by `formatTime` as `1:05`). |
 | TaskStatusPill | `task-status-pill` | TaskStatusPill is a compact background task indicator for a status bar, such as 2 running · 1 failed, that opens the task panel. |
 | TaskElapsed | `task-elapsed` | Small pieces of task metadata for your own task rows. |
 | AgentMessage | `agent-message` | Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. |
@@ -210,6 +214,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | --- | --- | --- |
 | DiffReview | `diff-review` | DiffReview reviews agent file changes: file list and diff side by side, j/k navigation, viewed marks and accept or reject per file or all. |
 | DiffTimeline | `diff-timeline` | DiffTimeline shows what a coding agent changed in a pull request, edit by edit: lines added and removed over time, a diff bar per file and every edit's diff on hover or with the arrow keys. |
+| CommitTrail | `commit-trail` | Use CommitTrail to show the history of one branch where people and agents both commit. |
 | DiffFileList | `diff-file-list` | DiffFileList lists changed files as a list or folder tree with status, line counts, viewed marks, decisions, search and a status filter. |
 | DiffFileView | `diff-file-view` | DiffFileView renders one file diff in unified or split layout with word highlights, collapsible unchanged lines and states for binary, deleted and renamed files. |
 | DiffStats | `diff-stats` | Building blocks of the diff file rows, exported for summaries outside DiffReview, such as a turn summary or a commit dialog. |

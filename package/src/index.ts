@@ -1412,6 +1412,85 @@ export type {
   ParallelAttemptStatus,
   ParallelAttemptsLabels,
 } from './ParallelAttempts/parallel-attempts';
+export { PromptLibrary } from './PromptLibrary/PromptLibrary';
+export type { PromptLibraryProps } from './PromptLibrary/PromptLibrary';
+export {
+  DEFAULT_PROMPT_LIBRARY_LABELS,
+  PROMPT_TONES,
+  categoryTones,
+  estimateTokens,
+  fillPrompt,
+  parsePrompt,
+  promptVariables,
+} from './PromptLibrary/prompt-library';
+export type {
+  PromptLibraryLabels,
+  PromptSegment,
+  PromptTemplate,
+  PromptValues,
+  PromptVariable,
+} from './PromptLibrary/prompt-library';
+export { CommitTrail } from './CommitTrail/CommitTrail';
+export type { CommitTrailProps } from './CommitTrail/CommitTrail';
+export {
+  COMMIT_KINDS,
+  COMMIT_KIND_COLORS,
+  DEFAULT_COMMIT_TRAIL_LABELS,
+  formatCommitAge,
+  parseCommitMessage,
+} from './CommitTrail/commit-trail';
+export type {
+  CommitAuthor,
+  CommitKind,
+  CommitKindMeta,
+  CommitKindName,
+  CommitMessagePart,
+  CommitTrailLabels,
+  TrailCommit,
+} from './CommitTrail/commit-trail';
+export { CheckpointTrail } from './CheckpointTrail/CheckpointTrail';
+export type { CheckpointTrailProps } from './CheckpointTrail/CheckpointTrail';
+export {
+  DEFAULT_CHECKPOINT_TRAIL_LABELS,
+  checkpointsFromRewindPoints,
+  layoutCheckpointTrail,
+} from './CheckpointTrail/checkpoint-trail';
+export type {
+  Checkpoint,
+  CheckpointStatus,
+  CheckpointTrailLabels,
+  CheckpointTrailLayout,
+  CheckpointTrailRow,
+} from './CheckpointTrail/checkpoint-trail';
+export { DecisionInbox, type DecisionInboxProps } from './decision-inbox/DecisionInbox';
+export {
+  DEFAULT_DECISION_INBOX_LABELS,
+  countOpenDecisions,
+  type DecisionInboxAnswer,
+  type DecisionInboxItem,
+  type DecisionInboxLabels,
+} from './decision-inbox/decision-inbox';
+export { VoiceSession } from './voice/VoiceSession/VoiceSession';
+export type { VoiceSessionProps, VoiceSessionMic } from './voice/VoiceSession/VoiceSession';
+export {
+  DEFAULT_VOICE_SESSION_LABELS,
+  formatVoiceMs,
+  formatVoiceNumber,
+  formatCallTime,
+} from './voice/VoiceSession/voice-session';
+export type {
+  VoiceSessionLabels,
+  VoiceSessionStatus,
+  VoiceSpeaker,
+  VoiceTurn,
+  VoiceLatency,
+  VoiceLatencyStage,
+  VoiceSessionLevels,
+  VoiceSessionAgent,
+  VoiceSessionPerson,
+  VoiceSessionSettingItem,
+  VoiceSessionSettingsSection,
+} from './voice/VoiceSession/voice-session';
 export type { LongTextThreshold, CollapsedText } from './UserMessage/long-text';
 export {
   DEFAULT_PASTED_TEXT_ATTACHMENT_LABELS,

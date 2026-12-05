@@ -18,6 +18,7 @@ Every approval request of one agent run in one block.
 - Approval under the card of a tool call – use `ToolApprovalFooter` through `ToolApprovalSlot`
 - Setting what an agent may do without asking – use `PermissionModeSelector` and the permission rules
 - Requests of many runs or agents in one place – a queue is one run; list the runs and open a queue per run
+- Several yes / no decisions that wait on a person – use `DecisionInbox`
 
 ### Usage
 

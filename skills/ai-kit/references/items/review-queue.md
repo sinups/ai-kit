@@ -157,6 +157,7 @@ const [items, setItems] = useState(initialItems);
 | --- | --- | --- | --- |
 | items | `ReviewQueueItem[]` | `EMPTY_ITEMS` | Everything waiting for a person; items decided here hide themselves, so keep ids stable |
 | title | `React.ReactNode` |  | Heading of the workspace, `labels.title` by default |
+| headingOrder | `2 \| 3 \| 4 \| 5` | `2` | Level of the heading; the title of the open item sits one level below, `2` by default |
 | reviewed | `number` | `0` | How many were reviewed before, for example today; the head counts on from here, `0` by default |
 | total | `number` |  | Total in the head, reviewed plus waiting by default |
 | now | `number` |  | Clock in epoch ms for the waiting times; the real clock, ticking every 10s, by default |
@@ -199,9 +200,9 @@ const [items, setItems] = useState(initialItems);
 
 ### Accessibility
 
-- The workspace is a region named by its title; the single keys work while the focus is anywhere inside and not in a text field, and every button carries `aria-keyshortcuts`
+- The workspace is a region named by its title, an `h2` by default (`headingOrder` changes it, the open item's title sits one level below); the single keys work while the focus is anywhere inside and not in a text field, and every button carries `aria-keyshortcuts`
 - The queue is a listbox; a row is read as its title, kind, risk, confidence and waiting time, and the open row is the selected option
-- A flagged span is a focusable mark named `<text> – the agent is unsure`; its note is the description, shown on hover, focus, tap and F
+- A flagged span is a focusable mark named `<text> – the agent is unsure`; its note is the description, shown on hover, focus, tap or click and F, and closed by Escape, by leaving the span or by a tap elsewhere
 - The reasons are a labelled group (`Why?`); Escape closes them and the focus returns to Approve
 - Decisions, skips and undos are announced politely with the new count: `Approved: Merge #511. 25 of 32 reviewed.`
 - When the row the focus was on leaves the queue, the focus moves to the next open row; a decision made from the footer keeps the focus on Approve
@@ -224,7 +225,8 @@ const [items, setItems] = useState(initialItems);
 
 ### Notes for AI
 
-- Pass every waiting item with a stable `id`; the component sorts, filters and hides what was decided here. Remove an item from `items` in `onDecide` only if you also add it back in `onUndo`
+- Pass every waiting item with a stable `id`; the component sorts, filters and hides what was decided here. Remove an item from `items` in `onDecide` only if you also add it back in `onUndo`; the decided row still fades out where it stood
+- A decided id stays hidden for the life of the component until Undo, even if `items` sends it again. To put a new version of the same thing back in the queue (for example a re-proposal after a rejection), give it a new `id`, or remount the component with a new `key`
 - `createdAt` is when the item started waiting (epoch ms), not when the agent run started; `now` is only for tests and fixed screenshots
 - For code, pass `files` as `FileChange` (`path`, `status`, `oldContent`, `newContent`, `language`); git diff output works once split into files. Put each worry in `flags` with the exact expression, not a whole line
 - For text, pass `body` as pieces and wrap only the spans the agent is genuinely unsure about as `{ text, note, source? }`; Edit works only on `body` and returns the edited text in `result.text`

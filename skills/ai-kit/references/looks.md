@@ -431,6 +431,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `warning` | color | status | yes | `bg` | Warning text, icons and stripes: rejected hooks, MCP warnings and validation notes |
 | `warning-bg` | color | status | yes |  | Fill of a warning card and of the warning alert |
 | `warning-border` | color | status | no |  | Border of a warning card |
+| `warning-mark` | color | status | yes |  | Color of a warning glyph that is not text, such as the waiting mark of a decision; the warning color when unset |
 | `diff-file-view-path-font` | font | DiffFileView | no |  | Font of the file path in the header of a file diff |
 | `diff-file-view-path-font-size` | length | DiffFileView | no |  | Text size of the file path in the header of a file diff |
 | `diff-stats-bar-gap` | length | DiffStats | no |  | Space between the added and the removed part of the bar of line counts |
@@ -1303,6 +1304,135 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `checkpoint-trail-title-font-size` | length | CheckpointTrail | no |  | Text size of the title and the task in the header of a checkpoint trail |
+| `checkpoint-trail-title-line-height` | length | CheckpointTrail | no |  | Line height of the title and the task in the header of a checkpoint trail |
+| `checkpoint-trail-title-color` | color | CheckpointTrail | no |  | Text color of the title of a checkpoint trail |
+| `checkpoint-trail-row-height` | length | CheckpointTrail | no |  | Height of a checkpoint row for a mouse; the rail scales with it, touch screens use 40px |
+| `checkpoint-trail-icon-size` | length | CheckpointTrail | no |  | Size of the tile that holds the source icon of a checkpoint |
+| `checkpoint-trail-icon-radius` | length | CheckpointTrail | no |  | Corner radius of the tile that holds the source icon of a checkpoint |
+| `checkpoint-trail-glyph-size` | length | CheckpointTrail | no |  | Size of the source icon inside its tile |
+| `checkpoint-trail-line-color` | color | CheckpointTrail | no |  | Opaque color of the rail and the dots on the way to the checkpoint the agent stands on |
+| `checkpoint-trail-head-color` | color | CheckpointTrail | no |  | Color of the dot of the checkpoint the agent stands on |
+| `checkpoint-trail-attempt-color` | color | CheckpointTrail | no |  | Text color of the chip that marks the first checkpoint of a new attempt |
+| `checkpoint-trail-behind-opacity` | number | CheckpointTrail | no |  | Opacity of the source icon of a checkpoint left behind by a rewind; its text stays readable |
+| `commit-trail-header-height` | length | CommitTrail | no |  | Smallest height of the header of a commit trail |
+| `commit-trail-header-padding` | length | CommitTrail | no |  | Padding of the header of a commit trail |
+| `commit-trail-header-gap` | length | CommitTrail | no |  | Space between the branch and the commit count in the header of a commit trail |
+| `commit-trail-header-rule-display` | other | CommitTrail | no |  | Display of the line under the header of a commit trail, none hides it |
+| `commit-trail-title-font-size` | length | CommitTrail | no |  | Text size of the branch title of a commit trail |
+| `commit-trail-title-line-height` | length | CommitTrail | no |  | Line height of the branch title of a commit trail |
+| `commit-trail-title-color` | color | CommitTrail | no |  | Text color of the branch title of a commit trail |
+| `commit-trail-chevron-color` | color | CommitTrail | no |  | Color of the chevron of the branch switcher of a commit trail |
+| `commit-trail-body-bg` | color | CommitTrail | no |  | Background of the list of commits under the header |
+| `commit-trail-empty-padding` | length | CommitTrail | no |  | Padding of the No commits yet line that takes the place of the list |
+| `commit-trail-list-padding` | length | CommitTrail | no |  | Padding around the commit rows of a commit trail |
+| `commit-trail-row-height` | length | CommitTrail | no |  | Height of a commit row of a commit trail |
+| `commit-trail-sub-height` | length | CommitTrail | no |  | Height of a row of a commit a merge brought in, inside a commit trail |
+| `commit-trail-row-padding` | length | CommitTrail | no |  | Side padding of a commit row of a commit trail |
+| `commit-trail-row-radius` | length | CommitTrail | no |  | Corner radius of the highlight behind a commit row of a commit trail |
+| `commit-trail-marker-gap` | length | CommitTrail | no |  | Space between the marker on the trail and the commit message |
+| `commit-trail-line-width` | length | CommitTrail | no |  | Width of the trail line between commit markers |
+| `commit-trail-line-color` | color | CommitTrail | no |  | Color of the trail line, the branch line of a merge and its commit dots |
+| `commit-trail-line-idle` | color | CommitTrail | no |  | Color of the trail line under a commit that is still being written |
+| `commit-trail-branch-offset` | length | CommitTrail | no |  | How far the branch line of an open merge bends away from the trail |
+| `commit-trail-marker-bg` | color | CommitTrail | no |  | Fill of the round marker of a landed commit |
+| `commit-trail-check-color` | color | CommitTrail | no |  | Color of the check in the marker of a landed commit |
+| `commit-trail-check-stroke` | number | CommitTrail | no |  | Stroke width of the check in the marker of a landed commit |
+| `commit-trail-pending-color` | color | CommitTrail | no |  | Color of the turning ring of a commit that is still being written |
+| `commit-trail-committing-color` | color | CommitTrail | no |  | Text color of the Committing label of a commit that is still being written |
+| `commit-trail-message-color` | color | CommitTrail | no |  | Text color of the message of a closed commit row |
+| `commit-trail-row-hover-bg` | color | CommitTrail | no |  | Background of a commit row under the mouse pointer |
+| `commit-trail-open-bg` | color | CommitTrail | no |  | Background of the row of the open commit |
+| `commit-trail-dim-opacity` | number | CommitTrail | no |  | Opacity of the markers and chip icons of the other rows while a commit is open |
+| `commit-trail-ref-padding` | length | CommitTrail | no |  | Padding of a file or branch chip in a commit message and of a release tag |
+| `commit-trail-ref-radius` | length | CommitTrail | no |  | Corner radius of a file or branch chip in a commit message |
+| `commit-trail-ref-bg` | color | CommitTrail | no |  | Background of a file or branch chip in a commit message |
+| `commit-trail-ref-edge` | color | CommitTrail | no |  | Color of the thin inner edge of a file or branch chip in a commit message |
+| `commit-trail-ref-font-size` | length | CommitTrail | no |  | Text size of a file or branch chip in a commit message |
+| `commit-trail-fold-opacity` | number | CommitTrail | no |  | Opacity of the fold chevron of a merge row at rest, before hover or focus |
+| `commit-trail-body-line-height` | length | CommitTrail | no |  | Line height of the body of the commit message in an open commit |
+| `decision-inbox-actions-gap` | length | DecisionInbox | no |  | Space between the two answer buttons of a decision |
+| `decision-inbox-actions-offset` | length | DecisionInbox | no |  | Space between the evidence line and the answer buttons of a decision |
+| `decision-inbox-detail-font-size` | length | DecisionInbox | no |  | Text size of the evidence line under the question of a decision |
+| `decision-inbox-detail-line-height` | length | DecisionInbox | no |  | Line height of the evidence line under the question of a decision |
+| `decision-inbox-glyph-size` | length | DecisionInbox | no |  | Size of the status mark in the heading and of the check in the confirmation |
+| `decision-inbox-head-gap` | length | DecisionInbox | no |  | Space between the status mark and the text of the decision inbox heading |
+| `decision-inbox-head-height` | length | DecisionInbox | no |  | Minimum height of the heading row with the count of open decisions |
+| `decision-inbox-inset` | length | DecisionInbox | no |  | Inline padding of the heading, the decisions and the empty line |
+| `decision-inbox-inset-narrow` | length | DecisionInbox | no |  | Inline padding of the decision inbox when it is 340px wide or narrower |
+| `decision-inbox-item-padding-bottom` | length | DecisionInbox | no |  | Space under the answer buttons of an open decision |
+| `decision-inbox-item-padding-top` | length | DecisionInbox | no |  | Space above the question of an open decision, and above and below a folded decision |
+| `decision-inbox-max-width` | length | DecisionInbox | no |  | Widest the decision inbox grows in its container |
+| `prompt-library-max-width` | length | PromptLibrary | no |  | Widest a prompt library grows inside its container |
+| `prompt-library-body-bg` | color | PromptLibrary | no |  | Background of the list and the template of a prompt library inside its card |
+| `prompt-library-footer-bg` | color | PromptLibrary | no |  | Background of the footer with the token estimate, Copy and Use |
+| `prompt-library-list-width` | length | PromptLibrary | no |  | Width of the list of templates when it stands next to the template |
+| `prompt-library-list-padding` | length | PromptLibrary | no |  | Padding around the list column |
+| `prompt-library-head-padding` | length | PromptLibrary | no |  | Padding of the row with the list title and count |
+| `prompt-library-title-font-size` | length | PromptLibrary | no |  | Text size of the list title |
+| `prompt-library-title-line-height` | length | PromptLibrary | no |  | Line height of the list title |
+| `prompt-library-title-color` | color | PromptLibrary | no |  | Text color of the list title |
+| `prompt-library-search-height` | length | PromptLibrary | no |  | Height of the search field over the list |
+| `prompt-library-search-gap` | length | PromptLibrary | no |  | Space between the list title and the search field |
+| `prompt-library-list-gap` | length | PromptLibrary | no |  | Space between the search field and the first template |
+| `prompt-library-option-height` | length | PromptLibrary | no |  | Height of a template row; touch screens keep at least 40px |
+| `prompt-library-option-padding` | length | PromptLibrary | no |  | Padding of a template row |
+| `prompt-library-option-hover-bg` | color | PromptLibrary | no |  | Background of a template row under the mouse pointer; the text darkens either way |
+| `prompt-library-tag-tint` | other | PromptLibrary | no |  | Share of the category colour in a tag, from 0% (neutral tag) to 100%; a template with its own tone always gets 100% |
+| `prompt-library-panel-padding` | length | PromptLibrary | no |  | Padding of the chosen template |
+| `prompt-library-sentence-gap` | length | PromptLibrary | no |  | Space between the template title and the sentence with the variable fields |
+| `prompt-library-field-radius` | length | PromptLibrary | no |  | Corner radius of a variable field in the sentence |
+| `prompt-library-field-bg` | color | PromptLibrary | no |  | Background of an empty variable field |
+| `prompt-library-field-edge` | shadow | PromptLibrary | no |  | Inner edge of an empty variable field |
+| `prompt-library-field-filled-bg` | color | PromptLibrary | no |  | Background of a filled variable field |
+| `prompt-library-field-focus-bg` | color | PromptLibrary | no |  | Background of the variable field being typed in |
+| `prompt-library-meter-display` | other | PromptLibrary | no |  | Display of the squares before "N of M filled"; `none` leaves only the words |
+| `prompt-library-preview-bg` | color | PromptLibrary | no |  | Background of the assembled prompt |
+| `prompt-library-preview-edge` | shadow | PromptLibrary | no |  | Inner edge of the assembled prompt |
+| `prompt-library-preview-radius` | length | PromptLibrary | no |  | Corner radius of the assembled prompt |
+| `prompt-library-hole-color` | color | PromptLibrary | no |  | Text color of a missing variable in the assembled prompt |
+| `prompt-library-footer-height` | length | PromptLibrary | no |  | Least height of the footer |
+| `prompt-library-footer-padding` | length | PromptLibrary | no |  | Padding of the footer |
+| `voice-session-agent-color` | color | VoiceSession | no |  | Color of the agent voice lane and of its pause marks in a voice session |
+| `voice-session-endpoint-color` | color | VoiceSession | no |  | Color of the endpoint stage in the latency bar and legend of a voice session |
+| `voice-session-transcribe-color` | color | VoiceSession | no |  | Color of the transcribe stage in the latency bar and legend of a voice session |
+| `voice-session-model-color` | color | VoiceSession | no |  | Color of the model stage in the latency bar and legend of a voice session |
+| `voice-session-voice-color` | color | VoiceSession | no |  | Color of the voice stage in the latency bar and legend of a voice session |
+| `voice-session-network-color` | color | VoiceSession | no |  | Color of the network stage in the latency bar and legend of a voice session |
+| `voice-session-speaker-width` | length | VoiceSession | no |  | Width of the speaker column of the transcript and the lanes of a voice session |
+| `voice-session-header-gap` | length | VoiceSession | no |  | Space between the agent mark, the title and the topic in the header of a voice session |
+| `voice-session-header-height` | length | VoiceSession | no |  | Minimum height of the header row of a voice session |
+| `voice-session-header-margin` | length | VoiceSession | no |  | Margin around the header row of a voice session |
+| `voice-session-header-margin-narrow` | length | VoiceSession | no |  | Margin around the header row of a voice session narrower than 380px |
+| `voice-session-header-padding` | length | VoiceSession | no |  | Padding of the header row of a voice session |
+| `voice-session-header-font-size` | length | VoiceSession | no |  | Text size of the title and the topic of a voice session |
+| `voice-session-header-line-height` | length | VoiceSession | no |  | Line height of the title and the topic of a voice session |
+| `voice-session-header-rule-display` | other | VoiceSession | no |  | CSS display of the line under the header of a voice session; none hides it |
+| `voice-session-panel-bg` | color | VoiceSession | no |  | Background of the turn and the latency panels of a voice session |
+| `voice-session-panel-gap` | length | VoiceSession | no |  | Space between the turn row, the transcript and the lanes of a voice session |
+| `voice-session-panel-padding` | length | VoiceSession | no |  | Padding of the turn panel of a voice session |
+| `voice-session-panel-padding-narrow` | length | VoiceSession | no |  | Padding of the turn panel of a voice session narrower than 380px |
+| `voice-session-panel-padding-x` | length | VoiceSession | no |  | Side padding of the connection error line of a voice session |
+| `voice-session-panel-padding-x-narrow` | length | VoiceSession | no |  | Side padding of the connection error line of a voice session narrower than 380px |
+| `voice-session-words-min-height` | length | VoiceSession | no |  | Minimum height of the transcript lines of a voice session, so the lanes do not move |
+| `voice-session-lanes-offset` | length | VoiceSession | no |  | Extra space above the voice lanes of a voice session |
+| `voice-session-latency-gap` | length | VoiceSession | no |  | Space between the latency number, the bar and the legend of a voice session |
+| `voice-session-latency-padding` | length | VoiceSession | no |  | Padding of the latency panel of a voice session |
+| `voice-session-latency-padding-narrow` | length | VoiceSession | no |  | Padding of the latency panel of a voice session narrower than 380px |
+| `voice-session-number-font-size` | length | VoiceSession | no |  | Text size of the voice to voice number of a voice session |
+| `voice-session-number-line-height` | length | VoiceSession | no |  | Line height of the voice to voice number of a voice session |
+| `voice-session-number-letter-spacing` | length | VoiceSession | no |  | Letter spacing of the voice to voice number of a voice session |
+| `voice-session-badge-offset` | length | VoiceSession | no |  | Top offset of the budget badge next to the voice to voice number |
+| `voice-session-legend-gap` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session |
+| `voice-session-legend-gap-narrow` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session narrower than 380px |
+| `voice-session-legend-icon-gap` | length | VoiceSession | no |  | Gap between the stage icon and its name in the latency legend of a voice session |
+| `voice-session-pause-font-size` | length | VoiceSession | no |  | Font size of the pause label between the voices on the lanes of a voice session |
+| `voice-session-pause-color` | color | VoiceSession | no |  | Text color of a finished pause label on the lanes of a voice session |
+| `voice-session-legend-offset` | length | VoiceSession | no |  | Extra space above the latency legend of a voice session |
+| `voice-session-footer-height` | length | VoiceSession | no |  | Minimum height of the footer with the call totals and actions of a voice session |
+| `voice-session-footer-height-narrow` | length | VoiceSession | no |  | Minimum height of the footer of a voice session narrower than 380px |
+| `voice-session-footer-padding` | length | VoiceSession | no |  | Padding of the footer with the call totals and actions of a voice session |
+| `voice-session-footer-padding-narrow` | length | VoiceSession | no |  | Padding of the footer of a voice session narrower than 380px |
 | `parallel-attempts-header-gap` | length | ParallelAttempts | no |  | Space between the header and the attempt cards of parallel attempts |
 | `parallel-attempts-mark-color` | color | ParallelAttempts | no |  | Color of the icon before the title of parallel attempts |
 | `parallel-attempts-title-font-size` | length | ParallelAttempts | no |  | Text size of the title, the task and the header row of parallel attempts |
@@ -1379,6 +1509,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-call-log-bar-radius` | length | ToolCallLog | no |  | Corner radius of a waterfall bar of a tool call log |
 | `tool-call-log-bar-fill` | other | ToolCallLog | no |  | Share of the call colour in the fill of a waterfall bar, a percentage |
 | `tool-call-log-bar-ring` | other | ToolCallLog | no |  | Share of the call colour in the hairline around a waterfall bar, a percentage; 0% hides it |
+| `tool-call-log-tool-color` | color | ToolCallLog | no |  | Colour of tool calls in the overview strip, the waterfall bars and the timing phases of a tool call log |
 | `tool-call-log-foot-height` | length | ToolCallLog | no |  | Minimum height of the footer with the totals of a tool call log |
 | `tool-call-log-foot-padding` | length | ToolCallLog | no |  | Padding of the footer with the totals of a tool call log |
 | `tool-call-log-tabs-line-color` | color | ToolCallLog | no |  | Colour of the line under the detail tabs of a tool call log; transparent hides it |
@@ -1430,6 +1561,14 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `trace-waterfall-slow-padding` | length | TraceWaterfall | no |  | Inline padding of the Slowest tag of a trace waterfall |
 | `trace-waterfall-slow-font-size` | length | TraceWaterfall | no |  | Text size of the Slowest tag of a trace waterfall |
 | `trace-waterfall-slow-letter-spacing` | length | TraceWaterfall | no |  | Letter spacing of the Slowest tag of a trace waterfall |
+| `trace-waterfall-bar-fill-dark` | other | TraceWaterfall | no |  | Share of the kind color in the fill of a span bar in the dark scheme, a percentage; the light value by default |
+| `trace-waterfall-bar-edge-dark` | other | TraceWaterfall | no |  | Share of the kind color in the hairline edge of a span bar in the dark scheme, a percentage; the light value by default |
+| `trace-waterfall-failed-mark-mix` | other | TraceWaterfall | no |  | Share of the danger color in the mark of a failed call on a folded bar of a trace waterfall, a percentage |
+| `trace-waterfall-failed-mark-base` | color | TraceWaterfall | no |  | Color the danger color is mixed into for the mark of a failed call on a folded bar; transparent by default, a surface makes it opaque |
+| `trace-waterfall-open-bg` | color | TraceWaterfall | no |  | Background of the row whose details are open in a trace waterfall |
+| `trace-waterfall-value-font-size` | length | TraceWaterfall | no |  | Text size of the duration and cost label of a span bar of a trace waterfall |
+| `trace-waterfall-value-line-height` | length | TraceWaterfall | no |  | Line height of the duration and cost label of a span bar of a trace waterfall |
+| `trace-waterfall-body-padding-end` | length | TraceWaterfall | no |  | Space under the last span row of a trace waterfall, where the tree guides stop |
 | `review-queue-actions-padding` | length | ReviewQueue | no |  | Padding of the review queue footer with Approve, Edit, Reject and Skip |
 | `review-queue-age-lift` | length | ReviewQueue | no |  | Space under the waiting time of a queue row; one line lifts it onto the title line |
 | `review-queue-ask-gap` | length | ReviewQueue | no |  | Space between the title and the Why line in the review queue detail |
@@ -1448,8 +1587,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `review-queue-height` | length | ReviewQueue | no |  | Height of the review queue workspace while the queue sits beside the item |
 | `review-queue-keys-display` | other | ReviewQueue | no |  | Display of the key hints inside the review queue buttons; none hides them |
 | `review-queue-list-padding` | length | ReviewQueue | no |  | Padding around the rows of the review queue |
-| `review-queue-note-padding` | length | ReviewQueue | no |  | Padding of the agent's note on a flagged span of the review queue |
+| `review-queue-note-padding` | length | ReviewQueue | no |  | Padding of the agent's note on a flagged span of the review queue, inside the 4px of the popover |
 | `review-queue-note-width` | length | ReviewQueue | no |  | Maximum width of the agent's note on a flagged span of the review queue |
+| `review-queue-quote-gap` | length | ReviewQueue | no |  | Space between the rule and the text of a text proposal in the review queue |
 | `review-queue-radius` | length | ReviewQueue | no |  | Corner radius of the review queue workspace |
 | `review-queue-rail-bg` | color | ReviewQueue | no |  | Background of the queue column of the review queue |
 | `review-queue-rail-head-bg` | color | ReviewQueue | no |  | Background of the filters above the rows of the review queue |
