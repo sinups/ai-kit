@@ -329,6 +329,52 @@ describe('ReviewQueue', () => {
     expect(flag).toHaveAccessibleDescription(/The playbook says 12 months/);
   });
 
+  it('opens the note of a closed flag on the first click and keeps it open on the next', async () => {
+    setup({ defaultSelectedId: 'redline' });
+    const flag = screen.getByLabelText('12 months – the agent is unsure');
+    expect(flag).not.toHaveAttribute('data-open');
+    await userEvent.click(flag);
+    expect(flag).toHaveAttribute('data-open', 'true');
+    await userEvent.click(flag);
+    expect(flag).toHaveAttribute('data-open', 'true');
+    fireEvent.keyDown(flag, { key: 'Escape' });
+    expect(flag).not.toHaveAttribute('data-open');
+  });
+
+  it('lets the decided row fade out even when the host drops it from items', () => {
+    jest.useFakeTimers();
+    try {
+      function Host() {
+        const [list, setList] = React.useState(items);
+        return (
+          <ReviewQueue
+            items={list}
+            now={NOW}
+            onDecide={(item) => setList((all) => all.filter((entry) => entry.id !== item.id))}
+          />
+        );
+      }
+      render(<Host />);
+      fireEvent.keyDown(screen.getByRole('region', { name: 'Review queue' }), { key: 'a' });
+      expect(rowNames()).toEqual(['merge', 'redline', 'refund', 'tag']);
+      expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-disabled', 'true');
+      act(() => {
+        jest.advanceTimersByTime(400);
+      });
+      expect(rowNames()).toEqual(['redline', 'refund', 'tag']);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('sets the heading level with headingOrder and puts the item title one below', () => {
+    setup({ headingOrder: 3 });
+    expect(screen.getByRole('heading', { level: 3, name: 'Review queue' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(
+      'Merge #511 – retries for webhook delivery'
+    );
+  });
+
   it('ignores single keys while typing and without shortcuts', () => {
     const onDecide = jest.fn();
     render(<ReviewQueue items={items} now={NOW} shortcuts={false} onDecide={onDecide} />);

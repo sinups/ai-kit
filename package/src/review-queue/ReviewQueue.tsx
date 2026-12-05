@@ -51,7 +51,7 @@ import {
   DEFAULT_REVIEW_QUEUE_SLA,
   bodyToText,
   countFilters,
-  describeRow,
+  describeRowStatus,
   getAgeLevel,
   matchesFilter,
   sortReviewItems,
@@ -70,6 +70,8 @@ export interface ReviewQueueProps {
   items?: ReviewQueueItem[];
   /** Heading of the workspace, `labels.title` by default */
   title?: React.ReactNode;
+  /** Level of the heading; the title of the open item sits one level below, `2` by default */
+  headingOrder?: 2 | 3 | 4 | 5;
   /** How many were reviewed before, for example today; the head counts on from here, `0` by default */
   reviewed?: number;
   /** Total in the head, reviewed plus waiting by default */
@@ -126,12 +128,16 @@ type Mode = 'idle' | 'edit' | 'reject';
 
 type Entry = { item: ReviewQueueItem; result: ReviewQueueResult };
 
+type Leaving = { item: ReviewQueueItem; decision: ReviewQueueDecision; index: number };
+
 const TYPING =
   'input:not([type="radio"]):not([type="checkbox"]), textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 const LEAVE_MS = 300;
 
 const EMPTY_ITEMS: ReviewQueueItem[] = [];
+
+const SUB_HEADING = { 2: 'h3', 3: 'h4', 4: 'h5', 5: 'h6' } as const;
 
 const RISK_STATUS = { high: 'error', medium: 'warning' } as const;
 
@@ -180,18 +186,20 @@ function FlagMark({
           onMouseLeave={() => onOpenChange(null)}
           onFocus={() => onOpenChange(flagKey)}
           onBlur={() => onOpenChange(null)}
-          onClick={() => onOpenChange(open ? null : flagKey)}
+          onClick={() => onOpenChange(flagKey)}
         >
           {flag.text}
         </Mark>
       </Popover.Target>
       <Popover.Dropdown id={noteId} role="tooltip" className={classes.note}>
-        <span className={classes.noteHead}>
-          <IconAlertTriangle size={12} className={classes.noteIcon} aria-hidden />
-          {labels.note}
+        <span className={classes.noteBody}>
+          <span className={classes.noteHead}>
+            <IconAlertTriangle size={12} className={classes.noteIcon} aria-hidden />
+            {labels.note}
+          </span>
+          <span className={classes.noteText}>{flag.note}</span>
+          {flag.source && <span className={classes.noteSource}>{flag.source}</span>}
         </span>
-        <span className={classes.noteText}>{flag.note}</span>
-        {flag.source && <span className={classes.noteSource}>{flag.source}</span>}
       </Popover.Dropdown>
     </Popover>
   );
@@ -245,12 +253,12 @@ function FileSection({
   );
 }
 
-function Keys({ keys, hidden }: { keys: string; hidden?: boolean }) {
+function Keys({ keys, hidden, slot }: { keys: string; hidden?: boolean; slot?: string }) {
   if (hidden) {
     return null;
   }
   return (
-    <span className={classes.keySlot} aria-hidden>
+    <span className={slot ?? classes.keySlot} aria-hidden>
       <ShortcutHint keys={keys} className={classes.keys} />
     </span>
   );
@@ -264,6 +272,7 @@ function Keys({ keys, hidden }: { keys: string; hidden?: boolean }) {
 export const ReviewQueue = memo(function ReviewQueue({
   items = EMPTY_ITEMS,
   title,
+  headingOrder = 2,
   reviewed = 0,
   total: totalProp,
   now: nowProp,
@@ -315,7 +324,7 @@ export const ReviewQueue = memo(function ReviewQueue({
     [history]
   );
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
-  const [leaving, setLeaving] = useState<Record<string, ReviewQueueDecision>>({});
+  const [leaving, setLeaving] = useState<Record<string, Leaving>>({});
   const [returnedId, setReturnedId] = useState<string | null>(null);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
@@ -343,6 +352,11 @@ export const ReviewQueue = memo(function ReviewQueue({
   const rows = sorted.filter((item) =>
     leaving[item.id] ? true : !decided.has(item.id) && matchesFilter(item, filter, lowConfidence)
   );
+  const present = new Set(sorted.map((item) => item.id));
+  Object.values(leaving)
+    .filter((entry) => !present.has(entry.item.id))
+    .sort((a, b) => a.index - b.index)
+    .forEach((entry) => rows.splice(Math.min(entry.index, rows.length), 0, entry.item));
   const current = visible.find((item) => item.id === chosen) ?? visible[0] ?? null;
   const currentId = current?.id ?? null;
 
@@ -424,9 +438,13 @@ export const ReviewQueue = memo(function ReviewQueue({
     const item = current;
     rememberFocus();
     const next = neighbour(item.id);
+    const index = Math.max(
+      rows.findIndex((row) => row.id === item.id),
+      0
+    );
     setHistory((list) => [...list, { item, result }]);
     if (!reduceMotion) {
-      setLeaving((map) => ({ ...map, [item.id]: result.decision }));
+      setLeaving((map) => ({ ...map, [item.id]: { item, decision: result.decision, index } }));
       clearTimeout(timers.current.get(item.id));
       timers.current.set(
         item.id,
@@ -606,7 +624,7 @@ export const ReviewQueue = memo(function ReviewQueue({
   const head = (
     <div className={classes.head}>
       <IconRosetteDiscountCheck size={16} className={classes.mark} aria-hidden />
-      <Text component="h2" id={headingId} className={classes.heading}>
+      <Text component={`h${headingOrder}`} id={headingId} className={classes.heading}>
         {title ?? labels.title}
       </Text>
       {!loading && !error && total > 0 && (
@@ -650,7 +668,7 @@ export const ReviewQueue = memo(function ReviewQueue({
             size="xs"
             className={classes.undo}
             leftSection={<IconArrowBackUp size={14} className={classes.icon} />}
-            rightSection={<Keys keys="Z" hidden={!shortcuts} />}
+            rightSection={<Keys keys="Z" hidden={!shortcuts} slot={classes.headKeySlot} />}
             aria-keyshortcuts={shortcuts ? 'Z Control+Z Meta+Z' : undefined}
             onClick={undo}
           >
@@ -690,7 +708,7 @@ export const ReviewQueue = memo(function ReviewQueue({
           className={classes.list}
           renderItem={(item, { selected }) => {
             const age = labels.age(now - item.createdAt);
-            const gone = leaving[item.id];
+            const gone = leaving[item.id]?.decision;
             return (
               <div
                 className={classes.leave}
@@ -718,9 +736,7 @@ export const ReviewQueue = memo(function ReviewQueue({
                             {labels.skipped}
                           </span>
                         )}
-                        <VisuallyHidden>
-                          , {describeRow(item, age, labels).slice(item.kind.length + 2)}
-                        </VisuallyHidden>
+                        <VisuallyHidden>, {describeRowStatus(item, age, labels)}</VisuallyHidden>
                       </>
                     }
                     descriptionLines={1}
@@ -828,7 +844,7 @@ export const ReviewQueue = memo(function ReviewQueue({
           </div>
         </div>
         <div className={classes.ask}>
-          <Text component="h3" className={classes.title}>
+          <Text component={SUB_HEADING[headingOrder]} className={classes.title}>
             {current.title}
           </Text>
           {current.reason && (

@@ -300,7 +300,15 @@ export function getFlags(item: ReviewQueueItem): ReviewQueueFlag[] {
 }
 
 export function describeRow(item: ReviewQueueItem, age: string, labels: ReviewQueueLabels): string {
-  const parts = [item.kind];
+  return `${item.kind}, ${describeRowStatus(item, age, labels)}`;
+}
+
+export function describeRowStatus(
+  item: ReviewQueueItem,
+  age: string,
+  labels: ReviewQueueLabels
+): string {
+  const parts: string[] = [];
   if (item.risk) {
     parts.push(labels.risk[item.risk].toLowerCase());
   }

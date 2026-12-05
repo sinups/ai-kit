@@ -350,7 +350,7 @@
 
 .quote {
   display: flex;
-  gap: var(--mantine-spacing-sm);
+  gap: var(--ae-review-queue-quote-gap, var(--mantine-spacing-sm));
   min-width: 0;
 }
 
@@ -401,12 +401,15 @@
   }
 }
 
-.note.note.note {
+.note {
+  max-width: min(var(--ae-review-queue-note-width, rem(300px)), calc(100vw - rem(32px)));
+}
+
+.noteBody {
   display: flex;
   flex-direction: column;
   gap: rem(2px);
-  max-width: min(var(--ae-review-queue-note-width, rem(300px)), calc(100vw - rem(32px)));
-  padding: var(--ae-review-queue-note-padding, var(--mantine-spacing-xs) var(--mantine-spacing-sm));
+  padding: var(--ae-review-queue-note-padding, rem(2px) rem(4px));
   font-size: var(--mantine-font-size-sm);
   line-height: var(--mantine-line-height-sm);
   color: var(--ae-fg);
@@ -610,6 +613,14 @@
   }
 }
 
+.headKeySlot {
+  display: inline-flex;
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
 .keys,
 .reasonKeys {
   --ae-shortcut-hint-key-color: currentColor;
@@ -679,6 +690,7 @@
 
 @container (max-width: 419.98px) {
   .keySlot,
+  .headKeySlot,
   .buttons .buttonSection[data-position='left'] {
     display: none;
   }
@@ -740,7 +752,8 @@
   --ae-review-queue-file-head-height: rem(36px);
   --ae-review-queue-file-head-padding: 0 rem(12px) 0 rem(16px);
   --ae-review-queue-diff-padding-y: rem(4px);
-  --ae-review-queue-note-padding: rem(10px) rem(12px);
+  --ae-review-queue-note-padding: rem(6px) rem(8px);
+  --ae-review-queue-quote-gap: rem(13px);
   --ae-review-queue-sources-gap: rem(14px);
   --ae-review-queue-actions-padding: rem(12px) rem(16px);
   --ae-review-queue-keys-display: none;

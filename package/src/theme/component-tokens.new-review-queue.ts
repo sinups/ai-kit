@@ -98,12 +98,18 @@ export const NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
   'review-queue-note-padding': {
     component: 'ReviewQueue',
     kind: 'length',
-    description: "Padding of the agent's note on a flagged span of the review queue",
+    description:
+      "Padding of the agent's note on a flagged span of the review queue, inside the 4px of the popover",
   },
   'review-queue-note-width': {
     component: 'ReviewQueue',
     kind: 'length',
     description: "Maximum width of the agent's note on a flagged span of the review queue",
+  },
+  'review-queue-quote-gap': {
+    component: 'ReviewQueue',
+    kind: 'length',
+    description: 'Space between the rule and the text of a text proposal in the review queue',
   },
   'review-queue-radius': {
     component: 'ReviewQueue',
