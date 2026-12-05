@@ -1179,7 +1179,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `model-picker-check-color` | color | ModelPicker | no |  | Color of the check of the selected model or mode |
 | `model-picker-muted-color` | color | ModelPicker | no |  | Color of the secondary text of the model picker: the button, versions, descriptions, column names and the footer |
 | `model-picker-row-pointed-bg` | color | ModelPicker | no |  | Background of the row of the model menu under the pointer or the keyboard focus; unset keeps the hover and selected backgrounds |
-| `model-picker-row-dim-opacity` | number | ModelPicker | no |  | Opacity of the other rows of the model menu while one row is under the pointer or the keyboard focus |
+| `model-picker-row-dim-opacity` | number | ModelPicker | no |  | Opacity of the tile, check and rating meters of the other rows of the model menu while one row is under the pointer or the keyboard focus; their text keeps full contrast |
 | `model-picker-segment-hover-color` | color | ModelPicker | no |  | Color of the filled rating segments of the row under the pointer or the keyboard focus |
 | `model-picker-segment-unpointed-color` | color | ModelPicker | no |  | Color of the filled rating segments of the selected model while another row is pointed |
 | `model-picker-segment-radius` | length | ModelPicker | no |  | Corner radius of a segment of the rating bars |
@@ -1549,7 +1549,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `findings-feed-row-radius` | length | FindingsFeed | no |  | Corner radius of the highlight behind an agent row and a finding of a findings feed |
 | `findings-feed-row-hover-bg` | color | FindingsFeed | no |  | Background of an agent row or a finding under the mouse pointer |
 | `findings-feed-row-selected-bg` | color | FindingsFeed | no |  | Background of the agent row whose findings the feed is filtered to |
-| `findings-feed-dim-opacity` | number | FindingsFeed | no |  | Opacity of the avatar, bar and counts of the other agent rows while the feed is filtered to one agent |
+| `findings-feed-dim-opacity` | number | FindingsFeed | no |  | Opacity of the bar and severity marks of the other agent rows while the feed is filtered to one agent; their text turns muted instead |
 | `findings-feed-name-line-height` | length | FindingsFeed | no |  | Line height of the agent name of an agent row |
 | `findings-feed-track-width` | length | FindingsFeed | no |  | Width of the progress bar of an agent row |
 | `findings-feed-fill-running` | color | FindingsFeed | no |  | Fill of the progress bar of an agent that is running |
@@ -2070,7 +2070,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hook-wizard-review-cell-padding` | length | HookWizard | no |  | Padding of the cells of the review of the hook wizard |
 | `hook-wizard-code-padding` | length | HookWizard | no |  | Padding around the command or prompt in the review of the hook wizard |
 | `hook-wizard-code-bg` | color | HookWizard | no |  | Background behind the command or prompt in the review of the hook wizard |
-| `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of a switched-off hook row in the hooks panel |
+| `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of the icon of a switched-off hook row in the hooks panel |
+| `hooks-panel-disabled-color` | color | HooksPanel | no |  | Text colour of the matcher or title of a switched-off hook row in the hooks panel |
 | `mcp-server-detail-tile-display` | other | McpServerDetail | no |  | Display of the transport tile next to the server name, none to hide it |
 | `mcp-server-detail-tile-icon-size` | length | McpServerDetail | no |  | Size of the transport glyph on the tile next to the server name |
 | `mcp-server-detail-icon-color` | color | McpServerDetail | no |  | Color of the transport glyph on the tile next to the server name and of the tool, resource and prompt row icons |
@@ -2306,13 +2307,32 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `generic-tool-padding-inline` | length | GenericTool | no |  | Inline padding of a generic tool row, 14px in Modern |
 | `generic-tool-bg` | color | GenericTool | no |  | Background of a generic tool row, transparent by default and the tool surface in Modern |
 | `generic-tool-shadow` | shadow | GenericTool | no |  | Shadow of a generic tool row, none by default and the card shadow in Modern |
+| `generic-tool-content-grow` | number | GenericTool | no |  | Whether the title, subtitle and status mark of a generic row fill its width, 1 in Modern puts the mark at the end |
+| `generic-tool-trail-display` | other | GenericTool | no |  | Display of the cluster of trailing content and status mark, contents by default and inline-flex in Modern |
+| `action-row-icon-color` | color | ActionRow | no |  | Color of the look-only tool icon of an action row |
+| `action-row-look-icon-display` | other | ActionRow | no |  | Display of the look-only tool icon of an action row, none by default and flex in Modern |
+| `action-row-status-mark-display` | other | ActionRow | no |  | Display of the spinner or check at the end of an action row, none by default and inline-flex in Modern |
+| `action-row-icon-size` | length | ActionRow | no |  | Side of the leading icon of an action row |
+| `action-row-gap` | length | ActionRow | no |  | Gap between the icon, label and status mark of an action row |
+| `action-row-content-grow` | number | ActionRow | no |  | Whether the label and status mark of an action row fill its width, 1 in Modern puts the mark at the end |
+| `action-row-min-height` | length | ActionRow | no |  | Minimum height of an action row, 44px in Modern where the row is a card |
+| `action-row-padding-inline` | length | ActionRow | no |  | Inline padding of an action row, 14px in Modern |
+| `action-row-bg` | color | ActionRow | no |  | Background of an action row, transparent by default and the tool surface in Modern |
+| `action-row-shadow` | shadow | ActionRow | no |  | Shadow of an action row, none by default and the card shadow in Modern |
 | `mcp-tool-row-icon-display` | other | McpTool | no |  | Display of the server icon before the title of an MCP row, none by default and flex in Modern |
 | `mcp-tool-row-icon-color` | color | McpTool | no |  | Color of the server icon before the title of an MCP row |
 | `mcp-tool-row-status-mark-display` | other | McpTool | no |  | Display of the status mark at the end of an MCP row, none by default and inline-flex in Modern |
 | `mcp-tool-row-icon-size` | length | McpTool | no |  | Side of the leading icon of an MCP row |
 | `mcp-tool-row-gap` | length | McpTool | no |  | Gap between the icon, label and detail of an MCP row |
 | `mcp-tool-row-min-height` | length | McpTool | no |  | Minimum height of an MCP row, 44px in Modern where the row is a card |
-| `mcp-tool-row-padding` | length | McpTool | no |  | Padding of an MCP row, 12px 14px in Modern |
+| `mcp-tool-row-padding-inline` | length | McpTool | no |  | Inline padding of the MCP row, 14px in Modern so the whole card is the button |
+| `mcp-tool-row-content-grow` | number | McpTool | no |  | Whether the label, detail and status mark of an MCP row fill its width, 1 in Modern puts the mark at the end |
+| `mcp-tool-row-row-grow` | number | McpTool | no |  | Whether the clickable row of an expandable MCP call fills the card width, 1 in Modern |
+| `mcp-tool-row-chevron-rotate` | other | McpTool | no |  | Extra rotation of the chevron of a closed MCP row, 90deg in Modern so it points down |
+| `mcp-tool-row-chevron-open-rotate` | other | McpTool | no |  | Extra rotation of the chevron of an open MCP row, 180deg in Modern so it points up |
+| `mcp-tool-row-body-inset` | length | McpTool | no |  | Inline inset of the arguments, output and result lines under an MCP row, 14px in Modern |
+| `mcp-tool-row-body-shadow` | shadow | McpTool | no |  | Shadow of the opened body of an MCP row, a hairline at its top in Modern |
+| `mcp-tool-row-trail-display` | other | McpTool | no |  | Display of the cluster of elapsed time and status mark, contents by default and inline-flex in Modern |
 | `mcp-tool-row-open-padding-bottom` | length | McpTool | no |  | Bottom padding of an MCP row that is open or shows result lines, 12px in Modern so the panel does not touch the card edge |
 | `mcp-tool-row-bg` | color | McpTool | no |  | Background of an MCP row, transparent by default and the tool surface in Modern |
 | `mcp-tool-row-shadow` | shadow | McpTool | no |  | Shadow of an MCP row, none by default and the card shadow in Modern |
@@ -2343,8 +2363,18 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `search-tool-icon-size` | length | SearchTool | no |  | Side of the leading icon of a search row |
 | `search-tool-gap` | length | SearchTool | no |  | Gap between the icon, label and detail of a search row |
 | `search-tool-min-height` | length | SearchTool | no |  | Minimum height of a search row, 44px in Modern where the row is a card |
-| `search-tool-padding` | length | SearchTool | no |  | Padding of a search row, 12px 14px in Modern |
-| `search-tool-open-padding-bottom` | length | SearchTool | no |  | Bottom padding of an open search row, 12px in Modern so the panel does not touch the card edge |
+| `search-tool-padding-inline` | length | SearchTool | no |  | Inline padding of the search row, 14px in Modern so the whole card is the button |
+| `search-tool-content-grow` | number | SearchTool | no |  | Whether the label, detail and status mark of a search row fill its width, 1 in Modern puts the mark at the end |
+| `search-tool-row-grow` | number | SearchTool | no |  | Whether the clickable row of a search card fills the card width, 1 in Modern |
+| `search-tool-chevron-rotate` | other | SearchTool | no |  | Extra rotation of the chevron of a closed search row, 90deg in Modern so it points down |
+| `search-tool-chevron-open-rotate` | other | SearchTool | no |  | Extra rotation of the chevron of an open search row, 180deg in Modern so it points up |
+| `search-tool-look-icon-display` | other | SearchTool | no |  | Display of the search icon drawn when no icon is passed, none by default and flex in Modern |
+| `search-tool-panel-padding` | length | SearchTool | no |  | Padding of the opened results panel, 4px at the top and sides in Modern |
+| `search-tool-panel-border` | other | SearchTool | no |  | Border of the opened results panel as a shorthand, 0 in Modern where it is part of the card |
+| `search-tool-panel-shadow` | shadow | SearchTool | no |  | Shadow of the opened results panel, a hairline at its top in Modern |
+| `search-tool-panel-radius` | length | SearchTool | no |  | Corner radius of the opened results panel, 0 in Modern |
+| `search-tool-panel-bg` | color | SearchTool | no |  | Background of the opened results panel, transparent in Modern |
+| `search-tool-open-padding-bottom` | length | SearchTool | no |  | Bottom padding of an open search card, 8px in Modern so the list does not touch the card edge |
 | `search-tool-bg` | color | SearchTool | no |  | Background of a search row, transparent by default and the tool surface in Modern |
 | `search-tool-shadow` | shadow | SearchTool | no |  | Shadow of a search row, none by default and the card shadow in Modern |
 | `shell-output-compact-log-bg` | color | ShellOutput | no |  | Fill of the log in the compact variant inside a parent card, `transparent` lets the card surface show through |
@@ -2357,6 +2387,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-row-base-content-grow` | number | ToolRowBase | no |  | Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge |
 | `tool-row-base-body-gap` | length | ToolRowBase | no |  | Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height |
 | `tool-row-base-body-offset` | length | ToolRowBase | no |  | Space above the opened body of an expandable tool row, inside the part that unfolds |
+| `tool-row-base-row-grow` | number | ToolRowBase | no |  | Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card |
+| `tool-row-base-chevron-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right |
+| `tool-row-base-chevron-open-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn |
 | `context-event-row-icon-color` | color | ContextEventRow | no |  | Color of the kind icon before the verb of a context event row |
 | `context-event-row-items-flow` | other | ContextEventRow | no |  | Flex flow of the expanded items of a context event row, a column or a wrapping row of chips |
 | `context-event-row-items-gap` | length | ContextEventRow | no |  | Space between the expanded items of a context event row |
@@ -2863,6 +2896,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `edit-tool-header-shadow` | shadow | EditTool | no |  | Shadow of the header of a file edit card, used to draw the line under it |
 | `edit-tool-stats-font-size` | length | EditTool | no |  | Font size of the added and removed line counts |
 | `edit-tool-title-color` | color | EditTool | no |  | Color of the file name in the header of a file edit card |
+| `edit-tool-title-weight` | number | EditTool | no |  | Font weight of the finished title of a file edit card, 500 in Modern like the other tool cards |
+| `edit-tool-header-gap` | length | EditTool | no |  | Space between the file icon and the title of a file edit card, 10px in Modern so titles share one column |
+| `edit-tool-icon-size` | length | EditTool | no |  | Size of the file type icon in the header of a file edit card, 16px in Modern |
 | `file-attachment-max-width` | length | FileAttachment | no |  | Widest a file chip grows before the name is cut |
 | `file-attachment-detail-font-size` | length | FileAttachment | no |  | Text size of the line under the file name: size, pasted lines or the upload error |
 | `file-attachment-detail-line-height` | length | FileAttachment | no |  | Line height of the line under the file name, also the height of the upload bar row |

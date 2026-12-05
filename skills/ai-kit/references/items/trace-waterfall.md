@@ -105,10 +105,11 @@ agent.on("span", (tree) => setRoot(tree));
 <TraceWaterfall root={root} startedAt={run.startedAt} />
 ```
 
-#### A finished run with a failed call
+#### A finished run with a failed and a cancelled call
 
 ```tsx
 <TraceWaterfall root={run} />
+// run.children[1].children[1] = { id: "frames", title: "Read pricing frames", kind: "tool", status: "cancelled", detail: "Figma", start: 12_500, end: 17_600 }
 ```
 
 #### Where the money went

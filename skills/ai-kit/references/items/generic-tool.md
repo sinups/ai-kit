@@ -22,13 +22,17 @@ GenericTool is the fallback renderer for any tool call - shows name, input JSON,
 
 ```tsx
 import { GenericTool } from "@sinups/ai-kit";
+import { IconDatabase } from "@tabler/icons-react";
 
-export function Example() {
+export function Example({ running, failed }: { running: boolean; failed: boolean }) {
   return (
     <GenericTool
-      title="Custom tool"
-      subtitle="Preview"
-      isPending={false}
+      icon={IconDatabase}
+      title={running ? "Fetching records" : "Fetched records"}
+      subtitle="db.orders"
+      isPending={running}
+      isError={failed}
+      lookStatusMark
     />
   );
 }
@@ -36,7 +40,7 @@ export function Example() {
 
 ### Notes
 
-Render a simple tool row for custom tools. Provide title/subtitle and control loading with isPending. icon lets you pass a custom icon component.
+One line for a tool call that has no card of its own: an optional `icon` component, a `title` that shimmers while `isPending`, a muted `subtitle` cut with an ellipsis, and `trailingContent` (for example `ToolActivity` with elapsed time) at the end. Write `title` for the current state yourself. `isError` turns the title red and heavier and sets `data-error`. `tone="quiet"` dims a row for a call that has not started. `lookIcon` and `lookStatusMark` are drawn only by a look with a leading icon column and status marks (Modern): there the row is a 44px card whose icon, title and right-edge status mark line up with the other tool cards; Default stays a plain line. The row is not interactive; for a row that opens use `ToolRowBase` with `expandable`.
 
 ### Examples
 
@@ -47,6 +51,7 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
   title="Custom tool"
   subtitle="Preview"
   isPending={false}
+  lookStatusMark
 />
 ```
 
@@ -56,18 +61,32 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 <GenericTool
   title="Fetching records"
   subtitle="db.orders"
-  isPending={true}
+  isPending
+  lookStatusMark
 />
 ```
 
-#### Compatibility flag
+#### Failed
 
 ```tsx
 <GenericTool
-  title="Webhook dispatch"
-  subtitle="events/git"
+  title="Write failed"
+  subtitle="permissions"
   isPending={false}
-  isError={true}
+  isError
+  lookStatusMark
+/>
+```
+
+#### Quiet, not started yet
+
+```tsx
+<GenericTool
+  title="Waiting for approval"
+  subtitle="Deploy"
+  isPending={false}
+  tone="quiet"
+  lookStatusMark
 />
 ```
 
@@ -101,12 +120,12 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 
 - The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis
 - Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card
-- Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow); Default keeps a plain line
+- Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow) with `trailingContent` and the status mark at its right edge; Default keeps a plain line
 - Modern: a row without `icon` still shows a leading icon (`lookIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-look-icon-display`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - `icon` shows in every look; `lookIcon` is drawn only when `icon` is missing and only by a look that turns the icon column on (Modern). Do pass `icon` when the icon carries meaning; do not pass `lookIcon` expecting it in Default
-- `lookStatusMark` adds a spinner, check or warning at the end of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone="quiet"`) never get one. `ToolRenderer` turns it on; `ToolGroup` and `SubagentTool` leave it off
+- `lookStatusMark` adds a spinner, check or warning at the right edge of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone="quiet"`) never get one. `ToolRenderer` and `SubagentTool` turn it on; `ToolGroup` turns it on once the group has finished
 - Write `title` in past tense for a finished call and present progressive while `isPending`; `subtitle` is cut with an ellipsis
