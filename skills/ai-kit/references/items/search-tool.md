@@ -44,7 +44,7 @@ export function Example() {
 
 ### Notes
 
-Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). A row with nothing to list does not open. `defaultOpen` starts it open.
+Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). The open panel always starts with `Searched for "…"` and the full query, because the pattern on the row is cut at 40 characters. A row with nothing to list does not open. `defaultOpen` starts it open. In Modern the row is a 44px card with a 16px icon and a status mark at the end of the row (spinner, check, or warning for a failed call).
 
 ### Examples
 
@@ -142,4 +142,6 @@ const altPart = {
 - The query is read from `part.input.query` or `part.input.pattern`
 - Results come from `part.output.results` as `{ source, title, date? }[]`; entries without a string `source` and `title` are dropped – pass `results` to map your own shape
 - For `tool-Grep` and `tool-Glob` the finished label and the pattern after it come from the tool registry; the label counts `output.numFiles`, or the length of `output.filenames` when it is missing, and the row opens into the paths of `output.filenames` – pass `files` to list your own
-- A repeated path in `files` or `output.filenames` is listed once; when the row carries a `detail` (Grep and Glob always do), the panel drops its `Searched for` header so the pattern is not shown twice
+- A repeated path in `files` or `output.filenames` is listed once
+- The row `detail` of Grep and Glob is the pattern cut at 40 characters; the full pattern stays in the panel header, so do not rely on the row to show it
+- Pass `isError` to `SearchGroupRich` for a failed search; `SearchTool` reads it from `part.state === 'output-error'`. Only a look with the status mark on (Modern) shows it

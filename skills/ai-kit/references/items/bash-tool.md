@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text held at 80px (120px in Modern); a longer output scrolls inside the card (it takes keyboard focus so arrow keys and End scroll it too) and fades out at the bottom until it is scrolled to the end. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.
+Render a `tool-Bash` part as a terminal card: a header that says `Running command: …` or `Ran command: …`, the full command after `$`, and the output. The command comes from `input.command`; the output from `output` as a string or as `{ stdout, stderr, exitCode, durationMs }`. Without options the output is plain text held at 80px (120px in Modern); a longer output scrolls inside the card (it becomes a `region` named by `labels.outputRegion`, `Command output` by default, and takes keyboard focus so arrow keys and End scroll it too; a long unbroken token is clipped at the right edge, not scrolled sideways) and fades out at the bottom until it is scrolled to the end. ANSI escape codes are removed, so colors are lost and a failed test line reads like a passing one. When the output matters, pass `formatOutput` (ANSI colors, links, pretty JSON, the last `maxOutputLines` lines and a Show all toggle) and `withOutputMeta` (exit code badge, duration, size and a copy button). `input.approval` adds the `ToolApprovalFooter` with Run and Skip; give it a `reason` so the footer says why the command waits. Inside `ToolRenderer` the card always renders the plain way; register `toolRenderers={{ "tool-Bash": … }}` to get the rich one there.
 
 ### Examples
 
@@ -62,6 +62,20 @@ const part = {
 };
 
 <BashTool part={part} formatOutput withOutputMeta />
+```
+
+#### Long output that scrolls
+
+```tsx
+const longPart = {
+  type: "tool-Bash",
+  toolCallId: "bash-long",
+  state: "output-available",
+  input: { command: "git log --oneline -12" },
+  output: { stdout: twelveCommitLines },
+};
+
+<BashTool part={longPart} />
 ```
 
 #### Running state

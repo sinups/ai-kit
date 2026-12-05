@@ -86,7 +86,7 @@ Return the conversation to an earlier user message. User messages become rewind 
 - A large modal; a search field appears above the list when there are more than five points
 - Each point shows one line of the message and the number of later messages
 - On touch screens the close button keeps the kit's 40px touch area around its 28px box
-- In the Modern look the title is 15px, the close button is a quiet 16px cross in the muted text color, the header padding is 16px top, 14px right and 20px left, and the body padding is 4px top, 20px sides and 16px bottom
+- In the Modern look the title is 15px, there is no close button (Escape, Cancel and a click outside close the dialog), the header padding is 16px top, 14px right and 20px left, and the body padding is 4px top, 20px sides and 16px bottom
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

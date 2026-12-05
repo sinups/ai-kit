@@ -76,7 +76,8 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | icon | `React.ComponentType<{ className?: string }>` |  | Icon component rendered in the 12x12 slot before the title |
-| fallbackIcon | `React.ComponentType<{ className?: string }>` | `IconTool` | Icon of the leading column when `icon` is not set, shown only by a look that turns that column on (Modern) so every row starts at the same x, `IconTool` by default |
+| lookIcon | `React.ComponentType<{ className?: string }>` | `IconTool` | Look-only icon: drawn only by a look that turns the leading icon column on (Modern) and only when `icon` is not set, so every row of a list starts at the same x; Default shows no icon for it. `IconTool` by default |
+| lookStatusMark | `boolean` | `false` | Look-only status mark at the end of the row (spinner, check or warning from `isPending` / `isError`), drawn only by a look that turns it on (Modern); Default shows nothing. `false` by default |
 | title (required) | `string` |  | Row label, shown with shimmer while `isPending` |
 | subtitle | `string` |  | Muted, truncated text after the title |
 | isPending (required) | `boolean` |  | Whether the tool is still running |
@@ -100,11 +101,12 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 
 - The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis
 - Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card
-- Modern: a row without `icon` still shows a leading icon (`fallbackIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-fallback-icon-display`)
+- Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow); Default keeps a plain line
+- Modern: a row without `icon` still shows a leading icon (`lookIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-look-icon-display`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- `icon` is a component (`IconSearch`), not an element (`<IconSearch />`)
-- Write `title` for the current state yourself – the same string is used while pending and after
-- Pass `ToolActivity` or elapsed time as `trailingContent`
+- `icon` shows in every look; `lookIcon` is drawn only when `icon` is missing and only by a look that turns the icon column on (Modern). Do pass `icon` when the icon carries meaning; do not pass `lookIcon` expecting it in Default
+- `lookStatusMark` adds a spinner, check or warning at the end of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone="quiet"`) never get one. `ToolRenderer` turns it on; `ToolGroup` and `SubagentTool` leave it off
+- Write `title` in past tense for a finished call and present progressive while `isPending`; `subtitle` is cut with an ellipsis

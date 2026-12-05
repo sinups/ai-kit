@@ -2298,9 +2298,25 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `subagent-tool-list-padding-stream` | length | SubagentTool | no |  | Padding around the nested tool rows while a long sub-agent run streams |
 | `subagent-tool-stream-max-height` | length | SubagentTool | no |  | Height the nested list is held at while more than five tools stream in |
 | `generic-tool-icon-color` | color | GenericTool | no |  | Color of the tool icon before the title of a generic tool row |
-| `generic-tool-fallback-icon-display` | other | GenericTool | no |  | Display of the icon column of a row given no icon, none by default and flex in Modern |
+| `generic-tool-look-icon-display` | other | GenericTool | no |  | Display of the look-only icon (`lookIcon`) of a row given no icon, none by default and flex in Modern |
+| `generic-tool-status-mark-display` | other | GenericTool | no |  | Display of the status mark at the end of a generic tool row, none by default and inline-flex in Modern |
+| `generic-tool-icon-size` | length | GenericTool | no |  | Side of the leading icon of a generic tool row |
+| `generic-tool-gap` | length | GenericTool | no |  | Gap between the icon, label and detail of a generic tool row |
+| `generic-tool-min-height` | length | GenericTool | no |  | Minimum height of a generic tool row, 44px in Modern where the row is a card |
+| `generic-tool-padding-inline` | length | GenericTool | no |  | Inline padding of a generic tool row, 14px in Modern |
+| `generic-tool-bg` | color | GenericTool | no |  | Background of a generic tool row, transparent by default and the tool surface in Modern |
+| `generic-tool-shadow` | shadow | GenericTool | no |  | Shadow of a generic tool row, none by default and the card shadow in Modern |
 | `mcp-tool-row-icon-display` | other | McpTool | no |  | Display of the server icon before the title of an MCP row, none by default and flex in Modern |
 | `mcp-tool-row-icon-color` | color | McpTool | no |  | Color of the server icon before the title of an MCP row |
+| `mcp-tool-row-status-mark-display` | other | McpTool | no |  | Display of the status mark at the end of an MCP row, none by default and inline-flex in Modern |
+| `mcp-tool-row-icon-size` | length | McpTool | no |  | Side of the leading icon of an MCP row |
+| `mcp-tool-row-gap` | length | McpTool | no |  | Gap between the icon, label and detail of an MCP row |
+| `mcp-tool-row-min-height` | length | McpTool | no |  | Minimum height of an MCP row, 44px in Modern where the row is a card |
+| `mcp-tool-row-padding` | length | McpTool | no |  | Padding of an MCP row, 12px 14px in Modern |
+| `mcp-tool-row-open-padding-bottom` | length | McpTool | no |  | Bottom padding of an MCP row that is open or shows result lines, 12px in Modern so the panel does not touch the card edge |
+| `mcp-tool-row-bg` | color | McpTool | no |  | Background of an MCP row, transparent by default and the tool surface in Modern |
+| `mcp-tool-row-shadow` | shadow | McpTool | no |  | Shadow of an MCP row, none by default and the card shadow in Modern |
+| `mcp-tool-row-interrupted-display` | other | McpTool | no |  | Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up |
 | `bash-tool-header-gap` | length | BashTool | no |  | Gap between the terminal icon and the title in the command card header |
 | `bash-tool-icon-display` | other | BashTool | no |  | Display of the terminal icon before the title, none by default |
 | `bash-tool-icon-size` | length | BashTool | no |  | Size of the terminal icon before the title |
@@ -2323,6 +2339,14 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `search-tool-item-radius` | length | SearchTool | no |  | Corner radius of one result in the list |
 | `search-tool-list-bg` | color | SearchTool | no |  | Background of the list of results |
 | `search-tool-icon-color` | color | SearchTool | no |  | Color of the Grep or Glob icon before the row label |
+| `search-tool-status-mark-display` | other | SearchTool | no |  | Display of the status mark at the end of a search row, none by default and inline-flex in Modern |
+| `search-tool-icon-size` | length | SearchTool | no |  | Side of the leading icon of a search row |
+| `search-tool-gap` | length | SearchTool | no |  | Gap between the icon, label and detail of a search row |
+| `search-tool-min-height` | length | SearchTool | no |  | Minimum height of a search row, 44px in Modern where the row is a card |
+| `search-tool-padding` | length | SearchTool | no |  | Padding of a search row, 12px 14px in Modern |
+| `search-tool-open-padding-bottom` | length | SearchTool | no |  | Bottom padding of an open search row, 12px in Modern so the panel does not touch the card edge |
+| `search-tool-bg` | color | SearchTool | no |  | Background of a search row, transparent by default and the tool surface in Modern |
+| `search-tool-shadow` | shadow | SearchTool | no |  | Shadow of a search row, none by default and the card shadow in Modern |
 | `shell-output-compact-log-bg` | color | ShellOutput | no |  | Fill of the log in the compact variant inside a parent card, `transparent` lets the card surface show through |
 | `shell-output-compact-log-radius` | length | ShellOutput | no |  | Corner radius of the log in the compact variant |
 | `tool-group-elapsed-color` | color | ToolGroup | no |  | Color of the elapsed time next to the group label |
@@ -2330,6 +2354,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-group-list-padding` | length | ToolGroup | no |  | Padding around the rows of the group |
 | `tool-group-list-padding-stream` | length | ToolGroup | no |  | Padding around the rows while the group is a scrolling streaming list |
 | `tool-group-stream-row-height` | length | ToolGroup | no |  | Height of one row used to compute the height of a streaming list |
+| `tool-row-base-content-grow` | number | ToolRowBase | no |  | Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge |
+| `tool-row-base-body-gap` | length | ToolRowBase | no |  | Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height |
+| `tool-row-base-body-offset` | length | ToolRowBase | no |  | Space above the opened body of an expandable tool row, inside the part that unfolds |
 | `context-event-row-icon-color` | color | ContextEventRow | no |  | Color of the kind icon before the verb of a context event row |
 | `context-event-row-items-flow` | other | ContextEventRow | no |  | Flex flow of the expanded items of a context event row, a column or a wrapping row of chips |
 | `context-event-row-items-gap` | length | ContextEventRow | no |  | Space between the expanded items of a context event row |
@@ -2387,7 +2414,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `edit-message-composer-bg` | color | EditMessageComposer | no |  | Background of the inline editor of a sent message |
 | `edit-message-composer-shadow` | shadow | EditMessageComposer | no |  | Shadow of the inline editor of a sent message |
 | `edit-message-composer-action-height` | length | EditMessageComposer | no |  | Height of the Cancel and Save buttons of the inline message editor |
-| `edit-message-composer-container-type` | other | EditMessageComposer | no |  | Container type of the edit composer; `inline-size` lets the key hint hide in a composer of 400px or less |
+| `edit-message-composer-cancel-border-color` | color | EditMessageComposer | no |  | Border color of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-bg` | color | EditMessageComposer | no |  | Background of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-shadow` | shadow | EditMessageComposer | no |  | Ring and lift of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-color` | color | EditMessageComposer | no |  | Text color of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-hover-bg` | color | EditMessageComposer | no |  | Background of the Cancel button under the pointer of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-hover-shadow` | shadow | EditMessageComposer | no |  | Ring and lift of the Cancel button under the pointer of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
 | `edit-message-composer-hint-text-display` | other | EditMessageComposer | no |  | Display of the sentence hint of the edit composer, `block` by default, `none` hides it |
 | `edit-message-composer-hint-keys-display` | other | EditMessageComposer | no |  | Display of the single key hint of the edit composer (Enter key, then `labels.hintSend`), `none` by default, `flex` shows it |
 | `feedback-form-reason-height` | length | FeedbackForm | no |  | Height of a reason pill of the feedback form |
@@ -2405,6 +2437,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `feedback-form-reason-icon-display` | other | FeedbackForm | no |  | Display of the check mark inside a picked reason pill |
 | `feedback-form-reason-transition` | other | FeedbackForm | no |  | Color transition of a reason pill when it is picked or hovered |
 | `feedback-form-action-height` | length | FeedbackForm | no |  | Height of the Skip and Send buttons of the feedback form |
+| `feedback-form-skip-border-color` | color | FeedbackForm | no |  | Border color of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-bg` | color | FeedbackForm | no |  | Background of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-shadow` | shadow | FeedbackForm | no |  | Ring and lift of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-color` | color | FeedbackForm | no |  | Text color of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-hover-bg` | color | FeedbackForm | no |  | Background of the Skip button under the pointer of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-hover-shadow` | shadow | FeedbackForm | no |  | Ring and lift of the Skip button under the pointer of the feedback form; Default keeps the quiet text button, Modern a raised surface |
 | `rewind-dialog-header-min-height` | length | RewindDialog | no |  | Minimum height of the header of the rewind dialog |
 | `rewind-dialog-header-padding` | length | RewindDialog | no |  | Padding of the header of the rewind dialog |
 | `rewind-dialog-title-font-size` | length | RewindDialog | no |  | Font size of the title of the rewind dialog |
