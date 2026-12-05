@@ -1,0 +1,283 @@
+.root {
+  container: comment-thread / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--ae-comment-thread-max-width, rem(420px));
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+
+  &:not([data-with-surface]) {
+    max-width: none;
+    background-color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    &[data-with-surface] {
+      border: rem(1px) solid CanvasText;
+    }
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-sm);
+  min-height: var(--ae-comment-thread-head-height, rem(36px));
+  padding: var(--ae-comment-thread-head-padding, rem(6px) rem(10px) rem(6px) rem(12px));
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ae-comment-thread-title-color, var(--ae-fg-muted));
+  font-size: var(--ae-comment-thread-title-font-size, var(--ae-font-size-xs));
+  font-weight: 500;
+  line-height: var(--ae-comment-thread-title-line-height, var(--ae-line-height-xs));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex-shrink: 0;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  white-space: nowrap;
+}
+
+.close {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.rule {
+  flex-shrink: 0;
+}
+
+.composerRule {
+  flex-shrink: 0;
+  display: var(--ae-comment-thread-composer-rule-display, block);
+}
+
+.body {
+  min-height: 0;
+  background-color: var(--ae-comment-thread-body-bg, var(--ae-bg));
+}
+
+.scroll {
+  max-height: var(--ae-comment-thread-body-max-height, rem(320px));
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-comment-thread-gap, rem(12px));
+  margin: 0;
+  padding: var(--ae-comment-thread-body-padding, rem(12px));
+  list-style: none;
+}
+
+.message {
+  min-width: 0;
+
+  &[data-fresh] {
+    animation: comment-thread-in 260ms var(--ae-ease) both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes comment-thread-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+.thinking {
+  margin-top: rem(4px);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+}
+
+.markdown {
+  margin-top: rem(4px);
+  min-width: 0;
+
+  & :where(p, ul, ol, pre, blockquote, table):last-child {
+    margin-bottom: 0;
+  }
+}
+
+.report {
+  margin-top: rem(4px);
+  margin-inline-start: calc(var(--ae-comment-indent, rem(28px)) - rem(6px));
+  min-width: 0;
+}
+
+.reportLine {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6px);
+  max-width: 100%;
+  min-height: var(--ae-control-height-sm);
+  padding: 0 rem(4px) 0 rem(6px);
+  border-radius: var(--ae-control-radius);
+  color: var(--ae-fg);
+  font-size: var(--ae-font-size-sm);
+  font-weight: 500;
+  line-height: var(--ae-line-height-sm);
+  transition: background-color 150ms var(--ae-control-ease, ease);
+
+  &[data-static] {
+    padding-inline-end: rem(6px);
+  }
+
+  @media (hover: hover) {
+    &:where(button):hover {
+      background-color: var(--ae-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.reportMark {
+  flex-shrink: 0;
+  --ae-status-mark-success-fill: var(--ae-comment-report-success-fill, transparent);
+
+  & svg {
+    width: var(--ae-comment-report-mark-size, rem(14px));
+    height: var(--ae-comment-report-mark-size, rem(14px));
+  }
+}
+
+.reportLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--ae-icon-idle);
+  transition: transform 260ms var(--ae-ease);
+
+  .reportLine[data-open] & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.details {
+  margin: 0;
+  padding: rem(2px) 0 rem(2px) rem(28px);
+  list-style: none;
+}
+
+.detail {
+  position: relative;
+  margin-top: rem(2px);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  overflow-wrap: anywhere;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: rem(-4px);
+    left: rem(-15px);
+    width: rem(9px);
+    height: rem(14px);
+    border-bottom: rem(1px) solid var(--ae-border);
+    border-left: rem(1px) solid var(--ae-border);
+    border-bottom-left-radius: rem(4px);
+  }
+
+  .report[data-open] & {
+    animation: comment-thread-detail-in 200ms var(--ae-ease) both;
+    animation-delay: calc(var(--i, 0) * 30ms);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes comment-thread-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(-2px));
+  }
+}
+
+.state {
+  padding: var(--ae-comment-thread-body-padding, rem(12px));
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-comment-thread-gap, rem(12px));
+  padding: var(--ae-comment-thread-body-padding, rem(12px));
+}
+
+.skeletonMessage {
+  display: flex;
+  flex-direction: column;
+  gap: rem(8px);
+}
+
+.skeletonMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-sm);
+}
+
+.footer {
+  padding: var(--ae-comment-thread-footer-padding, rem(6px) rem(10px) rem(6px) rem(12px));
+}
+
+@container comment-thread (max-width: 260px) {
+  .messages {
+    --ae-comment-indent: 0;
+  }
+
+  .report {
+    margin-inline-start: rem(-6px);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-comment-thread-head-height: rem(48px);
+  --ae-comment-thread-head-padding: rem(10px) rem(10px) rem(10px) rem(16px);
+  --ae-comment-thread-title-color: var(--ae-fg);
+  --ae-comment-thread-title-font-size: var(--ae-font-size-sm);
+  --ae-comment-thread-title-line-height: var(--ae-line-height-sm);
+  --ae-comment-thread-body-bg: transparent;
+  --ae-comment-thread-body-padding: rem(16px) rem(16px) rem(12px);
+  --ae-comment-thread-gap: rem(16px);
+  --ae-comment-thread-composer-rule-display: none;
+  --ae-comment-thread-footer-padding: rem(4px) rem(10px) rem(10px) rem(16px);
+  --ae-comment-report-success-fill: var(--ae-success);
+  --ae-comment-report-mark-size: rem(16px);
+}
