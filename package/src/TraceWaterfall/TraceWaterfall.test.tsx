@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { act, fireEvent, waitFor } from '@testing-library/react';
-import { TRACE_FIXTURE } from './fixtures';
+import { PLAN_FIXTURE, TRACE_FIXTURE } from './fixtures';
 import type { TraceSpan } from './trace-waterfall';
 import { TraceWaterfall } from './TraceWaterfall';
 
@@ -180,5 +180,140 @@ describe('TraceWaterfall', () => {
     expect(screen.getByText('Time spent')).toBeInTheDocument();
     expect(screen.getByText('Slow')).toBeInTheDocument();
     expect(screen.getByText('125 credits')).toBeInTheDocument();
+  });
+});
+
+describe('TraceWaterfall views', () => {
+  it('shows every step of a plan against what ran, with the verdict and the finish', () => {
+    render(<TraceWaterfall view="plan" root={PLAN_FIXTURE} now={90_000} budget={{ cost: 0.3 }} />);
+    expect(screen.getByRole('tree', { name: 'Plan vs actual' })).toBeInTheDocument();
+    expect(screen.queryByRole('treeitem', { name: /^Orchestrator/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('+10s behind');
+    expect(item(/^Draft the copy/)).toHaveAttribute(
+      'aria-label',
+      'Draft the copy, Done, 52s, planned 40s, 12s late'
+    );
+    expect(item(/^Read the brief/)).toHaveAttribute(
+      'aria-label',
+      'Read the brief, Done, 16s, planned 20s, 4s early'
+    );
+    expect(item(/^Write the tests/)).toHaveAttribute(
+      'aria-label',
+      'Write the tests, Queued, planned 30s, expected at 1m 30s'
+    );
+    expect(item(/^Draft the copy/)).toHaveAttribute('aria-level', '1');
+    expect(item(/^Draft the copy/)).toHaveTextContent('+12s');
+    expect(screen.getByText('Plan 2m 5s')).toBeInTheDocument();
+    expect(screen.getByText('ETA 2m 15s')).toBeInTheDocument();
+    const header = screen.getByText('Time').closest('dl') as HTMLElement;
+    expect(header).toHaveTextContent('Time1m 30s / 2m 5s');
+    expect(header).toHaveTextContent('Cost$0.35 / $0.30');
+    expect(screen.queryByText('Duration')).not.toBeInTheDocument();
+  });
+
+  it('puts each finish chip at its line, a plain check on finished steps and clock ticks on the axis', () => {
+    const { container } = render(<TraceWaterfall view="plan" root={PLAN_FIXTURE} now={90_000} />);
+    const lanes = Array.from(container.querySelectorAll('[data-anchor]'));
+    expect(lanes.map((lane) => [lane.getAttribute('data-anchor'), lane.textContent])).toEqual([
+      ['end', 'Plan 2m 5s'],
+      ['start', 'ETA 2m 15s'],
+    ]);
+    expect(lanes[0]).toHaveStyle({ '--v': '125000' });
+    expect(item(/^Draft the copy/).querySelector('svg.tabler-icon-check')).not.toBeNull();
+    expect(screen.getByText('1m')).toBeInTheDocument();
+    expect(screen.getByText('2m')).toBeInTheDocument();
+  });
+
+  it('says how far ahead the run is, or that it keeps to the plan', () => {
+    const brief = PLAN_FIXTURE.children![0];
+    const { unmount } = render(
+      <TraceWaterfall view="plan" root={{ ...PLAN_FIXTURE, children: [brief] }} now={16_000} />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('4s ahead');
+    unmount();
+    render(
+      <TraceWaterfall
+        view="plan"
+        root={{ ...PLAN_FIXTURE, children: [{ ...brief, end: 19_500 }] }}
+        now={19_500}
+        labels={{ onPlan: 'On track' }}
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('On track');
+  });
+
+  it('shows the cost of every step with its tokens and opens the most expensive one', async () => {
+    const onOpenChange = jest.fn();
+    render(
+      <TraceWaterfall
+        view="cost"
+        root={TRACE_FIXTURE}
+        defaultCollapsed={['research']}
+        onOpenChange={onOpenChange}
+      />
+    );
+    expect(screen.getByRole('tree', { name: 'Run cost' })).toBeInTheDocument();
+    const totals = screen.getByText('Total cost').closest('dl') as HTMLElement;
+    expect(totals).toHaveTextContent('Total cost$0.13');
+    expect(totals).toHaveTextContent('Total tokens4.1k3.2k in · 880 out');
+    expect(item(/^Plan the launch/)).toHaveAttribute(
+      'aria-label',
+      'Plan the launch, LLM call, Done, $0.12 · 6.9s, 3.2k in · 880 out, Top'
+    );
+    expect(item(/^Plan the launch/)).toHaveTextContent('Top');
+    await userEvent.click(screen.getByRole('button', { name: /Plan the launch/ }));
+    expect(onOpenChange).toHaveBeenLastCalledWith('plan', expect.objectContaining({ id: 'plan' }));
+    expect(await screen.findByRole('dialog', { name: 'Plan the launch' })).toBeInTheDocument();
+  });
+
+  it('switches the cost view between cost and tokens', async () => {
+    const onMeasureChange = jest.fn();
+    render(<TraceWaterfall view="cost" root={TRACE_FIXTURE} onMeasureChange={onMeasureChange} />);
+    expect(screen.getByRole('radio', { name: 'Cost' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Time' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'Tokens' }));
+    expect(onMeasureChange).toHaveBeenLastCalledWith('tokens');
+    expect(item(/^Plan the launch/)).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('Plan the launch, LLM call, Done, 4.1k · 6.9s')
+    );
+  });
+
+  it('leaves the amount out of a step that cost nothing', () => {
+    const root: TraceSpan = {
+      ...TRACE_FIXTURE,
+      children: [
+        TRACE_FIXTURE.children![0],
+        { id: 'save', title: 'Save', kind: 'tool', status: 'completed', start: 7000, end: 7500 },
+      ],
+    };
+    render(<TraceWaterfall view="cost" root={root} />);
+    expect(item(/^Save/)).toHaveAttribute('aria-label', 'Save, Tool call, Done, 500ms');
+    expect(item(/^Save/)).not.toHaveTextContent('$0');
+  });
+
+  it('opens the most expensive step from inside a folded branch', async () => {
+    const root: TraceSpan = {
+      ...TRACE_FIXTURE,
+      children: [
+        TRACE_FIXTURE.children![0],
+        {
+          ...TRACE_FIXTURE.children![1],
+          children: [{ ...TRACE_FIXTURE.children![1].children![0], cost: 0.5 }],
+        },
+      ],
+    };
+    const onCollapsedChange = jest.fn();
+    render(
+      <TraceWaterfall
+        view="cost"
+        root={root}
+        defaultCollapsed={['research']}
+        onCollapsedChange={onCollapsedChange}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: /web_search/ }));
+    expect(onCollapsedChange).toHaveBeenLastCalledWith([]);
+    expect(await screen.findByRole('dialog', { name: 'web_search' })).toBeInTheDocument();
   });
 });
