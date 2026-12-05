@@ -76,6 +76,7 @@ export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   ParallelAttempts: '@sinups/ai-kit',
   CheckpointTrail: '@sinups/ai-kit',
   AgentFleet: '@sinups/ai-kit',
+  FanOutGrid: '@sinups/ai-kit',
   HandoffTrail: '@sinups/ai-kit',
   CommitTrail: '@sinups/ai-kit',
   MessageList: '@sinups/ai-kit',

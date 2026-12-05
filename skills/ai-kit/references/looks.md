@@ -1304,6 +1304,32 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `fan-out-grid-cell-gap` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid |
+| `fan-out-grid-cell-gap-narrow` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid narrower than 520px |
+| `fan-out-grid-cell-radius` | length | FanOutGrid | no |  | Corner radius of a cell of a fan-out grid; the legend swatches follow it |
+| `fan-out-grid-cell-size` | length | FanOutGrid | no |  | Width and height of a cell of a fan-out grid |
+| `fan-out-grid-cell-size-narrow` | length | FanOutGrid | no |  | Width and height of a cell of a fan-out grid narrower than 520px |
+| `fan-out-grid-details-padding` | length | FanOutGrid | no |  | Padding inside the details window of a cell, added to the padding of the dropdown |
+| `fan-out-grid-dim-opacity` | number | FanOutGrid | no |  | Opacity of the cells the legend filter leaves out |
+| `fan-out-grid-foot-pull` | length | FanOutGrid | no |  | How far the legend keys and Retry failed reach into the space above and below them, so the legend row is shorter than its keys; 0 on touch screens |
+| `fan-out-grid-header-gap` | length | FanOutGrid | no |  | Space between the header of a fan-out grid and its panel |
+| `fan-out-grid-mark-color` | color | FanOutGrid | no |  | Color of the mark before the title of a fan-out grid |
+| `fan-out-grid-panel-gap` | length | FanOutGrid | no |  | Space between the cells and the legend of a fan-out grid |
+| `fan-out-grid-panel-padding` | length | FanOutGrid | no |  | Padding of the panel that holds the cells and the legend |
+| `fan-out-grid-panel-padding-narrow` | length | FanOutGrid | no |  | Padding of the panel of a fan-out grid narrower than 520px |
+| `fan-out-grid-summary-gap` | length | FanOutGrid | no |  | Space between the progress, the cost and the time in the header of a fan-out grid |
+| `fan-out-grid-queued-bg` | color | FanOutGrid | no |  | Fill of a queued cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-queued-edge` | color | FanOutGrid | no |  | Hairline edge of a queued cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-running-bg` | color | FanOutGrid | no |  | Fill of a running cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-running-edge` | color | FanOutGrid | no |  | Hairline edge of a running cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-retrying-bg` | color | FanOutGrid | no |  | Fill of a retrying cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-retrying-edge` | color | FanOutGrid | no |  | Hairline edge of a retrying cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-completed-bg` | color | FanOutGrid | no |  | Fill of a completed cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-completed-edge` | color | FanOutGrid | no |  | Hairline edge of a completed cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-failed-bg` | color | FanOutGrid | no |  | Fill of a failed cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-failed-edge` | color | FanOutGrid | no |  | Hairline edge of a failed cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-cancelled-bg` | color | FanOutGrid | no |  | Fill of a cancelled cell and its legend swatch in a fan-out grid |
+| `fan-out-grid-cancelled-edge` | color | FanOutGrid | no |  | Hairline edge of a cancelled cell and its legend swatch in a fan-out grid |
 | `handoff-trail-agent-radius` | length | HandoffTrail | no |  | Corner radius of an agent card in a handoff trail |
 | `handoff-trail-agent-padding` | other | HandoffTrail | no |  | Padding inside an agent card of a handoff trail |
 | `handoff-trail-agent-gap` | length | HandoffTrail | no |  | Space between the header, the description and the current task of an agent card |

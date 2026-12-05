@@ -1097,6 +1097,20 @@ export type {
   AgentFleetPhraseKind,
   NeedsAttention as AgentFleetNeedsAttention,
 } from './AgentFleet/agent-fleet';
+export { FanOutGrid } from './FanOutGrid/FanOutGrid';
+export type { FanOutGridProps } from './FanOutGrid/FanOutGrid';
+export {
+  DEFAULT_FAN_OUT_GRID_LABELS,
+  summarizeFanOut,
+  getFanOutStatusLabel,
+} from './FanOutGrid/fan-out-grid';
+export type {
+  FanOutTask,
+  FanOutTaskStatus,
+  FanOutGridLabels,
+  FanOutSummary,
+  FanOutCounts,
+} from './FanOutGrid/fan-out-grid';
 export { HandoffTrail } from './HandoffTrail/HandoffTrail';
 export type { HandoffTrailProps } from './HandoffTrail/HandoffTrail';
 export {
