@@ -286,7 +286,7 @@ export function DiffView({
   );
   const { lines: oldLines } = useHighlightedLines(oldCode, language, highlighter);
   const { lines: newLines } = useHighlightedLines(newCode, language, highlighter);
-  const lineOffset = startLine - 1;
+  const lineOffset = Number.isFinite(startLine) ? Math.trunc(startLine) - 1 : 0;
   const digits = String(
     rows.reduce((max, row) => (row.number > max ? row.number : max), 1) + lineOffset
   ).length;

@@ -141,7 +141,7 @@ export const guides: UnitGuides = {
       'When the code scrolls it becomes a focusable region named after the file, so keyboard users can scroll it; when it fits it is not a tab stop',
       'Line numbers are hidden from screen readers and cannot be selected, so copying by hand gives clean code',
       'Marked lines keep a 2px edge in forced colors',
-      'Code always runs left to right, also on right-to-left pages; the expand toggle has `aria-expanded`',
+      'Code always runs left to right, also on right-to-left pages; the expand toggle has `aria-expanded` and `aria-controls` pointing at the code, and its chevron is hidden from screen readers',
     ],
     motion: [
       'On copy the icon blurs into a check in 200ms (opacity) and 300ms (scale and blur) on `--ae-ease` and turns back after 1.4s; the button color and hover background change in 150ms',
@@ -161,7 +161,8 @@ export const guides: UnitGuides = {
       '`highlightLines` counts from `startLineNumber`, like the visible numbers',
       'Prefer `maxHeight` for tool output people scan, `collapsedLines` for code people read from the top',
       'Set `streaming` while code arrives from the model and turn it off when the stream ends – highlighting and collapsing wait until it is complete',
-      '`collapsedLines` only collapses when at least 5 lines would be hidden; use `expanded` and `onExpandedChange` to keep the state across re-mounts',
+      '`collapsedLines` only collapses when at least 5 lines would be hidden; it is rounded down and never below 1, and a value that is not a finite number turns collapsing off. Use `expanded` and `onExpandedChange` to keep the state across re-mounts',
+      'Pass `language` as the fence name (`ts`, `bash`, `json`); without `title` it is the header text, and without both the header reads `text`',
       'Use `onCopyError` to show your own message when copying is blocked; do not wrap the block in another copy button',
       'Translate `labels` when the product is not in English',
       'Do not restyle the inner elements from outside. A look or a parent changes them through the `--ae-code-block-*` tokens',
@@ -174,7 +175,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'CodeBlock',
       description:
-        'In the Modern look the block is a flat panel with a hairline ring instead of a raised card, the header and the Show more line are hairlines, code takes the full text color, the copy icon is quieter and the check after copying takes the text color, line numbers are lighter, a marked line has a softer tint, a half-strength accent edge and a darker number, the header label passes 4.5:1, the copy button hover is lighter, line numbers stay in place and get the panel background only while the code is scrolled sideways, and the scrollbar is thin. In Default line numbers scroll with the code and never paint a background, so no strip shows under them on a colored surface. In both looks: the focus ring of Show N more lines is drawn inside the button so the block does not clip it; the check after copying keeps its color while the pointer stays on the button; a long title keeps 8px from the copy button; on touch screens the header and the copy button are 40px; marked lines keep an edge in forced colors; copying falls back to a selection copy where the Clipboard API is missing and announces a failure. New: `onCopyError`, `expanded`, `defaultExpanded`, `onExpandedChange` and `labels.copyFailed`; tokens `--ae-code-block-number-position` and `--ae-code-block-copy-hover-bg`',
+        'In the Modern look the block is a flat panel with a hairline ring instead of a raised card, the header and the Show more line are hairlines, code takes the full text color, the copy icon is quieter and the check after copying takes the text color, line numbers are lighter, a marked line has a softer tint, a half-strength accent edge and a darker number, the header label passes 4.5:1, the copy button hover is lighter, line numbers stay in place and get the panel background only while the code is scrolled sideways, and the scrollbar is thin. In Default line numbers scroll with the code and never paint a background, so no strip shows under them on a colored surface. In both looks: the focus ring of Show N more lines is drawn inside the button so the block does not clip it; the check after copying keeps its color while the pointer stays on the button; a long title keeps 8px from the copy button; on touch screens the header and the copy button are 40px; marked lines keep an edge in forced colors; copying falls back to a selection copy where the Clipboard API is missing and announces a failure. New: `onCopyError`, `expanded`, `defaultExpanded`, `onExpandedChange` and `labels.copyFailed`; `collapsedLines` below 1 keeps one line and a value that is not a number no longer collapses, `startLineNumber` that is not a number counts from 1 instead of printing NaN, and Show N more lines points at the code with `aria-controls`; tokens `--ae-code-block-number-position` and `--ae-code-block-copy-hover-bg`',
     },
   ],
   components: [],

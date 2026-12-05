@@ -258,7 +258,7 @@ const KEYBOARD = [
   {
     keys: ["A", "B", "C"],
     action:
-      "With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer",
+      "With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer. Only the first 26 options get a letter; later ones are numbered and have no shortcut",
   },
   {
     keys: ["↑", "↓"],
@@ -317,6 +317,7 @@ export const guides: UnitGuides = {
       "Do not pass `questionIndex`, `onPreviousQuestion` and `onNextQuestion` unless the host must own the position: the card moves through the questions by itself",
       "For a reloaded transcript put every answer in `part.output.answers` (keyed by the 1-based question number) so the card shows each question with its answer; `part.output.answer` holds a single answer",
       "Mark at most one option per question with `recommended`, and keep `description` to one short line",
+      "Keep a choice to a handful of options; past 26 the keys turn into numbers without a letter shortcut, so a long list belongs in a `text` question or a picker of your own",
       "Use `control: 'checkbox'` when people expect boxes; the lettered rows are the default and are the ones with letter shortcuts",
       "`chatStatus` is accepted for symmetry with the other tool cards and changes nothing; there is no sending or error state, so show a failed tool result with `ErrorMessage` under the card",
       "Translate with `labels`: `pending`, `skipped`, `answered`, `summary`, `announceAnswer`, `steps`, `step`, `reviewTitle`, `reviewSubmit`, `reviewEdit`, `header` and `prompt`",

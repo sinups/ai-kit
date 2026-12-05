@@ -70,7 +70,9 @@ export interface ModelPickerProps {
   settings?: React.ReactNode;
   /** Line under the menu for the model under the pointer or the keyboard focus, the active model otherwise; for latency and price */
   footer?: (model: ModelOption) => React.ReactNode;
+  /** Class name added to the trigger button */
   className?: string;
+  /** Inline styles added to the trigger button */
   style?: React.CSSProperties;
 }
 
@@ -360,13 +362,17 @@ export const ModelPicker = memo(function ModelPicker({
 ModelPicker.displayName = "ModelPicker";
 
 export interface ModelBadgeProps {
+  /** Models the active one is looked up in, the same array as for `ModelPicker` */
   models: ModelOption[];
+  /** Id of the active model; the first model is shown when it matches none */
   value?: string;
   /** Label shown when `models` is empty, `labels.placeholder` by default */
   placeholder?: string;
   /** Overrides of the default English labels */
   labels?: Partial<ModelPickerLabels>;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 

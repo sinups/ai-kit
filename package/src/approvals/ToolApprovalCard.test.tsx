@@ -319,6 +319,24 @@ describe('approvals/ToolApprovalCard', () => {
     expect(screen.getByText('production')).toBeInTheDocument();
   });
 
+  it('renders ready lines that repeat a label or have no path', () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <ToolApprovalCard
+        tool={{ name: 'Deploy' }}
+        params={[
+          { label: 'Target', value: 'staging' },
+          { label: 'Target', value: 'production' },
+        ]}
+        onAllowOnce={jest.fn()}
+      />
+    );
+    expect(screen.getAllByText('Target')).toHaveLength(2);
+    expect(screen.getByText('production')).toBeInTheDocument();
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(/key/);
+    errors.mockRestore();
+  });
+
   it('builds the sentence from the labels, every placeholder wherever it stands', () => {
     render(
       <ToolApprovalCard

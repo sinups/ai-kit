@@ -724,7 +724,8 @@ describe('primitives/Wizard fields', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(screen.getByText('acme.app/northwind')).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Edit' })[1]);
+    expect(screen.getByRole('button', { name: 'Edit: Workspace' })).toHaveTextContent('Edit');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit: Plan' }));
     expect(screen.getByRole('radio', { name: /Pro/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
@@ -751,7 +752,10 @@ describe('primitives/Wizard fields', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Check everything' })).toHaveFocus();
-    expect(screen.getAllByRole('button', { name: 'Edit' })[0]).toHaveAttribute('type', 'button');
+    expect(screen.getByRole('button', { name: 'Edit: Workspace' })).toHaveAttribute(
+      'type',
+      'button'
+    );
   });
 
   it('focuses the chosen card when a step opens and moves the choice with arrows', async () => {

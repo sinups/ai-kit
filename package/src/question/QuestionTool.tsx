@@ -94,11 +94,15 @@ export const DEFAULT_QUESTION_TOOL_LABELS: QuestionToolLabels = {
 };
 
 export interface QuestionToolProps {
+  /** The question tool part, for example `tool-Question`: `input.questions` to ask and, once answered, `output.answer` or `output.answers` */
   part: QuestionToolPart;
+  /** Accepted for symmetry with the other tool cards; it changes nothing */
   chatStatus?: string;
   /** Overrides of the default English labels */
   labels?: Partial<QuestionToolLabels>;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 

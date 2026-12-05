@@ -109,9 +109,9 @@ export interface MessageActionsProps {
   feedback?: MessageFeedbackValue | null;
   /** Reasons offered after a thumbs down */
   feedbackReasons?: FeedbackReason[];
-  /** Number of versions of an assistant message; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` */
+  /** Number of versions of an assistant message, rounded down; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` */
   versions?: number;
-  /** Controlled version, 0-based; uncontrolled, the switcher jumps to each new version */
+  /** Controlled version, 0-based and capped at the newest; uncontrolled, the switcher jumps to each new version */
   version?: number;
   /** Called with the version picked in the switcher */
   onVersionChange?: (version: number) => void;
@@ -175,7 +175,9 @@ function useVersion(versions: number, version: number | undefined) {
   if (state.versions !== versions) {
     setState({ versions, picked: newest });
   }
-  const current = Math.min(version ?? state.picked, newest);
+  const wanted =
+    version !== undefined && Number.isFinite(version) ? Math.floor(version) : state.picked;
+  const current = Math.max(0, Math.min(wanted, newest));
   return [current, (next: number) => setState({ versions, picked: next })] as const;
 }
 
@@ -191,7 +193,7 @@ export const MessageActions = memo(function MessageActions({
   onFeedback,
   feedback,
   feedbackReasons,
-  versions = 1,
+  versions: versionsProp = 1,
   version: versionProp,
   onVersionChange,
   disabled = false,
@@ -203,6 +205,7 @@ export const MessageActions = memo(function MessageActions({
   style,
 }: MessageActionsProps) {
   const labels = { ...DEFAULT_MESSAGE_ACTIONS_LABELS, ...labelsProp };
+  const versions = Number.isFinite(versionsProp) ? Math.max(1, Math.floor(versionsProp)) : 1;
   const { isPending: actionPending, run, error: actionError } = usePendingActions(labels.error);
   const [votes, setVotes] = useState<Record<number, MessageFeedbackValue | null>>({});
   const [popped, setPopped] = useState<MessageFeedbackValue | null>(null);

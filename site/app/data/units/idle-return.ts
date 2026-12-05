@@ -62,8 +62,8 @@ export function Example({
           "Ask a user who comes back to a long conversation whether to continue it or start fresh: `Welcome back, 3h since your last message. This chat already holds 182k tokens. Keep going here or start fresh?`. Your app decides when to show it, for example after an idle period when the conversation is large, and places it above the composer through AgentChat `statusBar`.\n\n" +
           "**Actions.** Continue is always shown; New chat with this message and Stop asking render only when `onNewChat` and `onDontAskAgain` are set. `onDismiss` adds a close button and lets Escape close the prompt while focus is inside it. When a callback returns a promise, its button shows a spinner and stays focused, and the other buttons ignore presses until the promise settles.\n\n" +
           "**Focus.** The prompt does not hide itself. When you unmount it after a choice or a dismiss, move focus to the place the person works next, usually the composer, so it does not fall to the page body.\n\n" +
-          "**Text.** `tokens` adds the size of the chat; without it, or when it is zero or not a number, the message leaves the size out. `awayMs` is shown by `formatAwayDuration`: `45m`, `3h`, `2d`, rounded down, and under a minute (or a bad value) is `1m`.\n\n" +
-          "**Labels.** `labels.title` (`{duration}` is replaced), `labels.message` (`{tokens}` is replaced), `labels.messageWithoutTokens`, `labels.continue`, `labels.newChat`, `labels.dontAskAgain` and `labels.close` for the close button.\n\n" +
+          "**Text.** `tokens` adds the size of the chat; without it, or when it is zero or not a number, the message leaves the size out. `awayMs` is shown by `formatAwayDuration(ms, units?)`: `45m`, `3h`, `2d`, rounded down, and under a minute (or a bad value) is `1m`; `labels.awayUnits` (`{ minutes, hours, days }`) replaces the suffixes, for example `{ hours: ' ч' }`.\n\n" +
+          "**Labels.** `labels.title` (`{duration}` is replaced), `labels.message` (`{tokens}` is replaced), `labels.messageWithoutTokens`, `labels.continue`, `labels.newChat`, `labels.dontAskAgain`, `labels.close` for the close button and `labels.awayUnits` for the suffixes of the duration.\n\n" +
           "**Looks.** In the Default look it is a tinted bar with the text on one line and a filled Continue. In the Modern look it is a card on the surface with a ring shadow: the title 13/20 and the message on its own line, 28px buttons, Continue raised on the surface rather than filled, and buttons that wrap under the text stay at the right edge.",
       },
       {
@@ -162,6 +162,7 @@ export const guides: UnitGuides = {
       "Pass `onDismiss` to let the person close the prompt without choosing; unmount it in that callback",
       "After unmounting the prompt, move focus to the composer or the control the person uses next; the component cannot do it for you",
       "Place it above the composer through the `statusBar` prop of `AgentChat`",
+      "In a product that is not in English translate `labels.title`, `labels.message` and the button labels, and set `labels.awayUnits` so `{duration}` reads `3 ч` instead of `3h`",
     ],
   },
   SpendThresholdNotice: {
@@ -212,7 +213,7 @@ export const changelog: UnitChangelog = {
   updates: [
     {
       name: "IdleReturnPrompt",
-      description: `${SHARED_CHANGES}. New \`onDismiss\` adds a close button and \`labels.close\` names it; a promise returned from \`onContinue\`, \`onNewChat\` or \`onDontAskAgain\` keeps its button busy. \`tokens={0}\` or a value that is not a number leaves the size out of the message, and \`formatAwayDuration\` returns \`1m\` for a value that is not a number instead of \`NaNm\``,
+      description: `${SHARED_CHANGES}. New \`onDismiss\` adds a close button and \`labels.close\` names it; a promise returned from \`onContinue\`, \`onNewChat\` or \`onDontAskAgain\` keeps its button busy. \`tokens={0}\` or a value that is not a number leaves the size out of the message, and \`formatAwayDuration\` returns \`1m\` for a value that is not a number instead of \`NaNm\`. New \`labels.awayUnits\` translates the suffixes of the duration; a promise action pressed twice before the next render runs once`,
     },
     { name: "SpendThresholdNotice", description: SHARED_CHANGES },
     {

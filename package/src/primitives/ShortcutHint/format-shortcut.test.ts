@@ -21,6 +21,12 @@ describe('primitives/format-shortcut', () => {
     expect(formatShortcut(['', 'k'], 'mac')).toEqual(['K']);
   });
 
+  it('trims the keys of an array so they resolve like a string', () => {
+    expect(formatShortcut(['shift ', ' enter'], 'mac')).toEqual(['⇧', '↵']);
+    expect(formatShortcut([' ', 'k'], 'other')).toEqual(['K']);
+    expect(describeShortcut([' mod', 'k '], 'other')).toBe('Control K');
+  });
+
   it('names navigation and function keys in any letter case', () => {
     expect(formatShortcut('pageup', 'other')).toEqual(['PageUp']);
     expect(formatShortcut('pagedown', 'mac')).toEqual(['PageDown']);

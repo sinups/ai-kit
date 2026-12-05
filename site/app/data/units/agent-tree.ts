@@ -7,7 +7,8 @@ export const docs: UnitDocs = [
       {
         type: "code",
         title: "Code",
-        content: `import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
+        content: `import { useState } from "react";
+import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
 
 const reviewAgent: BackgroundTask = {
   id: "review-agent",

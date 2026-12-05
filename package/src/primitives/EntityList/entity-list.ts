@@ -1,5 +1,7 @@
 export interface EntityGroup<T> {
+  /** Group returned by `groupBy`, also its header; empty when the list is not grouped */
   key: string;
+  /** Items of the group, in the order of `items` */
   items: T[];
 }
 

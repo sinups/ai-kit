@@ -69,15 +69,17 @@ export type MarkdownLabels = {
   table: string;
 };
 
-const DEFAULT_LABELS: MarkdownLabels = { table: 'Table' };
+export const DEFAULT_MARKDOWN_LABELS: MarkdownLabels = { table: 'Table' };
 
-const MarkdownLabelsContext = createContext<MarkdownLabels>(DEFAULT_LABELS);
+const MarkdownLabelsContext = createContext<MarkdownLabels>(DEFAULT_MARKDOWN_LABELS);
 
 export type MarkdownProps = {
   /** Markdown source */
   content: string;
   /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
+  style?: React.CSSProperties;
   /** `'high'` gives paragraphs, lists and table cells the full text color instead of the softened one, `'normal'` by default */
   textContrast?: 'normal' | 'high';
   /** Controls rendered in code blocks, `{ code: true }` by default */
@@ -114,8 +116,8 @@ function Anchor({
   if (!href || !isSafeLinkUrl(href)) {
     return <span>{children}</span>;
   }
-  const isExternal = href.startsWith('http') || href.startsWith('mailto:');
   const scheme = readUrlScheme(href);
+  const isExternal = scheme === 'http' || scheme === 'https' || scheme === 'mailto';
   const isHostScheme =
     scheme !== null && linkSchemes.some((own) => own.trim().toLowerCase() === scheme);
   return (
@@ -351,6 +353,7 @@ const MarkdownChunk = memo(function MarkdownChunk({
 export const Markdown = memo(function Markdown({
   content,
   className,
+  style,
   controls,
   highlighter,
   wrapLines = false,
@@ -440,7 +443,7 @@ export const Markdown = memo(function Markdown({
 
   const tableLabel = labels?.table;
   const mergedLabels = useMemo(
-    () => (tableLabel === undefined ? null : { ...DEFAULT_LABELS, table: tableLabel }),
+    () => (tableLabel === undefined ? null : { ...DEFAULT_MARKDOWN_LABELS, table: tableLabel }),
     [tableLabel]
   );
   const contrast = textContrast === 'high' ? 'high' : undefined;
@@ -462,7 +465,7 @@ export const Markdown = memo(function Markdown({
 
   if (!streamed) {
     return withLinks(
-      <Box className={cx(classes.root, className)} data-contrast={contrast}>
+      <Box className={cx(classes.root, className)} style={style} data-contrast={contrast}>
         <MarkdownChunk content={normalized} options={options} />
       </Box>
     );
@@ -477,6 +480,7 @@ export const Markdown = memo(function Markdown({
   return withLinks(
     <Box
       className={cx(classes.root, className)}
+      style={style}
       data-contrast={contrast}
       data-streaming={streaming || undefined}
       aria-busy={streaming || undefined}

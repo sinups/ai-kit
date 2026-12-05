@@ -76,6 +76,42 @@ describe('CodeBlock/CodeBlock', () => {
     expect(container.querySelector('pre code')?.textContent?.split('\n')).toHaveLength(10);
   });
 
+  it('keeps at least one line when collapsed and ignores a limit that is not a number', () => {
+    const shown = (container: HTMLElement) =>
+      container.querySelector('pre code')?.textContent?.split('\n');
+    const { container, rerender } = render(<CodeBlock code={lines(12)} collapsedLines={0} />);
+    expect(shown(container)).toEqual(['line 1']);
+    expect(screen.getByRole('button', { name: 'Show 11 more lines' })).toBeInTheDocument();
+
+    rerender(<CodeBlock code={lines(12)} collapsedLines={-4} />);
+    expect(shown(container)).toEqual(['line 1']);
+    expect(screen.getByRole('button', { name: 'Show 11 more lines' })).toBeInTheDocument();
+
+    rerender(<CodeBlock code={lines(12)} collapsedLines={2.7} />);
+    expect(screen.getByRole('button', { name: 'Show 10 more lines' })).toBeInTheDocument();
+
+    rerender(<CodeBlock code={lines(12)} collapsedLines={Number.NaN} />);
+    expect(screen.queryByRole('button', { name: /more lines/ })).not.toBeInTheDocument();
+    expect(shown(container)).toHaveLength(12);
+  });
+
+  it('points the expand button at the code it reveals', () => {
+    const { container } = render(<CodeBlock code={lines(30)} collapsedLines={10} />);
+    const toggle = screen.getByRole('button', { name: 'Show 20 more lines' });
+    const pre = container.querySelector('pre');
+    expect(pre?.id).toBeTruthy();
+    expect(toggle).toHaveAttribute('aria-controls', pre?.id);
+  });
+
+  it('numbers lines from 1 when startLineNumber is not a finite number', () => {
+    const { container } = render(
+      <CodeBlock code={lines(3)} withLineNumbers startLineNumber={Number.NaN} />
+    );
+    expect(
+      Array.from(container.querySelectorAll('pre [aria-hidden]')).map((node) => node.textContent)
+    ).toEqual(['1', '2', '3']);
+  });
+
   it('does not collapse by default, for short code or while streaming', () => {
     const { rerender } = render(<CodeBlock code={lines(24)} collapsedLines={20} />);
     expect(screen.queryByRole('button', { name: /more lines/ })).not.toBeInTheDocument();

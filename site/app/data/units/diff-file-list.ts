@@ -7,7 +7,8 @@ export const docs: UnitDocs = [
       {
         type: "code",
         title: "Code",
-        content: `import { DiffFileList, type FileChange } from "@sinups/ai-kit";
+        content: `import { useState } from "react";
+import { DiffFileList, type FileChange } from "@sinups/ai-kit";
 
 const changes: FileChange[] = [
   {
@@ -151,6 +152,8 @@ export const guides: UnitGuides = {
       "Pass `additions` and `deletions` when the tool reports them; otherwise give `oldContent` and `newContent`",
       "The status filter appears only when the files have more than one status",
       "Use `view` with `onViewChange` to remember the layout; `defaultView` sets the first one",
+      "The search text and the status filter are internal and reset when the component remounts; the list shows the files you pass in their order",
+      "`labels` is the shared diff label set (`DiffLabels`): the same object works for `DiffReview` and `DiffFileView`; `filesChanged` is a function of the count",
     ],
   },
 };

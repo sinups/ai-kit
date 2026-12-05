@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { fillTemplate } from '../utils/fill-template';
 import { formatTokens } from '../utils/format-tokens';
-import { formatAwayDuration } from './chat-notices';
+import { formatAwayDuration, type AwayDurationUnits } from './chat-notices';
 import { NoticeBar, type NoticeBarAction } from './NoticeBar';
 
 export interface IdleReturnPromptLabels {
@@ -11,23 +11,28 @@ export interface IdleReturnPromptLabels {
   message: string;
   /** Shown when `tokens` is not set, zero or not a number */
   messageWithoutTokens: string;
+  /** Main button, always shown, `Continue` by default */
   continue: string;
+  /** Button shown when `onNewChat` is set, `New chat with this message` by default */
   newChat: string;
+  /** Quiet button shown when `onDontAskAgain` is set, `Stop asking` by default */
   dontAskAgain: string;
   /** Accessible label of the close button, shown when `onDismiss` is set */
   close: string;
+  /** Suffixes of the `{duration}` in `title`, `{ minutes: 'm', hours: 'h', days: 'd' }` by default */
+  awayUnits: Partial<AwayDurationUnits>;
 }
 
 export interface IdleReturnPromptProps {
-  /** How long the user was away, in milliseconds */
+  /** How long the user was away, in milliseconds; shown rounded down to minutes, hours or days */
   awayMs: number;
-  /** Size of the conversation in tokens */
+  /** Size of the conversation in tokens; left out of the message when not set, zero or not a finite number */
   tokens?: number;
   /** Keeps working in this conversation; return a promise to show the button as busy until it settles */
   onContinue: () => void | Promise<unknown>;
   /** Starts a new chat carrying over the drafted message, the button is rendered only when set; a returned promise keeps it busy */
   onNewChat?: () => void | Promise<unknown>;
-  /** Turns the prompt off, the button is rendered only when set */
+  /** Turns the prompt off, the button is rendered only when set; a returned promise keeps it busy */
   onDontAskAgain?: () => void | Promise<unknown>;
   /** Hides the prompt without a choice: renders a close button and closes on Escape inside the prompt */
   onDismiss?: () => void;
@@ -47,6 +52,7 @@ export const DEFAULT_IDLE_RETURN_PROMPT_LABELS: IdleReturnPromptLabels = {
   newChat: 'New chat with this message',
   dontAskAgain: 'Stop asking',
   close: 'Dismiss',
+  awayUnits: {},
 };
 
 function hasTokenCount(tokens: number | undefined): tokens is number {
@@ -82,7 +88,7 @@ export const IdleReturnPrompt = memo(function IdleReturnPrompt({
 
   return (
     <NoticeBar
-      title={fillTemplate(labels.title, { duration: formatAwayDuration(awayMs) })}
+      title={fillTemplate(labels.title, { duration: formatAwayDuration(awayMs, labels.awayUnits) })}
       description={message}
       actions={actions}
       onClose={onDismiss}

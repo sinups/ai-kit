@@ -23,11 +23,17 @@ import type { WizardErrors } from './wizard-state';
 import classes from './Wizard.module.css';
 
 export interface WizardFormContextValue {
+  /** Values of the wizard, read by field `name` */
   values: Record<string, unknown>;
+  /** Sets the value of one field */
   setValue: (name: string, value: unknown) => void;
+  /** Errors of the last validation, by field `name` */
   errors: WizardErrors;
+  /** Moves to a visited step */
   goTo: (stepId: string) => void;
+  /** Mark of an optional field, `labels.optional` of the wizard */
   optionalLabel: string;
+  /** Text of the Edit buttons of `WizardReview`, `labels.edit` of the wizard */
   editLabel: string;
 }
 
@@ -161,10 +167,13 @@ export function WizardTagsInput({
 WizardTagsInput.displayName = 'WizardTagsInput';
 
 export interface WizardChoiceOption {
+  /** Value written to the wizard values when the card is chosen */
   value: string;
+  /** Name of the option, the first line of the card */
   title: React.ReactNode;
   /** Text under the title, for example a price */
   aside?: React.ReactNode;
+  /** Line under the title that explains the option */
   description?: React.ReactNode;
   /** Small badge next to the title, for example "Popular" */
   badge?: React.ReactNode;
@@ -175,6 +184,7 @@ export interface WizardChoiceCardsProps {
   name: string;
   /** Accessible name of the radio group */
   label: string;
+  /** Cards in order */
   options: WizardChoiceOption[];
   /** Cards per row, as many as there are options up to three by default */
   columns?: number;
@@ -264,7 +274,9 @@ export function WizardChoiceCards({ name, label, options, columns }: WizardChoic
 WizardChoiceCards.displayName = 'WizardChoiceCards';
 
 export interface WizardReviewRow {
+  /** Name of the answer, in the left column; a string also names the Edit button */
   label: React.ReactNode;
+  /** The answer */
   value: React.ReactNode;
   /** Second line under the value */
   detail?: React.ReactNode;
@@ -273,6 +285,7 @@ export interface WizardReviewRow {
 }
 
 export interface WizardReviewProps {
+  /** Answers in order, one row each */
   rows: WizardReviewRow[];
 }
 
@@ -301,6 +314,9 @@ export function WizardReview({ rows }: WizardReviewProps) {
                 color="gray"
                 size="compact-xs"
                 className={classes.reviewEdit}
+                aria-label={
+                  typeof row.label === 'string' ? `${editLabel}: ${row.label}` : undefined
+                }
                 onClick={() => goTo(row.step as string)}
               >
                 {editLabel}
@@ -316,7 +332,9 @@ export function WizardReview({ rows }: WizardReviewProps) {
 WizardReview.displayName = 'WizardReview';
 
 export interface WizardSuccessProps {
+  /** Main line under the check, for example "Northwind is ready" */
   title: React.ReactNode;
+  /** Line under the title */
   description?: React.ReactNode;
   /** Actions under the text, for example a button that calls `reset` */
   children?: React.ReactNode;

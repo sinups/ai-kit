@@ -18,8 +18,8 @@
   letter-spacing: var(--ae-agent-status-letter-spacing, normal);
   color: var(--agent-status-muted);
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    color 150ms var(--ae-ease),
+    background-color 150ms var(--ae-ease);
 
   /* The waiting hint is a notice, not a failure: a plate the reader can act on, never red text. */
   &[data-stalled] {

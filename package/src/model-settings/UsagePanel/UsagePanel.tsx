@@ -1,4 +1,4 @@
-import React, { memo, useId, useRef, useState } from "react";
+import React, { memo, useId, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -15,11 +15,11 @@ import {
   Title,
   Tooltip,
   UnstyledButton,
-} from "@mantine/core";
-import { useElementSize } from "@mantine/hooks";
-import { IconAlertCircle, IconChartBar } from "@tabler/icons-react";
-import { formatTokens } from "../../utils/format-tokens";
-import type { DailyUsage, ModelUsage, UsageLimit, UsagePeriod, UsageSummary } from "../types";
+} from '@mantine/core';
+import { useElementSize } from '@mantine/hooks';
+import { IconAlertCircle, IconChartBar } from '@tabler/icons-react';
+import { formatTokens } from '../../utils/format-tokens';
+import type { DailyUsage, ModelUsage, UsageLimit, UsagePeriod, UsageSummary } from '../types';
 import {
   formatCost,
   formatLimitValue,
@@ -35,56 +35,79 @@ import {
   isUnlimited,
   sortDailyUsage,
   type UsageShare,
-} from "../usage";
-import classes from "./UsagePanel.module.css";
+} from '../usage';
+import classes from './UsagePanel.module.css';
 
 export interface UsagePanelLabels {
+  /** Heading, `Usage` by default */
   title: string;
+  /** Names of the periods in the switch, `Day`, `Week` and `Month` by default; a partial object is merged */
   periods: Record<UsagePeriod, string>;
+  /** Accessible name of the period switch, `Period` by default */
   periodLabel: string;
+  /** Tokens stat and column, `Tokens` by default */
   tokens: string;
+  /** Cost stat and column, `Cost` by default */
   cost: string;
+  /** Requests stat, `Requests` by default */
   requests: string;
+  /** Heading of the limits, `Plan limits` by default */
   limits: string;
+  /** Heading of the split by model, `By model` by default */
   byModel: string;
+  /** Heading and accessible name of the daily chart, `By day` by default */
   byDay: string;
+  /** Model column, `Model` by default */
   model: string;
+  /** Line under a limit with a reset time, `Resets in 3 h` by default */
   resetsIn: (duration: string) => string;
+  /** Title of the empty state, `No usage yet` by default */
   empty: string;
+  /** Text of the empty state */
   emptyDescription: string;
+  /** Retry button of the error alert, `Retry` by default */
   retry: string;
+  /** Accessible name of the loading skeleton, `Loading usage` by default */
   loading: string;
+  /** Name of the mark of a limit past `warnAt`, `Approaching the limit` by default */
   levelWarning: string;
+  /** Name of the mark of a limit past `dangerAt`, `Close to the limit` by default */
   levelDanger: string;
+  /** Name of the mark of a used-up limit, `Limit reached` by default */
   levelReached: string;
+  /** Read for a limit of `Infinity`, `No limit` by default */
   unlimited: string;
+  /** Row that gathers the smallest models, `Other` by default */
   otherModels: string;
+  /** Accessible name of a model share, `42% of tokens` by default */
   share: (percent: string) => string;
+  /** Daily average under the chart, `Avg 12k / day` by default */
   average: (tokens: string) => string;
+  /** Footer next to `action`, what is left of the tightest limit, `$4.20 left · Monthly spend` by default */
   remaining: (value: string, limit: string) => string;
 }
 
 export const DEFAULT_USAGE_PANEL_LABELS: UsagePanelLabels = {
-  title: "Usage",
-  periods: { day: "Day", week: "Week", month: "Month" },
-  periodLabel: "Period",
-  tokens: "Tokens",
-  cost: "Cost",
-  requests: "Requests",
-  limits: "Plan limits",
-  byModel: "By model",
-  byDay: "By day",
-  model: "Model",
+  title: 'Usage',
+  periods: { day: 'Day', week: 'Week', month: 'Month' },
+  periodLabel: 'Period',
+  tokens: 'Tokens',
+  cost: 'Cost',
+  requests: 'Requests',
+  limits: 'Plan limits',
+  byModel: 'By model',
+  byDay: 'By day',
+  model: 'Model',
   resetsIn: (duration) => `Resets in ${duration}`,
-  empty: "No usage yet",
-  emptyDescription: "Usage appears here after the first conversation in this period",
-  retry: "Retry",
-  loading: "Loading usage",
-  levelWarning: "Approaching the limit",
-  levelDanger: "Close to the limit",
-  levelReached: "Limit reached",
-  unlimited: "No limit",
-  otherModels: "Other",
+  empty: 'No usage yet',
+  emptyDescription: 'Usage appears here after the first conversation in this period',
+  retry: 'Retry',
+  loading: 'Loading usage',
+  levelWarning: 'Approaching the limit',
+  levelDanger: 'Close to the limit',
+  levelReached: 'Limit reached',
+  unlimited: 'No limit',
+  otherModels: 'Other',
   share: (percent) => `${percent} of tokens`,
   average: (tokens) => `Avg ${tokens} / day`,
   remaining: (value, limit) => `${value} left · ${limit}`,
@@ -159,17 +182,17 @@ function SectionTitle({ id, children }: { id?: string; children: React.ReactNode
 }
 
 function getLevelLabel(
-  level: "normal" | "warning" | "danger",
+  level: 'normal' | 'warning' | 'danger',
   ratio: number,
-  labels: UsagePanelLabels,
+  labels: UsagePanelLabels
 ) {
   if (ratio >= 1) {
     return labels.levelReached;
   }
-  if (level === "danger") {
+  if (level === 'danger') {
     return labels.levelDanger;
   }
-  return level === "warning" ? labels.levelWarning : null;
+  return level === 'warning' ? labels.levelWarning : null;
 }
 
 interface LimitRowProps {
@@ -190,7 +213,7 @@ function LimitRow({ limit, warnAt, dangerAt, currency, locale, now, labels }: Li
   const levelLabel = unlimited ? null : getLevelLabel(level, ratio, labels);
   const reset = formatResetIn(limit.resetsAt, now, locale);
   const used = formatLimitValue(limit.used, limit.unit, currency, locale);
-  const total = unlimited ? "∞" : formatLimitValue(limit.limit, limit.unit, currency, locale);
+  const total = unlimited ? '∞' : formatLimitValue(limit.limit, limit.unit, currency, locale);
   const tail = unlimited ? ` / ${total}` : ` / ${total} · ${getDisplayPercent(ratio)}%`;
 
   return (
@@ -255,12 +278,12 @@ interface BreakdownProps {
 function Breakdown({ shares, withCost, currency, locale, labels }: BreakdownProps) {
   const [active, setActive] = useState<string | null>(null);
   const hover = (id: string | null) => (event: React.PointerEvent) => {
-    if (event.pointerType === "mouse") {
+    if (event.pointerType === 'mouse') {
       setActive(id);
     }
   };
   const tone = (share: UsageShare, index: number) =>
-    share.rest ? "rest" : String(Math.min(index, TONES - 1));
+    share.rest ? 'rest' : String(Math.min(index, TONES - 1));
   const dimmed = (share: UsageShare) => (active !== null && active !== share.id) || undefined;
 
   return (
@@ -312,7 +335,7 @@ function Breakdown({ shares, withCost, currency, locale, labels }: BreakdownProp
               </Text>
               {withCost && (
                 <Text span className={classes.legendCost}>
-                  {share.cost === undefined ? "—" : formatCost(share.cost, currency, locale)}
+                  {share.cost === undefined ? '—' : formatCost(share.cost, currency, locale)}
                 </Text>
               )}
               <Text span className={classes.legendShare} aria-label={labels.share(percent)}>
@@ -375,9 +398,9 @@ function Sparkline({ days, percents, locale, label, active, onActiveChange }: Sp
           tabIndex={index === tabStop ? 0 : -1}
           aria-label={`${formatUsageDay(day.date, locale)}: ${formatTokens(day.tokens)}`}
           data-active={active === index || undefined}
-          style={{ "--usage-panel-day": percents[index] / 100 } as React.CSSProperties}
+          style={{ '--usage-panel-day': percents[index] / 100 } as React.CSSProperties}
           onPointerEnter={(event: React.PointerEvent) => {
-            if (event.pointerType === "mouse") {
+            if (event.pointerType === 'mouse') {
               onActiveChange(index);
             }
           }}
@@ -398,19 +421,19 @@ function Sparkline({ days, percents, locale, label, active, onActiveChange }: Sp
 export const UsagePanel = memo(function UsagePanel({
   period,
   onPeriodChange,
-  periods = ["day", "week", "month"],
+  periods = ['day', 'week', 'month'],
   summary,
   limits = [],
   models = [],
   daily = [],
   warnAt = 0.75,
   dangerAt = 0.9,
-  currency = "USD",
+  currency = 'USD',
   loading = false,
   error,
   onRetry,
   now,
-  locale = "en-US",
+  locale = 'en-US',
   withTitle = true,
   action,
   withSurface = true,
@@ -439,11 +462,11 @@ export const UsagePanel = memo(function UsagePanel({
 
   let view = `data:${period}`;
   if (loading) {
-    view = "loading";
+    view = 'loading';
   } else if (error) {
-    view = "error";
+    view = 'error';
   } else if (isEmpty) {
-    view = "empty";
+    view = 'empty';
   }
   if (firstView.current === null) {
     firstView.current = view;
@@ -554,7 +577,7 @@ export const UsagePanel = memo(function UsagePanel({
         {summary && (
           <SimpleGrid
             type="container"
-            cols={{ base: 2, "520px": 3 }}
+            cols={{ base: 2, '520px': 3 }}
             spacing="sm"
             className={classes.summary}
           >
@@ -635,7 +658,7 @@ export const UsagePanel = memo(function UsagePanel({
                         <Table.Td className={classes.numeric}>
                           <Text size="sm">
                             {item.cost === undefined
-                              ? "—"
+                              ? '—'
                               : formatCost(item.cost, currency, locale)}
                           </Text>
                         </Table.Td>
@@ -717,9 +740,9 @@ export const UsagePanel = memo(function UsagePanel({
                           Math.max(0, tightest.limit - tightest.used),
                           tightest.unit,
                           currency,
-                          locale,
+                          locale
                         ),
-                        tightest.label,
+                        tightest.label
                       )}
                 </Text>
               )}
@@ -736,7 +759,7 @@ export const UsagePanel = memo(function UsagePanel({
       ref={ref}
       gap="md"
       className={className ? `${classes.root} ${className}` : classes.root}
-      data-surface={withSurface ? undefined : "false"}
+      data-surface={withSurface ? undefined : 'false'}
       style={style}
     >
       {header}
@@ -745,4 +768,4 @@ export const UsagePanel = memo(function UsagePanel({
   );
 });
 
-UsagePanel.displayName = "UsagePanel";
+UsagePanel.displayName = 'UsagePanel';

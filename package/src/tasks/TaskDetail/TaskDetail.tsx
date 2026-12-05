@@ -2,7 +2,7 @@ import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Alert, Badge, Button, Group, Progress, Stack, Tabs, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle, IconPlayerStop, IconRefresh, IconSend } from '@tabler/icons-react';
 import { usePendingActions } from '../../hooks/use-pending-actions';
-import { ShellOutput } from '../../tools/ShellOutput';
+import { ShellOutput, type ShellOutputLabels } from '../../tools/ShellOutput';
 import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
 import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { cx } from '../../utils/cx';
@@ -50,6 +50,8 @@ export interface TaskDetailProps {
   onSteer?: (taskId: string, text: string) => void | Promise<void>;
   /** Overrides of the default English labels */
   labels?: Partial<BackgroundTaskLabels>;
+  /** Labels of the output log that take a number: `moreLines`, `showAll`, `exitCode`, `timeout`, and `showLess`; the rest come from `labels` */
+  outputLabels?: Partial<ShellOutputLabels>;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -70,6 +72,7 @@ export const TaskDetail = memo(function TaskDetail({
   onSteer,
   allTasks,
   labels: labelsProp,
+  outputLabels,
   className,
   style,
 }: TaskDetailProps) {
@@ -432,6 +435,7 @@ export const TaskDetail = memo(function TaskDetail({
             maxHeight={outputHeight}
             withLiveIndicator={false}
             labels={{
+              ...outputLabels,
               noOutput: labels.noOutput,
               copy: labels.copy,
               copied: labels.copied,

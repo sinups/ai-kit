@@ -255,6 +255,7 @@ export function Onboarding() {
         previewId: "Wizard/optional",
         code: `<Wizard
   steps={[...steps, { id: "notes", label: "Notes", optional: true, render: () => <WizardTextInput name="notes" label="House rules" /> }]}
+  initialValues={{ name: "", slug: "", emails: [], autonomy: "edits", notes: "" }}
   busy={savingDraft}
   onCancel={close}
   onComplete={createWorkspace}
@@ -297,6 +298,7 @@ export const guides: UnitGuides = {
       "While `onComplete` runs, the main button keeps the focus and is `aria-disabled` and `aria-busy` instead of disabled, so keyboard users do not lose their place",
       "The step content is a `group` labeled by the step title; a failed `onComplete` is shown in an alert",
       "While `busy`, the step fields sit in a disabled `Fieldset` and the buttons are locked",
+      "Edit buttons of `WizardReview` are named with their row, \"Edit: Workspace\", when the row `label` is a string",
       "In forced colors the step bars keep their fill (`Highlight` on `GrayText`)",
     ],
     motion: [
@@ -322,7 +324,10 @@ export const guides: UnitGuides = {
       "`onComplete` may return a promise; the main button shows `labels.submitting` with a spinner until it settles and a rejection is shown in the wizard; throw an `Error` with a readable message",
       "`step` and `onStepChange` control the active step by id; `initialStep` only sets the first one; `values` and `onValuesChange` control the answers",
       "Pass `busy` while the host saves a draft; do not unmount the wizard for it",
-      "Use `WizardModal` for the modal version",
+      "Use `WizardModal` for the modal version; it adds a Cancel button that closes the modal and blocks closing while `onComplete` runs",
+      "The step added by `review` has the id `wizard-review`; that id arrives in `onStepChange` and can be passed to `step`",
+      "Translate with `labels` (`WizardLabels`, English defaults in `DEFAULT_WIZARD_LABELS`): `back`, `next`, `finish`, `submitting`, `cancel`, `skip`, `review`, `optional`, `edit`, `stepCounter` and `stepAnnouncement` with `{current}`, `{total}`, `{label}`, `error`, `goToStep`, `completed`",
+      "A look changes the stepper, card and fields through `--ae-wizard-*` tokens; do not restyle them with selectors",
     ],
   },
 };
@@ -332,7 +337,7 @@ export const changelog: UnitChangelog = {
     {
       name: "Wizard",
       description:
-        "Modern look rebuilt on the affectUI stepper: one card on the tool surface, step bars with a 10px uppercase counter and label, the current number in the text accent, 20px padding, a 15px medium heading, 16px between fields, a hairline above a 48px footer, raised Back, Cancel and Skip buttons, choice cards with a tinted highlight, an accent badge and a 14px radio, a review without a border on a raised surface with 12px labels and Edit buttons, a 36px check on a soft success tint on the success view, the compact counter under its bars, and a flat card inside `WizardModal`. Steps slide 24px in 360ms in Modern. In both looks: while `onComplete` runs the main button keeps its color and focus, shows a spinner with the submitting label and is `aria-disabled` instead of disabled; a quick validation no longer flashes a loading state, a slow one shows the spinner after 150ms with the label still visible; going back slides from the left to the end instead of restarting from the right; choice card content sits at the top of the card; the review step focuses its heading instead of the first Edit; completed steps are read as completed; Edit in `WizardReview` is a small button with a hover tint; on touch screens the steps are 40px tall and hover colors apply only to a mouse; step bars stay visible in forced colors. New label `completed`",
+        "Modern look rebuilt on the affectUI stepper: one card on the tool surface, step bars with a 10px uppercase counter and label, the current number in the text accent, 20px padding, a 15px medium heading, 16px between fields, a hairline above a 48px footer, raised Back, Cancel and Skip buttons, choice cards with a tinted highlight, an accent badge and a 14px radio, a review without a border on a raised surface with 12px labels and Edit buttons, a 36px check on a soft success tint on the success view, the compact counter under its bars, and a flat card inside `WizardModal`. Steps slide 24px in 360ms in Modern. In both looks: while `onComplete` runs the main button keeps its color and focus, shows a spinner with the submitting label and is `aria-disabled` instead of disabled; a quick validation no longer flashes a loading state, a slow one shows the spinner after 150ms with the label still visible; going back slides from the left to the end instead of restarting from the right; choice card content sits at the top of the card; the review step focuses its heading instead of the first Edit; completed steps are read as completed; Edit in `WizardReview` is a small button with a hover tint; on touch screens the steps are 40px tall and hover colors apply only to a mouse; step bars stay visible in forced colors. New label `completed` Edit buttons of WizardReview are named with their row, for example Edit: Workspace.",
     },
   ],
   components: ["Wizard"],

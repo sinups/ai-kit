@@ -129,7 +129,7 @@
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
   color: var(--ae-fg);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
 
   @mixin hover {
     background-color: var(--ae-progress-tracker-step-hover-bg, alpha(var(--ae-fg), 0.04));

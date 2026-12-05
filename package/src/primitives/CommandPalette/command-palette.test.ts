@@ -21,6 +21,11 @@ describe('primitives/buildPaletteSections', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it('lists a recent command once when its id repeats', () => {
+    const sections = buildPaletteSections(COMMANDS, '', ['theme', 'theme', 'help']);
+    expect(sections[0].entries.map((entry) => entry.key)).toEqual(['recent:theme', 'recent:help']);
+  });
+
   it('omits the recent section when there are no recent commands', () => {
     expect(buildPaletteSections(COMMANDS, '')[0].label).toBe('Chat');
   });

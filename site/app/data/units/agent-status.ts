@@ -166,7 +166,7 @@ export const guides: UnitGuides = {
       "A light sweeps over the label in 1.6s while it works; several shimmers on screen share one phase",
       "A new label rolls up and blurs out the old one in 320–460ms on `--ae-ease`, and the line glides to its new width in 460ms",
       "Done: the spinner turns a little and shrinks away, the check grows in and draws itself in 360ms, the shimmer stops",
-      "The plate fades its tint and its text color in together in 300ms when the status stalls",
+      "The plate fades its tint and its text color in together in 150ms on `--ae-ease` when the status stalls",
       "With `prefers-reduced-motion` labels switch instantly, the rays stand still at an even tint, the shimmer stops and the check appears drawn",
     ],
     responsive: [
@@ -193,7 +193,12 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentStatus",
       description:
-        'The line no longer spills out of narrow containers (in both looks): it is never wider than its parent, the time, Stop and stalled actions keep their size, the token count gives way first and a long label ends with "…" instead of being cut mid-letter; the full text is a title only when the label is cut. The stalled plate keeps its 28px height at 360px instead of wrapping to two lines. The elapsed time and the token count use the muted text color, which reaches 4.5:1, instead of the subtle one (about 2.5:1 in light). The text color of the stalled plate now arrives with its tint in 300ms instead of 2 seconds. With reduced motion the leaving label is not kept in the page and all spinner rays stand at one even tint. The pill no longer ticks time and tokens (`withMeta` brings them back), so it does not jump in width after the first second; new `size="sm"` (26px, 12px text). The spinner and the check are drawn with thinner strokes, the spinner turns a little as it gives way to the check and labels roll a little further. In the Modern look the pill sits on the tool surface with 8px corners and the text has slightly tighter tracking. Tokens --ae-agent-status-letter-spacing, -pill-radius and -pill-bg',
+        'The line no longer spills out of narrow containers (in both looks): it is never wider than its parent, the time, Stop and stalled actions keep their size, the token count gives way first and a long label ends with "…" instead of being cut mid-letter; the full text is a title only when the label is cut. The stalled plate keeps its 28px height at 360px instead of wrapping to two lines. The elapsed time and the token count use the muted text color, which reaches 4.5:1, instead of the subtle one (about 2.5:1 in light). The text color of the stalled plate now arrives with its tint in 150ms instead of 2 seconds. With reduced motion the leaving label is not kept in the page and all spinner rays stand at one even tint. The pill no longer ticks time and tokens (`withMeta` brings them back), so it does not jump in width after the first second; new `size="sm"` (26px, 12px text). The spinner and the check are drawn with thinner strokes, the spinner turns a little as it gives way to the check and labels roll a little further. In the Modern look the pill sits on the tool surface with 8px corners and the text has slightly tighter tracking. Tokens --ae-agent-status-letter-spacing, -pill-radius and -pill-bg',
+    },
+    {
+      name: "AgentStatus",
+      description:
+        "A finished status stops listening to the clock: a transcript of done lines no longer re-renders every 500ms. The stalled plate fades in on `--ae-ease` instead of the browser ease",
     },
   ],
   components: [],

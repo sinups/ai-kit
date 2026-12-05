@@ -464,7 +464,9 @@ export const DiffTimeline = memo(function DiffTimeline({
 
   const current = live && visible.length ? visible[visible.length - 1] : null;
   const currentRow = current ? rows.findIndex((row) => row.file === current.file) : -1;
-  const markedFile = hoveredFile ?? focusedFile ?? pinnedFile;
+  const pinned =
+    pinnedFile !== null && rows.some((row) => row.file === pinnedFile) ? pinnedFile : null;
+  const markedFile = hoveredFile ?? focusedFile ?? pinned;
   const focusFile = activeEdit?.file ?? markedFile;
   const markedEdits = markedFile
     ? visible.flatMap((edit, index) => (edit.file === markedFile ? [{ edit, index }] : []))
@@ -746,11 +748,11 @@ export const DiffTimeline = memo(function DiffTimeline({
                 className={classes.row}
                 data-active={focusFile === row.file || undefined}
                 data-current={current?.file === row.file || undefined}
-                data-pinned={pinnedFile === row.file || undefined}
+                data-pinned={pinned === row.file || undefined}
               >
                 <UnstyledButton
                   className={classes.rowButton}
-                  aria-pressed={pinnedFile === row.file}
+                  aria-pressed={pinned === row.file}
                   onPointerEnter={(event: React.PointerEvent) => {
                     if (event.pointerType === 'mouse') {
                       setHoveredFile(row.file);

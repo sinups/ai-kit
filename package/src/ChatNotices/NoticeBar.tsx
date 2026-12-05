@@ -71,23 +71,25 @@ export const NoticeBar = memo(function NoticeBar({
     };
   }, []);
 
-  const run = useCallback(
-    (action: NoticeBarAction, index: number) => {
-      if (pending !== null) {
-        return;
+  const pendingRef = useRef(false);
+  const run = useCallback((action: NoticeBarAction, index: number) => {
+    if (pendingRef.current) {
+      return;
+    }
+    const result = action.onClick();
+    if (!isPromise(result)) {
+      return;
+    }
+    pendingRef.current = true;
+    setPending(index);
+    const settle = () => {
+      pendingRef.current = false;
+      if (mounted.current) {
+        setPending(null);
       }
-      const result = action.onClick();
-      if (!isPromise(result)) {
-        return;
-      }
-      setPending(index);
-      result.then(
-        () => mounted.current && setPending(null),
-        () => mounted.current && setPending(null)
-      );
-    },
-    [pending]
-  );
+    };
+    result.then(settle, settle);
+  }, []);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape' && onClose && !event.defaultPrevented) {

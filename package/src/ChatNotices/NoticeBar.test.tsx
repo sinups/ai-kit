@@ -119,6 +119,17 @@ describe('ChatNotices/NoticeBar', () => {
     expect(button).not.toHaveAttribute('aria-disabled');
   });
 
+  it('runs a promise action once when it is pressed twice before React renders again', () => {
+    const onClick = jest.fn(() => new Promise<void>(() => {}));
+    render(<NoticeBar title="Back" actions={[{ label: 'Go', onClick }]} />);
+    const button = screen.getByRole('button', { name: 'Go' });
+    act(() => {
+      fireEvent.click(button);
+      fireEvent.click(button);
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('frees the buttons when the promise fails', async () => {
     const user = userEvent.setup({ delay: null });
     let reject: () => void = () => {};

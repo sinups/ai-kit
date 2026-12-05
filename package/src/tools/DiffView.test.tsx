@@ -56,6 +56,14 @@ describe('tools/DiffView', () => {
     expect(numbers).toEqual(['38', '39', '39']);
   });
 
+  it('numbers from 1 when startLine is not a number', () => {
+    const { container } = render(<DiffView oldText={'a\nb'} newText={'a\nx'} startLine={NaN} />);
+    const numbers = Array.from(container.querySelectorAll('[data-type]')).map(
+      (row) => row.querySelector('[class*="number"]')?.textContent
+    );
+    expect(numbers).toEqual(['1', '2', '2']);
+  });
+
   it('numbers removed lines by the old text and added lines by the new one', () => {
     const { container } = render(<DiffView oldText={'a\nb\nc'} newText={'a\nx\ny\nc'} />);
     const rows = Array.from(container.querySelectorAll('[data-type]')).map((row) => [

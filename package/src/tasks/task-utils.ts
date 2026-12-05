@@ -65,6 +65,7 @@ export const DEFAULT_BACKGROUND_TASK_LABELS: BackgroundTaskLabels = {
   showMessage: 'Show message',
   hideMessage: 'Hide message',
   broadcast: 'everyone',
+  messageTo: 'to',
   dismiss: 'Dismiss',
   closeSearch: 'Close search',
 };

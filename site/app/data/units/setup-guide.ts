@@ -213,6 +213,9 @@ export const guides: UnitGuides = {
       "To keep progress across reloads pass the stored ids as `done` together with `onChange`; `defaultDone` and the `done` flags of tasks are read only at mount",
       "Tasks unlock across groups in the order they are listed, so put the prerequisite first; a group without tasks never counts as finished",
       "`onClose` only reports the click: remember the dismissal in your store and stop rendering the panel, it does not hide itself",
+      "Data model: `groups` is `{ id, title, tasks: { id, label, done? }[] }[]`; task ids must be unique across all groups, because the unlock order and `done` use them",
+      "Translate with `labels` (`SetupGuideLabels`, English defaults in `DEFAULT_SETUP_GUIDE_LABELS`): `title`, `edit`, `minimize`, `expand`, `close`, `progress` with `{done}` and `{total}`, and `progressName`; numbers follow `locale`",
+      "Render it only when there is at least one group with tasks: with no tasks it shows an empty bar and 0/0",
     ],
   },
 };
@@ -222,7 +225,7 @@ export const changelog: UnitChangelog = {
     {
       name: "SetupGuide",
       description:
-        "A group finished through `done` from the host now folds and opens the next one, as a click does; unticking the last task before the fold keeps the group open; focus moves to the next open task (or the folded group header) instead of the page. Groups and the panel unfold on the kit curve in 420 ms instead of Mantine's 260 ms ease, and the tasks of an opening group fade in and slide 4 px. On touch the group headers are 44px, tasks and Edit 40px, and the header icons get a 40px touch area. A cut title or label shows its full text in a native tooltip on mouse hover. The bar is named \"Setup guide progress\" (new `labels.progressName`) instead of repeating the panel title, and keeps an outline in forced colors. In the Modern look the guide follows affectUI: a 15px title in a 40px header, the bar under the header with a hairline below it and kept in a minimized panel, the open group on a tile, 36px group headers and 32px tasks, a group that unfolds in 380 ms with its chevron turning in 360 ms, wrapped labels, a quieter ring on the open task that turns to the accent on hover, minimize arrows instead of a chevron, and the counter in the muted text color for contrast",
+        "A group finished through `done` from the host now folds and opens the next one, as a click does; unticking the last task before the fold keeps the group open; focus moves to the next open task (or the folded group header) instead of the page. Groups and the panel unfold on the kit curve in 420 ms instead of Mantine's 260 ms ease, and the tasks of an opening group fade in and slide 4 px. On touch the group headers are 44px, tasks and Edit 40px, and the header icons get a 40px touch area. A cut title or label shows its full text in a native tooltip on mouse hover. The bar is named \"Setup guide progress\" (new `labels.progressName`) instead of repeating the panel title, and keeps an outline in forced colors. In the Modern look the guide follows affectUI: a 15px title in a 40px header, the bar under the header with a hairline below it and kept in a minimized panel, the open group on a tile, 36px group headers and 32px tasks, a group that unfolds in 380 ms with its chevron turning in 360 ms, wrapped labels, a quieter ring on the open task that turns to the accent on hover, minimize arrows instead of a chevron, and the counter in the muted text color for contrast Hover and color changes and the erase of an unticked check run on the kit curve instead of the browser ease.",
     },
   ],
   components: ["SetupGuide"],

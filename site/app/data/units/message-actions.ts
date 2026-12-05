@@ -12,24 +12,55 @@ export const docs: UnitDocs = [
       {
         type: "code",
         title: "Code",
-        content: `import { MessageList } from "@sinups/ai-kit";
+        content: `import {
+  MessageActions,
+  MessageList,
+  type ChatMessage,
+  type ChatStatus,
+  type FeedbackDetails,
+  type MessageFeedbackValue,
+  type MessageListActions,
+} from "@sinups/ai-kit";
 
-export function Example() {
+type ChatApi = {
+  resend: (messageId: string, text: string) => Promise<void>;
+  regenerate: (messageId: string) => Promise<void>;
+  branch: (messageId: string) => Promise<void>;
+  sendFeedback: (
+    messageId: string,
+    value: MessageFeedbackValue,
+    details?: FeedbackDetails
+  ) => Promise<void>;
+};
+
+export function Chat({
+  messages,
+  status,
+  api,
+  openRewind,
+}: {
+  messages: ChatMessage[];
+  status: ChatStatus;
+  api: ChatApi;
+  openRewind: (messageId: string) => void;
+}) {
+  const messageActions: MessageListActions = {
+    onEdit: api.resend,
+    onRetry: api.regenerate,
+    onRewind: openRewind,
+    onBranch: api.branch,
+    onFeedback: api.sendFeedback,
+  };
+  return <MessageList messages={messages} status={status} messageActions={messageActions} />;
+}
+
+export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
   return (
-    <MessageList
-      messages={messages}
-      status={status}
-      messageActions={{
-        onEdit: (messageId, text) => resendEdited(messageId, text),
-        onRetry: (messageId) => regenerate(messageId),
-        onRewind: (messageId) => setRewindTarget(messageId),
-        onBranch: (messageId) => branchFrom(messageId),
-        onFeedback: (messageId, value, details) => api.sendFeedback(messageId, value, details),
-        feedback,
-        versions,
-        version,
-        onVersionChange: (messageId, next) => showVersion(messageId, next),
-      }}
+    <MessageActions
+      messageRole="assistant"
+      text={text}
+      onRetry={() => api.regenerate("a1")}
+      onFeedback={(value, details) => api.sendFeedback("a1", value, details)}
     />
   );
 }`,
@@ -204,7 +235,7 @@ export const guides: UnitGuides = {
       "Return a promise from `onRetry`, `onRewind` or `onBranch` that settles when the work is done: the button stays busy until then, and a rejection shows its message under the bar",
       "`onFeedback(\"up\")` is called at once; a thumbs down opens the row and calls `onFeedback(\"down\", { reasons, comment })` on Send, or `onFeedback(\"down\")` once when the row is closed without sending",
       "Pass `feedback` to control the rating of the shown version; uncontrolled, each version keeps its own rating and a new version starts without one",
-      "Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`",
+      "Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`. `versions` is rounded down and `version` is kept between 0 and the newest, so a stale index never shows `0 / 3`",
       "With `visibility=\"hover\"` put `data-message-actions-host` on the message element so hovering the message lights the toolbar",
     ],
   },
@@ -215,7 +246,7 @@ export const changelog: UnitChangelog = {
     {
       name: "MessageActions",
       description:
-        "In both looks: a vote now really pops the thumb (the rule never matched); a rejected Retry, Rewind or Branch shows its message under the bar and is announced; Send is as tall as the reasons (28px, was 20px) with 10px padding, keeps the focus while it sends (a small spinner next to its label instead of a disabled loader) and gives it back to Bad response after thanks; the Other field folds away after thanks; Thanks! and error lines reach 4.5:1 (Thanks! was 2.1:1 in light); on touch screens reasons and Send are 40px and the close button answers in a 40px area; tooltips also show on keyboard focus; arrow keys, Home and End move between actions; Bad response points at the row with `aria-controls` and the row is a named group; Copied, Marked as bad response, Regenerating and errors are announced, and a second thanks is announced again; uncontrolled ratings are kept per version, so a new version starts without a vote; the version switcher shows without `onRetry`. Modern look: 28px buttons with a 6px radius and 45% icons, a 3% hover and a 6% pressed fill with a hairline ring, no tooltip arrow, a green copy check, 20px version arrows with 16px chevrons and a faint slash, a full-width feedback row with 8px side padding, a 24px close button, hairline reasons with a 6% picked fill, 13px Send and an 8% Thanks!. New `labels.markedBad` and `labels.regenerating`",
+        "In both looks: a vote now really pops the thumb (the rule never matched); a rejected Retry, Rewind or Branch shows its message under the bar and is announced; Send is as tall as the reasons (28px, was 20px) with 10px padding, keeps the focus while it sends (a small spinner next to its label instead of a disabled loader) and gives it back to Bad response after thanks; the Other field folds away after thanks; Thanks! and error lines reach 4.5:1 (Thanks! was 2.1:1 in light); on touch screens reasons and Send are 40px and the close button answers in a 40px area; tooltips also show on keyboard focus; arrow keys, Home and End move between actions; Bad response points at the row with `aria-controls` and the row is a named group; Copied, Marked as bad response, Regenerating and errors are announced, and a second thanks is announced again; uncontrolled ratings are kept per version, so a new version starts without a vote; the version switcher shows without `onRetry`. Modern look: 28px buttons with a 6px radius and 45% icons, a 3% hover and a 6% pressed fill with a hairline ring, no tooltip arrow, a green copy check, 20px version arrows with 16px chevrons and a faint slash, a full-width feedback row with 8px side padding, a 24px close button, hairline reasons with a 6% picked fill, 13px Send and an 8% Thanks!. New `labels.markedBad` and `labels.regenerating`. A fractional `versions` is rounded down and a `version` below 0 or past the newest is kept in range",
     },
     {
       name: "MessageActionButton",

@@ -37,41 +37,65 @@ import { fillTemplate } from '../utils/fill-template';
 import classes from './Mcp.module.css';
 
 export type McpServerListLabels = {
+  /** Button that calls `onAdd`, above the list and in the empty state, `Add server` by default */
   addServer: string;
+  /** Accessible name of the list, `MCP servers` by default */
   list: string;
+  /** Placeholder and accessible name of the search field, `Search servers` by default */
   search: string;
+  /** Accessible name of the filter control, `Filter servers` by default */
   filter: string;
+  /** Shown when the filter leaves no servers, `No servers match` by default */
   noResults: string;
   /** Shown instead of `noResults` while a search query is typed, `{query}` is replaced with it */
   noResultsFor: string;
   /** Line under the list when `withSummary` is set, `{connected}` and `{total}` are replaced with counts */
   summary: string;
+  /** Title of the empty state when `servers` is empty, `No MCP servers` by default */
   emptyTitle: string;
+  /** Line under the empty state title */
   emptyDescription: string;
+  /** Button of the error alert that calls `onRetry`, `Retry` by default */
   retry: string;
   /** Button under the no results text that clears the search query */
   clearSearch: string;
   /** Name of the skeleton rows for screen readers */
   loading: string;
+  /** Start of the accessible name of the actions button, followed by the server name: `Server actions: git` */
   actions: string;
+  /** Menu item that calls `onReconnect` */
   reconnect: string;
+  /** Menu item that calls `onAuthenticate`, shown for `needs-auth` */
   authenticate: string;
+  /** Menu item that calls `onEnable`, shown for `disabled` */
   enable: string;
+  /** Menu item that calls `onDisable` */
   disable: string;
+  /** Menu item that asks to remove the server, and the confirm button of that dialog */
   remove: string;
   /** `{count}` is replaced with the number of tools */
   tools: string;
+  /** Shown above the list when an action rejects without a message, `Action failed` by default */
   error: string;
+  /** Accessible name of the close button of that alert, `Dismiss` by default */
   dismiss: string;
+  /** Title of the remove dialog, `Remove server` by default */
   removeTitle: string;
   /** `{name}` is replaced with the server name */
   removeMessage: string;
+  /** Cancel button of the remove dialog */
   cancel: string;
+  /** Filter option that shows every server */
   filterAll: string;
+  /** Filter option for connected and connecting servers */
   filterConnected: string;
+  /** Filter option for failed, disconnected and `needs-auth` servers */
   filterAttention: string;
+  /** Filter option for disabled servers */
   filterDisabled: string;
+  /** Word in the status badge for every `McpServerStatus`; pass all six keys */
   status: Record<McpServerStatus, string>;
+  /** Scope group headers and scope filter options for every `McpServerScope`; pass all three keys */
   scope: Record<McpServerScope, string>;
 };
 
@@ -117,9 +141,9 @@ const getServerId = (server: McpServer) => server.id;
 export interface McpServerListProps {
   /** Configured servers */
   servers: McpServer[];
-  /** Id of the highlighted server */
+  /** Id of the selected server, controlled; keep it in state and set it in `onSelect` */
   selectedId?: string | null;
-  /** Called when a server row is clicked */
+  /** Called when a server row is clicked or chosen with Enter or Space */
   onSelect?: (server: McpServer) => void;
   /** Shows skeleton rows */
   loading?: boolean;

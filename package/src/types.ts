@@ -272,8 +272,11 @@ export type ChatSlots = {
 
 /** A model option for the model selector */
 export type ModelOption = {
+  /** Stable model id, passed to onChange and matched by value */
   id: string;
+  /** Model name shown on the button and in the list */
   name: string;
+  /** Version shown after the name in a lighter color, for example 70B */
   version?: string;
   /** One line about what the model is good at, shown under its name */
   description?: string;

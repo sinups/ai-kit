@@ -68,12 +68,7 @@ describe('primitives/CommandPalette', () => {
     unmount();
 
     render(
-      <CommandPalette
-        opened
-        onClose={() => {}}
-        commands={commands(() => {})}
-        footer="↑↓ to move"
-      />
+      <CommandPalette opened onClose={() => {}} commands={commands(() => {})} footer="↑↓ to move" />
     );
     const listbox = await screen.findByRole('listbox');
     const footer = screen.getByText('↑↓ to move');
@@ -238,6 +233,32 @@ describe('primitives/CommandPalette', () => {
     fireEvent.click(screen.getByTestId('toggle'));
     expect(await screen.findByRole('combobox')).toHaveValue('');
     expect(screen.getAllByRole('option')).toHaveLength(3);
+  });
+
+  it('highlights the first command again when it opens with the same results', async () => {
+    render(<Harness />);
+
+    await screen.findByRole('combobox');
+    fireEvent.mouseMove(screen.getAllByRole('option')[2]);
+    expect(screen.getAllByRole('option')[2]).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByTestId('toggle'));
+    fireEvent.click(screen.getByTestId('toggle'));
+    await screen.findByRole('combobox');
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('renders a shortcut given as an array of keys', async () => {
+    render(
+      <CommandPalette
+        opened
+        onClose={() => {}}
+        commands={[{ id: 'send', label: 'Send', shortcut: ['shift', 'enter'] }]}
+      />
+    );
+
+    const option = await screen.findByRole('option', { name: /Send/ });
+    expect(option.querySelectorAll('kbd kbd')).toHaveLength(2);
   });
 
   it('opens with the hotkey and closes with Escape', async () => {

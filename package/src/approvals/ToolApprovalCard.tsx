@@ -460,8 +460,8 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
                   {description && <div className={classes.description}>{description}</div>}
                   {rows.length > 0 && (
                     <dl className={classes.list}>
-                      {rows.map((row) => (
-                        <React.Fragment key={row.path}>
+                      {rows.map((row, index) => (
+                        <React.Fragment key={`${index}:${row.label}`}>
                           <dt className={classes.name}>{row.label}</dt>
                           <dd className={classes.value}>{row.value}</dd>
                         </React.Fragment>
