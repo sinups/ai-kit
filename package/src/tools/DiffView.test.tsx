@@ -46,6 +46,16 @@ describe('tools/DiffView', () => {
     expect(container.querySelector('[data-wrap="true"]')).not.toBeNull();
   });
 
+  it('starts the numbers at startLine for a hunk', () => {
+    const { container } = render(
+      <DiffView oldText={'a\nb'} newText={'a\nx'} startLine={38} highlighter={keywordHighlighter} />
+    );
+    const numbers = Array.from(container.querySelectorAll('[data-type]')).map(
+      (row) => row.querySelector('[class*="number"]')?.textContent
+    );
+    expect(numbers).toEqual(['38', '39', '39']);
+  });
+
   it('numbers removed lines by the old text and added lines by the new one', () => {
     const { container } = render(<DiffView oldText={'a\nb\nc'} newText={'a\nx\ny\nc'} />);
     const rows = Array.from(container.querySelectorAll('[data-type]')).map((row) => [

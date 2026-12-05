@@ -23,6 +23,8 @@ export interface FileChange {
   untracked?: boolean;
   /** File size in bytes, measured from the contents when omitted */
   sizeBytes?: number;
+  /** Line of the file where oldContent and newContent start, when they are a hunk */
+  startLine?: number;
 }
 
 export interface DiffSource {
