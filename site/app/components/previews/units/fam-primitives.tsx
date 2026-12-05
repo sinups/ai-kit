@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Badge, Box, Button, MantineThemeProvider, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
+import { Badge, Box, Button, Group, MantineThemeProvider, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { IconBrain, IconPlugConnected, IconSettings, IconShieldLock } from "@tabler/icons-react";
 import {
@@ -21,7 +21,7 @@ import {
   type SettingsValidationError,
 } from "@sinups/ai-kit";
 import { DIFF_FIXTURES } from "@/app/components/previews/diff";
-import { PreviewControls, ResultBlock, WideFrame, noop } from "@/app/components/previews/frames";
+import { ResultBlock, WideFrame, noop } from "@/app/components/previews/frames";
 import { SESSION_MESSAGES } from "@/app/components/previews/sessions";
 import { createTasks } from "@/app/components/previews/tasks";
 
@@ -58,8 +58,8 @@ function KeyValueStatesPreview() {
   const [pairs, setPairs] = useState<Record<KeyValueState, KeyValuePair[]>>(STATE_PAIRS);
 
   return (
-    <Stack gap={0}>
-      <PreviewControls justify="flex-start">
+    <Stack gap="md" mx="auto" w="100%" maw={420}>
+      <Group gap="xs">
         <SegmentedControl
           size="xs"
           value={state}
@@ -71,8 +71,8 @@ function KeyValueStatesPreview() {
             { value: "disabled", label: "Disabled" },
           ]}
         />
-      </PreviewControls>
-      <Stack gap="xs" mt="md" mx="auto" w="100%" maw={420}>
+      </Group>
+      <Stack gap="xs">
         <Text size="xs" c="dimmed">
           {STATE_NOTES[state]}
         </Text>
@@ -196,9 +196,9 @@ function ContainedOverlays({ children }: { children: ReactNode }) {
   );
 }
 
-function ChatInspectorWidePreview() {
+function ChatInspectorWidePreview({ compact = false }: { compact?: boolean }) {
   const phone = useMediaQuery("(max-width: 40em)");
-  const [opened, setOpened] = useState(true);
+  const [opened, setOpened] = useState(!compact);
   const [decisions, setDecisions] = useState<Record<string, FileDecision>>({});
   const [tasks] = useState(() => createTasks());
   useEffect(() => {
@@ -217,6 +217,7 @@ function ChatInspectorWidePreview() {
           <ChatInspectorLayout
             style={{ height: "100%" }}
             breakpoint={600}
+            compact={compact}
             opened={opened}
             onOpenedChange={setOpened}
             minChatWidth="280px"
@@ -269,6 +270,8 @@ export function renderFamPrimitivesPreview(previewId: string): ReactNode | undef
     case "ChatInspectorLayout":
     case "ChatInspectorLayout/wide":
       return <ChatInspectorWidePreview />;
+    case "ChatInspectorLayout/compact":
+      return <ChatInspectorWidePreview compact />;
     default:
       return undefined;
   }

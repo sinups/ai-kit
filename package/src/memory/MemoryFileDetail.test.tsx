@@ -93,4 +93,14 @@ describe('memory/MemoryFileDetail', () => {
       'a-very-long-agent-name-for-the-test-runner.md'
     );
   });
+
+  it('marks the path line that only repeats the file name', () => {
+    const { rerender } = render(
+      <MemoryFileDetail file={{ ...FILE, path: 'AGENTS.md' }} now={MEMORY_NOW} />
+    );
+    expect(screen.getByText('AGENTS.md', { selector: 'p' })).toHaveAttribute('data-repeats-name');
+
+    rerender(<MemoryFileDetail file={{ ...FILE, path: '~/.agent/AGENTS.md' }} now={MEMORY_NOW} />);
+    expect(screen.getByText('~/.agent/AGENTS.md')).not.toHaveAttribute('data-repeats-name');
+  });
 });

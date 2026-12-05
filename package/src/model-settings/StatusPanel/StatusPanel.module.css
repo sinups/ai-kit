@@ -44,6 +44,18 @@
   font-size: var(--ae-status-panel-code-font-size, var(--ae-font-size-xxs));
 }
 
+.valueLine {
+  min-height: var(--ae-status-panel-value-line-min-height, auto);
+}
+
+.contextValue {
+  margin-block: var(--ae-status-panel-context-offset, 0);
+
+  @media (pointer: coarse) {
+    margin-block: var(--ae-status-panel-context-offset-touch, 0);
+  }
+}
+
 .number {
   font-variant-numeric: var(--ae-status-panel-number-variant, normal);
 }
@@ -64,4 +76,12 @@
   --ae-status-panel-footer-min-height-touch: rem(52px);
   --ae-status-panel-footer-justify: flex-end;
   --ae-status-panel-footer-rule-display: block;
+  --ae-status-panel-value-line-min-height: var(--ae-control-height-xs);
+  --ae-status-panel-context-offset: calc(
+    (var(--ae-control-height-xs) - var(--ae-control-height-md)) / 2
+  );
+  --ae-status-panel-context-offset-touch: max(
+    calc((var(--ae-control-height-xs) - rem(40px)) / 2),
+    calc(-1 * var(--ae-status-panel-row-padding-block, 0px))
+  );
 }

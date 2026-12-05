@@ -159,7 +159,13 @@ export const MemoryFileDetail = memo(function MemoryFileDetail({
               : text.scopes[file.scope]}
           </Badge>
         </Group>
-        <Text size="xs" ff="monospace" c="dimmed" className={classes.path}>
+        <Text
+          size="xs"
+          ff="monospace"
+          c="dimmed"
+          className={cx(classes.path, detailClasses.path)}
+          data-repeats-name={file.path === fileName || undefined}
+        >
           {file.path}
         </Text>
         {updated && (

@@ -233,4 +233,33 @@ describe('primitives/SettingsModal', () => {
     await userEvent.click(dialog.querySelector('.mantine-Modal-close') as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('names the close button, Close settings by default', async () => {
+    const { rerender } = render(
+      <SettingsModal
+        opened
+        onClose={() => {}}
+        sections={SECTIONS}
+        activeId="general"
+        onActiveIdChange={() => {}}
+      >
+        <div>General content</div>
+      </SettingsModal>
+    );
+    expect(await screen.findByRole('button', { name: 'Close settings' })).toBeInTheDocument();
+
+    rerender(
+      <SettingsModal
+        opened
+        onClose={() => {}}
+        closeLabel="Fermer"
+        sections={SECTIONS}
+        activeId="general"
+        onActiveIdChange={() => {}}
+      >
+        <div>General content</div>
+      </SettingsModal>
+    );
+    expect(await screen.findByRole('button', { name: 'Fermer' })).toBeInTheDocument();
+  });
 });

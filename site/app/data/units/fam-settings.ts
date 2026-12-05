@@ -1,8 +1,4 @@
-import type {
-  ComponentBlock,
-  ComponentDoc,
-  ComponentExampleBlock,
-} from '@/app/data/component-docs';
+import type { ComponentDoc, ComponentExampleBlock } from '@/app/data/component-docs';
 import { CONFIG_EXTRA_COMPONENT_DOCS } from '@/app/data/component-docs-config';
 import { HELP_COMPONENT_DOCS } from '@/app/data/component-docs-sessions';
 import { SETTINGS_COMPONENT_DOCS } from '@/app/data/component-docs-workspace';
@@ -15,15 +11,6 @@ function withExample(
 ): ComponentDoc[] {
   const doc = base.find((item) => item.name === name);
   return doc ? [{ ...doc, blocks: [...(doc.blocks ?? []), ...examples] }] : [];
-}
-
-function withBlocks(
-  base: ComponentDoc[],
-  name: string,
-  map: (block: ComponentBlock) => ComponentBlock
-): ComponentDoc[] {
-  const doc = base.find((item) => item.name === name);
-  return doc ? [{ ...doc, blocks: (doc.blocks ?? []).map(map) }] : [];
 }
 
 export const docs: UnitDocs = [
@@ -71,13 +58,11 @@ export const docs: UnitDocs = [
       code: `<MemoryFileDetail file={{ ...file, content: "" }} onOpenLocation={reveal} />`,
     }
   ),
-  ...withBlocks(SETTINGS_COMPONENT_DOCS, 'OutputStylePicker', (block) =>
-    block.type === 'example' && block.previewId === 'OutputStylePicker/wide'
-      ? {
-          ...block,
-          title: 'Disabled while a session runs',
-          previewId: 'OutputStylePicker/disabled',
-          code: `<OutputStylePicker
+  ...withExample(SETTINGS_COMPONENT_DOCS, 'OutputStylePicker', {
+    type: 'example',
+    title: 'Disabled while a session runs',
+    previewId: 'OutputStylePicker/disabled',
+    code: `<OutputStylePicker
   styles={outputStyles}
   value="explanatory"
   onChange={setStyle}
@@ -85,9 +70,7 @@ export const docs: UnitDocs = [
   description="Applies from the next session"
   disabled
 />`,
-        }
-      : block
-  ),
+  }),
   ...withExample(SETTINGS_COMPONENT_DOCS, 'StatusPanel', {
     type: 'example',
     title: 'Nothing connected; press Run doctor to see a failed action',
@@ -150,6 +133,7 @@ export const guides: UnitGuides = {
     responsive: [
       'Long paths wrap instead of overflowing and the editor grows with its content; a long file name wraps in the Default look and stays on one line with an ellipsis in the Modern look, with the full name in its `title`',
       'In the Modern look the file icon sits in a small framed tile beside a 15px title, the pane has more padding, and headings in the file content are 13px semibold so they never outweigh the 15px file title',
+      'When the path is only the file name, as with a project `AGENTS.md`, the Modern look hides the path line instead of repeating the title; the Default look keeps it',
       KIT_THEME,
     ],
     notesForAi: [
@@ -162,7 +146,8 @@ export const guides: UnitGuides = {
   OutputStylePicker: {
     responsive: [
       "One column by default, two from 440 px and three from 760 px of the container's width",
-      'In the Modern look the cards have more padding and each sample sits in a quiet well with upright text instead of an italic quote with a side rule; on the selected card the well takes the card surface so it stays visible on the tint; with `disabled` the cards fade to 60% opacity and show a not-allowed pointer',
+      'In the Modern look the cards have more padding and each sample sits in a quiet well with upright text instead of an italic quote with a side rule; on the selected card the well takes the card surface so it stays visible on the tint',
+      'With `disabled` the cards fade to 60% opacity and show a not-allowed pointer in both looks; the selected card stays readable',
       KIT_THEME,
     ],
   },
@@ -170,7 +155,7 @@ export const guides: UnitGuides = {
     responsive: [
       "Labels sit beside values, 160 px wide; below 400 px of the panel's width they stack above them",
       'Long paths wrap instead of overflowing',
-      'In the Modern look the title is 15px with a `Divider` under it, rows are separated by the DataList line from the kit theme, actions sit in a 44px footer on the right (52px on touch screens), version and paths are plain monospace text without a chip, and numbers use tabular figures',
+      'In the Modern look the title is 15px with a `Divider` under it, rows are separated by the DataList line from the kit theme, actions sit in a 44px footer on the right (52px on touch screens), version and paths are plain monospace text without a chip, and numbers use tabular figures; every row is the same height, and the first line of a list value such as Memory or the context control sits level with its label',
       'The panel has no surface of its own: put it inside a settings page, a card or `SettingsModal`',
       KIT_THEME,
     ],
@@ -179,13 +164,14 @@ export const guides: UnitGuides = {
     responsive: [
       'Options wrap onto more lines in a narrow container',
       'In the Modern look options are 28px pills with a hairline edge, the selected one is tinted, section labels are 13px regular and the title is 15px',
+      'On touch screens options grow to 40px and the Reset button keeps its size but answers taps across a 40px area',
       KIT_THEME,
     ],
   },
   ChatLauncher: {
     motion: [
       'The panel scales and fades from its corner over 200 ms and closes over 150 ms; ease-out by default, the kit curve `--ae-ease` in the Modern look',
-      'The button shrinks slightly while pressed and its icon gives way to the close mark over 200 ms; in the Modern look both run on `--ae-ease` and the press settles back without springing past its size',
+      'The button shrinks slightly while pressed and its icon gives way to the close mark over 200 ms. Opening or closing the actions plays a 400 ms press with a small spring by default; in the Modern look it is a 120 ms press to 97% without a spring, and every launcher transition runs on `--ae-ease`',
       'Actions fan out one after another, or all at once with `actionsMotion="together"`; `pulse` and `iconAnimation` add looping effects on the closed button',
       'With `prefers-reduced-motion` the panel, actions, pulse and icon animations switch instantly or stop',
     ],
@@ -208,7 +194,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'MemoryFileDetail',
       description:
-        'Modern look: the icon in a framed tile, a 15px title that keeps a long name on one line with an ellipsis, roomier padding and 13px content headings kept below the title. Edit now moves focus into the editor and Save or Cancel return it to Edit; each time `editing` turns on, the editor starts from the file content and the last save error is cleared, without a remount',
+        'Modern look: the icon in a framed tile, a 15px title that keeps a long name on one line with an ellipsis, no path line when the path only repeats the name, roomier padding and 13px content headings kept below the title. Edit now moves focus into the editor and Save or Cancel return it to Edit; each time `editing` turns on, the editor starts from the file content and the last save error is cleared, without a remount',
     },
     {
       name: 'MemoryPanel',
@@ -218,22 +204,22 @@ export const changelog: UnitChangelog = {
     {
       name: 'OutputStylePicker',
       description:
-        'Modern look: roomier cards and samples in a quiet well with upright text; the well on the selected card takes the card surface; a disabled picker fades to 60% opacity',
+        'Modern look: roomier cards and samples in a quiet well with upright text; the well on the selected card takes the card surface. A disabled picker now fades to 60% opacity with a not-allowed pointer in both looks; before, it looked the same as an enabled one',
     },
     {
       name: 'StatusPanel',
       description:
-        'Modern look: a 15px title with a divider under it, DataList lines between rows, actions in a 44px footer on the right under a divider, plain monospace version and paths, tabular numbers',
+        'Modern look: a 15px title with a divider under it, DataList lines between rows of even height, the Memory and Context values level with their labels, actions in a 44px footer on the right under a divider, plain monospace version and paths, tabular numbers',
     },
     {
       name: 'AiKitThemeCustomizer',
       description:
-        'Modern look: 28px options with a hairline edge and a tinted selected option, 13px section labels and a 15px title',
+        'Modern look: 28px options with a hairline edge and a tinted selected option, 13px section labels and a 15px title. The hairline edge of the options was never drawn before and now shows',
     },
     {
       name: 'ChatLauncher',
       description:
-        'Modern look: the panel takes the dialog radius, shadow and the kit easing curve, the button press and icon swap run on the same curve and the press no longer overshoots, with a 15px title',
+        'Modern look: the panel takes the dialog radius, shadow and the kit easing curve, the button press, icon swap and fades run on the same curve, and opening the actions is a 120 ms press to 97% without overshoot; a 15px title. With `actions`, a click in the middle of the closed button now opens them: the hidden actions no longer sit on top of it and swallow the click',
     },
   ],
   components: [
@@ -253,12 +239,12 @@ export const heights: UnitHeights = {
   'MemoryFileDetail/states': '620px',
   'MemoryFileDetail/empty': 'max(290px, calc(490px - 40vw))',
   'StatusPanel/states': '460px',
-  'output-style-picker': '560px',
+  'output-style-picker': 'max(520px, calc(770px - 57vw))',
   'OutputStylePicker/disabled': 'max(300px, calc(760px - 40vw))',
-  'commands-help': 'max(560px, calc(820px - 40vw))',
-  'CommandsHelp/narrow': 'max(560px, calc(820px - 40vw))',
-  'memory-file-detail': '470px',
-  'ai-kit-theme-customizer': 'max(450px, calc(960px - 40vw))',
-  'AiKitThemeCustomizer/wide': 'max(450px, calc(960px - 40vw))',
+  'commands-help': 'max(600px, calc(810px - 40vw))',
+  'CommandsHelp/narrow': 'max(600px, calc(810px - 40vw))',
+  'ai-kit-theme-customizer': 'max(450px, calc(1010px - 53vw))',
+  'AiKitThemeCustomizer/wide': 'max(450px, calc(1010px - 53vw))',
   'AiKitThemeCustomizer/narrow': '570px',
+  'chat-launcher': 'max(660px, calc(740px - 20vw))',
 };

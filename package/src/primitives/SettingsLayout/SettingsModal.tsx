@@ -16,6 +16,8 @@ export interface SettingsModalProps extends Omit<SettingsLayoutProps, 'title'> {
   size?: ModalProps['size'];
   /** Media query that switches the modal to full screen, `(max-width: 48em)` by default */
   fullScreenQuery?: string;
+  /** Accessible name of the close button, `Close settings` by default */
+  closeLabel?: string;
 }
 
 /** `SettingsLayout` in a large modal with a fixed height, full screen on narrow viewports */
@@ -25,6 +27,7 @@ export const SettingsModal = memo(function SettingsModal({
   title = 'Settings',
   size = '70rem',
   fullScreenQuery = '(max-width: 48em)',
+  closeLabel = 'Close settings',
   className,
   style,
   ...layoutProps
@@ -40,9 +43,11 @@ export const SettingsModal = memo(function SettingsModal({
       fullScreen={fullScreen}
       className={className}
       style={style}
+      closeButtonProps={{ 'aria-label': closeLabel }}
       classNames={{
         inner: OVERLAY_INNER_CLASS,
         content: classes.modalContent,
+        title: classes.modalTitle,
         body: classes.modalBody,
       }}
     >

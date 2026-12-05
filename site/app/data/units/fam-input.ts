@@ -30,7 +30,7 @@ export function Example({ upload }: { upload: (files: File[]) => void }) {
         title: 'Usage',
         content:
           'Wrap the whole chat so files dropped anywhere on it are taken, not only on the composer. While files are dragged over it, an overlay covers the chat with an upload icon, `labels.drop` and, when set, `labels.hint` (what files are accepted), and screen readers hear `labels.drop` once. Moving between child elements does not flicker the overlay, and dragging text or links is ignored. Pass `onFiles`, usually `onDrop` of `useFileIntake`, so the same `accept`, `maxFiles` and `maxFileSize` apply to picked, pasted and dropped files; or give the zone its own `policy` and `onReject`. With `disabled` the overlay never shows and a dropped file is refused, so the browser does not open it in place of the chat; a drop target inside the zone that accepts the drag itself still gets it. The overlay already marks the drop, so do not also pass `attachments.isDragOver` to the composer inside it; the function form of `children` gets `isDragOver` for layouts that draw their own highlight instead of the overlay. Dropping is never the only way in: keep the attach button. The kit does not upload; that stays with the host.\n\n' +
-          'In Default the overlay is a translucent page-colored layer with a dashed outline and a round icon. In Modern it sits 8px inside the chat edge on the page color (`--ae-bg`) tinted with the accent, with a dashed accent outline, the tool radius (`--ae-tool-radius`, follows the provider radius), the icon on a small raised tile in the accent color, centered lines, and it fades in over 200ms. The Modern surface is opaque, so the chat does not show through.',
+          'In Default the overlay is a translucent page-colored layer with a dashed outline and a round icon. In Modern the chat underneath fades out and the overlay is transparent, so it sits 8px inside the chat edge directly on the host surface tinted with the accent, with a dashed accent outline, the tool radius (`--ae-tool-radius`, follows the provider radius), the icon on a small raised tile in the accent color, centered lines, and it fades in over 200ms. The chat is hidden only visually: drop targets inside the zone keep receiving files.',
       },
       {
         type: 'example',
@@ -179,7 +179,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'ChatDropZone',
       description:
-        'Modern look: the drop overlay sits 8px inside the chat on the opaque page color (`--ae-bg`) tinted with the accent, centers wrapped lines, with a dashed accent outline, the tool radius (`--ae-tool-radius`, follows the provider radius), the upload icon on a raised tile in the accent color, 12px between the icon and the text, and a 200ms fade-in that reduced motion turns off. In both looks a file dropped on a disabled zone is refused instead of being opened by the browser',
+        'Modern look: the chat under the drop overlay is hidden and the transparent overlay sits 8px inside it directly on the host surface tinted with the accent (no nested card when the host is not `--ae-bg`), centers wrapped lines, with a dashed accent outline, the tool radius (`--ae-tool-radius`, follows the provider radius), the upload icon on a raised tile in the accent color, 12px between the icon and the text, and a 200ms fade-in that reduced motion turns off. In both looks a file dropped on a disabled zone is refused instead of being opened by the browser',
     },
     {
       name: 'PromptHistorySearch',

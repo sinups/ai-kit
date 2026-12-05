@@ -10,8 +10,8 @@
   }
 
   &:disabled {
-    opacity: var(--ae-output-style-picker-disabled-opacity, 1);
-    cursor: var(--ae-output-style-picker-disabled-cursor, pointer);
+    opacity: var(--ae-output-style-picker-disabled-opacity, 0.6);
+    cursor: var(--ae-output-style-picker-disabled-cursor, not-allowed);
   }
 }
 
@@ -52,6 +52,4 @@
   --ae-output-style-picker-example-font-style: normal;
   --ae-output-style-picker-example-line-height: var(--ae-line-height-xs);
   --ae-output-style-picker-example-color: var(--ae-fg-muted);
-  --ae-output-style-picker-disabled-opacity: 0.6;
-  --ae-output-style-picker-disabled-cursor: not-allowed;
 }

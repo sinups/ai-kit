@@ -72,7 +72,7 @@ describe('memory/MemoryPanel', () => {
     const editor = screen.getByRole('textbox', { name: 'Content' });
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     await userEvent.clear(editor);
-    await userEvent.type(editor, 'Tunnel moved to port 11500');
+    await userEvent.paste('Tunnel moved to port 11500');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Tunnel moved to port 11500')).toBeInTheDocument();

@@ -5,6 +5,10 @@
   min-height: 0;
 }
 
+.root[data-drag-over] > :not(.overlay) {
+  opacity: var(--ae-chat-drop-zone-content-opacity, 1);
+}
+
 .overlay {
   inset: var(--ae-chat-drop-zone-overlay-inset, 0);
   border: var(--ae-chat-drop-zone-overlay-border, rem(1px) dashed alpha(var(--ae-fg), 0.25));
@@ -62,7 +66,8 @@
   --ae-chat-drop-zone-overlay-inset: rem(8px);
   --ae-chat-drop-zone-overlay-border: rem(1px) dashed var(--ae-accent);
   --ae-chat-drop-zone-overlay-radius: var(--ae-tool-radius);
-  --ae-chat-drop-zone-overlay-bg: var(--ae-bg);
+  --ae-chat-drop-zone-overlay-bg: transparent;
+  --ae-chat-drop-zone-content-opacity: 0;
   --ae-chat-drop-zone-overlay-tint: light-dark(
     color-mix(in srgb, var(--ae-accent) 5%, transparent),
     color-mix(in srgb, var(--ae-accent) 8%, transparent)

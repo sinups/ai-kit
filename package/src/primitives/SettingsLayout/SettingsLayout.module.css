@@ -216,6 +216,11 @@
   padding: 0;
 }
 
+:global(.ae-kit) .modalContent .modalTitle {
+  font-size: var(--ae-settings-layout-modal-title-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-settings-layout-modal-title-line-height, var(--ae-line-height-sm));
+}
+
 .modalLayout {
   flex: 1;
   border-top: var(--ae-settings-layout-modal-rule-width, rem(1px)) solid
@@ -228,14 +233,16 @@
   --ae-settings-layout-eyebrow-letter-spacing: var(--ae-eyebrow-letter-spacing);
   --ae-settings-layout-eyebrow-transform: var(--ae-eyebrow-transform);
   --ae-settings-layout-eyebrow-color: var(--ae-eyebrow-color, var(--ae-fg-muted));
-  --ae-settings-layout-section-title-font-size: var(--ae-font-size-sm);
+  --ae-settings-layout-section-title-font-size: rem(15px);
   --ae-settings-layout-section-title-font-weight: 500;
-  --ae-settings-layout-section-title-line-height: var(--ae-line-height-sm);
+  --ae-settings-layout-section-title-line-height: rem(24px);
   --ae-settings-layout-lone-section-title-font-size: rem(15px);
   --ae-settings-layout-lone-section-title-line-height: rem(24px);
   --ae-settings-layout-section-title-color: var(--ae-fg);
   --ae-settings-layout-section-description-line-height: var(--ae-line-height-xs);
   --ae-settings-layout-section-row-gap: var(--mantine-spacing-md);
+  --ae-settings-layout-modal-title-font-size: rem(15px);
+  --ae-settings-layout-modal-title-line-height: rem(22px);
   --ae-settings-layout-modal-rule-width: var(--ae-divider-width);
   --ae-settings-layout-modal-rule-color: var(--ae-divider);
   --ae-settings-layout-section-gap: var(--mantine-spacing-xl);

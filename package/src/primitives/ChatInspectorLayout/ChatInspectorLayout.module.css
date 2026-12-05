@@ -70,7 +70,10 @@
 }
 
 .inspector .tabs .tabsList {
-  --tab-border-color: var(--ae-chat-inspector-layout-rule-color, var(--ae-divider, var(--ae-border)));
+  --tab-border-color: var(
+    --ae-chat-inspector-layout-rule-color,
+    var(--ae-divider, var(--ae-border))
+  );
 }
 
 .inspector .tabs .tab {

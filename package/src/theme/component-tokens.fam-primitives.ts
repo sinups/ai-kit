@@ -77,6 +77,16 @@ export const FAM_PRIMITIVES_COMPONENT_TOKENS = {
     description:
       'Extra space above a settings section that follows another section, so its heading starts a new group',
   },
+  'settings-layout-modal-title-font-size': {
+    component: 'SettingsLayout',
+    kind: 'length',
+    description: 'Font size of the settings modal title',
+  },
+  'settings-layout-modal-title-line-height': {
+    component: 'SettingsLayout',
+    kind: 'length',
+    description: 'Line height of the settings modal title',
+  },
   'settings-layout-modal-rule-width': {
     component: 'SettingsLayout',
     kind: 'length',
