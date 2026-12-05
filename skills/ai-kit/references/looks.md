@@ -1310,6 +1310,66 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `conflict-matrix-body-bg` | color | ConflictMatrix | no |  | Background under the matrix and the ways, below the header of a conflict matrix |
+| `conflict-matrix-header-height` | length | ConflictMatrix | no |  | Height of the header with the title and the status or Merge button of a conflict matrix |
+| `conflict-matrix-header-padding` | length | ConflictMatrix | no |  | Padding of the header row of a conflict matrix |
+| `conflict-matrix-header-gap` | length | ConflictMatrix | no |  | Gap between the radar glyph, the title and the status in the header of a conflict matrix |
+| `conflict-matrix-icon-color` | color | ConflictMatrix | no |  | Colour of the radar glyph in front of the title of a conflict matrix |
+| `conflict-matrix-title-font-size` | length | ConflictMatrix | no |  | Font size of the title of a conflict matrix |
+| `conflict-matrix-title-line-height` | length | ConflictMatrix | no |  | Line height of the title of a conflict matrix |
+| `conflict-matrix-title-color` | color | ConflictMatrix | no |  | Colour of the title of a conflict matrix |
+| `conflict-matrix-status-height` | length | ConflictMatrix | no |  | Height of the status pill that stands in for Merge until it can be used of a conflict matrix |
+| `conflict-matrix-status-padding` | length | ConflictMatrix | no |  | Padding of the status pill of a conflict matrix |
+| `conflict-matrix-status-radius` | length | ConflictMatrix | no |  | Corner radius of the status pill of a conflict matrix |
+| `conflict-matrix-status-shadow` | shadow | ConflictMatrix | no |  | Ring that draws the edge of the status pill of a conflict matrix |
+| `conflict-matrix-head-height` | length | ConflictMatrix | no |  | Height of the head row with the legend and the agent columns of a conflict matrix |
+| `conflict-matrix-row-height` | length | ConflictMatrix | no |  | Height of a file row of a conflict matrix |
+| `conflict-matrix-file-width` | length | ConflictMatrix | no |  | Width of the file column on containers wider than 440px of a conflict matrix |
+| `conflict-matrix-file-padding` | length | ConflictMatrix | no |  | Padding of the file column, the legend and the placeholder rows of a conflict matrix |
+| `conflict-matrix-file-gap` | length | ConflictMatrix | no |  | Gap between the state dot and the path in a file row of a conflict matrix |
+| `conflict-matrix-file-font-size` | length | ConflictMatrix | no |  | Font size of the file paths of a conflict matrix |
+| `conflict-matrix-file-line-height` | length | ConflictMatrix | no |  | Line height of the file paths of a conflict matrix |
+| `conflict-matrix-grid-color` | color | ConflictMatrix | no |  | Colour of the lines between rows and columns of the matrix of a conflict matrix |
+| `conflict-matrix-tile-size` | length | ConflictMatrix | no |  | Size of the agent tile in the column heads, the ways and the hover card of a conflict matrix |
+| `conflict-matrix-tile-radius` | length | ConflictMatrix | no |  | Corner radius of the agent tile of a conflict matrix |
+| `conflict-matrix-tile-icon-size` | length | ConflictMatrix | no |  | Size of the model logo inside the agent tile of a conflict matrix |
+| `conflict-matrix-mark-width` | length | ConflictMatrix | no |  | Width of the bar that marks a changed, conflicting or kept file in a cell of a conflict matrix |
+| `conflict-matrix-mark-height` | length | ConflictMatrix | no |  | Height of the bar in a cell of a conflict matrix |
+| `conflict-matrix-mark-radius` | length | ConflictMatrix | no |  | Corner radius of the bar in a cell and of the legend swatches of a conflict matrix |
+| `conflict-matrix-mark-fill` | other | ConflictMatrix | no |  | Share of the state colour in the fill of a bar, a percentage of a conflict matrix |
+| `conflict-matrix-mark-ring` | other | ConflictMatrix | no |  | Share of the state colour in the hairline ring of a bar, a percentage of a conflict matrix |
+| `conflict-matrix-conflict-row-bg` | color | ConflictMatrix | no |  | Background of the open conflict whose ways are shown of a conflict matrix |
+| `conflict-matrix-active-row-bg` | color | ConflictMatrix | no |  | Background of the settled conflict whose ways are shown of a conflict matrix |
+| `conflict-matrix-card-padding` | length | ConflictMatrix | no |  | Padding inside the hover card of an agent, added to the dropdown padding of a conflict matrix |
+| `conflict-matrix-tip-padding` | length | ConflictMatrix | no |  | Padding inside the hover card of a cell, added to the dropdown padding of a conflict matrix |
+| `conflict-matrix-pick-padding` | length | ConflictMatrix | no |  | Padding around the heading and the ways of a conflict of a conflict matrix |
+| `conflict-matrix-pick-title-font-size` | length | ConflictMatrix | no |  | Font size of Pick a way and Settled of a conflict matrix |
+| `conflict-matrix-pick-title-line-height` | length | ConflictMatrix | no |  | Line height of Pick a way and Settled of a conflict matrix |
+| `conflict-matrix-ways-padding` | length | ConflictMatrix | no |  | Padding around the grid of ways of a conflict matrix |
+| `conflict-matrix-way-padding` | length | ConflictMatrix | no |  | Padding inside one way of a conflict matrix |
+| `conflict-matrix-way-gap` | length | ConflictMatrix | no |  | Gap between the agent line and the sentence of a way of a conflict matrix |
+| `conflict-matrix-way-radius` | length | ConflictMatrix | no |  | Corner radius of one way of a conflict matrix |
+| `conflict-matrix-way-name-font-size` | length | ConflictMatrix | no |  | Font size of the agent name in a way of a conflict matrix |
+| `conflict-matrix-way-name-line-height` | length | ConflictMatrix | no |  | Line height of the agent name in a way of a conflict matrix |
+| `conflict-matrix-way-summary-line-height` | length | ConflictMatrix | no |  | Line height of the sentence of a way of a conflict matrix |
+| `conflict-matrix-calm-height` | length | ConflictMatrix | no |  | Least height of the line shown while there is nothing to settle, so the card keeps its size of a conflict matrix |
+| `conflict-matrix-calm-font-size` | length | ConflictMatrix | no |  | Font size of the line shown while there is nothing to settle of a conflict matrix |
+| `conflict-matrix-calm-line-height` | length | ConflictMatrix | no |  | Line height of the line shown while there is nothing to settle of a conflict matrix |
+| `conflict-matrix-row-stripe-bg` | color | ConflictMatrix | no |  | Background of every other file row, the zebra of a conflict matrix |
+| `conflict-matrix-tile-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of the agent tiles in the column heads and the ways of a conflict matrix |
+| `conflict-matrix-mark-ring-width` | length | ConflictMatrix | no |  | Width of the ring around a bar of a conflict matrix |
+| `conflict-matrix-dropped-fill` | other | ConflictMatrix | no |  | Share of the text colour in the fill of the short bar of an edit that was not kept, a percentage of a conflict matrix |
+| `conflict-matrix-dropped-ring` | other | ConflictMatrix | no |  | Share of the text colour in the ring of the short bar of an edit that was not kept, a percentage of a conflict matrix |
+| `conflict-matrix-dropped-tile-opacity` | number | ConflictMatrix | no |  | Opacity of the agent tile in a way that was not kept of a conflict matrix |
+| `conflict-matrix-way-bg` | color | ConflictMatrix | no |  | Background of a way that is not kept of a conflict matrix |
+| `conflict-matrix-way-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of a way that is not kept of a conflict matrix |
+| `conflict-matrix-way-hover-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of a way under the pointer of a conflict matrix |
+| `conflict-matrix-way-checked-border` | color | ConflictMatrix | no |  | Border colour of the kept way of a conflict matrix |
+| `conflict-matrix-way-checked-bg` | color | ConflictMatrix | no |  | Background of the kept way of a conflict matrix |
+| `conflict-matrix-way-checked-shadow` | shadow | ConflictMatrix | no |  | Ring and shadow of the kept way of a conflict matrix |
+| `conflict-matrix-kept-summary-color` | color | ConflictMatrix | no |  | Colour of the sentence of the kept way of a conflict matrix |
+| `conflict-matrix-narrow-agent-width` | length | ConflictMatrix | no |  | Width of an agent column when the matrix is 440px wide or less of a conflict matrix |
+| `conflict-matrix-narrow-mark-width` | length | ConflictMatrix | no |  | Width of a bar when the matrix is 440px wide or less of a conflict matrix |
 | `tips-panel-max-width` | length | TipsPanel | no |  | Widest the card of a tips panel grows |
 | `tips-panel-head-padding` | length | TipsPanel | no |  | Padding of the head row with the title and the done counter of a tips panel |
 | `tips-panel-title-font-size` | length | TipsPanel | no |  | Font size of the title of a tips panel |

@@ -220,6 +220,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | Component | Slug | What it is |
 | --- | --- | --- |
 | DiffReview | `diff-review` | DiffReview reviews agent file changes: file list and diff side by side, j/k navigation, viewed marks and accept or reject per file or all. |
+| ConflictMatrix | `conflict-matrix` | Use ConflictMatrix when several coding agents work on their own branches of one repository at the same time and a person must see where they collide before anything is merged. |
 | DiffTimeline | `diff-timeline` | DiffTimeline shows what a coding agent changed in a pull request, edit by edit: lines added and removed over time, a diff bar per file and every edit's diff on hover or with the arrow keys. |
 | CommitTrail | `commit-trail` | Use CommitTrail to show the history of one branch where people and agents both commit. |
 | DiffFileList | `diff-file-list` | DiffFileList lists changed files as a list or folder tree with status, line counts, viewed marks, decisions, search and a status filter. |
