@@ -60,6 +60,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "ReasoningSummary",
       "ContextUsage",
       "ContextBreakdown",
+      "RerankList",
       "ContextCompaction",
       "CompactBoundary",
       "ContextEventRow",
@@ -146,7 +147,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
   },
   {
     title: "Onboarding",
-    components: ["SetupGuide", "ProgressTracker"],
+    components: ["SetupGuide", "ProgressTracker", "TipsPanel"],
   },
   {
     title: "Agents & skills",

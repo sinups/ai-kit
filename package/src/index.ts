@@ -421,6 +421,8 @@ export type {
   ProgressTrackerLabels,
   ProgressTrackerStep,
 } from './onboarding/ProgressTracker/ProgressTracker';
+export { TipsPanel, DEFAULT_TIPS_PANEL_LABELS } from './TipsPanel/TipsPanel';
+export type { TipsPanelProps, TipsPanelLabels, TipsPanelTip } from './TipsPanel/TipsPanel';
 
 export { Wizard, DEFAULT_WIZARD_LABELS, WIZARD_REVIEW_STEP_ID } from './primitives/Wizard/Wizard';
 export type { WizardProps, WizardLabels } from './primitives/Wizard/Wizard';
@@ -1142,6 +1144,22 @@ export type {
   FanOutSummary,
   FanOutCounts,
 } from './FanOutGrid/fan-out-grid';
+export { RerankList } from './RerankList/RerankList';
+export type { RerankListProps } from './RerankList/RerankList';
+export {
+  DEFAULT_RERANK_LIST_LABELS,
+  DEFAULT_RERANK_TOP_K,
+  defaultFormatRerankScore,
+  rankChunks,
+} from './RerankList/rerank-list';
+export type {
+  RerankChunk,
+  RerankModel,
+  RerankListLabels,
+  RerankPhase,
+  RankedChunk,
+  RerankSummary,
+} from './RerankList/rerank-list';
 export { HandoffTrail } from './HandoffTrail/HandoffTrail';
 export type { HandoffTrailProps } from './HandoffTrail/HandoffTrail';
 export {
