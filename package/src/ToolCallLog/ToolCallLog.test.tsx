@@ -85,6 +85,7 @@ describe('ToolCallLog', () => {
     expect(onFilterChange).toHaveBeenCalledWith('error');
     expect(rows()).toHaveLength(1);
     expect(screen.getByText('1/3 calls')).toBeInTheDocument();
+    expect(screen.queryByText(/tokens$/)).not.toBeInTheDocument();
   });
 
   it('searches and offers to clear filters when nothing matches', async () => {

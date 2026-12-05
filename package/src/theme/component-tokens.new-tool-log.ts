@@ -98,6 +98,12 @@ export const NEW_TOOL_LOG_COMPONENT_TOKENS = {
     description:
       'Share of the call colour in the hairline around a waterfall bar, a percentage; 0% hides it',
   },
+  'tool-call-log-tool-color': {
+    component: 'ToolCallLog',
+    kind: 'color',
+    description:
+      'Colour of tool calls in the overview strip, the waterfall bars and the timing phases of a tool call log',
+  },
   'tool-call-log-foot-height': {
     component: 'ToolCallLog',
     kind: 'length',

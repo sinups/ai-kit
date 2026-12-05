@@ -123,7 +123,7 @@
 .line,
 .bar,
 .attemptBar {
-  --tool-call-log-color: var(--ae-chart-3);
+  --tool-call-log-color: var(--ae-tool-call-log-tool-color, var(--ae-chart-3));
 
   &[data-kind='llm'] {
     --tool-call-log-color: var(--ae-chart-4);
@@ -652,6 +652,10 @@
   --tab-border-color: var(--ae-tool-call-log-tabs-line-color, alpha(var(--ae-fg), 0.06));
 
   flex: none;
+  flex-wrap: nowrap;
+  max-width: calc(100% - 2 * var(--ae-tool-call-log-tabs-margin, 0px));
+  overflow-x: auto;
+  scrollbar-width: none;
   align-self: var(--ae-tool-call-log-tabs-align, stretch);
   gap: var(--ae-tool-call-log-tabs-gap, var(--mantine-spacing-xs));
   margin-inline: var(--ae-tool-call-log-tabs-margin, 0);
@@ -661,6 +665,7 @@
 }
 
 .detail .tabs .tab {
+  flex: none;
   height: var(--ae-tool-call-log-tab-height, var(--ae-control-height-md));
   padding-inline: var(--ae-tool-call-log-tab-padding, rem(4px));
   border-radius: var(--ae-tool-call-log-tab-radius, var(--tab-radius));
@@ -756,7 +761,7 @@
   inset-block: 0;
   inset-inline-start: 0;
   min-width: rem(2px);
-  background-color: var(--ae-chart-3);
+  background-color: var(--ae-tool-call-log-tool-color, var(--ae-chart-3));
 
   .detail[data-kind='llm'] & {
     background-color: var(--ae-chart-4);
@@ -886,7 +891,11 @@
 @container tool-call-log-table (max-width: 520px) {
   .headRow,
   .row {
-    --tool-call-log-columns: minmax(0, 1.4fr) rem(52px) minmax(0, 1fr);
+    --tool-call-log-columns: minmax(0, 1fr) rem(44px) rem(64px);
+  }
+
+  .root:not([data-open]) :is(.headRow, .row) {
+    column-gap: var(--ae-space-xs);
   }
 
   .sizeCell,
@@ -975,9 +984,23 @@
   }
 
   .root .filters .filterLabel {
-    padding-inline: rem(6px);
+    padding-inline: rem(4px);
     font-size: var(--ae-font-size-xs);
     box-shadow: none;
+  }
+
+  .root .filters .filter {
+    gap: rem(2px);
+  }
+
+  .detail .tabs .tab {
+    padding-inline: min(var(--ae-tool-call-log-tab-padding, rem(4px)), rem(7px));
+  }
+}
+
+@container tool-call-log (max-width: 260px) {
+  .root .filters .filterCount {
+    display: none;
   }
 }
 
@@ -1047,6 +1070,10 @@
   --ae-tool-call-log-bar-radius: var(--ae-badge-radius-xs);
   --ae-tool-call-log-bar-fill: 20%;
   --ae-tool-call-log-bar-ring: 45%;
+  --ae-tool-call-log-tool-color: light-dark(
+    var(--mantine-color-cyan-8),
+    var(--mantine-color-cyan-4)
+  );
   --ae-tool-call-log-tabs-line-color: transparent;
   --ae-tool-call-log-tabs-align: flex-start;
   --ae-tool-call-log-tabs-gap: 0;

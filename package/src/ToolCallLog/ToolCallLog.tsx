@@ -278,6 +278,7 @@ export const ToolCallLog = memo(function ToolCallLog({
     0
   );
   const shownFailed = visible.filter((call) => call.status === 'error').length;
+  const showsLlm = visible.some((call) => call.kind === 'llm');
 
   const setOpen = (id: string | null) => {
     setOpenIdState(id);
@@ -434,6 +435,7 @@ export const ToolCallLog = memo(function ToolCallLog({
       <div className={classes.toolbar}>
         <SegmentedControl
           size="xs"
+          variant="tray"
           className={classes.filters}
           classNames={{ control: classes.filterControl, label: classes.filterLabel }}
           aria-label={labels.filters}
@@ -762,10 +764,12 @@ export const ToolCallLog = memo(function ToolCallLog({
             <IconCircleX size={14} className={classes.statIcon} aria-hidden />
             <span>{labels.failed(shownFailed)}</span>
           </span>
-          <span className={classes.stat} data-stat="tokens">
-            <IconDatabase size={14} className={classes.statIcon} aria-hidden />
-            <span>{labels.tokens(formatTokenTotal(shownTokens))}</span>
-          </span>
+          {showsLlm && (
+            <span className={classes.stat} data-stat="tokens">
+              <IconDatabase size={14} className={classes.statIcon} aria-hidden />
+              <span>{labels.tokens(formatTokenTotal(shownTokens))}</span>
+            </span>
+          )}
           <span className={classes.stat}>
             <IconClock size={14} className={classes.statIcon} aria-hidden />
             <VisuallyHidden>{labels.duration}</VisuallyHidden>
