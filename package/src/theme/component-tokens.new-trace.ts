@@ -1,5 +1,194 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
-export const NEW_TRACE_COMPONENT_TOKENS = {} as const satisfies Record<string, AeComponentTokenMeta>;
+export const NEW_TRACE_COMPONENT_TOKENS = {
+  'trace-waterfall-radius': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Corner radius of the card of a trace waterfall',
+  },
+  'trace-waterfall-header-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Minimum height of the header row of a trace waterfall',
+  },
+  'trace-waterfall-header-padding': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Padding of the header row with the title and the run status of a trace waterfall',
+  },
+  'trace-waterfall-header-font-size': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Text size of the title and the task in the header of a trace waterfall',
+  },
+  'trace-waterfall-header-line-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Line height of the title and the task in the header of a trace waterfall',
+  },
+  'trace-waterfall-title-color': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description: 'Text color of the title of a trace waterfall',
+  },
+  'trace-waterfall-mark-color': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description: 'Color of the chart icon before the title of a trace waterfall',
+  },
+  'trace-waterfall-body-bg': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description: 'Background of the totals and the spans under the header of a trace waterfall',
+  },
+  'trace-waterfall-stats-padding': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Vertical padding of the row of run totals of a trace waterfall',
+  },
+  'trace-waterfall-stat-padding': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Padding of one run total, such as Duration or Cost, of a trace waterfall',
+  },
+  'trace-waterfall-stat-gap': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Space between the label and the number of one run total of a trace waterfall',
+  },
+  'trace-waterfall-stat-font-size': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Text size of the numbers of the run totals of a trace waterfall',
+  },
+  'trace-waterfall-stat-line-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Line height of the numbers of the run totals of a trace waterfall',
+  },
+  'trace-waterfall-axis-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Height of the axis row with the Span label and the ticks of a trace waterfall',
+  },
+  'trace-waterfall-row-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Height of a span row of a trace waterfall in the wide layout',
+  },
+  'trace-waterfall-row-padding-start': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Inline start padding of the span rows and the axis of a trace waterfall',
+  },
+  'trace-waterfall-row-padding-end': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Inline end padding of the span rows and the axis of a trace waterfall',
+  },
+  'trace-waterfall-name-width': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Width of the column of span names left of the timeline of a trace waterfall',
+  },
+  'trace-waterfall-column-gap': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Space between the column of span names and the timeline of a trace waterfall',
+  },
+  'trace-waterfall-icon-size': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Size of the tile with the logo or the kind glyph of a span row',
+  },
+  'trace-waterfall-icon-radius': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Corner radius of the tile with the logo or the kind glyph of a span row',
+  },
+  'trace-waterfall-icon-gap': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Space between the tile and the name of a span row of a trace waterfall',
+  },
+  'trace-waterfall-bar-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Height of the bar of a span on the timeline of a trace waterfall',
+  },
+  'trace-waterfall-bar-radius': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Corner radius of the bar of a span on the timeline of a trace waterfall',
+  },
+  'trace-waterfall-bar-fill': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description: 'Share of the kind color in the fill of a span bar, a percentage such as 10%',
+  },
+  'trace-waterfall-bar-edge': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description:
+      'Share of the kind color in the hairline edge of a span bar, a percentage such as 30%',
+  },
+  'trace-waterfall-rule-color': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description: 'Color of the tick lines and the tree guides of a trace waterfall',
+  },
+  'trace-waterfall-tool-color': {
+    component: 'TraceWaterfall',
+    kind: 'color',
+    description: 'Color the bars and glyphs of tool calls are tinted with in a trace waterfall',
+  },
+  'trace-waterfall-stat-padding-narrow': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description:
+      'Padding of one run total when a narrow trace waterfall shows the totals in three columns',
+  },
+  'trace-waterfall-icon-tint': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description:
+      'Share of the kind color in the glyph of a span tile, a percentage: 0% keeps it muted, 100% takes the kind color',
+  },
+  'trace-waterfall-title-weight': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description: 'Font weight of the name of a model or tool call row of a trace waterfall',
+  },
+  'trace-waterfall-parent-title-weight': {
+    component: 'TraceWaterfall',
+    kind: 'other',
+    description: 'Font weight of the name of an agent or sub-agent row of a trace waterfall',
+  },
+  'trace-waterfall-slow-height': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Height of the Slowest tag after the duration of the slowest call',
+  },
+  'trace-waterfall-slow-padding': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Inline padding of the Slowest tag of a trace waterfall',
+  },
+  'trace-waterfall-slow-font-size': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Text size of the Slowest tag of a trace waterfall',
+  },
+  'trace-waterfall-slow-letter-spacing': {
+    component: 'TraceWaterfall',
+    kind: 'length',
+    description: 'Letter spacing of the Slowest tag of a trace waterfall',
+  },
+} as const satisfies Record<string, AeComponentTokenMeta>;
 
-export const NEW_TRACE_TOKEN_FILES: AeComponentTokenFiles = {};
+export const NEW_TRACE_TOKEN_FILES: AeComponentTokenFiles = {
+  TraceWaterfall: {
+    prefix: 'trace-waterfall-',
+    files: ['TraceWaterfall/TraceWaterfall.module.css', 'TraceWaterfall/TraceWaterfall.tsx'],
+  },
+};
