@@ -15,6 +15,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | IdleReturnPrompt | `idle-return-prompt` | Ask a user who comes back to a long conversation whether to continue it or start fresh: `Welcome back, 3h since your last message. This chat already holds 182k tokens. Keep going here or start fresh?`. |
 | SpendThresholdNotice | `spend-threshold-notice` | Tell the user that spending in the session passed a threshold: `You've spent $20.40 in this session. Your limit is $50.00.`. |
 | ToolUnavailableNotice | `tool-unavailable-notice` | Say in the transcript that a tool or the server behind it stopped answering, without turning the answer into an error card: `tracker is unavailable. The connection dropped after three attempts.`. |
+| AgentCommentThread | `agent-comment-thread` | Use AgentCommentThread for one conversation pinned to a place – a selected sentence, a table cell, a line of code – where people write and an assistant answers. |
+| CommentsPanel | `comments-panel` | Use CommentsPanel as the comments sidebar of a document, a design or a record, where people leave comments and an assistant can apply the edits they ask for. |
 
 ## Messages
 

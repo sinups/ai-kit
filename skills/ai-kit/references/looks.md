@@ -1310,6 +1310,48 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `comment-avatar-shadow` | shadow | AgentCommentThread | no |  | Ring around the 20px avatars of comment threads and comments panels |
+| `comment-indent` | length | AgentCommentThread | no |  | Indent of comment text, details and actions under the author name, zero in narrow containers |
+| `comment-text-gap` | length | AgentCommentThread | no |  | Space between the author line and the text of a comment in a thread |
+| `comment-mention-color` | color | AgentCommentThread | no |  | Text colour of an @mention inside a comment, the text colour by default |
+| `comment-mention-font-weight` | number | AgentCommentThread | no |  | Font weight of an @mention inside a comment, 500 by default |
+| `comment-muted-avatar-opacity` | number | AgentCommentThread | no |  | Opacity of the avatar of a resolved comment in a comments panel |
+| `comment-send-idle-bg` | color | AgentCommentThread | no |  | Fill of the send button while the field is empty |
+| `comment-send-idle-color` | color | AgentCommentThread | no |  | Arrow colour of the send button while the field is empty |
+| `comment-report-success-fill` | color | AgentCommentThread | no |  | Disc behind the check of a successful report line, transparent by default |
+| `comment-report-mark-size` | length | AgentCommentThread | no |  | Size of the status mark of a report line |
+| `comment-caret-color` | color | AgentCommentThread | no |  | Caret colour of the reply and comment fields of threads and panels |
+| `comment-send-radius` | length | AgentCommentThread | no |  | Corner radius of the send button of the reply and comment fields |
+| `comment-thread-max-width` | length | AgentCommentThread | no |  | Widest a comment thread card grows inside its container |
+| `comment-thread-head-height` | length | AgentCommentThread | no |  | Least height of the header with the title, the count and the close button |
+| `comment-thread-head-padding` | other | AgentCommentThread | no |  | Padding of the header of a comment thread |
+| `comment-thread-title-color` | color | AgentCommentThread | no |  | Text colour of the title of a comment thread |
+| `comment-thread-title-font-size` | length | AgentCommentThread | no |  | Text size of the title of a comment thread |
+| `comment-thread-title-line-height` | length | AgentCommentThread | no |  | Line height of the title of a comment thread |
+| `comment-thread-composer-rule-display` | other | AgentCommentThread | no |  | Whether a line separates the messages from the reply field, block or none |
+| `comment-thread-body-bg` | color | AgentCommentThread | no |  | Fill behind the messages of a comment thread |
+| `comment-thread-body-max-height` | length | AgentCommentThread | no |  | Height after which the messages of a thread scroll |
+| `comment-thread-gap` | length | AgentCommentThread | no |  | Space between two messages of a comment thread |
+| `comment-thread-body-padding` | other | AgentCommentThread | no |  | Padding around the messages and the states of a comment thread |
+| `comment-thread-footer-padding` | other | AgentCommentThread | no |  | Padding around the reply field of a comment thread |
+| `comments-panel-max-width` | length | CommentsPanel | no |  | Widest a comments panel grows inside its container, none by default |
+| `comments-panel-head-height` | length | CommentsPanel | no |  | Least height of the header with the title and the close button of a comments panel |
+| `comments-panel-head-padding` | other | CommentsPanel | no |  | Padding of the header of a comments panel |
+| `comments-panel-title-color` | color | CommentsPanel | no |  | Text colour of the title of a comments panel |
+| `comments-panel-title-font-size` | length | CommentsPanel | no |  | Text size of the title of a comments panel |
+| `comments-panel-title-line-height` | length | CommentsPanel | no |  | Line height of the title of a comments panel |
+| `comments-panel-bar-padding` | other | CommentsPanel | no |  | Padding of the row with the filters and the sort button |
+| `comments-panel-body-bg` | color | CommentsPanel | no |  | Fill behind the list of comments |
+| `comments-panel-list-max-height` | length | CommentsPanel | no |  | Height after which the list of comments scrolls, 360px by default and 260px in Modern |
+| `comments-panel-item-padding` | other | CommentsPanel | no |  | Padding of each comment and of the empty, loading and error states |
+| `comments-panel-text-gap` | length | CommentsPanel | no |  | Space between the author line and the text of a comment in a panel |
+| `comments-panel-resolved-bg` | color | CommentsPanel | no |  | Fill of the resolve button of a resolved comment |
+| `comments-panel-actions-gap` | length | CommentsPanel | no |  | Space above the edit actions and between Run edit, Edit applied and Undo |
+| `comments-panel-applied-padding` | other | CommentsPanel | no |  | Padding of the Edit applied mark |
+| `comments-panel-applied-bg` | color | CommentsPanel | no |  | Fill of the Edit applied mark, transparent by default |
+| `comments-panel-count-active-bg` | color | CommentsPanel | no |  | Fill of the edits count chip inside the selected filter, the chip fill by default |
+| `comments-panel-run-offset` | length | CommentsPanel | no |  | Start margin of Run edit; negative by default so its label lines up with the comment text |
+| `comments-panel-footer-padding` | other | CommentsPanel | no |  | Padding around the comment field of a comments panel |
 | `agent-lanes-agent-gap` | length | AgentLanes | no |  | Space between the tile of an agent and its name in the column of agent lanes |
 | `agent-lanes-agent-padding` | length | AgentLanes | no |  | Padding of the name of an agent in the column of agent lanes |
 | `agent-lanes-avatar-size` | length | AgentLanes | no |  | Size of the tile or avatar of an agent in agent lanes |
