@@ -168,3 +168,69 @@ describe('theme/palette modern status tints', () => {
     }
   );
 });
+
+function lab(color: string): [number, number, number] {
+  const rgb = parseCssColor(color);
+  if (!rgb) {
+    throw new Error(`cannot read ${color}`);
+  }
+  const [r, g, b] = [rgb.r, rgb.g, rgb.b].map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047);
+  const y = f(r * 0.2126 + g * 0.7152 + b * 0.0722);
+  const z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+function colorDistance(a: string, b: string): number {
+  const [p, q] = [lab(a), lab(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+
+describe('theme/palette default dark', () => {
+  it('keeps --ae-fg-muted at 4.5:1 on --ae-bg-secondary', () => {
+    const surface = resolve('default', 'dark', 'bg-secondary', PAGE.dark);
+    const ratio = contrastRatio(resolve('default', 'dark', 'fg-muted', surface), surface);
+    expect(ratio).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+  });
+
+  it.each([
+    ['diff-added-bg', 'diff-added-highlight'],
+    ['diff-removed-bg', 'diff-removed-highlight'],
+  ])('sets a changed word apart from its %s row', (line, highlight) => {
+    for (const surface of [PAGE.dark, resolve('default', 'dark', 'tool-bg', PAGE.dark)]) {
+      const row = resolve('default', 'dark', line, surface);
+      const word = resolve('default', 'dark', highlight, row);
+      expect(colorDistance(word, row)).toBeGreaterThanOrEqual(20);
+    }
+  });
+});
+
+describe('theme/palette selected NavLink description', () => {
+  const THEME_CSS = readFileSync(join(__dirname, 'ai-kit-theme.module.css'), 'utf8');
+
+  it('drops the Mantine 0.9 opacity of an active description', () => {
+    expect(THEME_CSS).toMatch(
+      /\.navLink:where\(\[data-active\], \[aria-current='page'\]\) \.navLinkDescription \{\s*--description-opacity: 1;/
+    );
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'keeps --ae-fg-muted at 4.5:1 on a selected row (%s)',
+    (scheme) => {
+      const text = scheme === 'dark' ? DEFAULT_THEME.colors.dark[0] : undefined;
+      const fg = parseCssColor(text ?? resolve('default', scheme, 'fg', PAGE[scheme]));
+      const page = parseCssColor(PAGE[scheme]);
+      if (!fg || !page) {
+        throw new Error('cannot read the page colors');
+      }
+      const mix = (a: number, b: number) => Math.round(a * 0.06 + b * 0.94);
+      const selected = `rgb(${mix(fg.r, page.r)}, ${mix(fg.g, page.g)}, ${mix(fg.b, page.b)})`;
+      const ratio = contrastRatio(resolve('default', scheme, 'fg-muted', selected), selected);
+      expect(ratio).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    }
+  );
+});

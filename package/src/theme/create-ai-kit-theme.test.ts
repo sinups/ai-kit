@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DEFAULT_THEME, mergeMantineTheme, rem } from '@mantine/core';
 import {
   aiKitVariantColorResolver,
@@ -28,7 +30,7 @@ describe('theme/create-ai-kit-theme size vars', () => {
       '--button-radius': 'var(--ae-control-radius)',
     });
     expect(getAiKitButtonVars('sm')['--button-padding-x']).toBe(
-      `var(--ae-button-padding-x-sm, ${rem(8)})`
+      `var(--ae-button-padding-x-sm, ${rem(8)})`,
     );
     expect(getAiKitActionIconVars('input-sm')['--ai-size']).toBe('var(--ae-control-height-sm)');
   });
@@ -187,5 +189,28 @@ describe('theme/isAiKitThemed', () => {
     expect(isAiKitThemed({ unstyled: true })).toBe(false);
     expect(isAiKitThemed({ variant: 'unstyled' })).toBe(false);
     expect(isAiKitThemed({ 'data-ai-kit-unstyled': true })).toBe(false);
+  });
+});
+
+describe('theme/create-ai-kit-theme overlays and touch', () => {
+  const css = readFileSync(join(__dirname, 'ai-kit-theme.module.css'), 'utf8');
+
+  it('names the close button of every modal unless the modal names it itself', () => {
+    expect(theme.components.Modal.defaultProps).toMatchObject({
+      closeButtonProps: { 'aria-label': 'Close' },
+    });
+  });
+
+  it('opens a Modern modal as a bottom sheet on touch, except full screen', () => {
+    const sheet = css.slice(
+      css.indexOf('@media (pointer: coarse) {\n  :global(.ae-look-modern) .modalInner'),
+    );
+    expect(sheet).toMatch(/\.modalInner:where\(:not\(\[data-full-screen\] \*\)\)/);
+    expect(sheet).toMatch(/animation: ae-sheet-in 320ms var\(--ae-ease\)/);
+  });
+
+  it('lays NumberInput steppers side by side at 40px on touch', () => {
+    expect(css).toMatch(/--ni-right-section-width-sm: rem\(80px\)/);
+    expect(css).toMatch(/\.numberControls \{\s*flex-direction: row;/);
   });
 });
