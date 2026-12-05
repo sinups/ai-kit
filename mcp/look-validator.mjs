@@ -4403,6 +4403,36 @@ var THINKING_COMPONENT_TOKENS = {
     kind: "number",
     description: "Opacity of the label while the pointer is over an expandable tool row"
   },
+  "tool-row-base-content-grow": {
+    component: "ToolRowBase",
+    kind: "number",
+    description: "Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge"
+  },
+  "tool-row-base-body-gap": {
+    component: "ToolRowBase",
+    kind: "length",
+    description: "Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height"
+  },
+  "tool-row-base-body-offset": {
+    component: "ToolRowBase",
+    kind: "length",
+    description: "Space above the opened body of an expandable tool row, inside the part that unfolds"
+  },
+  "tool-row-base-row-grow": {
+    component: "ToolRowBase",
+    kind: "number",
+    description: "Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card"
+  },
+  "tool-row-base-chevron-rotate": {
+    component: "ToolRowBase",
+    kind: "other",
+    description: "Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right"
+  },
+  "tool-row-base-chevron-open-rotate": {
+    component: "ToolRowBase",
+    kind: "other",
+    description: "Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn"
+  },
   "tool-activity-font-size": {
     component: "ToolActivity",
     kind: "length",
@@ -5400,6 +5430,11 @@ var NEW_FAN_OUT_COMPONENT_TOKENS = {
     kind: "length",
     description: "Space between the progress, the cost and the time in the header of a fan-out grid"
   },
+  "fan-out-grid-shine": {
+    component: "FanOutGrid",
+    kind: "color",
+    description: "Color of the light that sweeps across a running cell, weaker in dark so the stripes do not glare"
+  },
   "fan-out-grid-queued-bg": {
     component: "FanOutGrid",
     kind: "color",
@@ -5584,6 +5619,16 @@ var NEW_LOOP_COMPONENT_TOKENS = {
     kind: "color",
     description: "Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross"
   },
+  "agent-loop-never-color": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Colour of the dashed arc of a way back the run never took; keep it opaque"
+  },
+  "agent-loop-tool-gap": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Space between the tool tiles of a step; a negative value overlaps them, for tiles with a ring of their own"
+  },
   "agent-loop-lane-gap": {
     component: "AgentLoop",
     kind: "length",
@@ -5737,6 +5782,21 @@ var NEW_HANDOFF_COMPONENT_TOKENS = {
     component: "HandoffTrail",
     kind: "shadow",
     description: "Inset edge drawn around a context item that a handoff dropped"
+  },
+  "handoff-trail-line-width": {
+    component: "HandoffTrail",
+    kind: "length",
+    description: "Width of the lines and port rings that link an agent card to its handoff column"
+  },
+  "handoff-trail-foot-font-size": {
+    component: "HandoffTrail",
+    kind: "length",
+    description: "Font size of the status word in the footer of a handoff card, the same as its dropped count"
+  },
+  "handoff-trail-lost-color": {
+    component: "HandoffTrail",
+    kind: "color",
+    description: "Text color of an item that was dropped in a handoff"
   }
 };
 
@@ -5919,7 +5979,7 @@ var NEW_TOOL_ACTIVITY_COMPONENT_TOKENS = {
   "tool-activity-chart-color-1": {
     component: "ToolActivityChart",
     kind: "color",
-    description: "Color of the first tool's dots and of every ninth tool after it"
+    description: "Color of the first tool's dots and of every eighth tool after it: the ninth, the seventeenth"
   },
   "tool-activity-chart-color-2": {
     component: "ToolActivityChart",
@@ -11216,6 +11276,16 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Height the nested list is held at while more than five tools stream in"
   },
+  "subagent-tool-chevron-rotate": {
+    component: "SubagentTool",
+    kind: "other",
+    description: "Extra rotation of the header chevron while the sub-agent is closed; 0deg points it right, Modern sets 90deg so it points down"
+  },
+  "subagent-tool-chevron-open-rotate": {
+    component: "SubagentTool",
+    kind: "other",
+    description: "Extra rotation of the header chevron while the sub-agent is open, added to the built-in 90deg turn; Modern sets 180deg so it points up"
+  },
   "generic-tool-icon-color": {
     component: "GenericTool",
     kind: "color",
@@ -11410,6 +11480,11 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     component: "McpTool",
     kind: "other",
     description: "Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up"
+  },
+  "bash-tool-status-mark-display": {
+    component: "BashTool",
+    kind: "other",
+    description: "Display of the status mark (check, or warning on a non-zero exit code) at the right edge of a finished command card header; none hides it, Modern sets inline-flex"
   },
   "bash-tool-header-gap": {
     component: "BashTool",
@@ -11646,35 +11721,15 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Height of one row used to compute the height of a streaming list"
   },
-  "tool-row-base-content-grow": {
-    component: "ToolRowBase",
-    kind: "number",
-    description: "Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge"
-  },
-  "tool-row-base-body-gap": {
-    component: "ToolRowBase",
-    kind: "length",
-    description: "Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height"
-  },
-  "tool-row-base-body-offset": {
-    component: "ToolRowBase",
-    kind: "length",
-    description: "Space above the opened body of an expandable tool row, inside the part that unfolds"
-  },
-  "tool-row-base-row-grow": {
-    component: "ToolRowBase",
-    kind: "number",
-    description: "Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card"
-  },
-  "tool-row-base-chevron-rotate": {
-    component: "ToolRowBase",
+  "tool-group-chevron-rotate": {
+    component: "ToolGroup",
     kind: "other",
-    description: "Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right"
+    description: "Extra rotation of the group header chevron while the group is closed; 0deg points it right, Modern sets 90deg so it points down"
   },
-  "tool-row-base-chevron-open-rotate": {
-    component: "ToolRowBase",
+  "tool-group-chevron-open-rotate": {
+    component: "ToolGroup",
     kind: "other",
-    description: "Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn"
+    description: "Extra rotation of the group header chevron while the group is open, added to the built-in 90deg turn; Modern sets 180deg so it points up"
   }
 };
 var TOOL_ROW_BASE_CARD = ["tool-row-base-icon-size", "tool-row-base-gap"];
@@ -11684,11 +11739,8 @@ var TOOL_ROW_BASE_ROW = [
   "tool-row-base-min-height",
   "tool-row-base-padding-inline"
 ];
-var TOOL_ROW_BASE_TOGGLE = [
-  "tool-row-base-row-grow",
-  "tool-row-base-chevron-rotate",
-  "tool-row-base-chevron-open-rotate"
-];
+var TOOL_ROW_BASE_CHEVRON = ["tool-row-base-chevron-rotate", "tool-row-base-chevron-open-rotate"];
+var TOOL_ROW_BASE_TOGGLE = ["tool-row-base-row-grow", ...TOOL_ROW_BASE_CHEVRON];
 var FAM_TOOLS_TOKEN_FILES = {
   ElicitationForm: {
     prefix: "elicitation-form-",
@@ -11697,7 +11749,7 @@ var FAM_TOOLS_TOKEN_FILES = {
   SubagentTool: {
     prefix: "subagent-tool-",
     files: ["tools/SubagentTool.module.css"],
-    shared: TOOL_ROW_BASE_CARD
+    shared: [...TOOL_ROW_BASE_CARD, ...TOOL_ROW_BASE_CHEVRON]
   },
   GenericTool: {
     prefix: "generic-tool-",
@@ -11727,7 +11779,7 @@ var FAM_TOOLS_TOKEN_FILES = {
   ToolGroup: {
     prefix: "tool-group-",
     files: ["tools/ToolGroup.module.css"],
-    shared: ["stream-rows", ...TOOL_ROW_BASE_CARD]
+    shared: ["stream-rows", ...TOOL_ROW_BASE_CARD, ...TOOL_ROW_BASE_CHEVRON]
   }
 };
 
