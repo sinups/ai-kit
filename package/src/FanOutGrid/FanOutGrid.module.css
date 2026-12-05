@@ -1,0 +1,532 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ae-fan-out-grid-header-gap, var(--ae-space-md));
+  width: 100%;
+  min-width: 0;
+  container: fan-out-grid / inline-size;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ae-space-2xs) var(--ae-space-sm);
+  min-width: 0;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--ae-fan-out-grid-mark-color, var(--ae-icon-idle));
+
+  & svg {
+    stroke-width: var(--ae-icon-stroke);
+  }
+}
+
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ae-space-3xs) var(--ae-fan-out-grid-summary-gap, var(--ae-space-md));
+  margin-inline-start: auto;
+  font-size: var(--ae-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ae-line-height-xs);
+  white-space: nowrap;
+}
+
+.strong {
+  color: var(--ae-fg);
+  font-weight: 500;
+}
+
+.time[data-finished] {
+  color: var(--ae-success);
+}
+
+.root .panel {
+  --fan-out-cell: var(--ae-fan-out-grid-cell-size, rem(12px));
+  --fan-out-gap: var(--ae-fan-out-grid-cell-gap, var(--ae-space-2xs));
+
+  position: relative;
+  display: grid;
+  gap: var(--ae-fan-out-grid-panel-gap, var(--ae-space-md));
+  min-width: 0;
+  padding: var(--ae-fan-out-grid-panel-padding, var(--ae-space-md));
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--fan-out-cell));
+  justify-content: space-between;
+  gap: var(--fan-out-gap);
+  margin: calc(var(--ae-space-3xs) * -1);
+  padding: var(--ae-space-3xs);
+  border-radius: var(--ae-control-radius);
+  outline: none;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
+  }
+}
+
+.cell,
+.swatch {
+  --fan-out-bg: var(--ae-fan-out-grid-queued-bg, var(--ae-border));
+  --fan-out-edge: var(--ae-fan-out-grid-queued-edge, transparent);
+  --fan-out-ink: var(--ae-fg-muted);
+
+  &[data-status='running'] {
+    --fan-out-bg: var(
+      --ae-fan-out-grid-running-bg,
+      color-mix(in srgb, var(--ae-info) 45%, transparent)
+    );
+    --fan-out-edge: var(--ae-fan-out-grid-running-edge, transparent);
+    --fan-out-ink: var(--ae-info);
+  }
+
+  &[data-status='retrying'] {
+    --fan-out-bg: var(
+      --ae-fan-out-grid-retrying-bg,
+      color-mix(in srgb, var(--ae-warning) 50%, transparent)
+    );
+    --fan-out-edge: var(--ae-fan-out-grid-retrying-edge, transparent);
+    --fan-out-ink: var(--ae-warning);
+  }
+
+  &[data-status='completed'] {
+    --fan-out-bg: var(
+      --ae-fan-out-grid-completed-bg,
+      color-mix(in srgb, var(--ae-success) 60%, transparent)
+    );
+    --fan-out-edge: var(--ae-fan-out-grid-completed-edge, transparent);
+    --fan-out-ink: var(--ae-success);
+  }
+
+  &[data-status='failed'] {
+    --fan-out-bg: var(
+      --ae-fan-out-grid-failed-bg,
+      color-mix(in srgb, var(--ae-danger) 75%, transparent)
+    );
+    --fan-out-edge: var(--ae-fan-out-grid-failed-edge, transparent);
+    --fan-out-ink: var(--ae-danger);
+  }
+
+  &[data-status='cancelled'] {
+    --fan-out-bg: var(
+      --ae-fan-out-grid-cancelled-bg,
+      color-mix(in srgb, var(--ae-fg-muted) 30%, transparent)
+    );
+    --fan-out-edge: var(--ae-fan-out-grid-cancelled-edge, transparent);
+  }
+}
+
+.cell {
+  position: relative;
+  width: var(--fan-out-cell);
+  height: var(--fan-out-cell);
+  overflow: hidden;
+  border-radius: var(--ae-fan-out-grid-cell-radius, calc(var(--ae-control-radius) / 2));
+  background-color: var(--fan-out-bg);
+  box-shadow: inset 0 0 0 rem(0.5px) var(--fan-out-edge);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 220ms var(--ae-ease),
+    transform 160ms var(--ae-ease);
+  animation: fan-out-grid-in 220ms var(--ae-ease) calc(min(var(--fan-out-i, 0), 120) * 2ms)
+    backwards;
+
+  &[data-status='running']::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 25%,
+        var(--ae-shimmer-highlight) 50%,
+        transparent 75%
+      )
+      0 0 / 300% 100%;
+    content: '';
+    opacity: 0.6;
+    animation: fan-out-grid-sweep 1300ms linear calc(var(--fan-out-i, 0) * -97ms) infinite;
+  }
+
+  &[data-status='completed']:not([data-settled]),
+  &[data-status='failed']:not([data-settled]) {
+    animation: fan-out-grid-land 260ms var(--ae-ease);
+  }
+
+  &[data-dim] {
+    opacity: var(--ae-fan-out-grid-dim-opacity, 0.3);
+  }
+
+  &[data-active] {
+    z-index: 1;
+    box-shadow: inset 0 0 0 rem(1px) var(--fan-out-ink);
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  &[data-pinned] {
+    box-shadow:
+      inset 0 0 0 rem(1px) var(--fan-out-ink),
+      0 0 0 rem(2px) color-mix(in srgb, var(--ae-accent) 35%, transparent);
+  }
+}
+
+@media (hover: hover) {
+  .cell:hover {
+    z-index: 1;
+    box-shadow: inset 0 0 0 rem(1px) var(--fan-out-ink);
+    transform: scale(1.3);
+  }
+}
+
+.anchor {
+  position: absolute;
+  pointer-events: none;
+}
+
+.dropdown:not([data-pinned]) {
+  pointer-events: none;
+}
+
+.details {
+  display: grid;
+  gap: var(--ae-space-3xs);
+  min-width: 0;
+  max-width: min(rem(272px), calc(100vw - rem(32px)));
+  padding: var(--ae-fan-out-grid-details-padding, var(--ae-space-2xs));
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+}
+
+.detailsHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ae-space-sm);
+  min-width: 0;
+}
+
+.detailsTitle {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-fg);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.detailsStatus {
+  flex: none;
+  margin-inline-start: auto;
+  margin-top: var(--ae-space-3xs);
+}
+
+.detailsMeta {
+  font-size: var(--ae-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ae-line-height-xs);
+  overflow-wrap: anywhere;
+}
+
+.separator {
+  color: var(--ae-fg-faint, var(--ae-fg-muted));
+}
+
+.detailsResult,
+.detailsError {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.detailsError {
+  color: var(--ae-danger);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ae-space-2xs) var(--ae-space-md);
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ae-space-3xs);
+  margin-block: calc(var(--ae-fan-out-grid-foot-pull, 0rem) * -1);
+  margin-inline: calc(var(--ae-space-xs) * -1);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ae-space-xs);
+  min-height: var(--ae-control-height-xs);
+  padding: 0 var(--ae-space-xs);
+  border-radius: var(--ae-control-radius);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  &[aria-pressed='true'] {
+    background-color: var(--ae-row-selected-bg, var(--ae-hover));
+    color: var(--ae-fg);
+  }
+
+  &[data-off] .swatch {
+    opacity: 0.45;
+  }
+
+  &[data-off] .count {
+    color: var(--ae-fg-muted);
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(1px);
+  }
+}
+
+@media (hover: hover) {
+  .key:not([aria-pressed='true']):hover {
+    background-color: var(--ae-hover);
+    color: var(--ae-fg);
+  }
+}
+
+.swatch {
+  flex: none;
+  width: rem(8px);
+  height: rem(8px);
+  border-radius: calc(var(--ae-fan-out-grid-cell-radius, calc(var(--ae-control-radius) / 2)) * 0.8);
+  background-color: var(--fan-out-bg);
+  box-shadow: inset 0 0 0 rem(0.5px) var(--fan-out-edge);
+}
+
+.count {
+  color: var(--ae-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.root .retry {
+  margin-block: calc(var(--ae-fan-out-grid-foot-pull, 0rem) * -1);
+  margin-inline-start: auto;
+  animation: fan-out-grid-appear 260ms var(--ae-ease) both;
+}
+
+.retryIcon {
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.skeleton {
+  height: calc(var(--fan-out-cell) * 3 + var(--fan-out-gap) * 2);
+}
+
+.empty {
+  padding-block: var(--ae-space-md);
+}
+
+@container fan-out-grid (max-width: 32.5rem) {
+  .root .panel {
+    --fan-out-cell: var(--ae-fan-out-grid-cell-size-narrow, rem(10px));
+    --fan-out-gap: var(--ae-fan-out-grid-cell-gap-narrow, rem(3px));
+
+    padding: var(--ae-fan-out-grid-panel-padding-narrow, var(--ae-space-sm));
+  }
+
+  .summary {
+    flex-basis: 100%;
+    justify-content: space-between;
+    margin-inline-start: 0;
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+@media (pointer: coarse) {
+  .grid {
+    touch-action: pan-y;
+  }
+
+  .key {
+    min-height: rem(40px);
+  }
+
+  .root .legend,
+  .root .retry {
+    margin-block: 0;
+  }
+
+  .root .retry {
+    min-height: rem(40px);
+  }
+}
+
+@keyframes fan-out-grid-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes fan-out-grid-land {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+@keyframes fan-out-grid-sweep {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes fan-out-grid-appear {
+  from {
+    opacity: 0;
+    transform: translateY(rem(2px));
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-fan-out-grid-header-gap: var(--ae-space-lg);
+  --ae-fan-out-grid-summary-gap: rem(14px);
+  --ae-fan-out-grid-panel-gap: rem(14px);
+  --ae-fan-out-grid-panel-padding: rem(15px) rem(15px) rem(13px);
+  --ae-fan-out-grid-foot-pull: rem(3px);
+  --ae-fan-out-grid-panel-padding-narrow: var(--ae-space-md);
+  --ae-fan-out-grid-details-padding: rem(5px) var(--ae-space-sm) var(--ae-space-xs);
+  --ae-fan-out-grid-mark-color: var(--ae-accent);
+  --ae-fan-out-grid-cell-radius: rem(3px);
+  --ae-fan-out-grid-dim-opacity: 0.18;
+  --ae-fan-out-grid-queued-bg: light-dark(
+    color-mix(in srgb, var(--ae-fg) 4%, transparent),
+    color-mix(in srgb, var(--ae-fg) 6%, transparent)
+  );
+  --ae-fan-out-grid-queued-edge: light-dark(
+    color-mix(in srgb, var(--ae-fg) 8%, transparent),
+    color-mix(in srgb, var(--ae-fg) 10%, transparent)
+  );
+  --ae-fan-out-grid-running-bg: light-dark(
+    color-mix(in srgb, var(--ae-accent) 16%, transparent),
+    color-mix(in srgb, var(--ae-accent) 30%, transparent)
+  );
+  --ae-fan-out-grid-running-edge: light-dark(
+    color-mix(in srgb, var(--ae-accent) 47%, transparent),
+    color-mix(in srgb, var(--ae-accent) 64%, transparent)
+  );
+  --ae-fan-out-grid-retrying-bg: light-dark(
+    color-mix(in srgb, var(--mantine-color-orange-5) 20%, transparent),
+    color-mix(in srgb, var(--mantine-color-orange-4) 24%, transparent)
+  );
+  --ae-fan-out-grid-retrying-edge: light-dark(
+    color-mix(in srgb, var(--mantine-color-orange-6) 45%, transparent),
+    color-mix(in srgb, var(--mantine-color-orange-4) 50%, transparent)
+  );
+  --ae-fan-out-grid-completed-bg: light-dark(
+    color-mix(in srgb, var(--mantine-color-green-5) 20%, transparent),
+    color-mix(in srgb, var(--mantine-color-green-4) 22%, transparent)
+  );
+  --ae-fan-out-grid-completed-edge: light-dark(
+    color-mix(in srgb, var(--mantine-color-green-5) 38%, transparent),
+    color-mix(in srgb, var(--mantine-color-green-4) 42%, transparent)
+  );
+  --ae-fan-out-grid-failed-bg: light-dark(
+    color-mix(in srgb, var(--mantine-color-red-6) 18%, transparent),
+    color-mix(in srgb, var(--mantine-color-red-5) 24%, transparent)
+  );
+  --ae-fan-out-grid-failed-edge: light-dark(
+    color-mix(in srgb, var(--mantine-color-red-6) 48%, transparent),
+    color-mix(in srgb, var(--mantine-color-red-5) 50%, transparent)
+  );
+  --ae-fan-out-grid-cancelled-bg: light-dark(
+    color-mix(in srgb, var(--ae-fg) 9%, transparent),
+    color-mix(in srgb, var(--ae-fg) 12%, transparent)
+  );
+  --ae-fan-out-grid-cancelled-edge: light-dark(
+    color-mix(in srgb, var(--ae-fg) 14%, transparent),
+    color-mix(in srgb, var(--ae-fg) 16%, transparent)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .cell[data-status='completed']:not([data-settled]),
+  .cell[data-status='failed']:not([data-settled]),
+  .cell[data-status='running']::before,
+  .root .retry {
+    animation: none;
+  }
+
+  .cell,
+  .key {
+    transition-property: background-color, box-shadow, color, opacity;
+  }
+
+  .cell[data-active],
+  .cell:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cell,
+  .swatch {
+    forced-color-adjust: none;
+  }
+
+  .cell[data-active],
+  .cell[data-pinned] {
+    outline: rem(1px) solid CanvasText;
+  }
+}
