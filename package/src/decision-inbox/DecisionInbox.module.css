@@ -1,0 +1,282 @@
+.root.root {
+  --_inset: var(--ae-decision-inbox-inset, var(--ae-space-md));
+  --_item-top: var(--ae-decision-inbox-item-padding-top, var(--ae-space-md));
+
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--ae-decision-inbox-max-width, none);
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  color: var(--ae-fg);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-decision-inbox-head-gap, var(--ae-space-sm));
+  min-width: 0;
+  min-height: var(--ae-decision-inbox-head-height, rem(36px));
+  padding: 0 var(--_inset);
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.glyph {
+  flex: none;
+  width: var(--ae-decision-inbox-glyph-size, rem(14px));
+  height: var(--ae-decision-inbox-glyph-size, rem(14px));
+  color: var(--ae-warning-mark, var(--ae-warning));
+  animation: decision-inbox-pop 220ms var(--ae-ease) both;
+
+  &[data-tone='clear'] {
+    color: var(--ae-success);
+  }
+}
+
+.headText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  min-width: 0;
+}
+
+.item {
+  min-width: 0;
+
+  &[data-open] {
+    padding: var(--_item-top) var(--_inset)
+      var(--ae-decision-inbox-item-padding-bottom, var(--ae-space-md));
+  }
+}
+
+.title {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ae-fg);
+  overflow-wrap: anywhere;
+}
+
+.folded {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: var(--_item-top) var(--_inset);
+  overflow: hidden;
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  color: var(--ae-fg-muted);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    color 150ms var(--ae-ease),
+    background-color 150ms var(--ae-ease);
+
+  @mixin hover {
+    background-color: var(--ae-hover);
+    color: var(--ae-fg);
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.body {
+  margin: 0 rem(-4px) rem(-4px);
+  padding: 0 rem(4px) rem(4px);
+}
+
+.detail {
+  margin: rem(2px) 0 0;
+  font-size: var(--ae-decision-inbox-detail-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-decision-inbox-detail-line-height, var(--ae-line-height-xs));
+  color: var(--ae-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ae-decision-inbox-actions-gap, var(--ae-space-xs));
+  min-height: var(--ae-control-height-sm);
+  margin-top: var(--ae-decision-inbox-actions-offset, var(--ae-space-sm));
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--button-height);
+  padding-block: rem(3px);
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
+.actions .buttonLabel {
+  line-height: var(--ae-line-height-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.answerError {
+  margin: rem(6px) 0 0;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-danger);
+  overflow-wrap: anywhere;
+  animation: decision-inbox-message 260ms var(--ae-ease) both;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ae-space-xs);
+  max-width: 100%;
+  min-height: var(--ae-control-height-sm);
+  padding: rem(2px) rem(10px) rem(2px) rem(8px);
+  border-radius: var(--ae-control-radius);
+  background-color: alpha(var(--ae-success), 0.08);
+  font-weight: 500;
+  color: var(--ae-success);
+  animation: decision-inbox-in 260ms var(--ae-ease) both;
+
+  @mixin dark {
+    background-color: alpha(var(--ae-success), 0.14);
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+    padding-inline: rem(12px) rem(14px);
+  }
+}
+
+.doneIcon {
+  flex: none;
+  width: var(--ae-decision-inbox-glyph-size, rem(14px));
+  height: var(--ae-decision-inbox-glyph-size, rem(14px));
+}
+
+.doneText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.emptyRule,
+.empty {
+  animation: decision-inbox-in 260ms var(--ae-ease) 240ms both;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--_item-top) var(--_inset);
+  color: var(--ae-fg-muted);
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+}
+
+.skeletonButton {
+  width: rem(64px);
+  height: var(--ae-control-height-sm);
+
+  &[data-wide] {
+    width: rem(96px);
+  }
+}
+
+@container (max-width: 21.25rem) {
+  .head,
+  .item,
+  .folded,
+  .empty {
+    --_inset: var(--ae-decision-inbox-inset-narrow, var(--ae-space-md));
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-decision-inbox-max-width: rem(440px);
+  --ae-decision-inbox-head-height: rem(44px);
+  --ae-decision-inbox-inset: rem(16px);
+  --ae-decision-inbox-inset-narrow: rem(14px);
+  --ae-decision-inbox-glyph-size: rem(16px);
+  --ae-decision-inbox-item-padding-top: rem(14px);
+  --ae-decision-inbox-item-padding-bottom: rem(16px);
+  --ae-decision-inbox-detail-font-size: var(--ae-font-size-sm);
+  --ae-decision-inbox-detail-line-height: var(--ae-line-height-sm);
+  --ae-decision-inbox-actions-offset: rem(12px);
+  --ae-decision-inbox-actions-gap: rem(8px);
+}
+
+@keyframes decision-inbox-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(3px));
+  }
+}
+
+@keyframes decision-inbox-message {
+  from {
+    opacity: 0;
+    transform: translateY(rem(-3px));
+  }
+}
+
+@keyframes decision-inbox-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (forced-colors: active) {
+  .root.root {
+    border-color: CanvasText;
+  }
+
+  .done {
+    border: rem(1px) solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph,
+  .done,
+  .answerError,
+  .emptyRule,
+  .empty {
+    animation: none;
+  }
+}

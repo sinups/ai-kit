@@ -284,7 +284,7 @@ export const guides: UnitGuides = {
       "A form requested by an MCP server – use `ElicitationForm`",
       "A yes or no on running a tool – use `ToolApprovalCard`",
       "Approving or changing a plan – use `PlanApproval`",
-      "A queue of decisions from several tasks with facts, deferral and preview tiles – the kit has no such component yet; `QuestionTool` asks about one tool call at a time",
+      "Several yes / no decisions that wait on a person – use `DecisionInbox`",
     ],
     keyboard: KEYBOARD,
     accessibility: [
