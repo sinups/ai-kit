@@ -64,6 +64,8 @@ export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   ResearchProgress: '@sinups/ai-kit',
   ApprovalQueue: '@sinups/ai-kit',
   DecisionInbox: '@sinups/ai-kit',
+  RunRecap: '@sinups/ai-kit',
+  TimeSplit: '@sinups/ai-kit',
   ChangeLedger: '@sinups/ai-kit',
   ReviewQueue: '@sinups/ai-kit',
   FindingsFeed: '@sinups/ai-kit',

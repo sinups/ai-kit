@@ -1470,6 +1470,38 @@ export {
   type DecisionInboxItem,
   type DecisionInboxLabels,
 } from './decision-inbox/decision-inbox';
+export { RunRecap, type RunRecapProps } from './RunRecap/RunRecap';
+export {
+  DEFAULT_RUN_RECAP_LABELS,
+  RUN_RECAP_KINDS,
+  getRecapStatus,
+  groupRunRecapLanes,
+  summarizeRunRecap,
+  toRecapTime,
+  type RunRecapEvent,
+  type RunRecapKind,
+  type RunRecapLabels,
+  type RunRecapStatus,
+  type RunRecapSummary,
+} from './RunRecap/run-recap';
+export { TimeSplit } from './TimeSplit/TimeSplit';
+export type { TimeSplitProps } from './TimeSplit/TimeSplit';
+export {
+  DEFAULT_TIME_SPLIT_LABELS,
+  TIME_SPLIT_OTHER_ID,
+  layoutTimeSplit,
+  defaultFormatTimeSplitDuration,
+  formatTimeSplitShare,
+  clampTimeSplitTicks,
+  getTimeSplitLabel,
+} from './TimeSplit/time-split';
+export type {
+  TimeSplitKind,
+  TimeSplitPart,
+  TimeSplitLabels,
+  TimeSplitLayout,
+  TimeSplitSlice,
+} from './TimeSplit/time-split';
 export { VoiceSession } from './voice/VoiceSession/VoiceSession';
 export type { VoiceSessionProps, VoiceSessionMic } from './voice/VoiceSession/VoiceSession';
 export {

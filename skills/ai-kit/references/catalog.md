@@ -196,6 +196,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | SessionList | `session-list` | SessionList shows past agent conversations grouped by date with fuzzy search, pinned and archived filters, and rename, pin, archive, delete and export actions. |
 | SessionPreview | `session-preview` | SessionPreview shows a past conversation with its model, branch, token count and cost, and offers to resume or export it. |
 | ExportDialog | `export-dialog` | ExportDialog exports a conversation as Markdown, JSON or text with options for tool calls, thinking and timestamps, a live preview, copy and download. |
+| RunRecap | `run-recap` | What the agents did while the person was away, in one card. |
 | BackgroundTasksPanel | `background-tasks-panel` | BackgroundTasksPanel monitors agent background tasks with a grouped task list and a detail pane with output logs and subtasks, also available as a drawer. |
 | TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
@@ -226,6 +227,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | ModelSettingsPanel | `model-settings-panel` | ModelSettingsPanel assembles model, reasoning effort, output style, usage and status sections into one responsive settings screen. |
 | EffortSelector | `effort-selector` | EffortSelector picks the reasoning effort level with an extended thinking switch, as a segmented control, a select or a compact toolbar menu. |
 | OutputStylePicker | `output-style-picker` | OutputStylePicker lets users choose how the agent writes answers with radio cards showing a description and a sample answer. |
+| TimeSplit | `time-split` | Use TimeSplit as a dashboard tile that says where an agent's time went over a day, a week or a run. |
 | UsagePanel | `usage-panel` | UsagePanel shows token and cost usage per period with plan limits, reset countdowns, usage by model and per day. |
 | StatusPanel | `status-panel` | StatusPanel summarizes the agent environment: version, model, account, working directory, MCP servers, memory files and context usage. |
 | MemoryPanel | `memory-panel` | Let the user read and edit the instruction files the agent loads as memory. |
