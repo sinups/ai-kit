@@ -1,0 +1,503 @@
+.root {
+  --checkpoint-trail-row: var(--ae-checkpoint-trail-row-height, rem(30px));
+  --checkpoint-trail-step: rem(14px);
+  --checkpoint-trail-start: rem(22px);
+  --checkpoint-trail-forks: calc(
+    (var(--checkpoint-trail-lanes, 1) - 1) * var(--checkpoint-trail-step)
+  );
+  --checkpoint-trail-gutter: calc(
+    var(--checkpoint-trail-start) + var(--checkpoint-trail-forks) + rem(16px)
+  );
+  --checkpoint-trail-surface: var(--ae-tool-bg);
+  --checkpoint-trail-live: var(
+    --ae-checkpoint-trail-line-color,
+    color-mix(in srgb, var(--ae-fg) 30%, var(--checkpoint-trail-surface))
+  );
+  --checkpoint-trail-behind: color-mix(in srgb, var(--ae-fg) 14%, var(--checkpoint-trail-surface));
+
+  container: checkpoint-trail / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  color: var(--ae-fg-muted);
+
+  @media (pointer: coarse) {
+    --checkpoint-trail-row: rem(40px);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-sm);
+  min-width: 0;
+  padding: var(--ae-space-md) var(--ae-space-lg) var(--ae-space-xs) rem(14px);
+  font-size: var(--ae-checkpoint-trail-title-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-checkpoint-trail-title-line-height, var(--ae-line-height-xs));
+}
+
+.mark {
+  flex: none;
+  color: var(--ae-fg-subtle);
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.title,
+.task {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  flex: 0 1 auto;
+  font-weight: 500;
+  color: var(--ae-checkpoint-trail-title-color, var(--ae-fg-muted));
+}
+
+.task {
+  flex: 1 1 0;
+  color: var(--ae-fg-muted);
+}
+
+.summary {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ae-fg-muted);
+}
+
+.separator {
+  color: var(--ae-fg-faint, var(--ae-fg-subtle));
+}
+
+.scroller {
+  max-height: calc(var(--checkpoint-trail-max-rows) * var(--checkpoint-trail-row) + rem(10px));
+}
+
+.scroller .scrollContent.scrollContent {
+  display: block;
+  min-width: 0;
+}
+
+.list {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: 0 0 rem(10px);
+  list-style: none;
+}
+
+.rail {
+  position: absolute;
+  top: 0;
+  left: calc(var(--checkpoint-trail-start) - var(--checkpoint-trail-step) / 2);
+  width: calc(var(--checkpoint-trail-lanes, 1) * var(--checkpoint-trail-step));
+  height: calc(var(--checkpoint-trail-rows, 0) * var(--checkpoint-trail-row));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--checkpoint-trail-behind);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 320ms var(--ae-ease);
+
+  &[data-live] {
+    stroke: var(--checkpoint-trail-live);
+  }
+
+  &[data-new] {
+    animation: checkpoint-trail-draw 320ms var(--ae-ease) both;
+  }
+
+  &[data-new][data-fork] {
+    animation-duration: 420ms;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-sm);
+  height: var(--checkpoint-trail-row);
+  padding: 0 rem(14px) 0 var(--checkpoint-trail-gutter);
+  outline: none;
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  color: var(--ae-fg);
+  transition: padding-inline-start 320ms var(--ae-ease);
+
+  &[data-new] {
+    animation: checkpoint-trail-in 220ms var(--ae-ease) both;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: rem(2px) var(--ae-space-xs);
+    z-index: -1;
+    border-radius: var(--ae-row-radius);
+    background-color: var(--ae-row-hover-bg, var(--ae-hover));
+    opacity: 0;
+    transition: opacity 150ms var(--ae-ease);
+  }
+
+  &:focus-visible::before {
+    opacity: 1;
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+}
+
+@media (hover: hover) {
+  .row[tabindex]:hover::before {
+    opacity: 1;
+  }
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: calc(
+    var(--checkpoint-trail-start) + var(--checkpoint-trail-lane, 0) * var(--checkpoint-trail-step)
+  );
+  width: rem(8px);
+  height: rem(8px);
+  margin: rem(-4px) 0 0 rem(-4px);
+  border-radius: 50%;
+  background-color: var(--checkpoint-trail-surface);
+  box-shadow:
+    inset 0 0 0 rem(1.5px) var(--checkpoint-trail-behind),
+    0 0 0 rem(1.5px) var(--checkpoint-trail-surface);
+  transition:
+    background-color 320ms var(--ae-ease),
+    box-shadow 320ms var(--ae-ease);
+
+  .row[data-live] & {
+    width: rem(7px);
+    height: rem(7px);
+    margin: rem(-3.5px) 0 0 rem(-3.5px);
+    background-color: var(--checkpoint-trail-live);
+    box-shadow: 0 0 0 rem(1.5px) var(--checkpoint-trail-surface);
+  }
+
+  .row[data-head] & {
+    width: rem(9px);
+    height: rem(9px);
+    margin: rem(-4.5px) 0 0 rem(-4.5px);
+    background-color: var(--ae-checkpoint-trail-head-color, var(--ae-accent));
+  }
+
+  .row[data-new] & {
+    animation: checkpoint-trail-pop 220ms var(--ae-ease) both;
+  }
+}
+
+.icon {
+  flex: none;
+  transition: opacity 320ms var(--ae-ease);
+
+  .row:not([data-live]) & {
+    opacity: var(--ae-checkpoint-trail-behind-opacity, 0.5);
+  }
+}
+
+@media (hover: hover) {
+  .row[tabindex]:not([data-live]):hover .icon {
+    opacity: 0.8;
+  }
+}
+
+.row:not([data-live]):focus-visible .icon {
+  opacity: 0.8;
+}
+
+.root .row .icon.icon > svg {
+  width: var(--ae-checkpoint-trail-glyph-size, var(--ae-tile-icon-size));
+  height: var(--ae-checkpoint-trail-glyph-size, var(--ae-tile-icon-size));
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 320ms var(--ae-ease);
+
+  .row:not([data-live]) &,
+  .row[data-status='stopped'] & {
+    color: var(--ae-fg-muted);
+  }
+}
+
+.name .shimmer {
+  display: inline;
+}
+
+.chip {
+  flex: none;
+}
+
+.row .attempt {
+  color: var(--ae-checkpoint-trail-attempt-color, var(--ae-fg));
+}
+
+.meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: rem(10px);
+  margin-inline-start: auto;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ae-fg-muted);
+  transition: opacity 160ms var(--ae-ease);
+}
+
+.files {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  min-width: rem(58px);
+
+  & svg {
+    flex: none;
+    color: var(--ae-fg-subtle);
+    stroke-width: var(--ae-icon-stroke);
+    transition: opacity 320ms var(--ae-ease);
+  }
+
+  .row:not([data-live]) & svg {
+    opacity: var(--ae-checkpoint-trail-behind-opacity, 0.5);
+  }
+}
+
+.time {
+  min-width: rem(30px);
+  text-align: end;
+}
+
+.rewindSlot {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--ae-space-xs) + var(--ae-space-2xs));
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ae-ease),
+    transform 160ms var(--ae-ease);
+}
+
+@media (pointer: coarse) {
+  .root .rewindSlot .rewind {
+    min-height: 0;
+    overflow: visible;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      width: max(100%, rem(40px));
+      height: rem(40px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+.rewindSection svg {
+  color: var(--ae-fg-subtle);
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.row:focus-visible {
+  & .rewindSlot {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  & .meta[data-replaceable] {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .row:hover {
+    & .rewindSlot {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    & .meta[data-replaceable] {
+      opacity: 0;
+    }
+  }
+}
+
+@media (hover: none) {
+  .row:focus {
+    & .rewindSlot {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    & .meta[data-replaceable] {
+      opacity: 0;
+    }
+  }
+}
+
+.skeletonDot {
+  position: absolute;
+  top: 50%;
+  left: var(--checkpoint-trail-start);
+  width: rem(8px);
+  height: rem(8px);
+  margin: rem(-4px) 0 0 rem(-4px);
+}
+
+.row .skeletonLine {
+  width: 60%;
+  height: var(--ae-space-sm);
+
+  &[data-index='1'] {
+    width: 45%;
+  }
+
+  &[data-index='2'] {
+    width: 52%;
+  }
+}
+
+.root .skeletonDot::after,
+.root .skeletonLine::after {
+  background-color: var(--ae-skeleton-bg, alpha(var(--ae-fg), 0.12));
+}
+
+.notice {
+  padding: 0 var(--ae-space-md) var(--ae-space-md);
+}
+
+.empty {
+  padding: var(--ae-space-lg) var(--ae-space-lg) var(--ae-space-xl);
+}
+
+@container checkpoint-trail (max-width: 420px) {
+  .task,
+  .files,
+  .attempts {
+    display: none;
+  }
+
+  .title {
+    min-width: rem(48px);
+  }
+}
+
+@media (forced-colors: active) {
+  .line {
+    stroke: GrayText;
+
+    &[data-live] {
+      stroke: CanvasText;
+    }
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    border: rem(1.5px) solid GrayText;
+    background-color: Canvas;
+
+    .row[data-live] & {
+      border-color: CanvasText;
+      background-color: CanvasText;
+    }
+
+    .row[data-head] & {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+  }
+
+  .row:focus-visible::before {
+    outline-color: Highlight;
+  }
+}
+
+@keyframes checkpoint-trail-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+@keyframes checkpoint-trail-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes checkpoint-trail-draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-checkpoint-trail-title-font-size: var(--ae-font-size-sm);
+  --ae-checkpoint-trail-title-line-height: var(--ae-line-height-sm);
+  --ae-checkpoint-trail-title-color: var(--ae-fg);
+  --ae-checkpoint-trail-icon-size: rem(18px);
+  --ae-checkpoint-trail-icon-radius: rem(5px);
+  --ae-checkpoint-trail-glyph-size: rem(12px);
+  --ae-checkpoint-trail-line-color: light-dark(
+    color-mix(in srgb, var(--ae-info) 45%, var(--ae-tool-bg)),
+    var(--ae-info)
+  );
+  --ae-checkpoint-trail-head-color: var(--ae-info);
+  --ae-checkpoint-trail-attempt-color: var(--ae-fg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row[data-new],
+  .dot,
+  .row[data-new] .dot,
+  .line,
+  .line[data-new] {
+    animation: none;
+  }
+
+  .row,
+  .rewindSlot {
+    transition: opacity 160ms var(--ae-ease);
+  }
+
+  .rewindSlot {
+    transform: none;
+  }
+}
