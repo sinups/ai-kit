@@ -38,7 +38,7 @@ export function PreviewControls({
   justify = "space-between",
 }: {
   children: ReactNode;
-  justify?: "space-between" | "flex-start";
+  justify?: "space-between" | "flex-start" | "flex-end";
 }) {
   return (
     <Group justify={justify} gap="xs" wrap="wrap" className="px-4 pt-3 max-sm:px-3">

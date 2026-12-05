@@ -5463,7 +5463,168 @@ var NEW_FAN_OUT_COMPONENT_TOKENS = {
 };
 
 // package/src/theme/component-tokens.new-loop.ts
-var NEW_LOOP_COMPONENT_TOKENS = {};
+var NEW_LOOP_COMPONENT_TOKENS = {
+  "agent-loop-radius": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Corner radius of the card an agent loop draws around itself"
+  },
+  "agent-loop-padding": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Padding inside the card of an agent loop"
+  },
+  "agent-loop-gap": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Space between the header, the row of steps and the slot under it"
+  },
+  "agent-loop-numbers-gap": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Space between the iteration, the time and the tokens in the header"
+  },
+  "agent-loop-tile-size": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Size of the tiles that hold the logos of models, tools and the subtitle"
+  },
+  "agent-loop-tile-radius": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Corner radius of the logo tiles"
+  },
+  "agent-loop-step-bg": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Fill of a step card"
+  },
+  "agent-loop-step-height": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Fixed height of a step card; the arcs of the stacked layout are placed from it, so keep it in step with the content"
+  },
+  "agent-loop-step-padding": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Padding inside a step card"
+  },
+  "agent-loop-step-gap": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Space between two step cards, where the arrow between them sits"
+  },
+  "agent-loop-step-radius": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Corner radius of a step card"
+  },
+  "agent-loop-name-line-height": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Line height of the first line of a step card: the label, the model tile and the status"
+  },
+  "agent-loop-summary-line-height": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Line height of the one-line summary of a step"
+  },
+  "agent-loop-meta-font-size": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Font size of the tokens line of a step card"
+  },
+  "agent-loop-queued-bg": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Fill of a step card that has not started yet"
+  },
+  "agent-loop-queued-shadow": {
+    component: "AgentLoop",
+    kind: "shadow",
+    description: "Shadow of a step card that has not started yet"
+  },
+  "agent-loop-running-bg": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Background of the running step card, a colour or a gradient; a faint wash of the accent by default"
+  },
+  "agent-loop-done-fill": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Disc behind the check of a finished step; transparent by default"
+  },
+  "agent-loop-done-color": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Check of a finished step; keep it apart from the accent, which marks the running step"
+  },
+  "agent-loop-running-shadow": {
+    component: "AgentLoop",
+    kind: "shadow",
+    description: "Raised shadow of the running step card"
+  },
+  "agent-loop-hover-bg": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Fill of a step card under the mouse"
+  },
+  "agent-loop-hover-shadow": {
+    component: "AgentLoop",
+    kind: "shadow",
+    description: "Shadow of a step card or a loop count under the mouse or with its card open"
+  },
+  "agent-loop-arc-width": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Stroke width of the arcs drawn for every way the run went back"
+  },
+  "agent-loop-arc-color": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross"
+  },
+  "agent-loop-lane-gap": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Vertical space between two nested arcs under the row of steps"
+  },
+  "agent-loop-count-height": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Height of the count chip on an arc"
+  },
+  "agent-loop-count-radius": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Corner radius of the count chip on an arc"
+  },
+  "agent-loop-count-border": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Border of the count chip on an arc"
+  },
+  "agent-loop-count-shadow": {
+    component: "AgentLoop",
+    kind: "shadow",
+    description: "Shadow of the count chip on an arc"
+  },
+  "agent-loop-count-font-size": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Font size of the trigger and the count on an arc"
+  },
+  "agent-loop-card-width": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Width of the card that opens from a step or a loop count"
+  },
+  "agent-loop-card-padding": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Padding inside the card that opens from a step or a loop count, on top of the popover padding"
+  }
+};
 
 // package/src/theme/component-tokens.new-handoff.ts
 var NEW_HANDOFF_COMPONENT_TOKENS = {

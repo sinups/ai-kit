@@ -1330,6 +1330,38 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `fan-out-grid-failed-edge` | color | FanOutGrid | no |  | Hairline edge of a failed cell and its legend swatch in a fan-out grid |
 | `fan-out-grid-cancelled-bg` | color | FanOutGrid | no |  | Fill of a cancelled cell and its legend swatch in a fan-out grid |
 | `fan-out-grid-cancelled-edge` | color | FanOutGrid | no |  | Hairline edge of a cancelled cell and its legend swatch in a fan-out grid |
+| `agent-loop-radius` | length | AgentLoop | no |  | Corner radius of the card an agent loop draws around itself |
+| `agent-loop-padding` | other | AgentLoop | no |  | Padding inside the card of an agent loop |
+| `agent-loop-gap` | length | AgentLoop | no |  | Space between the header, the row of steps and the slot under it |
+| `agent-loop-numbers-gap` | length | AgentLoop | no |  | Space between the iteration, the time and the tokens in the header |
+| `agent-loop-tile-size` | length | AgentLoop | no |  | Size of the tiles that hold the logos of models, tools and the subtitle |
+| `agent-loop-tile-radius` | length | AgentLoop | no |  | Corner radius of the logo tiles |
+| `agent-loop-step-bg` | color | AgentLoop | no |  | Fill of a step card |
+| `agent-loop-step-height` | length | AgentLoop | no |  | Fixed height of a step card; the arcs of the stacked layout are placed from it, so keep it in step with the content |
+| `agent-loop-step-padding` | other | AgentLoop | no |  | Padding inside a step card |
+| `agent-loop-step-gap` | length | AgentLoop | no |  | Space between two step cards, where the arrow between them sits |
+| `agent-loop-step-radius` | length | AgentLoop | no |  | Corner radius of a step card |
+| `agent-loop-name-line-height` | length | AgentLoop | no |  | Line height of the first line of a step card: the label, the model tile and the status |
+| `agent-loop-summary-line-height` | length | AgentLoop | no |  | Line height of the one-line summary of a step |
+| `agent-loop-meta-font-size` | length | AgentLoop | no |  | Font size of the tokens line of a step card |
+| `agent-loop-queued-bg` | color | AgentLoop | no |  | Fill of a step card that has not started yet |
+| `agent-loop-queued-shadow` | shadow | AgentLoop | no |  | Shadow of a step card that has not started yet |
+| `agent-loop-running-bg` | other | AgentLoop | no |  | Background of the running step card, a colour or a gradient; a faint wash of the accent by default |
+| `agent-loop-done-fill` | color | AgentLoop | no |  | Disc behind the check of a finished step; transparent by default |
+| `agent-loop-done-color` | color | AgentLoop | no |  | Check of a finished step; keep it apart from the accent, which marks the running step |
+| `agent-loop-running-shadow` | shadow | AgentLoop | no |  | Raised shadow of the running step card |
+| `agent-loop-hover-bg` | color | AgentLoop | no |  | Fill of a step card under the mouse |
+| `agent-loop-hover-shadow` | shadow | AgentLoop | no |  | Shadow of a step card or a loop count under the mouse or with its card open |
+| `agent-loop-arc-width` | length | AgentLoop | no |  | Stroke width of the arcs drawn for every way the run went back |
+| `agent-loop-arc-color` | color | AgentLoop | no |  | Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross |
+| `agent-loop-lane-gap` | length | AgentLoop | no |  | Vertical space between two nested arcs under the row of steps |
+| `agent-loop-count-height` | length | AgentLoop | no |  | Height of the count chip on an arc |
+| `agent-loop-count-radius` | length | AgentLoop | no |  | Corner radius of the count chip on an arc |
+| `agent-loop-count-border` | other | AgentLoop | no |  | Border of the count chip on an arc |
+| `agent-loop-count-shadow` | shadow | AgentLoop | no |  | Shadow of the count chip on an arc |
+| `agent-loop-count-font-size` | length | AgentLoop | no |  | Font size of the trigger and the count on an arc |
+| `agent-loop-card-width` | length | AgentLoop | no |  | Width of the card that opens from a step or a loop count |
+| `agent-loop-card-padding` | other | AgentLoop | no |  | Padding inside the card that opens from a step or a loop count, on top of the popover padding |
 | `handoff-trail-agent-radius` | length | HandoffTrail | no |  | Corner radius of an agent card in a handoff trail |
 | `handoff-trail-agent-padding` | other | HandoffTrail | no |  | Padding inside an agent card of a handoff trail |
 | `handoff-trail-agent-gap` | length | HandoffTrail | no |  | Space between the header, the description and the current task of an agent card |
