@@ -35,6 +35,26 @@ import { renderConfirmDialogPreview } from "@/app/components/previews/units/conf
 import { renderDiffFileListPreview } from "@/app/components/previews/units/diff-file-list";
 import { renderCompactBoundaryPreview } from "@/app/components/previews/units/compact-boundary";
 import { renderIdleReturnPreview } from "@/app/components/previews/units/idle-return";
+import { renderNewDelegatePreview } from "@/app/components/previews/units/new-delegate";
+import { renderNewCommentsPreview } from "@/app/components/previews/units/new-comments";
+import { renderNewSchedulePreview } from "@/app/components/previews/units/new-schedule";
+import { renderNewJobQueuePreview } from "@/app/components/previews/units/new-job-queue";
+import { renderNewLanesPreview } from "@/app/components/previews/units/new-lanes";
+import { renderNewSourceMapPreview } from "@/app/components/previews/units/new-source-map";
+import { renderNewConflictsPreview } from "@/app/components/previews/units/new-conflicts";
+import { renderNewIssuesPreview } from "@/app/components/previews/units/new-issues";
+import { renderNewDraftReviewPreview } from "@/app/components/previews/units/new-draft-review";
+import { renderNewTipsPreview } from "@/app/components/previews/units/new-tips";
+import { renderNewRecommendationPreview } from "@/app/components/previews/units/new-recommendation";
+import { renderNewRerankPreview } from "@/app/components/previews/units/new-rerank";
+import { renderNewFanOutPreview } from "@/app/components/previews/units/new-fan-out";
+import { renderNewLoopPreview } from "@/app/components/previews/units/new-loop";
+import { renderNewHandoffPreview } from "@/app/components/previews/units/new-handoff";
+import { renderNewFleetPreview } from "@/app/components/previews/units/new-fleet";
+import { renderNewToolActivityPreview } from "@/app/components/previews/units/new-tool-activity";
+import { renderNewTokenBudgetPreview } from "@/app/components/previews/units/new-token-budget";
+import { renderNewTimeSplitPreview } from "@/app/components/previews/units/new-time-split";
+import { renderNewRecapPreview } from "@/app/components/previews/units/new-recap";
 import { renderNewCheckpointsPreview } from "@/app/components/previews/units/new-checkpoints";
 import { renderNewCommitsPreview } from "@/app/components/previews/units/new-commits";
 import { renderNewDecisionsPreview } from "@/app/components/previews/units/new-decisions";
@@ -131,6 +151,26 @@ const UNIT_PREVIEWS: ((previewId: string) => ReactNode | undefined)[] = [
   renderNewDecisionsPreview,
   renderNewCommitsPreview,
   renderNewCheckpointsPreview,
+  renderNewRecapPreview,
+  renderNewTimeSplitPreview,
+  renderNewTokenBudgetPreview,
+  renderNewToolActivityPreview,
+  renderNewFleetPreview,
+  renderNewHandoffPreview,
+  renderNewLoopPreview,
+  renderNewFanOutPreview,
+  renderNewRerankPreview,
+  renderNewRecommendationPreview,
+  renderNewTipsPreview,
+  renderNewDraftReviewPreview,
+  renderNewIssuesPreview,
+  renderNewConflictsPreview,
+  renderNewSourceMapPreview,
+  renderNewLanesPreview,
+  renderNewJobQueuePreview,
+  renderNewSchedulePreview,
+  renderNewCommentsPreview,
+  renderNewDelegatePreview,
 ];
 
 export function renderUnitPreview(previewId: string): ReactNode | undefined {

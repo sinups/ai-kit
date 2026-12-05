@@ -26,6 +26,26 @@ import { THINKING_TOKEN_FILES } from './component-tokens.thinking';
 import { MODEL_PICKER_TOKEN_FILES } from './component-tokens.model-picker';
 import { MARKDOWN_TOKEN_FILES } from './component-tokens.markdown';
 import { WIZARD_TOKEN_FILES } from './component-tokens.wizard';
+import { NEW_DELEGATE_TOKEN_FILES } from './component-tokens.new-delegate';
+import { NEW_COMMENTS_TOKEN_FILES } from './component-tokens.new-comments';
+import { NEW_SCHEDULE_TOKEN_FILES } from './component-tokens.new-schedule';
+import { NEW_JOB_QUEUE_TOKEN_FILES } from './component-tokens.new-job-queue';
+import { NEW_LANES_TOKEN_FILES } from './component-tokens.new-lanes';
+import { NEW_SOURCE_MAP_TOKEN_FILES } from './component-tokens.new-source-map';
+import { NEW_CONFLICTS_TOKEN_FILES } from './component-tokens.new-conflicts';
+import { NEW_ISSUES_TOKEN_FILES } from './component-tokens.new-issues';
+import { NEW_DRAFT_REVIEW_TOKEN_FILES } from './component-tokens.new-draft-review';
+import { NEW_TIPS_TOKEN_FILES } from './component-tokens.new-tips';
+import { NEW_RECOMMENDATION_TOKEN_FILES } from './component-tokens.new-recommendation';
+import { NEW_RERANK_TOKEN_FILES } from './component-tokens.new-rerank';
+import { NEW_FAN_OUT_TOKEN_FILES } from './component-tokens.new-fan-out';
+import { NEW_LOOP_TOKEN_FILES } from './component-tokens.new-loop';
+import { NEW_HANDOFF_TOKEN_FILES } from './component-tokens.new-handoff';
+import { NEW_FLEET_TOKEN_FILES } from './component-tokens.new-fleet';
+import { NEW_TOOL_ACTIVITY_TOKEN_FILES } from './component-tokens.new-tool-activity';
+import { NEW_TOKEN_BUDGET_TOKEN_FILES } from './component-tokens.new-token-budget';
+import { NEW_TIME_SPLIT_TOKEN_FILES } from './component-tokens.new-time-split';
+import { NEW_RECAP_TOKEN_FILES } from './component-tokens.new-recap';
 import { NEW_CHECKPOINTS_TOKEN_FILES } from './component-tokens.new-checkpoints';
 import { NEW_COMMITS_TOKEN_FILES } from './component-tokens.new-commits';
 import { NEW_DECISIONS_TOKEN_FILES } from './component-tokens.new-decisions';
@@ -146,6 +166,26 @@ const FILES: AeComponentTokenFiles = {
   ...MODEL_PICKER_TOKEN_FILES,
   ...MARKDOWN_TOKEN_FILES,
   ...WIZARD_TOKEN_FILES,
+  ...NEW_DELEGATE_TOKEN_FILES,
+  ...NEW_COMMENTS_TOKEN_FILES,
+  ...NEW_SCHEDULE_TOKEN_FILES,
+  ...NEW_JOB_QUEUE_TOKEN_FILES,
+  ...NEW_LANES_TOKEN_FILES,
+  ...NEW_SOURCE_MAP_TOKEN_FILES,
+  ...NEW_CONFLICTS_TOKEN_FILES,
+  ...NEW_ISSUES_TOKEN_FILES,
+  ...NEW_DRAFT_REVIEW_TOKEN_FILES,
+  ...NEW_TIPS_TOKEN_FILES,
+  ...NEW_RECOMMENDATION_TOKEN_FILES,
+  ...NEW_RERANK_TOKEN_FILES,
+  ...NEW_FAN_OUT_TOKEN_FILES,
+  ...NEW_LOOP_TOKEN_FILES,
+  ...NEW_HANDOFF_TOKEN_FILES,
+  ...NEW_FLEET_TOKEN_FILES,
+  ...NEW_TOOL_ACTIVITY_TOKEN_FILES,
+  ...NEW_TOKEN_BUDGET_TOKEN_FILES,
+  ...NEW_TIME_SPLIT_TOKEN_FILES,
+  ...NEW_RECAP_TOKEN_FILES,
   ...NEW_CHECKPOINTS_TOKEN_FILES,
   ...NEW_COMMITS_TOKEN_FILES,
   ...NEW_DECISIONS_TOKEN_FILES,
