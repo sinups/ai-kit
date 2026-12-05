@@ -1,6 +1,21 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
 export const STATUS_BADGE_COMPONENT_TOKENS = {
+  'status-badge-dot-label-color': {
+    component: 'StatusBadge',
+    kind: 'color',
+    description: 'Color of the label next to the status dot',
+  },
+  'status-badge-dot-label-warning': {
+    component: 'StatusBadge',
+    kind: 'color',
+    description: 'Color of the label next to the dot of a warning status',
+  },
+  'status-badge-dot-label-danger': {
+    component: 'StatusBadge',
+    kind: 'color',
+    description: 'Color of the label next to the dot of a failed status',
+  },
   'status-badge-sign-padding': {
     component: 'StatusBadge',
     kind: 'length',

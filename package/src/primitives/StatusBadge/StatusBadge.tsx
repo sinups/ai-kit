@@ -97,7 +97,7 @@ export const StatusBadge = memo(function StatusBadge({
           />
           {spins && <StatusGlyph meta={meta} size={iconSize} />}
         </Box>
-        <Text size={size} c="dimmed" truncate className={classes.text} data-label>
+        <Text size={size} c="var(--_status-badge-label)" truncate className={classes.text} data-label>
           {text}
         </Text>
       </Group>

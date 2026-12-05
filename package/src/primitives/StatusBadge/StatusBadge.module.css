@@ -85,8 +85,23 @@
 }
 
 .dotRoot {
+  --_status-badge-label: var(--ae-status-badge-dot-label-color, var(--mantine-color-dimmed));
   min-width: 0;
   font-variant-numeric: tabular-nums;
+
+  &[data-tone='warning'] {
+    --_status-badge-label: var(
+      --ae-status-badge-dot-label-warning,
+      var(--ae-status-badge-dot-label-color, var(--mantine-color-dimmed))
+    );
+  }
+
+  &[data-tone='danger'] {
+    --_status-badge-label: var(
+      --ae-status-badge-dot-label-danger,
+      var(--ae-status-badge-dot-label-color, var(--mantine-color-dimmed))
+    );
+  }
 
   &[data-size='xs'] .dot {
     width: var(--ae-status-badge-dot-size, rem(6px));
