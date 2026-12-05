@@ -109,6 +109,10 @@ export const NEW_COMMITS_COMPONENT_TOKENS = {
     'length',
     'Line height of the body of the commit message in an open commit'
   ),
+  'commit-trail-body-gap': token(
+    'length',
+    'Space above the body of the commit message in an open commit'
+  ),
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const NEW_COMMITS_TOKEN_FILES: AeComponentTokenFiles = {

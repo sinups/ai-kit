@@ -31,6 +31,7 @@ export interface TimeSplitLabels {
   loading: string;
   empty: string;
   emptyDescription: string;
+  retry?: string;
 }
 
 export const DEFAULT_TIME_SPLIT_LABELS: TimeSplitLabels = {

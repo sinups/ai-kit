@@ -27,14 +27,21 @@ import { WizardFormContext, type WizardFormContextValue } from './WizardFields';
 import classes from './Wizard.module.css';
 
 export interface WizardLabels {
+  /** Button that returns to the previous step, `Back` by default */
   back: string;
+  /** Main button on every step but the last, `Next` by default */
   next: string;
+  /** Main button on the last step and on every step of a `nonLinear` wizard, `Finish` by default */
   finish: string;
   /** Text of the finish button while `onComplete` runs */
   submitting: string;
+  /** Button shown with `onCancel`, `Cancel` by default */
   cancel: string;
+  /** Button of an `optional` step that moves on without validation, `Skip` by default */
   skip: string;
+  /** Name of the step added by `review`, `Review` by default */
   review: string;
+  /** Mark of an `optional` step and of an optional field, `Optional` by default */
   optional: string;
   /** Link on review rows that returns to a step */
   edit: string;
@@ -65,7 +72,7 @@ export interface WizardProps<V> {
   success?: (values: V, reset: () => void) => React.ReactNode;
   /** Called by the cancel button, the button is rendered only when set */
   onCancel?: () => void;
-  /** Renders a final `Review` step with a summary of the values */
+  /** Renders a final `Review` step with a summary of the values; its id is `wizard-review` in `step` and `onStepChange` */
   review?: (values: V) => React.ReactNode;
   /** Id of the first step shown */
   initialStep?: string;

@@ -17,8 +17,11 @@ import type { EffortLevel, EffortLevelValue } from '../types';
 import classes from './EffortSelector.module.css';
 
 export interface EffortSelectorLabels {
+  /** Label of the levels, the inline menu header and the start of the inline button name, `Reasoning effort` by default */
   label: string;
+  /** Label of the extended thinking switch, `Extended thinking` by default */
   thinking: string;
+  /** Line under the switch in the default variant, `Show the reasoning before the answer` by default */
   thinkingDescription: string;
 }
 
@@ -29,7 +32,7 @@ export const DEFAULT_EFFORT_SELECTOR_LABELS: EffortSelectorLabels = {
 };
 
 export interface EffortSelectorProps {
-  /** Selected level value */
+  /** Selected level value, controlled; one of `levels[].value` */
   value: EffortLevelValue;
   /** Called with the picked level value */
   onChange: (value: EffortLevelValue) => void;

@@ -31,6 +31,7 @@ export type { ChangeType, DetectedChanges, TodoChange } from './todo-utils';
 export type TodoItem = {
   /** Task text */
   content: string;
+  /** `pending` is not started, `in_progress` is being worked on, `completed` is done */
   status: 'pending' | 'in_progress' | 'completed';
   /** Present-tense form shown next to the task while it is in progress */
   activeForm?: string;

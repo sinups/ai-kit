@@ -219,9 +219,9 @@ const [items, setItems] = useState(initialItems);
 ### Responsive behavior
 
 - Wide, from 640px of its own width, the queue sits on the left and the item on the right in a workspace of fixed `height` (600 by default); both columns scroll on their own
-- Under 640px the queue goes on top, about three rows high and scrolling, the item follows with its natural height and the footer buttons share the width
+- Under 640px the queue goes on top, about three rows high (exactly three whole rows in Modern) and scrolling, the item follows with its natural height and the footer buttons share the width
 - Under 420px the key hints and the button icons step aside; long paths and titles end with an ellipsis and keep the full text in `title`
-- On touch the rows are at least 52px, buttons, file heads and source links 40px, and key hints are hidden
+- On touch the rows are at least 52px; buttons, Undo, filters, file heads, source links and the flagged expressions under Unsure about take 40px; key hints are hidden
 
 ### Notes for AI
 

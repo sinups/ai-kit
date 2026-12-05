@@ -57,7 +57,7 @@ export function SupportCall({ levels, startedAt, onBargeIn }) {
 
 ### Notes
 
-Use VoiceSession for one live voice call with an agent. Pass where the call is in `status` (`connecting`, `listening`, `thinking`, `speaking`, `ended`) and the turns in `turns`, oldest first: each turn has an `id`, a `speaker` (`person` or `agent`) and its `text`. While a turn is being said, `spokenWords` tells how many of its words are out – the rest stay dimmed, so the words appear as they are spoken; an `interrupted` turn gets a chip. The header shows the agent (`agent`, the same shape as `AgentAvatar` takes – its `color` also colours its voice), the `title` and a topic in `subtitle`; the turn row shows `Turn N` (one per person turn) and the call status, or Paused. The last two turns are the transcript (`showTranscript={false}` hides it). Under them two lanes draw the voices: feed how loud each side is right now in `levels` (`{ person, agent }`, 0 to 1) – the card samples it every 90ms and scrolls; `initialLevels` fills the lanes when the card opens mid-call. When the status goes from `thinking` to `speaking` the gap between the voices is measured and labelled on the lanes: blue and counting while the agent thinks, red as soon as the answer took longer than `budgetMs` (800 by default); hover or a tap shows where the time went. The latency panel shows voice to voice of the latest agent turn – `responseMs`, or the sum of its `latency` stages (`endpoint`, `transcribe`, `model`, `voice`, `network`) – as a big number, a badge with how much it is under or over budget (Measuring while the agent thinks), a bar of the stages with a budget mark, and a legend whose items highlight their slice on hover. The footer counts the call time from `startedAt`, the turns and the P50 of all agent answers; while the call is on, `onPausedChange` adds Pause / Resume (controlled `paused` or `defaultPaused` – the lanes and the clock stop), `onBargeIn` adds Barge in, `mic` adds the person's `MicButton`, `settings` puts sections of items behind the settings icon (items with `checked` keep the menu open). Once the call has `ended` the actions leave the footer. `error` with `onRetry` shows a lost connection; `formatMs` and `labels` change every text – with your own `formatMs` the big number is its output as is.
+Use VoiceSession for one live voice call with an agent. Pass where the call is in `status` (`connecting`, `listening`, `thinking`, `speaking`, `ended`) and the turns in `turns`, oldest first: each turn has an `id`, a `speaker` (`person` or `agent`) and its `text`. While a turn is being said, `spokenWords` tells how many of its words are out – the rest stay dimmed, so the words appear as they are spoken; an `interrupted` turn gets a chip. The header shows the agent (`agent`, the same shape as `AgentAvatar` takes – its `color` also colours its voice), the `title` and a topic in `subtitle`; the turn row shows `Turn N` (one per person turn) and the call status, or Paused. The last two turns are the transcript (`showTranscript={false}` hides it). Under them two lanes draw the voices: feed how loud each side is right now in `levels` (`{ person, agent }`, 0 to 1) – the card samples it every 90ms and scrolls; `initialLevels` fills the lanes when the card opens mid-call. When the status goes from `thinking` to `speaking` the gap between the voices is measured and labelled on the lanes: blue and counting while the agent thinks, red as soon as the answer took longer than `budgetMs` (800 by default); hover or a tap shows where the time went. The label is not focusable, so it never takes focus while it moves: from the keyboard the stages of the latest answer are in the latency panel below, and an earlier pause is read only by its label, with its stages, by a screen reader. The latency panel shows voice to voice of the latest agent turn – `responseMs`, or the sum of its `latency` stages (`endpoint`, `transcribe`, `model`, `voice`, `network`) – as a big number, a badge with how much it is under or over budget (Measuring while the agent thinks), a bar of the stages with a budget mark, and a legend whose items highlight their slice on mouse hover. The footer counts the call time from `startedAt`, the turns and the P50 of all agent answers; while the call is on, `onPausedChange` adds Pause / Resume (controlled `paused` or `defaultPaused` – the lanes and the clock stop), `onBargeIn` adds Barge in, `mic` adds the person's `MicButton`, `settings` puts sections of items behind the settings icon (items with `checked` keep the menu open and are read as check items; a section with `exclusive` is read as a choice of one). Once the call has `ended` the actions leave the footer. `error` with `onRetry` shows a lost connection and turns the status badge into Disconnected; `formatMs` and `labels` change every text – with your own `formatMs` the big number is its output as is.
 
 ### Examples
 
@@ -80,7 +80,7 @@ call.on("levels", (next) => setLevels(next));
   paused={paused}
   onPausedChange={(next) => (next ? call.hold() : call.resume(), setPaused(next))}
   onBargeIn={() => call.interrupt()}
-  settings={[{ title: "Latency budget", items: budgets }]}
+  settings={[{ title: "Latency budget", exclusive: true, items: budgets }]}
 />
 ```
 
@@ -98,6 +98,8 @@ const turns = [
   { id: "a7", speaker: "agent", text: answer, spokenWords: 9, interrupted: true, latency },
   { id: "p8", speaker: "person", text: "Sorry, could you", spokenWords: 3 },
 ];
+
+<VoiceSession agent={agent} status="listening" turns={turns} levels={levels} />
 ```
 
 #### With the person's microphone
@@ -170,23 +172,23 @@ const turns = [
 - A turn is announced once it is said in full (“Maya: Thanks…”), not word by word
 - The waves are hidden from assistive tech; every pause label is an image named with its value, how far over budget and the share of each stage
 - The latency bar is an image named with the total, the budget and every stage; the legend is a list whose items read “Model: 210 ms, 34% of the wait”
-- Over and under budget are words, not only colour; check items of the settings say on or off
+- Over and under budget are words, not only colour; check items of the settings are `menuitemcheckbox` with `aria-checked`, items of an `exclusive` section are `menuitemradio`
 - Dimmed words not said yet keep 4.5:1 contrast; buttons are 40px on touch screens and the settings icon and pause labels get a 40px target; legend text keeps its contrast while the agent thinks – only the bar and the icons dim
 - In forced colors the bars, the waves and the stage marks use system colours and the card gets a border
 
 ### Motion
 
-- Words turn from dimmed to full as they are said (220ms colour)
-- The stage bar grows to a new answer and the budget mark moves (420ms on `--ae-ease`); a hovered stage dims the others (160ms)
+- Words turn from dimmed to full as they are said (150ms colour on `--ae-ease`); a line that wraps past two lines steps up to the latest said word without a transition
+- The stage bar grows to a new answer and the budget mark moves (420ms on `--ae-ease`); a stage hovered with a mouse dims the others (160ms); a tap does not leave the highlight behind
 - The lanes step every 90ms with the data, without a transition, like `VoiceLevel`; nothing loops on its own
-- The settings menu uses the theme's menu motion; check marks pop in (220ms)
-- Reduced motion: the bar and the mark jump, the check appears at once, colour changes stay
+- The settings menu uses the theme's menu motion; check marks pop in (scale 0.85 and blur, 220ms)
+- Reduced motion: the lanes stop scrolling and are redrawn once a second, the pause label stays in place between redraws, the bar and the mark jump, the check appears at once, colour changes stay
 
 ### Responsive behavior
 
 - Built on a container query: one card from 320px to about 600px
 - Under 380px of card width the topic and “voice to voice” drop out, the lanes keep only the marks, a speaker sits above its line, the legend takes two columns and the footer wraps – totals on top, actions below
-- The text of a turn keeps two lines and shows the latest words; when earlier words are cut the top line fades out; long names end in … with the full name on hover
+- The text of a turn keeps two lines: a finished turn shows its start and fades out at the end of the second line, a turn being said follows the latest said word and fades its top line, an interrupted turn shows its end with the chip; long names end in … with the full name on hover
 
 ### Notes for AI
 
@@ -196,4 +198,5 @@ const turns = [
 - Advance `spokenWords` from word timestamps of your TTS or STT; leave it out once the turn is fully said
 - Keep the whole call in `turns` – the transcript shows the last two, but every agent turn counts toward the P50
 - `onBargeIn` should stop playback and mark the agent turn `interrupted` with the words said so far
-- Use `settings` for call options (transcript, recording, budget) and `mic` for muting the person
+- Use `settings` for call options (transcript, recording, budget) and `mic` for muting the person; give every toggle a boolean `checked`, and mark a section `exclusive` when its items are one choice (a budget, a voice)
+- While `error` is set the status badge says Disconnected; clear `error` once the call is back

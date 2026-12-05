@@ -206,7 +206,7 @@ export const StatusPanel = memo(function StatusPanel({
         ) : (
           <Stack gap={4}>
             {memoryFiles.map((file) => (
-              <Group key={file.path} gap="xs" wrap="wrap">
+              <Group key={file.path} gap="xs" wrap="wrap" className={classes.valueLine}>
                 <Code className={cx(classes.code, classes.path)}>{file.path}</Code>
                 {file.tokens !== undefined && (
                   <Text size="xs" c="dimmed" className={classes.number}>
@@ -224,7 +224,7 @@ export const StatusPanel = memo(function StatusPanel({
       key: 'context',
       label: labels.context,
       value: (
-        <Group gap="xs" wrap="nowrap">
+        <Group gap="xs" wrap="nowrap" className={classes.contextValue}>
           <ContextUsage
             used={context.used}
             total={context.total}

@@ -202,7 +202,7 @@ Shows what fills the context window, group by group. A group is `{ id, label, to
 - A group with an `action` keeps its token count as the description of the group button
 - After an item is removed focus moves to its group, not to the page
 - A pending group action sets `aria-busy` on its button; `labels.working` and then `labels.saved` are announced through a polite status region
-- A suggestion's severity is a color dot hidden from screen readers – say the urgency in its `title`
+- A suggestion's severity is a color dot; screen readers hear it as hidden text before the title (`labels.severity`: `Critical`, `Warning`, `Info`)
 - Truncated names carry the full text in `title`
 
 ### Motion
@@ -229,4 +229,5 @@ Shows what fills the context window, group by group. A group is `{ id, label, to
 - Catch errors inside `action.onClick`; a rejected promise only clears the busy state
 - Wrap it in `Paper variant="card"` for a standalone card; the component has no surface of its own
 - Use `expanded` and `onExpandedChange` to control open groups, or `defaultExpanded` to open some once
-- Translate with `labels`; `summary` takes `{used}`, `{total}`, `{percent}`, `share` takes `{label}` and `{percent}`, `free`, `saved` and `savings` take `{tokens}`
+- Translate with `labels`; `summary` takes `{used}`, `{total}`, `{percent}`, `share` takes `{label}` and `{percent}`, `free`, `saved` and `savings` take `{tokens}`; `severity` is a full `{ info, warning, critical }` object
+- A suggestion is `{ id?, severity: 'info' | 'warning' | 'critical', title, description?, savings?, action?: { label, onClick } }`; suggestions are sorted critical first, then by `savings`

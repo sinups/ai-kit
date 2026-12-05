@@ -39,7 +39,7 @@ export function Example() {
 
 ### Notes
 
-Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws a dot with a halo for `running`, a still dot for `pending`, `warning` and `needs-auth`, only the word for `success` and `error`, and keeps the icon for `idle` and `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and puts the label into `title` so a cut label can still be read.
+Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws a dot with a halo for `running`, a still dot for `pending`, `warning` and `needs-auth`, only the word for `success` and `error`, and keeps the icon for `idle` and `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and, when the label is cut with an ellipsis, puts it into `title` on hover so it can still be read; a `title` you pass always wins.
 
 ### Examples
 
@@ -116,7 +116,7 @@ export function Example() {
 - Icons, dots and loaders are `aria-hidden`; the text carries the meaning
 - The badge is not interactive and never takes focus
 - A change of status is not announced by the badge itself: wrap the place where it changes in `role="status"` or announce it with `VisuallyHiddenStatus`
-- The label is repeated in `title`, so a label cut with an ellipsis can be read on hover; pass `title` to replace it
+- A label cut with an ellipsis is repeated in `title` when the pointer enters the badge, so it can be read on hover; a label that fits gets no `title`; pass `title` to set it yourself
 - In forced colors the dot is drawn in the text color of the system
 
 ### Motion

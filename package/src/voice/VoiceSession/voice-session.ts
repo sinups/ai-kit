@@ -50,7 +50,7 @@ export interface VoiceSessionSettingItem {
   label: string;
   /** Icon before the label, about 16px */
   icon?: React.ReactNode;
-  /** Makes the item a check item that keeps the menu open; `true` shows the check */
+  /** Makes the item a check item that keeps the menu open and is read as checked or not; `true` shows the check */
   checked?: boolean;
   /** Called when the item is picked */
   onSelect?: () => void;
@@ -59,6 +59,8 @@ export interface VoiceSessionSettingItem {
 export interface VoiceSessionSettingsSection {
   /** Heading of the section */
   title?: string;
+  /** One item of the section is on at a time: its check items are read as radio buttons, `false` by default */
+  exclusive?: boolean;
   /** Items of the section */
   items: VoiceSessionSettingItem[];
 }
@@ -82,6 +84,8 @@ export interface VoiceSessionLabels {
   ended: string;
   /** Status while paused */
   paused: string;
+  /** Status while `error` is set */
+  disconnected: string;
   /** Chip after a turn the other side cut off */
   interrupted: string;
   /** Transcript before anyone has spoken */
@@ -132,10 +136,6 @@ export interface VoiceSessionLabels {
   bargeIn: string;
   /** Accessible name of the settings button and menu */
   settings: string;
-  /** Read after a check item of the settings that is on */
-  on: string;
-  /** Read after a check item of the settings that is off */
-  off: string;
   /** Read for a finished turn, `Atlas: …` */
   said: (speaker: string, text: string) => string;
 }
@@ -150,6 +150,7 @@ export const DEFAULT_VOICE_SESSION_LABELS: VoiceSessionLabels = {
   speaking: 'Speaking',
   ended: 'Call ended',
   paused: 'Paused',
+  disconnected: 'Disconnected',
   interrupted: 'Interrupted',
   emptyTranscript: 'The words show up here as they are spoken.',
   waitingForAnswer: 'Waiting for the first answer.',
@@ -176,8 +177,6 @@ export const DEFAULT_VOICE_SESSION_LABELS: VoiceSessionLabels = {
   resumeCall: 'Resume',
   bargeIn: 'Barge in',
   settings: 'Call settings',
-  on: 'on',
-  off: 'off',
   said: (speaker, text) => `${speaker}: ${text}`,
 };
 
@@ -321,6 +320,12 @@ export interface VoiceLanesState {
 }
 
 export const VOICE_LANES_CAPACITY = 320;
+
+export const VOICE_REDUCED_STEP = Math.round(1000 / VOICE_SAMPLE_MS);
+
+export function shownVoiceTick(tick: number, reducedMotion: boolean): number {
+  return reducedMotion ? Math.floor(tick / VOICE_REDUCED_STEP) * VOICE_REDUCED_STEP : tick;
+}
 
 function clampLevel(value: number | undefined): number {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? (value as number) : 0));

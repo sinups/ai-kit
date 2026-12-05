@@ -44,6 +44,25 @@ describe('ChatNotices/IdleReturnPrompt', () => {
     expect(screen.getByRole('button', { name: 'Keep going' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Stop asking' })).not.toBeInTheDocument();
   });
+
+  it('translates the units of the away duration', () => {
+    const { rerender } = render(
+      <IdleReturnPrompt
+        awayMs={3 * 3_600_000}
+        onContinue={() => {}}
+        labels={{ title: 'С возвращением: {duration}', awayUnits: { hours: ' ч' } }}
+      />
+    );
+    expect(screen.getByText('С возвращением: 3 ч')).toBeInTheDocument();
+    rerender(
+      <IdleReturnPrompt
+        awayMs={50 * 3_600_000}
+        onContinue={() => {}}
+        labels={{ title: 'С возвращением: {duration}', awayUnits: { hours: ' ч' } }}
+      />
+    );
+    expect(screen.getByText('С возвращением: 2d')).toBeInTheDocument();
+  });
 });
 
 describe('ChatNotices/IdleReturnPrompt edge cases', () => {

@@ -9,10 +9,15 @@ import { countCodeLines, getCollapsedLineCount } from './code-lines';
 import classes from './CodeBlock.module.css';
 
 export interface CodeBlockLabels {
+  /** Accessible label of the copy button, `Copy code` by default */
   copy: string;
+  /** Label of the copy button and the announcement after a copy, `Copied` by default */
   copied: string;
+  /** Announced when neither the clipboard nor the fallback could take the code */
   copyFailed: string;
+  /** Text of the expand button, gets the number of hidden lines, `Show 12 more lines` by default */
   showMore: (hiddenLines: number) => string;
+  /** Text of the expand button once open, `Show less` by default */
   showLess: string;
 }
 
@@ -27,7 +32,7 @@ export interface CodeBlockProps {
   highlighter?: SyntaxHighlighter;
   /** Shows line numbers */
   withLineNumbers?: boolean;
-  /** Number of the first line, `1` by default */
+  /** Number of the first line, `1` by default; a value that is not a finite number counts as `1` */
   startLineNumber?: number;
   /** Wraps long lines instead of scrolling horizontally, `false` by default */
   wrapLines?: boolean;
@@ -41,7 +46,7 @@ export interface CodeBlockProps {
   onCopy?: (code: string) => void;
   /** Called when neither the clipboard nor the fallback could take the code */
   onCopyError?: (error: unknown) => void;
-  /** Collapses long code behind "Show N more lines" after this many lines, `false` by default */
+  /** Collapses long code behind "Show N more lines" after this many lines (at least 1, rounded down; not a finite number turns it off), `false` by default */
   collapsedLines?: number | false;
   /** Controlled state of the lines hidden by `collapsedLines` */
   expanded?: boolean;
@@ -208,7 +213,7 @@ export const CodeBlock = memo(function CodeBlockView({
   title,
   highlighter,
   withLineNumbers = false,
-  startLineNumber = 1,
+  startLineNumber: startLineProp = 1,
   wrapLines = false,
   highlightLines,
   maxHeight,
@@ -244,17 +249,21 @@ export const CodeBlock = memo(function CodeBlockView({
     `${expanded}|${wrapLines}|${maxHeight}|${highlighted !== null}`
   );
 
+  const startLineNumber = Number.isFinite(startLineProp) ? Math.floor(startLineProp) : 1;
   const totalLines = countCodeLines(code);
+  const collapseAfter =
+    collapsedLines !== false && Number.isFinite(collapsedLines)
+      ? Math.max(1, Math.floor(collapsedLines))
+      : null;
   const visibleLimit =
-    collapsedLines === false || streaming
-      ? null
-      : getCollapsedLineCount(totalLines, collapsedLines);
+    collapseAfter === null || streaming ? null : getCollapsedLineCount(totalLines, collapseAfter);
   const collapsed = visibleLimit !== null && !expanded;
   const marked = new Set(highlightLines ?? []);
   const blockLines = withLineNumbers || marked.size > 0;
   const needsLines = blockLines || collapsed || highlighted !== null;
   const caption = title ?? language ?? 'text';
   const captionId = useId();
+  const bodyId = `${captionId}-body`;
 
   let body: React.ReactNode = code;
   if (needsLines) {
@@ -309,6 +318,7 @@ export const CodeBlock = memo(function CodeBlockView({
       </figcaption>
       <Box
         component="pre"
+        id={bodyId}
         ref={preRef}
         dir="ltr"
         className={classes.body}
@@ -347,7 +357,14 @@ export const CodeBlock = memo(function CodeBlockView({
           fullWidth
           className={classes.toggle}
           aria-expanded={expanded}
-          leftSection={expanded ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
+          aria-controls={bodyId}
+          leftSection={
+            expanded ? (
+              <IconChevronUp size={14} aria-hidden />
+            ) : (
+              <IconChevronDown size={14} aria-hidden />
+            )
+          }
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? text.showLess : text.showMore(totalLines - visibleLimit)}

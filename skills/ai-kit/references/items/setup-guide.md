@@ -339,3 +339,6 @@ export function Example() {
 - To keep progress across reloads pass the stored ids as `done` together with `onChange`; `defaultDone` and the `done` flags of tasks are read only at mount
 - Tasks unlock across groups in the order they are listed, so put the prerequisite first; a group without tasks never counts as finished
 - `onClose` only reports the click: remember the dismissal in your store and stop rendering the panel, it does not hide itself
+- Data model: `groups` is `{ id, title, tasks: { id, label, done? }[] }[]`; task ids must be unique across all groups, because the unlock order and `done` use them
+- Translate with `labels` (`SetupGuideLabels`, English defaults in `DEFAULT_SETUP_GUIDE_LABELS`): `title`, `edit`, `minimize`, `expand`, `close`, `progress` with `{done}` and `{total}`, and `progressName`; numbers follow `locale`
+- Render it only when there is at least one group with tasks: with no tasks it shows an empty bar and 0/0

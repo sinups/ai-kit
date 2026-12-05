@@ -22,24 +22,55 @@ MessageActions adds copy, edit, retry, rewind, branch and feedback actions under
 ### Usage
 
 ```tsx
-import { MessageList } from "@sinups/ai-kit";
+import {
+  MessageActions,
+  MessageList,
+  type ChatMessage,
+  type ChatStatus,
+  type FeedbackDetails,
+  type MessageFeedbackValue,
+  type MessageListActions,
+} from "@sinups/ai-kit";
 
-export function Example() {
+type ChatApi = {
+  resend: (messageId: string, text: string) => Promise<void>;
+  regenerate: (messageId: string) => Promise<void>;
+  branch: (messageId: string) => Promise<void>;
+  sendFeedback: (
+    messageId: string,
+    value: MessageFeedbackValue,
+    details?: FeedbackDetails
+  ) => Promise<void>;
+};
+
+export function Chat({
+  messages,
+  status,
+  api,
+  openRewind,
+}: {
+  messages: ChatMessage[];
+  status: ChatStatus;
+  api: ChatApi;
+  openRewind: (messageId: string) => void;
+}) {
+  const messageActions: MessageListActions = {
+    onEdit: api.resend,
+    onRetry: api.regenerate,
+    onRewind: openRewind,
+    onBranch: api.branch,
+    onFeedback: api.sendFeedback,
+  };
+  return <MessageList messages={messages} status={status} messageActions={messageActions} />;
+}
+
+export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
   return (
-    <MessageList
-      messages={messages}
-      status={status}
-      messageActions={{
-        onEdit: (messageId, text) => resendEdited(messageId, text),
-        onRetry: (messageId) => regenerate(messageId),
-        onRewind: (messageId) => setRewindTarget(messageId),
-        onBranch: (messageId) => branchFrom(messageId),
-        onFeedback: (messageId, value, details) => api.sendFeedback(messageId, value, details),
-        feedback,
-        versions,
-        version,
-        onVersionChange: (messageId, next) => showVersion(messageId, next),
-      }}
+    <MessageActions
+      messageRole="assistant"
+      text={text}
+      onRetry={() => api.regenerate("a1")}
+      onFeedback={(value, details) => api.sendFeedback("a1", value, details)}
     />
   );
 }
@@ -173,8 +204,8 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 | onFeedback | `(value: MessageFeedbackValue, details?: FeedbackDetails) => void \| Promise<void>` |  | Rates an assistant message, adds the thumbs up and thumbs down buttons |
 | feedback | `MessageFeedbackValue \| null` |  | Controlled rating of the shown version; uncontrolled, each version keeps its own rating and a new one starts without |
 | feedbackReasons | `FeedbackReason[]` |  | Reasons offered after a thumbs down |
-| versions | `number` | `1` | Number of versions of an assistant message; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` |
-| version | `number` |  | Controlled version, 0-based; uncontrolled, the switcher jumps to each new version |
+| versions | `number` | `1` | Number of versions of an assistant message, rounded down; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` |
+| version | `number` |  | Controlled version, 0-based and capped at the newest; uncontrolled, the switcher jumps to each new version |
 | onVersionChange | `(version: number) => void` |  | Called with the version picked in the switcher |
 | disabled | `boolean` | `false` | Disables every action except copy, for example while the agent is responding |
 | visibility | `'hover' \| 'always'` | `'hover'` | `hover` reveals the actions on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`, touch devices always see them; `always` keeps them visible, `hover` by default |
@@ -228,5 +259,5 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 - Return a promise from `onRetry`, `onRewind` or `onBranch` that settles when the work is done: the button stays busy until then, and a rejection shows its message under the bar
 - `onFeedback("up")` is called at once; a thumbs down opens the row and calls `onFeedback("down", { reasons, comment })` on Send, or `onFeedback("down")` once when the row is closed without sending
 - Pass `feedback` to control the rating of the shown version; uncontrolled, each version keeps its own rating and a new version starts without one
-- Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`
+- Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`. `versions` is rounded down and `version` is kept between 0 and the newest, so a stale index never shows `0 / 3`
 - With `visibility="hover"` put `data-message-actions-host` on the message element so hovering the message lights the toolbar

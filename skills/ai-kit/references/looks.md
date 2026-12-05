@@ -1470,6 +1470,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `run-recap-radius` | length | RunRecap | no |  | Corner radius of the recap card |
 | `run-recap-title-font-size` | length | RunRecap | no |  | Text size of the recap heading, While you were away |
 | `run-recap-title-line-height` | length | RunRecap | no |  | Line height of the recap heading, While you were away |
+| `run-recap-tile-resolved-bg` | color | RunRecap | no |  | Background of the mark tile of a card the user has approved or retried, behind the green check |
+| `run-recap-tile-resolved-shadow` | shadow | RunRecap | no |  | Shadow of the mark tile of a card the user has approved or retried |
 | `checkpoint-trail-title-font-size` | length | CheckpointTrail | no |  | Text size of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-line-height` | length | CheckpointTrail | no |  | Line height of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-color` | color | CheckpointTrail | no |  | Text color of the title of a checkpoint trail |
@@ -1477,8 +1479,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `checkpoint-trail-icon-size` | length | CheckpointTrail | no |  | Size of the tile that holds the source icon of a checkpoint |
 | `checkpoint-trail-icon-radius` | length | CheckpointTrail | no |  | Corner radius of the tile that holds the source icon of a checkpoint |
 | `checkpoint-trail-glyph-size` | length | CheckpointTrail | no |  | Size of the source icon inside its tile |
-| `checkpoint-trail-line-color` | color | CheckpointTrail | no |  | Opaque color of the rail and the dots on the way to the checkpoint the agent stands on |
-| `checkpoint-trail-head-color` | color | CheckpointTrail | no |  | Color of the dot of the checkpoint the agent stands on |
+| `checkpoint-trail-line-color` | color | CheckpointTrail | no |  | Color of the rail and the dots on the way to the checkpoint the agent stands on; the dots lay it over the card, so a translucent color stays solid there |
+| `checkpoint-trail-head-color` | color | CheckpointTrail | no |  | Color of the dot of the checkpoint the agent stands on, the accent by default |
 | `checkpoint-trail-attempt-color` | color | CheckpointTrail | no |  | Text color of the chip that marks the first checkpoint of a new attempt |
 | `checkpoint-trail-behind-opacity` | number | CheckpointTrail | no |  | Opacity of the source icon of a checkpoint left behind by a rewind; its text stays readable |
 | `commit-trail-header-height` | length | CommitTrail | no |  | Smallest height of the header of a commit trail |
@@ -1517,6 +1519,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `commit-trail-ref-font-size` | length | CommitTrail | no |  | Text size of a file or branch chip in a commit message |
 | `commit-trail-fold-opacity` | number | CommitTrail | no |  | Opacity of the fold chevron of a merge row at rest, before hover or focus |
 | `commit-trail-body-line-height` | length | CommitTrail | no |  | Line height of the body of the commit message in an open commit |
+| `commit-trail-body-gap` | length | CommitTrail | no |  | Space above the body of the commit message in an open commit |
 | `decision-inbox-actions-gap` | length | DecisionInbox | no |  | Space between the two answer buttons of a decision |
 | `decision-inbox-actions-offset` | length | DecisionInbox | no |  | Space between the evidence line and the answer buttons of a decision |
 | `decision-inbox-detail-font-size` | length | DecisionInbox | no |  | Text size of the evidence line under the question of a decision |
@@ -1544,7 +1547,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `prompt-library-option-height` | length | PromptLibrary | no |  | Height of a template row; touch screens keep at least 40px |
 | `prompt-library-option-padding` | length | PromptLibrary | no |  | Padding of a template row |
 | `prompt-library-option-hover-bg` | color | PromptLibrary | no |  | Background of a template row under the mouse pointer; the text darkens either way |
-| `prompt-library-tag-tint` | other | PromptLibrary | no |  | Share of the category colour in a tag, from 0% (neutral tag) to 100%; a template with its own tone always gets 100% |
+| `prompt-library-tag-tint` | other | PromptLibrary | no |  | Share of the category colour in a tag, from 0% (the neutral Badge of the theme) to 100%; a template with its own tone always gets 100% |
 | `prompt-library-panel-padding` | length | PromptLibrary | no |  | Padding of the chosen template |
 | `prompt-library-sentence-gap` | length | PromptLibrary | no |  | Space between the template title and the sentence with the variable fields |
 | `prompt-library-field-radius` | length | PromptLibrary | no |  | Corner radius of a variable field in the sentence |
@@ -1552,10 +1555,15 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `prompt-library-field-edge` | shadow | PromptLibrary | no |  | Inner edge of an empty variable field |
 | `prompt-library-field-filled-bg` | color | PromptLibrary | no |  | Background of a filled variable field |
 | `prompt-library-field-focus-bg` | color | PromptLibrary | no |  | Background of the variable field being typed in |
+| `prompt-library-field-touch-scale` | other | PromptLibrary | no |  | Font size of the sentence divided by 16px: on touch screens a variable field types at 16px, so the page does not zoom on focus, and is drawn at this scale to match the sentence |
+| `prompt-library-use-disabled-bg` | color | PromptLibrary | no |  | Background of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme |
+| `prompt-library-use-disabled-color` | color | PromptLibrary | no |  | Text color of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme |
+| `prompt-library-use-disabled-opacity` | other | PromptLibrary | no |  | Opacity of Use prompt while variables are missing; 0.6 like every disabled Button of the theme |
 | `prompt-library-meter-display` | other | PromptLibrary | no |  | Display of the squares before "N of M filled"; `none` leaves only the words |
 | `prompt-library-preview-bg` | color | PromptLibrary | no |  | Background of the assembled prompt |
 | `prompt-library-preview-edge` | shadow | PromptLibrary | no |  | Inner edge of the assembled prompt |
 | `prompt-library-preview-radius` | length | PromptLibrary | no |  | Corner radius of the assembled prompt |
+| `prompt-library-preview-color` | color | PromptLibrary | no |  | Text color of the assembled prompt around the filled values and the missing ones |
 | `prompt-library-hole-color` | color | PromptLibrary | no |  | Text color of a missing variable in the assembled prompt |
 | `prompt-library-footer-height` | length | PromptLibrary | no |  | Least height of the footer |
 | `prompt-library-footer-padding` | length | PromptLibrary | no |  | Padding of the footer |
@@ -1571,6 +1579,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `voice-session-header-margin` | length | VoiceSession | no |  | Margin around the header row of a voice session |
 | `voice-session-header-margin-narrow` | length | VoiceSession | no |  | Margin around the header row of a voice session narrower than 380px |
 | `voice-session-header-padding` | length | VoiceSession | no |  | Padding of the header row of a voice session |
+| `voice-session-header-height-coarse` | length | VoiceSession | no |  | Minimum height of the header row of a voice session on touch screens, room for the 40px target of the settings icon |
+| `voice-session-header-padding-coarse` | length | VoiceSession | no |  | Padding of the header row of a voice session on touch screens, room for the 40px target of the settings icon |
 | `voice-session-header-font-size` | length | VoiceSession | no |  | Text size of the title and the topic of a voice session |
 | `voice-session-header-line-height` | length | VoiceSession | no |  | Line height of the title and the topic of a voice session |
 | `voice-session-header-rule-display` | other | VoiceSession | no |  | CSS display of the line under the header of a voice session; none hides it |
@@ -1589,11 +1599,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `voice-session-number-line-height` | length | VoiceSession | no |  | Line height of the voice to voice number of a voice session |
 | `voice-session-number-letter-spacing` | length | VoiceSession | no |  | Letter spacing of the voice to voice number of a voice session |
 | `voice-session-badge-offset` | length | VoiceSession | no |  | Top offset of the budget badge next to the voice to voice number |
+| `voice-session-legend-columns` | other | VoiceSession | no |  | CSS grid-template-columns of the latency legend of a voice session wider than 380px; equal columns put each value at the end of its column |
 | `voice-session-legend-gap` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session |
 | `voice-session-legend-gap-narrow` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session narrower than 380px |
 | `voice-session-legend-icon-gap` | length | VoiceSession | no |  | Gap between the stage icon and its name in the latency legend of a voice session |
 | `voice-session-pause-font-size` | length | VoiceSession | no |  | Font size of the pause label between the voices on the lanes of a voice session |
 | `voice-session-pause-color` | color | VoiceSession | no |  | Text color of a finished pause label on the lanes of a voice session |
+| `voice-session-stat-color` | color | VoiceSession | no |  | Text color of the call time, turns and P50 chips in the footer of a voice session |
 | `voice-session-legend-offset` | length | VoiceSession | no |  | Extra space above the latency legend of a voice session |
 | `voice-session-footer-height` | length | VoiceSession | no |  | Minimum height of the footer with the call totals and actions of a voice session |
 | `voice-session-footer-height-narrow` | length | VoiceSession | no |  | Minimum height of the footer of a voice session narrower than 380px |
@@ -1746,6 +1758,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `review-queue-file-head-height` | length | ReviewQueue | no |  | Height of a file head of a code change in the review queue |
 | `review-queue-file-head-padding` | length | ReviewQueue | no |  | Padding of a file head of a code change in the review queue |
 | `review-queue-files-radius` | length | ReviewQueue | no |  | Corner radius of the card with the files of a code change in the review queue |
+| `review-queue-filter-gap` | length | ReviewQueue | no |  | Space between the filter pills above the rows of the review queue |
+| `review-queue-filter-indicator-bg` | color | ReviewQueue | no |  | Fill of the selected filter pill of the review queue |
+| `review-queue-filter-indicator-shadow` | shadow | ReviewQueue | no |  | Edge and lift of the selected filter pill of the review queue |
+| `review-queue-filter-item-shadow` | shadow | ReviewQueue | no |  | Edge of every filter pill of the review queue |
+| `review-queue-filter-padding` | length | ReviewQueue | no |  | Padding of a filter pill of the review queue on a mouse; touch keeps the 40px target |
 | `review-queue-flag-radius` | length | ReviewQueue | no |  | Corner radius of a flagged span the agent is unsure about in the review queue |
 | `review-queue-head-gap` | length | ReviewQueue | no |  | Space between the title, the progress and the last decision in the review queue head |
 | `review-queue-head-min-height` | length | ReviewQueue | no |  | Minimum height of the review queue head |
@@ -1753,8 +1770,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `review-queue-height` | length | ReviewQueue | no |  | Height of the review queue workspace while the queue sits beside the item |
 | `review-queue-keys-display` | other | ReviewQueue | no |  | Display of the key hints inside the review queue buttons; none hides them |
 | `review-queue-list-padding` | length | ReviewQueue | no |  | Padding around the rows of the review queue |
+| `review-queue-narrow-list-height` | length | ReviewQueue | no |  | Height of the rows area of the review queue stacked above the detail on a narrow screen; none lets the rail height decide |
 | `review-queue-note-padding` | length | ReviewQueue | no |  | Padding of the agent's note on a flagged span of the review queue, inside the 4px of the popover |
 | `review-queue-note-width` | length | ReviewQueue | no |  | Maximum width of the agent's note on a flagged span of the review queue |
+| `review-queue-progress-fill` | color | ReviewQueue | no |  | Fill of the reviewed part of the progress track in the review queue head |
+| `review-queue-progress-fill-edge` | shadow | ReviewQueue | no |  | Inset edge of the reviewed part of the progress track in the review queue head |
 | `review-queue-quote-gap` | length | ReviewQueue | no |  | Space between the rule and the text of a text proposal in the review queue |
 | `review-queue-radius` | length | ReviewQueue | no |  | Corner radius of the review queue workspace |
 | `review-queue-rail-bg` | color | ReviewQueue | no |  | Background of the queue column of the review queue |
@@ -2025,10 +2045,14 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `memory-file-detail-markdown-h2-font-size` | length | MemoryFileDetail | no |  | Font size of a second-level heading in the file content |
 | `memory-file-detail-markdown-h3-font-size` | length | MemoryFileDetail | no |  | Font size of a third-level heading in the file content |
 | `memory-file-detail-markdown-heading-font-weight` | number | MemoryFileDetail | no |  | Font weight of first- to third-level headings in the file content |
+| `memory-file-detail-repeated-path-display` | other | MemoryFileDetail | no |  | Display of the path line when the path is just the file name already shown as the title, none to hide it |
 | `status-panel-header-rule-display` | other | StatusPanel | no |  | Display of the divider under the panel title, block to show it |
 | `status-panel-row-gap` | length | StatusPanel | no |  | Space between two summary rows |
 | `status-panel-row-padding-block` | length | StatusPanel | no |  | Vertical padding of a summary row |
 | `status-panel-row-rule-style` | other | StatusPanel | no |  | Style of the DataList line between two summary rows, solid to show it |
+| `status-panel-value-line-min-height` | length | StatusPanel | no |  | Minimum height of one line of a list value, such as a memory file, so its first line sits level with the label |
+| `status-panel-context-offset` | length | StatusPanel | no |  | Block margin of the context usage control, negative to keep its row as tall as the others |
+| `status-panel-context-offset-touch` | length | StatusPanel | no |  | Block margin of the context usage control on coarse pointers |
 | `status-panel-footer-min-height` | length | StatusPanel | no |  | Minimum height of the actions footer |
 | `status-panel-footer-min-height-touch` | length | StatusPanel | no |  | Minimum height of the actions footer on coarse pointers |
 | `status-panel-footer-justify` | other | StatusPanel | no |  | Horizontal alignment of the actions in the footer, flex-end to put them on the right |
@@ -2037,6 +2061,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `output-style-picker-disabled-opacity` | number | OutputStylePicker | no |  | Opacity of a card while the picker is disabled |
 | `output-style-picker-disabled-cursor` | other | OutputStylePicker | no |  | Pointer over a card while the picker is disabled |
 | `chat-launcher-press-overshoot` | number | ChatLauncher | no |  | Scale the button springs to after a press, 1 for a press without overshoot |
+| `chat-launcher-press-scale` | number | ChatLauncher | no |  | Deepest scale of the button press that opens or closes the actions |
+| `chat-launcher-press-duration` | duration | ChatLauncher | no |  | Duration of the button press that opens or closes the actions |
+| `chat-launcher-active-scale` | number | ChatLauncher | no |  | Scale of the launcher button while it is held down |
+| `chat-launcher-fade-ease` | other | ChatLauncher | no |  | Timing function of the button background and the icon fade |
 | `chat-launcher-title-line-height` | length | ChatLauncher | no |  | Line height of the chat panel title |
 | `diff-file-view-bg` | color | DiffFileView | no |  | Background of the card of a file diff |
 | `diff-file-view-border-color` | color | DiffFileView | no |  | Color of the border of the card of a file diff |
@@ -2254,6 +2282,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `settings-layout-section-row-gap` | length | SettingsLayout | no |  | Space between the rows of a settings section and the dividers between them |
 | `settings-layout-row-label-gap` | length | SettingsLayout | no |  | Space between the label of a settings row and its description |
 | `settings-layout-section-gap` | length | SettingsLayout | no |  | Extra space above a settings section that follows another section, so its heading starts a new group |
+| `settings-layout-modal-title-font-size` | length | SettingsLayout | no |  | Font size of the settings modal title |
+| `settings-layout-modal-title-line-height` | length | SettingsLayout | no |  | Line height of the settings modal title |
 | `settings-layout-modal-rule-width` | length | SettingsLayout | no |  | Width of the line between the settings modal header and the layout |
 | `settings-layout-modal-rule-color` | color | SettingsLayout | no |  | Color of the line between the settings modal header and the layout |
 | `chat-inspector-layout-rule-width` | length | ChatInspectorLayout | no |  | Width of the line under the inspector tabs |
@@ -2329,6 +2359,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `chat-drop-zone-overlay-border` | other | ChatDropZone | no |  | Border of the overlay shown while files are dragged over the chat |
 | `chat-drop-zone-overlay-radius` | length | ChatDropZone | no |  | Corner radius of the overlay shown while files are dragged over the chat |
 | `chat-drop-zone-overlay-bg` | color | ChatDropZone | no |  | Background of the overlay shown while files are dragged over the chat |
+| `chat-drop-zone-content-opacity` | number | ChatDropZone | no |  | Opacity of the chat under the drop overlay while files are dragged over it; 0 with a transparent overlay leaves the host surface showing |
 | `chat-drop-zone-overlay-tint` | color | ChatDropZone | no |  | Tint laid over the overlay background, so a translucent accent still leaves the overlay opaque |
 | `chat-drop-zone-overlay-duration` | duration | ChatDropZone | no |  | How long the drop overlay takes to fade in; 0ms shows it at once |
 | `chat-drop-zone-gap` | length | ChatDropZone | no |  | Space between the upload icon and the text of the drop overlay |
@@ -2390,6 +2421,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `search-tool-header-shadow` | shadow | SearchTool | no |  | Shadow of the header of a search card, used to draw the line under it |
 | `search-tool-item-radius` | length | SearchTool | no |  | Corner radius of one result in the list |
 | `search-tool-list-bg` | color | SearchTool | no |  | Background of the list of results |
+| `search-tool-icon-color` | color | SearchTool | no |  | Color of the Grep or Glob icon before the row label |
+| `shell-output-compact-log-bg` | color | ShellOutput | no |  | Fill of the log in the compact variant inside a parent card, `transparent` lets the card surface show through |
+| `shell-output-compact-log-radius` | length | ShellOutput | no |  | Corner radius of the log in the compact variant |
 | `tool-group-elapsed-color` | color | ToolGroup | no |  | Color of the elapsed time next to the group label |
 | `tool-group-list-gap` | length | ToolGroup | no |  | Space between the rows of the group; a length with a unit, it is also used to compute the height of a streaming list |
 | `tool-group-list-padding` | length | ToolGroup | no |  | Padding around the rows of the group |
@@ -2452,6 +2486,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `edit-message-composer-bg` | color | EditMessageComposer | no |  | Background of the inline editor of a sent message |
 | `edit-message-composer-shadow` | shadow | EditMessageComposer | no |  | Shadow of the inline editor of a sent message |
 | `edit-message-composer-action-height` | length | EditMessageComposer | no |  | Height of the Cancel and Save buttons of the inline message editor |
+| `edit-message-composer-hint-height` | length | EditMessageComposer | no |  | Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole |
+| `edit-message-composer-hint-gap` | length | EditMessageComposer | no |  | Gap between the key combinations of the edit composer hint |
 | `feedback-form-reason-height` | length | FeedbackForm | no |  | Height of a reason pill of the feedback form |
 | `feedback-form-reason-padding` | length | FeedbackForm | no |  | Inline padding of a reason pill of the feedback form |
 | `feedback-form-reason-font-size` | length | FeedbackForm | no |  | Font size of a reason pill of the feedback form |
@@ -2485,6 +2521,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `memory-notice-unfold-duration` | duration | MemoryNotice | no |  | Time the saved text of a memory notice takes to unfold or fold |
 | `memory-notice-fade-duration` | duration | MemoryNotice | no |  | Time the saved text of a memory notice takes to fade in or out |
 | `memory-notice-fade-delay` | duration | MemoryNotice | no |  | Pause before the saved text of a memory notice starts to fade in |
+| `memory-notice-chevron-size` | length | MemoryNotice | no |  | Size of the chevron that opens a memory notice |
 | `memory-notice-unfold-ease` | other | MemoryNotice | no |  | Easing of the unfold and fade of the saved text of a memory notice |
 | `media-part-video-border-color` | color | MediaPart | no |  | Border color of a video in an answer |
 | `media-part-video-shadow` | shadow | MediaPart | no |  | Edge shadow of a video in an answer |

@@ -2,7 +2,7 @@ import type React from 'react';
 import { fuzzyFilter, type FuzzyKey } from './fuzzy';
 
 export interface PaletteCommand {
-  /** Unique command id */
+  /** Command id, unique in `commands`; `recentIds` refer to it */
   id: string;
   /** Command name, matched by the search and highlighted */
   label: string;
@@ -12,8 +12,8 @@ export interface PaletteCommand {
   group?: string;
   /** Icon rendered before the label */
   icon?: React.ReactNode;
-  /** Shortcut shown on the right, for example `mod+shift+P` */
-  shortcut?: string;
+  /** Shortcut shown on the right with `ShortcutHint`, for example `mod+shift+P` or `['mod', 'shift', 'P']`; the palette only shows it, bind the key yourself */
+  shortcut?: string | string[];
   /** Extra words matched by the search but not displayed */
   keywords?: string[];
   /** Shows the command but prevents running it */
@@ -25,13 +25,18 @@ export interface PaletteCommand {
 export interface PaletteEntry {
   /** Unique option id inside the palette, a command may appear both in recent and in its group */
   key: string;
+  /** Command the option runs */
   command: PaletteCommand;
+  /** Indices of the label characters matched by the query, empty without a query */
   labelIndices: number[];
 }
 
 export interface PaletteSection {
+  /** Unique section id inside the palette */
   key: string;
+  /** Header of the section: `labels.recent` or the `group` of its commands; no header for commands without a group */
   label?: string;
+  /** Options of the section, in display order */
   entries: PaletteEntry[];
 }
 
@@ -69,7 +74,7 @@ export function buildPaletteSections(
   }
 
   const byId = new Map(commands.map((command) => [command.id, command]));
-  const recent = recentIds
+  const recent = [...new Set(recentIds)]
     .map((id) => byId.get(id))
     .filter((command): command is PaletteCommand => !!command);
 

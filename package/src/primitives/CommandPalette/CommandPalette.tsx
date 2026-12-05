@@ -117,12 +117,14 @@ export const CommandPalette = memo(function CommandPalette({
   const [query, setQuery] = useState('');
   const [wasOpened, setWasOpened] = useState(opened);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [lastResultsKey, setLastResultsKey] = useState<string | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
 
   if (opened !== wasOpened) {
     setWasOpened(opened);
     if (opened) {
       setQuery('');
+      setLastResultsKey(null);
     }
   }
 
@@ -158,7 +160,6 @@ export const CommandPalette = memo(function CommandPalette({
     .map((entry, index) => `${entry.key}${disabled[index] ? '!' : ''}`)
     .join('\n');
   const empty = entries.length === 0;
-  const [lastResultsKey, setLastResultsKey] = useState<string | null>(null);
 
   if (resultsKey !== lastResultsKey) {
     setLastResultsKey(resultsKey);

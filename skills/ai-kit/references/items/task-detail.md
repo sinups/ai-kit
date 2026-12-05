@@ -126,6 +126,7 @@ Show one background task. The header names the task with its kind tile, status, 
 | allTasks | `BackgroundTask[]` |  | Every task of the tree, used to name the tasks in `blockedBy` |
 | onSteer | `(taskId: string, text: string) => void \| Promise<void>` |  | Sends an instruction to a running agent task, renders the instruction field when set |
 | labels | `Partial<BackgroundTaskLabels>` |  | Overrides of the default English labels |
+| outputLabels | `Partial<ShellOutputLabels>` |  | Labels of the output log that take a number: `moreLines`, `showAll`, `exitCode`, `timeout`, and `showLess`; the rest come from `labels` |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -167,4 +168,5 @@ Show one background task. The header names the task with its kind tile, status, 
 - `onSteer` is called with the task id and the text; the field shows only for running tasks of kind `agent`
 - Showing another task resets the tab to `defaultTab` and clears the steer draft; a `key` is not needed
 - Use `tab` and `onTabChange` to keep the open tab in your own state, for example in the URL
+- `labels` translates the words of the log; the log labels that take a number (`moreLines`, `showAll`, `exitCode`, `timeout`) and `showLess` go in `outputLabels`, typed as `ShellOutputLabels`
 - Update `task` from real runner events (status, `lastActivity`, `output`, `tokens`); do not simulate progress with timers

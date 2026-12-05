@@ -327,6 +327,6 @@ describe('AgentStatus/AgentStatus', () => {
     expect(css).toMatch(/\.label \{[^}]*text-overflow: ellipsis;/);
     expect(css).toMatch(/\.root \{[^}]*max-width: 100%;/);
     expect(css).not.toMatch(/color 2s/);
-    expect(css).toMatch(/color 150ms ease,\s*background-color 150ms ease;/);
+    expect(css).toMatch(/color 150ms var\(--ae-ease\),\s*background-color 150ms var\(--ae-ease\);/);
   });
 });

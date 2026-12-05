@@ -210,7 +210,7 @@ const [openId, setOpenId] = useState<string | null>("c14");
 ### Responsive behavior
 
 - Fills the width of its container and never scrolls sideways; the list height is fixed by `rows`, so nothing jumps while calls stream in
-- Narrower than 700px the Agent column goes; narrower than 520px the Size column and the detail text go, Time and Waterfall take fixed narrow tracks so the name keeps the rest, the chips close up to fit all five with counts and the search takes its own row; narrower than 260px the chip counts go; narrower than 240px only the name and the time stay
+- Narrower than 700px the Agent column goes; narrower than 520px the Size column and the detail text go, Time and Waterfall take fixed narrow tracks so the name keeps the rest, the chips close up to fit all five with counts and the search takes its own row; narrower than 260px the chip counts go; narrower than 300px the Waterfall column goes too (the overview strip still shows the run) and only the name and the time stay
 - From 640px the details open next to the list (2 : 3, the list at least 340px); with the details open the list keeps Name and Agent, or Name and Time when it is narrower than 400px, and a name never shrinks below 6 characters
 - Narrower than 640px the details take the whole width and Close or Esc brings the list back
 - On touch screens rows grow to 40px; narrower than 460px the footer drops the tokens total and stays on one line

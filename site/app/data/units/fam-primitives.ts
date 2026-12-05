@@ -144,7 +144,7 @@ export const guides: UnitGuides = {
       "Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content",
       "It stays hidden until the first measurement, so the layout doesn't jump",
       "`SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall",
-      "Modern: the title and the navigation group labels become uppercase eyebrows, a section heading is a 13/20 medium label (15/24 when no other `SettingsSection` stands beside it), every section after the first starts 24 px lower so its heading reads as a new group rather than another row (both rules see `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` counts as lone and gets no extra gap), and the description sits right under each row label; Default keeps its sizes",
+      "Modern: the title and the navigation group labels become uppercase eyebrows, every section heading is a 15/24 medium block title above 13 px row labels, every section after the first starts 24 px lower so its heading reads as a new group (the gap sees `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap), and the description sits right under each row label; Default keeps its sizes",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -161,14 +161,29 @@ export const guides: UnitGuides = {
       "`70rem` wide by default; full screen below `fullScreenQuery`, `(max-width: 48em)` by default",
       "Inside, the layout switches between side navigation and section picker by its own width",
       "A line separates the modal header from the layout: 1 px in Default, a 0.5 px hairline in Modern",
+      "The modal title is 14/20 medium in Default and a 15/22 medium dialog title in Modern",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    keyboard: [
+      { keys: ["Escape"], action: "Closes the modal; focus returns to the button that opened it" },
+      { keys: ["Tab"], action: "Moves through the close button, the navigation and the content; focus stays inside the modal" },
+      { keys: ["Enter", "Space"], action: "On a section: opens it" },
+    ],
+    accessibility: [
+      "A Mantine `Modal` titled by `title`, `Settings` by default, with its focus trap",
+      "The close button is named by `closeLabel`, `Close settings` by default",
+      "Inside, the navigation is a labeled `nav` landmark with `aria-current` on the active section",
+    ],
+    notesForAi: [
+      "Takes every `SettingsLayout` prop plus `opened`, `onClose`, `size`, `fullScreenQuery` and `closeLabel`",
+      "Keep `activeId` outside the modal if the last opened section should survive closing it",
     ],
   },
   ChatInspectorLayout: {
     responsive: [
       "Measures its own width: below `breakpoint` (900 px), or with `compact`, the inspector moves into a drawer",
       "When wide, the inspector takes `defaultSize` percent of the width and can be dragged; dragging it below 240 px closes it",
-      "The line under the tabs matches the chat header border: 1 px `--ae-border` in both looks. The splitter is 1 px in Default and the theme divider width (0.5 px) in Modern",
+      "The tab line and the splitter follow the theme divider, like the chat header border: 1 px `--ae-border` in Default, a 0.5 px `--ae-divider` hairline in Modern",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -272,7 +287,7 @@ export const changelog: UnitChangelog = {
     {
       name: "SettingsLayout",
       description:
-        "Modern: the title and navigation group labels are eyebrows, section headings are 13/20 medium labels (15/24 for a lone section), sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal header line is a 0.5px hairline",
+        "Modern: the title and navigation group labels are eyebrows, section headings are 15/24 medium block titles, sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal title is 15/22 and its header line a 0.5px hairline. SettingsModal names its close button (`closeLabel`, `Close settings` by default) in both looks",
     },
     {
       name: "KeyValueEditor",
@@ -297,7 +312,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ChatInspectorLayout",
       description:
-        "Modern: the splitter is a 0.5px hairline; the tab line stays a 1px border like the chat header. The docs example moves the inspector into a drawer on a phone instead of squeezing the chat",
+        "Modern: the splitter and the tab line are one 0.5px --ae-divider hairline, like the chat header border. The docs example moves the inspector into a drawer on a phone instead of squeezing the chat",
     },
     {
       name: "ValidationErrorsList",
@@ -310,4 +325,5 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "KeyValueEditor/states": "680px",
+  "schema-values": "720px",
 };

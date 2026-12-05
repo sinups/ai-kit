@@ -125,14 +125,14 @@ The copy button writes the code to the clipboard, turns into a check for 1.4s an
 | title | `React.ReactNode` |  | Header text shown instead of the language, for example a file name |
 | highlighter | `SyntaxHighlighter` |  | Syntax highlighter, the code stays plain when omitted or when it returns `null` |
 | withLineNumbers | `boolean` |  | Shows line numbers |
-| startLineNumber | `number` |  | Number of the first line, `1` by default |
+| startLineNumber | `number` |  | Number of the first line, `1` by default; a value that is not a finite number counts as `1` |
 | wrapLines | `boolean` |  | Wraps long lines instead of scrolling horizontally, `false` by default |
 | highlightLines | `number[]` |  | Lines to mark, counted from `startLineNumber`, with a tint and an accent edge |
 | maxHeight | `number \| string` |  | After this height the code scrolls inside and becomes a focusable region, for example `320` or `"40vh"` |
 | withCopy | `boolean` |  | Shows the copy button, `true` by default |
 | onCopy | `(code: string) => void` |  | Called with the code after it was copied |
 | onCopyError | `(error: unknown) => void` |  | Called when neither the clipboard nor the fallback could take the code |
-| collapsedLines | `number \| false` |  | Collapses long code behind "Show N more lines" after this many lines, `false` by default |
+| collapsedLines | `number \| false` |  | Collapses long code behind "Show N more lines" after this many lines (at least 1, rounded down; not a finite number turns it off), `false` by default |
 | expanded | `boolean` |  | Controlled state of the lines hidden by `collapsedLines` |
 | defaultExpanded | `boolean` |  | Initial state of the lines hidden by `collapsedLines`, `false` by default |
 | onExpandedChange | `(expanded: boolean) => void` |  | Called when "Show N more lines" or "Show less" is pressed |
@@ -155,7 +155,7 @@ The copy button writes the code to the clipboard, turns into a check for 1.4s an
 - When the code scrolls it becomes a focusable region named after the file, so keyboard users can scroll it; when it fits it is not a tab stop
 - Line numbers are hidden from screen readers and cannot be selected, so copying by hand gives clean code
 - Marked lines keep a 2px edge in forced colors
-- Code always runs left to right, also on right-to-left pages; the expand toggle has `aria-expanded`
+- Code always runs left to right, also on right-to-left pages; the expand toggle has `aria-expanded` and `aria-controls` pointing at the code, and its chevron is hidden from screen readers
 
 ### Motion
 
@@ -178,7 +178,8 @@ The copy button writes the code to the clipboard, turns into a check for 1.4s an
 - `highlightLines` counts from `startLineNumber`, like the visible numbers
 - Prefer `maxHeight` for tool output people scan, `collapsedLines` for code people read from the top
 - Set `streaming` while code arrives from the model and turn it off when the stream ends – highlighting and collapsing wait until it is complete
-- `collapsedLines` only collapses when at least 5 lines would be hidden; use `expanded` and `onExpandedChange` to keep the state across re-mounts
+- `collapsedLines` only collapses when at least 5 lines would be hidden; it is rounded down and never below 1, and a value that is not a finite number turns collapsing off. Use `expanded` and `onExpandedChange` to keep the state across re-mounts
+- Pass `language` as the fence name (`ts`, `bash`, `json`); without `title` it is the header text, and without both the header reads `text`
 - Use `onCopyError` to show your own message when copying is blocked; do not wrap the block in another copy button
 - Translate `labels` when the product is not in English
 - Do not restyle the inner elements from outside. A look or a parent changes them through the `--ae-code-block-*` tokens

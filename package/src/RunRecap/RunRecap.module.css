@@ -307,6 +307,15 @@
     width: rem(12px);
     height: rem(12px);
   }
+
+  & > svg {
+    stroke-width: var(--ae-icon-stroke);
+  }
+}
+
+.card:is([data-kind='needs'], [data-kind='failed'])[data-status='resolved'] .tile {
+  background-color: var(--ae-run-recap-tile-resolved-bg, var(--ae-tile-bg));
+  box-shadow: var(--ae-run-recap-tile-resolved-shadow, var(--ae-tile-shadow));
 }
 
 .tileGlyph {
@@ -527,13 +536,18 @@
   --ae-run-recap-line-color: color-mix(in srgb, var(--ae-fg) 48%, transparent);
   --ae-run-recap-dot-size: rem(5px);
   --ae-run-recap-board-offset: rem(14px);
-  --ae-run-recap-lane-bg: var(--ae-bg-secondary);
+  --ae-run-recap-lane-bg: light-dark(
+    var(--ae-bg-secondary),
+    color-mix(in srgb, var(--mantine-color-black) 22%, transparent)
+  );
   --ae-run-recap-lane-padding: rem(4px);
   --ae-run-recap-lane-radius: var(--ae-dialog-radius);
   --ae-run-recap-lane-head-height: rem(32px);
   --ae-run-recap-lane-head-padding: 0 rem(10px) 0 rem(9px);
   --ae-run-recap-cards-gap: rem(4px);
-  --ae-run-recap-card-bg: var(--ae-tool-bg);
+  --ae-run-recap-card-bg: light-dark(var(--ae-tool-bg), var(--ae-popover-bg));
+  --ae-run-recap-tile-resolved-bg: color-mix(in srgb, var(--ae-success) 10%, transparent);
+  --ae-run-recap-tile-resolved-shadow: none;
   --ae-run-recap-card-padding: rem(9px) rem(10px) rem(9px) rem(9px);
   --ae-run-recap-card-hot-tint: color-mix(in srgb, var(--ae-fg) 2%, transparent);
   --ae-run-recap-card-hot-shadow:

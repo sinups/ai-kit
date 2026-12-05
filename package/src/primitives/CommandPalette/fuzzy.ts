@@ -1,12 +1,16 @@
 export interface FuzzyMatch {
+  /** Higher is a better match: word starts, consecutive characters and a short text score more */
   score: number;
+  /** Indices of the matched characters in the text, in order */
   indices: number[];
 }
 
 export type FuzzyKey<T> = keyof T | ((item: T) => string | string[] | null | undefined);
 
 export interface FuzzyResult<T> {
+  /** Item that matched */
   item: T;
+  /** Best score over the keys, earlier keys weigh more; results are sorted by it */
   score: number;
   /** Matched character indices per key, aligned with `keys`; array values are joined with a space */
   matches: (number[] | null)[];

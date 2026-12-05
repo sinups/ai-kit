@@ -29,6 +29,10 @@ export const FAM_INPUT_COMPONENT_TOKENS = {
     'color',
     'Background of the overlay shown while files are dragged over the chat'
   ),
+  'chat-drop-zone-content-opacity': dropZone(
+    'number',
+    'Opacity of the chat under the drop overlay while files are dragged over it; 0 with a transparent overlay leaves the host surface showing'
+  ),
   'chat-drop-zone-overlay-tint': dropZone(
     'color',
     'Tint laid over the overlay background, so a translucent accent still leaves the overlay opaque'

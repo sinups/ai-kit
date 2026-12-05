@@ -65,6 +65,18 @@ describe('tasks/TaskDetail', () => {
     expect(screen.getByText('exit 0')).toBeInTheDocument();
   });
 
+  it('translates the output labels that take a number', () => {
+    render(
+      <TaskDetail
+        task={{ ...byId('lint'), exitCode: 2 }}
+        labels={{ copy: 'Copier la sortie' }}
+        outputLabels={{ exitCode: (code) => `code ${code}`, copy: 'ignored' }}
+      />
+    );
+    expect(screen.getByText('code 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copier la sortie' })).toBeInTheDocument();
+  });
+
   it('sends an instruction to a running agent and keeps the text when it fails', async () => {
     const onSteer = jest
       .fn()

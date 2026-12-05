@@ -66,6 +66,29 @@ describe('message-actions/EditMessageComposer', () => {
     );
     await userEvent.type(screen.getByRole('textbox', { name: 'Edit message' }), '{Enter}');
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(screen.queryByText(/Enter to send/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('shows the keys as separate combinations named by the hint label', () => {
+    render(<EditMessageComposer defaultValue="Hi" onSubmit={() => {}} onCancel={() => {}} />);
+    const hint = screen.getByRole('note', {
+      name: 'Enter to send, Shift+Enter for a new line, Esc to cancel',
+    });
+    expect(hint).toHaveTextContent('Send');
+    expect(hint).toHaveTextContent('New line');
+    expect(hint).toHaveTextContent('Esc');
+  });
+
+  it('keeps a custom hint as plain text', () => {
+    render(
+      <EditMessageComposer
+        defaultValue="Hi"
+        labels={{ hint: 'Entrée pour envoyer' }}
+        onSubmit={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    expect(screen.getByText('Entrée pour envoyer')).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });

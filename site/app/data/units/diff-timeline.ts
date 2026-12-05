@@ -90,6 +90,18 @@ export function PullRequestRun({
 
 export const guides: UnitGuides = {
   DiffTimeline: {
+    whenToUse: [
+      "Showing how one agent changed a pull request over time: which files, in what order, how many lines per edit",
+      "A live panel next to a running coding agent, where the current file and the growing totals matter",
+      "Replaying a finished run at a chosen moment with a slider bound to `elapsed`",
+    ],
+    whenNotToUse: [
+      "Reviewing the changes themselves with accept or reject – use `DiffReview`",
+      "The final list of changed files with status and line counts, without time – use `DiffFileList`",
+      "Only the `+`/`−` totals of a change – use `DiffStats`",
+      "The diff of one edit – use `DiffView` or `EditTool`",
+      "Timing of tool calls and spans rather than edited lines – use `TraceWaterfall`",
+    ],
     keyboard: [
       { keys: ["Tab"], action: "Focuses the chart, then each file row" },
       { keys: ["ArrowLeft", "ArrowRight"], action: "Opens the previous or next edit" },
@@ -124,6 +136,16 @@ export const guides: UnitGuides = {
       "On touch screens the file rows are 40px tall",
       "`maxRows` rows are shown before the list scrolls, so the card keeps one height however many files the run touches; the last visible row fades out while more rows wait below",
       "Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark and in both looks",
+    ],
+    notesForAi: [
+      "Pass every edit of the run in `edits`, also the ones after `elapsed`: the scales and the axis come from all of them, so the chart does not rescale while the run plays. Order does not matter, the component sorts by `at`",
+      "`at` is seconds since the run started, not a timestamp; convert `Date` values with `(time - runStart) / 1000`",
+      "Drive `elapsed` and `live` from the agent's real events (the time of the last tool result, the run state), not from a timer; omit `elapsed` for a finished run",
+      "Set `duration` to the expected length of a live run, so the axis does not grow minute by minute; without it the axis is the run rounded up to a minute",
+      "`diff` is optional and only the first four lines appear in the edit card; send lines that start with `+`, `-` or a space",
+      "For an image or other binary file send `binary: true` with `added: 0` and `removed: 0`",
+      "`agent.id` picks the pixel mark, so keep it stable for the same agent",
+      "Labels: `waiting`, `editing`, `done(edits, time)`, `across(files)`, `added`, `removed`, `net`, `binary`, `none`, `files`, `chart(agent)`; numbers follow `locale`",
     ],
   },
 };

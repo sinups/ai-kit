@@ -187,12 +187,12 @@
   color: color-mix(
     in srgb,
     var(--prompt-library-tag-ink) var(--prompt-library-tag-weight),
-    var(--ae-fg-muted)
+    var(--badge-color)
   );
   background: color-mix(
     in srgb,
     var(--prompt-library-tag-tone-bg) var(--prompt-library-tag-weight),
-    color-mix(in srgb, var(--ae-fg) 8%, transparent)
+    var(--badge-bg)
   );
 
   &[data-explicit] {
@@ -220,6 +220,15 @@
   overflow-wrap: anywhere;
 }
 
+.noMatchesQuery {
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.root .clearSearch {
+  margin-inline-start: calc(var(--button-padding-x) * -1);
+}
+
 .main {
   display: grid;
   min-width: 0;
@@ -243,8 +252,9 @@
 
 .panelHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ae-space-sm);
+  gap: var(--ae-space-3xs) var(--ae-space-sm);
   min-width: 0;
   min-height: var(--ae-line-height-sm);
 }
@@ -305,10 +315,6 @@
   line-height: var(--prompt-library-line);
   overflow-wrap: anywhere;
   color: var(--ae-fg);
-
-  @media (pointer: coarse) {
-    font-size: rem(16px);
-  }
 }
 
 .field {
@@ -366,6 +372,7 @@
 .fieldWrapper {
   width: 0;
   min-width: 100%;
+  height: var(--prompt-library-field-height);
 }
 
 .sizer {
@@ -408,6 +415,23 @@
   }
 }
 
+.fieldInput {
+  @media (pointer: coarse) {
+    --prompt-library-touch-scale: var(--ae-prompt-library-field-touch-scale, 0.875);
+
+    width: calc(100% / var(--prompt-library-touch-scale));
+    height: calc(var(--prompt-library-field-height) / var(--prompt-library-touch-scale));
+    font-size: rem(16px);
+    line-height: calc(var(--prompt-library-field-height) / var(--prompt-library-touch-scale));
+    transform: scale(var(--prompt-library-touch-scale));
+    transform-origin: 0 0;
+
+    @supports (scale: calc(1px / 1px)) {
+      --prompt-library-touch-scale: calc(var(--ae-font-size-sm) / rem(16px));
+    }
+  }
+}
+
 .repeat {
   font-weight: 500;
 }
@@ -436,7 +460,7 @@
   line-height: var(--ae-line-height-sm);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  color: var(--ae-fg-muted);
+  color: var(--ae-prompt-library-preview-color, var(--ae-fg));
 }
 
 .fill {
@@ -520,6 +544,12 @@
   flex: none;
 }
 
+.copy {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+  }
+}
+
 .copyIcon,
 .useIcon {
   stroke-width: var(--ae-icon-stroke);
@@ -544,11 +574,24 @@
   }
 }
 
+.root .use.use[data-disabled] {
+  opacity: var(--ae-prompt-library-use-disabled-opacity, 0.6);
+  background: var(
+    --ae-prompt-library-use-disabled-bg,
+    var(--ae-button-disabled-bg, var(--mantine-color-disabled))
+  );
+  color: var(
+    --ae-prompt-library-use-disabled-color,
+    var(--ae-button-disabled-color, var(--mantine-color-disabled-color))
+  );
+}
+
 .error {
   margin: var(--ae-space-sm);
 }
 
 .body {
+  display: flow-root;
   background-color: var(--ae-prompt-library-body-bg, var(--ae-bg));
 }
 
@@ -580,7 +623,7 @@
 @container prompt-library (max-width: 539px) {
   .scroll {
     --prompt-library-list-max-height: calc(
-      var(--prompt-library-option) * 4 + var(--prompt-library-option-gap) * 3
+      var(--prompt-library-option) * 4.5 + var(--prompt-library-option-gap) * 4
     );
   }
 
@@ -600,6 +643,10 @@
 @container prompt-library (max-width: 399px) {
   .meter {
     display: none;
+  }
+
+  .headMeta {
+    margin-inline-start: 0;
   }
 }
 
@@ -744,11 +791,16 @@
     color-mix(in srgb, var(--ae-fg) 10%, transparent);
   --ae-prompt-library-field-filled-bg: color-mix(in srgb, var(--ae-accent) 6%, transparent);
   --ae-prompt-library-field-focus-bg: var(--ae-tool-bg);
+  --ae-prompt-library-field-touch-scale: 0.8125;
   --ae-prompt-library-meter-display: inline-flex;
   --ae-prompt-library-preview-bg: var(--ae-bg-secondary);
   --ae-prompt-library-preview-edge: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-prompt-library-preview-radius: var(--ae-field-radius);
+  --ae-prompt-library-preview-color: var(--ae-fg-muted);
   --ae-prompt-library-hole-color: var(--ae-fg-subtle);
+  --ae-prompt-library-use-disabled-bg: color-mix(in srgb, var(--ae-fg) 6%, transparent);
+  --ae-prompt-library-use-disabled-color: var(--ae-fg-muted);
+  --ae-prompt-library-use-disabled-opacity: 1;
   --ae-prompt-library-footer-height: rem(44px);
   --ae-prompt-library-footer-padding: 0 rem(8px) 0 rem(16px);
 }

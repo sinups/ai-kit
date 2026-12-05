@@ -28,15 +28,25 @@ import {
 import classes from './ShellOutput.module.css';
 
 export interface ShellOutputLabels {
+  /** Text of an empty output, `No output` by default */
   noOutput: string;
+  /** Word next to the loader while the command runs, `Running` by default */
   running: string;
+  /** Button that cuts the output back to `maxLines`, `Show less` by default */
   showLess: string;
+  /** Button that scrolls a live output back to its end, `Scroll to latest` by default */
   scrollToLatest: string;
+  /** Button that copies the output, `Copy output` by default */
   copy: string;
+  /** Confirmation after the output was copied, `Copied` by default */
   copied: string;
+  /** Line above the tail that counts the lines cut from the top, `+3 more lines` by default */
   moreLines: (count: number) => string;
+  /** Button that shows every line, `Show all 40 lines` by default */
   showAll: (lines: number) => string;
+  /** Badge with the exit code, `exit 1` by default */
   exitCode: (code: number) => string;
+  /** Time limit of the command, `{duration}` is already formatted, `timeout 2m` by default */
   timeout: (duration: string) => string;
 }
 

@@ -259,6 +259,22 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Background of the list of results',
   },
+  'search-tool-icon-color': {
+    component: 'SearchTool',
+    kind: 'color',
+    description: 'Color of the Grep or Glob icon before the row label',
+  },
+  'shell-output-compact-log-bg': {
+    component: 'ShellOutput',
+    kind: 'color',
+    description:
+      'Fill of the log in the compact variant inside a parent card, `transparent` lets the card surface show through',
+  },
+  'shell-output-compact-log-radius': {
+    component: 'ShellOutput',
+    kind: 'length',
+    description: 'Corner radius of the log in the compact variant',
+  },
   'tool-group-elapsed-color': {
     component: 'ToolGroup',
     kind: 'color',

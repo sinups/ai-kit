@@ -44,7 +44,7 @@ export function Example() {
 
 ### Notes
 
-Render grouped search results. Provide input.query/pattern and output.results (or pass results directly with the results prop). Use defaultOpen to keep it expanded.
+Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). A row with nothing to list does not open. `defaultOpen` starts it open.
 
 ### Examples
 
@@ -54,6 +54,20 @@ Render grouped search results. Provide input.query/pattern and output.results (o
 <SearchTool
   part={part}
 />
+```
+
+#### Grep with matched files
+
+```tsx
+const grepPart = {
+  type: "tool-Grep",
+  toolCallId: "grep-1",
+  state: "output-available",
+  input: { pattern: "refreshToken", path: "src" },
+  output: { numFiles: 2, filenames: ["src/upload/client.ts", "src/auth/session.ts"] },
+};
+
+<SearchTool part={grepPart} defaultOpen />
 ```
 
 #### Pending search
@@ -96,6 +110,7 @@ const altPart = {
 | --- | --- | --- | --- |
 | part (required) | `ToolPart` |  | Tool part in AI SDK v5 shape: `{ type, toolCallId, state, input, output }` |
 | results | `SearchResult[]` |  | Results override, `part.output.results` is used when omitted |
+| files | `string[]` |  | Matched file paths override, `part.output.filenames` of `tool-Grep` and `tool-Glob` is used when omitted |
 | defaultOpen | `boolean` |  | Initial expanded state of the results panel |
 | labels | `Partial<SearchToolLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
@@ -126,4 +141,4 @@ const altPart = {
 
 - The query is read from `part.input.query` or `part.input.pattern`
 - Results come from `part.output.results` as `{ source, title, date? }[]`; entries without a string `source` and `title` are dropped – pass `results` to map your own shape
-- For `tool-Grep` and `tool-Glob` the finished label comes from the tool registry title
+- For `tool-Grep` and `tool-Glob` the finished label and the pattern after it come from the tool registry; the label counts `output.numFiles`, or the length of `output.filenames` when it is missing, and the row opens into the paths of `output.filenames` – pass `files` to list your own

@@ -36,7 +36,7 @@ export function Example() {
 
 ### Notes
 
-A divider in the transcript that marks where earlier history was replaced by a summary. MessageList renders it for a `{ type: "compaction", summary, tokensBefore, tokensAfter, direction, userContext }` part, also inside a system message. The label is picked by `direction` (`History summarized`, `Summarized from here`, `Summarized up to here`) or set with `label`; the token change (`182k → 12.3k tokens`) follows it and stays visible when the label is cut short. `tokensBefore` is shown only together with `tokensAfter`. With a `summary` or `userContext` the label is a button that unfolds the summary under the divider; `defaultExpanded` opens it on mount, and `expanded` with `onExpandedChange` hands the state to the host, for example to open the summary from a link. `labels` replaces the texts: `summarized`, `summarizedFrom`, `summarizedUpTo`, `tokens` (a template with `{tokens}`) and `userContext`. In the Modern look the summary is muted 13px text indented under the label, and the chevron is subtle.
+A divider in the transcript that marks where earlier history was replaced by a summary. MessageList renders it for a `{ type: "compaction", summary, tokensBefore, tokensAfter, direction, userContext }` part, also inside a system message. The label is picked by `direction` (`History summarized`, `Summarized from here`, `Summarized up to here`) or set with `label`; the token change (`182k → 12.3k tokens`) follows it and stays visible when the label is cut short. `tokensBefore` is shown only together with `tokensAfter`, and a size that is not a finite number is left out. With a `summary` or `userContext` the label is a button that unfolds the summary under the divider; `defaultExpanded` opens it on mount, and `expanded` with `onExpandedChange` hands the state to the host, for example to open the summary from a link. `labels` replaces the texts: `summarized`, `summarizedFrom`, `summarizedUpTo`, `tokens` (a template with `{tokens}`) and `userContext`. In the Modern look the summary is muted 13px text indented under the label, and the chevron is subtle.
 
 ### Examples
 
@@ -137,8 +137,8 @@ const [expanded, setExpanded] = useState(false);
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | summary | `string` |  | Summary that replaced the compacted history, rendered as markdown when expanded |
-| tokensBefore | `number` |  | Context size before compaction, in tokens; shown only together with `tokensAfter` |
-| tokensAfter | `number` |  | Context size after compaction, in tokens |
+| tokensBefore | `number` |  | Context size before compaction, in tokens; shown only together with `tokensAfter`, left out when not a finite number |
+| tokensAfter | `number` |  | Context size after compaction, in tokens; the token change is left out when it is not a finite number |
 | direction | `'from' \| 'up-to'` |  | Which side of the boundary was summarized, picks the default label |
 | userContext | `string` |  | What the user asked the summary to keep, shown with the summary |
 | label | `string` |  | Divider text that replaces the one picked from `labels` by `direction` |
@@ -177,5 +177,6 @@ const [expanded, setExpanded] = useState(false);
 
 - In a chat, emit `{ type: "compaction", summary, tokensBefore, tokensAfter }` – MessageList renders it, also inside a system message
 - `direction` picks the label (`Summarized from here`, `Summarized up to here`); `userContext` shows what the summary was asked to keep
-- Pass both `tokensBefore` and `tokensAfter` from the compaction result; `tokensBefore` alone is not shown
+- Pass both `tokensBefore` and `tokensAfter` from the compaction result; `tokensBefore` alone is not shown, and a size that is not a finite number is left out rather than printed as `NaN`
+- The `userContext` line reads `labels.userContext` followed by a colon and the text; translate the prefix, not the punctuation
 - To open the summary from elsewhere (a link, a restored session), control it with `expanded` and `onExpandedChange`

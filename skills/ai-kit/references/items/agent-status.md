@@ -181,7 +181,7 @@ const phases = ["Thinking", "Searching the web", "Reading sources", "Writing res
 - A light sweeps over the label in 1.6s while it works; several shimmers on screen share one phase
 - A new label rolls up and blurs out the old one in 320–460ms on `--ae-ease`, and the line glides to its new width in 460ms
 - Done: the spinner turns a little and shrinks away, the check grows in and draws itself in 360ms, the shimmer stops
-- The plate fades its tint and its text color in together in 300ms when the status stalls
+- The plate fades its tint and its text color in together in 150ms on `--ae-ease` when the status stalls
 - With `prefers-reduced-motion` labels switch instantly, the rays stand still at an even tint, the shimmer stops and the check appears drawn
 
 ### Responsive behavior

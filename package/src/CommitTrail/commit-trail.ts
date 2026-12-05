@@ -133,7 +133,7 @@ export const COMMIT_KIND_COLORS: Record<CommitKindName, MantineColor> = {
   docs: 'blue',
   test: 'cyan',
   chore: 'gray',
-  release: 'pink',
+  release: 'grape',
   merge: 'indigo',
 };
 

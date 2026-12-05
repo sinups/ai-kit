@@ -339,6 +339,18 @@ describe('message-actions/MessageActions', () => {
     expect(screen.getByRole('button', { name: 'Previous version' })).toBeEnabled();
   });
 
+  it('keeps the version switcher in range for odd counts and indexes', () => {
+    const { rerender } = render(<MessageActions messageRole="assistant" versions={3.8} />);
+    expect(screen.getByLabelText('Version 3 of 3')).toBeInTheDocument();
+    rerender(<MessageActions messageRole="assistant" versions={3} version={-2} />);
+    expect(screen.getByLabelText('Version 1 of 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous version' })).toBeDisabled();
+    rerender(<MessageActions messageRole="assistant" versions={3} version={1.6} />);
+    expect(screen.getByLabelText('Version 2 of 3')).toBeInTheDocument();
+    rerender(<MessageActions messageRole="assistant" versions={Number.NaN} />);
+    expect(screen.queryByLabelText(/^Version/)).not.toBeInTheDocument();
+  });
+
   it('starts a new version without a vote and keeps the vote of the old one', async () => {
     const onFeedback = jest.fn();
     const props = { messageRole: 'assistant' as const, onRetry: () => {}, onFeedback };

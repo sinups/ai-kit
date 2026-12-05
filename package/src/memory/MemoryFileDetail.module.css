@@ -30,6 +30,10 @@
   text-overflow: ellipsis;
 }
 
+.path[data-repeats-name] {
+  display: var(--ae-memory-file-detail-repeated-path-display, block);
+}
+
 :global(.ae-look-modern) {
   --ae-memory-file-detail-padding: var(--mantine-spacing-lg);
   --ae-memory-file-detail-tile-display: inline-flex;
@@ -45,6 +49,7 @@
   --ae-memory-file-detail-title-color: var(--ae-fg);
   --ae-memory-file-detail-title-overflow: hidden;
   --ae-memory-file-detail-title-white-space: nowrap;
+  --ae-memory-file-detail-repeated-path-display: none;
   --ae-memory-file-detail-markdown-h1-font-size: var(--ae-font-size-sm);
   --ae-memory-file-detail-markdown-h2-font-size: var(--ae-font-size-sm);
   --ae-memory-file-detail-markdown-h3-font-size: var(--ae-font-size-sm);

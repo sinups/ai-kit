@@ -16,14 +16,18 @@ import classes from './QuestionPrompt.module.css';
 export type QuestionOptionPreview = {
   /** `markdown` renders the content as Markdown, `code` as a code block */
   kind: 'markdown' | 'code';
+  /** Markdown or source code to show */
   content: string;
   /** Code block language for `code` previews */
   language?: string;
 };
 
 export type QuestionOption = {
+  /** Stable id, returned in `QuestionAnswer.selectedIds` */
   id: string;
+  /** Text of the option */
   label: string;
+  /** Quiet second line under the label */
   description?: string;
   /** Marks the option the agent suggests with a `Recommended` chip */
   recommended?: boolean;
@@ -32,10 +36,13 @@ export type QuestionOption = {
 };
 
 export type QuestionConfig = {
+  /** `single` takes one option, `multi` several, `text` a free answer without options */
   kind: 'single' | 'multi' | 'text';
+  /** The question itself */
   title: string;
   /** Second line under the question, for the context the person needs to answer */
   description?: string;
+  /** Choices of a `single` or `multi` question; the first 26 get the letters A–Z as shortcuts */
   options?: QuestionOption[];
   /**
    * Shape of the options: `button` keeps the lettered rows, `checkbox` draws the familiar boxes —
@@ -46,8 +53,11 @@ export type QuestionConfig = {
   allowCustom?: boolean;
   /** Accessible name of the free-text option, `labels.customAnswer` by default */
   customLabel?: string;
+  /** Placeholder of the free-text option, `labels.answerPlaceholder` by default */
   customPlaceholder?: string;
+  /** Fewest options a `multi` answer needs, `1` by default */
   minSelections?: number;
+  /** Most options a `multi` answer may have; Send stays off above it */
   maxSelections?: number;
   /** Placeholder for the `text` kind */
   placeholder?: string;
@@ -58,15 +68,20 @@ export type QuestionConfig = {
 };
 
 export type QuestionAnswer = {
+  /** Kind of the question answered, or `skip` when it was skipped */
   kind: 'single' | 'multi' | 'text' | 'skip';
+  /** Ids of the chosen options, for `single` and `multi` */
   selectedIds?: string[];
+  /** The typed answer of a `text` question, or the free-text option of a choice */
   text?: string;
   /** Free-form note added to the answer when the question allows notes */
   notes?: string;
 };
 
+const LETTER_COUNT = 26;
+
 function optionBadge(idx: number) {
-  return String.fromCharCode(65 + idx);
+  return idx < LETTER_COUNT ? String.fromCharCode(65 + idx) : String(idx + 1);
 }
 
 const WIDE_PREVIEW_WIDTH = 640;
@@ -301,7 +316,7 @@ export function QuestionPrompt({
       moveTo(stops.length - 1);
       return;
     }
-    if (event.key.length !== 1) {
+    if (!/^[a-z]$/i.test(event.key)) {
       return;
     }
     const index = event.key.toUpperCase().charCodeAt(0) - 65;
@@ -423,7 +438,7 @@ export function QuestionPrompt({
                       data-checked={checked || undefined}
                       data-recommended={option.recommended || undefined}
                       aria-pressed={checked}
-                      aria-keyshortcuts={optionBadge(idx)}
+                      aria-keyshortcuts={idx < LETTER_COUNT ? optionBadge(idx) : undefined}
                     >
                       <span className={classes.badge} data-checked={checked || undefined}>
                         {optionBadge(idx)}

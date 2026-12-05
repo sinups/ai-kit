@@ -10,7 +10,7 @@ import {
   Text,
   VisuallyHidden,
 } from '@mantine/core';
-import { useElementSize, useUncontrolled } from '@mantine/hooks';
+import { useElementSize, useIsomorphicEffect, useMergedRef, useUncontrolled } from '@mantine/hooks';
 import {
   IconAdjustmentsHorizontal,
   IconAlignLeft,
@@ -168,15 +168,94 @@ function lastSaidLine(turns: VoiceTurn[]): VoiceTurn | undefined {
     );
 }
 
-function TranscriptText({ children }: { children: React.ReactNode }) {
+type TranscriptAnchor = 'start' | 'said' | 'end';
+
+interface TranscriptView {
+  shift: number;
+  cutStart: boolean;
+  cutEnd: boolean;
+}
+
+function measureTranscript(
+  box: HTMLElement,
+  content: HTMLElement,
+  anchor: TranscriptAnchor
+): TranscriptView {
+  const room = box.clientHeight;
+  const full = content.getBoundingClientRect().height;
+  const overflow = Math.max(0, full - room);
+  let shift = 0;
+  if (overflow > 1 && anchor === 'end') {
+    shift = overflow;
+  } else if (overflow > 1 && anchor === 'said') {
+    const said = content.querySelectorAll('[data-said]');
+    const last = said[said.length - 1];
+    if (last) {
+      const bottom = last.getBoundingClientRect().bottom - content.getBoundingClientRect().top;
+      shift = Math.min(overflow, Math.max(0, bottom - room));
+    }
+  }
+  shift = Math.round(shift);
+  return { shift, cutStart: shift > 0, cutEnd: overflow - shift > 1 };
+}
+
+function TranscriptText({
+  anchor,
+  children,
+}: {
+  anchor: TranscriptAnchor;
+  children: React.ReactNode;
+}) {
   const outer = useElementSize();
   const inner = useElementSize();
-  const clipped = inner.height > outer.height + 1;
+  const box = useRef<HTMLSpanElement>(null);
+  const content = useRef<HTMLSpanElement>(null);
+  const outerRef = useMergedRef(outer.ref, box);
+  const innerRef = useMergedRef(inner.ref, content);
+  const [view, setView] = useState<TranscriptView>({ shift: 0, cutStart: false, cutEnd: false });
+
+  useIsomorphicEffect(() => {
+    if (!box.current || !content.current) {
+      return;
+    }
+    const next = measureTranscript(box.current, content.current, anchor);
+    setView((current) =>
+      current.shift === next.shift &&
+      current.cutStart === next.cutStart &&
+      current.cutEnd === next.cutEnd
+        ? current
+        : next
+    );
+  });
+
   return (
-    <span ref={outer.ref} className={classes.text} data-clipped={clipped || undefined}>
-      <span ref={inner.ref}>{children}</span>
+    <span
+      ref={outerRef}
+      className={classes.text}
+      data-anchor={anchor}
+      data-cut-start={view.cutStart || undefined}
+      data-cut-end={view.cutEnd || undefined}
+    >
+      <span
+        ref={innerRef}
+        className={classes.textInner}
+        style={
+          view.shift > 0
+            ? ({ '--vs-text-shift': `${view.shift}px` } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {children}
+      </span>
     </span>
   );
+}
+
+function transcriptAnchor(turn: VoiceTurn, spoken: number, total: number): TranscriptAnchor {
+  if (turn.interrupted) {
+    return 'end';
+  }
+  return spoken < total ? 'said' : 'start';
 }
 
 /** Live voice call with an agent: transcript, both voices as lanes with the pause measured, and voice-to-voice latency against a budget */
@@ -234,8 +313,15 @@ export const VoiceSession = memo(function VoiceSession({
   const showTurn = status !== 'connecting' || summary.personTurns > 0;
   const said = lastSaidLine(turns);
 
-  const badgeStatus: AgentUiStatus = paused && !ended ? 'idle' : STATUS_BADGE[status];
-  const badgeLabel = paused && !ended ? labels.paused : labels[status];
+  let badgeStatus: AgentUiStatus = STATUS_BADGE[status];
+  let badgeLabel = labels[status];
+  if (error && !ended) {
+    badgeStatus = 'error';
+    badgeLabel = labels.disconnected;
+  } else if (paused && !ended) {
+    badgeStatus = 'idle';
+    badgeLabel = labels.paused;
+  }
 
   let budgetBadge: React.ReactNode = null;
   if (waiting && layout) {
@@ -312,7 +398,7 @@ export const VoiceSession = memo(function VoiceSession({
         agent.color
           ? ({
               ...style,
-              '--vs-agent-color': `var(--mantine-color-${agent.color}-filled)`,
+              '--vs-agent-color': `light-dark(var(--mantine-color-${agent.color}-filled), var(--mantine-color-${agent.color}-4))`,
             } as React.CSSProperties)
           : style
       }
@@ -350,6 +436,7 @@ export const VoiceSession = memo(function VoiceSession({
                   {section.title && <Menu.Label>{section.title}</Menu.Label>}
                   {section.items.map((item) => {
                     const checkable = item.checked !== undefined;
+                    const role = section.exclusive ? 'menuitemradio' : 'menuitemcheckbox';
                     return (
                       <Menu.Item
                         key={item.id}
@@ -366,13 +453,15 @@ export const VoiceSession = memo(function VoiceSession({
                         }
                         closeMenuOnClick={!checkable}
                         onClick={item.onSelect}
+                        renderRoot={
+                          checkable
+                            ? (props) => (
+                                <button {...props} role={role} aria-checked={item.checked} />
+                              )
+                            : undefined
+                        }
                       >
                         {item.label}
-                        {checkable && (
-                          <VisuallyHidden>
-                            {`, ${item.checked ? labels.on : labels.off}`}
-                          </VisuallyHidden>
-                        )}
                       </Menu.Item>
                     );
                   })}
@@ -407,7 +496,7 @@ export const VoiceSession = memo(function VoiceSession({
                 return (
                   <div key={turn.id} className={classes.line} data-speaker={turn.speaker}>
                     {speaker(turn)}
-                    <TranscriptText>
+                    <TranscriptText anchor={transcriptAnchor(turn, spoken, words.length)}>
                       {words.map((word, index) => (
                         <span
                           key={index}

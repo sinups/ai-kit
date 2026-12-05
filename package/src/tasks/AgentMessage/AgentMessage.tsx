@@ -1,5 +1,5 @@
 import React, { memo, useId } from 'react';
-import { Badge, Box, Button, Text } from '@mantine/core';
+import { Badge, Box, Button, Text, VisuallyHidden } from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
 import { IconArrowRight, IconChevronDown } from '@tabler/icons-react';
 import { Unfold } from '../../primitives/Unfold/Unfold';
@@ -7,6 +7,21 @@ import { cx } from '../../utils/cx';
 import { DEFAULT_BACKGROUND_TASK_LABELS, toTimestamp } from '../task-utils';
 import type { AgentIdentity, AgentMessageData, BackgroundTaskLabels } from '../types';
 import classes from './AgentMessage.module.css';
+
+export interface AgentMessageLabels extends Pick<
+  BackgroundTaskLabels,
+  'showMessage' | 'hideMessage' | 'broadcast'
+> {
+  /** Word read by screen readers between the sender and the recipient, `to` by default */
+  messageTo: string;
+}
+
+export const DEFAULT_AGENT_MESSAGE_LABELS: AgentMessageLabels = {
+  showMessage: DEFAULT_BACKGROUND_TASK_LABELS.showMessage,
+  hideMessage: DEFAULT_BACKGROUND_TASK_LABELS.hideMessage,
+  broadcast: DEFAULT_BACKGROUND_TASK_LABELS.broadcast,
+  messageTo: 'to',
+};
 
 export interface AgentMessageProps {
   /** Message between agents */
@@ -19,8 +34,8 @@ export interface AgentMessageProps {
   onExpandedChange?: (expanded: boolean) => void;
   /** Formats the timestamp, `HH:MM` in the user locale by default */
   formatTime?: (date: Date) => string;
-  /** Overrides of the default English labels: `showMessage`, `hideMessage` and `broadcast` are read */
-  labels?: Partial<BackgroundTaskLabels>;
+  /** Overrides of the default English labels: `showMessage`, `hideMessage`, `broadcast` and `messageTo` are read, so the labels of `TaskDetail` can be passed as they are */
+  labels?: Partial<BackgroundTaskLabels & AgentMessageLabels>;
   /** Draws the message on its own surface when it stands alone in a feed, not inside a host card; in the Modern look it is a bubble as wide as its text */
   withSurface?: boolean;
   /** Class name added to the root element */
@@ -60,7 +75,7 @@ export const AgentMessage = memo(function AgentMessage({
   className,
   style,
 }: AgentMessageProps) {
-  const labels = { ...DEFAULT_BACKGROUND_TASK_LABELS, ...labelsProp };
+  const labels = { ...DEFAULT_AGENT_MESSAGE_LABELS, ...labelsProp };
   const [expanded, setExpanded] = useUncontrolled({
     value: expandedProp,
     defaultValue: defaultExpanded,
@@ -83,6 +98,7 @@ export const AgentMessage = memo(function AgentMessage({
           <AgentName agent={message.from} className={classes.sender} />
           <span className={classes.to}>
             <IconArrowRight size={12} className={classes.arrow} aria-hidden />
+            <VisuallyHidden component="span"> {labels.messageTo} </VisuallyHidden>
             {message.to ? (
               <AgentName agent={message.to} className={classes.recipient} />
             ) : (
@@ -118,6 +134,7 @@ export const AgentMessage = memo(function AgentMessage({
             rightSection={
               <IconChevronDown
                 size={12}
+                aria-hidden
                 className={classes.chevron}
                 data-expanded={expanded || undefined}
               />

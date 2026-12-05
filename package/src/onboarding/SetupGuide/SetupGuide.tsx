@@ -15,14 +15,18 @@ import { fillTemplate } from '../../utils/fill-template';
 import classes from './SetupGuide.module.css';
 
 export interface SetupGuideTask {
+  /** Stable task id, unique across all groups; `done` and `onChange` speak in these ids */
   id: string;
+  /** Text of the task; cut with an ellipsis in the Default look and wrapped in the Modern look */
   label: string;
   /** The task starts finished; read at mount when neither `done` nor `defaultDone` is given */
   done?: boolean;
 }
 
 export interface SetupGuideGroup {
+  /** Stable group id, unique in `groups`; `defaultOpened` speaks in these ids */
   id: string;
+  /** Header of the group, a button that opens and closes it */
   title: string;
   /** Tasks of the group, in the order they unlock */
   tasks: SetupGuideTask[];

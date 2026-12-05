@@ -34,9 +34,9 @@ export const DEFAULT_COMPACT_BOUNDARY_LABELS: CompactBoundaryLabels = {
 export interface CompactBoundaryProps {
   /** Summary that replaced the compacted history, rendered as markdown when expanded */
   summary?: string;
-  /** Context size before compaction, in tokens; shown only together with `tokensAfter` */
+  /** Context size before compaction, in tokens; shown only together with `tokensAfter`, left out when not a finite number */
   tokensBefore?: number;
-  /** Context size after compaction, in tokens */
+  /** Context size after compaction, in tokens; the token change is left out when it is not a finite number */
   tokensAfter?: number;
   /** Which side of the boundary was summarized, picks the default label */
   direction?: 'from' | 'up-to';
@@ -61,10 +61,10 @@ export interface CompactBoundaryProps {
 }
 
 function formatTokenChange(before?: number, after?: number): string {
-  if (after === undefined) {
+  if (after === undefined || !Number.isFinite(after)) {
     return '';
   }
-  return before === undefined
+  return before === undefined || !Number.isFinite(before)
     ? formatTokens(after)
     : `${formatTokens(before)} → ${formatTokens(after)}`;
 }

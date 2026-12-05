@@ -14,6 +14,7 @@
     color-mix(in srgb, var(--ae-fg) 30%, var(--checkpoint-trail-surface))
   );
   --checkpoint-trail-behind: color-mix(in srgb, var(--ae-fg) 14%, var(--checkpoint-trail-surface));
+  --checkpoint-trail-rewind-shift: calc(var(--ae-space-xs) + var(--ae-space-2xs) - rem(14px));
 
   container: checkpoint-trail / inline-size;
   display: flex;
@@ -32,7 +33,8 @@
   align-items: center;
   gap: var(--ae-space-sm);
   min-width: 0;
-  padding: var(--ae-space-md) var(--ae-space-lg) var(--ae-space-xs) rem(14px);
+  padding-block: var(--ae-space-md) var(--ae-space-xs);
+  padding-inline: rem(14px) var(--ae-space-lg);
   font-size: var(--ae-checkpoint-trail-title-font-size, var(--ae-font-size-xs));
   line-height: var(--ae-checkpoint-trail-title-line-height, var(--ae-line-height-xs));
 }
@@ -95,12 +97,17 @@
 
 .rail {
   position: absolute;
-  top: 0;
-  left: calc(var(--checkpoint-trail-start) - var(--checkpoint-trail-step) / 2);
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--checkpoint-trail-start) - var(--checkpoint-trail-step) / 2);
   width: calc(var(--checkpoint-trail-lanes, 1) * var(--checkpoint-trail-step));
   height: calc(var(--checkpoint-trail-rows, 0) * var(--checkpoint-trail-row));
   overflow: visible;
   pointer-events: none;
+
+  [dir='rtl'] &,
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
 }
 
 .line {
@@ -129,7 +136,8 @@
   align-items: center;
   gap: var(--ae-space-sm);
   height: var(--checkpoint-trail-row);
-  padding: 0 rem(14px) 0 var(--checkpoint-trail-gutter);
+  padding-block: 0;
+  padding-inline: var(--checkpoint-trail-gutter) rem(14px);
   outline: none;
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
@@ -166,35 +174,47 @@
 
 .dot {
   position: absolute;
-  top: 50%;
-  left: calc(
+  inset-block-start: 50%;
+  inset-inline-start: calc(
     var(--checkpoint-trail-start) + var(--checkpoint-trail-lane, 0) * var(--checkpoint-trail-step)
   );
   width: rem(8px);
   height: rem(8px);
-  margin: rem(-4px) 0 0 rem(-4px);
+  margin-block-start: rem(-4px);
+  margin-inline-start: rem(-4px);
   border-radius: 50%;
   background-color: var(--checkpoint-trail-surface);
   box-shadow:
     inset 0 0 0 rem(1.5px) var(--checkpoint-trail-behind),
     0 0 0 rem(1.5px) var(--checkpoint-trail-surface);
-  transition:
-    background-color 320ms var(--ae-ease),
-    box-shadow 320ms var(--ae-ease);
+  transition: box-shadow 320ms var(--ae-ease);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--checkpoint-trail-fill, transparent);
+    transition: background-color 320ms var(--ae-ease);
+  }
 
   .row[data-live] & {
+    --checkpoint-trail-fill: var(--checkpoint-trail-live);
+
     width: rem(7px);
     height: rem(7px);
-    margin: rem(-3.5px) 0 0 rem(-3.5px);
-    background-color: var(--checkpoint-trail-live);
+    margin-block-start: rem(-3.5px);
+    margin-inline-start: rem(-3.5px);
     box-shadow: 0 0 0 rem(1.5px) var(--checkpoint-trail-surface);
   }
 
   .row[data-head] & {
+    --checkpoint-trail-fill: var(--ae-checkpoint-trail-head-color, var(--ae-accent));
+
     width: rem(9px);
     height: rem(9px);
-    margin: rem(-4.5px) 0 0 rem(-4.5px);
-    background-color: var(--ae-checkpoint-trail-head-color, var(--ae-accent));
+    margin-block-start: rem(-4.5px);
+    margin-inline-start: rem(-4.5px);
   }
 
   .row[data-new] & {
@@ -264,7 +284,6 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--ae-fg-muted);
-  transition: opacity 160ms var(--ae-ease);
 }
 
 .files {
@@ -312,8 +331,7 @@
     &::after {
       content: '';
       position: absolute;
-      inset-block-start: 50%;
-      inset-inline-start: 50%;
+      inset: 50% auto auto 50%;
       width: max(100%, rem(40px));
       height: rem(40px);
       transform: translate(-50%, -50%);
@@ -328,51 +346,62 @@
 
 .row:focus-visible {
   & .rewindSlot {
+    position: static;
+    margin-inline: auto var(--checkpoint-trail-rewind-shift);
     opacity: 1;
     transform: none;
     pointer-events: auto;
   }
 
   & .meta[data-replaceable] {
-    opacity: 0;
+    display: none;
   }
 }
 
 @media (hover: hover) {
   .row:hover {
     & .rewindSlot {
+      position: static;
+      margin-inline: auto var(--checkpoint-trail-rewind-shift);
       opacity: 1;
       transform: none;
       pointer-events: auto;
     }
 
     & .meta[data-replaceable] {
-      opacity: 0;
+      display: none;
     }
   }
 }
 
 @media (hover: none) {
+  .row[tabindex]:focus::before {
+    opacity: 1;
+  }
+
   .row:focus {
     & .rewindSlot {
+      position: static;
+      margin-inline: auto var(--checkpoint-trail-rewind-shift);
       opacity: 1;
       transform: none;
       pointer-events: auto;
     }
 
     & .meta[data-replaceable] {
-      opacity: 0;
+      display: none;
     }
   }
 }
 
 .skeletonDot {
   position: absolute;
-  top: 50%;
-  left: var(--checkpoint-trail-start);
+  inset-block-start: 50%;
+  inset-inline-start: var(--checkpoint-trail-start);
   width: rem(8px);
   height: rem(8px);
-  margin: rem(-4px) 0 0 rem(-4px);
+  margin-block-start: rem(-4px);
+  margin-inline-start: rem(-4px);
 }
 
 .row .skeletonLine {
@@ -436,6 +465,10 @@
       border-color: Highlight;
       background-color: Highlight;
     }
+
+    &::after {
+      background-color: transparent;
+    }
   }
 
   .row:focus-visible::before {
@@ -473,12 +506,11 @@
   --ae-checkpoint-trail-title-color: var(--ae-fg);
   --ae-checkpoint-trail-icon-size: rem(18px);
   --ae-checkpoint-trail-icon-radius: rem(5px);
-  --ae-checkpoint-trail-glyph-size: rem(12px);
+  --ae-checkpoint-trail-glyph-size: rem(15px);
   --ae-checkpoint-trail-line-color: light-dark(
-    color-mix(in srgb, var(--ae-info) 45%, var(--ae-tool-bg)),
-    var(--ae-info)
+    color-mix(in srgb, var(--ae-accent) 60%, var(--ae-tool-bg)),
+    var(--ae-accent)
   );
-  --ae-checkpoint-trail-head-color: var(--ae-info);
   --ae-checkpoint-trail-attempt-color: var(--ae-fg-muted);
 }
 

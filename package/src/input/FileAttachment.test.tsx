@@ -22,6 +22,21 @@ describe('input/FileAttachment', () => {
     expect(screen.getByText('2048 Bytes')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Entfernen' })).toBeInTheDocument();
   });
+
+  it.each([
+    [512, '512 B'],
+    [1536, '1.5 KB'],
+    [4_200_000, '4.0 MB'],
+    [3 * 1024 ** 3, '3.0 GB'],
+  ])('formats %d bytes as %s', (bytes, text) => {
+    render(<FileAttachment id="a" filename="notes.txt" size={bytes} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it.each([Number.NaN, -1, Number.POSITIVE_INFINITY])('hides a size of %d', (bytes) => {
+    const { container } = render(<FileAttachment id="a" filename="notes.txt" size={bytes} />);
+    expect(container).not.toHaveTextContent(/B$/);
+  });
 });
 
 const IMAGE_URL = 'https://example.com/shot.png';

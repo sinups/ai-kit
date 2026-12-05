@@ -50,8 +50,13 @@ interface TimeSplitPart {
 
 // The merged rest past the three largest parts has the id TIME_SPLIT_OTHER_ID ("__other");
 // activePart set to the id of a merged part selects Other.
-layoutTimeSplit(parts, ticks?, labels?): { total, ticks, slices }  // the same split, for your own views
-// slice: { id, partIds, label, ms, ratio, percent, ticks, start, tone, color? }; percents add up to 100`,
+// The same split, for your own views; percents of the slices add up to 100:
+declare function layoutTimeSplit(
+  parts: TimeSplitPart[],
+  ticks?: number,
+  labels?: TimeSplitLabels,
+): { total: number; ticks: number; slices: TimeSplitSlice[] };
+// TimeSplitSlice: { id, partIds, label, ms, ratio, percent, ticks, start, tone, color? }`,
       },
       {
         type: "example",
@@ -131,13 +136,13 @@ export const guides: UnitGuides = {
       "While a part has the keyboard focus, the mouse does not move the highlight away from it, so the focus ring and the highlight never point at different parts",
       "The strip and the legend repeat the parts and are hidden from screen readers",
       "Shares always add up to 100, so no part is lost to rounding; a tiny share reads `<1%`, not `0%`",
-      "Time, share and name are text in the kit's muted color with a contrast of at least 4.5:1; color only tells the parts apart",
+      "Time, share and name are text in the kit's muted color with a contrast of at least 4.5:1, and a kept selection never fades them: only the ticks, the squares and the part lines of the other parts step back. The text of the other parts fades only during a short preview under the mouse or the focus; color only tells the parts apart",
       "Touch screens get 40px parts; in forced colors the strip, the squares and the part lines keep their colors and the frame gets a border",
     ],
     motion: [
       "The strip draws itself from left to right when it appears (420ms on `--ae-ease`)",
       "When the time changes, the parts slide to their new widths in 320ms",
-      "Previewing or selecting a part fades the rest of the ticks, legend entries and parts in 200ms",
+      "Previewing a part fades the other ticks, legend entries and parts in 200ms; a kept selection fades only the other ticks, squares and part lines, the text stays",
       "While the agent is at work the last tick of its part shimmers – the only endless motion in the tile",
       "Reduced motion turns it off: the strip appears at once, nothing slides or shimmers, only the fade stays",
     ],
@@ -154,7 +159,7 @@ export const guides: UnitGuides = {
       "Put the part the agent is in first or name it with `livePart`, and set `live` from the real agent state, not from a timer; update `parts` from real time reports",
       "Use `activePart` and `onActivePartChange` to filter another view by the selected part; it changes on click, tap, Enter, Space or Escape, not on hover or focus; the merged rest has the id `TIME_SPLIT_OTHER_ID`",
       "Set `kind` on every standard part so each kind keeps one color across several tiles; parts without a kind are colored by position",
-      "Use `formatDuration` for other time formats and `labels` for other languages; `onOpen` only adds the Open button, the report it opens is yours",
+      "Use `formatDuration` for other time formats and `labels` for other languages – `labels.retry` names the Retry button of `error` (left out, it comes from the chat labels of `ErrorMessage`); `onOpen` only adds the Open button, the report it opens is yours",
       "Colors are the component tokens `--ae-time-split-color-1` … `-4` (by kind: working, tools, waiting, idle) and `--ae-time-split-color-other`; set a single part's color with `color`",
     ],
   },

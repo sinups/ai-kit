@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { Box, Tooltip } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useElementSize, useReducedMotion } from '@mantine/hooks';
 import {
   VOICE_SAMPLE_MS,
   createVoiceLanes,
@@ -8,6 +8,7 @@ import {
   layoutLatency,
   pauseMs,
   pushVoiceSample,
+  shownVoiceTick,
   stagePartsText,
   turnResponseMs,
   type VoiceLanesState,
@@ -86,9 +87,11 @@ export const VoiceLanes = memo(function VoiceLanes({
   formatMs,
 }: VoiceLanesProps) {
   const lanes = useVoiceLanes(levels, initialLevels, status, running, turns);
+  const reducedMotion = useReducedMotion();
   const { ref, width } = useElementSize();
   const count = Math.max(0, Math.floor(width / PITCH));
-  const newest = lanes.tick - 1;
+  const shownTick = shownVoiceTick(lanes.tick, reducedMotion);
+  const newest = shownTick - 1;
   const xOf = (index: number) => width - (newest - index) * PITCH - PITCH / 2;
   const inPause = (index: number) =>
     lanes.pauses.some((pause) => index >= pause.start && index < (pause.end ?? lanes.tick));
@@ -159,8 +162,8 @@ export const VoiceLanes = memo(function VoiceLanes({
         </svg>
         {width > 0 &&
           lanes.pauses.map((pause) => {
-            const end = pause.end ?? lanes.tick;
-            const center = (xOf(pause.start) + xOf(end)) / 2;
+            const end = Math.min(pause.end ?? lanes.tick, shownTick);
+            const center = (xOf(Math.min(pause.start, end)) + xOf(end)) / 2;
             if (center < 0) {
               return null;
             }

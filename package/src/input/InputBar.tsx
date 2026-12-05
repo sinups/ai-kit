@@ -121,20 +121,30 @@ export const DEFAULT_INPUT_BAR_LABELS: InputBarLabels = {
 };
 
 export interface InputBarProps {
+  /** Called on Enter or Send with the trimmed text, collapsed pastes expanded; not called for an empty or whitespace-only field */
   onSend: (message: { role: 'user'; content: string }) => void;
+  /** Chat status from `useChat()`: `submitted` and `streaming` turn Send into Stop, `ready` and `error` allow sending */
   status: ChatStatus;
+  /** Called by Stop while `status` is `submitted` or `streaming` */
   onStop: () => void;
+  /** Placeholder of the empty field, `Send a message...` by default; names the field when `labels.message` is empty */
   placeholder?: string;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
   /** Max width of the composer: a number in px or any CSS width, `420px` by default. Pass `'100%'` for a full-width chat */
   contentWidth?: ContentWidth;
 
   /** Renders the attach button when provided */
   onAttach?: () => void;
+  /** Staged images shown as chips above the text; the host owns them and their upload `status` */
   attachedImages?: AttachedImage[];
+  /** Staged files shown as chips above the text; the host owns them and their upload `status` */
   attachedFiles?: AttachedFile[];
+  /** Renders a remove button on every staged image */
   onRemoveImage?: (id: string) => void;
+  /** Renders a remove button on every staged file */
   onRemoveFile?: (id: string) => void;
   /** Stops the upload of a staged image or file */
   onCancelFile?: (id: string) => void;
@@ -142,6 +152,7 @@ export interface InputBarProps {
   onRetryFile?: (id: string) => void;
   /** Keeps Send off while an attachment has `status: 'uploading'`, `true` by default */
   blockSendWhileUploading?: boolean;
+  /** Called on every paste into the field, before a long paste is collapsed into a chip; read files from `clipboardData` here */
   onPaste?: (e: React.ClipboardEvent) => void;
   /** Context chips above the text, for example the open document; the host keeps `removed` */
   contextItems?: InputContextItem[];
@@ -156,26 +167,38 @@ export interface InputBarProps {
 
   /** Controlled input value */
   value?: string;
+  /** Called with the new text on every change, and with `''` after a send; required with `value` */
   onChange?: (value: string) => void;
+  /** Turns off the field, the attach button and Send; Stop stays available while the agent answers */
   disabled?: boolean;
+  /** Focuses the field on mount */
   autoFocus?: boolean;
   /** Suggestion pills rendered above the field, never below it */
   suggestions?: InputSuggestions;
 
   /** Simulated typing shown in place of the textarea, for demos */
   typingAnimation?: {
+    /** Text typed character by character */
     text: string;
+    /** Time to type the whole text, in ms */
     duration: number;
+    /** Image chip shown while it types */
     image?: string;
+    /** Runs the animation; the real field comes back when it is `false` */
     isActive: boolean;
+    /** Called once the text is typed */
     onComplete: () => void;
   };
 
   /** Dismissible message strip above or below the field */
   infoBar?: {
+    /** First part of the message, set apart from the description */
     title?: string;
+    /** Rest of the message after the title */
     description?: string;
+    /** Renders a close button named by `labels.closeInfoBar` */
     onClose?: () => void;
+    /** Side of the field the strip sits on, `top` by default */
     position?: 'top' | 'bottom';
     /** Optional primary action rendered on the right (for example "Upgrade") */
     action?: {
@@ -197,8 +220,11 @@ export interface InputBarProps {
     /** When this or `onNextQuestion` is set, navigation is external and the host drives `questionIndex` */
     onPreviousQuestion?: () => void;
     onNextQuestion?: () => void;
+    /** Text of the button on the last question, `labels.question.submit` by default */
     submitLabel?: string;
+    /** Text of the skip button, `labels.question.skip` by default */
     skipLabel?: string;
+    /** Shows Skip, `true` by default */
     allowSkip?: boolean;
     /**
      * Called for EVERY answered question with its 1-based `questionIndex`.
@@ -921,6 +947,11 @@ export const InputBar = memo(function InputBar({
     : suggestions?.itemClassName;
 
   const sendInactive = !isStreaming && (!hasInput || Boolean(disabled) || waitingForUploads);
+  const sendLabel = isStreaming
+    ? labels.stop
+    : waitingForUploads
+      ? labels.waitForUploads
+      : labels.send;
   let sendState: 'idle' | 'typing' | 'streaming' = 'idle';
   if (isStreaming) {
     sendState = 'streaming';
@@ -1119,7 +1150,8 @@ export const InputBar = memo(function InputBar({
                       {collapsedAction ?? (
                         <UnstyledButton
                           className={classes.sendWrap}
-                          aria-label={isStreaming ? labels.stop : labels.send}
+                          aria-disabled={(hasInput && sendInactive) || undefined}
+                          aria-label={sendLabel}
                           onClick={() => {
                             if (isStreaming) {
                               onStop();
@@ -1154,13 +1186,7 @@ export const InputBar = memo(function InputBar({
                             <UnstyledButton
                               className={classes.sendWrap}
                               aria-disabled={sendInactive || undefined}
-                              aria-label={
-                                isStreaming
-                                  ? labels.stop
-                                  : waitingForUploads
-                                    ? labels.waitForUploads
-                                    : labels.send
-                              }
+                              aria-label={sendLabel}
                               onClick={() => {
                                 if (isStreaming) {
                                   onStop();

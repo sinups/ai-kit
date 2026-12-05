@@ -33,6 +33,32 @@ describe('Markdown/Markdown', () => {
     expect(local).not.toHaveAttribute('target');
   });
 
+  it('opens links in a new tab by their scheme, not by how the address starts', () => {
+    render(
+      <Markdown content="[upper](HTTPS://example.com) [mail](mailto:a@b.c) [page](httpdocs/intro)" />
+    );
+    expect(screen.getByRole('link', { name: 'upper' })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'mail' })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'page' })).not.toHaveAttribute('target');
+  });
+
+  it('passes className and style to the root, also while streaming', () => {
+    const { container, rerender } = render(
+      <Markdown content="Hi" className="answer" style={{ maxWidth: 'var(--answer-width)' }} />
+    );
+    const root = () => container.querySelector('.answer') as HTMLElement;
+    expect(root().style.maxWidth).toBe('var(--answer-width)');
+    rerender(
+      <Markdown
+        content="Hi there"
+        streaming
+        className="answer"
+        style={{ maxWidth: 'var(--answer-width)' }}
+      />
+    );
+    expect(root().style.maxWidth).toBe('var(--answer-width)');
+  });
+
   it('renders code blocks with a language label and copy button', () => {
     render(<Markdown content={'```ts\nconst a = 1;\n```'} />);
     expect(screen.getByText('ts')).toBeInTheDocument();

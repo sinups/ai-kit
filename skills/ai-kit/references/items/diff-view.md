@@ -31,7 +31,7 @@ export function Example({ before, after }: { before: string; after: string }) {
 
 ### Notes
 
-A unified line diff of two strings. Every line has its number (the old one for a removed line, the new one for an added line), a tinted background and a mark of its kind: a solid or dashed bar in the Default look, a `+` or `−` column in the Modern look. `wordHighlight` marks the words that changed inside replaced lines; lines are paired by similarity, so a line inserted at the top of a block does not shift the pairs. Pass a `highlighter` and `language` to color the code; the colors are combined with the change marks. Long lines scroll sideways and the numbers stay in place while they do; `wrapLines` wraps them instead, which suits narrow panels. Two empty texts show `No changes`. In the Modern look a standalone diff sits in a light well with rounded corners; inside EditTool the card is the surface and the well is dropped. The whole file is drawn without collapsing unchanged regions, so keep it to edits of a few dozen lines and use DiffReview for large files. EditTool and EditToolDiffCard render it for Edit and Write tool parts. All text comes from `labels`. Related helpers: `diffLines` and `countDiffStats`.
+A unified line diff of two strings. Every line has its number (the old one for a removed line, the new one for an added line), a tinted background and a mark of its kind: a solid or dashed bar in the Default look, a `+` or `−` column in the Modern look. `wordHighlight` marks the words that changed inside replaced lines; lines are paired by similarity, so a line inserted at the top of a block does not shift the pairs. Pass a `highlighter` and `language` to color the code; the colors are combined with the change marks. Long lines scroll sideways and the numbers stay in place while they do; `wrapLines` wraps them instead, which suits narrow panels. When the texts are a hunk cut from a longer file, `startLine` sets the number of their first line. Two empty texts show `No changes`. In the Modern look a standalone diff sits in a light well with rounded corners; inside EditTool the card is the surface and the well is dropped. The whole file is drawn without collapsing unchanged regions, so keep it to edits of a few dozen lines and use DiffReview for large files. EditTool and EditToolDiffCard render it for Edit and Write tool parts. All text comes from `labels`. Related helpers: `diffLines` and `countDiffStats`.
 
 ### Examples
 
@@ -90,6 +90,7 @@ A unified line diff of two strings. Every line has its number (the old one for a
 | newText (required) | `string` |  | Content after the change |
 | wordHighlight | `boolean` | `false` | Highlights the changed words inside replaced lines, `false` by default |
 | wrapLines | `boolean` | `false` | Wraps long lines instead of scrolling horizontally, `false` by default |
+| startLine | `number` | `1` | Number of the first line of both texts, for a hunk cut from a longer file, `1` by default |
 | highlighter | `SyntaxHighlighter` |  | Colors the code with this highlighter, plain text when omitted |
 | language | `string` |  | Language passed to `highlighter`, for example `ts` |
 | labels | `Partial<DiffViewLabels>` |  | Overrides of the default English labels |

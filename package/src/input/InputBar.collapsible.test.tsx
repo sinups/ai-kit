@@ -68,6 +68,33 @@ describe('input/InputBar collapsible', () => {
     expect(screen.getByRole('button', { name: 'Speak' })).toBeInTheDocument();
   });
 
+  it('names the button of the collapsed line like Send while files upload, and does not send', async () => {
+    const onSend = jest.fn();
+    render(
+      <InputBar
+        collapsible
+        value="Summarize the report"
+        onChange={noop}
+        attachedFiles={[{ id: 'f1', filename: 'report.pdf', status: 'uploading' }]}
+        status="ready"
+        onSend={onSend}
+        onStop={noop}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'Wait for uploads to finish' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(button);
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('keeps the button of an empty collapsed line enabled: it focuses the field', async () => {
+    render(<InputBar collapsible status="ready" onSend={noop} onStop={noop} />);
+    const button = screen.getByRole('button', { name: 'Send' });
+    expect(button).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(button);
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
   it('keeps the full composer when the host does not ask for the line', () => {
     render(<InputBar status="ready" onSend={noop} onStop={noop} />);
     expect(field()).not.toHaveAttribute('data-collapsed');

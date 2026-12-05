@@ -7,6 +7,7 @@ import { TaskDetail } from '../TaskDetail/TaskDetail';
 import { TaskList, type TaskAction } from '../TaskList/TaskList';
 import { DEFAULT_BACKGROUND_TASK_LABELS, findParentTask, findTask } from '../task-utils';
 import type { BackgroundTask, BackgroundTaskLabels } from '../types';
+import type { ShellOutputLabels } from '../../tools/ShellOutput';
 import { cx } from '../../utils/cx';
 import classes from './BackgroundTasksPanel.module.css';
 
@@ -49,6 +50,8 @@ export interface BackgroundTasksPanelProps {
   breakpoint?: number;
   /** Overrides of the default English labels */
   labels?: Partial<BackgroundTaskLabels>;
+  /** Labels of the output log in the detail that take a number, see `TaskDetail` */
+  outputLabels?: Partial<ShellOutputLabels>;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -78,6 +81,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
   listWidth = 340,
   breakpoint,
   labels: labelsProp,
+  outputLabels,
   className,
   style,
 }: BackgroundTasksPanelProps) {
@@ -188,6 +192,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
                 allTasks={tasks}
                 onSelectSubtask={selectSubtask}
                 labels={labelsProp}
+                outputLabels={outputLabels}
               />
             ) : null
           }

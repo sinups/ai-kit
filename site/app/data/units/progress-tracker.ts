@@ -127,8 +127,8 @@ export const guides: UnitGuides = {
     ],
     motion: [
       "A tick pops the circle in 320 ms, draws the check in 320 ms after 100 ms and strikes the label through in 320 ms after 140 ms, all on the kit curve `--ae-ease`; unticking erases the check in 120 ms",
-      "The counter rolls to the new number in 240 ms, and the bar grows in 420 ms; when it has grown, one white light sweeps along the filled part in 420 ms – once per change, never in a loop",
-      "Hover with a mouse tints the row in 150 ms",
+      "The counter rolls to the new number in 240 ms, and the bar grows in 420 ms; when it has grown, one white light sweeps along the filled part in 460 ms – once per change, never in a loop",
+      "Hover with a mouse tints the row in 150 ms on `--ae-ease`",
       "In the Modern look the card fades in with the look's appear motion",
       "With `prefers-reduced-motion` every animation and transition is off, the sweep is hidden and auto play does not run",
     ],
@@ -144,6 +144,8 @@ export const guides: UnitGuides = {
       "Give every step a unique, stable `id`: two steps with the same id tick together",
       "Tick steps from real events (a server connected, a key saved) through `done`; keep `autoPlay` for demos and landing pages",
       "Keep it to about eight short steps; for grouped or ordered steps use `SetupGuide`",
+      "Translate with `labels` (`ProgressTrackerLabels`, English defaults in `DEFAULT_PROGRESS_TRACKER_LABELS`): `title`, `progress` with `{done}` and `{total}`, `empty`, and `step` with `{index}`; numbers follow `locale`",
+      "A look changes the card through `--ae-progress-tracker-*` tokens; do not restyle its rows with selectors",
     ],
   },
 };
@@ -153,7 +155,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ProgressTracker",
       description:
-        "Rows are at least 40px high on touch screens. In forced colors the bar keeps an outline and a highlighted fill instead of disappearing. Auto play follows the autoPlay prop after mount, stops when focus comes inside, does not run under reduced motion, and no longer restarts its timer when the host re-renders with a new done array. With no steps the tracker shows a short empty line (labels.empty) instead of 0/0 and an empty bar, and a step without a label is named by labels.step. The label of a done step and the empty line use a muted color that keeps at least 4.5:1 contrast in light and dark, instead of the subtle one; the done/total counter uses the same muted color. Motion stays within the kit vocabulary: the pop is 320 ms without overshoot, the check draws in 320 ms, the strike line in 320 ms, the counter rolls in 240 ms, the bar grows in 420 ms and then sweeps once with a white light in 460 ms, the label and icon fade in 150 ms on the kit curve, and unticking runs on the kit curve. The sweep runs once per change in both looks instead of looping in the Modern look, and the strike line starts from the right in right-to-left text. Modern look: a 340px card with 14px top padding, 13px rows without gaps, a 16px check with a 2.2 stroke and a check color that contrasts with the accent in dark, a 1px faint strike line, a darker done number, a 20% ring around an open check, a 2px bar radius, 16px subtle row icons and a fade-in of the card",
+        "Rows are at least 40px high on touch screens. In forced colors the bar keeps an outline and a highlighted fill instead of disappearing. Auto play follows the autoPlay prop after mount, stops when focus comes inside, does not run under reduced motion, and no longer restarts its timer when the host re-renders with a new done array. With no steps the tracker shows a short empty line (labels.empty) instead of 0/0 and an empty bar, and a step without a label is named by labels.step. The label of a done step and the empty line use a muted color that keeps at least 4.5:1 contrast in light and dark, instead of the subtle one; the done/total counter uses the same muted color. Motion stays within the kit vocabulary: the pop is 320 ms without overshoot, the check draws in 320 ms, the strike line in 320 ms, the counter rolls in 240 ms, the bar grows in 420 ms and then sweeps once with a white light in 460 ms, the label and icon fade in 150 ms on the kit curve, and unticking runs on the kit curve. The sweep runs once per change in both looks instead of looping in the Modern look, and the strike line starts from the right in right-to-left text. Modern look: a 340px card with 14px top padding, 13px rows without gaps, a 16px check with a 2.2 stroke and a check color that contrasts with the accent in dark, a 1px faint strike line, a darker done number, a 20% ring around an open check, a 2px bar radius, 16px subtle row icons and a fade-in of the card The hover tint of a row runs on the kit curve.",
     },
   ],
   components: ["ProgressTracker"],

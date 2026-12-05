@@ -5,6 +5,7 @@ import { Button, Stack } from "@mantine/core";
 import {
   BashTool,
   ElicitationForm,
+  SearchTool,
   SubagentTool,
   ToolGroup,
   ToolRenderer,
@@ -24,6 +25,7 @@ const nestedTools = [
     toolCallId: "g1",
     state: "output-available",
     input: { pattern: "InputBar" },
+    output: { numFiles: 2, filenames: ["src/input/InputBar.tsx", "src/chat/AgentChat.tsx"] },
   },
   {
     type: "tool-Read",
@@ -85,10 +87,9 @@ const agentStopped = {
 };
 
 const failedTestOutput = [
-  " \u001b[32m✓\u001b[39m src/upload/client.test.ts \u001b[2m(12 tests)\u001b[22m",
-  " \u001b[31m✗\u001b[39m src/upload/retry.test.ts \u001b[2m(5 tests | 1 failed)\u001b[22m",
-  "",
-  " Tests  \u001b[31m1 failed\u001b[39m | \u001b[32m16 passed\u001b[39m (17)",
+  "\u001b[32m✓\u001b[39m client.test.ts \u001b[2m(12 tests)\u001b[22m",
+  "\u001b[31m✗\u001b[39m retry.test.ts \u001b[2m(5 tests, 1 failed)\u001b[22m",
+  "Tests \u001b[31m1 failed\u001b[39m, \u001b[32m16 passed\u001b[39m",
 ].join("\n");
 
 const rendererParts: ToolPart[] = [
@@ -132,6 +133,14 @@ const rendererParts: ToolPart[] = [
     input: { environment: "staging" },
   },
 ];
+
+const grepPart: ToolPart = {
+  type: "tool-Grep",
+  toolCallId: "grep-docs",
+  state: "output-available",
+  input: { pattern: "refreshToken", path: "src" },
+  output: { numFiles: 2, filenames: ["src/upload/client.ts", "src/auth/session.ts"] },
+};
 
 const bashRichPart: ToolPart = {
   type: "tool-Bash",
@@ -203,6 +212,12 @@ export function renderFamToolsPreview(previewId: string): ReactNode | undefined 
             <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
           ))}
         </Stack>
+      );
+    case "SearchTool/grep":
+      return (
+        <div className="w-full max-w-xl">
+          <SearchTool part={grepPart} defaultOpen />
+        </div>
       );
     case "BashTool/approval":
       return <BashTool part={bashApprovalPart} />;

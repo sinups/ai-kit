@@ -292,7 +292,7 @@
   --ae-bg-tertiary: var(--mantine-color-dark-6);
   --ae-muted: var(--mantine-color-dark-6);
   --ae-fg: var(--mantine-color-text);
-  --ae-fg-muted: #a3a3a3;
+  --ae-fg-muted: #a8a8a8;
   --ae-fg-subtle: #969696;
   --ae-border: var(--mantine-color-dark-5);
   --ae-danger: var(--mantine-color-red-text);
@@ -330,8 +330,8 @@
   --ae-diff-removed-bg: rgb(239, 68, 68, 0.15);
   --ae-diff-removed-border: rgb(239, 68, 68, 0.4);
   --ae-diff-removed-text: #fb9191;
-  --ae-diff-added-highlight: rgb(21, 128, 61, 0.25);
-  --ae-diff-removed-highlight: rgb(185, 28, 28, 0.35);
+  --ae-diff-added-highlight: rgb(0, 90, 37, 0.8);
+  --ae-diff-removed-highlight: rgb(130, 20, 20, 0.9);
   --ae-diff-added-line: rgb(74, 222, 128);
   --ae-diff-removed-line: rgb(248, 113, 113);
   --ae-shimmer-highlight: var(--mantine-color-white);
@@ -681,6 +681,8 @@
     --ae-row-selected-bg: rgb(255, 255, 255, 0.08);
     --ae-diff-added-bg: rgb(34, 197, 94, 0.08);
     --ae-diff-removed-bg: rgb(239, 68, 68, 0.08);
+    --ae-diff-added-highlight: rgb(21, 128, 61, 0.25);
+    --ae-diff-removed-highlight: rgb(185, 28, 28, 0.35);
     --ae-switch-track-bg: rgb(255, 255, 255, 0.16);
     --ae-switch-thumb-shadow: 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.4);
     --ae-kbd-shadow: inset 0 0 0 0.5px rgb(255, 255, 255, 0.12);

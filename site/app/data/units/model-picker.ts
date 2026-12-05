@@ -215,7 +215,9 @@ export const guides: UnitGuides = {
       "`footer` is `(model) => ReactNode` and is called for the row under the pointer or the focus; wrap numbers in `<b>` to make them stand out. Take latency and price from your own data, the kit has no such fields",
       '`settings` takes ready controls – Mantine `Switch` with `labelPosition="left"` so the whole row toggles, a compact `SegmentedControl`; keep their state in the host and send it with the next message',
       'Pass it to `leftActions` or `rightActions` of `InputBar`; the menu opens above the button by default, set `side="bottom"` when the picker sits at the top of the screen',
-      "Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`",
+      "Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`",
+      "`className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens",
+      "There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker",
     ],
   },
   ModeSelector: {
@@ -292,7 +294,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ModelPicker",
       description:
-        "A row can now carry a description, an icon and speed, quality and cost ratings (new optional fields of ModelOption), with column names above the list. New props: settings for controls under the list, footer for a line about the highlighted model, side, align, open, defaultOpen and onOpenChange. In the Modern look the button gets a letter tile, 13px text and a blue check next to the name. In both looks: the list is reachable from the keyboard (focus moves into the menu, arrows, Home and End walk the models, Tab stays inside); the button is named with the active model (Select model: Llama 3.3 70B) and the models are options of a listbox; the secondary text (button, versions, descriptions, column names, footer, ModelBadge) reaches 4.5:1 in both schemes, so it is darker in light and lighter in dark; long names are cut with an ellipsis and the menu never leaves the viewport; a long list scrolls; an empty list says No models available; touch targets are 40px; the chevron turns while the menu is open and the name fades in after a change",
+        "A row can now carry a description, an icon and speed, quality and cost ratings (new optional fields of ModelOption), with column names above the list. New props: settings for controls under the list, footer for a line about the highlighted model, side, align, open, defaultOpen and onOpenChange. In the Modern look the button gets a letter tile, 13px text and a blue check next to the name. In both looks: the list is reachable from the keyboard (focus moves into the menu, arrows, Home and End walk the models, Tab stays inside); the button is named with the active model (Select model: Llama 3.3 70B) and the models are options of a listbox; the secondary text (button, versions, descriptions, column names, footer, ModelBadge) reaches 4.5:1 in both schemes, so it is darker in light and lighter in dark; long names are cut with an ellipsis and the menu never leaves the viewport; a long list scrolls; an empty list says No models available; touch targets are 40px; the chevron turns while the menu is open and the name fades in after a change Hover and color changes of the button and the rows run on the kit curve instead of the browser ease.",
     },
     {
       name: "ModeSelector",

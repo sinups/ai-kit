@@ -41,10 +41,16 @@ export interface SearchGroupRichProps {
   onStepComplete: (id: string) => void;
   /** Results shown in the expandable panel */
   results?: SearchResult[];
+  /** Paths of matched files, listed after `results` in the expandable panel */
+  files?: string[];
   /** Initial expanded state of the results panel */
   defaultOpen?: boolean;
   /** Row label once the search has finished, `labels.found` by default */
   completeLabel?: string;
+  /** Icon before the row label */
+  icon?: React.ReactNode;
+  /** Muted text after the row label, such as the searched pattern */
+  detail?: string;
   /** Overrides of the default English labels */
   labels?: Partial<SearchToolLabels>;
   /** Class name added to the root element */
@@ -72,8 +78,11 @@ export function SearchGroupRich({
   stepStates,
   onStepComplete,
   results = [],
+  files = [],
   defaultOpen,
   completeLabel,
+  icon,
+  detail,
   labels: labelsProp,
   className,
   style,
@@ -83,7 +92,7 @@ export function SearchGroupRich({
   const anyAnimating = toolSteps.some((s) => stepStates[s.id] === 'animating');
   const searchQuery = toolSteps.find((s) => s.searchQuery)?.searchQuery ?? labels.unknownQuery;
   const totalResults = results.length;
-  const hasExpandableContent = totalResults > 0;
+  const hasExpandableContent = totalResults > 0 || files.length > 0;
 
   return (
     <>
@@ -99,6 +108,8 @@ export function SearchGroupRich({
         shimmerLabel={labels.searching}
         completeLabel={completeLabel ?? labels.found(totalResults)}
         isAnimating={anyAnimating}
+        icon={icon}
+        detail={detail}
         expandable={hasExpandableContent}
         defaultOpen={defaultOpen}
         className={className}
@@ -120,6 +131,16 @@ export function SearchGroupRich({
                   <span className={classes.meta}>{result.date || result.source}</span>
                 </div>
               ))}
+              {files.map((file) => (
+                <div key={file} className={classes.item}>
+                  <span className={classes.itemIcon} aria-hidden>
+                    <IconFileText size={16} />
+                  </span>
+                  <span className={classes.title} title={file}>
+                    {file}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -133,6 +154,8 @@ export interface SearchToolProps {
   part: ToolPart;
   /** Results override, `part.output.results` is used when omitted */
   results?: SearchResult[];
+  /** Matched file paths override, `part.output.filenames` of `tool-Grep` and `tool-Glob` is used when omitted */
+  files?: string[];
   /** Initial expanded state of the results panel */
   defaultOpen?: boolean;
   /** Overrides of the default English labels */
@@ -166,10 +189,19 @@ function normalizeResults(value: unknown): SearchResult[] | undefined {
   return parsed.length > 0 ? parsed : undefined;
 }
 
+function normalizeFiles(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  const files = [...new Set(value.filter((item): item is string => typeof item === 'string'))];
+  return files.length > 0 ? files : undefined;
+}
+
 /** Renders `tool-WebSearch` / `tool-Grep` / `tool-Glob` parts */
 export const SearchTool = memo(function SearchTool({
   part,
   results,
+  files,
   defaultOpen,
   labels,
   className,
@@ -186,6 +218,7 @@ export const SearchTool = memo(function SearchTool({
   const registryMeta =
     part.type === 'tool-Grep' || part.type === 'tool-Glob' ? toolRegistry[part.type] : undefined;
   const titleLabels = resolveToolTitleLabels(useChatLabels('toolTitles'));
+  const RegistryIcon = registryMeta?.icon;
 
   return (
     <SearchGroupRich
@@ -193,7 +226,10 @@ export const SearchTool = memo(function SearchTool({
       stepStates={stepStates}
       onStepComplete={noopComplete}
       results={results ?? normalizeResults(output?.results)}
+      files={files ?? (registryMeta ? normalizeFiles(output?.filenames) : undefined)}
       completeLabel={registryMeta?.title(part, titleLabels)}
+      icon={RegistryIcon ? <RegistryIcon className={classes.rowIcon} /> : undefined}
+      detail={registryMeta?.subtitle?.(part, titleLabels) || undefined}
       labels={labels}
       defaultOpen={defaultOpen}
       className={className}

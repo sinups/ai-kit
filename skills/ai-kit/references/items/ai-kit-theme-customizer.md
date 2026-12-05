@@ -96,6 +96,7 @@ const [settings, setSettings] = useState<AiKitThemeSettings>({ accent: "blue" })
 
 - Options wrap onto more lines in a narrow container
 - In the Modern look options are 28px pills with a hairline edge, the selected one is tinted, section labels are 13px regular and the title is 15px
+- On touch screens options grow to 40px and the Reset button keeps its size but answers taps across a 40px area
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

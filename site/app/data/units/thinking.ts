@@ -162,7 +162,8 @@ export const guides: UnitGuides = {
     notesForAi: [
       'The text is `part.input.thought` or a string `part.output`',
       'A thought restored from history has no live timing – put `startedAt` with `durationMs` or `endedAt` in `part.callProviderMetadata.custom` so the label shows the real duration',
-      'Use `expanded` with `onToggleExpand` to control it, or `defaultOpen` to start open',
+      'Use `expanded` with `onToggleExpand` to control it, or `defaultOpen` to start open. `onToggleExpand` gets no argument: negate your own state in it, `() => setOpen((open) => !open)`',
+      'Without any text yet the row is plain text, not a button; it becomes expandable once `input.thought` or a string `output` arrives',
       'Keep it open while the model thinks and close it shortly after it finishes, so the answer takes the focus',
       'Ask the model for short paragraphs separated by blank lines, each starting with a bold lead; each paragraph becomes a step',
       'Translate the closing line with `labels.finished`; it only shows in the modern look',

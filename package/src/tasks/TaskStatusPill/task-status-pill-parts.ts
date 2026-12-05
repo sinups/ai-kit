@@ -3,15 +3,18 @@ import type { BackgroundTaskLabels, BackgroundTaskSummary } from '../types';
 export type TaskStatusPillPartKind = 'running' | 'queued' | 'failed' | 'completed' | 'cancelled';
 
 export interface TaskStatusPillPart {
+  /** Status group the part counts */
   kind: TaskStatusPillPartKind;
+  /** Number of tasks in the group */
   count: number;
+  /** Word after the number, from the labels */
   label: string;
 }
 
 export interface TaskStatusPillLabels {
-  /** Name of the pill for screen readers, read before the counts */
+  /** Name of the pill for screen readers, read before the counts, `Background tasks` by default */
   pillName: string;
-  /** Word after the number of cancelled tasks, shown only when nothing else is left */
+  /** Word after the number of cancelled tasks, shown only when nothing else is left, `cancelled` by default */
   pillCancelled: string;
 }
 

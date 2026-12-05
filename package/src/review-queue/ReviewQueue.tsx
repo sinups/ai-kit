@@ -243,6 +243,7 @@ function FileSection({
             oldText={change.oldContent ?? ''}
             newText={change.newContent ?? ''}
             language={change.language}
+            startLine={change.startLine}
             highlighter={highlighter}
             wordHighlight
             className={classes.diff}
@@ -690,6 +691,7 @@ export const ReviewQueue = memo(function ReviewQueue({
           data={filterData}
           disabled={loading}
           className={classes.filters}
+          classNames={{ indicator: classes.filterIndicator, label: classes.filterItem }}
         />
       </div>
       <Divider />

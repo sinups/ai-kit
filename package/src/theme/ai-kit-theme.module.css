@@ -350,6 +350,10 @@
   font-weight: 500;
 }
 
+:global(.ae-kit) .navLink:where([data-active], [aria-current='page']) .navLinkDescription {
+  --description-opacity: 1;
+}
+
 :global(.ae-kit) .navLinkDescription {
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-nav-link-description-line-height);
@@ -407,6 +411,35 @@
   background-color: var(--ae-popover-bg);
 }
 
+@media (pointer: coarse) {
+  :global(.ae-look-modern) .modalInner:where(:not([data-full-screen] *)):where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  :global(.ae-look-modern) .modalInner:where(:not([data-full-screen] *)) > .modalContent:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+    flex-basis: 100%;
+    border-bottom: 0;
+    border-radius: var(--ae-dialog-radius) var(--ae-dialog-radius) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: ae-sheet-in 320ms var(--ae-ease);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ae-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+:global(.ae-look-modern) .anchor:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+  color: var(--ae-accent-text);
+}
+
 :global(.ae-kit) .modalTitle {
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
@@ -457,6 +490,49 @@
     --input-bd: transparent;
 
     box-shadow: 0 0 0 rem(1px) var(--ae-field-danger-edge);
+  }
+}
+
+:global(.ae-look-modern) .input:where([data-variant='well']):where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+  --input-bg: var(--ae-chip-bg);
+
+  box-shadow: none;
+
+  &:hover:not(:focus-within, [data-disabled]) {
+    box-shadow: none;
+  }
+
+  &:focus-within {
+    box-shadow: var(--ae-field-shadow-focus);
+  }
+}
+
+@media (pointer: coarse) {
+  :global(.ae-kit) .numberInput {
+    --ni-right-section-width-xs: rem(80px);
+    --ni-right-section-width-sm: rem(80px);
+    --ni-right-section-width-md: rem(80px);
+    --ni-right-section-width-lg: rem(80px);
+    --ni-right-section-width-xl: rem(80px);
+  }
+
+  :global(.ae-kit) .numberControls {
+    flex-direction: row;
+    max-width: none;
+    height: calc(max(var(--input-height), rem(40px)) - rem(2px));
+  }
+
+  :global(.ae-kit) .numberControl {
+    height: 100%;
+
+    &:first-of-type {
+      border-radius: 0;
+    }
+
+    &:last-of-type {
+      border-start-end-radius: var(--control-radius);
+      border-end-end-radius: var(--control-radius);
+    }
   }
 }
 

@@ -1,7 +1,7 @@
 export type ContextUsageLevel = 'normal' | 'warning' | 'danger';
 
 export function getUsageRatio(used: number, total: number): number {
-  if (!(total > 0)) {
+  if (!(total > 0) || !Number.isFinite(used)) {
     return 0;
   }
   return Math.min(1, Math.max(0, used / total));

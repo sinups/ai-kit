@@ -429,6 +429,12 @@ export const FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: 'number',
     description: 'Font weight of first- to third-level headings in the file content',
   },
+  'memory-file-detail-repeated-path-display': {
+    component: 'MemoryFileDetail',
+    kind: 'other',
+    description:
+      'Display of the path line when the path is just the file name already shown as the title, none to hide it',
+  },
   'status-panel-header-rule-display': {
     component: 'StatusPanel',
     kind: 'other',
@@ -448,6 +454,23 @@ export const FAM_SETTINGS_COMPONENT_TOKENS = {
     component: 'StatusPanel',
     kind: 'other',
     description: 'Style of the DataList line between two summary rows, solid to show it',
+  },
+  'status-panel-value-line-min-height': {
+    component: 'StatusPanel',
+    kind: 'length',
+    description:
+      'Minimum height of one line of a list value, such as a memory file, so its first line sits level with the label',
+  },
+  'status-panel-context-offset': {
+    component: 'StatusPanel',
+    kind: 'length',
+    description:
+      'Block margin of the context usage control, negative to keep its row as tall as the others',
+  },
+  'status-panel-context-offset-touch': {
+    component: 'StatusPanel',
+    kind: 'length',
+    description: 'Block margin of the context usage control on coarse pointers',
   },
   'status-panel-footer-min-height': {
     component: 'StatusPanel',
@@ -490,6 +513,26 @@ export const FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: 'number',
     description: 'Scale the button springs to after a press, 1 for a press without overshoot',
   },
+  'chat-launcher-press-scale': {
+    component: 'ChatLauncher',
+    kind: 'number',
+    description: 'Deepest scale of the button press that opens or closes the actions',
+  },
+  'chat-launcher-press-duration': {
+    component: 'ChatLauncher',
+    kind: 'duration',
+    description: 'Duration of the button press that opens or closes the actions',
+  },
+  'chat-launcher-active-scale': {
+    component: 'ChatLauncher',
+    kind: 'number',
+    description: 'Scale of the launcher button while it is held down',
+  },
+  'chat-launcher-fade-ease': {
+    component: 'ChatLauncher',
+    kind: 'other',
+    description: 'Timing function of the button background and the icon fade',
+  },
   'chat-launcher-title-line-height': {
     component: 'ChatLauncher',
     kind: 'length',
@@ -524,6 +567,10 @@ export const FAM_SETTINGS_TOKEN_FILES: AeComponentTokenFiles = {
   },
   ChatLauncher: {
     prefix: 'chat-launcher-',
-    files: ['launcher/ChatLauncher.module.css', 'launcher/ChatLauncher.tsx'],
+    files: [
+      'launcher/ChatLauncher.module.css',
+      'launcher/ChatLauncher.tsx',
+      'launcher/LauncherActions.module.css',
+    ],
   },
 };

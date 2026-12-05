@@ -42,6 +42,21 @@ describe('tasks/AgentMessage', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('reads the route as a sentence: sender, the word for "to", recipient', () => {
+    const { container, rerender } = render(<AgentMessage message={MESSAGE} />);
+    const route = () => container.querySelector('svg + span')?.parentElement?.textContent;
+    expect(route()).toMatch(/^\s*to\s*reviewer$/);
+    rerender(<AgentMessage message={MESSAGE} labels={{ messageTo: 'an' }} />);
+    expect(screen.getByText('an', { exact: false })).toBeInTheDocument();
+    rerender(
+      <AgentMessage
+        message={{ id: 'm2', from: { name: 'lead' }, summary: 'Wrap up' }}
+        labels={{ broadcast: 'all agents' }}
+      />
+    );
+    expect(route()).toMatch(/^\s*to\s*all agents$/);
+  });
+
   it('keeps the closed content out of reach and points the toggle at it', async () => {
     render(<AgentMessage message={MESSAGE} />);
     const toggle = screen.getByRole('button', { name: 'Show message' });

@@ -96,7 +96,7 @@ export type {
   ErrorMessageRetry,
   ErrorMessageLabels,
 } from './ErrorMessage/ErrorMessage';
-export { Markdown } from './Markdown/Markdown';
+export { Markdown, DEFAULT_MARKDOWN_LABELS } from './Markdown/Markdown';
 export { MarkdownLinksProvider } from './Markdown/markdown-links';
 export type {
   MarkdownLinks,
@@ -403,7 +403,7 @@ export type {
   ProgressTrackerStep,
 } from './onboarding/ProgressTracker/ProgressTracker';
 
-export { Wizard, DEFAULT_WIZARD_LABELS } from './primitives/Wizard/Wizard';
+export { Wizard, DEFAULT_WIZARD_LABELS, WIZARD_REVIEW_STEP_ID } from './primitives/Wizard/Wizard';
 export type { WizardProps, WizardLabels } from './primitives/Wizard/Wizard';
 export { WizardModal } from './primitives/Wizard/WizardModal';
 export {
@@ -1162,7 +1162,8 @@ export type {
   ToolUnavailableNoticeLabels,
   ToolUnavailableNoticeProps,
 } from './ChatNotices/ToolUnavailableNotice';
-export { formatAwayDuration, formatSpend } from './ChatNotices/chat-notices';
+export { formatAwayDuration, formatSpend, DEFAULT_AWAY_DURATION_UNITS } from './ChatNotices/chat-notices';
+export type { AwayDurationUnits } from './ChatNotices/chat-notices';
 export { ChatHeader, DEFAULT_CHAT_HEADER_LABELS } from './ChatHeader/ChatHeader';
 export type { ChatHeaderLabels, ChatHeaderProps } from './ChatHeader/ChatHeader';
 export {
@@ -1662,8 +1663,8 @@ export {
 } from './question/question-answer';
 export type { QuestionDraft, QuestionAnswerLabels } from './question/question-answer';
 export { OVERLAY_INNER_CLASS } from './styles/overlay';
-export { AgentMessage } from './tasks/AgentMessage/AgentMessage';
-export type { AgentMessageProps } from './tasks/AgentMessage/AgentMessage';
+export { AgentMessage, DEFAULT_AGENT_MESSAGE_LABELS } from './tasks/AgentMessage/AgentMessage';
+export type { AgentMessageProps, AgentMessageLabels } from './tasks/AgentMessage/AgentMessage';
 export { DEFAULT_SHELL_OUTPUT_LABELS, ShellOutput } from './tools/ShellOutput';
 export type { ShellOutputLabels, ShellOutputProps } from './tools/ShellOutput';
 export { getBashRunInfo } from './tools/bash-output';

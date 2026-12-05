@@ -158,6 +158,7 @@ export const guides: UnitGuides = {
       "`onSteer` is called with the task id and the text; the field shows only for running tasks of kind `agent`",
       "Showing another task resets the tab to `defaultTab` and clears the steer draft; a `key` is not needed",
       "Use `tab` and `onTabChange` to keep the open tab in your own state, for example in the URL",
+      "`labels` translates the words of the log; the log labels that take a number (`moreLines`, `showAll`, `exitCode`, `timeout`) and `showLess` go in `outputLabels`, typed as `ShellOutputLabels`",
       "Update `task` from real runner events (status, `lastActivity`, `output`, `tokens`); do not simulate progress with timers",
     ],
   },
@@ -174,6 +175,11 @@ export const changelog: UnitChangelog = {
       name: "ShellOutput",
       description:
         "Modern look: the log sits in an 8px well with a hairline edge. The loader of a live log stops under reduced motion. New prop: `withLiveIndicator` hides the loader and the running label when the parent already shows that the command runs. Tokens `--ae-shell-output-*`",
+    },
+    {
+      name: "TaskDetail",
+      description:
+        "New prop `outputLabels` passes the labels of the output log that take a number (`Show all 40 lines`, `+3 more lines`, `exit 1`, `timeout 2m`) and `showLess` to `ShellOutput`, so the log can be translated in full",
     },
   ],
   components: [],

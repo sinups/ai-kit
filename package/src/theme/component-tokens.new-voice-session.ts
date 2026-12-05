@@ -62,6 +62,18 @@ export const NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding of the header row of a voice session',
   },
+  'voice-session-header-height-coarse': {
+    component: 'VoiceSession',
+    kind: 'length',
+    description:
+      'Minimum height of the header row of a voice session on touch screens, room for the 40px target of the settings icon',
+  },
+  'voice-session-header-padding-coarse': {
+    component: 'VoiceSession',
+    kind: 'length',
+    description:
+      'Padding of the header row of a voice session on touch screens, room for the 40px target of the settings icon',
+  },
   'voice-session-header-font-size': {
     component: 'VoiceSession',
     kind: 'length',
@@ -153,6 +165,12 @@ export const NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Top offset of the budget badge next to the voice to voice number',
   },
+  'voice-session-legend-columns': {
+    component: 'VoiceSession',
+    kind: 'other',
+    description:
+      'CSS grid-template-columns of the latency legend of a voice session wider than 380px; equal columns put each value at the end of its column',
+  },
   'voice-session-legend-gap': {
     component: 'VoiceSession',
     kind: 'length',
@@ -177,6 +195,12 @@ export const NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     component: 'VoiceSession',
     kind: 'color',
     description: 'Text color of a finished pause label on the lanes of a voice session',
+  },
+  'voice-session-stat-color': {
+    component: 'VoiceSession',
+    kind: 'color',
+    description:
+      'Text color of the call time, turns and P50 chips in the footer of a voice session',
   },
   'voice-session-legend-offset': {
     component: 'VoiceSession',

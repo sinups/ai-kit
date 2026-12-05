@@ -124,6 +124,7 @@ One memory file on its own: file name, scope badge, path, relative update time a
 
 - Long paths wrap instead of overflowing and the editor grows with its content; a long file name wraps in the Default look and stays on one line with an ellipsis in the Modern look, with the full name in its `title`
 - In the Modern look the file icon sits in a small framed tile beside a 15px title, the pane has more padding, and headings in the file content are 13px semibold so they never outweigh the 15px file title
+- When the path is only the file name, as with a project `AGENTS.md`, the Modern look hides the path line instead of repeating the title; the Default look keeps it
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

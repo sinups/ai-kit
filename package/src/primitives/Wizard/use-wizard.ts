@@ -46,8 +46,11 @@ export interface UseWizardReturn<V> {
   activeStep: WizardStep<V> | undefined;
   /** Index of the active step among visible steps */
   activeIndex: number;
+  /** Current values of the whole wizard */
   values: V;
+  /** Sets one value and clears its error */
   setValue: <K extends keyof V>(key: K, value: V[K]) => void;
+  /** Merges a partial patch into the values and clears the errors of its keys */
   setValues: (patch: Partial<V>) => void;
   /** Errors of the last failed validation */
   errors: WizardErrors;
@@ -55,7 +58,9 @@ export interface UseWizardReturn<V> {
   completedStepIds: string[];
   /** Ids of optional steps skipped without validation */
   skippedStepIds: string[];
+  /** Whether the active step is the first visible one */
   isFirst: boolean;
+  /** Whether the active step is the last visible one */
   isLast: boolean;
   /** True while an async `validate` is running */
   isSubmitting: boolean;
@@ -67,9 +72,11 @@ export interface UseWizardReturn<V> {
   nonLinear: boolean;
   /** Moves past an optional step without validation, resolves to `complete` on the last step */
   skip: () => WizardNextResult;
+  /** Moves to the previous visible step without validation */
   back: () => void;
   /** Moves to a visited step, returns false when the step cannot be reached */
   goTo: (stepId: string) => boolean;
+  /** Whether `goTo` would move to the step now: a step before the active one, a step after completed ones, or any step when `nonLinear` */
   canGoTo: (stepId: string) => boolean;
   /** Returns to the first step with the initial values and clears progress and errors */
   reset: () => void;

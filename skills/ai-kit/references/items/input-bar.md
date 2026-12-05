@@ -331,31 +331,31 @@ const completions: CompletionSource[] = [
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| onSend (required) | `(message: { role: 'user'; content: string }) => void` |  |  |
-| status (required) | `ChatStatus` |  |  |
-| onStop (required) | `() => void` |  |  |
-| placeholder | `string` |  |  |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| onSend (required) | `(message: { role: 'user'; content: string }) => void` |  | Called on Enter or Send with the trimmed text, collapsed pastes expanded; not called for an empty or whitespace-only field |
+| status (required) | `ChatStatus` |  | Chat status from `useChat()`: `submitted` and `streaming` turn Send into Stop, `ready` and `error` allow sending |
+| onStop (required) | `() => void` |  | Called by Stop while `status` is `submitted` or `streaming` |
+| placeholder | `string` |  | Placeholder of the empty field, `Send a message...` by default; names the field when `labels.message` is empty |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
 | contentWidth | `ContentWidth` |  | Max width of the composer: a number in px or any CSS width, `420px` by default. Pass `'100%'` for a full-width chat |
 | onAttach | `() => void` |  | Renders the attach button when provided |
-| attachedImages | `AttachedImage[]` | `[]` |  |
-| attachedFiles | `AttachedFile[]` | `[]` |  |
-| onRemoveImage | `(id: string) => void` |  |  |
-| onRemoveFile | `(id: string) => void` |  |  |
+| attachedImages | `AttachedImage[]` | `[]` | Staged images shown as chips above the text; the host owns them and their upload `status` |
+| attachedFiles | `AttachedFile[]` | `[]` | Staged files shown as chips above the text; the host owns them and their upload `status` |
+| onRemoveImage | `(id: string) => void` |  | Renders a remove button on every staged image |
+| onRemoveFile | `(id: string) => void` |  | Renders a remove button on every staged file |
 | onCancelFile | `(id: string) => void` |  | Stops the upload of a staged image or file |
 | onRetryFile | `(id: string) => void` |  | Starts a failed upload of a staged image or file again |
 | blockSendWhileUploading | `boolean` | `true` | Keeps Send off while an attachment has `status: 'uploading'`, `true` by default |
-| onPaste | `(e: React.ClipboardEvent) => void` |  |  |
+| onPaste | `(e: React.ClipboardEvent) => void` |  | Called on every paste into the field, before a long paste is collapsed into a chip; read files from `clipboardData` here |
 | contextItems | `InputContextItem[]` | `[]` | Context chips above the text, for example the open document; the host keeps `removed` |
 | onRemoveContext | `(id: string) => void` |  | Renders a remove button on every context chip |
 | onRestoreContext | `(id: string) => void` |  | Shows removed context items as a line that brings them back |
 | isDragOver | `boolean` |  | Highlights the field border while files are dragged over it |
 | enableImagePreview | `boolean` | `true` | Opens a staged image attachment in a fullscreen lightbox on click, `true` by default |
 | value | `string` |  | Controlled input value |
-| onChange | `(value: string) => void` |  |  |
-| disabled | `boolean` |  |  |
-| autoFocus | `boolean` |  |  |
+| onChange | `(value: string) => void` |  | Called with the new text on every change, and with `''` after a send; required with `value` |
+| disabled | `boolean` |  | Turns off the field, the attach button and Send; Stop stays available while the agent answers |
+| autoFocus | `boolean` |  | Focuses the field on mount |
 | suggestions | `InputSuggestions` | `[]` | Suggestion pills rendered above the field, never below it |
 | typingAnimation | `{ text: string; duration: number; image?: string; isActive: boolean; onComplete: () => void; }` |  | Simulated typing shown in place of the textarea, for demos |
 | infoBar | `{ title?: string; description?: string; onClose?: () => void; position?: 'top' \| 'bottom'; action?: { label: string; onClick: () => void; }; }` |  | Dismissible message strip above or below the field |
@@ -391,7 +391,7 @@ const completions: CompletionSource[] = [
 ### Accessibility
 
 - The field is named by `labels.message` when it is set, and by its placeholder otherwise
-- The send button is a real button whose `aria-label` follows the state – `labels.send`, `labels.stop` or `labels.waitForUploads`; with nothing to send it is `aria-disabled` and stays in the Tab order
+- The send button is a real button whose `aria-label` follows the state – `labels.send`, `labels.stop` or `labels.waitForUploads`; with nothing to send it is `aria-disabled` and stays in the Tab order. The button of a folded line follows the same names; with text it is `aria-disabled` while files upload, and on an empty line it focuses the field
 - With `completions` the field carries `aria-haspopup="listbox"`, `aria-expanded`, `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`, so the highlighted item is read while focus stays in the text; keys pressed during IME composition are ignored
 - Queued messages are a list named by `labels.queued`; their number is announced through a polite live region with `labels.queuedCount`. Removing one never drops focus on the page
 - `disabled` turns off the field, the attach button and Send; Stop stays available while the agent answers
@@ -417,7 +417,8 @@ const completions: CompletionSource[] = [
 
 ### Notes for AI
 
-- Pass `status` from `useChat()` and wire `onStop`; `onSend` receives `{ role: 'user', content }` with collapsed pastes already expanded
+- Pass `status` from `useChat()` and wire `onStop`; `onSend` receives `{ role: 'user', content }` with collapsed pastes already expanded and the text trimmed; an empty or whitespace-only field is never sent, so staged attachments alone do not send – read them from your own state in `onSend`
+- In controlled mode pass both `value` and `onChange`: the composer clears itself by calling `onChange('')` after a send
 - The host owns uploads: give `attachedImages`/`attachedFiles` a `status` of `uploading`, `done` or `error`; Send stays off while one uploads unless `blockSendWhileUploading` is `false`
 - For a queue keep the messages in state: append in `onQueue`, pass them as `queuedMessages`, drop one in `onRemoveQueued`, and send the first when the response finishes
 - `history` is oldest first; without `onHistorySearch` the built-in `PromptHistorySearch` dialog is used

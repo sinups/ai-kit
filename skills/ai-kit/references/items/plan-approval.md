@@ -125,7 +125,7 @@ Review a plan before the agent starts working, for example after plan mode. `pla
 | approveOptions | `PlanApproveOption[]` |  | Approval modes such as auto-accept edits; the approve button uses the first one and a menu offers all of them |
 | onApproveWithEdits | `(edits: string) => void \| Promise<void>` |  | Adds "Approve with edits", called with the trimmed edits |
 | onReject | `(feedback: string) => void \| Promise<void>` |  | Adds "Reject with feedback", called with the trimmed feedback |
-| decision | `PlanDecision \| null` |  | Decision already made, renders the final state instead of the actions |
+| decision | `PlanDecision \| null` |  | Decision already made, renders the final state instead of the actions. Controlled when set: `null` keeps the actions and the host owns the state; leave it unset and the card keeps the decision it reached itself |
 | collapsedLines | `number` | `8` | Number of lines the plan is collapsed to, `8` by default |
 | labels | `Partial<PlanApprovalLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |

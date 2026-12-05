@@ -129,6 +129,17 @@ export const NEW_RECAP_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the recap heading, While you were away',
   },
+  'run-recap-tile-resolved-bg': {
+    component: 'RunRecap',
+    kind: 'color',
+    description:
+      'Background of the mark tile of a card the user has approved or retried, behind the green check',
+  },
+  'run-recap-tile-resolved-shadow': {
+    component: 'RunRecap',
+    kind: 'shadow',
+    description: 'Shadow of the mark tile of a card the user has approved or retried',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const NEW_RECAP_TOKEN_FILES: AeComponentTokenFiles = {

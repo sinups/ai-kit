@@ -35,6 +35,8 @@ export interface DiffViewProps {
   wordHighlight?: boolean;
   /** Wraps long lines instead of scrolling horizontally, `false` by default */
   wrapLines?: boolean;
+  /** Number of the first line of both texts, for a hunk cut from a longer file, `1` by default */
+  startLine?: number;
   /** Colors the code with this highlighter, plain text when omitted */
   highlighter?: SyntaxHighlighter;
   /** Language passed to `highlighter`, for example `ts` */
@@ -268,6 +270,7 @@ export function DiffView({
   newText,
   wordHighlight = false,
   wrapLines = false,
+  startLine = 1,
   highlighter,
   language,
   labels: labelsProp,
@@ -283,7 +286,10 @@ export function DiffView({
   );
   const { lines: oldLines } = useHighlightedLines(oldCode, language, highlighter);
   const { lines: newLines } = useHighlightedLines(newCode, language, highlighter);
-  const digits = String(rows.reduce((max, row) => (row.number > max ? row.number : max), 1)).length;
+  const lineOffset = Number.isFinite(startLine) ? Math.trunc(startLine) - 1 : 0;
+  const digits = String(
+    rows.reduce((max, row) => (row.number > max ? row.number : max), 1) + lineOffset
+  ).length;
   const rootRef = useRef<HTMLDivElement>(null);
   const { scrollable, onScroll } = useHorizontalScroll(rootRef);
   const isEmpty = rows.length === 0;
@@ -305,7 +311,7 @@ export function DiffView({
         {isUnchanged && <VisuallyHidden>{labels.noChanges}</VisuallyHidden>}
         {rows.map((row, index) => (
           <div key={index} className={classes.line} data-type={row.type}>
-            <span className={classes.number}>{row.number}</span>
+            <span className={classes.number}>{row.number + lineOffset}</span>
             <span className={classes.content}>
               {row.type !== 'context' && (
                 <span className={classes.announce}>

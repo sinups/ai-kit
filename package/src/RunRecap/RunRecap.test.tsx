@@ -183,7 +183,13 @@ describe('RunRecap', () => {
     const refund = card('Refund $240 to Acme Corp');
     expect(refund).toHaveAttribute('data-status', 'resolved');
     expect(refund).toHaveTextContent('Approved');
-    expect(screen.getByRole('button', { name: 'Undo: Refund $240 to Acme Corp' })).toHaveFocus();
+    const undo = screen.getByRole('button', { name: 'Undo: Refund $240 to Acme Corp' });
+    expect(undo).toHaveFocus();
+    expect(undo).toHaveAttribute('data-variant', 'default');
+    expect(screen.getByRole('button', { name: 'Undo: Triaged new issues' })).toHaveAttribute(
+      'data-variant',
+      'subtle'
+    );
     expect(screen.getByRole('status')).toHaveTextContent('Approved: Refund $240 to Acme Corp');
     expect(summary()).toHaveTextContent('4done');
     expect(summary()).toHaveTextContent('1needs you');

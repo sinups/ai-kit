@@ -45,7 +45,7 @@ export const NEW_PROMPTS_COMPONENT_TOKENS = {
   ),
   'prompt-library-tag-tint': token(
     'other',
-    'Share of the category colour in a tag, from 0% (neutral tag) to 100%; a template with its own tone always gets 100%'
+    'Share of the category colour in a tag, from 0% (the neutral Badge of the theme) to 100%; a template with its own tone always gets 100%'
   ),
   'prompt-library-panel-padding': token('length', 'Padding of the chosen template'),
   'prompt-library-sentence-gap': token(
@@ -63,6 +63,22 @@ export const NEW_PROMPTS_COMPONENT_TOKENS = {
     'color',
     'Background of the variable field being typed in'
   ),
+  'prompt-library-field-touch-scale': token(
+    'other',
+    'Font size of the sentence divided by 16px: on touch screens a variable field types at 16px, so the page does not zoom on focus, and is drawn at this scale to match the sentence'
+  ),
+  'prompt-library-use-disabled-bg': token(
+    'color',
+    'Background of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme'
+  ),
+  'prompt-library-use-disabled-color': token(
+    'color',
+    'Text color of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme'
+  ),
+  'prompt-library-use-disabled-opacity': token(
+    'other',
+    'Opacity of Use prompt while variables are missing; 0.6 like every disabled Button of the theme'
+  ),
   'prompt-library-meter-display': token(
     'other',
     'Display of the squares before "N of M filled"; `none` leaves only the words'
@@ -70,6 +86,10 @@ export const NEW_PROMPTS_COMPONENT_TOKENS = {
   'prompt-library-preview-bg': token('color', 'Background of the assembled prompt'),
   'prompt-library-preview-edge': token('shadow', 'Inner edge of the assembled prompt'),
   'prompt-library-preview-radius': token('length', 'Corner radius of the assembled prompt'),
+  'prompt-library-preview-color': token(
+    'color',
+    'Text color of the assembled prompt around the filled values and the missing ones'
+  ),
   'prompt-library-hole-color': token(
     'color',
     'Text color of a missing variable in the assembled prompt'

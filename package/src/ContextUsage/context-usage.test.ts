@@ -6,6 +6,8 @@ describe('ContextUsage/context-usage', () => {
     expect(getUsageRatio(300, 200)).toBe(1);
     expect(getUsageRatio(-1, 200)).toBe(0);
     expect(getUsageRatio(10, 0)).toBe(0);
+    expect(getUsageRatio(Number.NaN, 200)).toBe(0);
+    expect(getUsageRatio(10, Number.POSITIVE_INFINITY)).toBe(0);
   });
 
   it('picks the level by thresholds', () => {

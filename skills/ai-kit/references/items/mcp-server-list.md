@@ -80,7 +80,7 @@ export function Example({
 
 ### Notes
 
-List configured MCP servers: the transport icon, the name, a status badge, the command or URL in one line, and the tool count. A server is an `McpServer`: `id`, `name`, `transport` (`stdio`, `http` or `sse`), `status` (`connected`, `connecting`, `disconnected`, `error`, `needs-auth` or `disabled`), optional `scope` (`project`, `local` or `user`), `command` with `args` or `url`, `error`, and `tools` or `toolCount`. A failed server shows its `error` instead of the address; the full text stays in the `title` of the line. Search matches the name, command and URL; the filter narrows by connected, needs attention, disabled or scope. Both keep their own state, or become controlled with `query` / `onQueryChange` and `filter` / `onFilterChange`; `withSearch={false}` and `withFilter={false}` hide them. Servers are grouped by scope when they use more than one. The actions menu follows the status: Authenticate for `needs-auth`, Enable for `disabled`, Reconnect and Disable otherwise, and Remove asks for confirmation. Every action is an `McpServerAction`, `(server) => void | Promise<void>`: return the promise and the other actions of that server wait for it, and a rejection shows in an alert above the list. `withSummary` adds a line under the list with the number of connected servers. `getRowProps` adds your own attributes to every row, and the kit marks its parts with stable names: `data-part='row'`, `'icon-tile'`, `'tools'`, `'actions'`, `'summary'`, and `data-part='action' data-action='remove'` on the menu items. Handles loading, error, empty and no results states.
+List configured MCP servers: the transport icon, the name, a status badge, the command or URL in one line, and the tool count. A server is an `McpServer`: `id`, `name`, `transport` (`stdio`, `http` or `sse`), `status` (`connected`, `connecting`, `disconnected`, `error`, `needs-auth` or `disabled`), optional `scope` (`project`, `local` or `user`), `command` with `args` or `url`, `error`, and `tools` or `toolCount`. A failed server shows its `error` instead of the address; the full text stays in the `title` of the line. Search matches the name, command and URL; the filter narrows by connected, needs attention, disabled or scope. Both keep their own state, or become controlled with `query` / `onQueryChange` and `filter` / `onFilterChange`; `withSearch={false}` and `withFilter={false}` hide them. Servers are grouped by scope when they use more than one. The actions menu follows the status: Authenticate for `needs-auth`, Enable for `disabled`, Reconnect and Disable otherwise, and Remove asks for confirmation. Every action is an `McpServerAction`, `(server) => void | Promise<void>`: return the promise and the other actions of that server wait for it, and a rejection shows in an alert above the list. `withSummary` adds a line under the list with the number of connected servers. `getRowProps` adds your own attributes to every row, and the kit marks its parts with stable names: `data-part='row'`, `'icon-tile'`, `'tools'`, `'actions'`, `'summary'`, and `data-part='action' data-action='remove'` on the menu items. Handles loading, error, empty and no results states. `labels` (`McpServerListLabels`, defaults in `DEFAULT_MCP_SERVER_LIST_LABELS`) translates every word; `status` and `scope` are whole records, so pass all their keys when you override them.
 
 ### Examples
 
@@ -169,8 +169,8 @@ List configured MCP servers: the transport icon, the name, a status badge, the c
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | servers (required) | `McpServer[]` |  | Configured servers |
-| selectedId | `string \| null` |  | Id of the highlighted server |
-| onSelect | `(server: McpServer) => void` |  | Called when a server row is clicked |
+| selectedId | `string \| null` |  | Id of the selected server, controlled; keep it in state and set it in `onSelect` |
+| onSelect | `(server: McpServer) => void` |  | Called when a server row is clicked or chosen with Enter or Space |
 | loading | `boolean` |  | Shows skeleton rows |
 | error | `React.ReactNode` |  | Error message shown instead of the list |
 | onRetry | `() => void` |  | Called by the retry button of the error alert |
@@ -211,7 +211,7 @@ List configured MCP servers: the transport icon, the name, a status badge, the c
 - The actions button is named with the server: `Server actions: git`. Only the button of the current row is in the Tab order
 - A rejected action shows in an `Alert` above the list with a named Dismiss button; Remove asks in a dialog that names the server
 - The no results text is a `status` and repeats the query, so a search with no hits is announced
-- A name or second line cut by width keeps its full text in the `title` attribute
+- The second line cut by width keeps its full command, URL or error in the `title` attribute; the name is cut without a tooltip, so keep the full name in `McpServerDetail`
 - On touch screens rows are at least 40 px high and the actions button takes a 40 px target
 
 ### Motion

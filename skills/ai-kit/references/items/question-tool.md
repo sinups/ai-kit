@@ -266,17 +266,17 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| part (required) | `QuestionToolPart` |  |  |
-| chatStatus | `string` |  |  |
+| part (required) | `QuestionToolPart` |  | The question tool part, for example `tool-Question`: `input.questions` to ask and, once answered, `output.answer` or `output.answers` |
+| chatStatus | `string` |  | Accepted for symmetry with the other tool cards; it changes nothing |
 | labels | `Partial<QuestionToolLabels>` |  | Overrides of the default English labels |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 
 - Tab: Moves through the options, the text fields and the Skip and Send buttons
 - Enter / Space: Picks or toggles the focused option, or presses the focused button
-- A / B / C: With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer
+- A / B / C: With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer. Only the first 26 options get a letter; later ones are numbered and have no shortcut
 - ↑ / ↓: Move focus between the lettered options and the custom answer
 - Home / End: Move focus to the first or the last lettered option
 - Enter: In the custom answer: sends the answer when it is valid
@@ -316,6 +316,7 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 - Do not pass `questionIndex`, `onPreviousQuestion` and `onNextQuestion` unless the host must own the position: the card moves through the questions by itself
 - For a reloaded transcript put every answer in `part.output.answers` (keyed by the 1-based question number) so the card shows each question with its answer; `part.output.answer` holds a single answer
 - Mark at most one option per question with `recommended`, and keep `description` to one short line
+- Keep a choice to a handful of options; past 26 the keys turn into numbers without a letter shortcut, so a long list belongs in a `text` question or a picker of your own
 - Use `control: 'checkbox'` when people expect boxes; the lettered rows are the default and are the ones with letter shortcuts
 - `chatStatus` is accepted for symmetry with the other tool cards and changes nothing; there is no sending or error state, so show a failed tool result with `ErrorMessage` under the card
 - Translate with `labels`: `pending`, `skipped`, `answered`, `summary`, `announceAnswer`, `steps`, `step`, `reviewTitle`, `reviewSubmit`, `reviewEdit`, `header` and `prompt`

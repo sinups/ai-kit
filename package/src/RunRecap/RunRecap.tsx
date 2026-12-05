@@ -207,7 +207,7 @@ function RecapCard({
       data-status={status}
       data-hot={hot || undefined}
       style={delay ? ({ '--_delay': delay } as React.CSSProperties) : undefined}
-      onPointerEnter={() => onHot(true)}
+      onPointerEnter={(enter: React.PointerEvent) => enter.pointerType !== 'touch' && onHot(true)}
       onPointerLeave={() => onHot(false)}
       onFocus={() => onHot(true)}
       onBlur={(blur: React.FocusEvent<HTMLLIElement>) => {
@@ -282,8 +282,8 @@ function RecapCard({
         {resolved && onUndo && (
           <Button
             size="xs"
-            variant="subtle"
-            color="gray"
+            variant={event.kind === 'done' ? 'subtle' : 'default'}
+            color={event.kind === 'done' ? 'gray' : undefined}
             className={classes.button}
             data-part="undo"
             loading={busy === 'undo'}

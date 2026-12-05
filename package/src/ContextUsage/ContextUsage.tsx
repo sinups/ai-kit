@@ -35,8 +35,11 @@ import {
 import classes from './ContextUsage.module.css';
 
 export type ContextUsageSegment = {
+  /** Name of the part, for example `System prompt` */
   label: string;
+  /** Tokens the part takes */
   value: number;
+  /** Mantine color of the part in the ring and the list, one of five kit colors by position by default */
   color?: MantineColor;
 };
 

@@ -149,19 +149,19 @@ Show token and cost usage for a day, week or month: period totals, usage split b
 | --- | --- | --- | --- |
 | period (required) | `UsagePeriod` |  | Selected period |
 | onPeriodChange | `(period: UsagePeriod) => void` |  | Called with the picked period; the period switch is hidden when omitted |
-| periods | `UsagePeriod[]` | `["day", "week", "month"]` | Periods offered by the switch, `day`, `week`, `month` by default |
+| periods | `UsagePeriod[]` | `['day', 'week', 'month']` | Periods offered by the switch, `day`, `week`, `month` by default |
 | summary | `UsageSummary` |  | Totals of the period |
 | limits | `UsageLimit[]` | `[]` | Plan limits with their progress; a limit of `Infinity` has no end |
 | models | `ModelUsage[]` | `[]` | Usage split by model |
 | daily | `DailyUsage[]` | `[]` | Usage per day |
 | warnAt | `number` | `0.75` | Ratio of a limit at which it is marked as approaching its end, `0.75` by default |
 | dangerAt | `number` | `0.9` | Ratio of a limit at which it is marked as close to its end, `0.9` by default |
-| currency | `string` | `"USD"` | Currency of all costs, `USD` by default |
+| currency | `string` | `'USD'` | Currency of all costs, `USD` by default |
 | loading | `boolean` | `false` | Shows skeletons instead of data |
 | error | `React.ReactNode` |  | Error message shown instead of data |
 | onRetry | `() => void` |  | Called by the retry button of the error alert |
 | now | `Date` |  | Time used to compute reset countdowns, the current time by default |
-| locale | `string` | `"en-US"` | Locale of numbers, costs, dates and durations, `en-US` by default |
+| locale | `string` | `'en-US'` | Locale of numbers, costs, dates and durations, `en-US` by default |
 | withTitle | `boolean` | `true` | Shows the heading, `true` by default |
 | action | `React.ReactNode` |  | One action under the data, for example an upgrade button; adds a footer with what is left of the tightest limit |
 | withSurface | `boolean` | `true` | Draws the surface the look gives the panel, `true` by default; pass `false` inside another card |

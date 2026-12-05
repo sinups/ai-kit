@@ -41,6 +41,7 @@ export type ContextSuggestionSeverity = 'info' | 'warning' | 'critical';
 export interface ContextSuggestion {
   /** Stable id, the title is used when omitted */
   id?: string;
+  /** `critical` comes first and reads in red, `warning` in yellow, `info` stays neutral */
   severity: ContextSuggestionSeverity;
   /** What to do, for example `Disable 3 unused MCP servers` */
   title: string;
@@ -48,7 +49,7 @@ export interface ContextSuggestion {
   description?: string;
   /** Tokens the suggestion frees */
   savings?: number;
-  /** Button that applies the suggestion */
+  /** Button that applies the suggestion: its text and the handler that frees the space */
   action?: { label: string; onClick: () => void };
 }
 

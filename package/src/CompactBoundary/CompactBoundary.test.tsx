@@ -18,6 +18,15 @@ describe('CompactBoundary/CompactBoundary', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('leaves out token sizes that are not finite numbers instead of printing NaN', () => {
+    const { container, rerender } = render(<CompactBoundary tokensAfter={Number.NaN} />);
+    expect(boundaryText(container)).toBe('History summarized');
+    rerender(<CompactBoundary tokensBefore={Number.NaN} tokensAfter={12_300} />);
+    expect(boundaryText(container)).toBe('History summarized · 12.3k tokens');
+    rerender(<CompactBoundary tokensBefore={182_400} tokensAfter={Number.POSITIVE_INFINITY} />);
+    expect(boundaryText(container)).toBe('History summarized');
+  });
+
   it('keeps the token change out of the truncated label', () => {
     render(
       <CompactBoundary

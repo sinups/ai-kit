@@ -1,5 +1,14 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ActionIcon, Badge, Box, Button, Progress, Tooltip, UnstyledButton } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Button,
+  Progress,
+  Tooltip,
+  UnstyledButton,
+  VisuallyHidden,
+} from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
 import { IconArrowRight, IconChevronRight, IconX } from '@tabler/icons-react';
 import { Unfold } from '../primitives/Unfold/Unfold';
@@ -17,6 +26,7 @@ import {
   sortSuggestions,
   type ContextBreakdownGroup,
   type ContextSuggestion,
+  type ContextSuggestionSeverity,
 } from './context-breakdown';
 import { formatPercent, getUsageLevel, getUsageRatio } from './context-usage';
 import classes from './ContextBreakdown.module.css';
@@ -44,6 +54,8 @@ export interface ContextBreakdownLabels {
   removeItem: string;
   /** Shown instead of the rows when `groups` is empty */
   empty: string;
+  /** Read before the title of a suggestion, since its dot carries the severity only by color */
+  severity: Record<ContextSuggestionSeverity, string>;
 }
 
 export interface ContextBreakdownAction {
@@ -104,6 +116,7 @@ export const DEFAULT_CONTEXT_BREAKDOWN_LABELS: ContextBreakdownLabels = {
   saved: 'Saved {tokens} tokens',
   removeItem: 'Remove {label}',
   empty: 'Nothing in the context yet',
+  severity: { info: 'Info', warning: 'Warning', critical: 'Critical' },
 };
 
 const CELLS = 216;
@@ -487,6 +500,7 @@ export const ContextBreakdown = memo(function ContextBreakdown({
             >
               <div className={classes.suggestionText}>
                 <span className={classes.severity} aria-hidden />
+                <VisuallyHidden>{`${labels.severity[suggestion.severity]}: `}</VisuallyHidden>
                 <span className={classes.suggestionTitle}>{suggestion.title}</span>
                 {suggestion.description && variant === 'full' && (
                   <span className={classes.description}> {suggestion.description}</span>

@@ -286,6 +286,30 @@ describe('question/QuestionPrompt keyboard and names', () => {
     expect(screen.getByRole('textbox', { name: 'Your own answer' })).toHaveFocus();
   });
 
+  it('numbers the options past Z and picks none of them with a symbol key', async () => {
+    const many: QuestionConfig = {
+      kind: 'single',
+      title: 'Pick a region',
+      options: Array.from({ length: 28 }, (_, idx) => ({ id: `r${idx}`, label: `Region ${idx}` })),
+    };
+    render(<QuestionPrompt questions={[many]} onSubmit={() => {}} />);
+
+    const last = screen.getByRole('button', { name: /Region 27/ });
+    expect(last).toHaveTextContent('28');
+    expect(last).not.toHaveAttribute('aria-keyshortcuts');
+    expect(screen.getByRole('button', { name: /Region 25/ })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Z'
+    );
+
+    screen.getByRole('button', { name: /Region 0/ }).focus();
+    await userEvent.keyboard('[[');
+    expect(screen.getByRole('button', { name: /Region 26/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+  });
+
   it('moves focus through the options with the arrow keys, Home and End', async () => {
     render(<QuestionPrompt questions={[CUSTOM]} onSubmit={() => {}} />);
     const first = screen.getByRole('button', { name: /PostgreSQL/ });

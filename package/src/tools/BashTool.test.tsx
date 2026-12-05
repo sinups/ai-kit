@@ -200,4 +200,46 @@ describe('tools/BashTool', () => {
     expect(screen.getByRole('button', { name: 'Run' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skip' })).toBeInTheDocument();
   });
+
+  it('marks plain output that is cut at its maximum height', () => {
+    const scrollHeight = jest
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.textContent?.startsWith('line') ? 200 : 0;
+      });
+    const clientHeight = jest
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.textContent?.startsWith('line') ? 80 : 0;
+      });
+    render(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-long',
+          state: 'output-available',
+          input: { command: 'seq 20' },
+          output: { stdout: Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n') },
+        }}
+      />
+    );
+    expect(screen.getByText(/line 0/)).toHaveAttribute('data-clipped', 'true');
+    scrollHeight.mockRestore();
+    clientHeight.mockRestore();
+  });
+
+  it('leaves short plain output unmarked', () => {
+    render(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-short',
+          state: 'output-available',
+          input: { command: 'pwd' },
+          output: { stdout: '/repo' },
+        }}
+      />
+    );
+    expect(screen.getByText('/repo')).not.toHaveAttribute('data-clipped');
+  });
 });

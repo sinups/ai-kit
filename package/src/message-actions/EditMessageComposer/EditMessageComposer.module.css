@@ -19,6 +19,26 @@
   }
 }
 
+.keys {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ae-edit-message-composer-hint-gap, var(--mantine-spacing-sm));
+  min-width: 0;
+  height: var(--ae-edit-message-composer-hint-height, rem(22px));
+  overflow: hidden;
+}
+
+.keys .key {
+  flex: none;
+  height: var(--ae-edit-message-composer-hint-height, rem(22px));
+}
+
+.keyLabel {
+  color: var(--ae-fg-muted);
+}
+
 @media (forced-colors: active) {
   :global(.ae-kit) .root.root[data-with-border] {
     border-color: CanvasText;
@@ -32,4 +52,6 @@
   --ae-edit-message-composer-bg: var(--ae-tool-bg);
   --ae-edit-message-composer-shadow: var(--ae-card-shadow);
   --ae-edit-message-composer-action-height: var(--ae-control-height-sm);
+  --ae-edit-message-composer-hint-height: var(--ae-control-height-sm);
+  --ae-edit-message-composer-hint-gap: rem(10px);
 }

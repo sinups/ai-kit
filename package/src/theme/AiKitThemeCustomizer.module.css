@@ -34,7 +34,7 @@
   }
 }
 
-:global(.ae-kit) .option[data-variant] {
+:global(.ae-kit) .root .option {
   box-shadow: var(--ae-theme-customizer-option-shadow, none);
 }
 

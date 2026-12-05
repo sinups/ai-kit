@@ -1,17 +1,26 @@
 import type { TodoItem } from './TodoTool';
 
 export interface HiddenTodos {
+  /** Items in progress left out of the visible rows */
   inProgress: number;
+  /** Items not started left out of the visible rows */
   pending: number;
+  /** Finished items left out of the visible rows */
   completed: number;
 }
 
 export interface TodoToolLabels {
+  /** Words before the items an item waits for, `Blocked by` by default */
   blockedBy: string;
+  /** Word after the count of items in progress hidden by `maxVisible`, `in progress` by default */
   hiddenInProgress: string;
+  /** Word after the count of items not started hidden by `maxVisible`, `pending` by default */
   hiddenPending: string;
+  /** Word after the count of finished items hidden by `maxVisible`, `completed` by default */
   hiddenCompleted: string;
+  /** Button that shows the items hidden by `maxVisible`, `Show all` by default */
   showAll: string;
+  /** Button that hides them again, `Show less` by default */
   showLess: string;
   /** Placeholder while a new list is being written, `Creating to-do list...` by default */
   creating: string;

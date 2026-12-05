@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react';
 import { Alert, Button, Group, Paper, Stack, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
+import { ShortcutHint } from '../../primitives/ShortcutHint/ShortcutHint';
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import { cx } from '../../utils/cx';
 import classes from './EditMessageComposer.module.css';
@@ -11,6 +12,9 @@ export interface EditMessageComposerLabels {
   save: string;
   cancel: string;
   hint: string;
+  hintSend: string;
+  hintNewLine: string;
+  hintCancel: string;
   error: string;
 }
 
@@ -20,6 +24,9 @@ export const DEFAULT_EDIT_MESSAGE_COMPOSER_LABELS: EditMessageComposerLabels = {
   save: 'Save & resend',
   cancel: 'Cancel',
   hint: 'Enter to send, Shift+Enter for a new line, Esc to cancel',
+  hintSend: 'Send',
+  hintNewLine: 'New line',
+  hintCancel: 'Cancel',
   error: 'Could not resend the message',
 };
 
@@ -58,6 +65,11 @@ export const EditMessageComposer = memo(function EditMessageComposer({
   const { isPending: actionPending, error, run } = usePendingActions(labels.error);
   const isPending = actionPending();
   const trimmed = value.trim();
+  const hintKeys: [string, string[]][] = [
+    [labels.hintSend, ['enter']],
+    [labels.hintNewLine, ['shift', 'enter']],
+    [labels.hintCancel, ['esc']],
+  ];
 
   const submit = () => {
     if (!trimmed || isPending) {
@@ -104,13 +116,24 @@ export const EditMessageComposer = memo(function EditMessageComposer({
           </Alert>
         )}
         <Group gap="xs" justify="space-between" wrap="nowrap">
-          {withHint ? (
+          {withHint && labelsProp?.hint !== undefined && (
             <Text size="xs" c="dimmed" truncate="end" miw={0} className={classes.hint}>
               {labels.hint}
             </Text>
-          ) : (
-            <span />
           )}
+          {withHint && labelsProp?.hint === undefined && (
+            <div className={cx(classes.hint, classes.keys)} aria-label={labels.hint} role="note">
+              {hintKeys.map(([label, keys]) => (
+                <Group key={keys.join('+')} gap={6} wrap="nowrap" className={classes.key}>
+                  <Text component="span" size="xs" className={classes.keyLabel}>
+                    {label}
+                  </Text>
+                  <ShortcutHint keys={keys} />
+                </Group>
+              ))}
+            </div>
+          )}
+          {!withHint && <span />}
           <Group gap="xs" wrap="nowrap">
             <Button
               size="xs"

@@ -152,6 +152,7 @@ export const AgentStatus = memo(function AgentStatus({
     lastActivityAt,
     stallAfterMs,
     paused: paused || done,
+    frozen: done,
   });
   const contextUnits = useChatLabels('durationUnits');
   const units = { ...contextUnits, ...labels.durationUnits };

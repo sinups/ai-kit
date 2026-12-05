@@ -101,7 +101,7 @@ export interface PlanApprovalProps {
   onApproveWithEdits?: (edits: string) => void | Promise<void>;
   /** Adds "Reject with feedback", called with the trimmed feedback */
   onReject?: (feedback: string) => void | Promise<void>;
-  /** Decision already made, renders the final state instead of the actions */
+  /** Decision already made, renders the final state instead of the actions. Controlled when set: `null` keeps the actions and the host owns the state; leave it unset and the card keeps the decision it reached itself */
   decision?: PlanDecision | null;
   /** Number of lines the plan is collapsed to, `8` by default */
   collapsedLines?: number;

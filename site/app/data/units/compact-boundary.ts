@@ -23,7 +23,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          'A divider in the transcript that marks where earlier history was replaced by a summary. MessageList renders it for a `{ type: "compaction", summary, tokensBefore, tokensAfter, direction, userContext }` part, also inside a system message. The label is picked by `direction` (`History summarized`, `Summarized from here`, `Summarized up to here`) or set with `label`; the token change (`182k → 12.3k tokens`) follows it and stays visible when the label is cut short. `tokensBefore` is shown only together with `tokensAfter`. With a `summary` or `userContext` the label is a button that unfolds the summary under the divider; `defaultExpanded` opens it on mount, and `expanded` with `onExpandedChange` hands the state to the host, for example to open the summary from a link. `labels` replaces the texts: `summarized`, `summarizedFrom`, `summarizedUpTo`, `tokens` (a template with `{tokens}`) and `userContext`. In the Modern look the summary is muted 13px text indented under the label, and the chevron is subtle.',
+          'A divider in the transcript that marks where earlier history was replaced by a summary. MessageList renders it for a `{ type: "compaction", summary, tokensBefore, tokensAfter, direction, userContext }` part, also inside a system message. The label is picked by `direction` (`History summarized`, `Summarized from here`, `Summarized up to here`) or set with `label`; the token change (`182k → 12.3k tokens`) follows it and stays visible when the label is cut short. `tokensBefore` is shown only together with `tokensAfter`, and a size that is not a finite number is left out. With a `summary` or `userContext` the label is a button that unfolds the summary under the divider; `defaultExpanded` opens it on mount, and `expanded` with `onExpandedChange` hands the state to the host, for example to open the summary from a link. `labels` replaces the texts: `summarized`, `summarizedFrom`, `summarizedUpTo`, `tokens` (a template with `{tokens}`) and `userContext`. In the Modern look the summary is muted 13px text indented under the label, and the chevron is subtle.',
       },
       {
         type: "example",
@@ -155,7 +155,8 @@ export const guides: UnitGuides = {
     notesForAi: [
       'In a chat, emit `{ type: "compaction", summary, tokensBefore, tokensAfter }` – MessageList renders it, also inside a system message',
       "`direction` picks the label (`Summarized from here`, `Summarized up to here`); `userContext` shows what the summary was asked to keep",
-      "Pass both `tokensBefore` and `tokensAfter` from the compaction result; `tokensBefore` alone is not shown",
+      "Pass both `tokensBefore` and `tokensAfter` from the compaction result; `tokensBefore` alone is not shown, and a size that is not a finite number is left out rather than printed as `NaN`",
+      "The `userContext` line reads `labels.userContext` followed by a colon and the text; translate the prefix, not the punctuation",
       "To open the summary from elsewhere (a link, a restored session), control it with `expanded` and `onExpandedChange`",
     ],
   },
@@ -166,7 +167,7 @@ export const changelog: UnitChangelog = {
     {
       name: "CompactBoundary",
       description:
-        "The token change no longer disappears when the label is cut short: only the label truncates. The summary unfolds on the kit curve in 420 ms instead of 150 ms, the chevron turns in 360 ms on the kit curve, the label color fades in 150 ms on hover, and all of it stops under reduced motion. The closed summary is inert, and the button points at it with aria-controls; the summary is rendered on first open. On touch the label button is at least 40px high. New optional props expanded and onExpandedChange. In the Modern look the summary is muted text indented under the label, and the chevron is subtle",
+        "The token change no longer disappears when the label is cut short: only the label truncates. The summary unfolds on the kit curve in 420 ms instead of 150 ms, the chevron turns in 360 ms on the kit curve, the label color fades in 150 ms on hover, and all of it stops under reduced motion. The closed summary is inert, and the button points at it with aria-controls; the summary is rendered on first open. On touch the label button is at least 40px high. New optional props expanded and onExpandedChange. A token size that is not a finite number is left out instead of printed as NaN. In the Modern look the summary is muted text indented under the label, and the chevron is subtle",
     },
   ],
   components: ["CompactBoundary"],

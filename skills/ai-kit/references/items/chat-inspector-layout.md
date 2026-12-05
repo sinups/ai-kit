@@ -113,7 +113,7 @@ The chat-with-an-inspector shape as a component: the chat area is `children`, th
 
 - Measures its own width: below `breakpoint` (900 px), or with `compact`, the inspector moves into a drawer
 - When wide, the inspector takes `defaultSize` percent of the width and can be dragged; dragging it below 240 px closes it
-- The line under the tabs matches the chat header border: 1 px `--ae-border` in both looks. The splitter is 1 px in Default and the theme divider width (0.5 px) in Modern
+- The tab line and the splitter follow the theme divider, like the chat header border: 1 px `--ae-border` in Default, a 0.5 px `--ae-divider` hairline in Modern
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

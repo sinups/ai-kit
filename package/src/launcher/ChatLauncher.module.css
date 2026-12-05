@@ -108,7 +108,7 @@
 .indicator {
   display: block;
   transition:
-    opacity 150ms ease,
+    opacity 150ms var(--ae-chat-launcher-fade-ease, ease),
     transform 200ms var(--ae-chat-launcher-control-ease, ease-out),
     visibility 0ms linear 0ms;
 
@@ -118,7 +118,7 @@
     transform: scale(0.6);
     pointer-events: none;
     transition:
-      opacity 150ms ease,
+      opacity 150ms var(--ae-chat-launcher-fade-ease, ease),
       transform 200ms var(--ae-chat-launcher-control-ease, ease-out),
       visibility 0ms linear 200ms;
   }
@@ -143,7 +143,7 @@
     0 rem(2px) rem(4px) alpha(var(--mantine-color-black), 0.08),
     0 rem(8px) rem(24px) alpha(var(--mantine-color-black), 0.16);
   transition:
-    background-color 150ms ease,
+    background-color 150ms var(--ae-chat-launcher-fade-ease, ease),
     transform 150ms var(--ae-chat-launcher-control-ease, ease);
 
   @mixin hover {
@@ -151,7 +151,7 @@
   }
 
   &:active {
-    transform: scale(0.96);
+    transform: scale(var(--ae-chat-launcher-active-scale, 0.96));
   }
 }
 
@@ -213,7 +213,8 @@
 }
 
 [data-actions-opened] .button {
-  animation: launcher-press 400ms var(--ae-chat-launcher-control-ease, ease-out);
+  animation: launcher-press var(--ae-chat-launcher-press-duration, 400ms)
+    var(--ae-chat-launcher-control-ease, ease-out);
 }
 
 [data-opened] .faces,
@@ -303,7 +304,7 @@
   }
 
   35% {
-    transform: scale(0.88);
+    transform: scale(var(--ae-chat-launcher-press-scale, 0.88));
   }
 
   70% {
@@ -338,6 +339,10 @@
   --ae-chat-launcher-panel-ease: var(--ae-ease);
   --ae-chat-launcher-control-ease: var(--ae-ease);
   --ae-chat-launcher-press-overshoot: 1;
+  --ae-chat-launcher-press-scale: 0.97;
+  --ae-chat-launcher-press-duration: 120ms;
+  --ae-chat-launcher-active-scale: 0.97;
+  --ae-chat-launcher-fade-ease: var(--ae-ease);
   --ae-chat-launcher-title-font-size: rem(15px);
   --ae-chat-launcher-title-line-height: rem(22px);
 }

@@ -40,4 +40,24 @@ describe('AgentStatus/useStalled', () => {
     unmount();
     expect(getAnimationClockSubscriberCount()).toBe(before);
   });
+
+  it('stops the clock once frozen, so a finished status does not keep re-rendering', () => {
+    const start = Date.now();
+    const before = getAnimationClockSubscriberCount();
+    const { result, rerender } = renderHook(
+      ({ frozen }) => useStalled({ startedAt: start, frozen }),
+      { initialProps: { frozen: false } }
+    );
+    expect(getAnimationClockSubscriberCount()).toBe(before + 1);
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+    rerender({ frozen: true });
+    expect(getAnimationClockSubscriberCount()).toBe(before);
+    const frozenElapsed = result.current.elapsedMs;
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(result.current.elapsedMs).toBe(frozenElapsed);
+  });
 });

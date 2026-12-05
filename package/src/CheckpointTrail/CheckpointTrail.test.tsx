@@ -54,8 +54,12 @@ describe('CheckpointTrail', () => {
     const onRewind = jest.fn();
     render(<CheckpointTrail checkpoints={CHECKPOINTS} onRewind={onRewind} />);
     expect(screen.getAllByText('Rewind')).toHaveLength(5);
-    await userEvent.click(screen.getAllByText('Rewind')[1]);
+    const button = screen.getAllByText('Rewind')[1].closest('button')!;
+    await userEvent.click(button);
     expect(onRewind).toHaveBeenCalledWith(CHECKPOINTS[1]);
+    expect(button).not.toHaveFocus();
+    expect(document.activeElement).toBe(button.closest('li'));
+    expect(button.closest('li')).toHaveAttribute('tabindex', '0');
   });
 
   it('moves with the arrow keys from one tab stop and rewinds with Enter', async () => {

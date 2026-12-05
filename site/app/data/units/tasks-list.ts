@@ -228,6 +228,7 @@ export const guides: UnitGuides = {
       "`onSteer` shows the instruction field only for running tasks of kind `agent`",
       "A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers",
       "Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice",
+      "Translate with `labels` (`BackgroundTaskLabels`) and `outputLabels` (`ShellOutputLabels`, the log labels that take a number); `BackgroundTasksDrawer` passes both through",
     ],
   },
   TaskList: {
@@ -293,6 +294,11 @@ export const changelog: UnitChangelog = {
       name: "MasterDetail",
       description:
         "Both looks, narrow layout: focus moves to the Back button when the detail replaces the list and returns to the item that opened it; Escape calls onBack unless a field, an open menu or a modal owns the key; the Back button is 40px high on touch",
+    },
+    {
+      name: "BackgroundTasksPanel",
+      description:
+        "New prop `outputLabels` (`ShellOutputLabels`): the labels of the output log that take a number reach the detail, so the panel and `BackgroundTasksDrawer` can be translated in full",
     },
   ],
   components: [],

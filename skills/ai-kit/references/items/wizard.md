@@ -270,6 +270,7 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 ```tsx
 <Wizard
   steps={[...steps, { id: "notes", label: "Notes", optional: true, render: () => <WizardTextInput name="notes" label="House rules" /> }]}
+  initialValues={{ name: "", slug: "", emails: [], autonomy: "edits", notes: "" }}
   busy={savingDraft}
   onCancel={close}
   onComplete={createWorkspace}
@@ -293,7 +294,7 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 | onComplete (required) | `(values: V) => void \| Promise<void>` |  | Called after the last step passes validation; while its promise runs the finish button shows `labels.submitting`, a rejected promise is shown in an alert |
 | success | `(values: V, reset: () => void) => React.ReactNode` |  | Replaces the steps once `onComplete` succeeds; `reset` returns to the first step with the initial values |
 | onCancel | `() => void` |  | Called by the cancel button, the button is rendered only when set |
-| review | `(values: V) => React.ReactNode` |  | Renders a final `Review` step with a summary of the values |
+| review | `(values: V) => React.ReactNode` |  | Renders a final `Review` step with a summary of the values; its id is `wizard-review` in `step` and `onStepChange` |
 | initialStep | `string` |  | Id of the first step shown |
 | step | `string` |  | Controlled id of the active step, pair it with `onStepChange` |
 | onStepChange | `(stepId: string) => void` |  | Called with the id of the step the wizard moves to |
@@ -321,6 +322,7 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 - While `onComplete` runs, the main button keeps the focus and is `aria-disabled` and `aria-busy` instead of disabled, so keyboard users do not lose their place
 - The step content is a `group` labeled by the step title; a failed `onComplete` is shown in an alert
 - While `busy`, the step fields sit in a disabled `Fieldset` and the buttons are locked
+- Edit buttons of `WizardReview` are named with their row, "Edit: Workspace", when the row `label` is a string
 - In forced colors the step bars keep their fill (`Highlight` on `GrayText`)
 
 ### Motion
@@ -349,4 +351,7 @@ Use Wizard for multi-step flows: adding a server, creating a rule, configuring a
 - `onComplete` may return a promise; the main button shows `labels.submitting` with a spinner until it settles and a rejection is shown in the wizard; throw an `Error` with a readable message
 - `step` and `onStepChange` control the active step by id; `initialStep` only sets the first one; `values` and `onValuesChange` control the answers
 - Pass `busy` while the host saves a draft; do not unmount the wizard for it
-- Use `WizardModal` for the modal version
+- Use `WizardModal` for the modal version; it adds a Cancel button that closes the modal and blocks closing while `onComplete` runs
+- The step added by `review` has the id `wizard-review`; that id arrives in `onStepChange` and can be passed to `step`
+- Translate with `labels` (`WizardLabels`, English defaults in `DEFAULT_WIZARD_LABELS`): `back`, `next`, `finish`, `submitting`, `cancel`, `skip`, `review`, `optional`, `edit`, `stepCounter` and `stepAnnouncement` with `{current}`, `{total}`, `{label}`, `error`, `goToStep`, `completed`
+- A look changes the stepper, card and fields through `--ae-wizard-*` tokens; do not restyle them with selectors

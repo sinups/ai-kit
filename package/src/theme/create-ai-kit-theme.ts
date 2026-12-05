@@ -2,6 +2,7 @@ import {
   Accordion,
   ActionIcon,
   Alert,
+  Anchor,
   Autocomplete,
   Badge,
   Button,
@@ -466,12 +467,15 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
         vars: bareVars(() => getAiKitAlertVars()),
       }),
       Modal: Modal.extend({
+        defaultProps: { closeButtonProps: { 'aria-label': 'Close' } },
         classNames: bare({
+          inner: classes.modalInner,
           content: classes.modalContent,
           header: classes.modalHeader,
           title: classes.modalTitle,
         }),
       }),
+      Anchor: Anchor.extend({ classNames: bare({ root: classes.anchor }) }),
       Drawer: Drawer.extend({
         classNames: bare({
           content: classes.modalContent,
@@ -513,7 +517,12 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
         vars: inputVars() as any,
       }),
       NumberInput: NumberInput.extend({
-        classNames: bare(INPUT_CLASS_NAMES),
+        classNames: bare({
+          ...INPUT_CLASS_NAMES,
+          root: classes.numberInput,
+          controls: classes.numberControls,
+          control: classes.numberControl,
+        }),
         vars: inputVars() as any,
       }),
       PasswordInput: PasswordInput.extend({

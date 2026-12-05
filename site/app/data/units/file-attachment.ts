@@ -28,29 +28,62 @@ export function Example() {
           '**Images.** `isImage` with `url` puts a thumbnail in the chip; `display="image-only"` leaves only the 40px thumbnail. A click opens the fullscreen preview; `enableImagePreview={false}` turns that off.\n\n' +
           '**Upload.** The kit never uploads: the network is yours. While you upload, pass `status="uploading"` with `progress` from 0 to 100 and `onCancel`; the × button then cancels instead of removing. Without `progress` the bar runs as stripes and reports no value. A `progress` outside 0–100 is clamped, and one that is not a number counts as unknown. When the upload ends, pass `status="done"` or drop `status`: a chip that was on screen during the upload gets a check mark after the name. After a failure pass `status="error"` with `error` and `onRetry`; the reason wraps up to three lines under the name and ends in an ellipsis when longer.\n\n' +
           "**Names.** A name that does not fit is cut in the middle so the extension stays visible; the full name is in `title`. `labels.remove`, `labels.cancelUpload`, `labels.retryUpload` and `labels.preview` take a string or a function of the file name, for example a function that returns `Remove report.pdf`. A string label is described by the file name, so screen readers still hear which file a button belongs to.\n\n" +
-          "**Labels.** `labels` also takes `size(bytes)`, `uploading`, `uploadFailed`, `uploadFailedStatus(filename, error)`, `progress(percent)`, `uploaded`, `uploadedStatus(filename)` and `lightbox` for the fullscreen preview.",
+          "**Labels.** `labels` also takes `size(bytes)` (1024-based B, KB, MB and GB by default; a negative or non-finite `size` shows no second line), `uploading`, `uploadFailed`, `uploadFailedStatus(filename, error)`, `progress(percent)`, `uploaded`, `uploadedStatus(filename)` and `lightbox` for the fullscreen preview.",
       },
       {
         type: "example",
         title: "Upload states",
         previewId: "FileAttachment/uploads",
-        code: `const [files, setFiles] = useState<AttachedFile[]>([
-  { id: "deck", filename: "board-deck.pdf", size: 4_200_000, status: "uploading", progress: 0 },
-  { id: "audio", filename: "recording.m4a", status: "uploading" },
-  { id: "archive", filename: "archive.zip", status: "error", error: "The file is larger than 20 MB" },
-]);
+        code: `"use client";
 
-// your uploader moves progress and sets status to "done" or "error"
+import { useRef, useState } from "react";
+import { Group } from "@mantine/core";
+import { FileAttachment, type AttachedFile } from "@sinups/ai-kit";
 
-{files.map((file) => (
-  <FileAttachment
-    key={file.id}
-    {...file}
-    onCancel={() => cancel(file.id)}
-    onRetry={() => retry(file.id)}
-    onRemove={() => remove(file.id)}
-  />
-))}`,
+export function Example({ cancelUpload, startUpload }: {
+  cancelUpload: (id: string) => void;
+  startUpload: (id: string) => void;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [files, setFiles] = useState<AttachedFile[]>([
+    { id: "deck", filename: "board-deck.pdf", size: 4_200_000, status: "uploading", progress: 0 },
+    { id: "audio", filename: "recording.m4a", status: "uploading" },
+    { id: "archive", filename: "archive.zip", status: "error", error: "The file is larger than 20 MB" },
+  ]);
+
+  const remove = (id: string) => {
+    const index = files.findIndex((file) => file.id === id);
+    setFiles((current) => current.filter((file) => file.id !== id));
+    requestAnimationFrame(() => {
+      const chips = listRef.current?.querySelectorAll<HTMLElement>(":scope > [role='group']") ?? [];
+      chips[Math.min(index, chips.length - 1)]?.querySelector<HTMLElement>("button")?.focus();
+    });
+  };
+
+  const retry = (id: string) => {
+    setFiles((current) =>
+      current.map((file) => (file.id === id ? { ...file, status: "uploading", progress: 0, error: undefined } : file)),
+    );
+    startUpload(id);
+  };
+
+  return (
+    <Group ref={listRef} gap="sm" align="flex-start">
+      {files.map((file) => (
+        <FileAttachment
+          key={file.id}
+          {...file}
+          onCancel={() => {
+            cancelUpload(file.id);
+            remove(file.id);
+          }}
+          onRetry={() => retry(file.id)}
+          onRemove={() => remove(file.id)}
+        />
+      ))}
+    </Group>
+  );
+}`,
       },
       {
         type: "example",

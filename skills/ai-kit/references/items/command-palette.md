@@ -27,14 +27,13 @@ import { useState } from "react";
 import { IconMessagePlus, IconPlug } from "@tabler/icons-react";
 import { CommandPalette, type PaletteCommand } from "@sinups/ai-kit";
 
-const commands: PaletteCommand[] = [
-  { id: "new-chat", label: "New chat", description: "Start a conversation", group: "Chat", icon: <IconMessagePlus size={16} />, shortcut: "mod+N", onSelect: startChat },
-  { id: "mcp", label: "Manage MCP servers", group: "Settings", icon: <IconPlug size={16} />, keywords: ["tools"], onSelect: openMcp },
-];
-
-export function Example() {
+export function Example({ startChat, openMcp }: { startChat: () => void; openMcp: () => void }) {
   const [opened, setOpened] = useState(false);
   const [recentIds, setRecentIds] = useState<string[]>([]);
+  const commands: PaletteCommand[] = [
+    { id: "new-chat", label: "New chat", description: "Start a conversation", group: "Chat", icon: <IconMessagePlus size={16} />, shortcut: "mod+N", onSelect: startChat },
+    { id: "mcp", label: "Manage MCP servers", group: "Settings", icon: <IconPlug size={16} />, keywords: ["tools"], onSelect: openMcp },
+  ];
   return (
     <CommandPalette
       opened={opened}
@@ -51,7 +50,7 @@ export function Example() {
 
 ### Notes
 
-Give power users one place to run commands. The palette fuzzy-matches label, keywords and description, marks the matched characters of the label, groups commands, shows `recentIds` first while the query is empty, and renders shortcuts with `ShortcutHint`. `hotkey` together with `onOpen` registers the global shortcut. Each command runs its own `onSelect`, and the palette's `onSelect` sees every choice, for example to update the recent list. In the Modern look a row is one line 36px high: icon, name, description in grey right after it, keys on the right. `modalProps` reaches the Mantine `Modal`, for example to force `fullScreen` or render it without a portal. `footer` adds a line under the results, after a rule, for key hints such as `↑↓ to move · ↵ to run`; without it nothing is rendered. `useFuzzySearch` is available for custom lists.
+Give power users one place to run commands. The palette fuzzy-matches label, keywords and description, marks the matched characters of the label, groups commands, shows `recentIds` first while the query is empty, and renders shortcuts with `ShortcutHint`. `hotkey` together with `onOpen` registers the global shortcut. Each command runs its own `onSelect`, and the palette's `onSelect` sees every choice, for example to update the recent list. In the Modern look a row is one line 36px high: icon, name, description in grey right after it, keys on the right. `modalProps` reaches the Mantine `Modal`, for example to force `fullScreen` or render it without a portal. `footer` adds a line under the results, after a rule, for key hints such as `↑↓ to move · ↵ to run`; without it nothing is rendered. A command is a `PaletteCommand`: `id` (unique, used by `recentIds`), `label`, and optional `description`, `group`, `icon`, `shortcut` (a string such as `mod+shift+P` or an array of keys, drawn with `ShortcutHint`), `keywords`, `disabled` and `onSelect`. The palette only draws `shortcut`; bind the key yourself, for example with `useHotkeys`. `labels` (`CommandPaletteLabels`, defaults in `DEFAULT_COMMAND_PALETTE_LABELS`) holds `recent`, `search`, `results`, `empty`, `title` and `close`; the search `placeholder` is a prop of its own. `useFuzzySearch` and `fuzzyFilter` are available for custom lists.
 
 ### Examples
 
@@ -147,8 +146,11 @@ Give power users one place to run commands. The palette fuzzy-matches label, key
 
 ### Notes for AI
 
-- Commands are `{ id, label, description?, group?, icon?, shortcut?, keywords?, disabled?, onSelect? }`
+- Commands are `{ id, label, description?, group?, icon?, shortcut?, keywords?, disabled?, onSelect? }`; `shortcut` is a string such as `mod+N` or an array of keys
 - Without `onOpen` the `hotkey` can only close the palette; set `opened` to `true` in `onOpen`
 - Keep `recentIds` yourself and add the id in `onSelect`
 - Pass 16px Tabler icons in `icon`; the look sets their stroke and color
 - Register the hotkey on one palette per page: every palette with the same `hotkey` opens at once
+- Give every command a unique `id`; a repeated id in `recentIds` is listed once
+- `shortcut` is only drawn: register the same keys with `useHotkeys` from `@mantine/hooks` so the command also runs while the palette is closed
+- Every time the palette opens the query is empty and the first enabled command is highlighted

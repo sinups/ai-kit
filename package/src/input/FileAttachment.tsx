@@ -61,18 +61,23 @@ export const DEFAULT_FILE_ATTACHMENT_LABELS: FileAttachmentLabels = {
 };
 
 export interface FileAttachmentProps extends AttachmentUpload {
+  /** Stable id of the file, also the id of the image in the fullscreen preview */
   id: string;
+  /** File name with extension; picks the icon and names the chip */
   filename: string;
   /** File size in bytes, shown under the name when provided */
   size?: number;
+  /** Treats the file as an image: a thumbnail when `url` is set, an image icon otherwise */
   isImage?: boolean;
   /** Image URL, required for thumbnails and preview */
   url?: string;
+  /** Removes the file; shows the × button. While uploading, `onCancel` takes its place when set */
   onRemove?: () => void;
   /** Stops the upload; the × button calls it instead of `onRemove` while `uploading` */
   onCancel?: () => void;
   /** Starts a failed upload again */
   onRetry?: () => void;
+  /** Class of the chip root */
   className?: string;
   /** `'chip'` renders icon + name, `'image-only'` renders a square thumbnail (images with `url` only) */
   display?: 'chip' | 'image-only';
@@ -80,17 +85,21 @@ export interface FileAttachmentProps extends AttachmentUpload {
   enableImagePreview?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<FileAttachmentLabels>;
+  /** Inline style of the chip root */
   style?: React.CSSProperties;
 }
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) {
-    return `${bytes} B`;
+    return `${Math.round(bytes)} B`;
   }
-  if (bytes < 1024 * 1024) {
+  if (bytes < 1024 ** 2) {
     return `${(bytes / 1024).toFixed(1)} KB`;
   }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 ** 3) {
+    return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  }
+  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 }
 
 type FileIconName = 'image' | 'code' | 'data' | 'text';
@@ -373,7 +382,9 @@ export function FileAttachment({
                 {error ?? labels.uploadFailed}
               </span>
             ) : (
-              size !== undefined && <span className={classes.size}>{labels.size(size)}</span>
+              size !== undefined &&
+              Number.isFinite(size) &&
+              size >= 0 && <span className={classes.size}>{labels.size(size)}</span>
             )}
           </div>
         </>

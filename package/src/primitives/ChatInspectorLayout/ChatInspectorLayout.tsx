@@ -179,7 +179,7 @@ export const ChatInspectorLayout = memo(function ChatInspectorLayout({
         splitterRef={splitterRef}
         withHandle={false}
         lineSize={`var(--ae-chat-inspector-layout-splitter-width, ${rem(1)})`}
-        handleColor="var(--ae-chat-inspector-layout-rule-color, var(--ae-border))"
+        handleColor="var(--ae-chat-inspector-layout-rule-color, var(--ae-divider, var(--ae-border)))"
         onCollapseChange={(index, collapsed) => {
           if (index !== 1 || isCompact) {
             return;

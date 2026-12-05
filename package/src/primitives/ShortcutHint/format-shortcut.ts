@@ -160,7 +160,9 @@ function nameKey(key: string, platform: ShortcutPlatform): string {
 }
 
 function listKeys(keys: string | readonly string[]): string[] {
-  return typeof keys === 'string' ? splitCombo(keys) : keys.filter(Boolean);
+  return typeof keys === 'string'
+    ? splitCombo(keys)
+    : keys.map((key) => key.trim()).filter(Boolean);
 }
 
 /** Shortcut in words for assistive technology: `mod+shift+P` is `Command Shift P` on macOS and `Control Shift P` elsewhere */

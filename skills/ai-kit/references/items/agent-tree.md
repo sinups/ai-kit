@@ -23,6 +23,7 @@ AgentTree shows an agent and its subagents as a collapsible tree with status, la
 ### Usage
 
 ```tsx
+import { useState } from "react";
 import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
 
 const reviewAgent: BackgroundTask = {

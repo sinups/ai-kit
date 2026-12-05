@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mantine/core';
 import { IconTerminal2 } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
@@ -72,6 +72,29 @@ export interface BashToolTerminalCardProps {
   style?: React.CSSProperties;
 }
 
+function useClipped<T extends HTMLElement>(content: string | undefined) {
+  const ref = useRef<T>(null);
+  const [clipped, setClipped] = useState(false);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) {
+      setClipped(false);
+      return;
+    }
+    const measure = () => setClipped(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [content]);
+
+  return [ref, clipped] as const;
+}
+
 /** Terminal-style card showing the command and (once finished) its output */
 export function BashToolTerminalCard({
   step,
@@ -100,6 +123,8 @@ export function BashToolTerminalCard({
     : isPending
       ? undefined
       : (step.bashOutput ?? run?.output);
+  const plainOutput = !rich && output ? stripAnsi(output) : undefined;
+  const [outputRef, outputClipped] = useClipped<HTMLDivElement>(plainOutput);
 
   return (
     <Box className={cx(classes.card, className)} style={style}>
@@ -143,7 +168,15 @@ export function BashToolTerminalCard({
                 sizeBytes={run?.sizeBytes}
               />
             )
-          : output && <div className={classes.output}>{stripAnsi(output)}</div>}
+          : plainOutput && (
+              <div
+                ref={outputRef}
+                className={classes.output}
+                data-clipped={outputClipped || undefined}
+              >
+                {plainOutput}
+              </div>
+            )}
       </div>
       {approval && (
         <ToolApprovalFooter

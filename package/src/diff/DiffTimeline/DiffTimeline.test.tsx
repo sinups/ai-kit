@@ -108,6 +108,16 @@ describe('diff/DiffTimeline', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('drops the focus of a pinned file while replay hides it', () => {
+    const { container, rerender } = render(<DiffTimeline agent={AGENT} edits={EDITS} />);
+    const row = within(screen.getByRole('list', { name: 'Files' })).getAllByRole('listitem')[1];
+    fireEvent.click(within(row).getByRole('button'));
+    expect(container.querySelector('section')).toHaveAttribute('data-focus');
+
+    rerender(<DiffTimeline agent={AGENT} edits={EDITS} elapsed={20} />);
+    expect(container.querySelector('section')).not.toHaveAttribute('data-focus');
+  });
+
   it('takes the shared fixture without errors', () => {
     render(<DiffTimeline agent={AGENT} edits={DIFF_TIMELINE_EDITS} live elapsed={120} />);
     expect(screen.getByRole('list', { name: 'Files' })).toBeInTheDocument();

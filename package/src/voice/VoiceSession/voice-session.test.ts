@@ -9,6 +9,7 @@ import {
   median,
   pauseMs,
   pushVoiceSample,
+  shownVoiceTick,
   splitWords,
   stagePartsText,
   summarizeVoiceSession,
@@ -142,5 +143,12 @@ describe('voice/VoiceSession/voice-session', () => {
     );
     expect(labels.pause('625 ms', null, '')).toBe('Answered in 625 ms');
     expect(labels.stagePart('Model', '220 ms', 35)).toBe('Model: 220 ms, 35% of the wait');
+  });
+
+  it('redraws the lanes once a second instead of every sample under reduced motion', () => {
+    expect(shownVoiceTick(37, false)).toBe(37);
+    expect(shownVoiceTick(37, true)).toBe(33);
+    expect([33, 34, 43].map((tick) => shownVoiceTick(tick, true))).toEqual([33, 33, 33]);
+    expect(shownVoiceTick(44, true)).toBe(44);
   });
 });

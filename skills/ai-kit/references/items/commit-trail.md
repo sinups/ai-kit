@@ -206,7 +206,7 @@ const [branch, setBranch] = useState("invoice-pdf");
 
 - Fills the width of its container; the layout follows the container, not the viewport
 - One line per commit – 32px, a merged commit 28px in Default and 24px in Modern – so a landing commit or a changing age never moves another row; on touch screens rows are 40px and Copy hash has a 40px target
-- A long message reads left to right and is cut once at its end, inside a name chip when the cut falls there ("Merge invoice-pdf i…"); the kind and the age keep their place. The full message is in the browser tooltip of its text, long branches end in …
+- A long message reads left to right and is cut once at its end; a name chip that no longer fits gives way to the … as a whole, and a chip longer than the line ends in its own …; the kind and the age keep their place. The full message is in the browser tooltip of its text, long branches end in …
 - Below 400px of container width the release tag chip hides; the kind tags stay down to 220px. With `maxHeight` the list scrolls only up and down. Details wrap under the message
 - Ages share one column as wide as "00m", so the tags line up; a bad date shows no age, other text (`"yesterday"`) shows as it is
 - Right-to-left: the trail moves to the right edge and the branch line bends the other way

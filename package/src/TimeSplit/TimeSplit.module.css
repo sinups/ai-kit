@@ -128,10 +128,6 @@
   &[data-active] {
     color: var(--ae-fg);
   }
-
-  &[data-dimmed] {
-    opacity: var(--time-split-dim);
-  }
 }
 
 .swatch {
@@ -140,6 +136,7 @@
   height: rem(8px);
   border-radius: calc(var(--ae-control-radius) / 3);
   background-color: var(--time-split-color);
+  transition: opacity 200ms var(--ae-ease);
 }
 
 .root [data-tone='1'] {
@@ -234,6 +231,15 @@
   }
 }
 
+.panel[data-preview] :is(.legendItem, .part)[data-dimmed] {
+  opacity: var(--time-split-dim);
+}
+
+.panel:not([data-preview]) .legendItem[data-dimmed] .swatch,
+.panel:not([data-preview]) .part[data-dimmed]::before {
+  opacity: var(--time-split-strip-dim);
+}
+
 .parts {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -279,15 +285,12 @@
     inset-inline-start: 0;
     width: rem(1.5px);
     background-color: var(--time-split-color);
+    transition: opacity 200ms var(--ae-ease);
   }
 
   &:focus-visible {
     outline: rem(2px) solid var(--ae-focus);
     outline-offset: rem(2px);
-  }
-
-  &[data-dimmed] {
-    opacity: var(--time-split-dim);
   }
 
   @media (pointer: coarse) {
@@ -421,11 +424,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .root .strip.strip,
-  .section[data-live]::after {
+  .strip .section[data-live]::after {
     animation: none;
   }
 
-  .section[data-live]::after {
+  .strip .section[data-live]::after {
     background: none;
   }
 

@@ -144,8 +144,8 @@ const [done, setDone] = useState<string[]>(["mcp"]);
 ### Motion
 
 - A tick pops the circle in 320 ms, draws the check in 320 ms after 100 ms and strikes the label through in 320 ms after 140 ms, all on the kit curve `--ae-ease`; unticking erases the check in 120 ms
-- The counter rolls to the new number in 240 ms, and the bar grows in 420 ms; when it has grown, one white light sweeps along the filled part in 420 ms – once per change, never in a loop
-- Hover with a mouse tints the row in 150 ms
+- The counter rolls to the new number in 240 ms, and the bar grows in 420 ms; when it has grown, one white light sweeps along the filled part in 460 ms – once per change, never in a loop
+- Hover with a mouse tints the row in 150 ms on `--ae-ease`
 - In the Modern look the card fades in with the look's appear motion
 - With `prefers-reduced-motion` every animation and transition is off, the sweep is hidden and auto play does not run
 
@@ -163,3 +163,5 @@ const [done, setDone] = useState<string[]>(["mcp"]);
 - Give every step a unique, stable `id`: two steps with the same id tick together
 - Tick steps from real events (a server connected, a key saved) through `done`; keep `autoPlay` for demos and landing pages
 - Keep it to about eight short steps; for grouped or ordered steps use `SetupGuide`
+- Translate with `labels` (`ProgressTrackerLabels`, English defaults in `DEFAULT_PROGRESS_TRACKER_LABELS`): `title`, `progress` with `{done}` and `{total}`, `empty`, and `step` with `{index}`; numbers follow `locale`
+- A look changes the card through `--ae-progress-tracker-*` tokens; do not restyle its rows with selectors

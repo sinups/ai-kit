@@ -387,6 +387,10 @@ const nestedToolGroupTools = [
     type: "tool-Grep",
     state: "output-available",
     input: { pattern: "InputBar" },
+    output: {
+      numFiles: 2,
+      filenames: ["package/src/input/InputBar.tsx", "package/src/input/InputBar.test.tsx"],
+    },
   },
   {
     type: "tool-Read",

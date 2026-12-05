@@ -43,9 +43,11 @@ describe('primitives/ChatInspectorLayout header alignment', () => {
   it('draws the tabs line like the chat header border in both looks', () => {
     const header = readFileSync(join(SRC, 'ChatHeader/ChatHeader.module.css'), 'utf8');
     const layout = readFileSync(join(SRC, LAYOUT), 'utf8');
-    expect(header).toMatch(/border-bottom: var\(--ae-divider-width\) solid var\(--ae-divider, var\(--ae-border\)\);/);
+    expect(header).toMatch(
+      /border-bottom: var\(--ae-divider-width\) solid var\(--ae-divider, var\(--ae-border\)\);/
+    );
     expect(rule(LAYOUT, '.inspector .tabs .tabsList')).toMatch(
-      /--tab-border-color: var\(--ae-chat-inspector-layout-rule-color, var\(--ae-divider, var\(--ae-border\)\)\);/
+      /--tab-border-color: var\(\s*--ae-chat-inspector-layout-rule-color,\s*var\(--ae-divider, var\(--ae-border\)\)\s*\);/
     );
     expect(rule(LAYOUT, '.inspector .tabsList::before')).toMatch(
       /border-width: 0 0 var\(--ae-chat-inspector-layout-rule-width, var\(--ae-divider-width\)\);/
@@ -54,6 +56,16 @@ describe('primitives/ChatInspectorLayout header alignment', () => {
       const modern = css.slice(css.indexOf(':global(.ae-look-modern) {'));
       expect(modern).not.toMatch(/--ae-chat-(header-border|inspector-layout-rule)-(width|color):/);
     }
+  });
+
+  it('draws the splitter in the same ink as the tabs line', () => {
+    const layout = readFileSync(
+      join(SRC, 'primitives/ChatInspectorLayout/ChatInspectorLayout.tsx'),
+      'utf8'
+    );
+    expect(layout).toContain(
+      'handleColor="var(--ae-chat-inspector-layout-rule-color, var(--ae-divider, var(--ae-border)))"'
+    );
   });
 
   it('sizes the layout headers with the same token', () => {

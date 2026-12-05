@@ -42,6 +42,28 @@ export function SavedPrompts({ onSend }: { onSend: (text: string) => void }) {
 }`,
       },
       {
+        type: 'code',
+        title: 'Data model',
+        content: `import type { MantineColor } from "@mantine/core";
+
+interface PromptVariable {
+  description?: string;
+  default?: string;
+  placeholder?: string;
+}
+
+interface PromptTemplate {
+  id: string;
+  title: string;
+  category?: string;
+  tone?: MantineColor;
+  body: string;
+  variables?: Record<string, PromptVariable>;
+}
+
+type PromptValues = Record<string, Record<string, string>>;`,
+      },
+      {
         type: 'usage',
         title: 'Usage',
         content:
@@ -123,10 +145,10 @@ export const guides: UnitGuides = {
     accessibility: [
       'A `section` named by the list title; the templates are a listbox named by `labels.templates`, each an option with `aria-selected`, and only the chosen one is in the tab order',
       'The chosen template is a group named by its title; every variable is a real text field named by its name and description ("version – Version number, e.g. 2.4")',
-      'Use prompt stays focusable while variables are missing (`aria-disabled`); its description says how many are left, and pressing it moves focus to the first empty field',
+      'Use prompt stays focusable while variables are missing (`aria-disabled`); its description says how many are left, and pressing it moves focus to the first empty field. In Modern it waits on a faint fill with muted text, not the dimmed disabled Button, so it stays readable; Default keeps the disabled Button of the theme',
       'A polite live region says when every variable is filled, when the prompt was copied and when it was used',
       'The template that fades out during a switch is `inert` and hidden from screen readers; the squares before "N of M filled" are hidden too, the words carry the count',
-      'Missing variables in the preview keep a contrast of at least 4.5:1 in both looks (affectUI draws them fainter); the tag text passes 4.5:1 on its tint in light and dark',
+      'Missing variables in the preview keep a contrast of at least 4.5:1 in both looks (affectUI draws them fainter); in Default the preview text is the body colour and a missing variable the muted one, so the gap reads at a glance; the tag text passes 4.5:1 on its tint in light and dark',
       'In forced colors the chosen template gets an outline and the fields and the preview a border',
     ],
     motion: [
@@ -139,12 +161,14 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       'Fills its container up to 640px; the layout follows the container, not the viewport',
-      'Below 540px of container width the list sits above the template and shows four rows before it scrolls; wider, it shows six. The list keeps half a row of the neighbour in view around the chosen template, so a cut row shows there is more',
+      'Below 540px of container width the list sits above the template and is four and a half rows high, wider it is six. At the top of a longer list the half row at the bottom shows there is more; when the chosen template sits further down, the list scrolls to start on a whole row, so the top under the search is never cut and the bottom row can show almost whole',
+      'When the template title and its tag with "N of M filled" do not fit on one line, the tag and the count move to a line of their own and the title stays whole',
       'Below 360px Copy keeps only its icon; its name stays for screen readers',
       'Fields grow with what is typed and never get wider than the line; long titles end in … with the full title on hover',
-      'Touch screens: template rows are 40px, the sentence and its fields 16px so the page does not zoom on focus, fields 28px on a 36px line with a 40px press area, and the buttons 40px',
+      'Touch screens: template rows are 40px; a variable field types at 16px so the page does not zoom on focus, but is drawn at the size of the sentence (`--ae-prompt-library-field-touch-scale`), so its words match the words around it; fields are 28px on a 36px line with a 40px press area, and the buttons, Copy with its icon alone included, are at least 40px both ways',
     ],
     notesForAi: [
+      'Data model: `templates` is `PromptTemplate[]` with `id`, `title`, `body` (the prompt with `{name}` holes) and optional `category`, `tone` (a Mantine colour for the tag) and `variables` keyed by name; a `PromptVariable` has optional `description`, `default` and `placeholder`; `PromptValues` is `{ [templateId]: { [variableName]: string } }`',
       'Write variables as `{name}` with letters, digits, `-` or `_`; give each one a `description`, and a `default` when there is a usual value',
       'Pass `onUse` and put the prompt into the composer (`InputBar` `value`) or send it right away – Use only fires once every variable is filled',
       'Keep `values` in your state (controlled) when the typed words must survive a reload or be shared; they are keyed by template id, then by variable name',
@@ -160,15 +184,15 @@ export const changelog: UnitChangelog = {
     {
       name: 'PromptLibrary',
       description:
-        'New library of saved prompt templates: a searchable list with category tags on the left, the chosen template as a sentence with inline variable fields on the right, "N of M filled", the assembled prompt in a preview, a token estimate, Copy and Use prompt that only fires once every variable is filled. Controlled or uncontrolled template and values (kept per template), Enter jumps to the next empty field, arrow keys move through the list, loading, empty, no-match and error states, labels for every text and 30 component tokens; Modern follows the affectUI prompt library: 32px rows with a gliding highlight, coloured category tags, squares before the count, a well for the preview and a 44px footer',
+        'New library of saved prompt templates: a searchable list with category tags on the left, the chosen template as a sentence with inline variable fields on the right, "N of M filled", the assembled prompt in a preview, a token estimate, Copy and Use prompt that only fires once every variable is filled. Controlled or uncontrolled template and values (kept per template), Enter jumps to the next empty field, arrow keys move through the list, loading, empty, no-match (the query in bold, Clear search on the same edge) and error states, labels for every text and 35 component tokens; Modern follows the affectUI prompt library: 32px rows with a gliding highlight, coloured category tags, squares before the count, a well for the preview, a 44px footer and a readable waiting Use prompt',
     },
   ],
   components: ['PromptLibrary'],
 };
 
 export const heights: UnitHeights = {
-  'prompt-library': 'clamp(440px, calc(1200px - 70vw), 800px)',
-  'PromptLibrary/composer': 'clamp(560px, calc(1340px - 70vw), 900px)',
-  'PromptLibrary/states': 'clamp(720px, calc(1180px - 40vw), 930px)',
+  'prompt-library': 'clamp(440px, calc(1260px - 70vw), 860px)',
+  'PromptLibrary/composer': 'clamp(560px, calc(1400px - 70vw), 980px)',
+  'PromptLibrary/states': 'clamp(720px, calc(1240px - 40vw), 990px)',
   'PromptLibrary/narrow': '700px',
 };

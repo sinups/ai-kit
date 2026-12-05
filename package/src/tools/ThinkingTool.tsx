@@ -228,7 +228,7 @@ export interface ThinkingToolProps {
   /**
    * Tool part in AI SDK v5 shape, `input.thought` or string output is the reasoning text. A thought
    * restored from history is timed by the host: `callProviderMetadata.custom.startedAt` with
-   * `durationMs` or `endedAt`, see `getReportedDuration`
+   * `durationMs` or `endedAt`
    */
   part?: ToolPart;
   /** Timeline step, used together with `state` and `onComplete` instead of `part` */
@@ -239,9 +239,9 @@ export interface ThinkingToolProps {
   onComplete?: () => void;
   /** Initial expanded state in uncontrolled mode */
   defaultOpen?: boolean;
-  /** Controlled expanded state */
+  /** Controlled expanded state; flip it yourself in `onToggleExpand` */
   expanded?: boolean;
-  /** Called when the row is toggled */
+  /** Called when the row is pressed, without the next state: with `expanded` set, negate it here */
   onToggleExpand?: () => void;
   /** Overrides of the default English labels */
   labels?: Partial<ThinkingToolLabels>;

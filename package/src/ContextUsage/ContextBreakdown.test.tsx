@@ -53,6 +53,11 @@ describe('ContextUsage/ContextBreakdown', () => {
       node.getAttribute('data-severity')
     );
     expect(titles).toEqual(['critical', 'warning', 'info']);
+    expect(
+      Array.from(document.querySelectorAll('[data-severity]')).map(
+        (node) => node.textContent?.split(':')[0]
+      )
+    ).toEqual(['Critical', 'Warning', 'Info']);
     expect(screen.getByText('frees about 12.1k tokens')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Review servers' }));
     expect(onReview).toHaveBeenCalledTimes(1);
