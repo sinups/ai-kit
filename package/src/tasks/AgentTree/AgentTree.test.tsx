@@ -265,4 +265,26 @@ describe("tasks/AgentTree", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("1 running, 1 failed");
   });
+
+  it("adds the text of renderMeta after the counts and nothing when it returns undefined", () => {
+    const tasks: BackgroundTask[] = [
+      { id: "priced", kind: "agent", title: "Priced", status: "running", tokens: 1200, toolUses: 3 },
+      { id: "quiet", kind: "agent", title: "Quiet", status: "queued" },
+    ];
+    const { unmount } = render(<AgentTree tasks={tasks} />);
+    const quietWithout = row("quiet").textContent;
+    unmount();
+
+    render(
+      <AgentTree
+        tasks={tasks}
+        renderMeta={(task) => (task.id === "priced" ? "$0.42" : undefined)}
+      />,
+    );
+
+    const priced = row("priced").textContent ?? "";
+    expect(priced).toContain("$0.42");
+    expect(priced.indexOf("$0.42")).toBeGreaterThan(priced.indexOf("3 "));
+    expect(row("quiet").textContent).toBe(quietWithout);
+  });
 });
