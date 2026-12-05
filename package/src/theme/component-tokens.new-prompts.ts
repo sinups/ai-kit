@@ -63,6 +63,22 @@ export const NEW_PROMPTS_COMPONENT_TOKENS = {
     'color',
     'Background of the variable field being typed in'
   ),
+  'prompt-library-field-touch-scale': token(
+    'other',
+    'Font size of the sentence divided by 16px: on touch screens a variable field types at 16px, so the page does not zoom on focus, and is drawn at this scale to match the sentence'
+  ),
+  'prompt-library-use-disabled-bg': token(
+    'color',
+    'Background of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme'
+  ),
+  'prompt-library-use-disabled-color': token(
+    'color',
+    'Text color of Use prompt while variables are missing; unset keeps the disabled filled Button of the theme'
+  ),
+  'prompt-library-use-disabled-opacity': token(
+    'other',
+    'Opacity of Use prompt while variables are missing; 0.6 like every disabled Button of the theme'
+  ),
   'prompt-library-meter-display': token(
     'other',
     'Display of the squares before "N of M filled"; `none` leaves only the words'

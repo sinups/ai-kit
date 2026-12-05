@@ -179,11 +179,21 @@ describe('PromptLibrary', () => {
     render(<PromptLibrary templates={PROMPT_TEMPLATES} />);
     await userEvent.type(screen.getByRole('searchbox'), 'invoice');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(screen.getByText('No templates match "invoice"')).toBeInTheDocument();
+    expect(screen.getByText('invoice', { selector: 'strong' }).parentElement).toHaveTextContent(
+      'No templates match "invoice"'
+    );
     expect(screen.getByRole('group', { name: 'Summarize a meeting' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(options()).toHaveLength(4);
     expect(screen.getByRole('searchbox')).toHaveFocus();
+  });
+
+  it('keeps a translated no-match text whole when it does not repeat the query', async () => {
+    render(
+      <PromptLibrary templates={PROMPT_TEMPLATES} labels={{ noMatches: () => 'Nothing found' }} />
+    );
+    await userEvent.type(screen.getByRole('searchbox'), 'invoice');
+    expect(screen.getByText('Nothing found')).toBeInTheDocument();
   });
 
   it('hides the search when it is not searchable', () => {

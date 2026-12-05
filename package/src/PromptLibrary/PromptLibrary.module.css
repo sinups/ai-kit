@@ -220,6 +220,15 @@
   overflow-wrap: anywhere;
 }
 
+.noMatchesQuery {
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.root .clearSearch {
+  margin-inline-start: calc(var(--button-padding-x) * -1);
+}
+
 .main {
   display: grid;
   min-width: 0;
@@ -342,8 +351,6 @@
   }
 
   @media (pointer: coarse) {
-    font-size: rem(16px);
-
     &::before {
       content: '';
       position: absolute;
@@ -365,6 +372,7 @@
 .fieldWrapper {
   width: 0;
   min-width: 100%;
+  height: var(--prompt-library-field-height);
 }
 
 .sizer {
@@ -404,6 +412,23 @@
   &::placeholder {
     opacity: 1;
     color: var(--ae-fg-muted);
+  }
+}
+
+.fieldInput {
+  @media (pointer: coarse) {
+    --prompt-library-touch-scale: var(--ae-prompt-library-field-touch-scale, 0.875);
+
+    width: calc(100% / var(--prompt-library-touch-scale));
+    height: calc(var(--prompt-library-field-height) / var(--prompt-library-touch-scale));
+    font-size: rem(16px);
+    line-height: calc(var(--prompt-library-field-height) / var(--prompt-library-touch-scale));
+    transform: scale(var(--prompt-library-touch-scale));
+    transform-origin: 0 0;
+
+    @supports (scale: calc(1px / 1px)) {
+      --prompt-library-touch-scale: calc(var(--ae-font-size-sm) / rem(16px));
+    }
   }
 }
 
@@ -547,6 +572,18 @@
   &[data-pulse='b'] {
     animation: prompt-library-halo-b 420ms var(--ae-ease);
   }
+}
+
+.root .use.use[data-disabled] {
+  opacity: var(--ae-prompt-library-use-disabled-opacity, 0.6);
+  background: var(
+    --ae-prompt-library-use-disabled-bg,
+    var(--ae-button-disabled-bg, var(--mantine-color-disabled))
+  );
+  color: var(
+    --ae-prompt-library-use-disabled-color,
+    var(--ae-button-disabled-color, var(--mantine-color-disabled-color))
+  );
 }
 
 .error {
@@ -754,12 +791,16 @@
     color-mix(in srgb, var(--ae-fg) 10%, transparent);
   --ae-prompt-library-field-filled-bg: color-mix(in srgb, var(--ae-accent) 6%, transparent);
   --ae-prompt-library-field-focus-bg: var(--ae-tool-bg);
+  --ae-prompt-library-field-touch-scale: 0.8125;
   --ae-prompt-library-meter-display: inline-flex;
   --ae-prompt-library-preview-bg: var(--ae-bg-secondary);
   --ae-prompt-library-preview-edge: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-prompt-library-preview-radius: var(--ae-field-radius);
   --ae-prompt-library-preview-color: var(--ae-fg-muted);
   --ae-prompt-library-hole-color: var(--ae-fg-subtle);
+  --ae-prompt-library-use-disabled-bg: color-mix(in srgb, var(--ae-fg) 6%, transparent);
+  --ae-prompt-library-use-disabled-color: var(--ae-fg-muted);
+  --ae-prompt-library-use-disabled-opacity: 1;
   --ae-prompt-library-footer-height: rem(44px);
   --ae-prompt-library-footer-padding: 0 rem(8px) 0 rem(16px);
 }

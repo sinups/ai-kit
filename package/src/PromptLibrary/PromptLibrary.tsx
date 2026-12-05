@@ -149,6 +149,20 @@ interface PanelProps {
   onFieldFocus?: (name: string | null) => void;
 }
 
+function NoMatchesText({ text, query }: { text: string; query: string }) {
+  const at = query ? text.lastIndexOf(query) : -1;
+  if (at < 0) {
+    return <span className={classes.noMatchesText}>{text}</span>;
+  }
+  return (
+    <span className={classes.noMatchesText}>
+      {text.slice(0, at)}
+      <strong className={classes.noMatchesQuery}>{query}</strong>
+      {text.slice(at + query.length)}
+    </span>
+  );
+}
+
 const Panel = memo(function Panel({
   template,
   values,
@@ -571,10 +585,11 @@ export const PromptLibrary = memo(function PromptLibrary({
         </div>
       ) : visible.length === 0 ? (
         <div className={classes.noMatches}>
-          <span className={classes.noMatchesText}>{labels.noMatches(query.trim())}</span>
+          <NoMatchesText text={labels.noMatches(query.trim())} query={query.trim()} />
           <Button
             size="compact-xs"
             variant="subtle"
+            className={classes.clearSearch}
             onClick={() => {
               setQuery('');
               searchRef.current?.focus();
