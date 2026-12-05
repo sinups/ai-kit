@@ -98,4 +98,29 @@ describe('tools/GenericTool', () => {
     expect(screen.getByText(/query/i)).toBeInTheDocument();
     expect(container.querySelector('.tabler-icon-plug')).toHaveClass('icon');
   });
+
+  it('keeps the trailing content and the status mark together at the end of the row', () => {
+    const { container } = render(
+      <GenericTool title="Read" isPending lookStatusMark trailingContent={<span>3s</span>} />
+    );
+    const trail = container.querySelector('.trail');
+    expect(trail).toHaveTextContent('3s');
+    expect(trail?.lastElementChild).toHaveClass('statusMark');
+  });
+
+  it('marks an interrupted MCP row as cancelled for the look status mark', () => {
+    const { container } = render(
+      <McpTool
+        part={{
+          type: 'tool-mcp__db__query',
+          toolCallId: 'm3',
+          state: 'input-available',
+          input: { sql: 'select 1' },
+        }}
+        mcpInfo={{ serverName: 'db', toolName: 'query', displayName: 'query', category: 'mcp' }}
+        chatStatus="ready"
+      />
+    );
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'cancelled');
+  });
 });

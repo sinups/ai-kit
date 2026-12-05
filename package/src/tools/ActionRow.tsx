@@ -1,7 +1,11 @@
 import React from 'react';
+import { IconTool } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { StepState, ToolCallStep } from '../types/timeline';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
+import { cx } from '../utils/cx';
+import classes from './ActionRow.module.css';
 
 export const DEFAULT_ACTION_ROW_LABELS = [
   'Brewing...',
@@ -44,10 +48,14 @@ export function ActionRow({
 
   return (
     <ToolRowBase
+      icon={<IconTool className={classes.lookIcon} />}
       shimmerLabel={label}
       completeLabel={step.toolName}
       isAnimating={isAnimating}
-      className={className}
+      trailingContent={
+        <StatusMark status={isAnimating ? 'running' : 'success'} className={classes.statusMark} />
+      }
+      className={cx(classes.root, className)}
       style={style}
     />
   );

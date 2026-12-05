@@ -234,7 +234,7 @@ export const HooksPanel = memo(function HooksPanel({
           supportsMatcher ? (
             <Code className={cx(classes.code, classes.matcher)}>{matcher}</Code>
           ) : (
-            <Text component="span" size="sm" fw={500}>
+            <Text component="span" size="sm" fw={500} className={classes.hookName}>
               {hook.type === 'command' ? labels.command : labels.prompt}
             </Text>
           )

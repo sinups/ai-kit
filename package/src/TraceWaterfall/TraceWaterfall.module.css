@@ -288,8 +288,12 @@
     outline-offset: rem(-2px);
   }
 
-  &[data-status='cancelled'] :is(.label, .icon, .bar) {
+  &[data-status='cancelled'] :is(.icon, .bar) {
     opacity: 0.6;
+  }
+
+  &[data-status='cancelled'] .title {
+    color: var(--ae-fg-muted);
   }
 
   @media (hover: hover) {

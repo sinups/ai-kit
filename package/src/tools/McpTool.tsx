@@ -381,6 +381,9 @@ export const McpTool = memo(function McpTool({
           <IconPlug className={classes.icon} />
         </span>
         {fillTemplate(labels.interrupted, { name: mcpInfo.displayName })}
+        <span className={classes.trail}>
+          <StatusMark status="cancelled" className={classes.statusMark} />
+        </span>
       </Text>
     );
   }
@@ -405,10 +408,10 @@ export const McpTool = memo(function McpTool({
         detail={subtitle || undefined}
         detailLines={isReadable ? 2 : 1}
         trailingContent={
-          <>
+          <span className={classes.trail}>
             {trailingContent}
             <StatusMark status={markStatus} className={classes.statusMark} />
-          </>
+          </span>
         }
         expandable={hasExpandableContent}
         defaultOpen={defaultOpen}

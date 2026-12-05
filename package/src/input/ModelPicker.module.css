@@ -172,9 +172,7 @@
   color: var(--ae-fg);
   background-color: var(--model-picker-row-bg, transparent);
   cursor: pointer;
-  transition:
-    background-color 150ms var(--ae-ease),
-    opacity 150ms var(--ae-ease);
+  transition: background-color 150ms var(--ae-ease);
 
   &[data-active] {
     --model-picker-row-bg: var(--ae-model-picker-row-selected-bg, alpha(var(--ae-fg), 0.06));
@@ -196,7 +194,11 @@
   }
 }
 
-.list[data-pointing] .option:not([data-pointed]) {
+.option :is(.optionTile, .check, .ratings) {
+  transition: opacity 150ms var(--ae-ease);
+}
+
+.list[data-pointing] .option:not([data-pointed]) :is(.optionTile, .check, .ratings) {
   opacity: var(--ae-model-picker-row-dim-opacity, 1);
 }
 

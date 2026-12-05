@@ -318,6 +318,7 @@ export const ToolGroup = memo(function ToolGroup({
                 subtitle={nestedMeta?.subtitle?.(derivedPart, titleLabels)}
                 isPending={nestedIsPending && !isPending}
                 isError={nestedIsError}
+                lookStatusMark={!isPending}
               />
             );
           })}

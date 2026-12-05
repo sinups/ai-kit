@@ -122,6 +122,23 @@ export const DIFF_VIEW_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the file name in the header of a file edit card',
   },
+  'edit-tool-title-weight': {
+    component: 'EditTool',
+    kind: 'number',
+    description:
+      'Font weight of the finished title of a file edit card, 500 in Modern like the other tool cards',
+  },
+  'edit-tool-header-gap': {
+    component: 'EditTool',
+    kind: 'length',
+    description:
+      'Space between the file icon and the title of a file edit card, 10px in Modern so titles share one column',
+  },
+  'edit-tool-icon-size': {
+    component: 'EditTool',
+    kind: 'length',
+    description: 'Size of the file type icon in the header of a file edit card, 16px in Modern',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const DIFF_VIEW_TOKEN_FILES: AeComponentTokenFiles = {

@@ -1,14 +1,18 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, Stack } from "@mantine/core";
+import { Button, Group, Stack } from "@mantine/core";
 import {
+  ActionRow,
   BashTool,
+  GenericTool,
   ElicitationForm,
   SearchTool,
   SubagentTool,
   ToolGroup,
   ToolRenderer,
+  type StepState,
+  type ToolCallStep,
   type ToolPart,
 } from "@sinups/ai-kit";
 import { noop, PreviewControls } from "@/app/components/previews/frames";
@@ -225,6 +229,28 @@ function ElicitationAnswerPreview() {
   );
 }
 
+const actionStep: ToolCallStep = {
+  id: "step-1",
+  type: "tool-call",
+  toolName: "Updated upload client",
+  toolDetail: "src/upload/client.ts",
+  duration: 2_000,
+};
+
+function ActionRowPreview() {
+  const [state, setState] = useState<StepState>("animating");
+  return (
+    <Stack gap="sm" className="w-full max-w-md">
+      <ActionRow step={actionStep} state={state} index={0} onComplete={() => setState("complete")} />
+      <Group>
+        <Button size="xs" variant="default" disabled={state === "animating"} onClick={() => setState("animating")}>
+          Replay
+        </Button>
+      </Group>
+    </Stack>
+  );
+}
+
 export function renderFamToolsPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "ToolRenderer":
@@ -294,6 +320,17 @@ export function renderFamToolsPreview(previewId: string): ReactNode | undefined 
       );
     case "ElicitationForm/answer":
       return <ElicitationAnswerPreview />;
+    case "ActionRow":
+    case "ActionRow/basic":
+      return <ActionRowPreview />;
+    case "GenericTool/completed":
+      return <GenericTool title="Custom tool" subtitle="Preview" isPending={false} lookStatusMark />;
+    case "GenericTool/pending":
+      return <GenericTool title="Fetching records" subtitle="db.orders" isPending lookStatusMark />;
+    case "GenericTool/error":
+      return <GenericTool title="Write failed" subtitle="permissions" isPending={false} isError lookStatusMark />;
+    case "GenericTool/quiet":
+      return <GenericTool title="Waiting for approval" subtitle="Deploy" isPending={false} tone="quiet" lookStatusMark />;
     default:
       return undefined;
   }

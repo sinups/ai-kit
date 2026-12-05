@@ -178,6 +178,29 @@ describe('tools/SearchTool', () => {
     expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'error');
   });
 
+  it('draws a look-only search icon when no icon is passed and keeps the given one', () => {
+    const { container, rerender } = render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[{ source: 'web', title: 'A result' }]}
+      />
+    );
+    expect(container.querySelector('.tabler-icon-search')).toHaveClass('lookIcon');
+    rerender(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[{ source: 'web', title: 'A result' }]}
+        icon={<span data-testid="own-icon" />}
+      />
+    );
+    expect(container.querySelector('.lookIcon')).toBeNull();
+    expect(screen.getByTestId('own-icon')).toBeInTheDocument();
+  });
+
   it('keeps the query header of a web search', () => {
     render(
       <SearchGroupRich

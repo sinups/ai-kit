@@ -1,5 +1,5 @@
 import React, { memo, useMemo } from 'react';
-import { IconFileText } from '@tabler/icons-react';
+import { IconFileText, IconSearch } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import type { SourceType } from '../icons/source-icons';
 import { StatusMark } from '../primitives/StatusMark/StatusMark';
@@ -49,7 +49,7 @@ export interface SearchGroupRichProps {
   defaultOpen?: boolean;
   /** Row label once the search has finished, `labels.found` by default */
   completeLabel?: string;
-  /** Icon before the row label */
+  /** Icon before the row label in every look; without it a look with a leading icon column (Modern) draws a search icon and Default draws none */
   icon?: React.ReactNode;
   /** Muted text after the row label, such as the searched pattern; it may be shortened, so the panel header keeps the full `searchQuery` */
   detail?: string;
@@ -114,7 +114,7 @@ export function SearchGroupRich({
         shimmerLabel={labels.searching}
         completeLabel={completeLabel ?? labels.found(totalResults)}
         isAnimating={anyAnimating}
-        icon={icon}
+        icon={icon ?? <IconSearch className={classes.lookIcon} />}
         detail={detail}
         trailingContent={
           <StatusMark

@@ -117,11 +117,16 @@
   color: var(--ae-fg-muted);
   transition: background-color 150ms ease;
 
-  & > :is(.avatar, .track, .count, .found) {
+  & > .track,
+  & .mark {
     transition: opacity 220ms var(--ae-ease);
   }
 
-  & .name {
+  & > .avatar {
+    transition: filter 220ms var(--ae-ease);
+  }
+
+  & :is(.name, .foundItem) {
     transition: color 150ms ease;
   }
 
@@ -129,11 +134,16 @@
     background-color: var(--ae-findings-feed-row-selected-bg, var(--ae-bg-secondary));
   }
 
-  &[data-dim] > :is(.avatar, .track, .count, .found) {
+  &[data-dim] > .track,
+  &[data-dim] .mark {
     opacity: var(--ae-findings-feed-dim-opacity, 0.6);
   }
 
-  &[data-dim] .name {
+  &[data-dim] > .avatar {
+    filter: grayscale(1);
+  }
+
+  &[data-dim] :is(.name, .foundItem) {
     color: var(--ae-fg-muted);
   }
 
@@ -151,7 +161,8 @@
       background-color: var(--ae-findings-feed-row-hover-bg, var(--ae-hover));
     }
 
-    &[data-dim]:hover > :is(.avatar, .track, .count, .found) {
+    &[data-dim]:hover > .track,
+    &[data-dim]:hover .mark {
       opacity: 0.85;
     }
   }
@@ -673,8 +684,8 @@
   .feed,
   .slot,
   .agents .agent,
-  .agents .agent > :is(.avatar, .track, .count, .found),
-  .agents .agent .name,
+  .agents .agent > :is(.avatar, .track),
+  .agents .agent :is(.name, .foundItem, .mark),
   .agents .track .fill {
     transition: none;
   }

@@ -334,7 +334,13 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
   'hooks-panel-disabled-opacity': {
     component: 'HooksPanel',
     kind: 'number',
-    description: 'Opacity of a switched-off hook row in the hooks panel',
+    description: 'Opacity of the icon of a switched-off hook row in the hooks panel',
+  },
+  'hooks-panel-disabled-color': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description:
+      'Text colour of the matcher or title of a switched-off hook row in the hooks panel',
   },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 

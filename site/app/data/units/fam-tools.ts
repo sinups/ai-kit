@@ -427,7 +427,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). The open panel always starts with `Searched for "…"` and the full query, because the pattern on the row is cut at 40 characters. A row with nothing to list does not open. `defaultOpen` starts it open. In Modern the row is a 44px card with a 16px icon and a status mark at the end of the row (spinner, check, or warning for a failed call).',
+          'Render a `tool-WebSearch`, `tool-Grep` or `tool-Glob` part as one row that opens into the query and what came back. The query comes from `input.query` or `input.pattern`. Web results come from `output.results` as `{ source, title, date? }` (or the `results` prop); for `tool-Grep` and `tool-Glob` the row carries the tool icon, the registry title (`Grepped 2 files`, `Found 3 files`) and the pattern after it, and opens into the paths of `output.filenames` (or the `files` prop). The open panel always starts with `Searched for "…"` and the full query, because the pattern on the row is cut at 40 characters. A row with nothing to list does not open. `defaultOpen` starts it open. In Modern the whole 44px card is the button: a 16px icon (a search icon when none is passed), the title, and at the right edge a status mark (spinner, check, or warning for a failed call) and a down chevron; the open card shows a hairline and the results inside the same card.',
       },
       {
         type: 'example',
@@ -483,6 +483,82 @@ export function Example() {
           '  output: altResults,\n' +
           '};\n\n' +
           '<SearchTool part={altPart} />',
+      },
+    ],
+  },
+  {
+    name: 'GenericTool',
+    blocks: [
+      {
+        type: 'code',
+        title: 'Code',
+        content:
+          'import { GenericTool } from "@sinups/ai-kit";\n' +
+          'import { IconDatabase } from "@tabler/icons-react";\n\n' +
+          'export function Example({ running, failed }: { running: boolean; failed: boolean }) {\n' +
+          '  return (\n' +
+          '    <GenericTool\n' +
+          '      icon={IconDatabase}\n' +
+          '      title={running ? "Fetching records" : "Fetched records"}\n' +
+          '      subtitle="db.orders"\n' +
+          '      isPending={running}\n' +
+          '      isError={failed}\n' +
+          '      lookStatusMark\n' +
+          '    />\n' +
+          '  );\n' +
+          '}',
+      },
+      {
+        type: 'usage',
+        title: 'Usage',
+        content:
+          'One line for a tool call that has no card of its own: an optional `icon` component, a `title` that shimmers while `isPending`, a muted `subtitle` cut with an ellipsis, and `trailingContent` (for example `ToolActivity` with elapsed time) at the end. Write `title` for the current state yourself. `isError` turns the title red and heavier and sets `data-error`. `tone="quiet"` dims a row for a call that has not started. `lookIcon` and `lookStatusMark` are drawn only by a look with a leading icon column and status marks (Modern): there the row is a 44px card whose icon, title and right-edge status mark line up with the other tool cards; Default stays a plain line. The row is not interactive; for a row that opens use `ToolRowBase` with `expandable`.',
+      },
+      {
+        type: 'example',
+        title: 'Completed',
+        previewId: 'GenericTool/completed',
+        code: `<GenericTool
+  title="Custom tool"
+  subtitle="Preview"
+  isPending={false}
+  lookStatusMark
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Pending',
+        previewId: 'GenericTool/pending',
+        code: `<GenericTool
+  title="Fetching records"
+  subtitle="db.orders"
+  isPending
+  lookStatusMark
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Failed',
+        previewId: 'GenericTool/error',
+        code: `<GenericTool
+  title="Write failed"
+  subtitle="permissions"
+  isPending={false}
+  isError
+  lookStatusMark
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Quiet, not started yet',
+        previewId: 'GenericTool/quiet',
+        code: `<GenericTool
+  title="Waiting for approval"
+  subtitle="Deploy"
+  isPending={false}
+  tone="quiet"
+  lookStatusMark
+/>`,
       },
     ],
   },
@@ -603,7 +679,13 @@ export const guides: UnitGuides = {
     ],
   },
   ActionRow: {
+    responsive: [
+      "One line; the label never wraps",
+      "Modern: a 44px card (14px inline padding, a 16px tool icon, tool surface and card shadow) with the status mark at the right edge, so a timeline of action rows lines up with `GenericTool` and `ToolRenderer` cards; Default keeps a plain line without icon or mark",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
     notesForAi: [
+      "`state=\"animating\"` shows the shimmer label picked by `index` (Modern adds a spinner at the right edge); `state=\"complete\"` shows `step.toolName` (Modern shows a check). `step.toolDetail` is not shown",
       "`onComplete` fires once after `step.duration` ms while `state` is `animating` – move `state` to `complete` there",
       "`index` picks the shimmer label in turn from `shimmerLabels`, the English `Brewing…`, `Crafting…`, `Processing…`, `Preparing…` by default; a negative or fractional `index` still picks a label",
     ],
@@ -611,13 +693,13 @@ export const guides: UnitGuides = {
   GenericTool: {
     notesForAi: [
       "`icon` shows in every look; `lookIcon` is drawn only when `icon` is missing and only by a look that turns the icon column on (Modern). Do pass `icon` when the icon carries meaning; do not pass `lookIcon` expecting it in Default",
-      "`lookStatusMark` adds a spinner, check or warning at the end of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone=\"quiet\"`) never get one. `ToolRenderer` turns it on; `ToolGroup` and `SubagentTool` leave it off",
+      "`lookStatusMark` adds a spinner, check or warning at the right edge of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone=\"quiet\"`) never get one. `ToolRenderer` and `SubagentTool` turn it on; `ToolGroup` turns it on once the group has finished",
       "Write `title` in past tense for a finished call and present progressive while `isPending`; `subtitle` is cut with an ellipsis",
     ],
     responsive: [
       "The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis",
       "Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card",
-      "Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow); Default keeps a plain line",
+      "Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow) with `trailingContent` and the status mark at its right edge; Default keeps a plain line",
       "Modern: a row without `icon` still shows a leading icon (`lookIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-look-icon-display`)",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -634,25 +716,25 @@ export const changelog: UnitChangelog = {
     {
       name: "ToolGroup",
       description:
-        "Nested calls without a registry entry (MCP tools, your own tools) are listed by their readable name with a generic tool icon instead of disappearing, and commands are counted while the group streams as they are in the finished summary. MCP and custom calls are counted too (`labels.others`), so the summary agrees with the listed rows. Modern: the elapsed time is 61% ink instead of 27%, and nested cards carry a 16px icon with 10px to the title",
+        "Nested calls without a registry entry (MCP tools, your own tools) are listed by their readable name with a generic tool icon instead of disappearing, and commands are counted while the group streams as they are in the finished summary. MCP and custom calls are counted too (`labels.others`), so the summary agrees with the listed rows. In both looks the elapsed time takes the muted text color (`--ae-fg-muted`) instead of 60% of it, so it reads at 4.5:1 in Default too. Modern: nested cards carry a 16px icon with 10px to the title and, once the group has finished, a status mark (check or warning) at the end of each row",
     },
     {
       name: "SubagentTool",
       description:
-        "New `labels` (`running`, `completed`, `interrupted`) and `defaultOpen` props. A long streaming list keeps the newest nested call in view until the person scrolls it up, and follows again once they scroll back to the bottom. While the run streams, a custom newest call names the row instead of the description. A nested call without a registry entry reads as its tool name (`List Issues` instead of `mcp__github__list_issues`) with a generic tool icon and shows its running and failed states like the other rows. Modern: nested calls are 44px cards 8px apart like `ToolGroup`, and the elapsed time is 61% ink",
+        "New `labels` (`running`, `completed`, `interrupted`) and `defaultOpen` props. A long streaming list keeps the newest nested call in view until the person scrolls it up, and follows again once they scroll back to the bottom. While the run streams, a custom newest call names the row instead of the description. A nested call without a registry entry reads as its tool name (`List Issues` instead of `mcp__github__list_issues`) with a generic tool icon and shows its running and failed states like the other rows. In both looks the elapsed time takes the muted text color (`--ae-fg-muted`) instead of 60% of it, so it reads at 4.5:1 in Default too. Modern: nested calls are 44px cards 8px apart like `ToolGroup`, each with a status mark (spinner, check or warning) at the end of the row",
     },
     {
       name: "SearchTool",
-      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped; that panel lists each path once and keeps its `Searched for` header with the full pattern (hover shows it whole when it is cut). Modern: the row is a 44px card with a 16px icon and a status mark. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon`, `detail` and `isError` on `SearchGroupRich`",
+      description: "The finished label counts one result in the singular (`Found 1 result`); the result icons are hidden from screen readers. In both looks a `tool-Grep` or `tool-Glob` row carries the tool icon and the searched pattern after the label and opens into the matched paths from `output.filenames`, which used to be dropped; that panel lists each path once and keeps its `Searched for` header with the full pattern (hover shows it whole when it is cut). Modern: the whole 44px card is the button (the trigger fills the card, so the focus ring and the click area are the card), the status mark and a down chevron sit at the right edge, a row without `icon` shows a search icon so its title lines up with the other cards, and the open card shows a hairline and the results inside the same card instead of a second card. New optional props: `files` on `SearchTool` and `SearchGroupRich`, `icon`, `detail` and `isError` on `SearchGroupRich`",
     },
     {
       name: "ActionRow",
       description:
-        "New `shimmerLabels` prop; a negative or fractional `index` no longer leaves the row without a label",
+        "New `shimmerLabels` prop; a negative or fractional `index` no longer leaves the row without a label. Modern: the row is a 44px card like `GenericTool`, with a tool icon and a spinner that turns into a check at the right edge; Default does not show the icon or the mark. The docs example no longer stretches the Replay button across the preview in either look",
     },
     {
       name: "GenericTool",
-      description: "Modern: the icon takes the idle icon color, 45% ink, and the row is a 44px card with a 16px icon. New optional props `lookIcon` (a row without `icon` shows it, or `IconTool`, in Modern so every row in a list starts at the same x; Default does not show it) and `lookStatusMark` (spinner, check or warning at the end of the row in Modern). `ToolRenderer` passes the registry icon as `lookIcon` and turns `lookStatusMark` on",
+      description: "Modern: the icon takes the idle icon color, 45% ink, and the row is a 44px card with a 16px icon; the trailing content and the status mark sit at the right edge of the card. New optional props `lookIcon` (a row without `icon` shows it, or `IconTool`, in Modern so every row in a list starts at the same x; Default does not show it) and `lookStatusMark` (spinner, check or warning at the end of the row in Modern). `ToolRenderer` passes the registry icon as `lookIcon` and turns `lookStatusMark` on",
     },
     {
       name: "BashTool",
@@ -671,7 +753,7 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "McpTool",
-      description: "Modern: the row is a 44px card with a 16px server icon in the idle icon color and a status mark at the end (running, done, failed, waiting for a decision, declined), so MCP rows line up with the other tool rows; the interrupted row keeps the same icon. Default does not show the icon or the mark",
+      description: "Modern: the row is a 44px card with a 16px server icon in the idle icon color and a status mark at the end (running, done, failed, waiting for a decision, declined), so MCP rows line up with the other tool rows. The whole card is the button of an expandable row, the chevron points down at the right edge, and the arguments and output open under a hairline inside the card with 14px side insets; the interrupted row keeps the icon and gets a cancelled mark. Default does not show the icon or the mark",
     },
   ],
   components: ["ElicitationForm", "ToolGroup", "SubagentTool", "SearchTool", "ActionRow", "GenericTool", "BashTool", "ShellOutput", "McpTool", "ToolRenderer"],
@@ -688,8 +770,8 @@ export const heights: UnitHeights = {
   "ElicitationForm/disabled": "500px",
   "shell-output": "540px",
   "ShellOutput/basic": "540px",
-  "tool-renderer": "640px",
-  "ToolRenderer/built-in": "640px",
+  "tool-renderer": "580px",
+  "ToolRenderer/built-in": "580px",
   "BashTool/long": "240px",
   "SearchTool/grep": "240px",
 };

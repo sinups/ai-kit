@@ -1,6 +1,7 @@
 .root {
   --ae-tool-row-base-icon-size: var(--ae-generic-tool-icon-size, rem(12px));
   --ae-tool-row-base-gap: var(--ae-generic-tool-gap, rem(8px));
+  --ae-tool-row-base-content-grow: var(--ae-generic-tool-content-grow, 0);
 
   min-height: var(--ae-generic-tool-min-height, auto);
   padding-inline: var(--ae-generic-tool-padding-inline, 0);
@@ -30,7 +31,13 @@ span:has(> .lookIcon) {
 
 .root .statusMark {
   display: var(--ae-generic-tool-status-mark-display, none);
-  margin-inline-start: rem(2px);
+}
+
+.trail {
+  display: var(--ae-generic-tool-trail-display, contents);
+  align-items: center;
+  gap: var(--ae-tool-row-base-gap);
+  margin-inline-start: auto;
 }
 
 .quiet {
@@ -50,6 +57,8 @@ span:has(> .lookIcon) {
   --ae-generic-tool-icon-color: var(--ae-icon-idle);
   --ae-generic-tool-look-icon-display: flex;
   --ae-generic-tool-status-mark-display: inline-flex;
+  --ae-generic-tool-trail-display: inline-flex;
+  --ae-generic-tool-content-grow: 1;
   --ae-generic-tool-icon-size: rem(16px);
   --ae-generic-tool-gap: rem(10px);
   --ae-generic-tool-min-height: rem(44px);

@@ -133,7 +133,7 @@ export function EditToolDiffCard({
     <Box className={cx(classes.card, className)} style={style}>
       <div className={classes.header} data-bordered={!isPending || !!diffContents || undefined}>
         <div className={classes.headerContent}>
-          {hasFileName && <FileExtIcon filename={fileName} size={12} />}
+          {hasFileName && <FileExtIcon filename={fileName} size={12} className={classes.fileIcon} />}
           {isPending && !hasFileName ? (
             <TextShimmer as="span" duration={1.2} className={classes.shimmer}>
               {labels.generating}

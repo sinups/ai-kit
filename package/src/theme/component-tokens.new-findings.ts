@@ -55,7 +55,7 @@ export const NEW_FINDINGS_COMPONENT_TOKENS = {
   ),
   'findings-feed-dim-opacity': token(
     'number',
-    'Opacity of the avatar, bar and counts of the other agent rows while the feed is filtered to one agent',
+    'Opacity of the bar and severity marks of the other agent rows while the feed is filtered to one agent; their text turns muted instead',
   ),
   'findings-feed-name-line-height': token(
     'length',

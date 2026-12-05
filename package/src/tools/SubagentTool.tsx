@@ -160,6 +160,7 @@ export const SubagentTool = memo(function SubagentTool({
                   subtitle={nestedMeta?.subtitle?.(nestedPart, titleLabels)}
                   isPending={nestedIsPending}
                   isError={nestedIsError}
+                  lookStatusMark
                 />
               );
             })}

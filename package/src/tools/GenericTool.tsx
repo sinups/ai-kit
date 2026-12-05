@@ -89,10 +89,10 @@ export const GenericTool = memo(function GenericTool({
       detail={subtitle}
       trailingContent={
         lookStatusMark && tone !== 'quiet' ? (
-          <>
+          <span className={classes.trail}>
             {trailingContent}
             <StatusMark status={status} className={classes.statusMark} />
-          </>
+          </span>
         ) : (
           trailingContent
         )

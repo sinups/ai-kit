@@ -55,6 +55,7 @@
 .row {
   display: flex;
   align-items: center;
+  flex-grow: var(--ae-tool-row-base-row-grow, 0);
   max-width: 100%;
   min-width: 0;
   min-height: var(--ae-tool-row-base-min-height, auto);
@@ -142,8 +143,10 @@
   flex-shrink: 0;
   color: var(--ae-tool-row-base-chevron-color, var(--ae-fg-muted));
   opacity: var(--ae-tool-row-base-chevron-opacity, 1);
+  rotate: var(--ae-tool-row-base-chevron-rotate, 0deg);
   transition:
     transform 360ms var(--ae-ease),
+    rotate 360ms var(--ae-ease),
     color 160ms var(--ae-ease),
     opacity 160ms var(--ae-ease);
 
@@ -154,6 +157,7 @@
 
   &[data-open] {
     transform: rotate(90deg);
+    rotate: var(--ae-tool-row-base-chevron-open-rotate, 0deg);
   }
 }
 

@@ -13,8 +13,12 @@
   font-family: var(--mantine-font-family-monospace);
 }
 
-.disabled {
+.disabled > [data-position='left'] {
   opacity: var(--ae-hooks-panel-disabled-opacity, 0.6);
+}
+
+:global(.ae-kit) .disabled :is(.code.code, .hookName) {
+  color: var(--ae-hooks-panel-disabled-color, var(--ae-fg-muted));
 }
 
 .add,
@@ -111,6 +115,7 @@
   --ae-hooks-panel-event-count-empty-color: var(--ae-fg-muted);
   --ae-hooks-panel-event-count-empty-bg: transparent;
   --ae-hooks-panel-disabled-opacity: 1;
+  --ae-hooks-panel-disabled-color: var(--ae-fg);
   --ae-hooks-panel-empty-event-padding: rem(4px) rem(8px);
   --ae-hooks-panel-empty-event-font-size: var(--ae-font-size-xs);
   --ae-hooks-panel-empty-event-line-height: var(--ae-line-height-xs);
