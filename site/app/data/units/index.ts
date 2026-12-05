@@ -34,6 +34,16 @@ import * as confirmDialog from "@/app/data/units/confirm-dialog";
 import * as diffFileList from "@/app/data/units/diff-file-list";
 import * as compactBoundary from "@/app/data/units/compact-boundary";
 import * as idleReturn from "@/app/data/units/idle-return";
+import * as newCheckpoints from "@/app/data/units/new-checkpoints";
+import * as newCommits from "@/app/data/units/new-commits";
+import * as newDecisions from "@/app/data/units/new-decisions";
+import * as newPrompts from "@/app/data/units/new-prompts";
+import * as newVoiceSession from "@/app/data/units/new-voice-session";
+import * as newAttempts from "@/app/data/units/new-attempts";
+import * as newFindings from "@/app/data/units/new-findings";
+import * as newToolLog from "@/app/data/units/new-tool-log";
+import * as newTrace from "@/app/data/units/new-trace";
+import * as newReviewQueue from "@/app/data/units/new-review-queue";
 import * as newLedger from "@/app/data/units/new-ledger";
 import * as newApprovalQueue from "@/app/data/units/new-approval-queue";
 import * as newResearch from "@/app/data/units/new-research";
@@ -111,6 +121,16 @@ export const UNITS: UnitData[] = [
   newResearch,
   newApprovalQueue,
   newLedger,
+  newReviewQueue,
+  newTrace,
+  newToolLog,
+  newFindings,
+  newAttempts,
+  newVoiceSession,
+  newPrompts,
+  newDecisions,
+  newCommits,
+  newCheckpoints,
 ];
 
 export const UNIT_DOCS = UNITS.flatMap((unit) => unit.docs);

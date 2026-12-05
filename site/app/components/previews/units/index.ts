@@ -35,6 +35,16 @@ import { renderConfirmDialogPreview } from "@/app/components/previews/units/conf
 import { renderDiffFileListPreview } from "@/app/components/previews/units/diff-file-list";
 import { renderCompactBoundaryPreview } from "@/app/components/previews/units/compact-boundary";
 import { renderIdleReturnPreview } from "@/app/components/previews/units/idle-return";
+import { renderNewCheckpointsPreview } from "@/app/components/previews/units/new-checkpoints";
+import { renderNewCommitsPreview } from "@/app/components/previews/units/new-commits";
+import { renderNewDecisionsPreview } from "@/app/components/previews/units/new-decisions";
+import { renderNewPromptsPreview } from "@/app/components/previews/units/new-prompts";
+import { renderNewVoiceSessionPreview } from "@/app/components/previews/units/new-voice-session";
+import { renderNewAttemptsPreview } from "@/app/components/previews/units/new-attempts";
+import { renderNewFindingsPreview } from "@/app/components/previews/units/new-findings";
+import { renderNewToolLogPreview } from "@/app/components/previews/units/new-tool-log";
+import { renderNewTracePreview } from "@/app/components/previews/units/new-trace";
+import { renderNewReviewQueuePreview } from "@/app/components/previews/units/new-review-queue";
 import { renderNewLedgerPreview } from "@/app/components/previews/units/new-ledger";
 import { renderNewApprovalQueuePreview } from "@/app/components/previews/units/new-approval-queue";
 import { renderNewResearchPreview } from "@/app/components/previews/units/new-research";
@@ -111,6 +121,16 @@ const UNIT_PREVIEWS: ((previewId: string) => ReactNode | undefined)[] = [
   renderNewResearchPreview,
   renderNewApprovalQueuePreview,
   renderNewLedgerPreview,
+  renderNewReviewQueuePreview,
+  renderNewTracePreview,
+  renderNewToolLogPreview,
+  renderNewFindingsPreview,
+  renderNewAttemptsPreview,
+  renderNewVoiceSessionPreview,
+  renderNewPromptsPreview,
+  renderNewDecisionsPreview,
+  renderNewCommitsPreview,
+  renderNewCheckpointsPreview,
 ];
 
 export function renderUnitPreview(previewId: string): ReactNode | undefined {

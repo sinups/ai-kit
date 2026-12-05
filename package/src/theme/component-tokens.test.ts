@@ -26,6 +26,16 @@ import { THINKING_TOKEN_FILES } from './component-tokens.thinking';
 import { MODEL_PICKER_TOKEN_FILES } from './component-tokens.model-picker';
 import { MARKDOWN_TOKEN_FILES } from './component-tokens.markdown';
 import { WIZARD_TOKEN_FILES } from './component-tokens.wizard';
+import { NEW_CHECKPOINTS_TOKEN_FILES } from './component-tokens.new-checkpoints';
+import { NEW_COMMITS_TOKEN_FILES } from './component-tokens.new-commits';
+import { NEW_DECISIONS_TOKEN_FILES } from './component-tokens.new-decisions';
+import { NEW_PROMPTS_TOKEN_FILES } from './component-tokens.new-prompts';
+import { NEW_VOICE_SESSION_TOKEN_FILES } from './component-tokens.new-voice-session';
+import { NEW_ATTEMPTS_TOKEN_FILES } from './component-tokens.new-attempts';
+import { NEW_FINDINGS_TOKEN_FILES } from './component-tokens.new-findings';
+import { NEW_TOOL_LOG_TOKEN_FILES } from './component-tokens.new-tool-log';
+import { NEW_TRACE_TOKEN_FILES } from './component-tokens.new-trace';
+import { NEW_REVIEW_QUEUE_TOKEN_FILES } from './component-tokens.new-review-queue';
 import { NEW_LEDGER_TOKEN_FILES } from './component-tokens.new-ledger';
 import { NEW_APPROVAL_QUEUE_TOKEN_FILES } from './component-tokens.new-approval-queue';
 import { NEW_RESEARCH_TOKEN_FILES } from './component-tokens.new-research';
@@ -136,6 +146,16 @@ const FILES: AeComponentTokenFiles = {
   ...MODEL_PICKER_TOKEN_FILES,
   ...MARKDOWN_TOKEN_FILES,
   ...WIZARD_TOKEN_FILES,
+  ...NEW_CHECKPOINTS_TOKEN_FILES,
+  ...NEW_COMMITS_TOKEN_FILES,
+  ...NEW_DECISIONS_TOKEN_FILES,
+  ...NEW_PROMPTS_TOKEN_FILES,
+  ...NEW_VOICE_SESSION_TOKEN_FILES,
+  ...NEW_ATTEMPTS_TOKEN_FILES,
+  ...NEW_FINDINGS_TOKEN_FILES,
+  ...NEW_TOOL_LOG_TOKEN_FILES,
+  ...NEW_TRACE_TOKEN_FILES,
+  ...NEW_REVIEW_QUEUE_TOKEN_FILES,
   ...NEW_LEDGER_TOKEN_FILES,
   ...NEW_APPROVAL_QUEUE_TOKEN_FILES,
   ...NEW_RESEARCH_TOKEN_FILES,

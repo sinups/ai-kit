@@ -21,6 +21,16 @@ import { THINKING_COMPONENT_TOKENS } from './component-tokens.thinking';
 import { MODEL_PICKER_COMPONENT_TOKENS } from './component-tokens.model-picker';
 import { MARKDOWN_COMPONENT_TOKENS } from './component-tokens.markdown';
 import { WIZARD_COMPONENT_TOKENS } from './component-tokens.wizard';
+import { NEW_CHECKPOINTS_COMPONENT_TOKENS } from './component-tokens.new-checkpoints';
+import { NEW_COMMITS_COMPONENT_TOKENS } from './component-tokens.new-commits';
+import { NEW_DECISIONS_COMPONENT_TOKENS } from './component-tokens.new-decisions';
+import { NEW_PROMPTS_COMPONENT_TOKENS } from './component-tokens.new-prompts';
+import { NEW_VOICE_SESSION_COMPONENT_TOKENS } from './component-tokens.new-voice-session';
+import { NEW_ATTEMPTS_COMPONENT_TOKENS } from './component-tokens.new-attempts';
+import { NEW_FINDINGS_COMPONENT_TOKENS } from './component-tokens.new-findings';
+import { NEW_TOOL_LOG_COMPONENT_TOKENS } from './component-tokens.new-tool-log';
+import { NEW_TRACE_COMPONENT_TOKENS } from './component-tokens.new-trace';
+import { NEW_REVIEW_QUEUE_COMPONENT_TOKENS } from './component-tokens.new-review-queue';
 import { NEW_LEDGER_COMPONENT_TOKENS } from './component-tokens.new-ledger';
 import { NEW_APPROVAL_QUEUE_COMPONENT_TOKENS } from './component-tokens.new-approval-queue';
 import { NEW_RESEARCH_COMPONENT_TOKENS } from './component-tokens.new-research';
@@ -397,6 +407,16 @@ export const AE_COMPONENT_TOKENS = {
   ...MODEL_PICKER_COMPONENT_TOKENS,
   ...MARKDOWN_COMPONENT_TOKENS,
   ...WIZARD_COMPONENT_TOKENS,
+  ...NEW_CHECKPOINTS_COMPONENT_TOKENS,
+  ...NEW_COMMITS_COMPONENT_TOKENS,
+  ...NEW_DECISIONS_COMPONENT_TOKENS,
+  ...NEW_PROMPTS_COMPONENT_TOKENS,
+  ...NEW_VOICE_SESSION_COMPONENT_TOKENS,
+  ...NEW_ATTEMPTS_COMPONENT_TOKENS,
+  ...NEW_FINDINGS_COMPONENT_TOKENS,
+  ...NEW_TOOL_LOG_COMPONENT_TOKENS,
+  ...NEW_TRACE_COMPONENT_TOKENS,
+  ...NEW_REVIEW_QUEUE_COMPONENT_TOKENS,
   ...NEW_LEDGER_COMPONENT_TOKENS,
   ...NEW_APPROVAL_QUEUE_COMPONENT_TOKENS,
   ...NEW_RESEARCH_COMPONENT_TOKENS,
