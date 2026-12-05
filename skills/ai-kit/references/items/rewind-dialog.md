@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, a quiet close button with a 16px cross in the muted text color and tighter padding. The close button, Escape and Cancel close the dialog; while an action is in progress the dialog cannot be closed. On touch screens the close button keeps the kit's 40px touch area around its 28px box.
+Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, no close button and tighter padding, and on touch screens it opens as a bottom sheet. In the Default look the close button, Escape and Cancel close the dialog; in the Modern look Escape, Cancel and a click outside do. While an action is in progress the dialog cannot be closed. On touch screens the Default close button keeps the kit's 40px touch area around its 28px box.
 
 ### Examples
 

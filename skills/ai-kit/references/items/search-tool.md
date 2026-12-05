@@ -142,3 +142,4 @@ const altPart = {
 - The query is read from `part.input.query` or `part.input.pattern`
 - Results come from `part.output.results` as `{ source, title, date? }[]`; entries without a string `source` and `title` are dropped – pass `results` to map your own shape
 - For `tool-Grep` and `tool-Glob` the finished label and the pattern after it come from the tool registry; the label counts `output.numFiles`, or the length of `output.filenames` when it is missing, and the row opens into the paths of `output.filenames` – pass `files` to list your own
+- A repeated path in `files` or `output.filenames` is listed once; when the row carries a `detail` (Grep and Glob always do), the panel drops its `Searched for` header so the pattern is not shown twice

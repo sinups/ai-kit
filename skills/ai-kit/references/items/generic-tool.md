@@ -76,6 +76,7 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | icon | `React.ComponentType<{ className?: string }>` |  | Icon component rendered in the 12x12 slot before the title |
+| fallbackIcon | `React.ComponentType<{ className?: string }>` | `IconTool` | Icon of the leading column when `icon` is not set, shown only by a look that turns that column on (Modern) so every row starts at the same x, `IconTool` by default |
 | title (required) | `string` |  | Row label, shown with shimmer while `isPending` |
 | subtitle | `string` |  | Muted, truncated text after the title |
 | isPending (required) | `boolean` |  | Whether the tool is still running |
@@ -99,6 +100,7 @@ Render a simple tool row for custom tools. Provide title/subtitle and control lo
 
 - The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis
 - Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card
+- Modern: a row without `icon` still shows a leading icon (`fallbackIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-fallback-icon-display`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

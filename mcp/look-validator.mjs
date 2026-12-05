@@ -10155,6 +10155,21 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     kind: "color",
     description: "Color of the tool icon before the title of a generic tool row"
   },
+  "generic-tool-fallback-icon-display": {
+    component: "GenericTool",
+    kind: "other",
+    description: "Display of the icon column of a row given no icon, none by default and flex in Modern"
+  },
+  "mcp-tool-row-icon-display": {
+    component: "McpTool",
+    kind: "other",
+    description: "Display of the server icon before the title of an MCP row, none by default and flex in Modern"
+  },
+  "mcp-tool-row-icon-color": {
+    component: "McpTool",
+    kind: "color",
+    description: "Color of the server icon before the title of an MCP row"
+  },
   "bash-tool-header-gap": {
     component: "BashTool",
     kind: "length",
@@ -10316,6 +10331,10 @@ var FAM_TOOLS_TOKEN_FILES = {
     prefix: "generic-tool-",
     files: ["tools/GenericTool.module.css"],
     shared: ["tool-label-color", "tool-label-weight"]
+  },
+  McpTool: {
+    prefix: "mcp-tool-row-",
+    files: ["tools/McpTool.module.css"]
   },
   BashTool: {
     prefix: "bash-tool-",
@@ -10654,15 +10673,20 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: "length",
     description: "Height of the Cancel and Save buttons of the inline message editor"
   },
-  "edit-message-composer-hint-height": {
+  "edit-message-composer-container-type": {
     component: "EditMessageComposer",
-    kind: "length",
-    description: "Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole"
+    kind: "other",
+    description: "Container type of the edit composer; `inline-size` lets the key hint hide in a composer of 400px or less"
   },
-  "edit-message-composer-hint-gap": {
+  "edit-message-composer-hint-text-display": {
     component: "EditMessageComposer",
-    kind: "length",
-    description: "Gap between the key combinations of the edit composer hint"
+    kind: "other",
+    description: "Display of the sentence hint of the edit composer, `block` by default, `none` hides it"
+  },
+  "edit-message-composer-hint-keys-display": {
+    component: "EditMessageComposer",
+    kind: "other",
+    description: "Display of the single key hint of the edit composer (Enter key, then `labels.hintSend`), `none` by default, `flex` shows it"
   },
   "feedback-form-reason-height": {
     component: "FeedbackForm",
@@ -10768,6 +10792,11 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     component: "RewindDialog",
     kind: "color",
     description: "Color of the close button of the rewind dialog"
+  },
+  "rewind-dialog-close-display": {
+    component: "RewindDialog",
+    kind: "other",
+    description: "Display of the close button of the rewind dialog, `inline-flex` by default, `none` hides it and leaves Cancel and Escape"
   },
   "rewind-dialog-body-padding": {
     component: "RewindDialog",

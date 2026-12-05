@@ -2298,6 +2298,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `subagent-tool-list-padding-stream` | length | SubagentTool | no |  | Padding around the nested tool rows while a long sub-agent run streams |
 | `subagent-tool-stream-max-height` | length | SubagentTool | no |  | Height the nested list is held at while more than five tools stream in |
 | `generic-tool-icon-color` | color | GenericTool | no |  | Color of the tool icon before the title of a generic tool row |
+| `generic-tool-fallback-icon-display` | other | GenericTool | no |  | Display of the icon column of a row given no icon, none by default and flex in Modern |
+| `mcp-tool-row-icon-display` | other | McpTool | no |  | Display of the server icon before the title of an MCP row, none by default and flex in Modern |
+| `mcp-tool-row-icon-color` | color | McpTool | no |  | Color of the server icon before the title of an MCP row |
 | `bash-tool-header-gap` | length | BashTool | no |  | Gap between the terminal icon and the title in the command card header |
 | `bash-tool-icon-display` | other | BashTool | no |  | Display of the terminal icon before the title, none by default |
 | `bash-tool-icon-size` | length | BashTool | no |  | Size of the terminal icon before the title |
@@ -2384,8 +2387,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `edit-message-composer-bg` | color | EditMessageComposer | no |  | Background of the inline editor of a sent message |
 | `edit-message-composer-shadow` | shadow | EditMessageComposer | no |  | Shadow of the inline editor of a sent message |
 | `edit-message-composer-action-height` | length | EditMessageComposer | no |  | Height of the Cancel and Save buttons of the inline message editor |
-| `edit-message-composer-hint-height` | length | EditMessageComposer | no |  | Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole |
-| `edit-message-composer-hint-gap` | length | EditMessageComposer | no |  | Gap between the key combinations of the edit composer hint |
+| `edit-message-composer-container-type` | other | EditMessageComposer | no |  | Container type of the edit composer; `inline-size` lets the key hint hide in a composer of 400px or less |
+| `edit-message-composer-hint-text-display` | other | EditMessageComposer | no |  | Display of the sentence hint of the edit composer, `block` by default, `none` hides it |
+| `edit-message-composer-hint-keys-display` | other | EditMessageComposer | no |  | Display of the single key hint of the edit composer (Enter key, then `labels.hintSend`), `none` by default, `flex` shows it |
 | `feedback-form-reason-height` | length | FeedbackForm | no |  | Height of a reason pill of the feedback form |
 | `feedback-form-reason-padding` | length | FeedbackForm | no |  | Inline padding of a reason pill of the feedback form |
 | `feedback-form-reason-font-size` | length | FeedbackForm | no |  | Font size of a reason pill of the feedback form |
@@ -2407,6 +2411,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `rewind-dialog-title-line-height` | length | RewindDialog | no |  | Line height of the title of the rewind dialog |
 | `rewind-dialog-close-icon-size` | length | RewindDialog | no |  | Size of the cross icon of the close button of the rewind dialog |
 | `rewind-dialog-close-color` | color | RewindDialog | no |  | Color of the close button of the rewind dialog |
+| `rewind-dialog-close-display` | other | RewindDialog | no |  | Display of the close button of the rewind dialog, `inline-flex` by default, `none` hides it and leaves Cancel and Escape |
 | `rewind-dialog-body-padding` | length | RewindDialog | no |  | Padding of the body of the rewind dialog |
 | `tool-result-notice-note-padding` | length | ToolResultNotice | no |  | Padding of the quoted feedback of a rejected tool call |
 | `tool-result-notice-note-edge` | other | ToolResultNotice | no |  | Start border that marks the quoted feedback of a rejected tool call |

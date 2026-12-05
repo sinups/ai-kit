@@ -128,7 +128,7 @@ export function Example() {
 - Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content
 - It stays hidden until the first measurement, so the layout doesn't jump
 - `SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall
-- Modern: the title and the navigation group labels become uppercase eyebrows, every section heading is a 15/24 medium block title above 13 px row labels, every section after the first starts 24 px lower so its heading reads as a new group (the gap sees `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap), and the description sits right under each row label; Default keeps its sizes
+- Modern: the title and the navigation group labels become uppercase eyebrows, a section that stands alone is a 15/24 medium block title, while sections that share a page are labels of their group of rows at 13/20 medium, so a page has one heading, every section after the first starts 24 px lower so its heading reads as a new group (the gap sees `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap), and the description sits right under each row label; Default keeps its sizes
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
