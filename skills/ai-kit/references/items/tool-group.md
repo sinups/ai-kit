@@ -33,7 +33,12 @@ const part = {
 
 const nestedTools = [
   { type: "tool-Bash", state: "output-available", input: { command: "pnpm lint" } },
-  { type: "tool-Grep", state: "output-available", input: { pattern: "InputBar" } },
+  {
+    type: "tool-Grep",
+    state: "output-available",
+    input: { pattern: "InputBar" },
+    output: { numFiles: 2, filenames: ["src/input/InputBar.tsx", "src/chat/AgentChat.tsx"] },
+  },
   { type: "tool-Read", state: "output-available", input: { file_path: "/package/src/input/InputBar.tsx" } },
 ];
 

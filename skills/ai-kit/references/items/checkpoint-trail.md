@@ -32,10 +32,10 @@ import { CheckpointTrail, ConfirmDialog, type Checkpoint } from "@sinups/ai-kit"
 import { IconBrandGithub, IconBrandNotion, IconBrandSlack } from "@tabler/icons-react";
 
 const checkpoints: Checkpoint[] = [
-  { id: "brief", title: "Read the brief", icon: <IconBrandSlack />, at: 9_000 },
-  { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub />, at: 30_000, files: 4, cost: 0.06 },
-  { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion />, at: 47_000, files: 1, cost: 0.04 },
-  { id: "tests", title: "Tests failing – 4 of 12", icon: <IconBrandGithub />, at: 88_000, status: "stopped" },
+  { id: "brief", title: "Read the brief", icon: <IconBrandSlack style={{ color: "var(--mantine-color-grape-6)" }} />, at: 9_000 },
+  { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 30_000, files: 4, cost: 0.06 },
+  { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion style={{ color: "var(--ae-fg)" }} />, at: 47_000, files: 1, cost: 0.04 },
+  { id: "tests", title: "Tests failing – 4 of 12", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 88_000, status: "stopped" },
   { id: "elements", title: "Switched to Stripe Elements", parentId: "scaffold", at: 126_000, files: 3 },
 ];
 
@@ -70,15 +70,15 @@ Use CheckpointTrail to keep the saved states of an agent run in view: every `Che
 ```tsx
 <CheckpointTrail
   checkpoints={[
-    { id: "brief", title: "Read the brief", icon: <IconBrandSlack />, at: 9_000 },
-    { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub />, at: 30_000, files: 4 },
-    { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion />, at: 47_000, files: 1 },
-    { id: "table", title: "Built the pricing table", icon: <IconBrandFigma />, at: 81_000, files: 3 },
-    { id: "checkout", title: "Added Stripe checkout", icon: <IconBrandStripe />, at: 122_000, files: 5 },
-    { id: "failing", title: "Tests failing – 4 of 12", icon: <IconBrandGithub />, at: 148_000, status: "stopped" },
-    { id: "elements", title: "Switched to Stripe Elements", parentId: "scaffold", icon: <IconBrandStripe />, at: 186_000, files: 3 },
-    { id: "pass", title: "Tests pass – 12 of 12", icon: <IconBrandGithub />, at: 210_000 },
-    { id: "pr", title: "Opened the pull request", icon: <IconBrandGithub />, at: 221_000, files: 1, status: "failed" },
+    { id: "brief", title: "Read the brief", icon: <IconBrandSlack style={{ color: "var(--mantine-color-grape-6)" }} />, at: 9_000 },
+    { id: "scaffold", title: "Scaffolded the pricing page", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 30_000, files: 4 },
+    { id: "copy", title: "Wrote the plan copy", icon: <IconBrandNotion style={{ color: "var(--ae-fg)" }} />, at: 47_000, files: 1 },
+    { id: "table", title: "Built the pricing table", icon: <IconBrandFigma style={{ color: "var(--mantine-color-orange-6)" }} />, at: 81_000, files: 3 },
+    { id: "checkout", title: "Added Stripe checkout", icon: <IconBrandStripe style={{ color: "var(--mantine-color-indigo-6)" }} />, at: 122_000, files: 5 },
+    { id: "failing", title: "Tests failing – 4 of 12", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 148_000, status: "stopped" },
+    { id: "elements", title: "Switched to Stripe Elements", parentId: "scaffold", icon: <IconBrandStripe style={{ color: "var(--mantine-color-indigo-6)" }} />, at: 186_000, files: 3 },
+    { id: "pass", title: "Tests pass – 12 of 12", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 210_000 },
+    { id: "pr", title: "Opened the pull request", icon: <IconBrandGithub style={{ color: "var(--ae-fg)" }} />, at: 221_000, files: 1, status: "failed" },
   ]}
   task="Ship the pricing page"
   onRewind={(checkpoint) => openRewind(checkpoint)}
@@ -173,7 +173,7 @@ const [pending, setPending] = useState<Checkpoint | null>(null);
 
 - The component is a `section` named by its title; the checkpoints are an ordered list with the same name and one tab stop, the arrow keys move between them
 - Each row is read as one sentence: its title, its attempt, its status, whether it is current or left behind, its files and time, and "press Enter to rewind here" when it can be rewound to; the checkpoint the agent stands on has `aria-current="step"`
-- Rewind is a pointer shortcut and is hidden from screen readers; Enter on the row does the same
+- Rewind is a pointer shortcut and is hidden from screen readers; Enter on the row does the same. A click on Rewind leaves focus on its row, so a dialog it opens returns focus there
 - The summary in the header is a polite live region and announces new checkpoints and attempts
 - Status is never colour alone: Failed is a badge, Stopped is a word, the current checkpoint and the ones left behind are said in the row; text of rows left behind keeps a contrast of 4.5:1, only their icon, folder glyph and dot fade
 - Touch screens get 40px rows and a 40px hit area around the smaller Rewind; in forced colours the rail and the dots use system colours and the current dot is highlighted
@@ -182,7 +182,7 @@ const [pending, setPending] = useState<Checkpoint | null>(null);
 
 - A new checkpoint rises in (220ms, 4px), its dot pops (220ms) and the line to it draws itself down (320ms) on `--ae-ease`; checkpoints that were there on mount do not animate
 - A rewind bends a new lane out of the picked checkpoint and draws it down to the new attempt (420ms); the rows of the attempt left behind turn grey and fade their icons in 320ms; the rows move right to make room for the lane in 320ms
-- Rewind appears in place of files and time in 160ms, growing from 96%
+- Files and time give way at once and Rewind fades in in their place in 160ms, growing from 96%; a long title ends in … before it instead of running under it
 - While the agent works toward a checkpoint its title shimmers – the only endless motion in the trail
 - Reduced motion turns it off: rows, dots and lines appear at once, the title does not shimmer, Rewind only fades
 
@@ -193,13 +193,14 @@ const [pending, setPending] = useState<Checkpoint | null>(null);
 - Below 420px of container width the task, the file counts and the number of attempts in the header give way and the heading keeps at least its first letters; long titles end in … with the full text on hover
 - Past `maxRows` checkpoints (14) the list scrolls inside the card and keeps the current checkpoint in view
 - Touch screens get 40px rows; tapping a row shows its Rewind
+- Under `dir="rtl"` the rail, the dots and the lanes move to the right edge and branch to the left
 
 ### Notes for AI
 
 - Never remove checkpoints after a rewind: add the new one with the rewound-to checkpoint as `parentId`; the attempt left behind stays and fades by itself
 - Mark the checkpoint the agent was working toward when the rewind happened as `status: "stopped"`; mark a step in progress as `running` and set it to `done` or `failed` from the real event, not from a timer
 - Lanes come from parent links alone: the first child keeps its parent's lane, every later child opens a new attempt; leave `parentId` out for a straight run
-- Set `at` in milliseconds since the start of the run, `files` to the number of files the step changed and `icon` to a 16px logo of the tool or app the step used
+- Set `at` in milliseconds since the start of the run, `files` to the number of files the step changed and `icon` to the logo of the tool or app the step used; the tile sets its size, so pass no `size`, and a colour on the icon (`style={{ color: "var(--mantine-color-grape-6)" }}` or a coloured `<img>`) is kept, as the brand colours of the examples show
 - Use `onRewind` to open `RewindDialog` with `defaultMessageId={checkpoint.id}` (or your own confirmation) and only then rewind the agent and move `head`; without `onRewind` the trail is read-only
 - For a chat, build the checkpoints with `checkpointsFromRewindPoints(buildRewindPoints(messages))`; ids are the user message ids
 - Use `formatTime` (default `m:ss`, `h:mm:ss` past an hour) and `formatCost` (default US dollars) for other formats and `labels` for other languages; pass `labels.untitled` as the second argument of `checkpointsFromRewindPoints` too

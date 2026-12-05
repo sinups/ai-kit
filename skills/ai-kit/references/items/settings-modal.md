@@ -88,6 +88,7 @@ Use SettingsModal when settings open over the current screen instead of on their
 | title | `React.ReactNode` | `'Settings'` | Modal title, `Settings` by default |
 | size | `ModalProps['size']` | `'70rem'` | Modal width when not full screen, `70rem` by default |
 | fullScreenQuery | `string` | `'(max-width: 48em)'` | Media query that switches the modal to full screen, `(max-width: 48em)` by default |
+| closeLabel | `string` | `'Close settings'` | Accessible name of the close button, `Close settings` by default |
 | sections (required) | `SettingsNavItem[]` |  | Sections listed in the navigation, in display order |
 | activeId (required) | `string` |  | Id of the section whose content is rendered in `children` |
 | onActiveIdChange (required) | `(id: string) => void` |  | Called with the id of the section the user picked |
@@ -102,13 +103,14 @@ Use SettingsModal when settings open over the current screen instead of on their
 
 ### Keyboard
 
-- Escape: Closes the modal
-- Tab: Moves through the navigation and the content; focus stays inside the modal
+- Escape: Closes the modal; focus returns to the button that opened it
+- Tab: Moves through the close button, the navigation and the content; focus stays inside the modal
 - Enter / Space: On a section: opens it
 
 ### Accessibility
 
 - A Mantine `Modal` titled by `title`, `Settings` by default, with its focus trap
+- The close button is named by `closeLabel`, `Close settings` by default
 - Inside, the navigation is a labeled `nav` landmark with `aria-current` on the active section
 
 ### Motion
@@ -120,9 +122,10 @@ Use SettingsModal when settings open over the current screen instead of on their
 - `70rem` wide by default; full screen below `fullScreenQuery`, `(max-width: 48em)` by default
 - Inside, the layout switches between side navigation and section picker by its own width
 - A line separates the modal header from the layout: 1 px in Default, a 0.5 px hairline in Modern
+- The modal title is 14/20 medium in Default and a 15/22 medium dialog title in Modern
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- Takes every `SettingsLayout` prop plus `opened`, `onClose`, `size` and `fullScreenQuery`
+- Takes every `SettingsLayout` prop plus `opened`, `onClose`, `size`, `fullScreenQuery` and `closeLabel`
 - Keep `activeId` outside the modal if the last opened section should survive closing it

@@ -5332,12 +5332,12 @@ var NEW_CHECKPOINTS_COMPONENT_TOKENS = {
   "checkpoint-trail-line-color": {
     component: "CheckpointTrail",
     kind: "color",
-    description: "Opaque color of the rail and the dots on the way to the checkpoint the agent stands on"
+    description: "Color of the rail and the dots on the way to the checkpoint the agent stands on; the dots lay it over the card, so a translucent color stays solid there"
   },
   "checkpoint-trail-head-color": {
     component: "CheckpointTrail",
     kind: "color",
-    description: "Color of the dot of the checkpoint the agent stands on"
+    description: "Color of the dot of the checkpoint the agent stands on, the accent by default"
   },
   "checkpoint-trail-attempt-color": {
     component: "CheckpointTrail",
@@ -5459,6 +5459,10 @@ var NEW_COMMITS_COMPONENT_TOKENS = {
   "commit-trail-body-line-height": token(
     "length",
     "Line height of the body of the commit message in an open commit"
+  ),
+  "commit-trail-body-gap": token(
+    "length",
+    "Space above the body of the commit message in an open commit"
   )
 };
 
@@ -5571,7 +5575,7 @@ var NEW_PROMPTS_COMPONENT_TOKENS = {
   ),
   "prompt-library-tag-tint": token2(
     "other",
-    "Share of the category colour in a tag, from 0% (neutral tag) to 100%; a template with its own tone always gets 100%"
+    "Share of the category colour in a tag, from 0% (the neutral Badge of the theme) to 100%; a template with its own tone always gets 100%"
   ),
   "prompt-library-panel-padding": token2("length", "Padding of the chosen template"),
   "prompt-library-sentence-gap": token2(
@@ -5596,6 +5600,10 @@ var NEW_PROMPTS_COMPONENT_TOKENS = {
   "prompt-library-preview-bg": token2("color", "Background of the assembled prompt"),
   "prompt-library-preview-edge": token2("shadow", "Inner edge of the assembled prompt"),
   "prompt-library-preview-radius": token2("length", "Corner radius of the assembled prompt"),
+  "prompt-library-preview-color": token2(
+    "color",
+    "Text color of the assembled prompt around the filled values and the missing ones"
+  ),
   "prompt-library-hole-color": token2(
     "color",
     "Text color of a missing variable in the assembled prompt"
@@ -5780,6 +5788,11 @@ var NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     component: "VoiceSession",
     kind: "color",
     description: "Text color of a finished pause label on the lanes of a voice session"
+  },
+  "voice-session-stat-color": {
+    component: "VoiceSession",
+    kind: "color",
+    description: "Text color of the call time, turns and P50 chips in the footer of a voice session"
   },
   "voice-session-legend-offset": {
     component: "VoiceSession",
@@ -6494,6 +6507,31 @@ var NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
     kind: "length",
     description: "Corner radius of the card with the files of a code change in the review queue"
   },
+  "review-queue-filter-gap": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space between the filter pills above the rows of the review queue"
+  },
+  "review-queue-filter-indicator-bg": {
+    component: "ReviewQueue",
+    kind: "color",
+    description: "Fill of the selected filter pill of the review queue"
+  },
+  "review-queue-filter-indicator-shadow": {
+    component: "ReviewQueue",
+    kind: "shadow",
+    description: "Edge and lift of the selected filter pill of the review queue"
+  },
+  "review-queue-filter-item-shadow": {
+    component: "ReviewQueue",
+    kind: "shadow",
+    description: "Edge of every filter pill of the review queue"
+  },
+  "review-queue-filter-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding of a filter pill of the review queue on a mouse; touch keeps the 40px target"
+  },
   "review-queue-flag-radius": {
     component: "ReviewQueue",
     kind: "length",
@@ -6529,6 +6567,11 @@ var NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding around the rows of the review queue"
   },
+  "review-queue-narrow-list-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Height of the rows area of the review queue stacked above the detail on a narrow screen; none lets the rail height decide"
+  },
   "review-queue-note-padding": {
     component: "ReviewQueue",
     kind: "length",
@@ -6538,6 +6581,16 @@ var NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
     component: "ReviewQueue",
     kind: "length",
     description: "Maximum width of the agent's note on a flagged span of the review queue"
+  },
+  "review-queue-progress-fill": {
+    component: "ReviewQueue",
+    kind: "color",
+    description: "Fill of the reviewed part of the progress track in the review queue head"
+  },
+  "review-queue-progress-fill-edge": {
+    component: "ReviewQueue",
+    kind: "shadow",
+    description: "Inset edge of the reviewed part of the progress track in the review queue head"
   },
   "review-queue-quote-gap": {
     component: "ReviewQueue",
@@ -7900,6 +7953,11 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "number",
     description: "Font weight of first- to third-level headings in the file content"
   },
+  "memory-file-detail-repeated-path-display": {
+    component: "MemoryFileDetail",
+    kind: "other",
+    description: "Display of the path line when the path is just the file name already shown as the title, none to hide it"
+  },
   "status-panel-header-rule-display": {
     component: "StatusPanel",
     kind: "other",
@@ -7919,6 +7977,21 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     component: "StatusPanel",
     kind: "other",
     description: "Style of the DataList line between two summary rows, solid to show it"
+  },
+  "status-panel-value-line-min-height": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Minimum height of one line of a list value, such as a memory file, so its first line sits level with the label"
+  },
+  "status-panel-context-offset": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Block margin of the context usage control, negative to keep its row as tall as the others"
+  },
+  "status-panel-context-offset-touch": {
+    component: "StatusPanel",
+    kind: "length",
+    description: "Block margin of the context usage control on coarse pointers"
   },
   "status-panel-footer-min-height": {
     component: "StatusPanel",
@@ -7959,6 +8032,26 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     component: "ChatLauncher",
     kind: "number",
     description: "Scale the button springs to after a press, 1 for a press without overshoot"
+  },
+  "chat-launcher-press-scale": {
+    component: "ChatLauncher",
+    kind: "number",
+    description: "Deepest scale of the button press that opens or closes the actions"
+  },
+  "chat-launcher-press-duration": {
+    component: "ChatLauncher",
+    kind: "duration",
+    description: "Duration of the button press that opens or closes the actions"
+  },
+  "chat-launcher-active-scale": {
+    component: "ChatLauncher",
+    kind: "number",
+    description: "Scale of the launcher button while it is held down"
+  },
+  "chat-launcher-fade-ease": {
+    component: "ChatLauncher",
+    kind: "other",
+    description: "Timing function of the button background and the icon fade"
   },
   "chat-launcher-title-line-height": {
     component: "ChatLauncher",
@@ -9069,6 +9162,16 @@ var FAM_PRIMITIVES_COMPONENT_TOKENS = {
     kind: "length",
     description: "Extra space above a settings section that follows another section, so its heading starts a new group"
   },
+  "settings-layout-modal-title-font-size": {
+    component: "SettingsLayout",
+    kind: "length",
+    description: "Font size of the settings modal title"
+  },
+  "settings-layout-modal-title-line-height": {
+    component: "SettingsLayout",
+    kind: "length",
+    description: "Line height of the settings modal title"
+  },
   "settings-layout-modal-rule-width": {
     component: "SettingsLayout",
     kind: "length",
@@ -9426,6 +9529,10 @@ var FAM_INPUT_COMPONENT_TOKENS = {
     "color",
     "Background of the overlay shown while files are dragged over the chat"
   ),
+  "chat-drop-zone-content-opacity": dropZone(
+    "number",
+    "Opacity of the chat under the drop overlay while files are dragged over it; 0 with a transparent overlay leaves the host surface showing"
+  ),
   "chat-drop-zone-overlay-tint": dropZone(
     "color",
     "Tint laid over the overlay background, so a translucent accent still leaves the overlay opaque"
@@ -9729,6 +9836,21 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     component: "SearchTool",
     kind: "color",
     description: "Background of the list of results"
+  },
+  "search-tool-icon-color": {
+    component: "SearchTool",
+    kind: "color",
+    description: "Color of the Grep or Glob icon before the row label"
+  },
+  "shell-output-compact-log-bg": {
+    component: "ShellOutput",
+    kind: "color",
+    description: "Fill of the log in the compact variant inside a parent card, `transparent` lets the card surface show through"
+  },
+  "shell-output-compact-log-radius": {
+    component: "ShellOutput",
+    kind: "length",
+    description: "Corner radius of the log in the compact variant"
   },
   "tool-group-elapsed-color": {
     component: "ToolGroup",
@@ -10109,6 +10231,16 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: "length",
     description: "Height of the Cancel and Save buttons of the inline message editor"
   },
+  "edit-message-composer-hint-height": {
+    component: "EditMessageComposer",
+    kind: "length",
+    description: "Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole"
+  },
+  "edit-message-composer-hint-gap": {
+    component: "EditMessageComposer",
+    kind: "length",
+    description: "Gap between the key combinations of the edit composer hint"
+  },
   "feedback-form-reason-height": {
     component: "FeedbackForm",
     kind: "length",
@@ -10273,6 +10405,11 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     component: "MemoryNotice",
     kind: "duration",
     description: "Pause before the saved text of a memory notice starts to fade in"
+  },
+  "memory-notice-chevron-size": {
+    component: "MemoryNotice",
+    kind: "length",
+    description: "Size of the chevron that opens a memory notice"
   },
   "memory-notice-unfold-ease": {
     component: "MemoryNotice",

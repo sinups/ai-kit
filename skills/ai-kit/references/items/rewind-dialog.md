@@ -71,6 +71,8 @@ Return the conversation to an earlier user message. User messages become rewind 
 ### Accessibility
 
 - A Mantine `Modal` titled by `labels.title`
+- The header close button is named by `labels.close` (`Close`), so it does not share the name of the footer Cancel button
+- On open, focus goes to the start of the dialog body rather than the close button; Tab moves to the list
 - Points are a `listbox` of `option`s with `aria-selected`, grouped by time with labelled groups
 - The restore mode is a radio group with a label and a description per option
 - Errors from `onRewind` or `onSummarize` show in an alert inside the dialog
