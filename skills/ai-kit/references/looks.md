@@ -1304,6 +1304,21 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `tips-panel-max-width` | length | TipsPanel | no |  | Widest the card of a tips panel grows |
+| `tips-panel-head-padding` | length | TipsPanel | no |  | Padding of the head row with the title and the done counter of a tips panel |
+| `tips-panel-title-font-size` | length | TipsPanel | no |  | Font size of the title of a tips panel |
+| `tips-panel-title-line-height` | length | TipsPanel | no |  | Line height of the title of a tips panel |
+| `tips-panel-grid-padding` | length | TipsPanel | no |  | Padding around the grid of tips and around the empty and error states of a tips panel |
+| `tips-panel-tip-padding` | length | TipsPanel | no |  | Padding inside one tip of a tips panel |
+| `tips-panel-tip-radius` | length | TipsPanel | no |  | Corner radius of one tip and of its loading placeholder in a tips panel |
+| `tips-panel-tip-shadow` | shadow | TipsPanel | no |  | Inset ring that draws the edge of one tip of a tips panel |
+| `tips-panel-done-bg` | color | TipsPanel | no |  | Background of a tip of a tips panel once its action is taken |
+| `tips-panel-text-margin` | length | TipsPanel | no |  | Margin around the description of a tip, the space to the title above and the action below |
+| `tips-panel-text-font-size` | length | TipsPanel | no |  | Font size of the description of a tip of a tips panel |
+| `tips-panel-text-line-height` | length | TipsPanel | no |  | Line height of the description of a tip of a tips panel |
+| `tips-panel-foot-padding` | length | TipsPanel | no |  | Padding of the foot row with the Close button of a tips panel |
+| `tips-panel-action-bg` | color | TipsPanel | no |  | Fill of the quiet action button of a tip, the one that is not primary |
+| `tips-panel-action-hover` | color | TipsPanel | no |  | Fill of the quiet action button of a tip under the pointer |
 | `rerank-list-bar-edge` | color | RerankList | no |  | Hairline edge of a similarity bar before the reranker scored the chunk, and of a left-out chunk |
 | `rerank-list-bar-edge-scored` | color | RerankList | no |  | Hairline edge of a relevance bar of a scored chunk that is not left out |
 | `rerank-list-bar-fill` | color | RerankList | no |  | Fill of a similarity bar before the reranker scored the chunk, and of a left-out chunk |

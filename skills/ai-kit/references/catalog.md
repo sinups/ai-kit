@@ -145,6 +145,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | --- | --- | --- |
 | SetupGuide | `setup-guide` | SetupGuide is an onboarding panel for agent products: a progress bar and collapsible task groups whose tasks unlock in order, strike through when done and fold the group away. |
 | ProgressTracker | `progress-tracker` | ProgressTracker is a light onboarding checklist: a title, a counter, a progress bar and steps that tick with a check and a strike-through, with an optional auto play. |
+| TipsPanel | `tips-panel` | Use TipsPanel for a getting-started or "What's new" block: a grid of short tips about features a person has not tried, each with one action. |
 
 ## Agents & skills
 
