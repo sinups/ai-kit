@@ -202,6 +202,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |
 | AgentFleet | `agent-fleet` | Use AgentFleet when several lead agents work at the same time – a launch, the support queue, a release – and each one starts sub-agents of its own. |
+| IssueStack | `issue-stack` | Use IssueStack for a small spot – a dashboard corner, a sidebar, a landing page – that shows what the agents are on right now, one issue at a time. |
 | FanOutGrid | `fan-out-grid` | Use FanOutGrid when one agent hands a big job to many identical workers – enriching leads, translating pages, labelling tickets, running evals – and you want to watch it fill in. |
 | HandoffTrail | `handoff-trail` | Use HandoffTrail for a task that travels from agent to agent like a relay – research, then writing, then review – when people need to see what each agent passed on and what got lost on the way. |
 | AgentLoop | `agent-loop` | Use AgentLoop for a run where agents work in fixed steps – plan, build, test, review, ship – and the run goes back to an earlier step when a later one fails. |

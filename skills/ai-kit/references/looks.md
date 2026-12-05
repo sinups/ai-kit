@@ -1310,6 +1310,32 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
+| `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
+| `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
+| `issue-stack-foot-gap` | length | IssueStack | no |  | Space between the text of an issue card and its line of priority, users and agent |
+| `issue-stack-front-shadow` | shadow | IssueStack | no |  | Shadow of the issue card in front; the cards behind keep the card shadow |
+| `issue-stack-gap` | length | IssueStack | no |  | Space between the stack and the Previous and Next buttons under it |
+| `issue-stack-head-gap` | length | IssueStack | no |  | Space between the head of an issue card (tile, ref, time) and its title |
+| `issue-stack-max-width` | length | IssueStack | no |  | Largest width of an issue stack |
+| `issue-stack-meta-gap` | length | IssueStack | no |  | Space between the marks in the bottom line of an issue card |
+| `issue-stack-move-duration` | duration | IssueStack | no |  | How long the cards of an issue stack take to move to their new place |
+| `issue-stack-peek` | length | IssueStack | no |  | How far each card behind peeks out above the one in front of it |
+| `issue-stack-peek-1-opacity` | number | IssueStack | no |  | Opacity of the first card behind the front one |
+| `issue-stack-peek-2-opacity` | number | IssueStack | no |  | Opacity of the second card behind the front one |
+| `issue-stack-peek-3-opacity` | number | IssueStack | no |  | Opacity of the third card behind the front one, 0 hides it |
+| `issue-stack-peek-scale` | number | IssueStack | no |  | How much smaller each card behind gets, as a share of the front card |
+| `issue-stack-skeleton-height` | length | IssueStack | no |  | Height of the loading placeholder and of the empty state of an issue stack |
+| `issue-stack-strip-gap` | length | IssueStack | no |  | Space between a strip and the open card in the cycle |
+| `issue-stack-strip-height` | length | IssueStack | no |  | Height of the strip of the next or the previous issue in the cycle |
+| `issue-stack-strip-inset` | length | IssueStack | no |  | How much narrower a strip is than the open card on each side in the cycle |
+| `issue-stack-strip-padding` | length | IssueStack | no |  | Padding of the strip of the next or the previous issue in the cycle |
+| `issue-stack-strip-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work on a strip in the cycle |
+| `issue-stack-text-font-size` | length | IssueStack | no |  | Font size of the text under the title of an issue card |
+| `issue-stack-text-line-height` | length | IssueStack | no |  | Line height of the text under the title of an issue card; the card keeps two lines of it |
+| `issue-stack-tile-icon-size` | length | IssueStack | no |  | Size of the glyph of the kind of work on its tile |
+| `issue-stack-tile-radius` | length | IssueStack | no |  | Corner radius of the tile of the kind of work |
+| `issue-stack-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work in the head of an issue card |
 | `fan-out-grid-cell-gap` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid |
 | `fan-out-grid-cell-gap-narrow` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid narrower than 520px |
 | `fan-out-grid-cell-radius` | length | FanOutGrid | no |  | Corner radius of a cell of a fan-out grid; the legend swatches follow it |

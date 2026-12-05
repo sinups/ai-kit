@@ -1097,6 +1097,18 @@ export type {
   AgentFleetPhraseKind,
   NeedsAttention as AgentFleetNeedsAttention,
 } from './AgentFleet/agent-fleet';
+export { IssueStack, type IssueStackProps } from './IssueStack/IssueStack';
+export {
+  DEFAULT_ISSUE_STACK_LABELS,
+  type IssueStackIssue,
+  type IssueStackLabels,
+  type IssueStackLabelOverrides,
+  type IssueStackOwner,
+  type IssueStackPriority,
+  type IssueStackRef,
+  type IssueStackRefKind,
+  type IssueStackVariant,
+} from './IssueStack/issue-stack';
 export { FanOutGrid } from './FanOutGrid/FanOutGrid';
 export type { FanOutGridProps } from './FanOutGrid/FanOutGrid';
 export {
