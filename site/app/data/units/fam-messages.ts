@@ -23,7 +23,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons; on touch screens the key hint is hidden, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
+          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set. The footer hint shows the three keys as separate combinations – Send ↵, New line ⇧↵, Cancel Esc – through `ShortcutHint`; a combination that does not fit is hidden whole instead of being cut, and screen readers hear `labels.hint` as one sentence. Passing your own `labels.hint` shows it as plain text instead, so an old translation keeps working; translate `hintSend`, `hintNewLine` and `hintCancel` to keep the keys. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons, and each combination is one key chip; on touch screens the key hint is hidden, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
       },
       {
         type: "example",
@@ -281,10 +281,17 @@ export const guides: UnitGuides = {
     ],
   },
   EditMessageComposer: {
+    accessibility: [
+      "The textarea is named by `labels.input`",
+      "The key hint is a `note` named by `labels.hint`, so screen readers hear one sentence instead of the key caps; a custom `labels.hint` is shown as plain text",
+      "While sending, the textarea is read-only and Cancel is disabled",
+      "A failed send shows an error alert inside the composer",
+      "Hint text and key caps keep at least 4.5:1 contrast in both looks, light and dark",
+    ],
     responsive: [
-      "The textarea grows up to `maxRows` (10 by default); the hint truncates first in narrow widths",
+      "The textarea grows up to `maxRows` (10 by default); in a narrow composer the key combinations drop from the end, Cancel Esc first, and none is ever cut in the middle",
       "`withHint={false}` drops the hint entirely; on touch screens the hint is hidden but keeps its place",
-      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons",
+      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons; a key combination is one 20px chip in the interface font, the hint row is 28px",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -315,6 +322,14 @@ export const guides: UnitGuides = {
     ],
   },
   RewindDialog: {
+    accessibility: [
+      "A Mantine `Modal` titled by `labels.title`",
+      "The header close button is named by `labels.close` (`Close`), so it does not share the name of the footer Cancel button",
+      "On open, focus goes to the start of the dialog body rather than the close button; Tab moves to the list",
+      "Points are a `listbox` of `option`s with `aria-selected`, grouped by time with labelled groups",
+      "The restore mode is a radio group with a label and a description per option",
+      "Errors from `onRewind` or `onSummarize` show in an alert inside the dialog",
+    ],
     responsive: [
       "A large modal; a search field appears above the list when there are more than five points",
       "Each point shows one line of the message and the number of later messages",
@@ -374,7 +389,7 @@ export const changelog: UnitChangelog = {
     {
       name: "EditMessageComposer",
       description:
-        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible",
+        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible. In both looks the key hint is now Send ↵, New line ⇧↵ and Cancel Esc in key caps instead of one sentence that was cut off at the usual widths; a combination that does not fit is hidden whole. New labels `hintSend`, `hintNewLine`, `hintCancel`; a custom `labels.hint` still renders as plain text",
     },
     {
       name: "FeedbackForm",
@@ -384,7 +399,7 @@ export const changelog: UnitChangelog = {
     {
       name: "RewindDialog",
       description:
-        "Modern look: a 15px title, a quiet 16px close button in the muted text color, header padding 16px 14px 0 20px and body padding 4px 20px 16px",
+        "Modern look: a 15px title, a quiet 16px close button in the muted text color, header padding 16px 14px 0 20px and body padding 4px 20px 16px. In both looks the close button is named by the new `labels.close` (Close) instead of sharing the name Cancel with the footer button",
     },
     {
       name: "ToolResultNotice",
@@ -394,7 +409,7 @@ export const changelog: UnitChangelog = {
     {
       name: "MemoryNotice",
       description:
-        "Modern look: the title is in the primary text color, the icon in the idle icon color, and the saved text unfolds over 380 ms on the kit curve together with the 360 ms chevron, fading in over 260 ms after an 80 ms pause. New `expanded` and `onExpandedChange` props control the notice. In both looks a row narrower than 280px hides the preview instead of cutting the title, the row is at least 40px high on touch screens, and the folded text is hidden from screen readers and keyboard focus",
+        "Modern look: the title is in the primary text color, the icon in the idle icon color, and the saved text unfolds over 380 ms on the kit curve together with the 360 ms 16px chevron, fading in over 260 ms after an 80 ms pause. New `expanded` and `onExpandedChange` props control the notice. In both looks a row narrower than 280px hides the preview instead of cutting the title, the row is at least 40px high on touch screens, and the folded text is hidden from screen readers and keyboard focus",
     },
     {
       name: "MediaPart",

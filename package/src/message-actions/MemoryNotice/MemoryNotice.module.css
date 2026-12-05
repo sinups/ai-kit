@@ -44,6 +44,8 @@
 
 .chevron {
   flex-shrink: 0;
+  width: var(--ae-memory-notice-chevron-size, rem(12px));
+  height: var(--ae-memory-notice-chevron-size, rem(12px));
   transition: var(--ae-memory-notice-chevron-transition, transform 150ms ease-out);
 
   &[data-open] {
@@ -97,4 +99,5 @@
   --ae-memory-notice-fade-duration: 260ms;
   --ae-memory-notice-fade-delay: 80ms;
   --ae-memory-notice-unfold-ease: var(--ae-ease);
+  --ae-memory-notice-chevron-size: rem(16px);
 }

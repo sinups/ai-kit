@@ -53,6 +53,7 @@ export interface RewindDialogLabels extends RewindGroupLabels {
   conversationAndCodeDescription: string;
   confirm: string;
   cancel: string;
+  close: string;
   untitled: string;
   messagesAfter: (count: number) => string;
   error: string;
@@ -79,6 +80,7 @@ export const DEFAULT_REWIND_DIALOG_LABELS: RewindDialogLabels = {
   conversationAndCodeDescription: 'Also revert file changes the agent made after this point',
   confirm: 'Rewind',
   cancel: 'Cancel',
+  close: 'Close',
   untitled: 'Message without text',
   messagesAfter: (count) => `${count} later ${count === 1 ? 'message' : 'messages'}`,
   error: 'Could not rewind the conversation',
@@ -196,7 +198,7 @@ export const RewindDialog = memo(function RewindDialog({
       onClose={isPending ? () => {} : onClose}
       title={labels.title}
       size="lg"
-      closeButtonProps={{ 'aria-label': labels.cancel, disabled: isPending }}
+      closeButtonProps={{ 'aria-label': labels.close, disabled: isPending }}
       classNames={{
         inner: OVERLAY_INNER_CLASS,
         content: classes.content,

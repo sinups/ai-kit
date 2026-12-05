@@ -171,6 +171,17 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height of the Cancel and Save buttons of the inline message editor',
   },
+  'edit-message-composer-hint-height': {
+    component: 'EditMessageComposer',
+    kind: 'length',
+    description:
+      'Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole',
+  },
+  'edit-message-composer-hint-gap': {
+    component: 'EditMessageComposer',
+    kind: 'length',
+    description: 'Gap between the key combinations of the edit composer hint',
+  },
   'feedback-form-reason-height': {
     component: 'FeedbackForm',
     kind: 'length',
@@ -335,6 +346,11 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     component: 'MemoryNotice',
     kind: 'duration',
     description: 'Pause before the saved text of a memory notice starts to fade in',
+  },
+  'memory-notice-chevron-size': {
+    component: 'MemoryNotice',
+    kind: 'length',
+    description: 'Size of the chevron that opens a memory notice',
   },
   'memory-notice-unfold-ease': {
     component: 'MemoryNotice',

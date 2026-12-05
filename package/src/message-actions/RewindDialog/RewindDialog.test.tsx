@@ -144,8 +144,9 @@ describe('message-actions/RewindDialog', () => {
     const onClose = jest.fn();
     render(<RewindDialog opened onClose={onClose} messages={messages} onRewind={onRewind} />);
     await screen.findAllByRole('option');
-    const [headerClose] = screen.getAllByRole('button', { name: 'Cancel' });
+    const headerClose = screen.getByRole('button', { name: 'Close' });
     expect(headerClose.closest('header')).not.toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Cancel' })).toHaveLength(1);
 
     await userEvent.click(screen.getByRole('button', { name: 'Rewind' }));
     expect(headerClose).toBeDisabled();
