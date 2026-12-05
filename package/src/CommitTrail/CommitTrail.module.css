@@ -1,0 +1,738 @@
+.root {
+  --commit-trail-row: var(--ae-commit-trail-row-height, rem(32px));
+  --commit-trail-sub: var(--ae-commit-trail-sub-height, rem(28px));
+  --commit-trail-pad: var(--ae-commit-trail-row-padding, var(--ae-space-sm));
+  --commit-trail-marker: rem(16px);
+  --commit-trail-col: rem(18px);
+  --commit-trail-gap: var(--ae-commit-trail-marker-gap, var(--ae-space-sm));
+  --commit-trail-x: calc(var(--commit-trail-pad) + var(--commit-trail-col) / 2);
+  --commit-trail-text-x: calc(
+    var(--commit-trail-pad) + var(--commit-trail-col) + var(--commit-trail-gap)
+  );
+  --commit-trail-line-w: var(--ae-commit-trail-line-width, rem(1px));
+  --commit-trail-line: var(--ae-commit-trail-line-color, var(--ae-input-border));
+  --commit-trail-line-idle: var(--ae-commit-trail-line-idle, var(--ae-border));
+  --commit-trail-branch: var(--ae-commit-trail-branch-offset, rem(12px));
+  --commit-trail-dot: rem(5px);
+  --commit-trail-sub-text-x: calc(var(--commit-trail-text-x) + var(--ae-space-xs));
+  --commit-trail-dot-end: calc(
+    var(--commit-trail-x) + var(--commit-trail-branch) + var(--commit-trail-dot) / 2
+  );
+
+  width: 100%;
+  min-width: 0;
+  container: commit-trail / inline-size;
+  color: var(--ae-fg-muted);
+
+  @media (pointer: coarse) {
+    --commit-trail-row: max(var(--ae-commit-trail-row-height, rem(32px)), rem(40px));
+    --commit-trail-sub: max(var(--ae-commit-trail-sub-height, rem(28px)), rem(40px));
+  }
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-commit-trail-header-gap, var(--ae-space-md));
+  min-width: 0;
+  min-height: var(--ae-commit-trail-header-height, var(--ae-control-height-md));
+  padding: var(--ae-commit-trail-header-padding, var(--ae-space-xs) var(--ae-space-md));
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--ae-commit-trail-title-font-size, var(--ae-font-size-xs));
+  font-weight: 500;
+  line-height: var(--ae-commit-trail-title-line-height, var(--ae-line-height-xs));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ae-commit-trail-title-color, var(--ae-fg-muted));
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--ae-space-2xs);
+  min-width: 0;
+  border-radius: var(--ae-control-radius);
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
+  }
+
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, rem(40px));
+      height: rem(40px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+.switchIcon {
+  flex: none;
+  color: var(--ae-commit-trail-chevron-color, var(--ae-icon-idle));
+  stroke-width: var(--ae-icon-stroke);
+  transition: rotate 220ms var(--ae-ease);
+
+  .switch[aria-expanded='true'] & {
+    rotate: 180deg;
+  }
+}
+
+.optionName {
+  display: block;
+  max-width: rem(220px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionTick {
+  color: var(--ae-accent);
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.count {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ae-fg-muted);
+}
+
+.card .headerRule {
+  display: var(--ae-commit-trail-header-rule-display, block);
+}
+
+.panel {
+  min-width: 0;
+  background-color: var(--ae-commit-trail-body-bg, var(--ae-bg));
+}
+
+.list,
+.subList {
+  margin: 0;
+  list-style: none;
+}
+
+.list {
+  padding: var(--ae-commit-trail-list-padding, var(--ae-space-2xs));
+}
+
+.item {
+  position: relative;
+  min-width: 0;
+  animation: commit-trail-in 220ms var(--ae-ease) backwards;
+  animation-delay: calc(var(--commit-trail-index, 0) * 30ms);
+
+  &[data-skeleton] {
+    animation: none;
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--commit-trail-x) - var(--commit-trail-line-w) / 2);
+    width: var(--commit-trail-line-w);
+    background-color: var(--commit-trail-line);
+    pointer-events: none;
+    transition:
+      background-color 150ms var(--ae-ease),
+      opacity 420ms var(--ae-ease);
+  }
+
+  &::before {
+    top: 0;
+    height: calc((var(--commit-trail-row) - var(--commit-trail-marker)) / 2);
+  }
+
+  &::after {
+    top: calc((var(--commit-trail-row) + var(--commit-trail-marker)) / 2);
+    bottom: 0;
+  }
+
+  &:first-child::before,
+  &:last-child::after,
+  &[data-skeleton]::before,
+  &[data-skeleton]::after {
+    display: none;
+  }
+
+  &[data-pending]::after,
+  &[data-pending] + .item::before {
+    background-color: var(--commit-trail-line-idle);
+  }
+
+  &[data-expanded]::after {
+    opacity: 0;
+  }
+}
+
+.list[data-more] > .item:last-child::after {
+  display: block;
+  bottom: calc(var(--ae-space-sm) * -1);
+  background: linear-gradient(var(--commit-trail-line), transparent);
+}
+
+.row,
+.subRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--ae-commit-trail-row-radius, var(--ae-row-radius));
+  text-align: start;
+  transition: background-color 150ms var(--ae-ease);
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
+}
+
+.row {
+  height: var(--commit-trail-row);
+  padding-inline: var(--commit-trail-pad);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  color: var(--ae-commit-trail-message-color, var(--ae-fg));
+
+  .item[data-open] > & {
+    background-color: var(
+      --ae-commit-trail-open-bg,
+      color-mix(in srgb, var(--ae-fg) 6%, transparent)
+    );
+    color: var(--ae-fg);
+  }
+
+  .item[data-pending] > & {
+    color: var(--ae-fg);
+  }
+}
+
+.subRow {
+  height: var(--commit-trail-sub);
+  padding-inline: calc(
+      var(--commit-trail-x) + var(--commit-trail-branch) - var(--commit-trail-dot) / 2
+    )
+    var(--commit-trail-pad);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+
+  .sub[data-open] > & {
+    background-color: var(
+      --ae-commit-trail-open-bg,
+      color-mix(in srgb, var(--ae-fg) 6%, transparent)
+    );
+    color: var(--ae-fg);
+  }
+}
+
+@media (hover: hover) {
+  .item:not([data-open]) > button.row:hover,
+  .sub:not([data-open]) > button.subRow:hover {
+    background-color: var(--ae-commit-trail-row-hover-bg, var(--ae-hover));
+  }
+
+  button.row:hover .fold {
+    opacity: 1;
+  }
+}
+
+.marker {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--commit-trail-col);
+  height: var(--commit-trail-marker);
+  margin-inline-end: var(--commit-trail-gap);
+
+  &[data-state='done']::before {
+    content: '';
+    position: absolute;
+    width: var(--commit-trail-marker);
+    height: var(--commit-trail-marker);
+    border-radius: 50%;
+    background-color: var(--ae-commit-trail-marker-bg, var(--ae-bg-secondary));
+  }
+
+  &[data-landed]::before {
+    animation: commit-trail-pop 220ms var(--ae-ease) backwards;
+  }
+}
+
+.check {
+  position: relative;
+  width: var(--commit-trail-marker);
+  height: var(--commit-trail-marker);
+  fill: none;
+  stroke: var(--ae-commit-trail-check-color, var(--ae-fg-muted));
+  stroke-width: var(--ae-commit-trail-check-stroke, 1.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  [data-landed] > & path {
+    stroke-dasharray: 1;
+    animation: commit-trail-draw 320ms var(--ae-ease) 80ms backwards;
+  }
+}
+
+.spinner {
+  --ae-spinner-color: var(--ae-commit-trail-pending-color, var(--ae-fg-muted));
+}
+
+.marker,
+.refIcon {
+  transition: opacity 220ms var(--ae-ease);
+
+  :is(.item, .sub)[data-dim] > :is(.row, .subRow) & {
+    opacity: var(--ae-commit-trail-dim-opacity, 1);
+  }
+}
+
+.message {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.ref,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ae-commit-trail-ref-padding, 0 var(--ae-space-2xs));
+  border-radius: var(--ae-commit-trail-ref-radius, var(--ae-row-radius));
+  background-color: var(--ae-commit-trail-ref-bg, color-mix(in srgb, var(--ae-fg) 6%, transparent));
+  box-shadow: inset 0 0 0 0.5px var(--ae-commit-trail-ref-edge, transparent);
+  font-family: var(--ae-font-mono);
+  font-size: var(--ae-commit-trail-ref-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-line-height-xs);
+  white-space: nowrap;
+  color: var(--ae-fg-muted);
+}
+
+.ref {
+  display: inline;
+  margin-inline: rem(1px);
+}
+
+.refIcon {
+  margin-inline-end: var(--ae-space-3xs);
+  vertical-align: -0.125em;
+  color: var(--ae-icon-idle);
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.tag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 0 auto;
+  max-width: 12ch;
+  margin-inline-start: var(--ae-space-xs);
+  font-family: inherit;
+  display: inline-block;
+}
+
+.tip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ae-space-xs);
+  max-width: rem(320px);
+}
+
+.tipIcon {
+  flex: none;
+  stroke-width: var(--ae-icon-stroke);
+}
+
+.tipName {
+  flex: none;
+  font-family: var(--ae-font-mono);
+}
+
+.tipDetail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+.fold {
+  flex: none;
+  margin-inline-start: var(--ae-space-2xs);
+  color: var(--ae-icon-idle);
+  stroke-width: var(--ae-icon-stroke);
+  opacity: var(--ae-commit-trail-fold-opacity, 1);
+  transition:
+    opacity 150ms var(--ae-ease),
+    rotate 320ms var(--ae-ease);
+
+  .item[data-expanded] & {
+    rotate: 90deg;
+  }
+
+  button.row:focus-visible & {
+    opacity: 1;
+  }
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ae-space-sm);
+  margin-inline-start: auto;
+  padding-inline-start: var(--ae-space-md);
+}
+
+.kind {
+  flex: none;
+  max-width: 12ch;
+}
+
+.time {
+  min-width: 3.5ch;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+  color: var(--ae-fg-muted);
+}
+
+.committing {
+  font-weight: 500;
+  color: var(--ae-commit-trail-committing-color, var(--ae-fg-muted));
+}
+
+.details .info {
+  display: grid;
+  gap: var(--ae-space-3xs);
+  min-width: 0;
+  padding-block: var(--ae-space-3xs) var(--ae-space-md);
+  padding-inline: var(--commit-trail-text-x) var(--ae-space-md);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
+.details[data-sub] .info {
+  padding-inline-start: var(--commit-trail-sub-text-x);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ae-space-xs);
+  min-width: 0;
+  min-height: rem(24px);
+  margin: 0;
+}
+
+.by {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(5px);
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ae-fg-muted);
+}
+
+.with,
+.date,
+.files {
+  color: var(--ae-fg-muted);
+}
+
+.mark {
+  flex: none;
+}
+
+.sep {
+  color: var(--ae-fg-faint, var(--ae-fg-muted));
+}
+
+.hash {
+  padding: 0;
+  background: none;
+  font-family: var(--ae-font-mono);
+  font-size: var(--ae-font-size-xs);
+  color: var(--ae-fg-muted);
+}
+
+.copy {
+  position: relative;
+  margin-inline: rem(-2px) rem(-4px);
+  color: var(--ae-icon-idle);
+
+  &[data-copied] {
+    color: var(--ae-success);
+  }
+
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: rem(40px);
+      height: rem(40px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+.body {
+  margin: 0;
+  padding-top: var(--ae-space-3xs);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-commit-trail-body-line-height, var(--ae-line-height-xs));
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--ae-fg-muted);
+}
+
+.wire {
+  position: absolute;
+  top: calc((var(--commit-trail-row) + var(--commit-trail-marker)) / 2);
+  bottom: 0;
+  inset-inline-start: calc(var(--commit-trail-x) - rem(1px));
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--commit-trail-branch) + rem(2px));
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ae-ease);
+
+  .item[data-expanded] > & {
+    opacity: 1;
+  }
+
+  &:dir(rtl) {
+    scale: -1 1;
+  }
+}
+
+.bend {
+  flex: none;
+  width: 100%;
+  height: rem(12px);
+  fill: none;
+  stroke: var(--commit-trail-line);
+  stroke-width: var(--commit-trail-line-w);
+
+  & path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.spine {
+  flex: 1 1 auto;
+  width: var(--commit-trail-line-w);
+  margin-inline-start: calc(var(--commit-trail-branch) + rem(1px) - var(--commit-trail-line-w) / 2);
+  background-color: var(--commit-trail-line);
+}
+
+.subList {
+  padding: var(--ae-space-2xs) 0 var(--ae-space-md);
+}
+
+.sub {
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  width: var(--commit-trail-dot);
+  height: var(--commit-trail-dot);
+  margin-inline-end: calc(var(--commit-trail-sub-text-x) - var(--commit-trail-dot-end));
+  border-radius: 50%;
+  background-color: var(--commit-trail-line);
+
+  .sub[data-pending] & {
+    background-color: var(--commit-trail-line-idle);
+  }
+}
+
+.none {
+  margin: 0;
+  padding: var(--ae-commit-trail-empty-padding, var(--ae-space-sm) var(--ae-space-md));
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
+.skeletonMarker {
+  flex: none;
+  width: var(--commit-trail-marker);
+  height: var(--commit-trail-marker);
+  margin-inline: rem(1px) calc(var(--commit-trail-gap) + rem(1px));
+}
+
+.row .skeletonLine {
+  width: 60%;
+  height: var(--ae-space-sm);
+
+  &[data-index='1'] {
+    width: 45%;
+  }
+
+  &[data-index='2'] {
+    width: 70%;
+  }
+}
+
+.root [data-autosize] .scrollContent {
+  min-width: 0;
+}
+
+.error {
+  padding: var(--ae-space-xs) var(--ae-space-sm);
+}
+
+@container commit-trail (max-width: 400px) {
+  .tag {
+    display: none;
+  }
+
+  .end {
+    padding-inline-start: var(--ae-space-sm);
+  }
+}
+
+@container commit-trail (max-width: 220px) {
+  .kind {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .item::before,
+  .item::after,
+  .spine,
+  .dot {
+    background-color: CanvasText;
+  }
+
+  .bend {
+    stroke: CanvasText;
+  }
+
+  .marker[data-state='done']::before {
+    border: rem(1px) solid CanvasText;
+  }
+
+  .item[data-open] > .row,
+  .sub[data-open] > .subRow {
+    outline: rem(1px) solid Highlight;
+    outline-offset: rem(-1px);
+  }
+}
+
+@keyframes commit-trail-in {
+  from {
+    opacity: 0;
+    transform: translateY(rem(4px));
+  }
+}
+
+@keyframes commit-trail-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes commit-trail-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-commit-trail-header-height: rem(40px);
+  --ae-commit-trail-header-padding: rem(4px) rem(16px) 0;
+  --ae-commit-trail-header-rule-display: none;
+  --ae-commit-trail-body-bg: transparent;
+  --ae-commit-trail-title-font-size: var(--ae-font-size-sm);
+  --ae-commit-trail-title-line-height: var(--ae-line-height-sm);
+  --ae-commit-trail-title-color: var(--ae-fg);
+  --ae-commit-trail-chevron-color: var(--ae-fg-faint);
+  --ae-commit-trail-list-padding: 0 rem(8px) rem(10px);
+  --ae-commit-trail-empty-padding: rem(2px) rem(16px) rem(14px);
+  --ae-commit-trail-sub-height: rem(24px);
+  --ae-commit-trail-marker-gap: rem(14px);
+  --ae-commit-trail-line-width: rem(1.5px);
+  --ae-commit-trail-line-color: var(--ae-accent);
+  --ae-commit-trail-marker-bg: color-mix(in srgb, var(--ae-accent) 12%, transparent);
+  --ae-commit-trail-check-color: var(--ae-accent);
+  --ae-commit-trail-check-stroke: 1.7;
+  --ae-commit-trail-pending-color: var(--ae-accent);
+  --ae-commit-trail-message-color: var(--ae-fg-muted);
+  --ae-commit-trail-row-hover-bg: var(--ae-row-hover-bg);
+  --ae-commit-trail-open-bg: var(--ae-row-selected-bg);
+  --ae-commit-trail-dim-opacity: 0.5;
+  --ae-commit-trail-ref-padding: rem(1px) rem(5px) rem(1px) rem(4px);
+  --ae-commit-trail-ref-bg: var(--ae-chip-bg);
+  --ae-commit-trail-ref-edge: var(--ae-chip-edge);
+  --ae-commit-trail-ref-font-size: var(--ae-font-size-xxs);
+  --ae-commit-trail-fold-opacity: 0;
+  --ae-commit-trail-committing-color: var(--ae-accent-text);
+  --ae-commit-trail-body-line-height: rem(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .marker[data-landed]::before,
+  [data-landed] > .check path {
+    animation: none;
+  }
+
+  .item::before,
+  .item::after,
+  .row,
+  .subRow,
+  .switchIcon,
+  .fold,
+  .wire,
+  .marker,
+  .refIcon {
+    transition: none;
+  }
+}
