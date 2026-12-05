@@ -1310,6 +1310,38 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `scheduled-runs-aim-chip-radius` | length | ScheduledRuns | no |  | Corner radius of the chip that says why the aimed session cannot take the held card |
+| `scheduled-runs-aim-chip-shadow` | shadow | ScheduledRuns | no |  | Edge or shadow of the chip that says why the aimed session cannot take the held card |
+| `scheduled-runs-count-bg` | color | ScheduledRuns | no |  | Background of the count chip in the To schedule head |
+| `scheduled-runs-count-color` | color | ScheduledRuns | no |  | Text color of the count chip in the To schedule head |
+| `scheduled-runs-stack-shadow` | shadow | ScheduledRuns | no |  | Inner edge of the To schedule stack |
+| `scheduled-runs-card-bg` | color | ScheduledRuns | no |  | Background of a task card in scheduled runs |
+| `scheduled-runs-card-height` | length | ScheduledRuns | no |  | Height of a task card in the stack and in a session |
+| `scheduled-runs-card-padding` | length | ScheduledRuns | no |  | Padding of a task card in scheduled runs |
+| `scheduled-runs-card-radius` | length | ScheduledRuns | no |  | Corner radius of a task card in scheduled runs |
+| `scheduled-runs-card-shadow` | shadow | ScheduledRuns | no |  | Edge or shadow of a task card in scheduled runs |
+| `scheduled-runs-card-shadow-hover` | shadow | ScheduledRuns | no |  | Edge or shadow of a task card under the mouse |
+| `scheduled-runs-cell-bg` | color | ScheduledRuns | no |  | Background of one session of the week |
+| `scheduled-runs-cell-radius` | length | ScheduledRuns | no |  | Corner radius of one session of the week |
+| `scheduled-runs-cell-shadow` | shadow | ScheduledRuns | no |  | Inner edge of one session of the week |
+| `scheduled-runs-crew-overlap` | length | ScheduledRuns | no |  | How far the agent toggles in the header overlap each other |
+| `scheduled-runs-dim-opacity` | number | ScheduledRuns | no |  | Opacity of the cards of other agents while one agent is picked |
+| `scheduled-runs-head-bg` | color | ScheduledRuns | no |  | Background of a day head of the week |
+| `scheduled-runs-head-height` | length | ScheduledRuns | no |  | Height of a day head of the week |
+| `scheduled-runs-head-padding` | length | ScheduledRuns | no |  | Padding of a day head of the week |
+| `scheduled-runs-head-radius` | length | ScheduledRuns | no |  | Corner radius of a day head of the week |
+| `scheduled-runs-head-shadow` | shadow | ScheduledRuns | no |  | Inner edge of a day head of the week |
+| `scheduled-runs-mark-size` | length | ScheduledRuns | no |  | Size of the logo tile on a task card |
+| `scheduled-runs-meter-color` | color | ScheduledRuns | no |  | Fill of the bar at the foot of a session that shows how much of its limit is booked |
+| `scheduled-runs-now-color` | color | ScheduledRuns | no |  | Color of the line and dot that mark the session running now |
+| `scheduled-runs-past-opacity` | number | ScheduledRuns | no |  | Opacity of the logo and stat icons of a card in a session that is over |
+| `scheduled-runs-stack-bg` | color | ScheduledRuns | no |  | Background of the To schedule stack |
+| `scheduled-runs-stack-gap` | length | ScheduledRuns | no |  | Space between the cards of the To schedule stack |
+| `scheduled-runs-stack-padding` | length | ScheduledRuns | no |  | Padding of the To schedule stack |
+| `scheduled-runs-stack-radius` | length | ScheduledRuns | no |  | Corner radius of the To schedule stack |
+| `scheduled-runs-stack-width` | length | ScheduledRuns | no |  | Width of the To schedule stack next to the week |
+| `scheduled-runs-title-font-size` | length | ScheduledRuns | no |  | Text size of the heading of scheduled runs and of the title in the details |
+| `scheduled-runs-title-line-height` | length | ScheduledRuns | no |  | Line height of the heading of scheduled runs and of the title in the details |
 | `agent-lanes-agent-gap` | length | AgentLanes | no |  | Space between the tile of an agent and its name in the column of agent lanes |
 | `agent-lanes-agent-padding` | length | AgentLanes | no |  | Padding of the name of an agent in the column of agent lanes |
 | `agent-lanes-avatar-size` | length | AgentLanes | no |  | Size of the tile or avatar of an agent in agent lanes |

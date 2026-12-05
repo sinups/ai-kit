@@ -201,6 +201,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "ExportDialog",
       "RunRecap",
       "BackgroundTasksPanel",
+      "ScheduledRuns",
       "TaskList",
       "TaskDetail",
       "AgentTree",

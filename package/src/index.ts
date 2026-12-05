@@ -1217,6 +1217,30 @@ export { BackgroundTasksDrawer } from './tasks/BackgroundTasksPanel/BackgroundTa
 export type { BackgroundTasksDrawerProps } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export { BackgroundTasksPanel } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';
 export type { BackgroundTasksPanelProps } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';
+export { ScheduledRuns, type ScheduledRunsProps } from './tasks/ScheduledRuns/ScheduledRuns';
+export {
+  planWeek,
+  checkScheduledDrop,
+  mergeScheduledRunsLabels,
+  DEFAULT_SCHEDULED_RUNS_LABELS,
+  DEFAULT_SCHEDULED_DAYS,
+  DEFAULT_SCHEDULED_SESSIONS,
+  type ScheduledTask,
+  type ScheduledTaskStat,
+  type ScheduledAgent,
+  type ScheduledDay,
+  type ScheduledSlot,
+  type ScheduledPart,
+  type ScheduledPartSource,
+  type ScheduledRunsMode,
+  type ScheduledRunsPlan,
+  type ScheduledRunsUnscheduled,
+  type ScheduledRunsUnscheduledReason,
+  type ScheduledDropCheck,
+  type PlanWeekOptions,
+  type ScheduledRunsLabels,
+  type ScheduledRunsLabelOverrides,
+} from './tasks/ScheduledRuns/scheduled-runs';
 export { TaskDetail } from './tasks/TaskDetail/TaskDetail';
 export type { TaskDetailProps, TaskDetailTab } from './tasks/TaskDetail/TaskDetail';
 export { TaskList } from './tasks/TaskList/TaskList';
