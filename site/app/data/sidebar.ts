@@ -102,6 +102,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
     components: [
       "InputBar",
       "Suggestions",
+      "RecommendationCard",
       "PromptLibrary",
       "ModelPicker",
       "ModeSelector",

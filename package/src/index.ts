@@ -137,6 +137,13 @@ export { SendButton } from './input/SendButton';
 export type { SendButtonProps } from './input/SendButton';
 export { Suggestions } from './input/Suggestions';
 export type { SuggestionsProps, SuggestionItem } from './input/Suggestions';
+export { RecommendationCard, type RecommendationCardProps } from './RecommendationCard/RecommendationCard';
+export {
+  DEFAULT_RECOMMENDATION_CARD_LABELS,
+  type RecommendationCardLabels,
+  type RecommendationOption,
+  type RecommendationSignal,
+} from './RecommendationCard/recommendation-card';
 export { filterFiles, useFileIntake } from './input/file-intake';
 export type {
   FileIntake,

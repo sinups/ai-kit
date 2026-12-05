@@ -1304,6 +1304,36 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `recommendation-card-max-width` | length | RecommendationCard | no |  | Widest a recommendation card grows; none fills its container |
+| `recommendation-card-header-height` | length | RecommendationCard | no |  | Height of the header button with the icon, title and chevron |
+| `recommendation-card-header-padding` | other | RecommendationCard | no |  | Padding of the header button |
+| `recommendation-card-icon-color` | color | RecommendationCard | no |  | Colour of the icon before the title |
+| `recommendation-card-icon-fill` | color | RecommendationCard | no |  | Fill of the default sparkle: none draws it outlined, currentColor solid; icons passed through `icon` keep their own |
+| `recommendation-card-head-rule-display` | other | RecommendationCard | no |  | Display of the line under the header: block draws it, none drops it |
+| `recommendation-card-body-bg` | color | RecommendationCard | no |  | Fill behind the reason between the header and the footer |
+| `recommendation-card-body-padding` | other | RecommendationCard | no |  | Padding around the reason |
+| `recommendation-card-footer-padding` | other | RecommendationCard | no |  | Padding of the footer with the signal and the actions |
+| `recommendation-card-signal-color` | color | RecommendationCard | no |  | Filled bars of the signal in the footer; the Modern look uses the track, so the word carries the level |
+| `recommendation-card-signal-track` | color | RecommendationCard | no |  | Empty bars of the signal |
+| `recommendation-card-accepted-bg` | color | RecommendationCard | no |  | Fill of the accepted status in the footer; keep the success text at 4.5:1 on it |
+| `recommendation-card-accepted-padding` | other | RecommendationCard | no |  | Padding of the accepted status in the footer |
+| `recommendation-card-menu-width` | length | RecommendationCard | no |  | Width of the list of alternatives |
+| `recommendation-card-option-selected-bg` | color | RecommendationCard | no |  | Fill of the picked option in the list of alternatives |
+| `recommendation-card-option-selected-shadow` | shadow | RecommendationCard | no |  | Ring of the picked option in the list of alternatives |
+| `recommendation-card-check-display` | other | RecommendationCard | no |  | Display of the check before the picked option: inline-flex shows it, none leaves the fill and ring alone |
+| `recommendation-card-tag-bg` | color | RecommendationCard | no |  | Fill of the Recommended tag in the list of alternatives |
+| `recommendation-card-tag-color` | color | RecommendationCard | no |  | Text of the Recommended tag; keep it at 4.5:1 on the tag fill |
+| `recommendation-card-pill-height` | length | RecommendationCard | no |  | Height of the Alternative tag next to the title |
+| `recommendation-card-pill-font-size` | length | RecommendationCard | no |  | Text size of the Alternative tag next to the title |
+| `recommendation-card-pill-bg` | color | RecommendationCard | no |  | Fill of the Alternative tag next to the title |
+| `recommendation-card-pill-color` | color | RecommendationCard | no |  | Text of the Alternative tag; keep it at 4.5:1 on the tag fill in both schemes |
+| `recommendation-card-option-height` | length | RecommendationCard | no |  | Height of an option in the list of alternatives; touch screens keep 40px |
+| `recommendation-card-option-padding` | other | RecommendationCard | no |  | Padding of an option in the list of alternatives |
+| `recommendation-card-option-font-size` | length | RecommendationCard | no |  | Text size of an option in the list of alternatives |
+| `recommendation-card-option-line-height` | length | RecommendationCard | no |  | Line height of an option in the list of alternatives |
+| `recommendation-card-option-signal-color` | color | RecommendationCard | no |  | Filled signal bars of an option in the list of alternatives |
+| `recommendation-card-option-signal-strong` | color | RecommendationCard | no |  | Filled signal bars of an option with a strong signal (3) |
+| `recommendation-card-option-signal-weak` | color | RecommendationCard | no |  | Filled signal bars of an option with a weak or medium signal (1, 2) |
 | `fan-out-grid-cell-gap` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid |
 | `fan-out-grid-cell-gap-narrow` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid narrower than 520px |
 | `fan-out-grid-cell-radius` | length | FanOutGrid | no |  | Corner radius of a cell of a fan-out grid; the legend swatches follow it |

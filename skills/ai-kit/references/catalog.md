@@ -94,6 +94,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | --- | --- | --- |
 | InputBar | `input-bar` | InputBar is the agent composer: multiline input, file attachments, suggestions, send/stop controls, and slot overrides. Hook it up to the Vercel AI SDK in one line. |
 | Suggestions | `suggestions` | Suggestions renders quick-action chips above the InputBar so users can kick off common agent flows like Write, Plan, Code, or Learn with one tap. |
+| RecommendationCard | `recommendation-card` | Use RecommendationCard when the app or an agent has one best next step and wants the person to take it with one click – with a way out. |
 | PromptLibrary | `prompt-library` | Use PromptLibrary where people reuse the same prompts with a few words changed. |
 | ModelPicker | `model-picker` | ModelPicker is a standalone dropdown for switching between LLM models (Llama, Qwen, Mistral, or your own). Drop it into InputBar via leftActions, a header, or a settings sheet. |
 | ModeSelector | `mode-selector` | ModeSelector is a standalone toggle for agent modes (Agent, Plan, or your own set). Composable into InputBar via leftActions or used anywhere else. |
