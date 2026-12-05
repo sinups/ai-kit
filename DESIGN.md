@@ -461,6 +461,12 @@ real theme colors for every accent × scheme and fails when:
 An accent that fails gets another `primaryShade` or leaves the list. The host's own
 `primaryColor` ("Default") is not checked: the kit keeps the host's choice.
 
+Named exceptions to 4.5:1:
+
+- ExtractionSourceMap: while a field is lit, the other field rows fade to 45% opacity (as in
+  affectUI), which takes their muted text below 4.5:1 on purpose; the lit row and the pinned row
+  keep full contrast, and every row is at full contrast when nothing is lit.
+
 `theme.other.aiKit` is typed through module augmentation of `MantineThemeOther`
 (`AiKitThemeOther`: `density`, `radii`, `controlHeights`, `contextPadding`, `userMessagePadding`).
 Explicit values there win over the ones derived from `defaultRadius` and density.

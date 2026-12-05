@@ -1376,6 +1376,48 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-lanes-tick-color` | color | AgentLanes | no |  | Color of the time labels above the lanes |
 | `agent-lanes-tick-font-size` | length | AgentLanes | no |  | Text size of the time labels and the now mark above the lanes |
 | `agent-lanes-title-color` | color | AgentLanes | no |  | Color of the heading of agent lanes |
+| `source-map-tone-1` | color | ExtractionSourceMap | no |  | Colour number 1 that pairs words and fields of a source map, blue by default |
+| `source-map-tone-2` | color | ExtractionSourceMap | no |  | Colour number 2 that pairs words and fields of a source map, violet by default |
+| `source-map-tone-3` | color | ExtractionSourceMap | no |  | Colour number 3 that pairs words and fields of a source map, teal by default |
+| `source-map-tone-4` | color | ExtractionSourceMap | no |  | Colour number 4 that pairs words and fields of a source map, orange by default |
+| `source-map-tone-5` | color | ExtractionSourceMap | no |  | Colour number 5 that pairs words and fields of a source map, pink by default |
+| `source-map-gutter` | length | ExtractionSourceMap | no |  | Space between the input card and the fields card where the lines run |
+| `source-map-card-bg` | color | ExtractionSourceMap | no |  | Surface of the input and fields cards of a source map and the fill of line ends |
+| `source-map-card-padding` | length | ExtractionSourceMap | no |  | Padding of the input and fields cards around their header and body |
+| `source-map-head-height` | length | ExtractionSourceMap | no |  | Least height of the header of each source map card |
+| `source-map-head-padding` | other | ExtractionSourceMap | no |  | Padding of the header with the icon, the name and the summary |
+| `source-map-head-gap` | length | ExtractionSourceMap | no |  | Space between the icon tile, the name and the summary in a card header |
+| `source-map-who-direction` | other | ExtractionSourceMap | no |  | Whether the name and its description sit in a row or stack in a card header |
+| `source-map-who-align` | other | ExtractionSourceMap | no |  | Alignment of the name and its description in a card header |
+| `source-map-who-gap` | length | ExtractionSourceMap | no |  | Space between the name and its description in a card header |
+| `source-map-name-font-size` | length | ExtractionSourceMap | no |  | Text size of the source and extractor names in the card headers |
+| `source-map-summary-bg` | color | ExtractionSourceMap | no |  | Fill of the summary tag that counts the fields found in the input |
+| `source-map-summary-color` | color | ExtractionSourceMap | no |  | Text colour of the summary tag that counts the fields found in the input |
+| `source-map-well-bg` | color | ExtractionSourceMap | no |  | Fill behind the input text and behind the list of fields |
+| `source-map-well-border-top` | other | ExtractionSourceMap | no |  | Line between a card header and its body, as a border shorthand |
+| `source-map-well-radius` | length | ExtractionSourceMap | no |  | Corner radius of the body that holds the text or the fields |
+| `source-map-well-shadow` | shadow | ExtractionSourceMap | no |  | Inner ring of the body that holds the text or the fields |
+| `source-map-text-max-height` | length | ExtractionSourceMap | no |  | Tallest the input text grows before it scrolls inside its card |
+| `source-map-text-padding` | other | ExtractionSourceMap | no |  | Padding around the title, the meta line and the input text |
+| `source-map-text-color` | color | ExtractionSourceMap | no |  | Colour of the input text outside the marked words |
+| `source-map-text-font-size` | length | ExtractionSourceMap | no |  | Text size of the input text |
+| `source-map-doc-title-font-size` | length | ExtractionSourceMap | no |  | Text size of the title above the input text |
+| `source-map-doc-title-line-height` | length | ExtractionSourceMap | no |  | Line height of the title above the input text |
+| `source-map-doc-meta-font-size` | length | ExtractionSourceMap | no |  | Text size of the meta line under the title of the input |
+| `source-map-mark-radius` | length | ExtractionSourceMap | no |  | Corner radius of the marked words a field came from |
+| `source-map-fields-padding` | length | ExtractionSourceMap | no |  | Padding around the list of extracted fields |
+| `source-map-fields-gap` | length | ExtractionSourceMap | no |  | Space between the rows of extracted fields |
+| `source-map-row-height` | length | ExtractionSourceMap | no |  | Height of a field row under a mouse pointer |
+| `source-map-row-lit-bg` | color | ExtractionSourceMap | no |  | Fill of the field row that is pointed at or focused |
+| `source-map-row-lit-shadow` | shadow | ExtractionSourceMap | no |  | Shadow of the field row that is pointed at or focused |
+| `source-map-row-selected-bg` | color | ExtractionSourceMap | no |  | Fill of the pinned field row |
+| `source-map-row-selected-shadow` | shadow | ExtractionSourceMap | no |  | Shadow of the pinned field row, which also shows a 2px bar in the colour of its words |
+| `source-map-key-radius` | length | ExtractionSourceMap | no |  | Corner radius of the key chip of a field |
+| `source-map-value-font-size` | length | ExtractionSourceMap | no |  | Text size of an extracted value |
+| `source-map-chip-bg` | color | ExtractionSourceMap | no |  | Fill of the chip that says where a value came from or that it is not in the input |
+| `source-map-chip-shadow` | shadow | ExtractionSourceMap | no |  | Ring of the chip that says where a value came from or that it is not in the input |
+| `source-map-chip-radius` | length | ExtractionSourceMap | no |  | Corner radius of the origin chip and the Not in input chip |
+| `source-map-wire-width` | number | ExtractionSourceMap | no |  | Stroke width of a line from the words to their field at rest |
 | `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
 | `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of the strips in the cycle and of the focus ring of the stack |
 | `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
