@@ -282,8 +282,8 @@ function RecapCard({
         {resolved && onUndo && (
           <Button
             size="xs"
-            variant={event.kind === 'done' ? 'subtle' : 'default'}
-            color={event.kind === 'done' ? 'gray' : undefined}
+            variant="subtle"
+            color="gray"
             className={classes.button}
             data-part="undo"
             loading={busy === 'undo'}

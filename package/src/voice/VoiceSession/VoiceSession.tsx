@@ -456,7 +456,12 @@ export const VoiceSession = memo(function VoiceSession({
                         renderRoot={
                           checkable
                             ? (props) => (
-                                <button {...props} role={role} aria-checked={item.checked} />
+                                <button
+                                  type="button"
+                                  {...props}
+                                  role={role}
+                                  aria-checked={item.checked}
+                                />
                               )
                             : undefined
                         }

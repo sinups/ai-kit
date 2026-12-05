@@ -232,6 +232,7 @@ describe('voice/VoiceSession', () => {
     await user.click(screen.getByRole('button', { name: 'Call settings' }));
     const check = await screen.findByRole('menuitemcheckbox', { name: 'Show transcript' });
     expect(check).toHaveAttribute('aria-checked', 'true');
+    expect(check).toHaveAttribute('type', 'button');
     expect(screen.getByRole('menuitemcheckbox', { name: 'Record call' })).toHaveAttribute(
       'aria-checked',
       'false'

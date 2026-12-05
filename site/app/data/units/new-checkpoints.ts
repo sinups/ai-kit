@@ -171,7 +171,7 @@ export const guides: UnitGuides = {
     ],
     accessibility: [
       "The component is a `section` named by its title; the checkpoints are an ordered list with the same name and one tab stop, the arrow keys move between them",
-      'Each row is read as one sentence: its title, its attempt, its status, whether it is current or left behind, its files and time, and "press Enter to rewind here" when it can be rewound to; the checkpoint the agent stands on has `aria-current="step"`',
+      'Each row is a list item that holds its own text, read as one sentence: its title, its attempt, its status, whether it is current or left behind, its files and time, and "press Enter to rewind here" when it can be rewound to. The sentence is visually hidden text inside the item, not an `aria-label`, so it is read in browse mode too; the visible title, chips and meta are hidden from screen readers so nothing is read twice. The checkpoint the agent stands on has `aria-current="step"`',
       "Rewind is a pointer shortcut and is hidden from screen readers; Enter on the row does the same. A click on Rewind leaves focus on its row, so a dialog it opens returns focus there",
       "The summary in the header is a polite live region and announces new checkpoints and attempts",
       "Status is never colour alone: Failed is a badge, Stopped is a word, the current checkpoint and the ones left behind are said in the row; text of rows left behind keeps a contrast of 4.5:1, only their icon, folder glyph and dot fade",

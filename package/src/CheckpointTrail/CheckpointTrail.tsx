@@ -212,7 +212,7 @@ export const CheckpointTrail = memo(function CheckpointTrail({
     const showFiles = row.status !== 'stopped' && checkpoint.files !== undefined;
     return (
       <>
-        {row.status === 'stopped' && <span className={classes.word}>{labels.stopped}</span>}
+        {row.status === 'stopped' && <span>{labels.stopped}</span>}
         {showFiles && (
           <span className={classes.files}>
             <IconFolder size={12} aria-hidden />
@@ -244,7 +244,6 @@ export const CheckpointTrail = memo(function CheckpointTrail({
         data-rewindable={rewindable || undefined}
         tabIndex={interactive ? (row.index === activeIndex ? 0 : -1) : undefined}
         aria-current={row.head ? 'step' : undefined}
-        aria-label={describe(row, rewindable)}
         onFocus={(event) => {
           if (event.target === event.currentTarget) {
             setFocusIndex(row.index);
@@ -253,6 +252,7 @@ export const CheckpointTrail = memo(function CheckpointTrail({
         onKeyDown={interactive ? (event) => onRowKeyDown(event, row) : undefined}
         style={{ '--checkpoint-trail-lane': row.lane } as React.CSSProperties}
       >
+        <VisuallyHidden component="span">{describe(row, rewindable)}</VisuallyHidden>
         <span className={classes.dot} aria-hidden />
         <ThemeIcon variant="tile" className={classes.icon} vars={TILE_VARS} aria-hidden>
           {checkpoint.icon ?? <IconGitCommit />}
