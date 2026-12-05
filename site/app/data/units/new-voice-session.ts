@@ -160,7 +160,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "Built on a container query: one card from 320px to about 600px",
-      "Under 380px of card width the topic and “voice to voice” drop out, the lanes keep only the marks, a speaker sits above its line, the legend takes two columns and the footer wraps – totals on top, actions below",
+      "Under 380px of card width the topic and “voice to voice” drop out, the lanes keep only the marks, a speaker sits above its line, the legend takes two columns and the footer wraps – totals on top, actions below. Under 470px of card width, or whenever the actions (a mic, Pause, Barge in) leave the totals less than 250px, the totals drop their icons so no number is cut",
       "The text of a turn keeps two lines: a finished turn shows its start and fades out at the end of the second line, a turn being said follows the latest said word and fades its top line, an interrupted turn shows its end with the chip; long names end in … with the full name on hover",
     ],
     notesForAi: [

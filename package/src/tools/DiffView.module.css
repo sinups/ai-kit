@@ -128,6 +128,8 @@
 }
 
 .highlight {
+  --ae-code-comment: color-mix(in srgb, var(--ae-fg-muted) 40%, var(--ae-code-color));
+
   background-color: transparent;
   color: inherit;
   border-radius: var(--ae-diff-view-mark-radius, var(--mantine-radius-xs));

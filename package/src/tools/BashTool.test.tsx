@@ -1,4 +1,5 @@
 import React from 'react';
+import { act, fireEvent } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { BashTool } from './BashTool';
 
@@ -223,7 +224,43 @@ describe('tools/BashTool', () => {
         }}
       />
     );
-    expect(screen.getByText(/line 0/)).toHaveAttribute('data-clipped', 'true');
+    const output = screen.getByText(/line 0/);
+    expect(output).toHaveAttribute('data-clipped', 'true');
+    expect(output).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('region', { name: 'Command output' })).toBe(output);
+    scrollHeight.mockRestore();
+    clientHeight.mockRestore();
+  });
+
+  it('drops the fade once a cut output is scrolled to its end', () => {
+    const scrollHeight = jest
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.textContent?.startsWith('line') ? 200 : 0;
+      });
+    const clientHeight = jest
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.textContent?.startsWith('line') ? 80 : 0;
+      });
+    render(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-scroll',
+          state: 'output-available',
+          input: { command: 'seq 20' },
+          output: { stdout: Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n') },
+        }}
+      />
+    );
+    const output = screen.getByText(/line 0/);
+    act(() => {
+      output.scrollTop = 120;
+      fireEvent.scroll(output);
+    });
+    expect(output).not.toHaveAttribute('data-clipped');
+    expect(output).toHaveAttribute('tabindex', '0');
     scrollHeight.mockRestore();
     clientHeight.mockRestore();
   });
@@ -241,5 +278,7 @@ describe('tools/BashTool', () => {
       />
     );
     expect(screen.getByText('/repo')).not.toHaveAttribute('data-clipped');
+    expect(screen.getByText('/repo')).not.toHaveAttribute('tabindex');
+    expect(screen.queryByRole('region')).toBeNull();
   });
 });

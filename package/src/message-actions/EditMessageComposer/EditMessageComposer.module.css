@@ -19,24 +19,61 @@
   }
 }
 
-.keys {
-  display: flex;
-  flex: 1 1 0;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--ae-edit-message-composer-hint-gap, var(--mantine-spacing-sm));
-  min-width: 0;
-  height: var(--ae-edit-message-composer-hint-height, rem(22px));
-  overflow: hidden;
+.hintText.hintText {
+  display: var(--ae-edit-message-composer-hint-text-display, block);
 }
 
-.keys .key {
-  flex: none;
-  height: var(--ae-edit-message-composer-hint-height, rem(22px));
+.keys.keys {
+  display: var(--ae-edit-message-composer-hint-keys-display, none);
+  flex: 1 1 0;
+  container-type: inline-size;
+}
+
+.actions {
+  margin-inline-start: auto;
 }
 
 .keyLabel {
   color: var(--ae-fg-muted);
+}
+
+@container (max-width: 5rem) {
+  .keys > * {
+    display: none;
+  }
+}
+
+:global(.ae-kit)
+  .root
+  .secondary.secondary:where(:not(:disabled, [data-disabled]), [data-loading]) {
+  border-color: var(--ae-edit-message-composer-cancel-border-color, transparent);
+  background-color: var(--ae-edit-message-composer-cancel-bg, var(--button-bg));
+  box-shadow: var(--ae-edit-message-composer-cancel-shadow, none);
+  color: var(--ae-edit-message-composer-cancel-color, var(--button-color));
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading])) {
+      background-color: var(--ae-edit-message-composer-cancel-hover-bg, var(--button-hover));
+      box-shadow: var(
+        --ae-edit-message-composer-cancel-hover-shadow,
+        var(--ae-edit-message-composer-cancel-shadow, none)
+      );
+      color: var(
+        --ae-edit-message-composer-cancel-color,
+        var(--button-hover-color, var(--button-color))
+      );
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading])) {
+      background-color: var(--ae-edit-message-composer-cancel-hover-bg, var(--button-hover));
+      color: var(
+        --ae-edit-message-composer-cancel-color,
+        var(--button-hover-color, var(--button-color))
+      );
+    }
+  }
 }
 
 @media (forced-colors: active) {
@@ -52,6 +89,12 @@
   --ae-edit-message-composer-bg: var(--ae-tool-bg);
   --ae-edit-message-composer-shadow: var(--ae-card-shadow);
   --ae-edit-message-composer-action-height: var(--ae-control-height-sm);
-  --ae-edit-message-composer-hint-height: var(--ae-control-height-sm);
-  --ae-edit-message-composer-hint-gap: rem(10px);
+  --ae-edit-message-composer-cancel-border-color: var(--mantine-color-default-border);
+  --ae-edit-message-composer-cancel-bg: var(--mantine-color-default);
+  --ae-edit-message-composer-cancel-shadow: var(--ae-control-surface-shadow);
+  --ae-edit-message-composer-cancel-color: var(--mantine-color-default-color);
+  --ae-edit-message-composer-cancel-hover-bg: var(--mantine-color-default-hover);
+  --ae-edit-message-composer-cancel-hover-shadow: var(--ae-control-surface-shadow-hover);
+  --ae-edit-message-composer-hint-text-display: none;
+  --ae-edit-message-composer-hint-keys-display: flex;
 }

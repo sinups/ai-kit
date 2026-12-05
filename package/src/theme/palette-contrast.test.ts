@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { DEFAULT_THEME } from '@mantine/core';
 import { contrastRatio, parseCssColor, TEXT_CONTRAST } from './color-contrast';
 
@@ -234,3 +234,203 @@ describe('theme/palette selected NavLink description', () => {
     }
   );
 });
+
+type Rgba = { r: number; g: number; b: number; a: number };
+
+class Unresolved extends Error {}
+
+function tokenRgba(look: 'default' | 'modern', scheme: Scheme, name: string): Rgba {
+  const value = PALETTE[look][scheme].get(name) ?? PALETTE.default[scheme].get(name);
+  if (!value) {
+    throw new Unresolved(name);
+  }
+  if (value === 'var(--mantine-color-text)') {
+    return parseCssColor(scheme === 'dark' ? DEFAULT_THEME.colors.dark[0] : DEFAULT_THEME.black)!;
+  }
+  const parsed = parseCssColor(value);
+  return parsed ?? parseCssColor(resolve(look, scheme, name, PAGE[scheme]))!;
+}
+
+function splitArgs(body: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < body.length; index += 1) {
+    depth += body[index] === '(' ? 1 : body[index] === ')' ? -1 : 0;
+    if (body[index] === ',' && depth === 0) {
+      parts.push(body.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  parts.push(body.slice(start).trim());
+  return parts;
+}
+
+function mixRgba(a: Rgba, aShare: number, b: Rgba): Rgba {
+  const wa = a.a * aShare;
+  const wb = b.a * (1 - aShare);
+  const alpha = wa + wb;
+  const channel = (x: number, y: number) => (alpha === 0 ? 0 : (x * wa + y * wb) / alpha);
+  return { r: channel(a.r, b.r), g: channel(a.g, b.g), b: channel(a.b, b.b), a: alpha };
+}
+
+function evaluate(expression: string, look: 'default' | 'modern', scheme: Scheme): Rgba {
+  const text = expression.trim();
+  if (text === 'transparent') {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
+  const call = text.match(/^([a-z-]+)\(([\s\S]*)\)$/);
+  if (!call) {
+    const literal = parseCssColor(text);
+    if (!literal) {
+      throw new Unresolved(text);
+    }
+    return literal;
+  }
+  const [name, body] = [call[1], call[2]];
+  const args = splitArgs(body);
+  if (name === 'var') {
+    const token = args[0].match(/^--ae-([a-z0-9-]+)$/);
+    if (args.length > 1) {
+      return evaluate(args.slice(1).join(', '), look, scheme);
+    }
+    if (!token) {
+      throw new Unresolved(text);
+    }
+    return tokenRgba(look, scheme, token[1]);
+  }
+  if (name === 'light-dark') {
+    return evaluate(args[scheme === 'light' ? 0 : 1], look, scheme);
+  }
+  if (name === 'alpha') {
+    const color = evaluate(args[0], look, scheme);
+    return { ...color, a: color.a * Number(args[1]) };
+  }
+  if (name === 'color-mix') {
+    const [first, second] = args.slice(1).map((arg) => {
+      const share = arg.match(/\s(\d+(?:\.\d+)?)%$/);
+      return {
+        color: evaluate(share ? arg.slice(0, share.index) : arg, look, scheme),
+        share: share ? Number(share[1]) / 100 : undefined,
+      };
+    });
+    const share = first.share ?? (second.share === undefined ? 0.5 : 1 - second.share);
+    return mixRgba(first.color, share, second.color);
+  }
+  throw new Unresolved(text);
+}
+
+function contrastOver(color: Rgba, background: string): number {
+  const [r, g, b] = [color.r, color.g, color.b].map(Math.round);
+  return contrastRatio(blend(`rgba(${r}, ${g}, ${b}, ${color.a})`, background), background);
+}
+
+function selectorAt(css: string, index: number): string {
+  const open = css.lastIndexOf('{', index);
+  const start = Math.max(
+    css.lastIndexOf('}', open),
+    css.lastIndexOf(';', open),
+    css.lastIndexOf('{', open - 1)
+  );
+  return css
+    .slice(start + 1, open)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SOURCE = join(__dirname, '..');
+
+function moduleFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? moduleFiles(join(dir, entry.name))
+      : entry.name.endsWith('.module.css')
+        ? [join(dir, entry.name)]
+        : []
+  );
+}
+
+const GLYPH = /\.(check|icon|mark|arrow|chevron)\b/;
+const GLYPH_CONTRAST = 3;
+
+const DERIVED_TEXT = moduleFiles(SOURCE).flatMap((file) => {
+  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...css.matchAll(/(?<![\w-])(color|--[\w-]*text-color)\s*:\s*([^;{}]+);/g)]
+    .map((match) => ({
+      where: `${relative(SOURCE, file)} ${selectorAt(css, match.index ?? 0)} ${match[1]}`,
+      value: match[2].replace(/\s+/g, ' ').trim(),
+    }))
+    .filter(({ value }) => /(alpha|color-mix)\(/.test(value) && /var\(--ae-fg/.test(value));
+});
+
+describe.each(['default', 'modern'] as const)('theme/palette %s derived text', (look) => {
+  describe.each(['light', 'dark'] as const)('%s scheme', (scheme) => {
+    const surfaces = SURFACES[look][scheme].map((name) =>
+      resolve(look, scheme, name, resolve(look, scheme, 'tool-bg', PAGE[scheme]))
+    );
+    const resolved = DERIVED_TEXT.flatMap(({ where, value }) => {
+      try {
+        return [{ where, value, color: evaluate(value, look, scheme) }];
+      } catch (error) {
+        if (error instanceof Unresolved) {
+          return [];
+        }
+        throw error;
+      }
+    });
+
+    it('finds the text colors that modules derive from --ae-fg', () => {
+      expect(resolved.length).toBeGreaterThanOrEqual(15);
+    });
+
+    it('keeps every derived text color at 4.5:1 and every glyph at 3:1 on every surface', () => {
+      const failing = resolved.flatMap(({ where, value, color }) =>
+        surfaces
+          .map((surface) => contrastOver(color, surface))
+          .filter((ratio) => ratio < (GLYPH.test(where) ? GLYPH_CONTRAST : TEXT_CONTRAST))
+          .map((ratio) => `${where}: ${value} → ${ratio.toFixed(2)}`)
+      );
+      expect(failing).toEqual([]);
+    });
+  });
+});
+
+describe.each(['default', 'modern'] as const)(
+  'theme/palette %s code comments in a diff',
+  (look) => {
+    const WORD_COMMENT = [
+      'tools/DiffView.module.css',
+      'diff/DiffFileView/DiffFileView.module.css',
+    ].map((file) => {
+      const css = readFileSync(join(SOURCE, file), 'utf8');
+      const match = css.match(/--ae-code-comment:\s*([^;]+);/);
+      if (!match) {
+        throw new Error(`${file} does not set --ae-code-comment on a changed word`);
+      }
+      return match[1];
+    });
+
+    describe.each(['light', 'dark'] as const)('%s scheme', (scheme) => {
+      it.each([
+        ['added', 'diff-added-bg', 'diff-added-highlight'],
+        ['removed', 'diff-removed-bg', 'diff-removed-highlight'],
+      ])(
+        'keeps comments at 4.5:1 on an %s line and on its changed word',
+        (_side, line, highlight) => {
+          for (const surface of [PAGE[scheme], resolve(look, scheme, 'tool-bg', PAGE[scheme])]) {
+            const row = resolve(look, scheme, line, surface);
+            const word = resolve(look, scheme, highlight, row);
+            expect(
+              contrastOver(tokenRgba(look, scheme, 'code-comment'), row)
+            ).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+            for (const comment of WORD_COMMENT) {
+              expect(contrastOver(evaluate(comment, look, scheme), word)).toBeGreaterThanOrEqual(
+                TEXT_CONTRAST
+              );
+            }
+          }
+        }
+      );
+    });
+  }
+);

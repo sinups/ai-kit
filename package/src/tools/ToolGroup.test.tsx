@@ -108,4 +108,30 @@ describe('tools/ToolGroup', () => {
     );
     expect(screen.getByText('1 tool')).toBeInTheDocument();
   });
+
+  it('gives the nested rows a look status mark only once the group has finished', () => {
+    const { container, rerender } = render(
+      <ToolGroup
+        part={{ ...part, state: 'input-available' as const }}
+        nestedTools={nestedTools}
+        chatStatus="streaming"
+        completeLabel="Task completed"
+        interruptedLabel="Task interrupted"
+        defaultOpen
+      />
+    );
+    expect(container.querySelectorAll('.list .root').length).toBeGreaterThan(0);
+    expect(container.querySelector('.statusMark')).toBeNull();
+    rerender(
+      <ToolGroup
+        part={part}
+        nestedTools={nestedTools}
+        chatStatus="ready"
+        completeLabel="Task completed"
+        interruptedLabel="Task interrupted"
+        defaultOpen
+      />
+    );
+    expect(container.querySelectorAll('.statusMark')).toHaveLength(2);
+  });
 });

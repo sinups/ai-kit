@@ -39,4 +39,34 @@ describe('tools/ActionRow', () => {
     render(<ActionRow step={step} state="complete" onComplete={() => {}} index={0} />);
     expect(screen.getByText('Deploy')).toBeInTheDocument();
   });
+
+  it('shows a look status mark that turns from running to done', () => {
+    const { container, rerender } = render(
+      <ActionRow step={step} state="animating" onComplete={() => {}} index={0} />
+    );
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'running');
+    expect(container.querySelector('.tabler-icon-tool')).toHaveClass('lookIcon');
+    rerender(<ActionRow step={step} state="complete" onComplete={() => {}} index={0} />);
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'success');
+  });
+
+  it('calls onComplete once after the step duration while animating', () => {
+    jest.useFakeTimers();
+    const onComplete = jest.fn();
+    render(
+      <ActionRow
+        step={{ ...step, duration: 500 }}
+        state="animating"
+        onComplete={onComplete}
+        index={0}
+      />
+    );
+    jest.advanceTimersByTime(499);
+    expect(onComplete).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(2000);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
+  });
 });

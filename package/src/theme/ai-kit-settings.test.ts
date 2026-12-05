@@ -78,6 +78,15 @@ describe('theme/getAiKitCssVariables', () => {
     expect(vars.dark['--ae-accent-contrast']).toBe('var(--mantine-color-white)');
   });
 
+  it('re-declares the primary contrast per scheme, so Modern ink text does not stay on the accent', () => {
+    const vars = getAiKitCssVariables(host, kit({ accent: 'blue' }));
+    expect(vars.light['--mantine-primary-color-contrast']).toBe('var(--mantine-color-white)');
+    expect(vars.dark['--mantine-primary-color-contrast']).toBe('var(--mantine-color-white)');
+    expect(
+      getAiKitCssVariables(host, kit()).dark['--mantine-primary-color-contrast'],
+    ).toBeUndefined();
+  });
+
   it('adds kit tokens for radius, density and explicit overrides', () => {
     const vars = getAiKitCssVariables(host, kit({ radius: 'sharp', density: 'compact' }), {
       'tool-bg': 'red',

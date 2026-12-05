@@ -337,7 +337,7 @@ function readableTextColor(name: string, shades: readonly string[], from: number
  * `light` buttons and `c="green"` text. Colors that already read are left out.
  */
 export function getAiKitReadableTextColors(
-  theme: MantineTheme
+  theme: MantineTheme,
 ): Record<Scheme, Record<string, string>> {
   const result: Record<Scheme, Record<string, string>> = { light: {}, dark: {} };
   const from = { light: getPrimaryShade(theme, 'light'), dark: MANTINE_DARK_TEXT_SHADE };
@@ -377,7 +377,7 @@ function readableFillShade(theme: MantineTheme, scheme: Scheme): MantineColorSha
  * switches, loaders and progress keep the host shade.
  */
 export function getAiKitReadableButtonFill(
-  theme: MantineTheme
+  theme: MantineTheme,
 ): Record<Scheme, Record<string, string>> {
   const result: Record<Scheme, Record<string, string>> = { light: {}, dark: {} };
   for (const scheme of ['light', 'dark'] as const) {
@@ -437,7 +437,9 @@ export function getAiKitCssVariables(
   };
   const primaryAliases = primaryChanged
     ? Object.fromEntries(
-        Object.entries(kit.variables).filter(([name]) => name.startsWith('--mantine-primary-color')),
+        Object.entries(kit.variables).filter(([name]) =>
+          name.startsWith('--mantine-primary-color'),
+        ),
       )
     : {};
   const light = { ...diff(host.light, kit.light), ...readable.light };
@@ -445,6 +447,17 @@ export function getAiKitCssVariables(
   for (const name of Object.keys({ ...light, ...dark })) {
     light[name] = readable.light[name] ?? kit.light[name];
     dark[name] = readable.dark[name] ?? kit.dark[name];
+  }
+  if (primaryChanged) {
+    for (const [scheme, values] of [
+      ['light', light],
+      ['dark', dark],
+    ] as const) {
+      const contrast = kit[scheme]['--mantine-primary-color-contrast'];
+      if (contrast) {
+        values['--mantine-primary-color-contrast'] = contrast;
+      }
+    }
   }
   if (primaryChanged && tokens?.['accent-contrast'] === undefined) {
     light['--ae-accent-contrast'] = kit.light['--mantine-primary-color-contrast'];

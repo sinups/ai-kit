@@ -1362,6 +1362,10 @@ const toolGroupStreamingTools = [
     type: "tool-Grep",
     state: "output-available",
     input: { pattern: "ToolGroup" },
+    output: {
+      numFiles: 2,
+      filenames: ["package/src/tools/ToolGroup.tsx", "package/src/tools/ToolGroup.test.tsx"],
+    },
   },
   {
     type: "tool-Read",
@@ -1372,6 +1376,7 @@ const toolGroupStreamingTools = [
     type: "tool-Grep",
     state: "output-available",
     input: { pattern: "QuestionPrompt" },
+    output: { numFiles: 1, filenames: ["package/src/question/QuestionPrompt.tsx"] },
   },
   {
     type: "tool-Read",
@@ -1404,6 +1409,14 @@ const toolGroupStreamingTools = [
     type: "tool-Glob",
     state: "output-available",
     input: { pattern: "**/*tool*.tsx" },
+    output: {
+      numFiles: 3,
+      filenames: [
+        "package/src/tools/BashTool.tsx",
+        "package/src/tools/SearchTool.tsx",
+        "package/src/tools/GenericTool.tsx",
+      ],
+    },
   },
   {
     type: "tool-Read",
@@ -1414,6 +1427,7 @@ const toolGroupStreamingTools = [
     type: "tool-Grep",
     state: "output-available",
     input: { pattern: "ToolGroup/streaming" },
+    output: { numFiles: 1, filenames: ["site/app/components/component-example-preview.tsx"] },
   },
 ];
 

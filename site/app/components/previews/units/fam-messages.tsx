@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Box, Stack, Text } from "@mantine/core";
+import { Box, Paper, Stack, Text } from "@mantine/core";
 import {
+  ArtifactPanel,
   CommandChip,
   EditMessageComposer,
   FeedbackForm,
+  Markdown,
   MemoryNotice,
   ToolResultNotice,
   UserMessage,
@@ -157,7 +159,18 @@ function NoticeStates() {
             defaultExpanded
           />
         </State>
-        <State label="Memory, opened">
+      </Stack>
+    </NarrowFrame>
+  );
+}
+
+const PRESS_UNDO = ["Undo"];
+
+function MemoryNoticeStates() {
+  return (
+    <NarrowFrame className="p-3">
+      <Stack gap="md">
+        <State label="Opened">
           <MemoryNotice
             content="Use **yarn**, not npm, in this repository."
             target="AGENTS.md"
@@ -166,13 +179,46 @@ function NoticeStates() {
             defaultExpanded
           />
         </State>
+        <State label="Removed after Undo">
+          <PressedOnMount names={PRESS_UNDO}>
+            <MemoryNotice content="Prefers answers in Russian" onUndo={() => wait(0)} />
+          </PressedOnMount>
+        </State>
+        <State label="Undo failed">
+          <PressedOnMount names={PRESS_UNDO}>
+            <MemoryNotice
+              content="Run the linter before every commit"
+              target="AGENTS.md"
+              onUndo={async () => {
+                throw new Error("AGENTS.md is read-only");
+              }}
+            />
+          </PressedOnMount>
+        </State>
       </Stack>
     </NarrowFrame>
   );
 }
 
+const ARTIFACT_TEXT = `## Release 2.4\n\nThe upload queue now retries failed parts three times with a growing delay.\n\n- Retries stop after the third attempt\n- Progress survives a page reload\n- Errors name the file that failed`;
+
+function ArtifactPanelOnHost() {
+  return (
+    <Paper variant="card" radius="md" h={360} w="100%" maw="28rem" style={{ overflow: "hidden" }}>
+      <ArtifactPanel
+        artifact={{ id: "launch-notes", title: "Launch notes", kind: "Document", version: 2 }}
+        onClose={noop}
+      >
+        <Markdown content={ARTIFACT_TEXT} />
+      </ArtifactPanel>
+    </Paper>
+  );
+}
+
 export function renderFamMessagesPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "ArtifactPanel":
+      return <ArtifactPanelOnHost />;
     case "CommandChip/in-message":
       return <CommandChipInMessage />;
     case "EditMessageComposer/states":
@@ -180,8 +226,9 @@ export function renderFamMessagesPreview(previewId: string): ReactNode | undefin
     case "FeedbackForm/states":
       return <FeedbackFormStates />;
     case "ToolResultNotice/opened":
-    case "MemoryNotice/opened":
       return <NoticeStates />;
+    case "MemoryNotice/opened":
+      return <MemoryNoticeStates />;
     default:
       return undefined;
   }

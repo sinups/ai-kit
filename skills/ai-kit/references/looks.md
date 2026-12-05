@@ -1179,7 +1179,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `model-picker-check-color` | color | ModelPicker | no |  | Color of the check of the selected model or mode |
 | `model-picker-muted-color` | color | ModelPicker | no |  | Color of the secondary text of the model picker: the button, versions, descriptions, column names and the footer |
 | `model-picker-row-pointed-bg` | color | ModelPicker | no |  | Background of the row of the model menu under the pointer or the keyboard focus; unset keeps the hover and selected backgrounds |
-| `model-picker-row-dim-opacity` | number | ModelPicker | no |  | Opacity of the other rows of the model menu while one row is under the pointer or the keyboard focus |
+| `model-picker-row-dim-opacity` | number | ModelPicker | no |  | Opacity of the tile, check and rating meters of the other rows of the model menu while one row is under the pointer or the keyboard focus; their text keeps full contrast |
 | `model-picker-segment-hover-color` | color | ModelPicker | no |  | Color of the filled rating segments of the row under the pointer or the keyboard focus |
 | `model-picker-segment-unpointed-color` | color | ModelPicker | no |  | Color of the filled rating segments of the selected model while another row is pointed |
 | `model-picker-segment-radius` | length | ModelPicker | no |  | Corner radius of a segment of the rating bars |
@@ -1374,6 +1374,38 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `fan-out-grid-failed-edge` | color | FanOutGrid | no |  | Hairline edge of a failed cell and its legend swatch in a fan-out grid |
 | `fan-out-grid-cancelled-bg` | color | FanOutGrid | no |  | Fill of a cancelled cell and its legend swatch in a fan-out grid |
 | `fan-out-grid-cancelled-edge` | color | FanOutGrid | no |  | Hairline edge of a cancelled cell and its legend swatch in a fan-out grid |
+| `agent-loop-radius` | length | AgentLoop | no |  | Corner radius of the card an agent loop draws around itself |
+| `agent-loop-padding` | other | AgentLoop | no |  | Padding inside the card of an agent loop |
+| `agent-loop-gap` | length | AgentLoop | no |  | Space between the header, the row of steps and the slot under it |
+| `agent-loop-numbers-gap` | length | AgentLoop | no |  | Space between the iteration, the time and the tokens in the header |
+| `agent-loop-tile-size` | length | AgentLoop | no |  | Size of the tiles that hold the logos of models, tools and the subtitle |
+| `agent-loop-tile-radius` | length | AgentLoop | no |  | Corner radius of the logo tiles |
+| `agent-loop-step-bg` | color | AgentLoop | no |  | Fill of a step card |
+| `agent-loop-step-height` | length | AgentLoop | no |  | Fixed height of a step card; the arcs of the stacked layout are placed from it, so keep it in step with the content |
+| `agent-loop-step-padding` | other | AgentLoop | no |  | Padding inside a step card |
+| `agent-loop-step-gap` | length | AgentLoop | no |  | Space between two step cards, where the arrow between them sits |
+| `agent-loop-step-radius` | length | AgentLoop | no |  | Corner radius of a step card |
+| `agent-loop-name-line-height` | length | AgentLoop | no |  | Line height of the first line of a step card: the label, the model tile and the status |
+| `agent-loop-summary-line-height` | length | AgentLoop | no |  | Line height of the one-line summary of a step |
+| `agent-loop-meta-font-size` | length | AgentLoop | no |  | Font size of the tokens line of a step card |
+| `agent-loop-queued-bg` | color | AgentLoop | no |  | Fill of a step card that has not started yet |
+| `agent-loop-queued-shadow` | shadow | AgentLoop | no |  | Shadow of a step card that has not started yet |
+| `agent-loop-running-bg` | other | AgentLoop | no |  | Background of the running step card, a colour or a gradient; a faint wash of the accent by default |
+| `agent-loop-done-fill` | color | AgentLoop | no |  | Disc behind the check of a finished step; transparent by default |
+| `agent-loop-done-color` | color | AgentLoop | no |  | Check of a finished step; keep it apart from the accent, which marks the running step |
+| `agent-loop-running-shadow` | shadow | AgentLoop | no |  | Raised shadow of the running step card |
+| `agent-loop-hover-bg` | color | AgentLoop | no |  | Fill of a step card under the mouse |
+| `agent-loop-hover-shadow` | shadow | AgentLoop | no |  | Shadow of a step card or a loop count under the mouse or with its card open |
+| `agent-loop-arc-width` | length | AgentLoop | no |  | Stroke width of the arcs drawn for every way the run went back |
+| `agent-loop-arc-color` | color | AgentLoop | no |  | Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross |
+| `agent-loop-lane-gap` | length | AgentLoop | no |  | Vertical space between two nested arcs under the row of steps |
+| `agent-loop-count-height` | length | AgentLoop | no |  | Height of the count chip on an arc |
+| `agent-loop-count-radius` | length | AgentLoop | no |  | Corner radius of the count chip on an arc |
+| `agent-loop-count-border` | other | AgentLoop | no |  | Border of the count chip on an arc |
+| `agent-loop-count-shadow` | shadow | AgentLoop | no |  | Shadow of the count chip on an arc |
+| `agent-loop-count-font-size` | length | AgentLoop | no |  | Font size of the trigger and the count on an arc |
+| `agent-loop-card-width` | length | AgentLoop | no |  | Width of the card that opens from a step or a loop count |
+| `agent-loop-card-padding` | other | AgentLoop | no |  | Padding inside the card that opens from a step or a loop count, on top of the popover padding |
 | `handoff-trail-agent-radius` | length | HandoffTrail | no |  | Corner radius of an agent card in a handoff trail |
 | `handoff-trail-agent-padding` | other | HandoffTrail | no |  | Padding inside an agent card of a handoff trail |
 | `handoff-trail-agent-gap` | length | HandoffTrail | no |  | Space between the header, the description and the current task of an agent card |
@@ -1772,7 +1804,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `findings-feed-row-radius` | length | FindingsFeed | no |  | Corner radius of the highlight behind an agent row and a finding of a findings feed |
 | `findings-feed-row-hover-bg` | color | FindingsFeed | no |  | Background of an agent row or a finding under the mouse pointer |
 | `findings-feed-row-selected-bg` | color | FindingsFeed | no |  | Background of the agent row whose findings the feed is filtered to |
-| `findings-feed-dim-opacity` | number | FindingsFeed | no |  | Opacity of the avatar, bar and counts of the other agent rows while the feed is filtered to one agent |
+| `findings-feed-dim-opacity` | number | FindingsFeed | no |  | Opacity of the bar and severity marks of the other agent rows while the feed is filtered to one agent; their text turns muted instead |
 | `findings-feed-name-line-height` | length | FindingsFeed | no |  | Line height of the agent name of an agent row |
 | `findings-feed-track-width` | length | FindingsFeed | no |  | Width of the progress bar of an agent row |
 | `findings-feed-fill-running` | color | FindingsFeed | no |  | Fill of the progress bar of an agent that is running |
@@ -2293,7 +2325,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hook-wizard-review-cell-padding` | length | HookWizard | no |  | Padding of the cells of the review of the hook wizard |
 | `hook-wizard-code-padding` | length | HookWizard | no |  | Padding around the command or prompt in the review of the hook wizard |
 | `hook-wizard-code-bg` | color | HookWizard | no |  | Background behind the command or prompt in the review of the hook wizard |
-| `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of a switched-off hook row in the hooks panel |
+| `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of the icon of a switched-off hook row in the hooks panel |
+| `hooks-panel-disabled-color` | color | HooksPanel | no |  | Text colour of the matcher or title of a switched-off hook row in the hooks panel |
 | `mcp-server-detail-tile-display` | other | McpServerDetail | no |  | Display of the transport tile next to the server name, none to hide it |
 | `mcp-server-detail-tile-icon-size` | length | McpServerDetail | no |  | Size of the transport glyph on the tile next to the server name |
 | `mcp-server-detail-icon-color` | color | McpServerDetail | no |  | Color of the transport glyph on the tile next to the server name and of the tool, resource and prompt row icons |
@@ -2521,6 +2554,44 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `subagent-tool-list-padding-stream` | length | SubagentTool | no |  | Padding around the nested tool rows while a long sub-agent run streams |
 | `subagent-tool-stream-max-height` | length | SubagentTool | no |  | Height the nested list is held at while more than five tools stream in |
 | `generic-tool-icon-color` | color | GenericTool | no |  | Color of the tool icon before the title of a generic tool row |
+| `generic-tool-look-icon-display` | other | GenericTool | no |  | Display of the look-only icon (`lookIcon`) of a row given no icon, none by default and flex in Modern |
+| `generic-tool-status-mark-display` | other | GenericTool | no |  | Display of the status mark at the end of a generic tool row, none by default and inline-flex in Modern |
+| `generic-tool-icon-size` | length | GenericTool | no |  | Side of the leading icon of a generic tool row |
+| `generic-tool-gap` | length | GenericTool | no |  | Gap between the icon, label and detail of a generic tool row |
+| `generic-tool-min-height` | length | GenericTool | no |  | Minimum height of a generic tool row, 44px in Modern where the row is a card |
+| `generic-tool-padding-inline` | length | GenericTool | no |  | Inline padding of a generic tool row, 14px in Modern |
+| `generic-tool-bg` | color | GenericTool | no |  | Background of a generic tool row, transparent by default and the tool surface in Modern |
+| `generic-tool-shadow` | shadow | GenericTool | no |  | Shadow of a generic tool row, none by default and the card shadow in Modern |
+| `generic-tool-content-grow` | number | GenericTool | no |  | Whether the title, subtitle and status mark of a generic row fill its width, 1 in Modern puts the mark at the end |
+| `generic-tool-trail-display` | other | GenericTool | no |  | Display of the cluster of trailing content and status mark, contents by default and inline-flex in Modern |
+| `action-row-icon-color` | color | ActionRow | no |  | Color of the look-only tool icon of an action row |
+| `action-row-look-icon-display` | other | ActionRow | no |  | Display of the look-only tool icon of an action row, none by default and flex in Modern |
+| `action-row-status-mark-display` | other | ActionRow | no |  | Display of the spinner or check at the end of an action row, none by default and inline-flex in Modern |
+| `action-row-icon-size` | length | ActionRow | no |  | Side of the leading icon of an action row |
+| `action-row-gap` | length | ActionRow | no |  | Gap between the icon, label and status mark of an action row |
+| `action-row-content-grow` | number | ActionRow | no |  | Whether the label and status mark of an action row fill its width, 1 in Modern puts the mark at the end |
+| `action-row-min-height` | length | ActionRow | no |  | Minimum height of an action row, 44px in Modern where the row is a card |
+| `action-row-padding-inline` | length | ActionRow | no |  | Inline padding of an action row, 14px in Modern |
+| `action-row-bg` | color | ActionRow | no |  | Background of an action row, transparent by default and the tool surface in Modern |
+| `action-row-shadow` | shadow | ActionRow | no |  | Shadow of an action row, none by default and the card shadow in Modern |
+| `mcp-tool-row-icon-display` | other | McpTool | no |  | Display of the server icon before the title of an MCP row, none by default and flex in Modern |
+| `mcp-tool-row-icon-color` | color | McpTool | no |  | Color of the server icon before the title of an MCP row |
+| `mcp-tool-row-status-mark-display` | other | McpTool | no |  | Display of the status mark at the end of an MCP row, none by default and inline-flex in Modern |
+| `mcp-tool-row-icon-size` | length | McpTool | no |  | Side of the leading icon of an MCP row |
+| `mcp-tool-row-gap` | length | McpTool | no |  | Gap between the icon, label and detail of an MCP row |
+| `mcp-tool-row-min-height` | length | McpTool | no |  | Minimum height of an MCP row, 44px in Modern where the row is a card |
+| `mcp-tool-row-padding-inline` | length | McpTool | no |  | Inline padding of the MCP row, 14px in Modern so the whole card is the button |
+| `mcp-tool-row-content-grow` | number | McpTool | no |  | Whether the label, detail and status mark of an MCP row fill its width, 1 in Modern puts the mark at the end |
+| `mcp-tool-row-row-grow` | number | McpTool | no |  | Whether the clickable row of an expandable MCP call fills the card width, 1 in Modern |
+| `mcp-tool-row-chevron-rotate` | other | McpTool | no |  | Extra rotation of the chevron of a closed MCP row, 90deg in Modern so it points down |
+| `mcp-tool-row-chevron-open-rotate` | other | McpTool | no |  | Extra rotation of the chevron of an open MCP row, 180deg in Modern so it points up |
+| `mcp-tool-row-body-inset` | length | McpTool | no |  | Inline inset of the arguments, output and result lines under an MCP row, 14px in Modern |
+| `mcp-tool-row-body-shadow` | shadow | McpTool | no |  | Shadow of the opened body of an MCP row, a hairline at its top in Modern |
+| `mcp-tool-row-trail-display` | other | McpTool | no |  | Display of the cluster of elapsed time and status mark, contents by default and inline-flex in Modern |
+| `mcp-tool-row-open-padding-bottom` | length | McpTool | no |  | Bottom padding of an MCP row that is open or shows result lines, 12px in Modern so the panel does not touch the card edge |
+| `mcp-tool-row-bg` | color | McpTool | no |  | Background of an MCP row, transparent by default and the tool surface in Modern |
+| `mcp-tool-row-shadow` | shadow | McpTool | no |  | Shadow of an MCP row, none by default and the card shadow in Modern |
+| `mcp-tool-row-interrupted-display` | other | McpTool | no |  | Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up |
 | `bash-tool-header-gap` | length | BashTool | no |  | Gap between the terminal icon and the title in the command card header |
 | `bash-tool-icon-display` | other | BashTool | no |  | Display of the terminal icon before the title, none by default |
 | `bash-tool-icon-size` | length | BashTool | no |  | Size of the terminal icon before the title |
@@ -2543,6 +2614,24 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `search-tool-item-radius` | length | SearchTool | no |  | Corner radius of one result in the list |
 | `search-tool-list-bg` | color | SearchTool | no |  | Background of the list of results |
 | `search-tool-icon-color` | color | SearchTool | no |  | Color of the Grep or Glob icon before the row label |
+| `search-tool-status-mark-display` | other | SearchTool | no |  | Display of the status mark at the end of a search row, none by default and inline-flex in Modern |
+| `search-tool-icon-size` | length | SearchTool | no |  | Side of the leading icon of a search row |
+| `search-tool-gap` | length | SearchTool | no |  | Gap between the icon, label and detail of a search row |
+| `search-tool-min-height` | length | SearchTool | no |  | Minimum height of a search row, 44px in Modern where the row is a card |
+| `search-tool-padding-inline` | length | SearchTool | no |  | Inline padding of the search row, 14px in Modern so the whole card is the button |
+| `search-tool-content-grow` | number | SearchTool | no |  | Whether the label, detail and status mark of a search row fill its width, 1 in Modern puts the mark at the end |
+| `search-tool-row-grow` | number | SearchTool | no |  | Whether the clickable row of a search card fills the card width, 1 in Modern |
+| `search-tool-chevron-rotate` | other | SearchTool | no |  | Extra rotation of the chevron of a closed search row, 90deg in Modern so it points down |
+| `search-tool-chevron-open-rotate` | other | SearchTool | no |  | Extra rotation of the chevron of an open search row, 180deg in Modern so it points up |
+| `search-tool-look-icon-display` | other | SearchTool | no |  | Display of the search icon drawn when no icon is passed, none by default and flex in Modern |
+| `search-tool-panel-padding` | length | SearchTool | no |  | Padding of the opened results panel, 4px at the top and sides in Modern |
+| `search-tool-panel-border` | other | SearchTool | no |  | Border of the opened results panel as a shorthand, 0 in Modern where it is part of the card |
+| `search-tool-panel-shadow` | shadow | SearchTool | no |  | Shadow of the opened results panel, a hairline at its top in Modern |
+| `search-tool-panel-radius` | length | SearchTool | no |  | Corner radius of the opened results panel, 0 in Modern |
+| `search-tool-panel-bg` | color | SearchTool | no |  | Background of the opened results panel, transparent in Modern |
+| `search-tool-open-padding-bottom` | length | SearchTool | no |  | Bottom padding of an open search card, 8px in Modern so the list does not touch the card edge |
+| `search-tool-bg` | color | SearchTool | no |  | Background of a search row, transparent by default and the tool surface in Modern |
+| `search-tool-shadow` | shadow | SearchTool | no |  | Shadow of a search row, none by default and the card shadow in Modern |
 | `shell-output-compact-log-bg` | color | ShellOutput | no |  | Fill of the log in the compact variant inside a parent card, `transparent` lets the card surface show through |
 | `shell-output-compact-log-radius` | length | ShellOutput | no |  | Corner radius of the log in the compact variant |
 | `tool-group-elapsed-color` | color | ToolGroup | no |  | Color of the elapsed time next to the group label |
@@ -2550,6 +2639,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-group-list-padding` | length | ToolGroup | no |  | Padding around the rows of the group |
 | `tool-group-list-padding-stream` | length | ToolGroup | no |  | Padding around the rows while the group is a scrolling streaming list |
 | `tool-group-stream-row-height` | length | ToolGroup | no |  | Height of one row used to compute the height of a streaming list |
+| `tool-row-base-content-grow` | number | ToolRowBase | no |  | Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge |
+| `tool-row-base-body-gap` | length | ToolRowBase | no |  | Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height |
+| `tool-row-base-body-offset` | length | ToolRowBase | no |  | Space above the opened body of an expandable tool row, inside the part that unfolds |
+| `tool-row-base-row-grow` | number | ToolRowBase | no |  | Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card |
+| `tool-row-base-chevron-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right |
+| `tool-row-base-chevron-open-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn |
 | `context-event-row-icon-color` | color | ContextEventRow | no |  | Color of the kind icon before the verb of a context event row |
 | `context-event-row-items-flow` | other | ContextEventRow | no |  | Flex flow of the expanded items of a context event row, a column or a wrapping row of chips |
 | `context-event-row-items-gap` | length | ContextEventRow | no |  | Space between the expanded items of a context event row |
@@ -2607,8 +2702,14 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `edit-message-composer-bg` | color | EditMessageComposer | no |  | Background of the inline editor of a sent message |
 | `edit-message-composer-shadow` | shadow | EditMessageComposer | no |  | Shadow of the inline editor of a sent message |
 | `edit-message-composer-action-height` | length | EditMessageComposer | no |  | Height of the Cancel and Save buttons of the inline message editor |
-| `edit-message-composer-hint-height` | length | EditMessageComposer | no |  | Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole |
-| `edit-message-composer-hint-gap` | length | EditMessageComposer | no |  | Gap between the key combinations of the edit composer hint |
+| `edit-message-composer-cancel-border-color` | color | EditMessageComposer | no |  | Border color of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-bg` | color | EditMessageComposer | no |  | Background of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-shadow` | shadow | EditMessageComposer | no |  | Ring and lift of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-color` | color | EditMessageComposer | no |  | Text color of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-hover-bg` | color | EditMessageComposer | no |  | Background of the Cancel button under the pointer of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-cancel-hover-shadow` | shadow | EditMessageComposer | no |  | Ring and lift of the Cancel button under the pointer of the inline message editor; Default keeps the quiet text button, Modern a raised surface |
+| `edit-message-composer-hint-text-display` | other | EditMessageComposer | no |  | Display of the sentence hint of the edit composer, `block` by default, `none` hides it |
+| `edit-message-composer-hint-keys-display` | other | EditMessageComposer | no |  | Display of the single key hint of the edit composer (Enter key, then `labels.hintSend`), `none` by default, `flex` shows it |
 | `feedback-form-reason-height` | length | FeedbackForm | no |  | Height of a reason pill of the feedback form |
 | `feedback-form-reason-padding` | length | FeedbackForm | no |  | Inline padding of a reason pill of the feedback form |
 | `feedback-form-reason-font-size` | length | FeedbackForm | no |  | Font size of a reason pill of the feedback form |
@@ -2624,12 +2725,19 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `feedback-form-reason-icon-display` | other | FeedbackForm | no |  | Display of the check mark inside a picked reason pill |
 | `feedback-form-reason-transition` | other | FeedbackForm | no |  | Color transition of a reason pill when it is picked or hovered |
 | `feedback-form-action-height` | length | FeedbackForm | no |  | Height of the Skip and Send buttons of the feedback form |
+| `feedback-form-skip-border-color` | color | FeedbackForm | no |  | Border color of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-bg` | color | FeedbackForm | no |  | Background of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-shadow` | shadow | FeedbackForm | no |  | Ring and lift of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-color` | color | FeedbackForm | no |  | Text color of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-hover-bg` | color | FeedbackForm | no |  | Background of the Skip button under the pointer of the feedback form; Default keeps the quiet text button, Modern a raised surface |
+| `feedback-form-skip-hover-shadow` | shadow | FeedbackForm | no |  | Ring and lift of the Skip button under the pointer of the feedback form; Default keeps the quiet text button, Modern a raised surface |
 | `rewind-dialog-header-min-height` | length | RewindDialog | no |  | Minimum height of the header of the rewind dialog |
 | `rewind-dialog-header-padding` | length | RewindDialog | no |  | Padding of the header of the rewind dialog |
 | `rewind-dialog-title-font-size` | length | RewindDialog | no |  | Font size of the title of the rewind dialog |
 | `rewind-dialog-title-line-height` | length | RewindDialog | no |  | Line height of the title of the rewind dialog |
 | `rewind-dialog-close-icon-size` | length | RewindDialog | no |  | Size of the cross icon of the close button of the rewind dialog |
 | `rewind-dialog-close-color` | color | RewindDialog | no |  | Color of the close button of the rewind dialog |
+| `rewind-dialog-close-display` | other | RewindDialog | no |  | Display of the close button of the rewind dialog, `inline-flex` by default, `none` hides it and leaves Cancel and Escape |
 | `rewind-dialog-body-padding` | length | RewindDialog | no |  | Padding of the body of the rewind dialog |
 | `tool-result-notice-note-padding` | length | ToolResultNotice | no |  | Padding of the quoted feedback of a rejected tool call |
 | `tool-result-notice-note-edge` | other | ToolResultNotice | no |  | Start border that marks the quoted feedback of a rejected tool call |
@@ -3043,6 +3151,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `edit-tool-header-shadow` | shadow | EditTool | no |  | Shadow of the header of a file edit card, used to draw the line under it |
 | `edit-tool-stats-font-size` | length | EditTool | no |  | Font size of the added and removed line counts |
 | `edit-tool-title-color` | color | EditTool | no |  | Color of the file name in the header of a file edit card |
+| `edit-tool-title-weight` | number | EditTool | no |  | Font weight of the finished title of a file edit card, 500 in Modern like the other tool cards |
+| `edit-tool-header-gap` | length | EditTool | no |  | Space between the file icon and the title of a file edit card, 10px in Modern so titles share one column |
+| `edit-tool-icon-size` | length | EditTool | no |  | Size of the file type icon in the header of a file edit card, 16px in Modern |
 | `file-attachment-max-width` | length | FileAttachment | no |  | Widest a file chip grows before the name is cut |
 | `file-attachment-detail-font-size` | length | FileAttachment | no |  | Text size of the line under the file name: size, pasted lines or the upload error |
 | `file-attachment-detail-line-height` | length | FileAttachment | no |  | Line height of the line under the file name, also the height of the upload bar row |

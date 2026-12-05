@@ -1,0 +1,727 @@
+.root {
+  --agent-loop-surface: var(--ae-bg);
+  --agent-loop-step-bg: var(--ae-agent-loop-step-bg, var(--ae-bg));
+  --agent-loop-gap: var(--ae-agent-loop-step-gap, rem(16px));
+  --agent-loop-step-h: var(--ae-agent-loop-step-height, rem(96px));
+  --agent-loop-arc-w: var(--ae-agent-loop-arc-width, rem(1px));
+  --agent-loop-arc-first: rem(18px);
+  --agent-loop-lane-gap: var(--ae-agent-loop-lane-gap, rem(26px));
+  --agent-loop-lane-narrow: rem(40px);
+  --agent-loop-head: rem(14px);
+  --agent-loop-shift: rem(8px);
+  --agent-loop-line: var(
+    --ae-agent-loop-arc-color,
+    color-mix(in srgb, var(--ae-fg) 24%, var(--agent-loop-surface))
+  );
+  --agent-loop-line-taken: color-mix(in srgb, var(--ae-fg) 45%, var(--agent-loop-surface));
+
+  container: agent-loop / inline-size;
+  display: grid;
+  gap: var(--ae-agent-loop-gap, var(--ae-space-lg));
+  min-width: 0;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+}
+
+.root[data-with-card] {
+  --agent-loop-surface: var(--ae-tool-bg);
+
+  padding: var(--ae-agent-loop-padding, var(--ae-space-lg));
+  border-radius: var(--ae-agent-loop-radius, var(--ae-tool-radius));
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ae-space-xs) var(--ae-space-md);
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--ae-space-sm);
+  min-width: 0;
+}
+
+.title {
+  flex: none;
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.subtitle {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--ae-space-xs);
+  min-width: 0;
+  font-size: var(--ae-font-size-xs);
+  color: var(--ae-fg-muted);
+}
+
+.subtitleText,
+.stepName,
+.modelName,
+.summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summaryLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ae-space-xs) var(--ae-space-md);
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ae-agent-loop-numbers-gap, var(--ae-space-sm));
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg-muted);
+}
+
+.runStatus {
+  display: inline-flex;
+}
+
+.tile {
+  flex: none;
+  color: var(--ae-fg);
+
+  & > svg {
+    stroke-width: var(--ae-icon-stroke);
+  }
+}
+
+.initial {
+  font-size: var(--ae-font-size-2xs);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  max-width: calc(
+    var(--agent-loop-n) * rem(260px) + (var(--agent-loop-n) - 1) * var(--agent-loop-gap)
+  );
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(var(--agent-loop-n), minmax(0, 1fr));
+  gap: var(--agent-loop-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepItem {
+  position: relative;
+  min-width: 0;
+  animation: agent-loop-in 260ms var(--ae-ease) backwards;
+  animation-delay: calc(var(--agent-loop-i, 0) * 40ms);
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(var(--agent-loop-gap) / -2);
+    width: rem(5px);
+    height: rem(8px);
+    background-color: var(--agent-loop-line);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transform: translate(50%, -50%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  row-gap: rem(4px);
+  width: 100%;
+  height: var(--agent-loop-step-h);
+  padding: var(--ae-agent-loop-step-padding, rem(12px) rem(12px) 0);
+  border: rem(1px) solid var(--ae-card-border);
+  border-radius: var(--ae-agent-loop-step-radius, var(--ae-tool-radius));
+  background-color: var(--agent-loop-step-bg);
+  box-shadow: var(--ae-card-shadow);
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  color: var(--ae-fg);
+  text-align: start;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.step[data-status='queued'] {
+  background-color: var(--ae-agent-loop-queued-bg, var(--agent-loop-step-bg));
+  box-shadow: var(--ae-agent-loop-queued-shadow, var(--ae-card-shadow));
+
+  & .stepName {
+    color: var(--ae-fg-muted);
+  }
+}
+
+.step[data-status='running'] {
+  background: var(
+    --ae-agent-loop-running-bg,
+    color-mix(in srgb, var(--ae-accent) 6%, var(--agent-loop-step-bg))
+  );
+  box-shadow: var(--ae-agent-loop-running-shadow, var(--ae-card-shadow));
+}
+
+.step[data-status='failed'] {
+  border-color: var(--ae-danger);
+}
+
+@media (hover: hover) {
+  .step:not([data-skeleton], [data-status='running']):hover {
+    background-color: var(--ae-agent-loop-hover-bg, var(--ae-hover));
+    box-shadow: var(--ae-agent-loop-hover-shadow, var(--ae-card-shadow));
+  }
+}
+
+.step[data-open]:not([data-status='running']) {
+  box-shadow: var(--ae-agent-loop-hover-shadow, var(--ae-card-shadow));
+}
+
+.arc[data-dim] {
+  opacity: 0.45;
+}
+
+.stepTop {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+  height: var(--ae-agent-loop-name-line-height, var(--ae-line-height-sm));
+}
+
+.stepName {
+  flex: 0 1 auto;
+  font-weight: 500;
+  line-height: var(--ae-agent-loop-name-line-height, var(--ae-line-height-sm));
+}
+
+.model {
+  display: inline-flex;
+  flex: none;
+}
+
+.modelName {
+  flex: 0 1000 auto;
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
+.mark {
+  --ae-status-mark-success-fill: var(--ae-agent-loop-done-fill, transparent);
+  --ae-status-mark-success-color: var(--ae-agent-loop-done-color, var(--ae-success));
+
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.summary {
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-agent-loop-summary-line-height, var(--ae-line-height-xs));
+  color: var(--ae-fg-muted);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(6px);
+  min-width: 0;
+  min-height: rem(18px);
+  font-size: var(--ae-agent-loop-meta-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
+.tokens {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.toolTile + .toolTile {
+  margin-inline-start: rem(-4px);
+}
+
+.moreTools {
+  flex: none;
+  margin-inline-start: rem(4px);
+  font-variant-numeric: tabular-nums;
+}
+
+.barSlot {
+  display: grid;
+  align-content: center;
+  min-height: 0;
+}
+
+.bar {
+  width: 100%;
+}
+
+.bar[data-sweep] .barSection {
+  animation: agent-loop-sweep 2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.loops {
+  position: relative;
+  --agent-loop-depth: calc((var(--agent-loop-lanes) - 1) * var(--agent-loop-lane-gap));
+
+  height: calc(var(--agent-loop-arc-first) + var(--agent-loop-depth) + rem(14px));
+  margin: var(--ae-space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arc {
+  --agent-loop-col: calc(
+    (100% - (var(--agent-loop-n) - 1) * var(--agent-loop-gap)) / var(--agent-loop-n)
+  );
+  --agent-loop-pad: calc(var(--agent-loop-head) + var(--agent-loop-lane) * var(--agent-loop-shift));
+  --agent-loop-pitch: calc(var(--agent-loop-col) + var(--agent-loop-gap));
+  --agent-loop-span: calc(var(--agent-loop-from) - var(--agent-loop-to));
+  --agent-loop-start: calc(var(--agent-loop-pitch) * var(--agent-loop-to));
+
+  position: absolute;
+  top: 0;
+  left: calc(var(--agent-loop-start) + var(--agent-loop-col) / 2 - var(--agent-loop-pad));
+  width: calc(var(--agent-loop-pitch) * var(--agent-loop-span) + 2 * var(--agent-loop-pad));
+  height: calc(var(--agent-loop-arc-first) + var(--agent-loop-lane) * var(--agent-loop-lane-gap));
+  border: var(--agent-loop-arc-w) solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 rem(5px) rem(5px);
+  color: var(--agent-loop-line-taken);
+  pointer-events: none;
+  transition:
+    color 150ms ease,
+    opacity 150ms ease;
+  animation: agent-loop-draw-row 320ms var(--ae-ease) backwards;
+  animation-delay: calc(200ms + var(--agent-loop-lane) * 60ms);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: rem(-1px);
+    left: calc(var(--agent-loop-arc-w) / -2);
+    width: rem(7px);
+    height: rem(6px);
+    background-color: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    transform: translateX(-50%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.arc[data-never] {
+  border-style: dashed;
+  color: var(--agent-loop-line);
+}
+
+.arc[data-recent] {
+  color: var(--ae-accent);
+}
+
+.count {
+  position: absolute;
+  top: calc(100% + var(--agent-loop-arc-w) / 2);
+  --agent-loop-half-pitch: calc(
+    (100% - 2 * var(--agent-loop-pad)) / (2 * max(var(--agent-loop-span), 1))
+  );
+
+  left: min(50%, calc(var(--agent-loop-pad) + var(--agent-loop-half-pitch)));
+  display: inline-flex;
+  align-items: center;
+  gap: rem(5px);
+  height: var(--ae-agent-loop-count-height, rem(20px));
+  font-family: inherit;
+  pointer-events: auto;
+  padding: 0 rem(7px);
+  border: var(--ae-agent-loop-count-border, rem(1px) solid var(--ae-border));
+  border-radius: var(--ae-agent-loop-count-radius, rem(10px));
+  background-color: var(--agent-loop-surface);
+  box-shadow: var(--ae-agent-loop-count-shadow, none);
+  font-size: var(--ae-agent-loop-count-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-line-height-xs);
+  white-space: nowrap;
+  color: var(--ae-fg-muted);
+  transform: translate(-50%, -50%);
+  transition:
+    box-shadow 150ms ease,
+    color 150ms ease;
+  animation: agent-loop-pop 220ms var(--ae-ease) backwards;
+  animation-delay: calc(420ms + var(--agent-loop-lane) * 60ms);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: none;
+    width: max(100%, rem(40px));
+    height: max(100%, rem(40px));
+    transform: translate(-50%, -50%);
+  }
+
+  @media (pointer: coarse) {
+    &::after {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@media (hover: hover) {
+  .count:hover {
+    color: var(--ae-fg);
+    box-shadow: var(--ae-agent-loop-hover-shadow, none);
+  }
+}
+
+.countNumber {
+  display: inline-block;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg);
+
+  .arc[data-never] & {
+    color: var(--ae-fg-muted);
+  }
+}
+
+.arc[data-recent] .countNumber {
+  animation: agent-loop-swap 160ms var(--ae-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.card {
+  display: grid;
+  gap: rem(6px);
+  width: var(--ae-agent-loop-card-width, rem(260px));
+  max-width: calc(100vw - rem(32px));
+  padding: var(--ae-agent-loop-card-padding, rem(8px));
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+
+  &:focus {
+    outline: none;
+  }
+
+  & p {
+    margin: 0;
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+}
+
+.cardMuted {
+  color: var(--ae-fg-muted);
+}
+
+.cardCount {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg);
+}
+
+.cardTitle {
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  color: var(--ae-fg);
+}
+
+.cardWho,
+.cardTool {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+}
+
+.cardText {
+  overflow-wrap: anywhere;
+  color: var(--ae-fg);
+}
+
+.cardFacts {
+  font-variant-numeric: tabular-nums;
+}
+
+.cardTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(4px) rem(10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reasons {
+  display: grid;
+  gap: rem(4px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: rem(8px);
+  overflow-wrap: anywhere;
+  color: var(--ae-fg);
+}
+
+.reasonNumber {
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg-muted);
+}
+
+.skeletonLine {
+  height: rem(10px);
+  border-radius: var(--ae-row-radius);
+
+  &[data-line='name'] {
+    width: 55%;
+    height: rem(12px);
+    margin-block: rem(4px);
+  }
+
+  &[data-line='text'] {
+    width: 85%;
+  }
+
+  &[data-line='meta'] {
+    width: 40%;
+  }
+}
+
+.empty {
+  min-width: 0;
+}
+
+.slot {
+  min-width: 0;
+}
+
+@container agent-loop (max-width: 559px) {
+  .track {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      calc(rem(50px) + (var(--agent-loop-lanes) - 1) * var(--agent-loop-lane-narrow));
+    max-width: none;
+  }
+
+  .track:not(:has(.loops)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stepItem:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--agent-loop-gap) / -2);
+    left: rem(24px);
+    width: rem(8px);
+    height: rem(5px);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform: translate(-50%, 50%);
+  }
+
+  .loops {
+    height: auto;
+    margin: 0;
+  }
+
+  .arc {
+    --agent-loop-pad: calc(
+      var(--agent-loop-head) + var(--agent-loop-lane) * var(--agent-loop-shift) * 1.5
+    );
+
+    --agent-loop-pitch: calc(var(--agent-loop-step-h) + var(--agent-loop-gap));
+
+    top: calc(var(--agent-loop-start) + var(--agent-loop-step-h) / 2 - var(--agent-loop-pad));
+    left: rem(6px);
+    width: calc(rem(20px) + var(--agent-loop-lane) * var(--agent-loop-lane-narrow));
+    height: calc(var(--agent-loop-pitch) * var(--agent-loop-span) + 2 * var(--agent-loop-pad));
+    border: var(--agent-loop-arc-w) solid currentColor;
+    border-left: 0;
+    border-radius: 0 rem(5px) rem(5px) 0;
+    animation-name: agent-loop-draw-column;
+
+    &::before {
+      top: calc(var(--agent-loop-arc-w) / -2);
+      left: rem(-1px);
+      width: rem(6px);
+      height: rem(7px);
+      clip-path: polygon(0 50%, 100% 0, 100% 100%);
+      transform: translateY(-50%);
+    }
+  }
+
+  .count {
+    top: 50%;
+    left: calc(100% + var(--agent-loop-arc-w) / 2);
+    padding: 0 rem(6px);
+  }
+
+  .countLabel {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .step,
+  .count {
+    border-color: CanvasText;
+  }
+
+  .arc[data-recent] {
+    color: Highlight;
+  }
+}
+
+@keyframes agent-loop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes agent-loop-draw-row {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes agent-loop-draw-column {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+}
+
+@keyframes agent-loop-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+    filter: blur(2px);
+  }
+}
+
+@keyframes agent-loop-swap {
+  from {
+    opacity: 0;
+    transform: translateY(rem(2px));
+  }
+}
+
+@keyframes agent-loop-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(320%);
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-agent-loop-radius: rem(14px);
+  --ae-agent-loop-padding: rem(22px) rem(24px) rem(24px);
+  --ae-agent-loop-gap: rem(24px);
+  --ae-agent-loop-numbers-gap: rem(10px);
+  --ae-agent-loop-step-bg: var(--ae-tool-bg);
+  --ae-agent-loop-step-height: rem(92px);
+  --ae-agent-loop-step-padding: rem(11px) rem(12px) 0;
+  --ae-agent-loop-step-gap: rem(18px);
+  --ae-agent-loop-step-radius: var(--ae-tool-radius);
+  --ae-agent-loop-name-line-height: rem(18px);
+  --ae-agent-loop-summary-line-height: rem(18px);
+  --ae-agent-loop-meta-font-size: rem(11px);
+  --ae-agent-loop-queued-bg: var(--ae-bg-secondary);
+  --ae-agent-loop-queued-shadow: none;
+  --ae-agent-loop-running-bg: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ae-accent) 7%, var(--ae-tool-bg)),
+    var(--ae-tool-bg) 70%
+  );
+  --ae-agent-loop-done-fill: var(--ae-fg-muted);
+  --ae-agent-loop-done-color: var(--ae-tool-bg);
+  --ae-agent-loop-running-shadow:
+    0 0 0 rem(0.5px)
+      light-dark(alpha(var(--mantine-color-black), 0.14), alpha(var(--mantine-color-white), 0.14)),
+    0 rem(1px) rem(1px) rem(-1px) alpha(var(--mantine-color-black), 0.12),
+    0 rem(2px) rem(4px) 0 alpha(var(--mantine-color-black), 0.06),
+    0 rem(4px) rem(10px) rem(-4px) alpha(var(--mantine-color-black), 0.1);
+  --ae-agent-loop-hover-bg: var(--ae-tool-bg);
+  --ae-agent-loop-hover-shadow:
+    0 0 0 rem(0.5px)
+      light-dark(alpha(var(--mantine-color-black), 0.14), alpha(var(--mantine-color-white), 0.14)),
+    0 rem(1px) rem(1px) rem(-1px) alpha(var(--mantine-color-black), 0.12),
+    0 rem(2px) rem(4px) 0 alpha(var(--mantine-color-black), 0.06);
+  --ae-agent-loop-arc-width: rem(1.5px);
+  --ae-agent-loop-arc-color: color-mix(in srgb, var(--ae-fg) 18%, var(--ae-tool-bg));
+  --ae-agent-loop-count-border: rem(1px) solid transparent;
+  --ae-agent-loop-count-shadow: var(--ae-card-shadow);
+  --ae-agent-loop-count-font-size: rem(11px);
+  --ae-agent-loop-card-width: rem(264px);
+  --ae-agent-loop-card-padding: rem(6px) rem(6px) rem(7px);
+}

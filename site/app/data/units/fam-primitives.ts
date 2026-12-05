@@ -144,7 +144,7 @@ export const guides: UnitGuides = {
       "Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content",
       "It stays hidden until the first measurement, so the layout doesn't jump",
       "`SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall",
-      "Modern: the title and the navigation group labels become uppercase eyebrows, every section heading is a 15/24 medium block title above 13 px row labels, every section after the first starts 24 px lower so its heading reads as a new group (the gap sees `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap), and the description sits right under each row label; Default keeps its sizes",
+      "Modern: the title and the navigation group labels become uppercase eyebrows, a section that stands alone is a 15/24 medium block title, while sections that share a page are labels of their group of rows at 13/20 medium, so a page has one heading, every section after the first starts 24 px lower so its heading reads as a new group (the gap and the heading size see `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap and counts as standing alone, so every wrapped section gets the 15/24 title), and the description sits right under each row label; Default keeps its sizes",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -153,7 +153,7 @@ export const guides: UnitGuides = {
       "Use `fill` for sections that scroll themselves, such as a `MasterDetail` list",
       "The layout draws no card of its own – put it in a page, a `SettingsModal` or a host panel; give the parent a height",
       "One heading per section: don't add a `SettingsSection` title that repeats the navigation label of a section with a single group",
-      "Render `SettingsSection` elements as direct siblings; for conditional sections use `{cond && <SettingsSection …/>}` instead of wrapping each in a `div`, or Modern loses the gap between groups",
+      "Render `SettingsSection` elements as direct siblings; for conditional sections use `{cond && <SettingsSection …/>}` instead of wrapping each in a `div`, or Modern loses the gap between groups and gives every section the 15/24 heading of a section that stands alone",
     ],
   },
   SettingsModal: {
@@ -287,12 +287,12 @@ export const changelog: UnitChangelog = {
     {
       name: "SettingsLayout",
       description:
-        "Modern: the title and navigation group labels are eyebrows, section headings are 15/24 medium block titles, sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal title is 15/22 and its header line a 0.5px hairline. SettingsModal names its close button (`closeLabel`, `Close settings` by default) in both looks",
+        "Modern: the title and navigation group labels are eyebrows, a lone section heading is a 15/24 medium block title and sections that share a page are 13/20 medium group labels, sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal title is 15/22 and its header line a 0.5px hairline. SettingsModal names its close button (`closeLabel`, `Close settings` by default) in both looks. In the SettingsModal docs example the model picker takes the full row width when the row stacks on a phone",
     },
     {
       name: "KeyValueEditor",
       description:
-        "Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. Modern: rows sit in a light well (none while the list is empty) and Add is a quiet full-width row",
+        "Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. On touch screens the secret and Remove buttons sit 16 px apart, so their 40 px areas no longer overlap. Modern: rows sit in a light well (none while the list is empty) and Add is a quiet full-width row",
     },
     {
       name: "SchemaValues",
@@ -307,7 +307,7 @@ export const changelog: UnitChangelog = {
     {
       name: "InvalidSettingsNotice",
       description:
-        "An empty errors list no longer reads as 0 problems with a warning tone. Modern: the notice is a card with an ink title and no side stripe, and Open file takes the ink primary. On touch screens Dismiss answers in a 40 px area",
+        "An empty errors list no longer reads as 0 problems with a warning tone. Modern: the notice is a card with an ink title and no side stripe, and Open file takes the ink primary. On touch screens Dismiss answers in a 40 px area, also where that area reaches past the edge of the alert",
     },
     {
       name: "ChatInspectorLayout",
@@ -317,7 +317,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ValidationErrorsList",
       description:
-        "Modern: each file is a card with the kit card shadow and the problem counter is a neutral chip. On touch screens the Docs link answers in a 40 px area",
+        "Modern: each file is a card with the kit card shadow and the problem counter is a neutral chip. On touch screens the Docs link answers in a 40 px area. The docs examples show the list without an outer frame, because in Modern each file already is a card",
     },
   ],
   components: [],
@@ -325,5 +325,13 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "KeyValueEditor/states": "680px",
-  "schema-values": "720px",
+  "key-value-editor": "620px",
+  "KeyValueEditor/headers": "560px",
+  "SettingsLayout/rows": "560px",
+  "schema-view": "max(620px, min(820px, calc((660px - 100vw) * 100)))",
+  "SchemaView/narrow": "820px",
+  "schema-values": "max(724px, min(1120px, calc((720px - 100vw) * 100)))",
+  "SchemaValues/narrow": "1120px",
+  "chat-inspector-layout": "664px",
+  "validation-errors-list": "464px",
 };

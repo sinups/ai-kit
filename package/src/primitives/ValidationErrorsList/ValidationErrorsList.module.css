@@ -24,6 +24,12 @@
   box-shadow: var(--ae-validation-errors-list-notice-shadow, none);
 }
 
+@media (pointer: coarse) {
+  :global(.ae-kit) .notice[data-variant] {
+    overflow: visible;
+  }
+}
+
 :global(.ae-kit) .notice .noticeClose {
   color: var(--ae-validation-errors-list-notice-close-color, var(--alert-color));
 }

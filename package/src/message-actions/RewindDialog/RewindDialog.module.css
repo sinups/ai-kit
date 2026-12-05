@@ -18,6 +18,8 @@
 .header .close {
   --cb-icon-size: var(--ae-rewind-dialog-close-icon-size, 70%);
 
+  display: var(--ae-rewind-dialog-close-display, inline-flex);
+
   color: var(
     --ae-rewind-dialog-close-color,
     light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))
@@ -38,5 +40,6 @@
   --ae-rewind-dialog-title-line-height: rem(22px);
   --ae-rewind-dialog-close-icon-size: rem(16px);
   --ae-rewind-dialog-close-color: var(--ae-fg-muted);
+  --ae-rewind-dialog-close-display: none;
   --ae-rewind-dialog-body-padding: rem(4px) rem(20px) rem(16px);
 }

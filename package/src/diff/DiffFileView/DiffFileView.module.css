@@ -113,6 +113,8 @@
 }
 
 .word {
+  --ae-code-comment: color-mix(in srgb, var(--ae-fg-muted) 40%, var(--ae-code-color));
+
   border-radius: var(--ae-diff-file-view-word-radius, var(--mantine-radius-xs));
   color: inherit;
   text-decoration: none;

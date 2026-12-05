@@ -73,9 +73,11 @@ A row for scripted timelines rather than live tool parts. While `state` is `anim
 ### Responsive behavior
 
 - One line; the label never wraps
+- Modern: a 44px card (14px inline padding, a 16px tool icon, tool surface and card shadow) with the status mark at the right edge, so a timeline of action rows lines up with `GenericTool` and `ToolRenderer` cards; Default keeps a plain line without icon or mark
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
+- `state="animating"` shows the shimmer label picked by `index` (Modern adds a spinner at the right edge); `state="complete"` shows `step.toolName` (Modern shows a check). `step.toolDetail` is not shown
 - `onComplete` fires once after `step.duration` ms while `state` is `animating` – move `state` to `complete` there
 - `index` picks the shimmer label in turn from `shimmerLabels`, the English `Brewing…`, `Crafting…`, `Processing…`, `Preparing…` by default; a negative or fractional `index` still picks a label

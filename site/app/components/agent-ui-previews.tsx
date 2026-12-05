@@ -5,8 +5,6 @@ import { Button, SegmentedControl } from "@mantine/core";
 import {
   AgentChat,
   AgentStatus,
-  ArtifactPanel,
-  Markdown,
   CompactBoundary,
   ContextUsage,
   ElicitationForm,
@@ -750,24 +748,11 @@ function AgentChatFullPagePreview() {
   return <AgentChat {...chat} contentWidth={760} collapseToolRuns />;
 }
 
-const ARTIFACT_PREVIEW_TEXT = `## Release 2.4\n\nThe upload queue now retries failed parts three times with a growing delay.\n\n- Retries stop after the third attempt\n- Progress survives a page reload\n- Errors name the file that failed`;
-
 export function renderAgentUiPreview(previewId: string): React.ReactNode | undefined {
   const unitPreview = renderUnitPreview(previewId);
   if (unitPreview !== undefined) return unitPreview;
 
   switch (previewId) {
-    case "ArtifactPanel":
-      return (
-        <div className="h-[360px] w-full max-w-md overflow-hidden rounded-lg border border-border">
-          <ArtifactPanel
-            artifact={{ id: "launch-notes", title: "Launch notes", kind: "Document", version: 2 }}
-            onClose={() => {}}
-          >
-            <Markdown content={ARTIFACT_PREVIEW_TEXT} />
-          </ArtifactPanel>
-        </div>
-      );
     case "ElicitationForm":
     case "ElicitationForm/form":
       return <ElicitationFormPreview />;

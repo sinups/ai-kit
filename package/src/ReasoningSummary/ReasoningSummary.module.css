@@ -216,8 +216,12 @@
     background-color: var(--ae-row-selected-bg, var(--ae-bg-secondary));
   }
 
-  &[data-dim] {
+  &[data-dim] :is(.swatch, .kindIcon) {
     opacity: 0.45;
+  }
+
+  &[data-dim] :is(.kindName, .kindTime) {
+    color: var(--ae-fg-muted);
   }
 
   @media (pointer: coarse) {
@@ -283,11 +287,22 @@
 
 .model {
   min-width: 0;
-  transition: opacity 200ms var(--ae-ease);
 
-  &[data-dim] {
+  &[data-dim] :is(.logo, .effort) {
     opacity: 0.4;
   }
+
+  &[data-dim] :is(.modelName, .modelTime) {
+    color: var(--ae-fg-muted);
+  }
+}
+
+:is(.kind, .model) :is(.swatch, .kindIcon, .logo, .effort) {
+  transition: opacity 200ms var(--ae-ease);
+}
+
+:is(.kind, .model) :is(.kindName, .kindTime, .modelName, .modelTime) {
+  transition: color 200ms var(--ae-ease);
 }
 
 .modelButton {

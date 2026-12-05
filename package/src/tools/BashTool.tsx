@@ -35,6 +35,8 @@ export interface BashToolLabels {
   running: string;
   /** Header once the command finished, `{command}` is replaced, `Ran command: {command}` by default */
   ran: string;
+  /** Accessible name of the plain output once it is cut and scrolls, `Command output` by default */
+  outputRegion: string;
   /** Labels of the output panel */
   output: Partial<ShellOutputLabels>;
 }
@@ -42,6 +44,7 @@ export interface BashToolLabels {
 export const DEFAULT_BASH_TOOL_LABELS: BashToolLabels = {
   running: 'Running command: {command}',
   ran: 'Ran command: {command}',
+  outputRegion: 'Command output',
   output: {},
 };
 
@@ -74,25 +77,34 @@ export interface BashToolTerminalCardProps {
 
 function useClipped<T extends HTMLElement>(content: string | undefined) {
   const ref = useRef<T>(null);
-  const [clipped, setClipped] = useState(false);
+  const [overflow, setOverflow] = useState({ scrollable: false, hiddenBelow: false });
 
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) {
-      setClipped(false);
+      setOverflow({ scrollable: false, hiddenBelow: false });
       return;
     }
-    const measure = () => setClipped(node.scrollHeight > node.clientHeight + 1);
+    const measure = () => {
+      const scrollable = node.scrollHeight > node.clientHeight + 1;
+      const hiddenBelow = node.scrollHeight > node.clientHeight + node.scrollTop + 1;
+      setOverflow((prev) =>
+        prev.scrollable === scrollable && prev.hiddenBelow === hiddenBelow
+          ? prev
+          : { scrollable, hiddenBelow }
+      );
+    };
     measure();
-    if (typeof ResizeObserver === 'undefined') {
-      return;
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
+    node.addEventListener('scroll', measure, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(node);
+    return () => {
+      node.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
   }, [content]);
 
-  return [ref, clipped] as const;
+  return [ref, overflow] as const;
 }
 
 /** Terminal-style card showing the command and (once finished) its output */
@@ -124,7 +136,7 @@ export function BashToolTerminalCard({
       ? undefined
       : (step.bashOutput ?? run?.output);
   const plainOutput = !rich && output ? stripAnsi(output) : undefined;
-  const [outputRef, outputClipped] = useClipped<HTMLDivElement>(plainOutput);
+  const [outputRef, outputOverflow] = useClipped<HTMLDivElement>(plainOutput);
 
   return (
     <Box className={cx(classes.card, className)} style={style}>
@@ -172,7 +184,10 @@ export function BashToolTerminalCard({
               <div
                 ref={outputRef}
                 className={classes.output}
-                data-clipped={outputClipped || undefined}
+                data-clipped={outputOverflow.hiddenBelow || undefined}
+                tabIndex={outputOverflow.scrollable ? 0 : undefined}
+                role={outputOverflow.scrollable ? 'region' : undefined}
+                aria-label={outputOverflow.scrollable ? labels.outputRegion : undefined}
               >
                 {plainOutput}
               </div>

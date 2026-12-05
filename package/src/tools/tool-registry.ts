@@ -32,6 +32,8 @@ export interface ToolTitleLabels {
   grepping: string;
   /** `Grepped {count} files` by default */
   grepped: string;
+  /** `grepped` for exactly one file, `Grepped 1 file` by default; when only `grepped` is overridden, it is used for one file too */
+  greppedOne: string;
   /** `No matches` by default */
   noMatches: string;
   /** Subtitle of a search limited to a path, `{pattern} in {path}` by default */
@@ -40,6 +42,8 @@ export interface ToolTitleLabels {
   exploringFiles: string;
   /** `Found {count} files` by default */
   foundFiles: string;
+  /** `foundFiles` for exactly one file, `Found 1 file` by default; when only `foundFiles` is overridden, it is used for one file too */
+  foundOneFile: string;
   /** `No files found` by default */
   noFilesFound: string;
   /** `Reading` by default */
@@ -123,10 +127,12 @@ export const DEFAULT_TOOL_TITLE_LABELS: ToolTitleLabels = {
   skill: 'Skill',
   grepping: 'Grepping',
   grepped: 'Grepped {count} files',
+  greppedOne: 'Grepped {count} file',
   noMatches: 'No matches',
   patternInPath: '{pattern} in {path}',
   exploringFiles: 'Exploring files',
   foundFiles: 'Found {count} files',
+  foundOneFile: 'Found {count} file',
   noFilesFound: 'No files found',
   reading: 'Reading',
   read: 'Read',
@@ -191,6 +197,16 @@ function countFiles(output: any): number {
     return output.numFiles;
   }
   return Array.isArray(output?.filenames) ? output.filenames.length : 0;
+}
+
+function countLabel(
+  labels: Labels,
+  plural: 'grepped' | 'foundFiles',
+  one: 'greppedOne' | 'foundOneFile',
+  count: number
+): string {
+  const useOne = count === 1 && (labels[one] !== L[one] || labels[plural] === L[plural]);
+  return fillTemplate(useOne ? labels[one] : labels[plural], { count });
 }
 
 function truncate(value: string, max: number): string {
@@ -258,7 +274,9 @@ export const toolRegistry: Record<string, ToolMeta> = {
         return labels.grepping;
       }
       const numFiles = countFiles(part.output);
-      return numFiles > 0 ? fillTemplate(labels.grepped, { count: numFiles }) : labels.noMatches;
+      return numFiles > 0
+        ? countLabel(labels, 'grepped', 'greppedOne', numFiles)
+        : labels.noMatches;
     },
     subtitle: (part, labels: Labels = L) => {
       const pattern = part.input?.pattern || '';
@@ -281,7 +299,7 @@ export const toolRegistry: Record<string, ToolMeta> = {
       }
       const numFiles = countFiles(part.output);
       return numFiles > 0
-        ? fillTemplate(labels.foundFiles, { count: numFiles })
+        ? countLabel(labels, 'foundFiles', 'foundOneFile', numFiles)
         : labels.noFilesFound;
     },
     subtitle: (part) => truncate(part.input?.pattern || '', 40),

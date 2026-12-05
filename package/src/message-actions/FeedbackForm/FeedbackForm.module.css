@@ -51,6 +51,33 @@
   height: var(--ae-feedback-form-action-height, var(--button-height));
 }
 
+:global(.ae-kit)
+  .root
+  .secondary.secondary:where(:not(:disabled, [data-disabled]), [data-loading]) {
+  border-color: var(--ae-feedback-form-skip-border-color, transparent);
+  background-color: var(--ae-feedback-form-skip-bg, var(--button-bg));
+  box-shadow: var(--ae-feedback-form-skip-shadow, none);
+  color: var(--ae-feedback-form-skip-color, var(--button-color));
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading])) {
+      background-color: var(--ae-feedback-form-skip-hover-bg, var(--button-hover));
+      box-shadow: var(
+        --ae-feedback-form-skip-hover-shadow,
+        var(--ae-feedback-form-skip-shadow, none)
+      );
+      color: var(--ae-feedback-form-skip-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading])) {
+      background-color: var(--ae-feedback-form-skip-hover-bg, var(--button-hover));
+      color: var(--ae-feedback-form-skip-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :global(.ae-kit) .root .reason.reason {
     transition: none;
@@ -71,6 +98,12 @@
   --ae-feedback-form-reason-checked-color: var(--ae-fg);
   --ae-feedback-form-reason-icon-display: none;
   --ae-feedback-form-action-height: var(--ae-control-height-sm);
+  --ae-feedback-form-skip-border-color: var(--mantine-color-default-border);
+  --ae-feedback-form-skip-bg: var(--mantine-color-default);
+  --ae-feedback-form-skip-shadow: var(--ae-control-surface-shadow);
+  --ae-feedback-form-skip-color: var(--mantine-color-default-color);
+  --ae-feedback-form-skip-hover-bg: var(--mantine-color-default-hover);
+  --ae-feedback-form-skip-hover-shadow: var(--ae-control-surface-shadow-hover);
   --ae-feedback-form-reason-transition:
     background-color 140ms var(--ae-ease), color 140ms var(--ae-ease);
 }

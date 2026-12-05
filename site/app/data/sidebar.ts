@@ -205,6 +205,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "AgentFleet",
       "FanOutGrid",
       "HandoffTrail",
+      "AgentLoop",
       "TraceWaterfall",
       "ResearchProgress",
       "ParallelAttempts",

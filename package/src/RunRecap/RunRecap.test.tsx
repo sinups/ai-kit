@@ -185,7 +185,7 @@ describe('RunRecap', () => {
     expect(refund).toHaveTextContent('Approved');
     const undo = screen.getByRole('button', { name: 'Undo: Refund $240 to Acme Corp' });
     expect(undo).toHaveFocus();
-    expect(undo).toHaveAttribute('data-variant', 'default');
+    expect(undo).toHaveAttribute('data-variant', 'subtle');
     expect(screen.getByRole('button', { name: 'Undo: Triaged new issues' })).toHaveAttribute(
       'data-variant',
       'subtle'

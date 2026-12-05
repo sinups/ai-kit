@@ -89,7 +89,14 @@
   color: var(--ae-fg-muted);
   white-space: pre-line;
   max-height: var(--ae-bash-tool-output-max-height, rem(80px));
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
+  }
 
   &[data-clipped] {
     mask-image: linear-gradient(to bottom, black calc(100% - rem(16px)), transparent);

@@ -228,7 +228,7 @@ export const AiKitThemeCustomizer = memo(function AiKitThemeCustomizer({
                 '--ai-radius': 'var(--ae-row-radius)',
                 '--ai-bg': 'transparent',
                 '--ai-hover': 'color-mix(in srgb, var(--ae-fg) 8%, transparent)',
-                '--ai-color': 'color-mix(in srgb, var(--ae-fg-muted) 70%, transparent)',
+                '--ai-color': 'var(--ae-fg-muted)',
                 '--ai-hover-color': 'var(--ae-fg)',
                 '--ai-bd': 'none',
               },

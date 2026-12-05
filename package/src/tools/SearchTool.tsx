@@ -1,12 +1,14 @@
 import React, { memo, useMemo } from 'react';
-import { IconFileText } from '@tabler/icons-react';
+import { IconFileText, IconSearch } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import type { SourceType } from '../icons/source-icons';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import type { StepState, ToolCallStep } from '../types/timeline';
+import { cx } from '../utils/cx';
 import { formatCount } from '../utils/format-count';
-import { getPartOutput } from '../utils/format-tool';
+import { getPartOutput, getToolStatus } from '../utils/format-tool';
 import { useChatLabels } from '../labels/chat-labels';
 import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { noopComplete, useToolStep } from './use-tool-step';
@@ -19,7 +21,7 @@ export interface SearchToolLabels {
   searching: string;
   /** Row label once the search has finished, `Found 3 results` by default */
   found: (count: number) => string;
-  /** Caption before the query in the results panel, `Searched for` by default */
+  /** Caption before the full query at the top of the results panel, `Searched for` by default */
   searchedFor: string;
   /** Query shown when no step carries one, `searching...` by default */
   unknownQuery: string;
@@ -41,16 +43,18 @@ export interface SearchGroupRichProps {
   onStepComplete: (id: string) => void;
   /** Results shown in the expandable panel */
   results?: SearchResult[];
-  /** Paths of matched files, listed after `results` in the expandable panel */
+  /** Paths of matched files, listed after `results` in the expandable panel; repeated paths are shown once */
   files?: string[];
   /** Initial expanded state of the results panel */
   defaultOpen?: boolean;
   /** Row label once the search has finished, `labels.found` by default */
   completeLabel?: string;
-  /** Icon before the row label */
+  /** Icon before the row label in every look; without it a look with a leading icon column (Modern) draws a search icon and Default draws none */
   icon?: React.ReactNode;
-  /** Muted text after the row label, such as the searched pattern */
+  /** Muted text after the row label, such as the searched pattern; it may be shortened, so the panel header keeps the full `searchQuery` */
   detail?: string;
+  /** Whether the search failed, the look status mark (Modern) then shows an error instead of a check */
+  isError?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<SearchToolLabels>;
   /** Class name added to the root element */
@@ -78,11 +82,12 @@ export function SearchGroupRich({
   stepStates,
   onStepComplete,
   results = [],
-  files = [],
+  files: filesProp,
   defaultOpen,
   completeLabel,
   icon,
   detail,
+  isError = false,
   labels: labelsProp,
   className,
   style,
@@ -91,6 +96,7 @@ export function SearchGroupRich({
   const labels = { ...DEFAULT_SEARCH_TOOL_LABELS, ...contextLabels, ...labelsProp };
   const anyAnimating = toolSteps.some((s) => stepStates[s.id] === 'animating');
   const searchQuery = toolSteps.find((s) => s.searchQuery)?.searchQuery ?? labels.unknownQuery;
+  const files = useMemo(() => [...new Set(filesProp ?? [])], [filesProp]);
   const totalResults = results.length;
   const hasExpandableContent = totalResults > 0 || files.length > 0;
 
@@ -108,17 +114,25 @@ export function SearchGroupRich({
         shimmerLabel={labels.searching}
         completeLabel={completeLabel ?? labels.found(totalResults)}
         isAnimating={anyAnimating}
-        icon={icon}
+        icon={icon ?? <IconSearch className={classes.lookIcon} />}
         detail={detail}
+        trailingContent={
+          <StatusMark
+            status={anyAnimating ? 'running' : isError ? 'error' : 'success'}
+            className={classes.statusMark}
+          />
+        }
         expandable={hasExpandableContent}
         defaultOpen={defaultOpen}
-        className={className}
+        className={cx(classes.card, className)}
         style={style}
       >
         <div className={classes.panel}>
           <div className={classes.header}>
             <span className={classes.headerLabel}>{labels.searchedFor}</span>{' '}
-            <span className={classes.query}>&ldquo;{searchQuery}&rdquo;</span>
+            <span className={classes.query} title={searchQuery}>
+              &ldquo;{searchQuery}&rdquo;
+            </span>
           </div>
           <div className={classes.list}>
             <div className={classes.items}>
@@ -219,6 +233,7 @@ export const SearchTool = memo(function SearchTool({
     part.type === 'tool-Grep' || part.type === 'tool-Glob' ? toolRegistry[part.type] : undefined;
   const titleLabels = resolveToolTitleLabels(useChatLabels('toolTitles'));
   const RegistryIcon = registryMeta?.icon;
+  const { isError } = getToolStatus(part);
 
   return (
     <SearchGroupRich
@@ -230,6 +245,7 @@ export const SearchTool = memo(function SearchTool({
       completeLabel={registryMeta?.title(part, titleLabels)}
       icon={RegistryIcon ? <RegistryIcon className={classes.rowIcon} /> : undefined}
       detail={registryMeta?.subtitle?.(part, titleLabels) || undefined}
+      isError={isError}
       labels={labels}
       defaultOpen={defaultOpen}
       className={className}

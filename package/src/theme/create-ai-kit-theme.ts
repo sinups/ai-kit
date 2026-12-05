@@ -477,6 +477,7 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
       }),
       Anchor: Anchor.extend({ classNames: bare({ root: classes.anchor }) }),
       Drawer: Drawer.extend({
+        defaultProps: { closeButtonProps: { 'aria-label': 'Close' } },
         classNames: bare({
           content: classes.modalContent,
           header: classes.modalHeader,

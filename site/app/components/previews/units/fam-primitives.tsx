@@ -142,7 +142,7 @@ function SettingsModalPreview() {
             label="Default model"
             description="Used for new conversations"
             control={
-              <Select data={["Qwen3 Coder", "Llama 4 Scout", "DeepSeek V3"]} defaultValue="Qwen3 Coder" w={200} />
+              <Select data={["Qwen3 Coder", "Llama 4 Scout", "DeepSeek V3"]} defaultValue="Qwen3 Coder" w={{ base: "100%", xs: 200 }} />
             }
           />
           <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
@@ -208,7 +208,7 @@ function ChatInspectorWidePreview({ compact = false }: { compact?: boolean }) {
     <Stack gap="sm" className="w-full">
       <Switch
         size="xs"
-        label="Inspector"
+        label="Inspector opened"
         checked={opened}
         onChange={(event) => setOpened(event.currentTarget.checked)}
       />

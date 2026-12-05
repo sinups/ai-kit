@@ -126,4 +126,91 @@ describe('tools/SearchTool', () => {
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('shows a repeated file path once', () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        files={['src/a.ts', 'src/a.ts', 'src/b.ts']}
+        defaultOpen
+      />
+    );
+    expect(screen.getAllByText('src/a.ts')).toHaveLength(1);
+    expect(screen.getByText('src/b.ts')).toBeInTheDocument();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it('keeps the full Grep pattern in the panel when the row detail is shortened', () => {
+    const pattern = 'refreshToken|withRetry|DEFAULT_RETRY|sessionRefreshTimeoutMs';
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-Grep',
+          toolCallId: 'g2',
+          state: 'output-available',
+          input: { pattern, path: 'src/auth' },
+          output: { numFiles: 1, filenames: ['src/a.ts'] },
+        }}
+        defaultOpen
+      />
+    );
+    expect(screen.getByText('Searched for')).toBeInTheDocument();
+    expect(screen.getByTitle(pattern)).toHaveTextContent(pattern);
+    expect(screen.getByText('Grepped 1 file')).toBeInTheDocument();
+  });
+
+  it('marks a failed search for the look status mark', () => {
+    const { container } = render(
+      <SearchTool
+        part={{
+          type: 'tool-Grep',
+          toolCallId: 'g3',
+          state: 'output-error',
+          input: { pattern: 'x' },
+          errorText: 'boom',
+        }}
+      />
+    );
+    expect(container.querySelector('.statusMark')).toHaveAttribute('data-status', 'error');
+  });
+
+  it('draws a look-only search icon when no icon is passed and keeps the given one', () => {
+    const { container, rerender } = render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[{ source: 'web', title: 'A result' }]}
+      />
+    );
+    expect(container.querySelector('.tabler-icon-search')).toHaveClass('lookIcon');
+    rerender(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[{ source: 'web', title: 'A result' }]}
+        icon={<span data-testid="own-icon" />}
+      />
+    );
+    expect(container.querySelector('.lookIcon')).toBeNull();
+    expect(screen.getByTestId('own-icon')).toBeInTheDocument();
+  });
+
+  it('keeps the query header of a web search', () => {
+    render(
+      <SearchGroupRich
+        toolSteps={toolSteps}
+        stepStates={{ s1: 'complete' }}
+        onStepComplete={() => {}}
+        results={[{ source: 'web', title: 'A result' }]}
+        defaultOpen
+      />
+    );
+    expect(screen.getByText('Searched for')).toBeInTheDocument();
+  });
 });

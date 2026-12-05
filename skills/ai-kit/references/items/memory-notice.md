@@ -48,10 +48,12 @@ Tell the user that the agent saved something to memory. The collapsed row previe
 </>
 ```
 
-#### Opened
+#### Opened, removed, undo failed
 
 ```tsx
 <MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} defaultExpanded />
+<MemoryNotice content="Prefers answers in Russian" onUndo={undo} />
+<MemoryNotice content={rule} target="AGENTS.md" onUndo={undoThatFails} />
 ```
 
 ### Props

@@ -34,7 +34,7 @@ export function Example() {
 
 ### Notes
 
-Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. A standalone form; `MessageActions` has its own inline feedback row. In the Modern look the reasons are quiet 28px pills with a thin ring that tint under the pointer, and a picked reason is a light fill without a check mark; Skip and Send are 28px. On touch screens every reason is at least 40px high. Once the details are sent, focus moves to the thank-you note so keyboard and screen reader users hear the result; `submitted` shows the note without moving focus.
+Collect details for a rating. For `down` the form offers reason chips (Inaccurate, Not helpful, Too slow, Unsafe, Other by default) and a comment, and shows a thank-you note once `onSubmit` resolves; `up` renders only the note. A standalone form; `MessageActions` has its own inline feedback row. In the Modern look the reasons are quiet 28px pills with a thin ring that tint under the pointer, and a picked reason is a light fill without a check mark; Skip and Send are 28px, and Skip is a raised secondary button with a hairline ring (a quiet text button in the Default look). On touch screens every reason is at least 40px high. Once the details are sent, focus moves to the thank-you note so keyboard and screen reader users hear the result; `submitted` shows the note without moving focus.
 
 ### Examples
 
@@ -88,7 +88,7 @@ Collect details for a rating. For `down` the form offers reason chips (Inaccurat
 
 - Reason chips wrap; the form fits a 300px popover or panel
 - On touch screens each reason is at least 40px high
-- In the Modern look reasons are 28px pills with a hairline ring and muted 13px labels that take the hover tint and the primary text color under the pointer; a picked reason is a 6% fill in the primary text color without a check mark; Skip and Send are 28px
+- In the Modern look reasons are 28px pills with a hairline ring and muted 13px labels that take the hover tint and the primary text color under the pointer; a picked reason is a 6% fill in the primary text color without a check mark; Skip and Send are 28px and Skip is a raised secondary button with a hairline ring (new tokens `--ae-feedback-form-skip-*`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

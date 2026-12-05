@@ -250,6 +250,7 @@ export const ShellOutput = memo(function ShellOutput({
             variant="subtle"
             color="gray"
             size={variant === 'compact' ? 'xs' : 'sm'}
+            className={classes.copy}
             aria-label={copied ? labels.copied : labels.copy}
             onClick={copyOutput}
           >

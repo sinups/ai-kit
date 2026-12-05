@@ -171,16 +171,53 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height of the Cancel and Save buttons of the inline message editor',
   },
-  'edit-message-composer-hint-height': {
+  'edit-message-composer-cancel-border-color': {
     component: 'EditMessageComposer',
-    kind: 'length',
+    kind: 'color',
     description:
-      'Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole',
+      'Border color of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface',
   },
-  'edit-message-composer-hint-gap': {
+  'edit-message-composer-cancel-bg': {
     component: 'EditMessageComposer',
-    kind: 'length',
-    description: 'Gap between the key combinations of the edit composer hint',
+    kind: 'color',
+    description:
+      'Background of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'edit-message-composer-cancel-shadow': {
+    component: 'EditMessageComposer',
+    kind: 'shadow',
+    description:
+      'Ring and lift of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'edit-message-composer-cancel-color': {
+    component: 'EditMessageComposer',
+    kind: 'color',
+    description:
+      'Text color of the Cancel button of the inline message editor; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'edit-message-composer-cancel-hover-bg': {
+    component: 'EditMessageComposer',
+    kind: 'color',
+    description:
+      'Background of the Cancel button under the pointer of the inline message editor; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'edit-message-composer-cancel-hover-shadow': {
+    component: 'EditMessageComposer',
+    kind: 'shadow',
+    description:
+      'Ring and lift of the Cancel button under the pointer of the inline message editor; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'edit-message-composer-hint-text-display': {
+    component: 'EditMessageComposer',
+    kind: 'other',
+    description:
+      'Display of the sentence hint of the edit composer, `block` by default, `none` hides it',
+  },
+  'edit-message-composer-hint-keys-display': {
+    component: 'EditMessageComposer',
+    kind: 'other',
+    description:
+      'Display of the single key hint of the edit composer (Enter key, then `labels.hintSend`), `none` by default, `flex` shows it',
   },
   'feedback-form-reason-height': {
     component: 'FeedbackForm',
@@ -257,6 +294,42 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height of the Skip and Send buttons of the feedback form',
   },
+  'feedback-form-skip-border-color': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description:
+      'Border color of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'feedback-form-skip-bg': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description:
+      'Background of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'feedback-form-skip-shadow': {
+    component: 'FeedbackForm',
+    kind: 'shadow',
+    description:
+      'Ring and lift of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'feedback-form-skip-color': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description:
+      'Text color of the Skip button of the feedback form; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'feedback-form-skip-hover-bg': {
+    component: 'FeedbackForm',
+    kind: 'color',
+    description:
+      'Background of the Skip button under the pointer of the feedback form; Default keeps the quiet text button, Modern a raised surface',
+  },
+  'feedback-form-skip-hover-shadow': {
+    component: 'FeedbackForm',
+    kind: 'shadow',
+    description:
+      'Ring and lift of the Skip button under the pointer of the feedback form; Default keeps the quiet text button, Modern a raised surface',
+  },
   'rewind-dialog-header-min-height': {
     component: 'RewindDialog',
     kind: 'length',
@@ -286,6 +359,12 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     component: 'RewindDialog',
     kind: 'color',
     description: 'Color of the close button of the rewind dialog',
+  },
+  'rewind-dialog-close-display': {
+    component: 'RewindDialog',
+    kind: 'other',
+    description:
+      'Display of the close button of the rewind dialog, `inline-flex` by default, `none` hides it and leaves Cancel and Escape',
   },
   'rewind-dialog-body-padding': {
     component: 'RewindDialog',

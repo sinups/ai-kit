@@ -186,6 +186,16 @@ const LAUNCH_RUN: TraceSpan = {
   ],
 };
 
+function withStatus(span: TraceSpan, id: string, status: TraceSpan['status']): TraceSpan {
+  return {
+    ...span,
+    status: span.id === id ? status : span.status,
+    children: span.children?.map((child) => withStatus(child, id, status)),
+  };
+}
+
+const FINISHED_RUN = withStatus(LAUNCH_RUN, 'frames', 'cancelled');
+
 function at(span: TraceSpan, time: number): TraceSpan | null {
   if (span.start > time) {
     return null;
@@ -295,7 +305,7 @@ export function renderNewTracePreview(previewId: string): ReactNode | undefined 
     case 'TraceWaterfall/done':
       return (
         <Pad>
-          <TraceWaterfall root={LAUNCH_RUN} />
+          <TraceWaterfall root={FINISHED_RUN} />
         </Pad>
       );
     case 'TraceWaterfall/cost':

@@ -540,7 +540,9 @@
 }
 
 .stats {
+  container: voice-session-stats / inline-size;
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: var(--ae-space-xs);
   min-width: 0;
@@ -580,6 +582,12 @@
 }
 
 @container voice-session (max-width: 470px) {
+  .statIcon {
+    display: none;
+  }
+}
+
+@container voice-session-stats (max-width: 250px) {
   .statIcon {
     display: none;
   }

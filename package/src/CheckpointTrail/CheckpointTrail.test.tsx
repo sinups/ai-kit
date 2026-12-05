@@ -16,6 +16,12 @@ function rowsOf() {
   return screen.getAllByRole('listitem');
 }
 
+function spoken(element: HTMLElement) {
+  const copy = element.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove());
+  return copy.textContent ?? '';
+}
+
 describe('CheckpointTrail', () => {
   it('renders the header with the task and the summary', () => {
     render(<CheckpointTrail checkpoints={CHECKPOINTS} task="Ship the pricing page" />);
@@ -26,6 +32,17 @@ describe('CheckpointTrail', () => {
     expect(summary).toHaveTextContent('6 checkpoints · , 2 attempts · , total cost $0.24');
   });
 
+  it('reads every row from text inside it, not from aria-label', () => {
+    render(<CheckpointTrail checkpoints={CHECKPOINTS} onRewind={() => undefined} />);
+    for (const row of rowsOf()) {
+      expect(row).not.toHaveAttribute('aria-label');
+    }
+    expect(spoken(rowsOf()[1])).toBe(
+      'Scaffolded the pricing page, 4 files, 0:30 – press Enter to rewind here'
+    );
+    expect(spoken(rowsOf()[5])).toBe('Opened the pull request, Attempt 2, Failed, current, 2:21');
+  });
+
   it('marks the head, the attempt left behind and the statuses', () => {
     render(<CheckpointTrail checkpoints={CHECKPOINTS} />);
     const rows = rowsOf();
@@ -33,10 +50,10 @@ describe('CheckpointTrail', () => {
     expect(rows[5]).toHaveAttribute('aria-current', 'step');
     expect(rows[5]).toHaveAttribute('data-head');
     expect(rows[2]).not.toHaveAttribute('data-live');
-    expect(rows[2]).toHaveAccessibleName(/left behind/);
-    expect(rows[3]).toHaveAccessibleName(/Tests failing, Stopped, left behind/);
-    expect(rows[4]).toHaveAccessibleName(/Switched to Stripe Elements, Attempt 2/);
-    expect(rows[5]).toHaveAccessibleName(/Failed, current/);
+    expect(spoken(rows[2])).toMatch(/left behind/);
+    expect(spoken(rows[3])).toMatch(/Tests failing, Stopped, left behind/);
+    expect(spoken(rows[4])).toMatch(/Switched to Stripe Elements, Attempt 2/);
+    expect(spoken(rows[5])).toMatch(/Failed, current/);
     expect(screen.getByText('Attempt 2')).toBeInTheDocument();
     expect(screen.getByText('Failed')).toBeInTheDocument();
     expect(screen.getByText('Stopped')).toBeInTheDocument();
@@ -92,7 +109,7 @@ describe('CheckpointTrail', () => {
       />
     );
     expect(screen.getAllByText('Rewind')).toHaveLength(1);
-    expect(rowsOf()[1]).not.toHaveAccessibleName(/press Enter/);
+    expect(spoken(rowsOf()[1])).not.toMatch(/press Enter/);
   });
 
   it('shimmers the title of the checkpoint in progress', () => {
@@ -107,7 +124,7 @@ describe('CheckpointTrail', () => {
     );
     const running = rowsOf()[2];
     expect(running).toHaveAttribute('data-status', 'running');
-    expect(running).toHaveAccessibleName(/Writing tests, in progress, current/);
+    expect(spoken(running)).toMatch(/Writing tests, in progress, current/);
     expect(screen.getAllByText('Rewind')).toHaveLength(2);
   });
 
