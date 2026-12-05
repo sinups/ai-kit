@@ -35,6 +35,9 @@ export function useToolStep(
       state: legacyState,
       result: getPartOutput(part),
     });
+    if (part.state === 'output-error') {
+      step.bashSuccess = false;
+    }
     return { step, stepState: mapToolStateToStepState(legacyState) };
   }, [part, toolName, fallbackId]);
 }

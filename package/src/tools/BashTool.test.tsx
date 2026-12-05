@@ -296,5 +296,17 @@ describe('tools/BashTool', () => {
     expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'error');
     rerender(<BashTool part={part('input-available')} />);
     expect(container.querySelector('[data-status]')).toBeNull();
+    rerender(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-mark',
+          state: 'output-error',
+          input: { command: 'yarn test' },
+          errorText: 'Command timed out',
+        }}
+      />
+    );
+    expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'error');
   });
 });

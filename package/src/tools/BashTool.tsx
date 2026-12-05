@@ -158,7 +158,14 @@ export function BashToolTerminalCard({
         {isPending ? (
           <IconThinSpinner size={12} className={classes.spinner} />
         ) : (
-          <StatusMark status={run?.exitCode ? 'error' : 'success'} className={classes.statusMark} />
+          <StatusMark
+            status={
+              (run?.exitCode !== undefined ? run.exitCode !== 0 : step.bashSuccess === false)
+                ? 'error'
+                : 'success'
+            }
+            className={classes.statusMark}
+          />
         )}
       </div>
       <div className={classes.body}>

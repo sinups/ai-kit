@@ -772,6 +772,8 @@ export const heights: UnitHeights = {
   "ShellOutput/basic": "540px",
   "tool-renderer": "580px",
   "ToolRenderer/built-in": "580px",
-  "BashTool/long": "240px",
+  "BashTool/long": "280px",
+  "tool-call-card": "490px",
+  "ToolCallCard/live": "490px",
   "SearchTool/grep": "240px",
 };
