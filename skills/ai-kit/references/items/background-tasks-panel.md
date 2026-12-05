@@ -128,6 +128,7 @@ Monitor background work of an agent session: shell commands, subagents, remote j
 | listWidth | `number` | `340` | List pane width in px when wide, `340` by default |
 | breakpoint | `number` |  | Component width in px from which list and detail sit side by side, `720` by default |
 | labels | `Partial<BackgroundTaskLabels>` |  | Overrides of the default English labels |
+| outputLabels | `Partial<ShellOutputLabels>` |  | Labels of the output log in the detail that take a number, see `TaskDetail` |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -169,3 +170,4 @@ Monitor background work of an agent session: shell commands, subagents, remote j
 - `onSteer` shows the instruction field only for running tasks of kind `agent`
 - A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers
 - Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice
+- Translate with `labels` (`BackgroundTaskLabels`) and `outputLabels` (`ShellOutputLabels`, the log labels that take a number); `BackgroundTasksDrawer` passes both through

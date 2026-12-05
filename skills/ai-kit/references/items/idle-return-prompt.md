@@ -59,9 +59,9 @@ Ask a user who comes back to a long conversation whether to continue it or start
 
 **Focus.** The prompt does not hide itself. When you unmount it after a choice or a dismiss, move focus to the place the person works next, usually the composer, so it does not fall to the page body.
 
-**Text.** `tokens` adds the size of the chat; without it, or when it is zero or not a number, the message leaves the size out. `awayMs` is shown by `formatAwayDuration`: `45m`, `3h`, `2d`, rounded down, and under a minute (or a bad value) is `1m`.
+**Text.** `tokens` adds the size of the chat; without it, or when it is zero or not a number, the message leaves the size out. `awayMs` is shown by `formatAwayDuration(ms, units?)`: `45m`, `3h`, `2d`, rounded down, and under a minute (or a bad value) is `1m`; `labels.awayUnits` (`{ minutes, hours, days }`) replaces the suffixes, for example `{ hours: ' ч' }`.
 
-**Labels.** `labels.title` (`{duration}` is replaced), `labels.message` (`{tokens}` is replaced), `labels.messageWithoutTokens`, `labels.continue`, `labels.newChat`, `labels.dontAskAgain` and `labels.close` for the close button.
+**Labels.** `labels.title` (`{duration}` is replaced), `labels.message` (`{tokens}` is replaced), `labels.messageWithoutTokens`, `labels.continue`, `labels.newChat`, `labels.dontAskAgain`, `labels.close` for the close button and `labels.awayUnits` for the suffixes of the duration.
 
 **Looks.** In the Default look it is a tinted bar with the text on one line and a filled Continue. In the Modern look it is a card on the surface with a ring shadow: the title 13/20 and the message on its own line, 28px buttons, Continue raised on the surface rather than filled, and buttons that wrap under the text stay at the right edge.
 
@@ -121,11 +121,11 @@ Ask a user who comes back to a long conversation whether to continue it or start
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| awayMs (required) | `number` |  | How long the user was away, in milliseconds |
-| tokens | `number` |  | Size of the conversation in tokens |
+| awayMs (required) | `number` |  | How long the user was away, in milliseconds; shown rounded down to minutes, hours or days |
+| tokens | `number` |  | Size of the conversation in tokens; left out of the message when not set, zero or not a finite number |
 | onContinue (required) | `() => void \| Promise<unknown>` |  | Keeps working in this conversation; return a promise to show the button as busy until it settles |
 | onNewChat | `() => void \| Promise<unknown>` |  | Starts a new chat carrying over the drafted message, the button is rendered only when set; a returned promise keeps it busy |
-| onDontAskAgain | `() => void \| Promise<unknown>` |  | Turns the prompt off, the button is rendered only when set |
+| onDontAskAgain | `() => void \| Promise<unknown>` |  | Turns the prompt off, the button is rendered only when set; a returned promise keeps it busy |
 | onDismiss | `() => void` |  | Hides the prompt without a choice: renders a close button and closes on Escape inside the prompt |
 | labels | `Partial<IdleReturnPromptLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
@@ -168,3 +168,4 @@ Ask a user who comes back to a long conversation whether to continue it or start
 - Pass `onDismiss` to let the person close the prompt without choosing; unmount it in that callback
 - After unmounting the prompt, move focus to the composer or the control the person uses next; the component cannot do it for you
 - Place it above the composer through the `statusBar` prop of `AgentChat`
+- In a product that is not in English translate `labels.title`, `labels.message` and the button labels, and set `labels.awayUnits` so `{duration}` reads `3 ч` instead of `3h`

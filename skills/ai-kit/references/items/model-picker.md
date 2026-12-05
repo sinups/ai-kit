@@ -182,8 +182,8 @@ const facts: Record<string, { latency: string; price: string }> = {
 | onOpenChange | `(open: boolean) => void` |  | Called when the menu opens or closes |
 | settings | `React.ReactNode` |  | Controls that travel with the model, such as a thinking switch, shown under the list |
 | footer | `(model: ModelOption) => React.ReactNode` |  | Line under the menu for the model under the pointer or the keyboard focus, the active model otherwise; for latency and price |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| className | `string` |  | Class name added to the trigger button |
+| style | `React.CSSProperties` |  | Inline styles added to the trigger button |
 
 ### Keyboard
 
@@ -228,4 +228,6 @@ const facts: Record<string, { latency: string; price: string }> = {
 - `footer` is `(model) => ReactNode` and is called for the row under the pointer or the focus; wrap numbers in `<b>` to make them stand out. Take latency and price from your own data, the kit has no such fields
 - `settings` takes ready controls – Mantine `Switch` with `labelPosition="left"` so the whole row toggles, a compact `SegmentedControl`; keep their state in the host and send it with the next message
 - Pass it to `leftActions` or `rightActions` of `InputBar`; the menu opens above the button by default, set `side="bottom"` when the picker sits at the top of the screen
-- Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`
+- Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`
+- `className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens
+- There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker

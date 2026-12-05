@@ -48,30 +48,63 @@ A chip for one staged file: type icon, name and size, or a square thumbnail for 
 
 **Names.** A name that does not fit is cut in the middle so the extension stays visible; the full name is in `title`. `labels.remove`, `labels.cancelUpload`, `labels.retryUpload` and `labels.preview` take a string or a function of the file name, for example a function that returns `Remove report.pdf`. A string label is described by the file name, so screen readers still hear which file a button belongs to.
 
-**Labels.** `labels` also takes `size(bytes)`, `uploading`, `uploadFailed`, `uploadFailedStatus(filename, error)`, `progress(percent)`, `uploaded`, `uploadedStatus(filename)` and `lightbox` for the fullscreen preview.
+**Labels.** `labels` also takes `size(bytes)` (1024-based B, KB, MB and GB by default; a negative or non-finite `size` shows no second line), `uploading`, `uploadFailed`, `uploadFailedStatus(filename, error)`, `progress(percent)`, `uploaded`, `uploadedStatus(filename)` and `lightbox` for the fullscreen preview.
 
 ### Examples
 
 #### Upload states
 
 ```tsx
-const [files, setFiles] = useState<AttachedFile[]>([
-  { id: "deck", filename: "board-deck.pdf", size: 4_200_000, status: "uploading", progress: 0 },
-  { id: "audio", filename: "recording.m4a", status: "uploading" },
-  { id: "archive", filename: "archive.zip", status: "error", error: "The file is larger than 20 MB" },
-]);
+"use client";
 
-// your uploader moves progress and sets status to "done" or "error"
+import { useRef, useState } from "react";
+import { Group } from "@mantine/core";
+import { FileAttachment, type AttachedFile } from "@sinups/ai-kit";
 
-{files.map((file) => (
-  <FileAttachment
-    key={file.id}
-    {...file}
-    onCancel={() => cancel(file.id)}
-    onRetry={() => retry(file.id)}
-    onRemove={() => remove(file.id)}
-  />
-))}
+export function Example({ cancelUpload, startUpload }: {
+  cancelUpload: (id: string) => void;
+  startUpload: (id: string) => void;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [files, setFiles] = useState<AttachedFile[]>([
+    { id: "deck", filename: "board-deck.pdf", size: 4_200_000, status: "uploading", progress: 0 },
+    { id: "audio", filename: "recording.m4a", status: "uploading" },
+    { id: "archive", filename: "archive.zip", status: "error", error: "The file is larger than 20 MB" },
+  ]);
+
+  const remove = (id: string) => {
+    const index = files.findIndex((file) => file.id === id);
+    setFiles((current) => current.filter((file) => file.id !== id));
+    requestAnimationFrame(() => {
+      const chips = listRef.current?.querySelectorAll<HTMLElement>(":scope > [role='group']") ?? [];
+      chips[Math.min(index, chips.length - 1)]?.querySelector<HTMLElement>("button")?.focus();
+    });
+  };
+
+  const retry = (id: string) => {
+    setFiles((current) =>
+      current.map((file) => (file.id === id ? { ...file, status: "uploading", progress: 0, error: undefined } : file)),
+    );
+    startUpload(id);
+  };
+
+  return (
+    <Group ref={listRef} gap="sm" align="flex-start">
+      {files.map((file) => (
+        <FileAttachment
+          key={file.id}
+          {...file}
+          onCancel={() => {
+            cancelUpload(file.id);
+            remove(file.id);
+          }}
+          onRetry={() => retry(file.id)}
+          onRemove={() => remove(file.id)}
+        />
+      ))}
+    </Group>
+  );
+}
 ```
 
 #### File types at rest
@@ -138,19 +171,19 @@ const [files, setFiles] = useState<AttachedFile[]>([
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| id (required) | `string` |  |  |
-| filename (required) | `string` |  |  |
+| id (required) | `string` |  | Stable id of the file, also the id of the image in the fullscreen preview |
+| filename (required) | `string` |  | File name with extension; picks the icon and names the chip |
 | size | `number` |  | File size in bytes, shown under the name when provided |
-| isImage | `boolean` |  |  |
+| isImage | `boolean` |  | Treats the file as an image: a thumbnail when `url` is set, an image icon otherwise |
 | url | `string` |  | Image URL, required for thumbnails and preview |
-| onRemove | `() => void` |  |  |
+| onRemove | `() => void` |  | Removes the file; shows the × button. While uploading, `onCancel` takes its place when set |
 | onCancel | `() => void` |  | Stops the upload; the × button calls it instead of `onRemove` while `uploading` |
 | onRetry | `() => void` |  | Starts a failed upload again |
-| className | `string` |  |  |
+| className | `string` |  | Class of the chip root |
 | display | `'chip' \| 'image-only'` | `'chip'` | `'chip'` renders icon + name, `'image-only'` renders a square thumbnail (images with `url` only) |
 | enableImagePreview | `boolean` | `true` | Opens the image thumbnail in a fullscreen preview on click, `true` by default |
 | labels | `Partial<FileAttachmentLabels>` |  | Overrides of the default English labels |
-| style | `React.CSSProperties` |  |  |
+| style | `React.CSSProperties` |  | Inline style of the chip root |
 | status | `'uploading' \| 'done' \| 'error'` |  | `uploading` shows progress and blocks sending, `error` offers a retry, `done` by default |
 | progress | `number` |  | Upload progress from 0 to 100; an unknown amount animates while `uploading` |
 | error | `string` |  | Why the upload failed, shown for `error` |

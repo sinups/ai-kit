@@ -8,14 +8,17 @@ DiffTimeline shows what a coding agent changed in a pull request, edit by edit: 
 
 ### When to use
 
-- Showing what a coding agent did to a pull request – live while it works, or as a replay afterwards
-- Review screens where people want to see when the big changes happened and which files they touched
+- Showing how one agent changed a pull request over time: which files, in what order, how many lines per edit
+- A live panel next to a running coding agent, where the current file and the growing totals matter
+- Replaying a finished run at a chosen moment with a slider bound to `elapsed`
 
 ### When not to use
 
-- Reviewing the changes line by line with accept and reject – use `DiffReview`
-- Hundreds of edits or files – the rows get too thin; group them by folder first
-- Comparing more than one agent – it shows one run
+- Reviewing the changes themselves with accept or reject – use `DiffReview`
+- The final list of changed files with status and line counts, without time – use `DiffFileList`
+- Only the `+`/`−` totals of a change – use `DiffStats`
+- The diff of one edit – use `DiffView` or `EditTool`
+- Timing of tool calls and spans rather than edited lines – use `TraceWaterfall`
 
 ### Usage
 
@@ -152,7 +155,11 @@ What a coding agent changed in a pull request, edit by edit. Pass every edit of 
 
 ### Notes for AI
 
-- Build `edits` from the agent's real file writes: one entry per write with the seconds since the run started, the path and the added and removed line counts
-- Drive `elapsed` from the run's clock while it works and set `live` until the run ends; leave `elapsed` out for a finished run
-- Keep the whole list of edits in `edits` and move `elapsed` to replay; do not slice the array, or the scales jump
-- Pass `diff` with a few changed lines per edit so the edit card shows what changed
+- Pass every edit of the run in `edits`, also the ones after `elapsed`: the scales and the axis come from all of them, so the chart does not rescale while the run plays. Order does not matter, the component sorts by `at`
+- `at` is seconds since the run started, not a timestamp; convert `Date` values with `(time - runStart) / 1000`
+- Drive `elapsed` and `live` from the agent's real events (the time of the last tool result, the run state), not from a timer; omit `elapsed` for a finished run
+- Set `duration` to the expected length of a live run, so the axis does not grow minute by minute; without it the axis is the run rounded up to a minute
+- `diff` is optional and only the first four lines appear in the edit card; send lines that start with `+`, `-` or a space
+- For an image or other binary file send `binary: true` with `added: 0` and `removed: 0`
+- `agent.id` picks the pixel mark, so keep it stable for the same agent
+- Labels: `waiting`, `editing`, `done(edits, time)`, `across(files)`, `added`, `removed`, `net`, `binary`, `none`, `files`, `chart(agent)`; numbers follow `locale`

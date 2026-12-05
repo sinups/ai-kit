@@ -133,13 +133,13 @@ const [open, setOpen] = useState(true);
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| part | `ToolPart` |  | Tool part in AI SDK v5 shape, `input.thought` or string output is the reasoning text. A thought restored from history is timed by the host: `callProviderMetadata.custom.startedAt` with `durationMs` or `endedAt`, see `getReportedDuration` |
+| part | `ToolPart` |  | Tool part in AI SDK v5 shape, `input.thought` or string output is the reasoning text. A thought restored from history is timed by the host: `callProviderMetadata.custom.startedAt` with `durationMs` or `endedAt` |
 | step | `ToolCallStep` |  | Timeline step, used together with `state` and `onComplete` instead of `part` |
 | state | `StepState` |  | Animation state of the step |
 | onComplete | `() => void` |  | Called once `step.duration` elapses while animating |
 | defaultOpen | `boolean` |  | Initial expanded state in uncontrolled mode |
-| expanded | `boolean` |  | Controlled expanded state |
-| onToggleExpand | `() => void` |  | Called when the row is toggled |
+| expanded | `boolean` |  | Controlled expanded state; flip it yourself in `onToggleExpand` |
+| onToggleExpand | `() => void` |  | Called when the row is pressed, without the next state: with `expanded` set, negate it here |
 | labels | `Partial<ThinkingToolLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -178,7 +178,8 @@ const [open, setOpen] = useState(true);
 
 - The text is `part.input.thought` or a string `part.output`
 - A thought restored from history has no live timing – put `startedAt` with `durationMs` or `endedAt` in `part.callProviderMetadata.custom` so the label shows the real duration
-- Use `expanded` with `onToggleExpand` to control it, or `defaultOpen` to start open
+- Use `expanded` with `onToggleExpand` to control it, or `defaultOpen` to start open. `onToggleExpand` gets no argument: negate your own state in it, `() => setOpen((open) => !open)`
+- Without any text yet the row is plain text, not a button; it becomes expandable once `input.thought` or a string `output` arrives
 - Keep it open while the model thinks and close it shortly after it finishes, so the answer takes the focus
 - Ask the model for short paragraphs separated by blank lines, each starting with a bold lead; each paragraph becomes a step
 - Translate the closing line with `labels.finished`; it only shows in the modern look

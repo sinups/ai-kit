@@ -177,6 +177,7 @@ const content = "The report is ready: [open the artifact](artifact:report-42).";
 | --- | --- | --- | --- |
 | content (required) | `string` |  | Markdown source |
 | className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
 | textContrast | `'normal' \| 'high'` | `'normal'` | `'high'` gives paragraphs, lists and table cells the full text color instead of the softened one, `'normal'` by default |
 | controls | `{ code?: boolean }` |  | Controls rendered in code blocks, `{ code: true }` by default |
 | wrapLines | `boolean` | `false` | Wraps long lines in fenced code blocks instead of scrolling them horizontally, `false` by default |
@@ -198,7 +199,7 @@ const content = "The report is ready: [open the artifact](artifact:report-42).";
 
 - Renders real headings, lists, tables and blockquotes, so the structure reaches screen readers
 - While `streaming` the root has `aria-busy`; it has no live region of its own, so announce the end of an answer where the answer is listed, as `MessageList` does
-- External links open in a new tab with `rel="noopener noreferrer"`; `javascript:`, `data:`, `blob:` and `file:` links render as plain text
+- Links with an `http`, `https` or `mailto` scheme (in any letter case) open in a new tab with `rel="noopener noreferrer"`; relative links stay in the tab; `javascript:`, `data:`, `blob:` and `file:` links render as plain text
 - A link shows a 2px focus ring in the focus color. In the Modern look a link is underlined at rest, so it does not depend on color alone
 - A table that scrolls sideways is a focusable `region` named by `labels.table`; a table that fits stays out of the tab order
 - With `responsiveTables`, a stacked table is one vertical table per row with header cells, not a grid of divs
@@ -227,6 +228,7 @@ const content = "The report is ready: [open the artifact](artifact:report-42).";
 - Drive `content` from the real stream of the model, not from a timer
 - Create `highlighter` once; results are cached per code and language. Without it code stays plain
 - For your own link schemes such as `artifact:` set `linkSchemes` and `onLinkClick`, or wrap the chat in `MarkdownLinksProvider`
-- Translate `labels.table` when the product is not in English
+- Translate `labels.table` when the product is not in English; the default is `DEFAULT_MARKDOWN_LABELS`
+- Size or place the answer with `className` and `style` on the root; both stay on it while streaming
 - Do not wrap `Markdown` in a header, a status line or retry buttons of your own: `MessageList` renders the whole answer
 - Do not restyle the inner elements from outside. A look or a parent changes them through the `--ae-markdown-*` tokens
