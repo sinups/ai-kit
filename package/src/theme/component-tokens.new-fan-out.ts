@@ -74,6 +74,12 @@ export const NEW_FAN_OUT_COMPONENT_TOKENS = {
     description:
       'Space between the progress, the cost and the time in the header of a fan-out grid',
   },
+  'fan-out-grid-shine': {
+    component: 'FanOutGrid',
+    kind: 'color',
+    description:
+      'Color of the light that sweeps across a running cell, weaker in dark so the stripes do not glare',
+  },
   'fan-out-grid-queued-bg': {
     component: 'FanOutGrid',
     kind: 'color',

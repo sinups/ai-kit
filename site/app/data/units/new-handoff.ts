@@ -244,7 +244,7 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "handoff-trail": "clamp(660px, calc(1100px - (100vw - 1080px) * 40), 1100px)",
   "HandoffTrail/dropped": "830px",
-  "HandoffTrail/pipeline": "clamp(440px, calc(1020px - (100vw - 1080px) * 40), 1020px)",
+  "HandoffTrail/pipeline": "clamp(480px, calc(1050px - (100vw - 1080px) * 40), 1050px)",
   "HandoffTrail/narrow": "650px",
-  "HandoffTrail/states": "clamp(440px, calc(720px - (100vw - 1080px) * 40), 720px)",
+  "HandoffTrail/states": "clamp(480px, calc(720px - (100vw - 1080px) * 40), 720px)",
 };

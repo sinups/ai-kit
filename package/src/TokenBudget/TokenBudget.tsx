@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Box, Button, Divider, EmptyState, Paper, Skeleton, ThemeIcon } from '@mantine/core';
-import { useIsomorphicEffect, useUncontrolled } from '@mantine/hooks';
+import { useElementSize, useIsomorphicEffect, useMergedRef, useUncontrolled } from '@mantine/hooks';
 import { IconArrowRight, IconDatabase } from '@tabler/icons-react';
 import { ErrorMessage } from '../ErrorMessage/ErrorMessage';
 import { cx } from '../utils/cx';
@@ -117,6 +117,12 @@ export const TokenBudget = memo(function TokenBudget({
   const chartRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const [tipFit, setTipFit] = useState<TipFit | null>(null);
+  const { ref: chartSizeRef, width: chartWidth } = useElementSize<HTMLDivElement>();
+  const chartRefs = useMergedRef(chartRef, chartSizeRef);
+  const keysRef = useRef<HTMLDivElement>(null);
+  const { ref: keysSizeRef, width: keysWidth } = useElementSize<HTMLDivElement>();
+  const keysRefs = useMergedRef(keysRef, keysSizeRef);
+  const [wrappedKeys, setWrappedKeys] = useState(0);
   const tapWasPicked = useRef(false);
   const ready = !loading && !error && bars.length > 0;
 
@@ -154,7 +160,17 @@ export const TokenBudget = memo(function TokenBudget({
         ? prev
         : { id: active.id, ...next }
     );
-  }, [active?.id, activeIndex, bars.length, preferredSide]);
+  }, [active?.id, activeIndex, bars.length, preferredSide, chartWidth]);
+
+  useIsomorphicEffect(() => {
+    const keys = keysRef.current;
+    if (!keys) {
+      return;
+    }
+    const items = Array.from(keys.children) as HTMLElement[];
+    const firstTop = items.length > 0 ? items[0].offsetTop : 0;
+    setWrappedKeys(items.filter((item) => item.offsetTop > firstTop).length);
+  }, [keysWidth, layout.legend]);
 
   const pick = (index: number | null) => {
     const id = index === null ? null : (bars[index]?.id ?? null);
@@ -245,7 +261,7 @@ export const TokenBudget = memo(function TokenBudget({
 
   const renderChart = () => (
     <div
-      ref={chartRef}
+      ref={chartRefs}
       className={classes.chart}
       role="group"
       tabIndex={0}
@@ -337,27 +353,34 @@ export const TokenBudget = memo(function TokenBudget({
     </div>
   );
 
-  const renderLegend = () => (
-    <div className={classes.legend} aria-hidden>
-      {layout.legend.map((key) => (
-        <span
-          key={key.id}
-          className={classes.key}
-          data-tone={key.tone}
-          style={toneStyle(key.color)}
-          title={key.name}
-        >
-          <span className={classes.swatch} />
-          <span className={classes.keyName} dir="auto">
-            {key.name}
+  const renderLegend = () => {
+    const more = layout.moreModels + wrappedKeys;
+    return (
+      <div className={classes.legend} aria-hidden>
+        <div ref={keysRefs} className={classes.keys}>
+          {layout.legend.map((key) => (
+            <span
+              key={key.id}
+              className={classes.key}
+              data-tone={key.tone}
+              style={toneStyle(key.color)}
+              title={key.name}
+            >
+              <span className={classes.swatch} />
+              <span className={classes.keyName} dir="auto">
+                {key.name}
+              </span>
+            </span>
+          ))}
+        </div>
+        {more > 0 && (
+          <span className={classes.key} data-more>
+            {labels.moreModels(more)}
           </span>
-        </span>
-      ))}
-      {layout.moreModels > 0 && (
-        <span className={classes.key}>{labels.moreModels(layout.moreModels)}</span>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   const renderTop = () => (
     <div className={classes.top}>

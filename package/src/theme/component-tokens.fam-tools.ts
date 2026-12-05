@@ -148,6 +148,18 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height the nested list is held at while more than five tools stream in',
   },
+  'subagent-tool-chevron-rotate': {
+    component: 'SubagentTool',
+    kind: 'other',
+    description:
+      'Extra rotation of the header chevron while the sub-agent is closed; 0deg points it right, Modern sets 90deg so it points down',
+  },
+  'subagent-tool-chevron-open-rotate': {
+    component: 'SubagentTool',
+    kind: 'other',
+    description:
+      'Extra rotation of the header chevron while the sub-agent is open, added to the built-in 90deg turn; Modern sets 180deg so it points up',
+  },
   'generic-tool-icon-color': {
     component: 'GenericTool',
     kind: 'color',
@@ -361,6 +373,12 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'other',
     description:
       'Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up',
+  },
+  'bash-tool-status-mark-display': {
+    component: 'BashTool',
+    kind: 'other',
+    description:
+      'Display of the status mark (check, or warning on a non-zero exit code) at the right edge of a finished command card header; none hides it, Modern sets inline-flex',
   },
   'bash-tool-header-gap': {
     component: 'BashTool',
@@ -608,41 +626,17 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height of one row used to compute the height of a streaming list',
   },
-  'tool-row-base-content-grow': {
-    component: 'ToolRowBase',
-    kind: 'number',
-    description:
-      'Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge',
-  },
-  'tool-row-base-body-gap': {
-    component: 'ToolRowBase',
-    kind: 'length',
-    description:
-      'Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height',
-  },
-  'tool-row-base-body-offset': {
-    component: 'ToolRowBase',
-    kind: 'length',
-    description:
-      'Space above the opened body of an expandable tool row, inside the part that unfolds',
-  },
-  'tool-row-base-row-grow': {
-    component: 'ToolRowBase',
-    kind: 'number',
-    description:
-      'Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card',
-  },
-  'tool-row-base-chevron-rotate': {
-    component: 'ToolRowBase',
+  'tool-group-chevron-rotate': {
+    component: 'ToolGroup',
     kind: 'other',
     description:
-      'Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right',
+      'Extra rotation of the group header chevron while the group is closed; 0deg points it right, Modern sets 90deg so it points down',
   },
-  'tool-row-base-chevron-open-rotate': {
-    component: 'ToolRowBase',
+  'tool-group-chevron-open-rotate': {
+    component: 'ToolGroup',
     kind: 'other',
     description:
-      'Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn',
+      'Extra rotation of the group header chevron while the group is open, added to the built-in 90deg turn; Modern sets 180deg so it points up',
   },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
@@ -655,11 +649,9 @@ const TOOL_ROW_BASE_ROW = [
   'tool-row-base-padding-inline',
 ];
 
-const TOOL_ROW_BASE_TOGGLE = [
-  'tool-row-base-row-grow',
-  'tool-row-base-chevron-rotate',
-  'tool-row-base-chevron-open-rotate',
-];
+const TOOL_ROW_BASE_CHEVRON = ['tool-row-base-chevron-rotate', 'tool-row-base-chevron-open-rotate'];
+
+const TOOL_ROW_BASE_TOGGLE = ['tool-row-base-row-grow', ...TOOL_ROW_BASE_CHEVRON];
 
 export const FAM_TOOLS_TOKEN_FILES: AeComponentTokenFiles = {
   ElicitationForm: {
@@ -669,7 +661,7 @@ export const FAM_TOOLS_TOKEN_FILES: AeComponentTokenFiles = {
   SubagentTool: {
     prefix: 'subagent-tool-',
     files: ['tools/SubagentTool.module.css'],
-    shared: TOOL_ROW_BASE_CARD,
+    shared: [...TOOL_ROW_BASE_CARD, ...TOOL_ROW_BASE_CHEVRON],
   },
   GenericTool: {
     prefix: 'generic-tool-',
@@ -699,6 +691,6 @@ export const FAM_TOOLS_TOKEN_FILES: AeComponentTokenFiles = {
   ToolGroup: {
     prefix: 'tool-group-',
     files: ['tools/ToolGroup.module.css'],
-    shared: ['stream-rows', ...TOOL_ROW_BASE_CARD],
+    shared: ['stream-rows', ...TOOL_ROW_BASE_CARD, ...TOOL_ROW_BASE_CHEVRON],
   },
 };

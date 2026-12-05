@@ -130,7 +130,7 @@ Render one sub-agent call with the tools it ran. While it runs the row reads `Ru
 ### Motion
 
 - The label shimmers while the sub-agent runs; past five nested tools the open list is held at a fixed height and follows the newest call until the person scrolls it up, with a fade at the top
-- The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text
+- The list unfolds in 380 ms and the chevron turns in 360 ms on the kit easing – in Default from right to down, in Modern from down to up, like `SearchTool`, `McpTool` and `ToolCallCard`; with `prefers-reduced-motion` both switch instantly and the shimmer becomes plain text
 
 ### Responsive behavior
 

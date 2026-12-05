@@ -9,6 +9,7 @@ import { COMMAND_TOOL_TYPES, FILE_TOOL_TYPES, SEARCH_TOOL_TYPES } from './tool-k
 import { useChatLabels } from '../labels/chat-labels';
 import { parseMcpToolType, resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { useElapsed } from './use-elapsed';
+import { cx } from '../utils/cx';
 import classes from './ToolGroup.module.css';
 
 export interface ToolGroupLabels {
@@ -278,7 +279,7 @@ export const ToolGroup = memo(function ToolGroup({
           <span className={classes.elapsed}>{elapsedTimeDisplay}</span>
         ) : undefined
       }
-      className={className}
+      className={cx(classes.root, className)}
       style={style}
     >
       <div className={classes.body}>

@@ -58,6 +58,11 @@
   flex-shrink: 0;
 }
 
+.header .statusMark {
+  display: var(--ae-bash-tool-status-mark-display, none);
+  flex: none;
+}
+
 .body {
   margin: var(--ae-bash-tool-body-margin, 0);
   border-top: var(--ae-bash-tool-body-border-top, rem(1px) solid var(--ae-border));
@@ -124,8 +129,14 @@
   --ae-bash-tool-icon-color: var(--ae-fg-subtle);
   --ae-bash-tool-title-color: var(--ae-fg);
   --ae-bash-tool-title-weight: 500;
+  --ae-bash-tool-status-mark-display: inline-flex;
 
-  & .shimmer:where(:not(:global(.ae-look-modern .ae-look-default) *), :global(.ae-look-modern .ae-look-default .ae-look-modern) :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)) {
+  &
+    .shimmer:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
     color: var(--ae-fg-muted);
   }
 }

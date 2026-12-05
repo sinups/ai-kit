@@ -1129,6 +1129,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-row-base-chevron-hover-color` | color | ToolRowBase | no |  | Color of the chevron while the pointer is over an expandable tool row |
 | `tool-row-base-chevron-opacity` | number | ToolRowBase | no |  | Opacity of the chevron at rest; hover, keyboard focus and touch screens always show it |
 | `tool-row-base-label-hover-opacity` | number | ToolRowBase | no |  | Opacity of the label while the pointer is over an expandable tool row |
+| `tool-row-base-content-grow` | number | ToolRowBase | no |  | Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge |
+| `tool-row-base-body-gap` | length | ToolRowBase | no |  | Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height |
+| `tool-row-base-body-offset` | length | ToolRowBase | no |  | Space above the opened body of an expandable tool row, inside the part that unfolds |
+| `tool-row-base-row-grow` | number | ToolRowBase | no |  | Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card |
+| `tool-row-base-chevron-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right |
+| `tool-row-base-chevron-open-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn |
 | `tool-activity-font-size` | length | ToolActivity | no |  | Font size of the elapsed time and progress at the end of a tool row |
 | `tool-activity-color` | color | ToolActivity | no |  | Color of the elapsed time and progress at the end of a tool row |
 | `thinking-tool-inset` | length | ThinkingTool | no |  | Start padding of the opened steps, so the timeline sits under the mark of a padded row |
@@ -1377,6 +1383,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `fan-out-grid-panel-padding` | length | FanOutGrid | no |  | Padding of the panel that holds the cells and the legend |
 | `fan-out-grid-panel-padding-narrow` | length | FanOutGrid | no |  | Padding of the panel of a fan-out grid narrower than 520px |
 | `fan-out-grid-summary-gap` | length | FanOutGrid | no |  | Space between the progress, the cost and the time in the header of a fan-out grid |
+| `fan-out-grid-shine` | color | FanOutGrid | no |  | Color of the light that sweeps across a running cell, weaker in dark so the stripes do not glare |
 | `fan-out-grid-queued-bg` | color | FanOutGrid | no |  | Fill of a queued cell and its legend swatch in a fan-out grid |
 | `fan-out-grid-queued-edge` | color | FanOutGrid | no |  | Hairline edge of a queued cell and its legend swatch in a fan-out grid |
 | `fan-out-grid-running-bg` | color | FanOutGrid | no |  | Fill of a running cell and its legend swatch in a fan-out grid |
@@ -1413,6 +1420,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-loop-hover-shadow` | shadow | AgentLoop | no |  | Shadow of a step card or a loop count under the mouse or with its card open |
 | `agent-loop-arc-width` | length | AgentLoop | no |  | Stroke width of the arcs drawn for every way the run went back |
 | `agent-loop-arc-color` | color | AgentLoop | no |  | Colour of a way back the run never took and of the arrows between steps; keep it opaque, the arcs cross |
+| `agent-loop-never-color` | color | AgentLoop | no |  | Colour of the dashed arc of a way back the run never took; keep it opaque |
+| `agent-loop-tool-gap` | length | AgentLoop | no |  | Space between the tool tiles of a step; a negative value overlaps them, for tiles with a ring of their own |
 | `agent-loop-lane-gap` | length | AgentLoop | no |  | Vertical space between two nested arcs under the row of steps |
 | `agent-loop-count-height` | length | AgentLoop | no |  | Height of the count chip on an arc |
 | `agent-loop-count-radius` | length | AgentLoop | no |  | Corner radius of the count chip on an arc |
@@ -1443,6 +1452,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `handoff-trail-item-bg` | color | HandoffTrail | no |  | Fill of a context item that went along with a handoff |
 | `handoff-trail-lost-bg` | color | HandoffTrail | no |  | Fill of a context item that a handoff dropped |
 | `handoff-trail-lost-edge` | shadow | HandoffTrail | no |  | Inset edge drawn around a context item that a handoff dropped |
+| `handoff-trail-line-width` | length | HandoffTrail | no |  | Width of the lines and port rings that link an agent card to its handoff column |
+| `handoff-trail-foot-font-size` | length | HandoffTrail | no |  | Font size of the status word in the footer of a handoff card, the same as its dropped count |
+| `handoff-trail-lost-color` | color | HandoffTrail | no |  | Text color of an item that was dropped in a handoff |
 | `agent-fleet-branch-indent` | length | AgentFleet | no |  | Indent of the tree that opens under its card in a narrow fleet |
 | `agent-fleet-card-gap` | length | AgentFleet | no |  | Space between the lead agent cards of a fleet |
 | `agent-fleet-card-height` | length | AgentFleet | no |  | Height of a lead agent card, auto in Default so its lines set it |
@@ -1477,7 +1489,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-activity-chart-plot-narrow-padding` | length | ToolActivityChart | no |  | Padding of the dot field column in a container up to 400px wide |
 | `tool-activity-chart-plot-padding` | length | ToolActivityChart | no |  | Padding of the column that holds the dot field and the day labels |
 | `tool-activity-chart-plot-radius` | length | ToolActivityChart | no |  | Corner radius of the dot field column, which its focus ring follows |
-| `tool-activity-chart-color-1` | color | ToolActivityChart | no |  | Color of the first tool's dots and of every ninth tool after it |
+| `tool-activity-chart-color-1` | color | ToolActivityChart | no |  | Color of the first tool's dots and of every eighth tool after it: the ninth, the seventeenth |
 | `tool-activity-chart-color-2` | color | ToolActivityChart | no |  | Color of the second tool's dots |
 | `tool-activity-chart-color-3` | color | ToolActivityChart | no |  | Color of the third tool's dots |
 | `tool-activity-chart-color-4` | color | ToolActivityChart | no |  | Color of the fourth tool's dots |
@@ -2568,6 +2580,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `subagent-tool-list-padding` | length | SubagentTool | no |  | Padding around the list of nested tool rows of a sub-agent |
 | `subagent-tool-list-padding-stream` | length | SubagentTool | no |  | Padding around the nested tool rows while a long sub-agent run streams |
 | `subagent-tool-stream-max-height` | length | SubagentTool | no |  | Height the nested list is held at while more than five tools stream in |
+| `subagent-tool-chevron-rotate` | other | SubagentTool | no |  | Extra rotation of the header chevron while the sub-agent is closed; 0deg points it right, Modern sets 90deg so it points down |
+| `subagent-tool-chevron-open-rotate` | other | SubagentTool | no |  | Extra rotation of the header chevron while the sub-agent is open, added to the built-in 90deg turn; Modern sets 180deg so it points up |
 | `generic-tool-icon-color` | color | GenericTool | no |  | Color of the tool icon before the title of a generic tool row |
 | `generic-tool-look-icon-display` | other | GenericTool | no |  | Display of the look-only icon (`lookIcon`) of a row given no icon, none by default and flex in Modern |
 | `generic-tool-status-mark-display` | other | GenericTool | no |  | Display of the status mark at the end of a generic tool row, none by default and inline-flex in Modern |
@@ -2607,6 +2621,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mcp-tool-row-bg` | color | McpTool | no |  | Background of an MCP row, transparent by default and the tool surface in Modern |
 | `mcp-tool-row-shadow` | shadow | McpTool | no |  | Shadow of an MCP row, none by default and the card shadow in Modern |
 | `mcp-tool-row-interrupted-display` | other | McpTool | no |  | Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up |
+| `bash-tool-status-mark-display` | other | BashTool | no |  | Display of the status mark (check, or warning on a non-zero exit code) at the right edge of a finished command card header; none hides it, Modern sets inline-flex |
 | `bash-tool-header-gap` | length | BashTool | no |  | Gap between the terminal icon and the title in the command card header |
 | `bash-tool-icon-display` | other | BashTool | no |  | Display of the terminal icon before the title, none by default |
 | `bash-tool-icon-size` | length | BashTool | no |  | Size of the terminal icon before the title |
@@ -2654,12 +2669,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-group-list-padding` | length | ToolGroup | no |  | Padding around the rows of the group |
 | `tool-group-list-padding-stream` | length | ToolGroup | no |  | Padding around the rows while the group is a scrolling streaming list |
 | `tool-group-stream-row-height` | length | ToolGroup | no |  | Height of one row used to compute the height of a streaming list |
-| `tool-row-base-content-grow` | number | ToolRowBase | no |  | Flex grow of the label, detail and trailing content of a tool row; 1 pushes the trailing content to the right edge |
-| `tool-row-base-body-gap` | length | ToolRowBase | no |  | Space between the row and its collapsible body, kept even while the body is closed; Modern sets 0 so every row is the same height |
-| `tool-row-base-body-offset` | length | ToolRowBase | no |  | Space above the opened body of an expandable tool row, inside the part that unfolds |
-| `tool-row-base-row-grow` | number | ToolRowBase | no |  | Flex grow of the row inside the toggle of an expandable tool row; 1 lets the row and its chevron span the whole card |
-| `tool-row-base-chevron-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of a closed expandable tool row, added to the built-in turn; 0deg points it right |
-| `tool-row-base-chevron-open-rotate` | other | ToolRowBase | no |  | Extra rotation of the chevron of an open expandable tool row, added to the built-in 90deg turn |
+| `tool-group-chevron-rotate` | other | ToolGroup | no |  | Extra rotation of the group header chevron while the group is closed; 0deg points it right, Modern sets 90deg so it points down |
+| `tool-group-chevron-open-rotate` | other | ToolGroup | no |  | Extra rotation of the group header chevron while the group is open, added to the built-in 90deg turn; Modern sets 180deg so it points up |
 | `context-event-row-icon-color` | color | ContextEventRow | no |  | Color of the kind icon before the verb of a context event row |
 | `context-event-row-items-flow` | other | ContextEventRow | no |  | Flex flow of the expanded items of a context event row, a column or a wrapping row of chips |
 | `context-event-row-items-gap` | length | ContextEventRow | no |  | Space between the expanded items of a context event row |

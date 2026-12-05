@@ -51,7 +51,7 @@ export const DEFAULT_TOOL_ACTIVITY_CHART_LABELS: ToolActivityChartLabels = {
   today: 'Today',
   unit: (count) => (count === 1 ? 'call' : 'calls'),
   summary: (days, tools) =>
-    `${days} ${days === 1 ? 'day' : 'days'} · ${tools} ${tools === 1 ? 'tool' : 'tools'}`,
+    `${days}\u00a0${days === 1 ? 'day' : 'days'} · ${tools}\u00a0${tools === 1 ? 'tool' : 'tools'}`,
   day: (label) => `Day ${label}`,
   cell: (tool, day, calls) => `${tool}, ${day}: ${calls}`,
   chart: (title, total, days) =>

@@ -112,11 +112,28 @@ export const NEW_HANDOFF_COMPONENT_TOKENS = {
     kind: 'shadow',
     description: 'Inset edge drawn around a context item that a handoff dropped',
   },
+  'handoff-trail-line-width': {
+    component: 'HandoffTrail',
+    kind: 'length',
+    description: 'Width of the lines and port rings that link an agent card to its handoff column',
+  },
+  'handoff-trail-foot-font-size': {
+    component: 'HandoffTrail',
+    kind: 'length',
+    description:
+      'Font size of the status word in the footer of a handoff card, the same as its dropped count',
+  },
+  'handoff-trail-lost-color': {
+    component: 'HandoffTrail',
+    kind: 'color',
+    description: 'Text color of an item that was dropped in a handoff',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const NEW_HANDOFF_TOKEN_FILES: AeComponentTokenFiles = {
   HandoffTrail: {
     prefix: 'handoff-trail-',
     files: ['HandoffTrail/HandoffTrail.module.css', 'HandoffTrail/HandoffTrail.tsx'],
+    shared: ['status-badge-text-font-size-xs'],
   },
 };

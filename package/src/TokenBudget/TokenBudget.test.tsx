@@ -179,6 +179,21 @@ describe('TokenBudget', () => {
     expect(legend).toHaveTextContent('Opus 5.5GPT-5Gemini Pro+2 more');
   });
 
+  it('counts the keys that wrap past the legend line into the same count', () => {
+    const offsetTop = jest
+      .spyOn(HTMLElement.prototype, 'offsetTop', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return ['Gemini Pro', 'Haiku 5.5'].includes(this.title) ? 16 : 0;
+      });
+    try {
+      const { container } = render(<TokenBudget runs={RUNS} limit={250_000} models={MODELS} />);
+      const legend = container.querySelector('[class*="legend"]')!;
+      expect(legend).toHaveTextContent(/\+2 more$/);
+    } finally {
+      offsetTop.mockRestore();
+    }
+  });
+
   it('shows Open only with onOpen and formats every count', async () => {
     const onOpen = jest.fn();
     const { rerender } = render(<TokenBudget runs={RUNS} limit={250_000} />);

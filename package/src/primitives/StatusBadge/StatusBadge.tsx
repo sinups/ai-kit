@@ -20,6 +20,8 @@ export interface StatusBadgeProps extends Omit<
   withIcon?: boolean;
   /** Sign of the `dot` variant: `dot` a colored dot, `icon` the status icon in the same color; `pending` and `running` keep their loader, `dot` by default */
   signShape?: 'dot' | 'icon';
+  /** Draws a still dot instead of the loader for `pending` and `running`, `false` by default */
+  staticSign?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -56,6 +58,7 @@ export const StatusBadge = memo(function StatusBadge({
   size = 'sm',
   withIcon = true,
   signShape = 'dot',
+  staticSign = false,
   className,
   style,
   title,
@@ -68,6 +71,7 @@ export const StatusBadge = memo(function StatusBadge({
   const text = label ?? meta.label;
   const iconSize = ICON_SIZE[size];
   const withDot = meta.mark === 'live' || meta.mark === 'dot';
+  const still = withIcon && staticSign && meta.loading;
   const measureCut = (event: React.PointerEvent<HTMLDivElement>) => {
     const label = event.currentTarget.querySelector<HTMLElement>('[data-label]');
     setCut(!!label && label.scrollWidth > label.clientWidth);
@@ -76,7 +80,7 @@ export const StatusBadge = memo(function StatusBadge({
   const shownTitle = title ?? (cut ? text : undefined);
 
   if (variant === 'dot') {
-    const spins = withIcon && meta.loading;
+    const spins = withIcon && meta.loading && !still;
     const iconSign = withIcon && signShape === 'icon' && !meta.loading;
     return (
       <Group
@@ -100,7 +104,7 @@ export const StatusBadge = memo(function StatusBadge({
               component="span"
               className={classes.dot}
               data-keep={!spins || undefined}
-              data-live={(withIcon && meta.mark === 'live') || undefined}
+              data-live={(withIcon && !still && meta.mark === 'live') || undefined}
             />
           )}
           {spins && <StatusGlyph meta={meta} size={iconSize} />}
@@ -128,9 +132,11 @@ export const StatusBadge = memo(function StatusBadge({
       data-status={status}
       data-tone={meta.tone}
       data-size={size}
-      data-sign={withIcon ? meta.mark : undefined}
+      data-sign={withIcon ? (still ? 'dot' : meta.mark) : undefined}
       leftSection={
-        withIcon ? (
+        still ? (
+          <Box component="span" className={classes.dot} data-keep aria-hidden />
+        ) : withIcon ? (
           <>
             {withDot && (
               <Box

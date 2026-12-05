@@ -29,7 +29,8 @@ export const NEW_TOOL_ACTIVITY_COMPONENT_TOKENS = {
   'tool-activity-chart-color-1': {
     component: 'ToolActivityChart',
     kind: 'color',
-    description: "Color of the first tool's dots and of every ninth tool after it",
+    description:
+      "Color of the first tool's dots and of every eighth tool after it: the ninth, the seventeenth",
   },
   'tool-activity-chart-color-2': {
     component: 'ToolActivityChart',

@@ -165,7 +165,7 @@ const [filter, setFilter] = useState<FanOutTaskStatus | null>("failed");
 
 ### Keyboard
 
-- Tab: Moves into the grid (one stop), then to the legend keys and Retry failed
+- Tab: Moves into the grid (one stop) on the pinned or the first cell and shows its details, then to the legend keys and Retry failed
 - ArrowLeft / ArrowRight: Moves to the previous or the next cell and shows its details
 - ArrowUp / ArrowDown: Moves a row up or down
 - Home / End: Jumps to the first or the last cell

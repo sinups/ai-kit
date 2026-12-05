@@ -2,6 +2,7 @@
   --token-budget-over: var(--ae-token-budget-over-color, var(--ae-warning));
   --token-budget-over-text: var(--ae-token-budget-over-text, var(--ae-warning));
   --token-budget-axis: rem(32px);
+  --token-budget-chart-height: var(--ae-token-budget-chart-height, rem(56px));
   --token-budget-bar-width: min(
     var(--ae-token-budget-bar-width, rem(5px)),
     calc(60% / var(--token-budget-n, 1))
@@ -177,7 +178,7 @@
 .chart {
   position: relative;
   display: grid;
-  height: var(--ae-token-budget-chart-height, rem(56px));
+  height: var(--token-budget-chart-height);
   padding-inline-start: var(--token-budget-axis);
   border-radius: var(--ae-row-radius);
   outline: none;
@@ -191,7 +192,7 @@
 .axis {
   position: absolute;
   inset-inline-start: 0;
-  bottom: calc(var(--token-budget-h, 0) * 100%);
+  bottom: 0;
   width: calc(var(--token-budget-axis) - rem(6px));
   overflow: hidden;
   font-size: var(--ae-font-size-2xs);
@@ -200,8 +201,8 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--ae-token-budget-axis-color, var(--ae-fg-muted));
-  transform: translateY(50%);
-  transition: bottom 320ms var(--ae-ease);
+  transform: translateY(calc(50% - var(--token-budget-h, 0) * var(--token-budget-chart-height)));
+  transition: transform 320ms var(--ae-ease);
 
   &[data-limit] {
     color: var(--token-budget-over-text);
@@ -231,15 +232,22 @@
 
 .limit {
   position: absolute;
-  inset-inline: 0;
-  bottom: calc(var(--token-budget-h) * 100%);
-  height: rem(1px);
-  background-color: color-mix(
-    in srgb,
-    var(--token-budget-over) var(--ae-token-budget-limit-alpha, 60%),
-    transparent
-  );
-  transition: bottom 320ms var(--ae-ease);
+  inset: 0;
+  transform: translateY(calc(var(--token-budget-h) * -100%));
+  transition: transform 320ms var(--ae-ease);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: rem(1px);
+    background-color: color-mix(
+      in srgb,
+      var(--token-budget-over) var(--ae-token-budget-limit-alpha, 60%),
+      transparent
+    );
+  }
 }
 
 .root [data-tone='1'] {
@@ -255,11 +263,14 @@
 }
 
 .root [data-tone='4'] {
-  --token-budget-color: var(--ae-token-budget-color-4, var(--ae-chart-2));
+  --token-budget-color: var(
+    --ae-token-budget-color-4,
+    light-dark(var(--mantine-color-pink-6), var(--mantine-color-pink-4))
+  );
 }
 
 .root [data-tone='5'] {
-  --token-budget-color: var(--ae-token-budget-color-5, var(--ae-chart-1));
+  --token-budget-color: var(--ae-token-budget-color-5, var(--ae-chart-2));
 }
 
 .root [data-tone='unknown'] {
@@ -405,12 +416,22 @@
 }
 
 .legend {
+  --token-budget-key-gap: var(--ae-space-lg);
+
   display: flex;
+  gap: var(--token-budget-key-gap);
+  min-width: 0;
+  padding-inline-start: var(--token-budget-axis);
+}
+
+.keys {
+  display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  column-gap: var(--ae-space-lg);
+  column-gap: var(--token-budget-key-gap);
+  min-width: 0;
   height: var(--ae-line-height-xs);
   overflow: hidden;
-  padding-inline-start: var(--token-budget-axis);
 }
 
 .key {
@@ -423,6 +444,10 @@
   line-height: var(--ae-line-height-xs);
   white-space: nowrap;
   color: var(--ae-fg-muted);
+}
+
+.key[data-more] {
+  flex: none;
 }
 
 .keyName {
@@ -444,7 +469,7 @@
 }
 
 .root .skeletonChart {
-  height: var(--ae-token-budget-chart-height, rem(56px));
+  height: var(--token-budget-chart-height);
 }
 
 .root .skeletonLegend {
@@ -472,7 +497,7 @@
   }
 
   .legend {
-    column-gap: var(--ae-space-md);
+    --token-budget-key-gap: rem(10px);
   }
 }
 
@@ -493,7 +518,7 @@
   .bar,
   .swatch,
   .tipDot,
-  .limit {
+  .limit::after {
     forced-color-adjust: none;
   }
 

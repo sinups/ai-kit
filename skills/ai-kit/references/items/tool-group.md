@@ -162,7 +162,7 @@ Summarize a task or sub-agent run as one row: the label, a count of what ran (`1
 - While the group runs, nested tools appear one at a time, 450 ms apart, and the list keeps the newest row in view
 - Past four rows the streaming list is held at `maxVisibleTools` rows high with a fade at the top, so the transcript below doesn't move
 - The group opens on its own when it starts running, unless `defaultOpen` is `false` or someone toggled it, and folds back to one line when it finishes
-- The list unfolds in 380 ms and the chevron turns on the kit easing; with `prefers-reduced-motion` both switch instantly and the label shimmer becomes plain text
+- The list unfolds in 380 ms and the chevron turns in 360 ms on the kit easing – in Default from right to down, in Modern from down to up, like `SearchTool`, `McpTool` and `ToolCallCard`; with `prefers-reduced-motion` both switch instantly and the label shimmer becomes plain text
 
 ### Responsive behavior
 
