@@ -1336,6 +1336,64 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `issue-stack-tile-icon-size` | length | IssueStack | no |  | Size of the glyph of the kind of work on its tile |
 | `issue-stack-tile-radius` | length | IssueStack | no |  | Corner radius of the tile of the kind of work |
 | `issue-stack-tile-size` | length | IssueStack | no |  | Size of the tile of the kind of work in the head of an issue card |
+| `draft-review-max-width` | length | DraftReviewCard | no |  | Widest a draft card grows; none fills its container |
+| `draft-review-header-padding` | other | DraftReviewCard | no |  | Padding of the header with the title, tag, value and subtitle |
+| `draft-review-title-font-size` | length | DraftReviewCard | no |  | Text size of the title and the value in the header |
+| `draft-review-title-line-height` | length | DraftReviewCard | no |  | Line height of the title and the value in the header |
+| `draft-review-body-bg` | color | DraftReviewCard | no |  | Fill behind the recipient row, the text and the receipt |
+| `draft-review-meta-padding` | other | DraftReviewCard | no |  | Padding of the row with the recipient and the attachment |
+| `draft-review-meta-gap` | length | DraftReviewCard | no |  | Gap between the recipient and the attachment in their row |
+| `draft-review-recipient-padding` | other | DraftReviewCard | no |  | Padding of the recipient button |
+| `draft-review-recipient-gap` | length | DraftReviewCard | no |  | Gap between the name, the address and the chevron in the recipient button |
+| `draft-review-file-gap` | length | DraftReviewCard | no |  | Gap between the clip, the file name and the remove button |
+| `draft-review-icon-size` | length | DraftReviewCard | no |  | Size of the chevron, the clip and the plus in the recipient row |
+| `draft-review-recipient-shadow` | shadow | DraftReviewCard | no |  | Ring of the recipient button |
+| `draft-review-menu-width` | length | DraftReviewCard | no |  | Width of the list of recipients |
+| `draft-review-check-color` | color | DraftReviewCard | no |  | Check next to the picked recipient in the list |
+| `draft-review-avatar-size` | length | DraftReviewCard | no |  | Size of the photo or initials in the list of recipients |
+| `draft-review-avatar-radius` | length | DraftReviewCard | no |  | Corner radius of the photo or initials in the list of recipients |
+| `draft-review-avatar-bg` | color | DraftReviewCard | no |  | Fill behind the initials in the list of recipients |
+| `draft-review-avatar-color` | color | DraftReviewCard | no |  | Colour of the initials; keep it at 4.5:1 on the avatar fill |
+| `draft-review-body-padding` | other | DraftReviewCard | no |  | Padding around the text of the draft |
+| `draft-review-link-color` | color | DraftReviewCard | no |  | Colour of the link after the text; keep it at 4.5:1 on the card |
+| `draft-review-link-decoration` | other | DraftReviewCard | no |  | Underline of the link after the text at rest, for example underline or none |
+| `draft-review-editor-bg` | color | DraftReviewCard | no |  | Fill of the field the text turns into while it is edited |
+| `draft-review-editor-shadow` | shadow | DraftReviewCard | no |  | Ring of the edit field |
+| `draft-review-editor-shadow-focus` | shadow | DraftReviewCard | no |  | Ring of the edit field while it has focus |
+| `draft-review-tune-padding` | other | DraftReviewCard | no |  | Padding of the row with the tones, the edit button and the shortcut hint |
+| `draft-review-receipt-padding` | other | DraftReviewCard | no |  | Padding of the one-line receipt after Send or Discard |
+| `draft-review-footer-height` | length | DraftReviewCard | no |  | Least height of the footer, so it keeps its size when the buttons leave after Send or Discard |
+| `draft-review-footer-padding` | other | DraftReviewCard | no |  | Padding of the footer with the author, the status and the buttons |
+| `recommendation-card-max-width` | length | RecommendationCard | no |  | Widest a recommendation card grows; none fills its container |
+| `recommendation-card-header-height` | length | RecommendationCard | no |  | Height of the header button with the icon, title and chevron |
+| `recommendation-card-header-padding` | other | RecommendationCard | no |  | Padding of the header button |
+| `recommendation-card-icon-color` | color | RecommendationCard | no |  | Colour of the icon before the title |
+| `recommendation-card-icon-fill` | color | RecommendationCard | no |  | Fill of the default sparkle: none draws it outlined, currentColor solid; icons passed through `icon` keep their own |
+| `recommendation-card-head-rule-display` | other | RecommendationCard | no |  | Display of the line under the header: block draws it, none drops it |
+| `recommendation-card-body-bg` | color | RecommendationCard | no |  | Fill behind the reason between the header and the footer |
+| `recommendation-card-body-padding` | other | RecommendationCard | no |  | Padding around the reason |
+| `recommendation-card-footer-padding` | other | RecommendationCard | no |  | Padding of the footer with the signal and the actions |
+| `recommendation-card-signal-color` | color | RecommendationCard | no |  | Filled bars of the signal in the footer; the Modern look uses the track, so the word carries the level |
+| `recommendation-card-signal-track` | color | RecommendationCard | no |  | Empty bars of the signal |
+| `recommendation-card-accepted-bg` | color | RecommendationCard | no |  | Fill of the accepted status in the footer; keep the success text at 4.5:1 on it |
+| `recommendation-card-accepted-padding` | other | RecommendationCard | no |  | Padding of the accepted status in the footer |
+| `recommendation-card-menu-width` | length | RecommendationCard | no |  | Width of the list of alternatives |
+| `recommendation-card-option-selected-bg` | color | RecommendationCard | no |  | Fill of the picked option in the list of alternatives |
+| `recommendation-card-option-selected-shadow` | shadow | RecommendationCard | no |  | Ring of the picked option in the list of alternatives |
+| `recommendation-card-check-display` | other | RecommendationCard | no |  | Display of the check before the picked option: inline-flex shows it, none leaves the fill and ring alone |
+| `recommendation-card-tag-bg` | color | RecommendationCard | no |  | Fill of the Recommended tag in the list of alternatives |
+| `recommendation-card-tag-color` | color | RecommendationCard | no |  | Text of the Recommended tag; keep it at 4.5:1 on the tag fill |
+| `recommendation-card-pill-height` | length | RecommendationCard | no |  | Height of the Alternative tag next to the title |
+| `recommendation-card-pill-font-size` | length | RecommendationCard | no |  | Text size of the Alternative tag next to the title |
+| `recommendation-card-pill-bg` | color | RecommendationCard | no |  | Fill of the Alternative tag next to the title |
+| `recommendation-card-pill-color` | color | RecommendationCard | no |  | Text of the Alternative tag; keep it at 4.5:1 on the tag fill in both schemes |
+| `recommendation-card-option-height` | length | RecommendationCard | no |  | Height of an option in the list of alternatives; touch screens keep 40px |
+| `recommendation-card-option-padding` | other | RecommendationCard | no |  | Padding of an option in the list of alternatives |
+| `recommendation-card-option-font-size` | length | RecommendationCard | no |  | Text size of an option in the list of alternatives |
+| `recommendation-card-option-line-height` | length | RecommendationCard | no |  | Line height of an option in the list of alternatives |
+| `recommendation-card-option-signal-color` | color | RecommendationCard | no |  | Filled signal bars of an option in the list of alternatives |
+| `recommendation-card-option-signal-strong` | color | RecommendationCard | no |  | Filled signal bars of an option with a strong signal (3) |
+| `recommendation-card-option-signal-weak` | color | RecommendationCard | no |  | Filled signal bars of an option with a weak or medium signal (1, 2) |
 | `fan-out-grid-cell-gap` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid |
 | `fan-out-grid-cell-gap-narrow` | length | FanOutGrid | no |  | Space between the cells of a fan-out grid narrower than 520px |
 | `fan-out-grid-cell-radius` | length | FanOutGrid | no |  | Corner radius of a cell of a fan-out grid; the legend swatches follow it |

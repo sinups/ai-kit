@@ -35,6 +35,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | FeedbackForm | `feedback-form` | FeedbackForm collects reasons and a comment for a thumbs down on an AI answer and shows a thank-you note after sending. |
 | RewindDialog | `rewind-dialog` | RewindDialog returns an agent conversation to an earlier user message and can also restore code changes. |
 | PlanApproval | `plan-approval` | PlanApproval lets the user review an agent plan and approve it, approve with edits or reject with feedback. |
+| DraftReviewCard | `draft-review-card` | Use DraftReviewCard when an agent has written something that goes out to people – an email, a chat reply, a ticket comment – and a person approves it first. |
 | CommandChip | `command-chip` | CommandChip renders a slash command invocation as a badge with its arguments and a description tooltip. |
 | ToolResultNotice | `tool-result-notice` | ToolResultNotice leaves a compact, expandable trace of a rejected, cancelled, failed or interrupted tool call. |
 | MemoryNotice | `memory-notice` | MemoryNotice tells the user the agent saved something to memory, with the saved text, open and undo actions. |
@@ -94,6 +95,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | --- | --- | --- |
 | InputBar | `input-bar` | InputBar is the agent composer: multiline input, file attachments, suggestions, send/stop controls, and slot overrides. Hook it up to the Vercel AI SDK in one line. |
 | Suggestions | `suggestions` | Suggestions renders quick-action chips above the InputBar so users can kick off common agent flows like Write, Plan, Code, or Learn with one tap. |
+| RecommendationCard | `recommendation-card` | Use RecommendationCard when the app or an agent has one best next step and wants the person to take it with one click – with a way out. |
 | PromptLibrary | `prompt-library` | Use PromptLibrary where people reuse the same prompts with a few words changed. |
 | ModelPicker | `model-picker` | ModelPicker is a standalone dropdown for switching between LLM models (Llama, Qwen, Mistral, or your own). Drop it into InputBar via leftActions, a header, or a settings sheet. |
 | ModeSelector | `mode-selector` | ModeSelector is a standalone toggle for agent modes (Agent, Plan, or your own set). Composable into InputBar via leftActions or used anywhere else. |
