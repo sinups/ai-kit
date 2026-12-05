@@ -233,9 +233,9 @@
   --ae-settings-layout-eyebrow-letter-spacing: var(--ae-eyebrow-letter-spacing);
   --ae-settings-layout-eyebrow-transform: var(--ae-eyebrow-transform);
   --ae-settings-layout-eyebrow-color: var(--ae-eyebrow-color, var(--ae-fg-muted));
-  --ae-settings-layout-section-title-font-size: rem(15px);
+  --ae-settings-layout-section-title-font-size: var(--ae-font-size-sm);
   --ae-settings-layout-section-title-font-weight: 500;
-  --ae-settings-layout-section-title-line-height: rem(24px);
+  --ae-settings-layout-section-title-line-height: var(--ae-line-height-sm);
   --ae-settings-layout-lone-section-title-font-size: rem(15px);
   --ae-settings-layout-lone-section-title-line-height: rem(24px);
   --ae-settings-layout-section-title-color: var(--ae-fg);

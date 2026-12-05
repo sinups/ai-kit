@@ -144,7 +144,7 @@ export const guides: UnitGuides = {
       "Measures its own width: from `breakpoint` (720 px) the navigation sits beside the content, below it becomes a picker above the content",
       "It stays hidden until the first measurement, so the layout doesn't jump",
       "`SettingRow` puts the control beside the label from 480 px of row width and under it when narrower; on touch the theme makes controls 40 px tall",
-      "Modern: the title and the navigation group labels become uppercase eyebrows, every section heading is a 15/24 medium block title above 13 px row labels, every section after the first starts 24 px lower so its heading reads as a new group (the gap sees `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap), and the description sits right under each row label; Default keeps its sizes",
+      "Modern: the title and the navigation group labels become uppercase eyebrows, a section that stands alone is a 15/24 medium block title, while sections that share a page are labels of their group of rows at 13/20 medium, so a page has one heading, every section after the first starts 24 px lower so its heading reads as a new group (the gap sees `SettingsSection` elements only as direct siblings: a section wrapped in its own `div` gets no extra gap), and the description sits right under each row label; Default keeps its sizes",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -287,7 +287,7 @@ export const changelog: UnitChangelog = {
     {
       name: "SettingsLayout",
       description:
-        "Modern: the title and navigation group labels are eyebrows, section headings are 15/24 medium block titles, sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal title is 15/22 and its header line a 0.5px hairline. SettingsModal names its close button (`closeLabel`, `Close settings` by default) in both looks",
+        "Modern: the title and navigation group labels are eyebrows, a lone section heading is a 15/24 medium block title and sections that share a page are 13/20 medium group labels, sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal title is 15/22 and its header line a 0.5px hairline. SettingsModal names its close button (`closeLabel`, `Close settings` by default) in both looks",
     },
     {
       name: "KeyValueEditor",
@@ -325,5 +325,10 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "KeyValueEditor/states": "680px",
+  "key-value-editor": "620px",
+  "KeyValueEditor/headers": "560px",
+  "SettingsLayout/rows": "560px",
+  "SchemaView/narrow": "820px",
   "schema-values": "720px",
+  "SchemaValues/narrow": "1120px",
 };
