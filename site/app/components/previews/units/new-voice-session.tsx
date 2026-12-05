@@ -317,6 +317,7 @@ function LiveCall({
         },
         {
           title: "Latency budget",
+          exclusive: true,
           items: [600, 800, 1000].map((value) => ({
             id: `budget-${value}`,
             label: `${value.toLocaleString("en-US")} ms`,

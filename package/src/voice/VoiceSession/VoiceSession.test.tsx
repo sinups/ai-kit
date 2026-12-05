@@ -178,11 +178,29 @@ describe('voice/VoiceSession', () => {
     expect(screen.queryByText('Interrupted')).not.toBeInTheDocument();
   });
 
+  it('anchors a finished line at its start, a line being said at its words, a cut line at its end', () => {
+    const { container, rerender } = renderSession();
+    const anchors = () =>
+      [...container.querySelectorAll('[data-anchor]')].map((el) => el.getAttribute('data-anchor'));
+    expect(anchors()).toEqual(['start', 'said']);
+    rerender(
+      <VoiceSession
+        agent={AGENT}
+        person={PERSON}
+        status="listening"
+        turns={[...TURNS.slice(0, 3), { ...TURNS[3], interrupted: true }]}
+      />
+    );
+    expect(anchors()).toEqual(['start', 'end']);
+  });
+
   it('shows a connection error with retry', async () => {
     const user = userEvent.setup({ delay: null });
     const onRetry = jest.fn();
     renderSession({ error: 'Connection lost', onRetry });
     expect(screen.getByText('Connection lost')).toBeInTheDocument();
+    expect(screen.getByText('Disconnected')).toBeInTheDocument();
+    expect(screen.queryByText('Speaking')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /retry/i }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -197,14 +215,35 @@ describe('voice/VoiceSession', () => {
           title: 'Call',
           items: [
             { id: 'transcript', label: 'Show transcript', checked: true, onSelect: onTranscript },
+            { id: 'record', label: 'Record call', checked: false },
+          ],
+        },
+        {
+          title: 'Latency budget',
+          exclusive: true,
+          items: [
+            { id: 'b600', label: '600 ms', checked: false },
+            { id: 'b800', label: '800 ms', checked: true },
           ],
         },
         { items: [{ id: 'copy', label: 'Copy transcript', onSelect: onCopy }] },
       ],
     });
     await user.click(screen.getByRole('button', { name: 'Call settings' }));
-    const check = await screen.findByRole('menuitem', { name: /Show transcript/ });
-    expect(check).toHaveTextContent('Show transcript, on');
+    const check = await screen.findByRole('menuitemcheckbox', { name: 'Show transcript' });
+    expect(check).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Record call' })).toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
+    expect(screen.getByRole('menuitemradio', { name: '800 ms' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    expect(screen.getByRole('menuitemradio', { name: '600 ms' })).toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
     await user.click(check);
     expect(onTranscript).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('menuitem', { name: 'Copy transcript' })).toBeInTheDocument();
