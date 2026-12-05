@@ -171,16 +171,23 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Height of the Cancel and Save buttons of the inline message editor',
   },
-  'edit-message-composer-hint-height': {
+  'edit-message-composer-container-type': {
     component: 'EditMessageComposer',
-    kind: 'length',
+    kind: 'other',
     description:
-      'Height of the key hint row of the edit composer; keys that do not fit on it are hidden whole',
+      'Container type of the edit composer; `inline-size` lets the key hint hide in a composer of 400px or less',
   },
-  'edit-message-composer-hint-gap': {
+  'edit-message-composer-hint-text-display': {
     component: 'EditMessageComposer',
-    kind: 'length',
-    description: 'Gap between the key combinations of the edit composer hint',
+    kind: 'other',
+    description:
+      'Display of the sentence hint of the edit composer, `block` by default, `none` hides it',
+  },
+  'edit-message-composer-hint-keys-display': {
+    component: 'EditMessageComposer',
+    kind: 'other',
+    description:
+      'Display of the single key hint of the edit composer (Enter key, then `labels.hintSend`), `none` by default, `flex` shows it',
   },
   'feedback-form-reason-height': {
     component: 'FeedbackForm',
@@ -286,6 +293,12 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     component: 'RewindDialog',
     kind: 'color',
     description: 'Color of the close button of the rewind dialog',
+  },
+  'rewind-dialog-close-display': {
+    component: 'RewindDialog',
+    kind: 'other',
+    description:
+      'Display of the close button of the rewind dialog, `inline-flex` by default, `none` hides it and leaves Cancel and Escape',
   },
   'rewind-dialog-body-padding': {
     component: 'RewindDialog',

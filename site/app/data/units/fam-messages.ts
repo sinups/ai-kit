@@ -23,7 +23,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set. The footer hint shows the three keys as separate combinations – Send ↵, New line ⇧↵, Cancel Esc – through `ShortcutHint`; a combination that does not fit is hidden whole instead of being cut, and screen readers hear `labels.hint` as one sentence. Passing your own `labels.hint` shows it as plain text instead, so an old translation keeps working; translate `hintSend`, `hintNewLine` and `hintCancel` to keep the keys. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons, and each combination is one key chip; on touch screens the key hint is hidden, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
+          "Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter adds a line and Escape cancels; the composer stays open with a loader until `onSubmit` settles. `MessageList` renders it automatically when `messageActions.onEdit` is set and passes its `labels.editMessage` to it. The footer hint is quiet. In the Default look it is the sentence `labels.hint` in small dimmed text, cut with an ellipsis when the row is short. In the Modern look it is one combination, the Enter key followed by `labels.hintSend` (\"to send\"), and it is hidden in a composer of 400px or less. Screen readers hear `labels.hint` in both looks, so translate `hint` and `hintSend` together. In the Modern look the editor is a card with the kit card shadow, 10px corners and 28px buttons. On touch screens the hint is hidden but keeps its place, because there is no keyboard to press. A failed `onSubmit` keeps the text and shows the error inside the composer.",
       },
       {
         type: "example",
@@ -106,7 +106,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, a quiet close button with a 16px cross in the muted text color and tighter padding. The close button, Escape and Cancel close the dialog; while an action is in progress the dialog cannot be closed. On touch screens the close button keeps the kit's 40px touch area around its 28px box.",
+          "Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, no close button and tighter padding, and on touch screens it opens as a bottom sheet. In the Default look the close button, Escape and Cancel close the dialog; in the Modern look Escape, Cancel and a click outside do. While an action is in progress the dialog cannot be closed. On touch screens the Default close button keeps the kit's 40px touch area around its 28px box.",
       },
       {
         type: "example",
@@ -197,9 +197,11 @@ export function Example() {
       },
       {
         type: "example",
-        title: "Opened",
+        title: "Opened, removed, undo failed",
         previewId: "MemoryNotice/opened",
-        code: `<MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} defaultExpanded />`,
+        code: `<MemoryNotice content={memory} target="AGENTS.md" onOpen={open} onUndo={undo} defaultExpanded />
+<MemoryNotice content="Prefers answers in Russian" onUndo={undo} />
+<MemoryNotice content={rule} target="AGENTS.md" onUndo={undoThatFails} />`,
       },
     ],
   },
@@ -283,15 +285,15 @@ export const guides: UnitGuides = {
   EditMessageComposer: {
     accessibility: [
       "The textarea is named by `labels.input`",
-      "The key hint is a `note` named by `labels.hint`, so screen readers hear one sentence instead of the key caps; a custom `labels.hint` is shown as plain text",
+      "In the Modern look the key hint is a `note` named by `labels.hint`, so screen readers hear the full sentence instead of the key cap; in the Default look the same sentence is plain text",
       "While sending, the textarea is read-only and Cancel is disabled",
       "A failed send shows an error alert inside the composer",
-      "Hint text and key caps keep at least 4.5:1 contrast in both looks, light and dark",
+      "The hint text and the key cap keep at least 4.5:1 contrast in both looks, light and dark",
     ],
     responsive: [
-      "The textarea grows up to `maxRows` (10 by default); in a narrow composer the key combinations drop from the end, Cancel Esc first, and none is ever cut in the middle",
+      "The textarea grows up to `maxRows` (10 by default). In the Default look a long hint is cut with an ellipsis; in the Modern look the key hint is hidden in a composer of 400px or less",
       "`withHint={false}` drops the hint entirely; on touch screens the hint is hidden but keeps its place",
-      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons; a key combination is one 20px chip in the interface font, the hint row is 28px",
+      "In the Modern look the editor is a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons; the hint is one Enter key chip followed by \"to send\" in the muted text color",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -389,7 +391,7 @@ export const changelog: UnitChangelog = {
     {
       name: "EditMessageComposer",
       description:
-        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible. In both looks the key hint is now Send ↵, New line ⇧↵ and Cancel Esc in key caps instead of one sentence that was cut off at the usual widths; a combination that does not fit is hidden whole. New labels `hintSend`, `hintNewLine`, `hintCancel`; a custom `labels.hint` still renders as plain text",
+        "Modern look: a card on the card shadow with the tool radius, 10px × 12px padding and 28px buttons. In both looks the key hint is hidden on touch screens, and in forced colors the border stays visible. In the Modern look the footer hint is one quiet combination, the Enter key and `labels.hintSend` (new label, \"to send\"), hidden in a composer of 400px or less; the Default look keeps its sentence hint",
     },
     {
       name: "FeedbackForm",
@@ -409,7 +411,7 @@ export const changelog: UnitChangelog = {
     {
       name: "MemoryNotice",
       description:
-        "Modern look: the title is in the primary text color, the icon in the idle icon color, and the saved text unfolds over 380 ms on the kit curve together with the 360 ms 16px chevron, fading in over 260 ms after an 80 ms pause. New `expanded` and `onExpandedChange` props control the notice. In both looks a row narrower than 280px hides the preview instead of cutting the title, the row is at least 40px high on touch screens, and the folded text is hidden from screen readers and keyboard focus",
+        "Modern look: the title is in the primary text color, the icon in the idle icon color, and the saved text unfolds over 380 ms on the kit curve together with the 360 ms chevron, fading in over 260 ms after an 80 ms pause. New `expanded` and `onExpandedChange` props control the notice. In both looks a row narrower than 280px hides the preview instead of cutting the title, the row is at least 40px high on touch screens, and the folded text is hidden from screen readers and keyboard focus",
     },
     {
       name: "MediaPart",
@@ -442,7 +444,7 @@ export const heights: UnitHeights = {
   "MediaPart/shared-images": "720px",
   "MediaPart/players": "620px",
   "FeedbackForm/states": "520px",
-  "ToolResultNotice/opened": "440px",
-  "MemoryNotice/opened": "440px",
+  "ToolResultNotice/opened": "400px",
+  "MemoryNotice/opened": "420px",
   "CommandChip/in-message": "300px",
 };

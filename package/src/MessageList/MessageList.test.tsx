@@ -164,7 +164,9 @@ describe('MessageList/MessageList', () => {
       ...messages,
     ];
     render(<MessageList messages={compacted} status="ready" />);
-    expect(screen.getByText(wholeText('History summarized\u00a0· 90k → 4k tokens'))).toBeInTheDocument();
+    expect(
+      screen.getByText(wholeText('History summarized\u00a0· 90k → 4k tokens'))
+    ).toBeInTheDocument();
     expect(screen.queryByText('hidden system prompt')).not.toBeInTheDocument();
   });
   it('keeps the copy button reachable from the keyboard', () => {
@@ -213,6 +215,21 @@ describe('MessageList/MessageList', () => {
       expect(screen.queryByRole('textbox', { name: 'Edit message' })).not.toBeInTheDocument()
     );
     await waitFor(() => expect(screen.getByRole('button', { name: 'Edit' })).toHaveFocus());
+  });
+
+  it('passes the edit labels to the inline composer', async () => {
+    render(
+      <MessageList
+        messages={messages}
+        status="ready"
+        messageActions={{ onEdit: jest.fn() }}
+        labels={{ editMessage: { input: 'Nachricht bearbeiten', save: 'Speichern' } }}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByRole('textbox', { name: 'Nachricht bearbeiten' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Speichern' })).toBeInTheDocument();
   });
 
   it('hides assistant actions while the last turn is streaming', () => {

@@ -201,6 +201,12 @@ describe('theme/create-ai-kit-theme overlays and touch', () => {
     });
   });
 
+  it('names the close button of every drawer unless the drawer names it itself', () => {
+    expect(theme.components.Drawer.defaultProps).toMatchObject({
+      closeButtonProps: { 'aria-label': 'Close' },
+    });
+  });
+
   it('opens a Modern modal as a bottom sheet on touch, except full screen', () => {
     const sheet = css.slice(
       css.indexOf('@media (pointer: coarse) {\n  :global(.ae-look-modern) .modalInner'),

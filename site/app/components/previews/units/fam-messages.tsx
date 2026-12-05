@@ -157,7 +157,18 @@ function NoticeStates() {
             defaultExpanded
           />
         </State>
-        <State label="Memory, opened">
+      </Stack>
+    </NarrowFrame>
+  );
+}
+
+const PRESS_UNDO = ["Undo"];
+
+function MemoryNoticeStates() {
+  return (
+    <NarrowFrame className="p-3">
+      <Stack gap="md">
+        <State label="Opened">
           <MemoryNotice
             content="Use **yarn**, not npm, in this repository."
             target="AGENTS.md"
@@ -165,6 +176,22 @@ function NoticeStates() {
             onUndo={() => wait(400)}
             defaultExpanded
           />
+        </State>
+        <State label="Removed after Undo">
+          <PressedOnMount names={PRESS_UNDO}>
+            <MemoryNotice content="Prefers answers in Russian" onUndo={() => wait(0)} />
+          </PressedOnMount>
+        </State>
+        <State label="Undo failed">
+          <PressedOnMount names={PRESS_UNDO}>
+            <MemoryNotice
+              content="Run the linter before every commit"
+              target="AGENTS.md"
+              onUndo={async () => {
+                throw new Error("AGENTS.md is read-only");
+              }}
+            />
+          </PressedOnMount>
         </State>
       </Stack>
     </NarrowFrame>
@@ -180,8 +207,9 @@ export function renderFamMessagesPreview(previewId: string): ReactNode | undefin
     case "FeedbackForm/states":
       return <FeedbackFormStates />;
     case "ToolResultNotice/opened":
-    case "MemoryNotice/opened":
       return <NoticeStates />;
+    case "MemoryNotice/opened":
+      return <MemoryNoticeStates />;
     default:
       return undefined;
   }

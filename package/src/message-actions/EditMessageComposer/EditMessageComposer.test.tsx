@@ -69,26 +69,43 @@ describe('message-actions/EditMessageComposer', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('shows the keys as separate combinations named by the hint label', () => {
+  it('names the single key hint with the sentence hint', () => {
     render(<EditMessageComposer defaultValue="Hi" onSubmit={() => {}} onCancel={() => {}} />);
     const hint = screen.getByRole('note', {
       name: 'Enter to send, Shift+Enter for a new line, Esc to cancel',
     });
-    expect(hint).toHaveTextContent('Send');
-    expect(hint).toHaveTextContent('New line');
-    expect(hint).toHaveTextContent('Esc');
+    expect(hint).toHaveTextContent('to send');
+    expect(hint).not.toHaveTextContent('Cancel');
+    expect(
+      screen.getByText('Enter to send, Shift+Enter for a new line, Esc to cancel')
+    ).toBeInTheDocument();
   });
 
-  it('keeps a custom hint as plain text', () => {
+  it('keeps the key hint when only the sentence is translated', () => {
     render(
       <EditMessageComposer
         defaultValue="Hi"
-        labels={{ hint: 'Entrée pour envoyer' }}
+        labels={{ hint: 'Entrée pour envoyer', hintSend: 'pour envoyer' }}
         onSubmit={() => {}}
         onCancel={() => {}}
       />
     );
     expect(screen.getByText('Entrée pour envoyer')).toBeInTheDocument();
+    expect(screen.getByRole('note', { name: 'Entrée pour envoyer' })).toHaveTextContent(
+      'pour envoyer'
+    );
+  });
+
+  it('drops both hints without the hint', () => {
+    render(
+      <EditMessageComposer
+        defaultValue="Hi"
+        withHint={false}
+        onSubmit={() => {}}
+        onCancel={() => {}}
+      />
+    );
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText(/to send/)).not.toBeInTheDocument();
   });
 });

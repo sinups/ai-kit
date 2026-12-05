@@ -51,7 +51,10 @@ import {
 } from './tool-runs';
 import { ToolRunGroup } from './ToolRunGroup';
 import { MessageActions } from '../message-actions/MessageActions/MessageActions';
-import { EditMessageComposer } from '../message-actions/EditMessageComposer/EditMessageComposer';
+import {
+  EditMessageComposer,
+  type EditMessageComposerLabels,
+} from '../message-actions/EditMessageComposer/EditMessageComposer';
 import type { MessageListActions, SlashCommandInfo } from '../message-actions/types';
 import { TurnSummary } from '../TurnSummary/TurnSummary';
 import { ContextEventRow } from '../ContextEventRow/ContextEventRow';
@@ -118,6 +121,8 @@ export type MessageListLabels = {
   search?: Partial<TranscriptSearchLabels>;
   /** Summary and progress labels of collapsed tool runs */
   toolRuns?: Partial<ToolRunLabels>;
+  /** Labels of the composer that replaces a user message while `messageActions.onEdit` edits it */
+  editMessage?: Partial<EditMessageComposerLabels>;
 };
 
 export const DEFAULT_MESSAGE_LIST_LABELS: MessageListLabels = {
@@ -1179,6 +1184,7 @@ export const MessageList = memo(function MessageList({
                             <div className={classes.group} data-turn-prompt>
                               <EditMessageComposer
                                 defaultValue={text}
+                                labels={labels.editMessage}
                                 onCancel={finishEditing}
                                 onSubmit={async (nextText) => {
                                   await onEdit(userMsg.id, nextText);

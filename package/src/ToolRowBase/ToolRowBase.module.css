@@ -191,5 +191,6 @@
 
 :global(.ae-look-modern) {
   --ae-tool-row-base-label-font-weight: 500;
+  --ae-tool-row-base-chevron-size: rem(16px);
   --ae-tool-row-base-detail-color: var(--ae-fg-muted);
 }
