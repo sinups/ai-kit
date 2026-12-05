@@ -171,7 +171,7 @@ export function renderSpinnerPreview(previewId: string): ReactNode | undefined {
       );
     case "SpiralLoader/inline":
       return (
-        <Stack gap="md" w={320} maw="100%">
+        <Stack gap="md" w="100%" maw={320} mx="auto">
           <Group gap={8} wrap="nowrap">
             <SpiralLoader size={12} />
             <Text size="sm" c="dimmed">
@@ -180,7 +180,7 @@ export function renderSpinnerPreview(previewId: string): ReactNode | undefined {
           </Group>
           <Group gap={8} wrap="nowrap">
             <SpiralLoader size={12} />
-            <Text size="sm" c="dimmed" truncate>
+            <Text size="sm" c="dimmed" truncate w={0} flex={1}>
               Reading the design notes and comparing them with the current tokens
             </Text>
           </Group>

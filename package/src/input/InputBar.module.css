@@ -22,6 +22,7 @@
 
   flex-shrink: 0;
   padding: 0 rem(12px) rem(12px);
+  overflow-x: clip;
 }
 
 /* Colour drifting under the composer while the agent works: bands of light below the card, which

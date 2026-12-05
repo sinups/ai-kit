@@ -88,7 +88,7 @@ export interface WizardProps<V> {
   nonLinear?: boolean;
   /** Keeps the steps and the action buttons in place and scrolls only the step content; the parent must limit the height, as `WizardModal` does */
   scrollContent?: boolean;
-  /** `auto` shows the step row when the wizard is at least 420px wide and a compact "Step 2 of 4" header otherwise; `vertical` lists the steps beside the content; `auto` by default */
+  /** `auto` shows the step row when the wizard is at least 420px wide and a compact "Step 2 of 4" header otherwise; `vertical` lists the steps beside the content and falls back to the compact header below 480px; `auto` by default */
   orientation?: 'auto' | 'horizontal' | 'vertical';
   /** Class name added to the root element */
   className?: string;
@@ -116,6 +116,8 @@ export const DEFAULT_WIZARD_LABELS: WizardLabels = {
 export const WIZARD_REVIEW_STEP_ID = 'wizard-review';
 
 const ROW_MIN_WIDTH = 420;
+
+const VERTICAL_MIN_WIDTH = 480;
 
 const PENDING_DELAY = 150;
 
@@ -196,7 +198,13 @@ function WizardInner<V>({
   const showPending = isCompleting || slowCheck;
   const isLocked = isPending || busy;
   const layout =
-    orientation === 'auto' ? (width >= ROW_MIN_WIDTH ? 'horizontal' : 'compact') : orientation;
+    orientation === 'auto'
+      ? width >= ROW_MIN_WIDTH
+        ? 'horizontal'
+        : 'compact'
+      : orientation === 'vertical' && width > 0 && width < VERTICAL_MIN_WIDTH
+        ? 'compact'
+        : orientation;
   if (activeIndex !== previousIndexRef.current) {
     directionRef.current = activeIndex < previousIndexRef.current ? 'back' : 'forward';
     previousIndexRef.current = activeIndex;
@@ -481,7 +489,7 @@ function WizardInner<V>({
           </Button>
         )}
       </Box>
-      <Group gap="xs" wrap="nowrap" className={classes.footerActions}>
+      <Group gap="xs" justify="flex-end" className={classes.footerActions}>
         {onCancel && (
           <Button
             variant="subtle"

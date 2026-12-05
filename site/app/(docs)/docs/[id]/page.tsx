@@ -239,6 +239,7 @@ const FULLWIDTH_EXAMPLE_IDS = new Set<string>([
   "ModeSelector/in-input-bar",
   "ContextUsage/in-input-bar",
   "QuestionTool/preview",
+  "SpiralLoader/inline",
 ]);
 
 /**

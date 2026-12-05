@@ -526,7 +526,7 @@ export const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     align: "stretch",
     contentClassName: "w-full",
     node: (
-      <div className="flex flex-row gap-2">
+      <div className="flex flex-row flex-wrap gap-2">
         <FileAttachment id="file-2" filename="report.pdf" size={23000} />
         <FileAttachment
           id="file-3"
