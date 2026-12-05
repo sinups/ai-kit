@@ -375,6 +375,10 @@
 }
 
 @media (hover: none) {
+  .row[tabindex]:focus::before {
+    opacity: 1;
+  }
+
   .row:focus {
     & .rewindSlot {
       position: static;
