@@ -2129,6 +2129,21 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `trace-waterfall-value-font-size` | length | TraceWaterfall | no |  | Text size of the duration and cost label of a span bar of a trace waterfall |
 | `trace-waterfall-value-line-height` | length | TraceWaterfall | no |  | Line height of the duration and cost label of a span bar of a trace waterfall |
 | `trace-waterfall-body-padding-end` | length | TraceWaterfall | no |  | Space under the last span row of a trace waterfall, where the tree guides stop |
+| `trace-waterfall-step-row-height` | length | TraceWaterfall | no |  | Height of a step row in `view="cost"` and `view="plan"` of a trace waterfall; the span row height by default |
+| `trace-waterfall-number-width` | length | TraceWaterfall | no |  | Width of one number column (In, Out, Cost, Time) in `view="cost"` of a trace waterfall |
+| `trace-waterfall-number-gap` | length | TraceWaterfall | no |  | Space between the number columns in `view="cost"` of a trace waterfall |
+| `trace-waterfall-out-fill` | other | TraceWaterfall | no |  | Share of the kind color in the output-token part of a bar on the tokens axis of a trace waterfall, a percentage such as 20% |
+| `trace-waterfall-over-fill` | other | TraceWaterfall | no |  | Share of the warning color in the part of a step bar past its plan in `view="plan"` of a trace waterfall, a percentage; the bar fill by default |
+| `trace-waterfall-actual-color` | color | TraceWaterfall | no |  | Color of the bars of what really ran in `view="plan"` of a trace waterfall |
+| `trace-waterfall-expected-bg` | color | TraceWaterfall | no |  | Fill of the expected bar of a queued step in `view="plan"` of a trace waterfall |
+| `trace-waterfall-ghost-color` | color | TraceWaterfall | no |  | Color of the dashed planned bar, the planned finish line and the plan swatch in `view="plan"` of a trace waterfall |
+| `trace-waterfall-plan-value-color` | color | TraceWaterfall | no |  | Text color of the duration next to a started step in `view="plan"` of a trace waterfall |
+| `trace-waterfall-plan-stats-gap` | length | TraceWaterfall | no |  | Space between Time and Cost in the header of `view="plan"` of a trace waterfall |
+| `trace-waterfall-gap-fill` | other | TraceWaterfall | no |  | Share of the warning or success color in the band between the planned and the expected finish in `view="plan"` of a trace waterfall, a percentage such as 7% |
+| `trace-waterfall-foot-height` | length | TraceWaterfall | no |  | Minimum height of the footer with the legend and the finish chips in `view="plan"` of a trace waterfall |
+| `trace-waterfall-step-done-color` | color | TraceWaterfall | no |  | Color of the check before a finished step in `view="plan"` of a trace waterfall; the success color by default |
+| `trace-waterfall-delta-font-size` | length | TraceWaterfall | no |  | Text size of the `+12s` / `−4s` tag next to a step bar in `view="plan"` of a trace waterfall |
+| `trace-waterfall-early-color` | color | TraceWaterfall | no |  | Text color of what finished ahead of plan – the `−4s` tag, the ahead verdict and an early ETA chip – in `view="plan"` of a trace waterfall |
 | `review-queue-actions-padding` | length | ReviewQueue | no |  | Padding of the review queue footer with Approve, Edit, Reject and Skip |
 | `review-queue-age-lift` | length | ReviewQueue | no |  | Space under the waiting time of a queue row; one line lifts it onto the title line |
 | `review-queue-ask-gap` | length | ReviewQueue | no |  | Space between the title and the Why line in the review queue detail |
