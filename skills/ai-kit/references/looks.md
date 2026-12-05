@@ -1311,6 +1311,84 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `delegate-board-body-bg` | color | DelegateBoard | no |  | Background of the pile and agents area under the bar of a delegate board |
+| `delegate-board-bar-height` | length | DelegateBoard | no |  | Minimum height of the bar with the title, hint and Auto switch of a delegate board |
+| `delegate-board-bar-padding` | length | DelegateBoard | no |  | Padding of the bar of a delegate board |
+| `delegate-board-bar-gap` | length | DelegateBoard | no |  | Gap between the glyph, title, hint and Auto switch in the bar of a delegate board |
+| `delegate-board-spark-color` | color | DelegateBoard | no |  | Colour of the spark glyph in front of the title of a delegate board |
+| `delegate-board-pile-width` | length | DelegateBoard | no |  | Width of the Unassigned column next to the agents of a delegate board |
+| `delegate-board-pile-bg` | color | DelegateBoard | no |  | Background of the Unassigned well of a delegate board |
+| `delegate-board-pile-ring` | shadow | DelegateBoard | no |  | Inset ring around the Unassigned well of a delegate board |
+| `delegate-board-zone-ring` | shadow | DelegateBoard | no |  | Ring every drop zone (agent rows, Unassigned) gets while a task is dragged in a delegate board |
+| `delegate-board-head-font-weight` | number | DelegateBoard | no |  | Font weight of the Unassigned and Agents headings of a delegate board |
+| `delegate-board-task-radius` | length | DelegateBoard | no |  | Corner radius of an unassigned task card of a delegate board |
+| `delegate-board-task-bg` | color | DelegateBoard | no |  | Background of an unassigned task card of a delegate board |
+| `delegate-board-task-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of an unassigned task card of a delegate board |
+| `delegate-board-task-hover-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of a task card or queued chip under the mouse in a delegate board |
+| `delegate-board-row-radius` | length | DelegateBoard | no |  | Corner radius of an agent row and its drop target in a delegate board |
+| `delegate-board-tile-size` | length | DelegateBoard | no |  | Size of the tile with the model mark or avatar of an agent in a delegate board |
+| `delegate-board-tile-radius` | length | DelegateBoard | no |  | Corner radius of the agent tile of a delegate board |
+| `delegate-board-tile-icon-size` | length | DelegateBoard | no |  | Size of the model mark or avatar glyph inside the agent tile of a delegate board |
+| `delegate-board-preview-bg` | color | DelegateBoard | no |  | Background of the hand-off preview tag (+20m until 00:18) of a delegate board |
+| `delegate-board-preview-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of the hand-off preview tag of a delegate board |
+| `delegate-board-chip-height` | length | DelegateBoard | no |  | Height of a task chip in the queue of an agent in a delegate board |
+| `delegate-board-chip-bg` | color | DelegateBoard | no |  | Background of a queued task chip in a delegate board |
+| `delegate-board-chip-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of a queued task chip in a delegate board |
+| `delegate-board-running-bg` | color | DelegateBoard | no |  | Background of the running task chip, the first in a queue, of a delegate board |
+| `delegate-board-running-color` | color | DelegateBoard | no |  | Text and spinner colour of the running task chip of a delegate board |
+| `delegate-board-count-height` | length | DelegateBoard | no |  | Height and minimum width of the count chip next to the Unassigned heading of a delegate board |
+| `delegate-board-count-padding` | length | DelegateBoard | no |  | Inline padding of the Unassigned count chip of a delegate board |
+| `delegate-board-count-bg` | color | DelegateBoard | no |  | Background of the Unassigned count chip of a delegate board |
+| `delegate-board-count-shadow` | shadow | DelegateBoard | no |  | Ring or shadow of the Unassigned count chip of a delegate board |
+| `delegate-board-count-font-size` | length | DelegateBoard | no |  | Font size of the Unassigned count chip of a delegate board |
+| `delegate-board-count-color` | color | DelegateBoard | no |  | Text colour of the Unassigned count chip of a delegate board |
+| `delegate-board-tool-size` | length | DelegateBoard | no |  | Size of the tool marks before the estimate of a task card or queued chip of a delegate board |
+| `delegate-board-task-meta-height` | length | DelegateBoard | no |  | Minimum height of the line with the tool marks and estimate under a task title of a delegate board |
+| `comment-avatar-shadow` | shadow | AgentCommentThread | no |  | Ring around the 20px avatars of comment threads and comments panels |
+| `comment-indent` | length | AgentCommentThread | no |  | Indent of comment text, details and actions under the author name, zero in narrow containers |
+| `comment-text-gap` | length | AgentCommentThread | no |  | Space between the author line and the text of a comment in a thread |
+| `comment-mention-color` | color | AgentCommentThread | no |  | Text colour of an @mention inside a comment, the text colour by default |
+| `comment-mention-font-weight` | number | AgentCommentThread | no |  | Font weight of an @mention inside a comment, 500 by default |
+| `comment-muted-avatar-opacity` | number | AgentCommentThread | no |  | Opacity of the avatar of a resolved comment in a comments panel |
+| `comment-send-idle-bg` | color | AgentCommentThread | no |  | Fill of the send button while the field is empty |
+| `comment-send-idle-color` | color | AgentCommentThread | no |  | Arrow colour of the send button while the field is empty |
+| `comment-report-success-fill` | color | AgentCommentThread | no |  | Disc behind the check of a successful report line, transparent by default |
+| `comment-report-mark-size` | length | AgentCommentThread | no |  | Size of the status mark of a report line |
+| `comment-caret-color` | color | AgentCommentThread | no |  | Caret colour of the reply and comment fields of threads and panels |
+| `comment-send-radius` | length | AgentCommentThread | no |  | Corner radius of the send button of the reply and comment fields |
+| `comment-thread-max-width` | length | AgentCommentThread | no |  | Widest a comment thread card grows inside its container |
+| `comment-thread-height` | length | AgentCommentThread | no |  | Fixed height of a thread card with messages; the messages scroll inside and the field stays at the bottom, content height by default |
+| `comment-thread-head-height` | length | AgentCommentThread | no |  | Least height of the header with the title, the count and the close button |
+| `comment-thread-head-padding` | other | AgentCommentThread | no |  | Padding of the header of a comment thread |
+| `comment-thread-title-color` | color | AgentCommentThread | no |  | Text colour of the title of a comment thread |
+| `comment-thread-title-font-size` | length | AgentCommentThread | no |  | Text size of the title of a comment thread |
+| `comment-thread-title-line-height` | length | AgentCommentThread | no |  | Line height of the title of a comment thread |
+| `comment-thread-composer-rule-display` | other | AgentCommentThread | no |  | Whether a line separates the messages from the reply field, block or none |
+| `comment-thread-body-bg` | color | AgentCommentThread | no |  | Fill behind the messages of a comment thread |
+| `comment-thread-body-max-height` | length | AgentCommentThread | no |  | Height after which the messages of a thread scroll |
+| `comment-thread-gap` | length | AgentCommentThread | no |  | Space between two messages of a comment thread |
+| `comment-thread-body-padding` | other | AgentCommentThread | no |  | Padding around the messages and the states of a comment thread |
+| `comment-thread-footer-padding` | other | AgentCommentThread | no |  | Padding around the reply field of a comment thread |
+| `comments-panel-max-width` | length | CommentsPanel | no |  | Widest a comments panel grows inside its container, none by default |
+| `comments-panel-head-height` | length | CommentsPanel | no |  | Least height of the header with the title and the close button of a comments panel |
+| `comments-panel-head-padding` | other | CommentsPanel | no |  | Padding of the header of a comments panel |
+| `comments-panel-title-color` | color | CommentsPanel | no |  | Text colour of the title of a comments panel |
+| `comments-panel-title-font-size` | length | CommentsPanel | no |  | Text size of the title of a comments panel |
+| `comments-panel-title-line-height` | length | CommentsPanel | no |  | Line height of the title of a comments panel |
+| `comments-panel-bar-padding` | other | CommentsPanel | no |  | Padding of the row with the filters and the sort button |
+| `comments-panel-body-bg` | color | CommentsPanel | no |  | Fill behind the list of comments |
+| `comments-panel-list-max-height` | length | CommentsPanel | no |  | Height after which the list of comments scrolls, 360px by default and 260px in Modern |
+| `comments-panel-item-padding` | other | CommentsPanel | no |  | Padding of each comment and of the empty, loading and error states |
+| `comments-panel-text-gap` | length | CommentsPanel | no |  | Space between the author line and the text of a comment in a panel |
+| `comments-panel-resolved-bg` | color | CommentsPanel | no |  | Fill of the resolve button of a resolved comment |
+| `comments-panel-actions-gap` | length | CommentsPanel | no |  | Space above the edit actions and between Run edit, Edit applied and Undo |
+| `comments-panel-applied-padding` | other | CommentsPanel | no |  | Padding of the Edit applied mark |
+| `comments-panel-applied-bg` | color | CommentsPanel | no |  | Fill of the Edit applied mark, transparent by default |
+| `comments-panel-count-active-bg` | color | CommentsPanel | no |  | Fill of the edits count chip inside the selected filter, the chip fill by default |
+| `comments-panel-send-idle-bg` | color | CommentsPanel | no |  | Fill of the send button of a comments panel while its field is empty, the thread value by default |
+| `comments-panel-send-idle-color` | color | CommentsPanel | no |  | Arrow colour of the send button of a comments panel while its field is empty, the thread value by default |
+| `comments-panel-run-offset` | length | CommentsPanel | no |  | Start margin of Run edit; negative by default so its label lines up with the comment text |
+| `comments-panel-footer-padding` | other | CommentsPanel | no |  | Padding around the comment field of a comments panel |
 | `scheduled-runs-aim-chip-radius` | length | ScheduledRuns | no |  | Corner radius of the chip that says why the aimed session cannot take the held card |
 | `scheduled-runs-aim-chip-shadow` | shadow | ScheduledRuns | no |  | Edge or shadow of the chip that says why the aimed session cannot take the held card |
 | `scheduled-runs-blocked-hatch` | color | ScheduledRuns | no |  | Color of the thin diagonal lines on sessions that cannot take the held card |

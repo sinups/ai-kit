@@ -585,6 +585,35 @@ export type {
   ExtractionValue,
 } from './ExtractionSourceMap/extraction-source-map';
 
+export { AgentCommentThread } from './comments/AgentCommentThread';
+export type { AgentCommentThreadProps } from './comments/AgentCommentThread';
+export { CommentsPanel } from './comments/CommentsPanel';
+export type { CommentsPanelProps } from './comments/CommentsPanel';
+export {
+  DEFAULT_AGENT_COMMENT_THREAD_LABELS,
+  DEFAULT_COMMENTS_PANEL_LABELS,
+  filterComments,
+  getCommentKind,
+  parseCommentText,
+  sortComments,
+} from './comments/comments';
+export type {
+  AgentCommentThreadLabels,
+  CommentAuthor,
+  CommentDate,
+  CommentEditStatus,
+  CommentKind,
+  CommentLabels,
+  CommentReport,
+  CommentReportStatus,
+  CommentSegment,
+  CommentsFilter,
+  CommentsPanelLabels,
+  CommentsSort,
+  PanelComment,
+  ThreadMessage,
+} from './comments/comments';
+
 export {
   ChatInspectorLayout,
   DEFAULT_CHAT_INSPECTOR_LAYOUT_LABELS,
@@ -1612,6 +1641,26 @@ export type {
   JobQueueState,
   JobQueueLabels,
 } from './JobQueue/job-queue';
+export { DelegateBoard } from './DelegateBoard/DelegateBoard';
+export type { DelegateBoardProps } from './DelegateBoard/DelegateBoard';
+export {
+  DEFAULT_DELEGATE_BOARD_LABELS,
+  formatDelegateMinutes,
+  formatDelegateTime,
+  getBusyUntil,
+  getFreeFirstAgent,
+  getHandoff,
+  moveDelegateTask,
+} from './DelegateBoard/delegate-board';
+export type {
+  DelegateAgent,
+  DelegateTask,
+  DelegateTaskTool,
+  DelegateMode,
+  DelegateSuggestion,
+  DelegateHandoff,
+  DelegateBoardLabels,
+} from './DelegateBoard/delegate-board';
 export { PromptLibrary } from './PromptLibrary/PromptLibrary';
 export type { PromptLibraryProps } from './PromptLibrary/PromptLibrary';
 export {

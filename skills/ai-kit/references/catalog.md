@@ -15,6 +15,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | IdleReturnPrompt | `idle-return-prompt` | Ask a user who comes back to a long conversation whether to continue it or start fresh: `Welcome back, 3h since your last message. This chat already holds 182k tokens. Keep going here or start fresh?`. |
 | SpendThresholdNotice | `spend-threshold-notice` | Tell the user that spending in the session passed a threshold: `You've spent $20.40 in this session. Your limit is $50.00.`. |
 | ToolUnavailableNotice | `tool-unavailable-notice` | Say in the transcript that a tool or the server behind it stopped answering, without turning the answer into an error card: `tracker is unavailable. The connection dropped after three attempts.`. |
+| AgentCommentThread | `agent-comment-thread` | Use AgentCommentThread for one conversation pinned to a place – a selected sentence, a table cell, a line of code – where people write and an assistant answers. |
+| CommentsPanel | `comments-panel` | Use CommentsPanel as the comments sidebar of a document, a design or a record, where people leave comments and an assistant can apply the edits they ask for. |
 
 ## Messages
 
@@ -205,6 +207,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | BackgroundTasksPanel | `background-tasks-panel` | BackgroundTasksPanel monitors agent background tasks with a grouped task list and a detail pane with output logs and subtasks, also available as a drawer. |
 | ScheduledRuns | `scheduled-runs` | Use ScheduledRuns to plan a week of work for agents that run in sessions with a usage limit – coding agents with a 5-hour window, API quotas, rate-limited tools. |
 | JobQueue | `job-queue` | Use JobQueue as the operations view of a job queue that agents work through: how many jobs wait, which worker runs what, how fast the backlog drains, and the controls to pause the queue or change the number of workers. |
+| DelegateBoard | `delegate-board` | Use DelegateBoard where a person hands work to a team of agents and wants to see who is free, how long each one stays busy and what a hand-off costs. |
 | TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |

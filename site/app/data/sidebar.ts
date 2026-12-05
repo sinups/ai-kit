@@ -23,6 +23,8 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "IdleReturnPrompt",
       "SpendThresholdNotice",
       "ToolUnavailableNotice",
+      "AgentCommentThread",
+      "CommentsPanel",
     ],
   },
   {
@@ -204,6 +206,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "BackgroundTasksPanel",
       "ScheduledRuns",
       "JobQueue",
+      "DelegateBoard",
       "TaskList",
       "TaskDetail",
       "AgentTree",

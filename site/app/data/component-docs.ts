@@ -56,6 +56,7 @@ export const componentIdFromName = (name: string) =>
  */
 export const COMPONENT_IMPORT_PATH: Record<string, string> = {
   AgentChat: '@sinups/ai-kit',
+  DelegateBoard: '@sinups/ai-kit',
   ReasoningSummary: '@sinups/ai-kit',
   ContextCompaction: '@sinups/ai-kit',
   SourceList: '@sinups/ai-kit',
