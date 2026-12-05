@@ -264,6 +264,11 @@
   width: var(--commit-trail-col);
   height: var(--commit-trail-marker);
   margin-inline-end: var(--commit-trail-gap);
+  transition: opacity 220ms var(--ae-ease);
+
+  :is(.item, .sub)[data-dim] > :is(.row, .subRow) & {
+    opacity: var(--ae-commit-trail-dim-opacity, 1);
+  }
 
   &[data-state='done']::before {
     content: '';
@@ -299,14 +304,6 @@
   --ae-spinner-color: var(--ae-commit-trail-pending-color, var(--ae-fg-muted));
 }
 
-.marker,
-.refIcon {
-  transition: opacity 220ms var(--ae-ease);
-
-  :is(.item, .sub)[data-dim] > :is(.row, .subRow) & {
-    opacity: var(--ae-commit-trail-dim-opacity, 1);
-  }
-}
 
 .message {
   display: block;
@@ -333,15 +330,26 @@
 }
 
 .ref {
-  display: inline;
+  display: inline-block;
+  max-width: 100%;
   margin-inline: rem(1px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: text-top;
 }
 
 .refIcon {
+  display: inline-block;
   margin-inline-end: var(--ae-space-3xs);
   vertical-align: -0.125em;
   color: var(--ae-icon-idle);
   stroke-width: var(--ae-icon-stroke);
+  transition: stroke-opacity 220ms var(--ae-ease);
+
+  /* opacity here made Chrome paint the icon of a chip hidden by the ellipsis */
+  :is(.item, .sub)[data-dim] > :is(.row, .subRow) & {
+    stroke-opacity: var(--ae-commit-trail-dim-opacity, 1);
+  }
 }
 
 .tag {
@@ -519,7 +527,7 @@
 
 .body {
   margin: 0;
-  padding-top: var(--ae-space-3xs);
+  padding-top: var(--ae-commit-trail-body-gap, var(--ae-space-3xs));
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-commit-trail-body-line-height, var(--ae-line-height-xs));
   white-space: pre-line;
@@ -715,6 +723,7 @@
   --ae-commit-trail-fold-opacity: 0;
   --ae-commit-trail-committing-color: var(--ae-accent-text);
   --ae-commit-trail-body-line-height: rem(18px);
+  --ae-commit-trail-body-gap: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

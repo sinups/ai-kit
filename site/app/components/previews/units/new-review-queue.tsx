@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Button, Text } from '@mantine/core';
 import { ReviewQueue, type ReviewQueueItem, type ReviewQueueResult } from '@sinups/ai-kit';
+import { previewHighlighter } from '@/app/components/landing/preview-highlighter';
 import { PreviewControls } from '@/app/components/previews/frames';
 
 const MINUTE = 60_000;
@@ -48,6 +49,7 @@ const SEEDS: Seed[] = [
         path: 'src/webhooks/deliver.ts',
         status: 'modified',
         language: 'ts',
+        startLine: 38,
         oldContent: DELIVER_BEFORE,
         newContent: DELIVER_AFTER,
       },
@@ -60,6 +62,7 @@ const SEEDS: Seed[] = [
       {
         path: 'src/queue/config.ts',
         status: 'modified',
+        language: 'ts',
         oldContent: 'export const workerTimeout = 60;\n',
         newContent: 'export const workerTimeout = 90;\n',
       },
@@ -228,7 +231,7 @@ function MainPreview() {
   const items = useSeeded(SEEDS);
   return (
     <Frame>
-      <ReviewQueue items={items} reviewed={24} />
+      <ReviewQueue items={items} reviewed={24} highlighter={previewHighlighter} />
     </Frame>
   );
 }
@@ -246,7 +249,7 @@ function HighRiskPreview() {
   const items = useSeeded(SEEDS);
   return (
     <Frame>
-      <ReviewQueue items={items} reviewed={24} defaultFilter="high" />
+      <ReviewQueue items={items} reviewed={24} defaultFilter="high" highlighter={previewHighlighter} />
     </Frame>
   );
 }
@@ -305,6 +308,7 @@ function HostPreview() {
         reviewed={12}
         total={17}
         sla={20 * MINUTE}
+        highlighter={previewHighlighter}
         onDecide={decide}
         onUndo={undo}
       />

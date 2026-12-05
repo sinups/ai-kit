@@ -56,7 +56,9 @@
   --progress-size: var(--ae-review-queue-track-height, var(--ae-progress-size, rem(4px)));
 }
 
-.fill {
+.root .fill {
+  background-color: var(--ae-review-queue-progress-fill, var(--progress-section-color));
+  box-shadow: var(--ae-review-queue-progress-fill-edge, none);
   transition-timing-function: var(--ae-ease);
 }
 
@@ -144,6 +146,29 @@
 
 .filters {
   max-width: 100%;
+}
+
+.root .filters.filters {
+  gap: var(--ae-review-queue-filter-gap, var(--ae-segmented-gap, 0));
+}
+
+.root .filters .filterIndicator {
+  background-color: var(
+    --ae-review-queue-filter-indicator-bg,
+    var(--ae-segmented-indicator-bg, alpha(var(--ae-fg), 0.06))
+  );
+  box-shadow: var(
+    --ae-review-queue-filter-indicator-shadow,
+    var(--ae-segmented-indicator-shadow, none)
+  );
+}
+
+.root .filters .filterItem {
+  box-shadow: var(--ae-review-queue-filter-item-shadow, var(--ae-segmented-item-shadow, none));
+
+  @media not (pointer: coarse) {
+    padding: var(--ae-review-queue-filter-padding, var(--sc-padding));
+  }
 }
 
 .filterLabel {
@@ -522,6 +547,21 @@
   line-height: var(--ae-review-queue-chip-line-height, rem(20px));
 }
 
+.root .unsure .flag {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: rem(40px);
+      translate: 0 -50%;
+    }
+  }
+}
+
 .unsureLabel {
   color: var(--ae-fg-muted);
 }
@@ -599,7 +639,8 @@
   color: var(--ae-fg);
 }
 
-.root .button {
+.root .button,
+.root .undo {
   @media (pointer: coarse) {
     min-height: rem(40px);
   }
@@ -631,6 +672,9 @@
 }
 
 [data-action='approve'] .keys {
+  --ae-shortcut-hint-key-bg: transparent;
+  --ae-shortcut-hint-key-shadow: inset 0 0 0 rem(1px) alpha(currentColor, 0.4);
+
   opacity: 1;
 }
 
@@ -673,6 +717,10 @@
 
   .rail {
     max-height: var(--ae-review-queue-rail-narrow-height, rem(260px));
+  }
+
+  .railScroll {
+    max-height: var(--ae-review-queue-narrow-list-height, none);
   }
 
   .mainScroll {
@@ -729,6 +777,13 @@
   --ae-review-queue-head-gap: rem(12px);
   --ae-review-queue-track-width: rem(80px);
   --ae-review-queue-track-height: rem(6px);
+  --ae-review-queue-progress-fill: alpha(var(--ae-accent), 0.1);
+  --ae-review-queue-progress-fill-edge: inset 0 0 0 rem(0.5px) alpha(var(--ae-accent), 0.32);
+  --ae-review-queue-filter-gap: rem(4px);
+  --ae-review-queue-filter-padding: rem(2px) rem(10px);
+  --ae-review-queue-filter-indicator-bg: light-dark(var(--ae-tool-bg), var(--ae-chip-bg));
+  --ae-review-queue-filter-indicator-shadow: var(--ae-card-shadow);
+  --ae-review-queue-filter-item-shadow: none;
   --ae-review-queue-rail-width: rem(268px);
   --ae-review-queue-rail-bg: alpha(var(--ae-fg), 0.02);
   --ae-review-queue-rail-head-bg: var(--ae-tool-bg);
@@ -737,6 +792,7 @@
   --ae-review-queue-row-inset: rem(1px) rem(0px);
   --ae-review-queue-row-min-height: rem(56px);
   --ae-review-queue-row-min-height-touch: rem(56px);
+  --ae-review-queue-narrow-list-height: calc(3 * rem(58px) + rem(8px));
   --ae-review-queue-row-radius: var(--ae-control-radius);
   --ae-review-queue-row-selected-bg: var(--ae-tool-bg);
   --ae-review-queue-row-selected-shadow: var(--ae-card-shadow);

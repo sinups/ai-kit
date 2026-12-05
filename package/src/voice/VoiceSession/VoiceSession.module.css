@@ -102,13 +102,16 @@
 
 .check {
   opacity: 0;
-  transform: scale(0.6);
+  filter: blur(rem(2px));
+  transform: scale(0.85);
   transition:
-    opacity 140ms ease,
+    opacity 220ms var(--ae-ease),
+    filter 220ms var(--ae-ease),
     transform 220ms var(--ae-ease);
 
   &[data-checked] {
     opacity: 1;
+    filter: none;
     transform: none;
   }
 }
@@ -195,7 +198,7 @@
 
 .word {
   color: var(--ae-fg-muted);
-  transition: color 220ms ease;
+  transition: color 150ms ease;
 
   &[data-said] {
     color: inherit;
@@ -419,10 +422,6 @@
     border-start-start-radius: rem(3px);
     border-end-start-radius: rem(3px);
   }
-
-  &[data-dim] {
-    opacity: 0.28;
-  }
 }
 
 .latency[data-waiting] :is(.segment, .legendIcon) {
@@ -459,12 +458,18 @@
   transition:
     opacity 160ms ease,
     background-color 160ms ease;
+}
 
-  &[data-hot] {
+@media (hover: hover) {
+  .segment[data-dim] {
+    opacity: 0.28;
+  }
+
+  .legendItem[data-hot] {
     background-color: var(--ae-bg-secondary);
   }
 
-  &[data-dim] {
+  .legendItem[data-dim] {
     opacity: 0.35;
   }
 }
@@ -536,8 +541,9 @@
   overflow: hidden;
 }
 
-.stat {
+.footer .stat {
   flex: none;
+  color: var(--ae-voice-session-stat-color, var(--ae-fg));
 
   &:last-child {
     flex-shrink: 1;
@@ -620,12 +626,14 @@
     line-height: var(--ae-line-height-xs);
   }
 
+  .legendItem,
+  .legendLabel {
+    gap: var(--ae-space-2xs);
+  }
+
   .legend {
     grid-template-columns: repeat(2, minmax(0, auto));
-    gap: var(
-      --ae-voice-session-legend-gap-narrow,
-      var(--ae-voice-session-legend-gap, var(--ae-space-xs) var(--ae-space-md))
-    );
+    gap: var(--ae-voice-session-legend-gap-narrow, var(--ae-space-xs) var(--ae-space-sm));
   }
 
   .error {
@@ -680,12 +688,18 @@
   .check {
     transition: opacity 140ms ease;
   }
+
+  .check:not([data-checked]) {
+    filter: none;
+    transform: none;
+  }
 }
 
 :global(.ae-look-modern) {
-  --ae-voice-session-agent-color: var(--ae-chart-1);
+  --ae-voice-session-agent-color: var(--ae-accent);
   --ae-voice-session-endpoint-color: var(--ae-chart-6);
-  --ae-voice-session-model-color: var(--ae-chart-1);
+  --ae-voice-session-model-color: var(--ae-accent);
+  --ae-voice-session-stat-color: var(--ae-fg-muted);
   --ae-voice-session-voice-color: light-dark(
     var(--mantine-color-pink-7),
     var(--mantine-color-pink-4)
@@ -723,7 +737,7 @@
   --ae-voice-session-panel-padding-narrow: rem(14px) rem(14px) rem(18px);
   --ae-voice-session-panel-padding-x-narrow: rem(14px);
   --ae-voice-session-latency-padding-narrow: rem(18px) rem(14px);
-  --ae-voice-session-legend-gap-narrow: rem(10px) var(--ae-space-lg);
+  --ae-voice-session-legend-gap-narrow: rem(10px) var(--ae-space-sm);
   --ae-voice-session-footer-height-narrow: rem(52px);
   --ae-voice-session-footer-padding-narrow: var(--ae-space-md) rem(10px) var(--ae-space-md)
     rem(14px);

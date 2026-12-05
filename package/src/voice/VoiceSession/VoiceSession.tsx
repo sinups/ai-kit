@@ -312,7 +312,7 @@ export const VoiceSession = memo(function VoiceSession({
         agent.color
           ? ({
               ...style,
-              '--vs-agent-color': `var(--mantine-color-${agent.color}-filled)`,
+              '--vs-agent-color': `light-dark(var(--mantine-color-${agent.color}-filled), var(--mantine-color-${agent.color}-4))`,
             } as React.CSSProperties)
           : style
       }

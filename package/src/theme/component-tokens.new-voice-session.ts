@@ -178,6 +178,12 @@ export const NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Text color of a finished pause label on the lanes of a voice session',
   },
+  'voice-session-stat-color': {
+    component: 'VoiceSession',
+    kind: 'color',
+    description:
+      'Text color of the call time, turns and P50 chips in the footer of a voice session',
+  },
   'voice-session-legend-offset': {
     component: 'VoiceSession',
     kind: 'length',

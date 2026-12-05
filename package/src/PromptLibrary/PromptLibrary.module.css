@@ -187,12 +187,12 @@
   color: color-mix(
     in srgb,
     var(--prompt-library-tag-ink) var(--prompt-library-tag-weight),
-    var(--ae-fg-muted)
+    var(--badge-color)
   );
   background: color-mix(
     in srgb,
     var(--prompt-library-tag-tone-bg) var(--prompt-library-tag-weight),
-    color-mix(in srgb, var(--ae-fg) 8%, transparent)
+    var(--badge-bg)
   );
 
   &[data-explicit] {
@@ -243,8 +243,9 @@
 
 .panelHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ae-space-sm);
+  gap: var(--ae-space-3xs) var(--ae-space-sm);
   min-width: 0;
   min-height: var(--ae-line-height-sm);
 }
@@ -305,10 +306,6 @@
   line-height: var(--prompt-library-line);
   overflow-wrap: anywhere;
   color: var(--ae-fg);
-
-  @media (pointer: coarse) {
-    font-size: rem(16px);
-  }
 }
 
 .field {
@@ -345,6 +342,8 @@
   }
 
   @media (pointer: coarse) {
+    font-size: rem(16px);
+
     &::before {
       content: '';
       position: absolute;
@@ -436,7 +435,7 @@
   line-height: var(--ae-line-height-sm);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  color: var(--ae-fg-muted);
+  color: var(--ae-prompt-library-preview-color, var(--ae-fg));
 }
 
 .fill {
@@ -520,6 +519,12 @@
   flex: none;
 }
 
+.copy {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+  }
+}
+
 .copyIcon,
 .useIcon {
   stroke-width: var(--ae-icon-stroke);
@@ -549,6 +554,7 @@
 }
 
 .body {
+  display: flow-root;
   background-color: var(--ae-prompt-library-body-bg, var(--ae-bg));
 }
 
@@ -580,7 +586,7 @@
 @container prompt-library (max-width: 539px) {
   .scroll {
     --prompt-library-list-max-height: calc(
-      var(--prompt-library-option) * 4 + var(--prompt-library-option-gap) * 3
+      var(--prompt-library-option) * 4.5 + var(--prompt-library-option-gap) * 4
     );
   }
 
@@ -600,6 +606,10 @@
 @container prompt-library (max-width: 399px) {
   .meter {
     display: none;
+  }
+
+  .headMeta {
+    margin-inline-start: 0;
   }
 }
 
@@ -748,6 +758,7 @@
   --ae-prompt-library-preview-bg: var(--ae-bg-secondary);
   --ae-prompt-library-preview-edge: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-prompt-library-preview-radius: var(--ae-field-radius);
+  --ae-prompt-library-preview-color: var(--ae-fg-muted);
   --ae-prompt-library-hole-color: var(--ae-fg-subtle);
   --ae-prompt-library-footer-height: rem(44px);
   --ae-prompt-library-footer-padding: 0 rem(8px) 0 rem(16px);

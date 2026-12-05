@@ -41,12 +41,12 @@ export const NEW_CHECKPOINTS_COMPONENT_TOKENS = {
     component: 'CheckpointTrail',
     kind: 'color',
     description:
-      'Opaque color of the rail and the dots on the way to the checkpoint the agent stands on',
+      'Color of the rail and the dots on the way to the checkpoint the agent stands on; the dots lay it over the card, so a translucent color stays solid there',
   },
   'checkpoint-trail-head-color': {
     component: 'CheckpointTrail',
     kind: 'color',
-    description: 'Color of the dot of the checkpoint the agent stands on',
+    description: 'Color of the dot of the checkpoint the agent stands on, the accent by default',
   },
   'checkpoint-trail-attempt-color': {
     component: 'CheckpointTrail',

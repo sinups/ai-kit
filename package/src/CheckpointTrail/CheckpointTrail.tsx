@@ -292,9 +292,11 @@ export const CheckpointTrail = memo(function CheckpointTrail({
               leftSection={<IconArrowBackUp size={12} />}
               tabIndex={-1}
               aria-hidden
+              onMouseDown={(event) => event.preventDefault()}
               onClick={(event) => {
                 event.stopPropagation();
                 setFocusIndex(row.index);
+                rowRefs.current[row.index]?.focus();
                 onRewind?.(checkpoint);
               }}
             >

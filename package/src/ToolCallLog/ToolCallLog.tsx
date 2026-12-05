@@ -452,6 +452,7 @@ export const ToolCallLog = memo(function ToolCallLog({
         />
         <TextInput
           size="xs"
+          variant="well"
           className={classes.search}
           aria-label={labels.search}
           placeholder={labels.search}

@@ -655,7 +655,7 @@
   flex-wrap: nowrap;
   max-width: calc(100% - 2 * var(--ae-tool-call-log-tabs-margin, 0px));
   overflow-x: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
   align-self: var(--ae-tool-call-log-tabs-align, stretch);
   gap: var(--ae-tool-call-log-tabs-gap, var(--mantine-spacing-xs));
   margin-inline: var(--ae-tool-call-log-tabs-margin, 0);
@@ -908,7 +908,7 @@
   }
 }
 
-@container tool-call-log-table (max-width: 240px) {
+@container tool-call-log-table (max-width: 300px) {
   .headRow,
   .row {
     --tool-call-log-columns: minmax(0, 1fr) rem(52px);

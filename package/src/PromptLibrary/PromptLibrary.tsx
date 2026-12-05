@@ -390,13 +390,15 @@ export const PromptLibrary = memo(function PromptLibrary({
     if (!node || !viewport) {
       return;
     }
-    const context = node.offsetHeight / 2;
-    const top = Math.max(node.offsetTop - context, 0);
-    const bottom = node.offsetTop + node.offsetHeight + context;
-    if (top < viewport.scrollTop) {
-      viewport.scrollTop = top;
+    const bottom = node.offsetTop + node.offsetHeight;
+    if (node.offsetTop < viewport.scrollTop) {
+      viewport.scrollTop = node.offsetTop;
     } else if (bottom > viewport.scrollTop + viewport.clientHeight) {
-      viewport.scrollTop = bottom - viewport.clientHeight;
+      const least = bottom - viewport.clientHeight;
+      const rowTop = visible
+        .map((item) => optionRefs.current.get(item.id)?.offsetTop)
+        .find((offset) => offset !== undefined && offset >= least);
+      viewport.scrollTop = rowTop ?? least;
     }
   }, [templateId, visible]);
 

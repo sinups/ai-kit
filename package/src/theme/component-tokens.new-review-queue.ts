@@ -59,6 +59,32 @@ export const NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Corner radius of the card with the files of a code change in the review queue',
   },
+  'review-queue-filter-gap': {
+    component: 'ReviewQueue',
+    kind: 'length',
+    description: 'Space between the filter pills above the rows of the review queue',
+  },
+  'review-queue-filter-indicator-bg': {
+    component: 'ReviewQueue',
+    kind: 'color',
+    description: 'Fill of the selected filter pill of the review queue',
+  },
+  'review-queue-filter-indicator-shadow': {
+    component: 'ReviewQueue',
+    kind: 'shadow',
+    description: 'Edge and lift of the selected filter pill of the review queue',
+  },
+  'review-queue-filter-item-shadow': {
+    component: 'ReviewQueue',
+    kind: 'shadow',
+    description: 'Edge of every filter pill of the review queue',
+  },
+  'review-queue-filter-padding': {
+    component: 'ReviewQueue',
+    kind: 'length',
+    description:
+      'Padding of a filter pill of the review queue on a mouse; touch keeps the 40px target',
+  },
   'review-queue-flag-radius': {
     component: 'ReviewQueue',
     kind: 'length',
@@ -95,6 +121,12 @@ export const NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding around the rows of the review queue',
   },
+  'review-queue-narrow-list-height': {
+    component: 'ReviewQueue',
+    kind: 'length',
+    description:
+      'Height of the rows area of the review queue stacked above the detail on a narrow screen; none lets the rail height decide',
+  },
   'review-queue-note-padding': {
     component: 'ReviewQueue',
     kind: 'length',
@@ -105,6 +137,16 @@ export const NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
     component: 'ReviewQueue',
     kind: 'length',
     description: "Maximum width of the agent's note on a flagged span of the review queue",
+  },
+  'review-queue-progress-fill': {
+    component: 'ReviewQueue',
+    kind: 'color',
+    description: 'Fill of the reviewed part of the progress track in the review queue head',
+  },
+  'review-queue-progress-fill-edge': {
+    component: 'ReviewQueue',
+    kind: 'shadow',
+    description: 'Inset edge of the reviewed part of the progress track in the review queue head',
   },
   'review-queue-quote-gap': {
     component: 'ReviewQueue',
@@ -209,6 +251,8 @@ export const NEW_REVIEW_QUEUE_TOKEN_FILES: AeComponentTokenFiles = {
     files: ['review-queue/ReviewQueue.module.css', 'review-queue/ReviewQueue.tsx'],
     shared: [
       'shortcut-hint-key-color',
+      'shortcut-hint-key-bg',
+      'shortcut-hint-key-shadow',
       'diff-view-bg',
       'diff-view-radius',
       'diff-view-shadow',

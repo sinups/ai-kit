@@ -322,6 +322,12 @@ export interface VoiceLanesState {
 
 export const VOICE_LANES_CAPACITY = 320;
 
+export const VOICE_REDUCED_STEP = Math.round(1000 / VOICE_SAMPLE_MS);
+
+export function shownVoiceTick(tick: number, reducedMotion: boolean): number {
+  return reducedMotion ? Math.floor(tick / VOICE_REDUCED_STEP) * VOICE_REDUCED_STEP : tick;
+}
+
 function clampLevel(value: number | undefined): number {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? (value as number) : 0));
 }

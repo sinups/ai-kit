@@ -23,11 +23,11 @@ import { ClientOnly, NarrowFrame, PreviewControls } from "@/app/components/previ
 
 const STEP_MS = 1400;
 
-const SLACK = <IconBrandSlack />;
-const GITHUB = <IconBrandGithub />;
-const NOTION = <IconBrandNotion />;
-const FIGMA = <IconBrandFigma />;
-const STRIPE = <IconBrandStripe />;
+const SLACK = <IconBrandSlack style={{ color: "var(--mantine-color-grape-6)" }} />;
+const GITHUB = <IconBrandGithub style={{ color: "var(--ae-fg)" }} />;
+const NOTION = <IconBrandNotion style={{ color: "var(--ae-fg)" }} />;
+const FIGMA = <IconBrandFigma style={{ color: "var(--mantine-color-orange-6)" }} />;
+const STRIPE = <IconBrandStripe style={{ color: "var(--mantine-color-indigo-6)" }} />;
 
 type Step = Omit<Checkpoint, "id" | "parentId" | "status">;
 
@@ -182,9 +182,9 @@ function ConversationPreview() {
 }
 
 const RESEARCH: Checkpoint[] = [
-  { id: "q", title: "Framed the question", icon: <IconWorldSearch />, at: 4_000 },
-  { id: "s", title: "Searched 24 sources", icon: <IconWorldSearch />, at: 52_000, cost: 0.11 },
-  { id: "n", title: "Took notes on 9 papers", icon: <IconTerminal2 />, at: 131_000, files: 9, cost: 0.31 },
+  { id: "q", title: "Framed the question", icon: <IconWorldSearch style={{ color: "var(--mantine-color-blue-6)" }} />, at: 4_000 },
+  { id: "s", title: "Searched 24 sources", icon: <IconWorldSearch style={{ color: "var(--mantine-color-blue-6)" }} />, at: 52_000, cost: 0.11 },
+  { id: "n", title: "Took notes on 9 papers", icon: <IconTerminal2 style={{ color: "var(--ae-fg)" }} />, at: 131_000, files: 9, cost: 0.31 },
   { id: "d", title: "Drafted the summary", icon: NOTION, at: 204_000, files: 1, cost: 0.18 },
 ];
 
@@ -217,7 +217,7 @@ const LONG: Checkpoint[] = Array.from({ length: 12 }, (_, index) => ({
     index === 2
       ? "Refactored the authentication middleware so every route checks the session token"
       : `Step ${index + 1} of the migration`,
-  icon: index % 2 ? GITHUB : <IconTerminal2 />,
+  icon: index % 2 ? GITHUB : <IconTerminal2 style={{ color: "var(--ae-fg)" }} />,
   at: (index + 1) * 37_000,
   files: index % 3 === 0 ? undefined : index + 1,
   status: index === 11 ? "running" : undefined,

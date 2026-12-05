@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { IconCopy, IconDownload, IconGauge, IconMicrophone2, IconRecordMail } from "@tabler/icons-react";
+import {
+  IconCopy,
+  IconDownload,
+  IconGauge,
+  IconMicrophone2,
+  IconRecordMail,
+} from "@tabler/icons-react";
 import {
   VoiceSession,
   type MicState,
@@ -18,7 +24,8 @@ const PERSON = { name: "Maya" };
 const EXCHANGES: { person: string; agent: string; latency: VoiceLatency }[] = [
   {
     person: "Thanks. I think April was charged twice too.",
-    agent: "I can see both April charges. The second one is a duplicate, so I'll refund it right away.",
+    agent:
+      "I can see both April charges. The second one is a duplicate, so I'll refund it right away.",
     latency: { endpoint: 180, transcribe: 70, model: 210, voice: 120, network: 45 },
   },
   {
@@ -72,6 +79,11 @@ const HISTORY: VoiceTurn[] = [
   },
 ];
 
+const SLOW_HISTORY: VoiceTurn[] = [
+  ...HISTORY.slice(0, -1),
+  { ...HISTORY[HISTORY.length - 1], latency: EXCHANGES[1].latency },
+];
+
 function noise(seed: number): number {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
   return value - Math.floor(value);
@@ -113,14 +125,18 @@ function listen(state: CallState, exchange: number, turns: VoiceTurn[]): CallSta
     phaseMs: 0,
     status: "listening",
     levels: { person: 0, agent: 0 },
-    turns: [...turns, { id: `p-${state.tick}-${exchange}`, speaker: "person", text: item.person, spokenWords: 0 }],
+    turns: [
+      ...turns,
+      { id: `p-${state.tick}-${exchange}`, speaker: "person", text: item.person, spokenWords: 0 },
+    ],
   };
 }
 
-function advance(state: CallState, cutAfterWords: number | undefined): CallState {
+function advance(state: CallState, cutAfterWords: number | undefined, repeat: boolean): CallState {
   const tick = state.tick + 1;
   const phaseMs = state.phaseMs + STEP_MS;
   const item = EXCHANGES[state.exchange % EXCHANGES.length];
+  const following = repeat ? state.exchange : state.exchange + 1;
   const last = state.turns[state.turns.length - 1];
   const next = { ...state, tick, phaseMs };
   const rest = state.turns.slice(0, -1);
@@ -128,12 +144,22 @@ function advance(state: CallState, cutAfterWords: number | undefined): CallState
   if (state.phase === "listening") {
     const total = countWords(item.person);
     if (phaseMs >= total * WORD_MS + 360) {
-      return { ...next, phase: "thinking", phaseMs: 0, status: "thinking", levels: { person: 0, agent: 0 }, turns: [...rest, { ...last, spokenWords: undefined }] };
+      return {
+        ...next,
+        phase: "thinking",
+        phaseMs: 0,
+        status: "thinking",
+        levels: { person: 0, agent: 0 },
+        turns: [...rest, { ...last, spokenWords: undefined }],
+      };
     }
     return {
       ...next,
       levels: { person: phaseMs < total * WORD_MS ? speechLevel(tick) : 0, agent: 0 },
-      turns: [...rest, { ...last, spokenWords: Math.min(total, Math.floor(phaseMs / WORD_MS) + 1) }],
+      turns: [
+        ...rest,
+        { ...last, spokenWords: Math.min(total, Math.floor(phaseMs / WORD_MS) + 1) },
+      ],
     };
   }
 
@@ -145,17 +171,29 @@ function advance(state: CallState, cutAfterWords: number | undefined): CallState
       phase: "speaking",
       phaseMs: 0,
       status: "speaking",
-      turns: [...state.turns, { id: `a-${tick}-${state.exchange}`, speaker: "agent", text: item.agent, spokenWords: 0, latency: item.latency }],
+      turns: [
+        ...state.turns,
+        {
+          id: `a-${tick}-${state.exchange}`,
+          speaker: "agent",
+          text: item.agent,
+          spokenWords: 0,
+          latency: item.latency,
+        },
+      ],
     };
   }
 
   const total = countWords(item.agent);
   const said = Math.min(total, Math.floor(phaseMs / WORD_MS) + 1);
   if (cutAfterWords !== undefined && said > cutAfterWords) {
-    return listen(next, state.exchange + 1, [...rest, { ...last, spokenWords: cutAfterWords, interrupted: true }]);
+    return listen(next, following, [
+      ...rest,
+      { ...last, spokenWords: cutAfterWords, interrupted: true },
+    ]);
   }
   if (phaseMs >= total * WORD_MS + 360) {
-    return listen(next, state.exchange + 1, [...rest, { ...last, spokenWords: undefined }]);
+    return listen(next, following, [...rest, { ...last, spokenWords: undefined }]);
   }
   return {
     ...next,
@@ -164,12 +202,30 @@ function advance(state: CallState, cutAfterWords: number | undefined): CallState
   };
 }
 
-function useScriptedCall({ paused = false, startExchange = 0, cutAfterWords }: { paused?: boolean; startExchange?: number; cutAfterWords?: number }) {
+function useScriptedCall({
+  paused = false,
+  startExchange = 0,
+  cutAfterWords,
+  repeat = false,
+}: {
+  paused?: boolean;
+  startExchange?: number;
+  cutAfterWords?: number;
+  repeat?: boolean;
+}) {
   const [state, setState] = useState<CallState>(() =>
     listen(
-      { turns: [], status: "listening", levels: {}, phase: "listening", phaseMs: 0, exchange: startExchange, tick: 0 },
+      {
+        turns: [],
+        status: "listening",
+        levels: {},
+        phase: "listening",
+        phaseMs: 0,
+        exchange: startExchange,
+        tick: 0,
+      },
       startExchange,
-      HISTORY,
+      repeat ? SLOW_HISTORY : HISTORY,
     ),
   );
   const cut = useRef(cutAfterWords);
@@ -177,15 +233,21 @@ function useScriptedCall({ paused = false, startExchange = 0, cutAfterWords }: {
 
   useEffect(() => {
     if (paused) return undefined;
-    const id = window.setInterval(() => setState((current) => advance(current, cut.current)), STEP_MS);
+    const id = window.setInterval(
+      () => setState((current) => advance(current, cut.current, repeat)),
+      STEP_MS,
+    );
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [paused, repeat]);
 
   const bargeIn = useCallback(() => {
     setState((current) => {
       if (current.phase !== "speaking") return current;
       const last = current.turns[current.turns.length - 1];
-      return listen(current, current.exchange + 1, [...current.turns.slice(0, -1), { ...last, interrupted: true }]);
+      return listen(current, current.exchange + 1, [
+        ...current.turns.slice(0, -1),
+        { ...last, interrupted: true },
+      ]);
     });
   }, []);
 
@@ -194,12 +256,22 @@ function useScriptedCall({ paused = false, startExchange = 0, cutAfterWords }: {
 
 const STARTED_AT = Date.now() - 99_000;
 
-function LiveCall({ startExchange, cutAfterWords, withMic }: { startExchange?: number; cutAfterWords?: number; withMic?: boolean }) {
+function LiveCall({
+  startExchange,
+  cutAfterWords,
+  withMic,
+  repeat,
+}: {
+  startExchange?: number;
+  cutAfterWords?: number;
+  withMic?: boolean;
+  repeat?: boolean;
+}) {
   const [paused, setPaused] = useState(false);
   const [showTranscript, setShowTranscript] = useState(true);
   const [budget, setBudget] = useState(800);
   const [mic, setMic] = useState<MicState>("listening");
-  const call = useScriptedCall({ paused, startExchange, cutAfterWords });
+  const call = useScriptedCall({ paused, startExchange, cutAfterWords, repeat });
   return (
     <VoiceSession
       agent={AGENT}
@@ -235,7 +307,12 @@ function LiveCall({ startExchange, cutAfterWords, withMic }: { startExchange?: n
               checked: showTranscript,
               onSelect: () => setShowTranscript((value) => !value),
             },
-            { id: "record", label: "Record call", icon: <IconRecordMail size={16} />, checked: false },
+            {
+              id: "record",
+              label: "Record call",
+              icon: <IconRecordMail size={16} />,
+              checked: false,
+            },
           ],
         },
         {
@@ -251,7 +328,12 @@ function LiveCall({ startExchange, cutAfterWords, withMic }: { startExchange?: n
         {
           items: [
             { id: "copy", label: "Copy transcript", icon: <IconCopy size={16} />, onSelect: noop },
-            { id: "download", label: "Download recording", icon: <IconDownload size={16} />, onSelect: noop },
+            {
+              id: "download",
+              label: "Download recording",
+              icon: <IconDownload size={16} />,
+              onSelect: noop,
+            },
           ],
         },
       ]}
@@ -260,7 +342,7 @@ function LiveCall({ startExchange, cutAfterWords, withMic }: { startExchange?: n
 }
 
 function Pad({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-[480px] p-4 max-sm:p-3">{children}</div>;
+  return <div className="mx-auto w-full max-w-[512px] p-4 max-sm:p-3">{children}</div>;
 }
 
 const ENDED_TURNS: VoiceTurn[] = [
@@ -275,7 +357,7 @@ const ENDED_TURNS: VoiceTurn[] = [
 
 function States() {
   return (
-    <div className="mx-auto grid w-full max-w-[480px] gap-4 p-4 max-sm:p-3">
+    <div className="mx-auto grid w-full max-w-[512px] gap-4 p-4 max-sm:p-3">
       <VoiceSession agent={AGENT} person={PERSON} subtitle="Billing support" status="connecting" />
       <VoiceSession
         agent={AGENT}
@@ -316,7 +398,7 @@ export function renderNewVoiceSessionPreview(previewId: string): ReactNode | und
       return (
         <ClientOnly>
           <Pad>
-            <LiveCall startExchange={1} />
+            <LiveCall startExchange={1} repeat />
           </Pad>
         </ClientOnly>
       );
