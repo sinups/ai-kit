@@ -15,6 +15,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | IdleReturnPrompt | `idle-return-prompt` | Ask a user who comes back to a long conversation whether to continue it or start fresh: `Welcome back, 3h since your last message. This chat already holds 182k tokens. Keep going here or start fresh?`. |
 | SpendThresholdNotice | `spend-threshold-notice` | Tell the user that spending in the session passed a threshold: `You've spent $20.40 in this session. Your limit is $50.00.`. |
 | ToolUnavailableNotice | `tool-unavailable-notice` | Say in the transcript that a tool or the server behind it stopped answering, without turning the answer into an error card: `tracker is unavailable. The connection dropped after three attempts.`. |
+| AgentCommentThread | `agent-comment-thread` | Use AgentCommentThread for one conversation pinned to a place – a selected sentence, a table cell, a line of code – where people write and an assistant answers. |
+| CommentsPanel | `comments-panel` | Use CommentsPanel as the comments sidebar of a document, a design or a record, where people leave comments and an assistant can apply the edits they ask for. |
 
 ## Messages
 
@@ -138,6 +140,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | KeyValueEditor | `key-value-editor` | KeyValueEditor edits environment variables and HTTP headers with key validation, secret masking and .env paste support. |
 | SchemaView | `schema-view` | SchemaView renders a JSON Schema as a parameter table with types, required badges, defaults, enums and collapsible nested objects. |
 | SchemaValues | `schema-values` | Show the arguments of a tool call the way its schema describes them, instead of a blob of JSON. |
+| ExtractionSourceMap | `extraction-source-map` | Use ExtractionSourceMap when an agent has pulled typed fields out of a text – an email, a chat message, a contract page, a ticket – and people need to see where every value stands. |
 | ValidationErrorsList | `validation-errors-list` | Show the problems found while validating settings files. |
 | InvalidSettingsNotice | `invalid-settings-notice` | Tell the user that a settings file failed validation and is ignored, and offer a way out. |
 

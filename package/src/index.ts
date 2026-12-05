@@ -570,6 +570,50 @@ export {
 } from './primitives/SchemaView/schema-values';
 export type { SchemaValueRow, SchemaValueKind } from './primitives/SchemaView/schema-values';
 
+export { ExtractionSourceMap } from './ExtractionSourceMap/ExtractionSourceMap';
+export type { ExtractionSourceMapProps } from './ExtractionSourceMap/ExtractionSourceMap';
+export { DEFAULT_EXTRACTION_SOURCE_MAP_LABELS } from './ExtractionSourceMap/extraction-source-map';
+export type {
+  ExtractionField,
+  ExtractionFieldEvidence,
+  ExtractionFieldOrigin,
+  ExtractionSourceDocument,
+  ExtractionSourceIdentity,
+  ExtractionSourceMapLabels,
+  ExtractionSourceMapStatus,
+  ExtractionSpan,
+  ExtractionValue,
+} from './ExtractionSourceMap/extraction-source-map';
+
+export { AgentCommentThread } from './comments/AgentCommentThread';
+export type { AgentCommentThreadProps } from './comments/AgentCommentThread';
+export { CommentsPanel } from './comments/CommentsPanel';
+export type { CommentsPanelProps } from './comments/CommentsPanel';
+export {
+  DEFAULT_AGENT_COMMENT_THREAD_LABELS,
+  DEFAULT_COMMENTS_PANEL_LABELS,
+  filterComments,
+  getCommentKind,
+  parseCommentText,
+  sortComments,
+} from './comments/comments';
+export type {
+  AgentCommentThreadLabels,
+  CommentAuthor,
+  CommentDate,
+  CommentEditStatus,
+  CommentKind,
+  CommentLabels,
+  CommentReport,
+  CommentReportStatus,
+  CommentSegment,
+  CommentsFilter,
+  CommentsPanelLabels,
+  CommentsSort,
+  PanelComment,
+  ThreadMessage,
+} from './comments/comments';
+
 export {
   ChatInspectorLayout,
   DEFAULT_CHAT_INSPECTOR_LAYOUT_LABELS,
