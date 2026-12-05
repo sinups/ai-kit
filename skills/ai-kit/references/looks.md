@@ -516,6 +516,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `entity-list-label-wrap` | other | EntityList | no |  | Whether the status and badges may move under the title in a narrow row, `nowrap` keeps them beside it |
 | `entity-list-description-lines` | number | EntityList | no |  | Most lines of the secondary text of a row that clamps it, the prop value by default |
 | `entity-list-idle-actions-display` | other | EntityList | no |  | Display of the actions button of a row that is neither hovered, focused nor selected, on a device with hover; `none` hides it |
+| `status-badge-dot-label-color` | color | StatusBadge | no |  | Color of the label next to the status dot |
+| `status-badge-dot-label-warning` | color | StatusBadge | no |  | Color of the label next to the dot of a warning status |
+| `status-badge-dot-label-danger` | color | StatusBadge | no |  | Color of the label next to the dot of a failed status |
 | `status-badge-sign-padding` | length | StatusBadge | no |  | Padding of the badge on the side where the sign of the status stands |
 | `status-badge-gap` | length | StatusBadge | no |  | Space between the sign of the status and the label inside the badge |
 | `status-badge-glyph-display` | other | StatusBadge | no |  | Display of the icon or loader of a status that a look shows as a dot or a bare word |
@@ -1300,6 +1303,171 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `parallel-attempts-header-gap` | length | ParallelAttempts | no |  | Space between the header and the attempt cards of parallel attempts |
+| `parallel-attempts-mark-color` | color | ParallelAttempts | no |  | Color of the icon before the title of parallel attempts |
+| `parallel-attempts-title-font-size` | length | ParallelAttempts | no |  | Text size of the title, the task and the header row of parallel attempts |
+| `parallel-attempts-title-line-height` | length | ParallelAttempts | no |  | Line height of the header row of parallel attempts |
+| `parallel-attempts-title-color` | color | ParallelAttempts | no |  | Text color of the title of parallel attempts |
+| `parallel-attempts-row-gap` | length | ParallelAttempts | no |  | Space between the attempt cards |
+| `parallel-attempts-row-padding` | length | ParallelAttempts | no |  | Padding of an attempt card |
+| `parallel-attempts-narrow-row-padding` | length | ParallelAttempts | no |  | Padding of an attempt card when the bar sits under the name, below 560px of width |
+| `parallel-attempts-column-gap` | length | ParallelAttempts | no |  | Space between the model tile, the name, the bar and the score of an attempt card |
+| `parallel-attempts-icon-size` | length | ParallelAttempts | no |  | Size of the tile with the model logo of an attempt card |
+| `parallel-attempts-icon-radius` | length | ParallelAttempts | no |  | Corner radius of the tile with the model logo of an attempt card |
+| `parallel-attempts-line-height` | length | ParallelAttempts | no |  | Line height of the step or outcome line and of the time and cost of an attempt card |
+| `parallel-attempts-end-width` | length | ParallelAttempts | no |  | Width of the column with the score, the time and cost and Use this one |
+| `parallel-attempts-step-color` | color | ParallelAttempts | no |  | Text color of the live step line of a running attempt |
+| `parallel-attempts-bar-size` | length | ParallelAttempts | no |  | Height of the bar of an attempt card |
+| `parallel-attempts-bar-radius` | length | ParallelAttempts | no |  | Corner radius of the bar of an attempt card |
+| `parallel-attempts-fill-strength` | other | ParallelAttempts | no |  | Share of the status color in the bar fill, as a percentage; 100% is a solid fill |
+| `parallel-attempts-fill-ring` | other | ParallelAttempts | no |  | Share of the status color in the hairline ring around the bar fill, as a percentage; 0% hides it |
+| `parallel-attempts-picked-fill-strength` | other | ParallelAttempts | no |  | Share of the status color in the bar fill of the attempt in use, as a percentage |
+| `parallel-attempts-picked-fill-ring` | other | ParallelAttempts | no |  | Share of the status color in the ring around the bar fill of the attempt in use, as a percentage |
+| `parallel-attempts-picked-border` | color | ParallelAttempts | no |  | Border color of the card of the attempt in use |
+| `parallel-attempts-picked-bg` | color | ParallelAttempts | no |  | Tint laid over the card of the attempt in use |
+| `parallel-attempts-picked-shadow` | shadow | ParallelAttempts | no |  | Shadow of the card of the attempt in use; its ring marks the pick |
+| `parallel-attempts-quiet-opacity` | number | ParallelAttempts | no |  | Opacity of the model tile and the bar of the attempts that stepped back: not in use, waiting or stopped; their text stays readable |
+| `findings-feed-header-padding` | length | FindingsFeed | no |  | Padding of the header row of a findings feed |
+| `findings-feed-header-gap` | length | FindingsFeed | no |  | Space between the mark, the title, the checks and the totals in the header of a findings feed |
+| `findings-feed-spark-color` | color | FindingsFeed | no |  | Color of the mark before the title of a findings feed |
+| `findings-feed-title-font-size` | length | FindingsFeed | no |  | Text size of the title of a findings feed |
+| `findings-feed-title-line-height` | length | FindingsFeed | no |  | Line height of the title of a findings feed |
+| `findings-feed-title-color` | color | FindingsFeed | no |  | Text color of the title of a findings feed |
+| `findings-feed-total-danger-color` | color | FindingsFeed | no |  | Text color of the critical total in the header of a findings feed |
+| `findings-feed-total-warning-color` | color | FindingsFeed | no |  | Text color of the warning total in the header of a findings feed |
+| `findings-feed-body-bg` | color | FindingsFeed | no |  | Background of the agents and the feed under the header of a findings feed |
+| `findings-feed-agents-padding` | length | FindingsFeed | no |  | Padding around the agent rows of a findings feed |
+| `findings-feed-agent-height` | length | FindingsFeed | no |  | Fixed height of an agent row of a findings feed |
+| `findings-feed-agent-padding` | length | FindingsFeed | no |  | Padding of an agent row of a findings feed |
+| `findings-feed-agent-gap` | length | FindingsFeed | no |  | Space between the avatar, the name, the bar and the counts of an agent row |
+| `findings-feed-row-radius` | length | FindingsFeed | no |  | Corner radius of the highlight behind an agent row and a finding of a findings feed |
+| `findings-feed-row-hover-bg` | color | FindingsFeed | no |  | Background of an agent row or a finding under the mouse pointer |
+| `findings-feed-row-selected-bg` | color | FindingsFeed | no |  | Background of the agent row whose findings the feed is filtered to |
+| `findings-feed-dim-opacity` | number | FindingsFeed | no |  | Opacity of the avatar, bar and counts of the other agent rows while the feed is filtered to one agent |
+| `findings-feed-name-line-height` | length | FindingsFeed | no |  | Line height of the agent name of an agent row |
+| `findings-feed-track-width` | length | FindingsFeed | no |  | Width of the progress bar of an agent row |
+| `findings-feed-fill-running` | color | FindingsFeed | no |  | Fill of the progress bar of an agent that is running |
+| `findings-feed-fill-running-edge` | shadow | FindingsFeed | no |  | Inner edge of the progress bar of an agent that is running |
+| `findings-feed-fill-done` | color | FindingsFeed | no |  | Fill of the progress bar of an agent that is done |
+| `findings-feed-fill-done-edge` | shadow | FindingsFeed | no |  | Inner edge of the progress bar of an agent that is done |
+| `findings-feed-fill-failed` | color | FindingsFeed | no |  | Fill of the progress bar of an agent that failed |
+| `findings-feed-fill-failed-edge` | shadow | FindingsFeed | no |  | Inner edge of the progress bar of an agent that failed |
+| `findings-feed-mark-size` | length | FindingsFeed | no |  | Size of the severity mark in the agent counts and before a finding |
+| `findings-feed-feed-head-height` | length | FindingsFeed | no |  | Height of the row with the Latest findings title and the agent filter |
+| `findings-feed-feed-head-padding` | length | FindingsFeed | no |  | Padding of the row with the Latest findings title and the agent filter |
+| `findings-feed-feed-margin` | length | FindingsFeed | no |  | Side margin of the list of findings |
+| `findings-feed-feed-padding-bottom` | length | FindingsFeed | no |  | Space under the last finding of the feed |
+| `findings-feed-slot-height` | length | FindingsFeed | no |  | Fixed height of a finding row of the feed |
+| `findings-feed-finding-padding` | length | FindingsFeed | no |  | Padding of a finding row of the feed |
+| `findings-feed-finding-gap` | length | FindingsFeed | no |  | Space between the mark, the text, the agent and the age of a finding row |
+| `tool-call-log-radius` | length | ToolCallLog | no |  | Corner radius of the tool call log card |
+| `tool-call-log-bg` | color | ToolCallLog | no |  | Background of the tool call log card, its rows and its details pane |
+| `tool-call-log-chrome-bg` | color | ToolCallLog | no |  | Background of the toolbar, the overview strip area and the footer of a tool call log |
+| `tool-call-log-inline-padding` | length | ToolCallLog | no |  | Side padding of the toolbar, the column heads and the rows of a tool call log |
+| `tool-call-log-toolbar-padding` | length | ToolCallLog | no |  | Padding of the toolbar with the filters and the search of a tool call log |
+| `tool-call-log-search-width` | length | ToolCallLog | no |  | Preferred width of the search field of a tool call log |
+| `tool-call-log-overview-padding` | length | ToolCallLog | no |  | Padding around the overview strip of a tool call log |
+| `tool-call-log-strip-height` | length | ToolCallLog | no |  | Height of the overview strip with every call of the run |
+| `tool-call-log-strip-radius` | length | ToolCallLog | no |  | Corner radius of the overview strip of a tool call log |
+| `tool-call-log-strip-bg` | color | ToolCallLog | no |  | Background of the overview strip of a tool call log |
+| `tool-call-log-row-height` | length | ToolCallLog | no |  | Height of a call row of a tool call log under a mouse pointer |
+| `tool-call-log-row-radius` | length | ToolCallLog | no |  | Corner radius of the highlight behind a call row of a tool call log |
+| `tool-call-log-head-height` | length | ToolCallLog | no |  | Height of the row of column heads of a tool call log |
+| `tool-call-log-icon-size` | length | ToolCallLog | no |  | Size of the tile with the logo of the model or tool on a call row |
+| `tool-call-log-icon-radius` | length | ToolCallLog | no |  | Corner radius of the tile with the logo of the model or tool on a call row |
+| `tool-call-log-bar-height` | length | ToolCallLog | no |  | Height of a waterfall bar of a tool call log |
+| `tool-call-log-bar-radius` | length | ToolCallLog | no |  | Corner radius of a waterfall bar of a tool call log |
+| `tool-call-log-bar-fill` | other | ToolCallLog | no |  | Share of the call colour in the fill of a waterfall bar, a percentage |
+| `tool-call-log-bar-ring` | other | ToolCallLog | no |  | Share of the call colour in the hairline around a waterfall bar, a percentage; 0% hides it |
+| `tool-call-log-foot-height` | length | ToolCallLog | no |  | Minimum height of the footer with the totals of a tool call log |
+| `tool-call-log-foot-padding` | length | ToolCallLog | no |  | Padding of the footer with the totals of a tool call log |
+| `tool-call-log-tabs-line-color` | color | ToolCallLog | no |  | Colour of the line under the detail tabs of a tool call log; transparent hides it |
+| `tool-call-log-tabs-align` | other | ToolCallLog | no |  | Alignment of the detail tab list of a tool call log: stretch for a full-width line, flex-start for a tray |
+| `tool-call-log-tabs-gap` | length | ToolCallLog | no |  | Gap between the detail tabs of a tool call log |
+| `tool-call-log-tabs-margin` | length | ToolCallLog | no |  | Side margin of the detail tab list of a tool call log |
+| `tool-call-log-tabs-padding` | length | ToolCallLog | no |  | Padding of the detail tab list of a tool call log |
+| `tool-call-log-tabs-radius` | length | ToolCallLog | no |  | Corner radius of the detail tab list of a tool call log |
+| `tool-call-log-tabs-bg` | color | ToolCallLog | no |  | Background of the detail tab list of a tool call log |
+| `tool-call-log-tab-height` | length | ToolCallLog | no |  | Height of a detail tab of a tool call log under a mouse pointer |
+| `tool-call-log-tab-padding` | length | ToolCallLog | no |  | Side padding of a detail tab of a tool call log |
+| `tool-call-log-tab-radius` | length | ToolCallLog | no |  | Corner radius of a detail tab of a tool call log |
+| `tool-call-log-tab-line-color` | color | ToolCallLog | no |  | Colour of the line under the active detail tab of a tool call log |
+| `tool-call-log-tab-active-bg` | color | ToolCallLog | no |  | Background of the active detail tab of a tool call log |
+| `tool-call-log-tab-active-shadow` | shadow | ToolCallLog | no |  | Shadow that raises the active detail tab of a tool call log |
+| `trace-waterfall-radius` | length | TraceWaterfall | no |  | Corner radius of the card of a trace waterfall |
+| `trace-waterfall-header-height` | length | TraceWaterfall | no |  | Minimum height of the header row of a trace waterfall |
+| `trace-waterfall-header-padding` | length | TraceWaterfall | no |  | Padding of the header row with the title and the run status of a trace waterfall |
+| `trace-waterfall-header-font-size` | length | TraceWaterfall | no |  | Text size of the title and the task in the header of a trace waterfall |
+| `trace-waterfall-header-line-height` | length | TraceWaterfall | no |  | Line height of the title and the task in the header of a trace waterfall |
+| `trace-waterfall-title-color` | color | TraceWaterfall | no |  | Text color of the title of a trace waterfall |
+| `trace-waterfall-mark-color` | color | TraceWaterfall | no |  | Color of the chart icon before the title of a trace waterfall |
+| `trace-waterfall-body-bg` | color | TraceWaterfall | no |  | Background of the totals and the spans under the header of a trace waterfall |
+| `trace-waterfall-stats-padding` | length | TraceWaterfall | no |  | Vertical padding of the row of run totals of a trace waterfall |
+| `trace-waterfall-stat-padding` | length | TraceWaterfall | no |  | Padding of one run total, such as Duration or Cost, of a trace waterfall |
+| `trace-waterfall-stat-gap` | length | TraceWaterfall | no |  | Space between the label and the number of one run total of a trace waterfall |
+| `trace-waterfall-stat-font-size` | length | TraceWaterfall | no |  | Text size of the numbers of the run totals of a trace waterfall |
+| `trace-waterfall-stat-line-height` | length | TraceWaterfall | no |  | Line height of the numbers of the run totals of a trace waterfall |
+| `trace-waterfall-axis-height` | length | TraceWaterfall | no |  | Height of the axis row with the Span label and the ticks of a trace waterfall |
+| `trace-waterfall-row-height` | length | TraceWaterfall | no |  | Height of a span row of a trace waterfall in the wide layout |
+| `trace-waterfall-row-padding-start` | length | TraceWaterfall | no |  | Inline start padding of the span rows and the axis of a trace waterfall |
+| `trace-waterfall-row-padding-end` | length | TraceWaterfall | no |  | Inline end padding of the span rows and the axis of a trace waterfall |
+| `trace-waterfall-name-width` | length | TraceWaterfall | no |  | Width of the column of span names left of the timeline of a trace waterfall |
+| `trace-waterfall-column-gap` | length | TraceWaterfall | no |  | Space between the column of span names and the timeline of a trace waterfall |
+| `trace-waterfall-icon-size` | length | TraceWaterfall | no |  | Size of the tile with the logo or the kind glyph of a span row |
+| `trace-waterfall-icon-radius` | length | TraceWaterfall | no |  | Corner radius of the tile with the logo or the kind glyph of a span row |
+| `trace-waterfall-icon-gap` | length | TraceWaterfall | no |  | Space between the tile and the name of a span row of a trace waterfall |
+| `trace-waterfall-bar-height` | length | TraceWaterfall | no |  | Height of the bar of a span on the timeline of a trace waterfall |
+| `trace-waterfall-bar-radius` | length | TraceWaterfall | no |  | Corner radius of the bar of a span on the timeline of a trace waterfall |
+| `trace-waterfall-bar-fill` | other | TraceWaterfall | no |  | Share of the kind color in the fill of a span bar, a percentage such as 10% |
+| `trace-waterfall-bar-edge` | other | TraceWaterfall | no |  | Share of the kind color in the hairline edge of a span bar, a percentage such as 30% |
+| `trace-waterfall-rule-color` | color | TraceWaterfall | no |  | Color of the tick lines and the tree guides of a trace waterfall |
+| `trace-waterfall-tool-color` | color | TraceWaterfall | no |  | Color the bars and glyphs of tool calls are tinted with in a trace waterfall |
+| `trace-waterfall-stat-padding-narrow` | length | TraceWaterfall | no |  | Padding of one run total when a narrow trace waterfall shows the totals in three columns |
+| `trace-waterfall-icon-tint` | other | TraceWaterfall | no |  | Share of the kind color in the glyph of a span tile, a percentage: 0% keeps it muted, 100% takes the kind color |
+| `trace-waterfall-title-weight` | other | TraceWaterfall | no |  | Font weight of the name of a model or tool call row of a trace waterfall |
+| `trace-waterfall-parent-title-weight` | other | TraceWaterfall | no |  | Font weight of the name of an agent or sub-agent row of a trace waterfall |
+| `trace-waterfall-slow-height` | length | TraceWaterfall | no |  | Height of the Slowest tag after the duration of the slowest call |
+| `trace-waterfall-slow-padding` | length | TraceWaterfall | no |  | Inline padding of the Slowest tag of a trace waterfall |
+| `trace-waterfall-slow-font-size` | length | TraceWaterfall | no |  | Text size of the Slowest tag of a trace waterfall |
+| `trace-waterfall-slow-letter-spacing` | length | TraceWaterfall | no |  | Letter spacing of the Slowest tag of a trace waterfall |
+| `review-queue-actions-padding` | length | ReviewQueue | no |  | Padding of the review queue footer with Approve, Edit, Reject and Skip |
+| `review-queue-age-lift` | length | ReviewQueue | no |  | Space under the waiting time of a queue row; one line lifts it onto the title line |
+| `review-queue-ask-gap` | length | ReviewQueue | no |  | Space between the title and the Why line in the review queue detail |
+| `review-queue-body-line-height` | length | ReviewQueue | no |  | Line height of a text proposal in the review queue detail |
+| `review-queue-chip-line-height` | length | ReviewQueue | no |  | Line height of the source chips and the note source of the review queue |
+| `review-queue-detail-gap` | length | ReviewQueue | no |  | Space between the agent line, the ask, the proposal and the sources of the review queue detail |
+| `review-queue-detail-padding` | length | ReviewQueue | no |  | Padding of the item open in the review queue detail |
+| `review-queue-diff-padding-y` | length | ReviewQueue | no |  | Space above and below the diff lines of a file in the review queue; the diff sits flush in the file card |
+| `review-queue-file-head-height` | length | ReviewQueue | no |  | Height of a file head of a code change in the review queue |
+| `review-queue-file-head-padding` | length | ReviewQueue | no |  | Padding of a file head of a code change in the review queue |
+| `review-queue-files-radius` | length | ReviewQueue | no |  | Corner radius of the card with the files of a code change in the review queue |
+| `review-queue-flag-radius` | length | ReviewQueue | no |  | Corner radius of a flagged span the agent is unsure about in the review queue |
+| `review-queue-head-gap` | length | ReviewQueue | no |  | Space between the title, the progress and the last decision in the review queue head |
+| `review-queue-head-min-height` | length | ReviewQueue | no |  | Minimum height of the review queue head |
+| `review-queue-head-padding` | length | ReviewQueue | no |  | Padding of the review queue head |
+| `review-queue-height` | length | ReviewQueue | no |  | Height of the review queue workspace while the queue sits beside the item |
+| `review-queue-keys-display` | other | ReviewQueue | no |  | Display of the key hints inside the review queue buttons; none hides them |
+| `review-queue-list-padding` | length | ReviewQueue | no |  | Padding around the rows of the review queue |
+| `review-queue-note-padding` | length | ReviewQueue | no |  | Padding of the agent's note on a flagged span of the review queue |
+| `review-queue-note-width` | length | ReviewQueue | no |  | Maximum width of the agent's note on a flagged span of the review queue |
+| `review-queue-radius` | length | ReviewQueue | no |  | Corner radius of the review queue workspace |
+| `review-queue-rail-bg` | color | ReviewQueue | no |  | Background of the queue column of the review queue |
+| `review-queue-rail-head-bg` | color | ReviewQueue | no |  | Background of the filters above the rows of the review queue |
+| `review-queue-rail-head-padding` | length | ReviewQueue | no |  | Padding around the filters of the review queue |
+| `review-queue-rail-narrow-height` | length | ReviewQueue | no |  | Maximum height of the queue above the item when the review queue is narrow |
+| `review-queue-rail-width` | length | ReviewQueue | no |  | Width of the queue column of the review queue |
+| `review-queue-row-inset` | length | ReviewQueue | no |  | Space around each row of the review queue |
+| `review-queue-row-min-height` | length | ReviewQueue | no |  | Minimum height of a row of the review queue |
+| `review-queue-row-min-height-touch` | length | ReviewQueue | no |  | Minimum height of a row of the review queue on touch screens |
+| `review-queue-row-radius` | length | ReviewQueue | no |  | Corner radius of a row of the review queue |
+| `review-queue-row-selected-bg` | color | ReviewQueue | no |  | Background of the open row of the review queue |
+| `review-queue-row-selected-shadow` | shadow | ReviewQueue | no |  | Edge of the open row of the review queue |
+| `review-queue-sources-gap` | length | ReviewQueue | no |  | Space between the source chips of a review queue item |
+| `review-queue-title-font-size` | length | ReviewQueue | no |  | Font size of the title of the item open in the review queue |
+| `review-queue-title-line-height` | length | ReviewQueue | no |  | Line height of the title of the item open in the review queue |
+| `review-queue-track-height` | length | ReviewQueue | no |  | Height of the progress track in the review queue head |
+| `review-queue-track-width` | length | ReviewQueue | no |  | Width of the progress track in the review queue head |
+| `review-queue-who-gap` | length | ReviewQueue | no |  | Space between the agent avatar and its name in the review queue detail |
 | `change-ledger-header-gap` | length | ChangeLedger | no |  | Space between the header and the card of a change ledger |
 | `change-ledger-mark-color` | color | ChangeLedger | no |  | Color of the ledger icon before the title of a change ledger |
 | `change-ledger-title-font-size` | length | ChangeLedger | no |  | Text size of the title, the agent and the header row of a change ledger |

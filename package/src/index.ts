@@ -1332,6 +1332,86 @@ export type {
   ChangeLedgerUndoPlan,
   ChangeLedgerChain,
 } from './ChangeLedger/change-ledger';
+export { ReviewQueue, type ReviewQueueProps } from './review-queue/ReviewQueue';
+export {
+  DEFAULT_REVIEW_QUEUE_LABELS,
+  DEFAULT_REVIEW_QUEUE_REASONS,
+  DEFAULT_REVIEW_QUEUE_SLA,
+  DEFAULT_REVIEW_QUEUE_LOW_CONFIDENCE,
+  formatReviewAge,
+  sortReviewItems,
+  type ReviewQueueItem,
+  type ReviewQueueFlag,
+  type ReviewQueueSpan,
+  type ReviewQueueSource,
+  type ReviewQueueResult,
+  type ReviewQueueDecision,
+  type ReviewQueueRisk,
+  type ReviewQueueFilter,
+  type ReviewQueueOrder,
+  type ReviewQueueLabels,
+} from './review-queue/review-queue';
+export { TraceWaterfall } from './TraceWaterfall/TraceWaterfall';
+export type { TraceWaterfallProps } from './TraceWaterfall/TraceWaterfall';
+export {
+  DEFAULT_TRACE_WATERFALL_LABELS,
+  layoutTrace,
+  formatTraceDuration,
+  formatTraceCost,
+} from './TraceWaterfall/trace-waterfall';
+export type {
+  TraceSpan,
+  TraceSpanKind,
+  TraceSpanStatus,
+  TraceMeasure,
+  TraceRunStatus,
+  TraceWaterfallLabels,
+} from './TraceWaterfall/trace-waterfall';
+export { ToolCallLog } from './ToolCallLog/ToolCallLog';
+export type { ToolCallLogProps } from './ToolCallLog/ToolCallLog';
+export {
+  DEFAULT_TOOL_CALL_LOG_LABELS,
+  DEFAULT_TOOL_CALL_LOG_SORT,
+  toolCallLogCallFromPart,
+} from './ToolCallLog/tool-call-log';
+export type {
+  ToolCallLogAgent,
+  ToolCallLogAttempt,
+  ToolCallLogCall,
+  ToolCallLogFilter,
+  ToolCallLogKind,
+  ToolCallLogLabels,
+  ToolCallLogSort,
+  ToolCallLogSortColumn,
+  ToolCallLogStatus,
+  ToolCallLogTab,
+} from './ToolCallLog/tool-call-log';
+export { FindingsFeed } from './FindingsFeed/FindingsFeed';
+export type { FindingsFeedProps } from './FindingsFeed/FindingsFeed';
+export {
+  DEFAULT_FINDINGS_FEED_LABELS,
+  FINDING_SEVERITIES,
+  countBySeverity,
+  formatFindingAge,
+  sortFindings,
+} from './FindingsFeed/findings-feed';
+export type {
+  Finding,
+  FindingAgeUnit,
+  FindingSeverity,
+  FindingsAgent,
+  FindingsAgentStatus,
+  FindingsAgentSummary,
+  FindingsFeedLabels,
+} from './FindingsFeed/findings-feed';
+export { ParallelAttempts } from './ParallelAttempts/ParallelAttempts';
+export type { ParallelAttemptsProps } from './ParallelAttempts/ParallelAttempts';
+export { DEFAULT_PARALLEL_ATTEMPTS_LABELS } from './ParallelAttempts/parallel-attempts';
+export type {
+  ParallelAttempt,
+  ParallelAttemptStatus,
+  ParallelAttemptsLabels,
+} from './ParallelAttempts/parallel-attempts';
 export type { LongTextThreshold, CollapsedText } from './UserMessage/long-text';
 export {
   DEFAULT_PASTED_TEXT_ATTACHMENT_LABELS,

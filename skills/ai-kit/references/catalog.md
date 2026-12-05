@@ -71,12 +71,15 @@ using one. Everything imports from `@sinups/ai-kit`.
 | QuestionTool | `question-tool` | QuestionTool lets the agent ask a clarifying question with suggested answer chips - keeps flows unambiguous without breaking the chat surface. |
 | McpTool | `mcp-tool` | McpTool is the generic MCP (Model Context Protocol) tool renderer - recognizes mcp__server__tool naming and shows structured input/output with a tool icon. |
 | ToolCallCard | `tool-call-card` | ToolCallCard shows one agent tool call on one line – name, summary, live timer and status – and opens to the arguments and result with copy, retry on errors and a group that sums the calls up. |
+| ToolCallLog | `tool-call-log` | Use ToolCallLog to debug an agent run call by call, like the Network tab of the browser developer tools. |
 | ThinkingTool | `thinking-tool` | ThinkingTool shows the agent's reasoning block with streaming text - collapsible so the reasoning stays accessible but out of the way. |
 | GenericTool | `generic-tool` | GenericTool is the fallback renderer for any tool call - shows name, input JSON, output, and status. Use it before you add a custom renderer. |
 | ToolApprovalFooter | `tool-approval-footer` | ToolApprovalFooter asks the user to confirm a tool call, with approval scopes (once, session, always), a reason line, and rejection with feedback for the agent. |
 | ToolApprovalCard | `tool-approval-card` | Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. |
 | ApprovalQueue | `approval-queue` | Every approval request of one agent run in one block. |
+| ReviewQueue | `review-queue` | A workspace where a person signs off what agents produced, one item at a time. |
 | ChangeLedger | `change-ledger` | Use ChangeLedger to list what an agent changed outside the chat – a merged pull request, a deploy, a new price, a sent email – and to take those changes back one by one. |
+| FindingsFeed | `findings-feed` | Use FindingsFeed when several agents check one thing in parallel – a security review, a code audit, a test run, a data check – and people want to follow along without reading every step. |
 | ElicitationForm | `elicitation-form` | ElicitationForm answers MCP elicitation requests: it builds a validated Mantine form from the server's JSON Schema or asks the user to open a link. |
 | ShellOutput | `shell-output` | Terminal output as a log: ANSI colors and styles, clickable links, pretty-printed JSON (when the whole output is a JSON object or array and has no ANSI codes), a copy button that strips ANSI codes, and a meta line with exit code (green for 0, red otherwise), duration, timeout and size. |
 | DiffView | `diff-view` | A unified line diff of two strings. |
@@ -194,7 +197,9 @@ using one. Everything imports from `@sinups/ai-kit`.
 | TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |
+| TraceWaterfall | `trace-waterfall` | Use TraceWaterfall to show where the time and the money of one agent run went. |
 | ResearchProgress | `research-progress` | ResearchProgress shows a deep research run: the sources an agent finds, the report it writes section by section with citations, and live totals. |
+| ParallelAttempts | `parallel-attempts` | Use ParallelAttempts when an agent tries one task several ways at once – different models, prompts or approaches – and keeps the best result. |
 | TaskStatusPill | `task-status-pill` | TaskStatusPill is a compact background task indicator for a status bar, such as 2 running · 1 failed, that opens the task panel. |
 | TaskElapsed | `task-elapsed` | Small pieces of task metadata for your own task rows. |
 | AgentMessage | `agent-message` | Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. |

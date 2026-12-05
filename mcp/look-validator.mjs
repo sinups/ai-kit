@@ -1279,6 +1279,21 @@ var ENTITY_LIST_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.status-badge.ts
 var STATUS_BADGE_COMPONENT_TOKENS = {
+  "status-badge-dot-label-color": {
+    component: "StatusBadge",
+    kind: "color",
+    description: "Color of the label next to the status dot"
+  },
+  "status-badge-dot-label-warning": {
+    component: "StatusBadge",
+    kind: "color",
+    description: "Color of the label next to the dot of a warning status"
+  },
+  "status-badge-dot-label-danger": {
+    component: "StatusBadge",
+    kind: "color",
+    description: "Color of the label next to the dot of a failed status"
+  },
   "status-badge-sign-padding": {
     component: "StatusBadge",
     kind: "length",
@@ -5274,6 +5289,799 @@ var WIZARD_COMPONENT_TOKENS = {
     component: "Wizard",
     kind: "color",
     description: "Text color of the title of the success view of a wizard"
+  }
+};
+
+// package/src/theme/component-tokens.new-checkpoints.ts
+var NEW_CHECKPOINTS_COMPONENT_TOKENS = {};
+
+// package/src/theme/component-tokens.new-commits.ts
+var NEW_COMMITS_COMPONENT_TOKENS = {};
+
+// package/src/theme/component-tokens.new-decisions.ts
+var NEW_DECISIONS_COMPONENT_TOKENS = {};
+
+// package/src/theme/component-tokens.new-prompts.ts
+var NEW_PROMPTS_COMPONENT_TOKENS = {};
+
+// package/src/theme/component-tokens.new-voice-session.ts
+var NEW_VOICE_SESSION_COMPONENT_TOKENS = {};
+
+// package/src/theme/component-tokens.new-attempts.ts
+var NEW_ATTEMPTS_COMPONENT_TOKENS = {
+  "parallel-attempts-header-gap": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Space between the header and the attempt cards of parallel attempts"
+  },
+  "parallel-attempts-mark-color": {
+    component: "ParallelAttempts",
+    kind: "color",
+    description: "Color of the icon before the title of parallel attempts"
+  },
+  "parallel-attempts-title-font-size": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Text size of the title, the task and the header row of parallel attempts"
+  },
+  "parallel-attempts-title-line-height": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Line height of the header row of parallel attempts"
+  },
+  "parallel-attempts-title-color": {
+    component: "ParallelAttempts",
+    kind: "color",
+    description: "Text color of the title of parallel attempts"
+  },
+  "parallel-attempts-row-gap": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Space between the attempt cards"
+  },
+  "parallel-attempts-row-padding": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Padding of an attempt card"
+  },
+  "parallel-attempts-narrow-row-padding": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Padding of an attempt card when the bar sits under the name, below 560px of width"
+  },
+  "parallel-attempts-column-gap": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Space between the model tile, the name, the bar and the score of an attempt card"
+  },
+  "parallel-attempts-icon-size": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Size of the tile with the model logo of an attempt card"
+  },
+  "parallel-attempts-icon-radius": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Corner radius of the tile with the model logo of an attempt card"
+  },
+  "parallel-attempts-line-height": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Line height of the step or outcome line and of the time and cost of an attempt card"
+  },
+  "parallel-attempts-end-width": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Width of the column with the score, the time and cost and Use this one"
+  },
+  "parallel-attempts-step-color": {
+    component: "ParallelAttempts",
+    kind: "color",
+    description: "Text color of the live step line of a running attempt"
+  },
+  "parallel-attempts-bar-size": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Height of the bar of an attempt card"
+  },
+  "parallel-attempts-bar-radius": {
+    component: "ParallelAttempts",
+    kind: "length",
+    description: "Corner radius of the bar of an attempt card"
+  },
+  "parallel-attempts-fill-strength": {
+    component: "ParallelAttempts",
+    kind: "other",
+    description: "Share of the status color in the bar fill, as a percentage; 100% is a solid fill"
+  },
+  "parallel-attempts-fill-ring": {
+    component: "ParallelAttempts",
+    kind: "other",
+    description: "Share of the status color in the hairline ring around the bar fill, as a percentage; 0% hides it"
+  },
+  "parallel-attempts-picked-fill-strength": {
+    component: "ParallelAttempts",
+    kind: "other",
+    description: "Share of the status color in the bar fill of the attempt in use, as a percentage"
+  },
+  "parallel-attempts-picked-fill-ring": {
+    component: "ParallelAttempts",
+    kind: "other",
+    description: "Share of the status color in the ring around the bar fill of the attempt in use, as a percentage"
+  },
+  "parallel-attempts-picked-border": {
+    component: "ParallelAttempts",
+    kind: "color",
+    description: "Border color of the card of the attempt in use"
+  },
+  "parallel-attempts-picked-bg": {
+    component: "ParallelAttempts",
+    kind: "color",
+    description: "Tint laid over the card of the attempt in use"
+  },
+  "parallel-attempts-picked-shadow": {
+    component: "ParallelAttempts",
+    kind: "shadow",
+    description: "Shadow of the card of the attempt in use; its ring marks the pick"
+  },
+  "parallel-attempts-quiet-opacity": {
+    component: "ParallelAttempts",
+    kind: "number",
+    description: "Opacity of the model tile and the bar of the attempts that stepped back: not in use, waiting or stopped; their text stays readable"
+  }
+};
+
+// package/src/theme/component-tokens.new-findings.ts
+var token = (kind, description) => ({
+  component: "FindingsFeed",
+  kind,
+  description
+});
+var NEW_FINDINGS_COMPONENT_TOKENS = {
+  "findings-feed-header-padding": token("length", "Padding of the header row of a findings feed"),
+  "findings-feed-header-gap": token(
+    "length",
+    "Space between the mark, the title, the checks and the totals in the header of a findings feed"
+  ),
+  "findings-feed-spark-color": token(
+    "color",
+    "Color of the mark before the title of a findings feed"
+  ),
+  "findings-feed-title-font-size": token("length", "Text size of the title of a findings feed"),
+  "findings-feed-title-line-height": token("length", "Line height of the title of a findings feed"),
+  "findings-feed-title-color": token("color", "Text color of the title of a findings feed"),
+  "findings-feed-total-danger-color": token(
+    "color",
+    "Text color of the critical total in the header of a findings feed"
+  ),
+  "findings-feed-total-warning-color": token(
+    "color",
+    "Text color of the warning total in the header of a findings feed"
+  ),
+  "findings-feed-body-bg": token(
+    "color",
+    "Background of the agents and the feed under the header of a findings feed"
+  ),
+  "findings-feed-agents-padding": token(
+    "length",
+    "Padding around the agent rows of a findings feed"
+  ),
+  "findings-feed-agent-height": token("length", "Fixed height of an agent row of a findings feed"),
+  "findings-feed-agent-padding": token("length", "Padding of an agent row of a findings feed"),
+  "findings-feed-agent-gap": token(
+    "length",
+    "Space between the avatar, the name, the bar and the counts of an agent row"
+  ),
+  "findings-feed-row-radius": token(
+    "length",
+    "Corner radius of the highlight behind an agent row and a finding of a findings feed"
+  ),
+  "findings-feed-row-hover-bg": token(
+    "color",
+    "Background of an agent row or a finding under the mouse pointer"
+  ),
+  "findings-feed-row-selected-bg": token(
+    "color",
+    "Background of the agent row whose findings the feed is filtered to"
+  ),
+  "findings-feed-dim-opacity": token(
+    "number",
+    "Opacity of the avatar, bar and counts of the other agent rows while the feed is filtered to one agent"
+  ),
+  "findings-feed-name-line-height": token(
+    "length",
+    "Line height of the agent name of an agent row"
+  ),
+  "findings-feed-track-width": token("length", "Width of the progress bar of an agent row"),
+  "findings-feed-fill-running": token(
+    "color",
+    "Fill of the progress bar of an agent that is running"
+  ),
+  "findings-feed-fill-running-edge": token(
+    "shadow",
+    "Inner edge of the progress bar of an agent that is running"
+  ),
+  "findings-feed-fill-done": token("color", "Fill of the progress bar of an agent that is done"),
+  "findings-feed-fill-done-edge": token(
+    "shadow",
+    "Inner edge of the progress bar of an agent that is done"
+  ),
+  "findings-feed-fill-failed": token("color", "Fill of the progress bar of an agent that failed"),
+  "findings-feed-fill-failed-edge": token(
+    "shadow",
+    "Inner edge of the progress bar of an agent that failed"
+  ),
+  "findings-feed-mark-size": token(
+    "length",
+    "Size of the severity mark in the agent counts and before a finding"
+  ),
+  "findings-feed-feed-head-height": token(
+    "length",
+    "Height of the row with the Latest findings title and the agent filter"
+  ),
+  "findings-feed-feed-head-padding": token(
+    "length",
+    "Padding of the row with the Latest findings title and the agent filter"
+  ),
+  "findings-feed-feed-margin": token("length", "Side margin of the list of findings"),
+  "findings-feed-feed-padding-bottom": token("length", "Space under the last finding of the feed"),
+  "findings-feed-slot-height": token("length", "Fixed height of a finding row of the feed"),
+  "findings-feed-finding-padding": token("length", "Padding of a finding row of the feed"),
+  "findings-feed-finding-gap": token(
+    "length",
+    "Space between the mark, the text, the agent and the age of a finding row"
+  )
+};
+
+// package/src/theme/component-tokens.new-tool-log.ts
+var NEW_TOOL_LOG_COMPONENT_TOKENS = {
+  "tool-call-log-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of the tool call log card"
+  },
+  "tool-call-log-bg": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Background of the tool call log card, its rows and its details pane"
+  },
+  "tool-call-log-chrome-bg": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Background of the toolbar, the overview strip area and the footer of a tool call log"
+  },
+  "tool-call-log-inline-padding": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Side padding of the toolbar, the column heads and the rows of a tool call log"
+  },
+  "tool-call-log-toolbar-padding": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Padding of the toolbar with the filters and the search of a tool call log"
+  },
+  "tool-call-log-search-width": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Preferred width of the search field of a tool call log"
+  },
+  "tool-call-log-overview-padding": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Padding around the overview strip of a tool call log"
+  },
+  "tool-call-log-strip-height": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Height of the overview strip with every call of the run"
+  },
+  "tool-call-log-strip-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of the overview strip of a tool call log"
+  },
+  "tool-call-log-strip-bg": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Background of the overview strip of a tool call log"
+  },
+  "tool-call-log-row-height": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Height of a call row of a tool call log under a mouse pointer"
+  },
+  "tool-call-log-row-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of the highlight behind a call row of a tool call log"
+  },
+  "tool-call-log-head-height": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Height of the row of column heads of a tool call log"
+  },
+  "tool-call-log-icon-size": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Size of the tile with the logo of the model or tool on a call row"
+  },
+  "tool-call-log-icon-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of the tile with the logo of the model or tool on a call row"
+  },
+  "tool-call-log-bar-height": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Height of a waterfall bar of a tool call log"
+  },
+  "tool-call-log-bar-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of a waterfall bar of a tool call log"
+  },
+  "tool-call-log-bar-fill": {
+    component: "ToolCallLog",
+    kind: "other",
+    description: "Share of the call colour in the fill of a waterfall bar, a percentage"
+  },
+  "tool-call-log-bar-ring": {
+    component: "ToolCallLog",
+    kind: "other",
+    description: "Share of the call colour in the hairline around a waterfall bar, a percentage; 0% hides it"
+  },
+  "tool-call-log-foot-height": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Minimum height of the footer with the totals of a tool call log"
+  },
+  "tool-call-log-foot-padding": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Padding of the footer with the totals of a tool call log"
+  },
+  "tool-call-log-tabs-line-color": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Colour of the line under the detail tabs of a tool call log; transparent hides it"
+  },
+  "tool-call-log-tabs-align": {
+    component: "ToolCallLog",
+    kind: "other",
+    description: "Alignment of the detail tab list of a tool call log: stretch for a full-width line, flex-start for a tray"
+  },
+  "tool-call-log-tabs-gap": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Gap between the detail tabs of a tool call log"
+  },
+  "tool-call-log-tabs-margin": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Side margin of the detail tab list of a tool call log"
+  },
+  "tool-call-log-tabs-padding": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Padding of the detail tab list of a tool call log"
+  },
+  "tool-call-log-tabs-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of the detail tab list of a tool call log"
+  },
+  "tool-call-log-tabs-bg": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Background of the detail tab list of a tool call log"
+  },
+  "tool-call-log-tab-height": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Height of a detail tab of a tool call log under a mouse pointer"
+  },
+  "tool-call-log-tab-padding": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Side padding of a detail tab of a tool call log"
+  },
+  "tool-call-log-tab-radius": {
+    component: "ToolCallLog",
+    kind: "length",
+    description: "Corner radius of a detail tab of a tool call log"
+  },
+  "tool-call-log-tab-line-color": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Colour of the line under the active detail tab of a tool call log"
+  },
+  "tool-call-log-tab-active-bg": {
+    component: "ToolCallLog",
+    kind: "color",
+    description: "Background of the active detail tab of a tool call log"
+  },
+  "tool-call-log-tab-active-shadow": {
+    component: "ToolCallLog",
+    kind: "shadow",
+    description: "Shadow that raises the active detail tab of a tool call log"
+  }
+};
+
+// package/src/theme/component-tokens.new-trace.ts
+var NEW_TRACE_COMPONENT_TOKENS = {
+  "trace-waterfall-radius": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Corner radius of the card of a trace waterfall"
+  },
+  "trace-waterfall-header-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Minimum height of the header row of a trace waterfall"
+  },
+  "trace-waterfall-header-padding": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Padding of the header row with the title and the run status of a trace waterfall"
+  },
+  "trace-waterfall-header-font-size": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Text size of the title and the task in the header of a trace waterfall"
+  },
+  "trace-waterfall-header-line-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Line height of the title and the task in the header of a trace waterfall"
+  },
+  "trace-waterfall-title-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: "Text color of the title of a trace waterfall"
+  },
+  "trace-waterfall-mark-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: "Color of the chart icon before the title of a trace waterfall"
+  },
+  "trace-waterfall-body-bg": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: "Background of the totals and the spans under the header of a trace waterfall"
+  },
+  "trace-waterfall-stats-padding": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Vertical padding of the row of run totals of a trace waterfall"
+  },
+  "trace-waterfall-stat-padding": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Padding of one run total, such as Duration or Cost, of a trace waterfall"
+  },
+  "trace-waterfall-stat-gap": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Space between the label and the number of one run total of a trace waterfall"
+  },
+  "trace-waterfall-stat-font-size": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Text size of the numbers of the run totals of a trace waterfall"
+  },
+  "trace-waterfall-stat-line-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Line height of the numbers of the run totals of a trace waterfall"
+  },
+  "trace-waterfall-axis-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Height of the axis row with the Span label and the ticks of a trace waterfall"
+  },
+  "trace-waterfall-row-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Height of a span row of a trace waterfall in the wide layout"
+  },
+  "trace-waterfall-row-padding-start": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Inline start padding of the span rows and the axis of a trace waterfall"
+  },
+  "trace-waterfall-row-padding-end": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Inline end padding of the span rows and the axis of a trace waterfall"
+  },
+  "trace-waterfall-name-width": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Width of the column of span names left of the timeline of a trace waterfall"
+  },
+  "trace-waterfall-column-gap": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Space between the column of span names and the timeline of a trace waterfall"
+  },
+  "trace-waterfall-icon-size": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Size of the tile with the logo or the kind glyph of a span row"
+  },
+  "trace-waterfall-icon-radius": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Corner radius of the tile with the logo or the kind glyph of a span row"
+  },
+  "trace-waterfall-icon-gap": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Space between the tile and the name of a span row of a trace waterfall"
+  },
+  "trace-waterfall-bar-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Height of the bar of a span on the timeline of a trace waterfall"
+  },
+  "trace-waterfall-bar-radius": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Corner radius of the bar of a span on the timeline of a trace waterfall"
+  },
+  "trace-waterfall-bar-fill": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: "Share of the kind color in the fill of a span bar, a percentage such as 10%"
+  },
+  "trace-waterfall-bar-edge": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: "Share of the kind color in the hairline edge of a span bar, a percentage such as 30%"
+  },
+  "trace-waterfall-rule-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: "Color of the tick lines and the tree guides of a trace waterfall"
+  },
+  "trace-waterfall-tool-color": {
+    component: "TraceWaterfall",
+    kind: "color",
+    description: "Color the bars and glyphs of tool calls are tinted with in a trace waterfall"
+  },
+  "trace-waterfall-stat-padding-narrow": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Padding of one run total when a narrow trace waterfall shows the totals in three columns"
+  },
+  "trace-waterfall-icon-tint": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: "Share of the kind color in the glyph of a span tile, a percentage: 0% keeps it muted, 100% takes the kind color"
+  },
+  "trace-waterfall-title-weight": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: "Font weight of the name of a model or tool call row of a trace waterfall"
+  },
+  "trace-waterfall-parent-title-weight": {
+    component: "TraceWaterfall",
+    kind: "other",
+    description: "Font weight of the name of an agent or sub-agent row of a trace waterfall"
+  },
+  "trace-waterfall-slow-height": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Height of the Slowest tag after the duration of the slowest call"
+  },
+  "trace-waterfall-slow-padding": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Inline padding of the Slowest tag of a trace waterfall"
+  },
+  "trace-waterfall-slow-font-size": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Text size of the Slowest tag of a trace waterfall"
+  },
+  "trace-waterfall-slow-letter-spacing": {
+    component: "TraceWaterfall",
+    kind: "length",
+    description: "Letter spacing of the Slowest tag of a trace waterfall"
+  }
+};
+
+// package/src/theme/component-tokens.new-review-queue.ts
+var NEW_REVIEW_QUEUE_COMPONENT_TOKENS = {
+  "review-queue-actions-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding of the review queue footer with Approve, Edit, Reject and Skip"
+  },
+  "review-queue-age-lift": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space under the waiting time of a queue row; one line lifts it onto the title line"
+  },
+  "review-queue-ask-gap": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space between the title and the Why line in the review queue detail"
+  },
+  "review-queue-body-line-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Line height of a text proposal in the review queue detail"
+  },
+  "review-queue-chip-line-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Line height of the source chips and the note source of the review queue"
+  },
+  "review-queue-detail-gap": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space between the agent line, the ask, the proposal and the sources of the review queue detail"
+  },
+  "review-queue-detail-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding of the item open in the review queue detail"
+  },
+  "review-queue-diff-padding-y": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space above and below the diff lines of a file in the review queue; the diff sits flush in the file card"
+  },
+  "review-queue-file-head-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Height of a file head of a code change in the review queue"
+  },
+  "review-queue-file-head-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding of a file head of a code change in the review queue"
+  },
+  "review-queue-files-radius": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Corner radius of the card with the files of a code change in the review queue"
+  },
+  "review-queue-flag-radius": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Corner radius of a flagged span the agent is unsure about in the review queue"
+  },
+  "review-queue-head-gap": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space between the title, the progress and the last decision in the review queue head"
+  },
+  "review-queue-head-min-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Minimum height of the review queue head"
+  },
+  "review-queue-head-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding of the review queue head"
+  },
+  "review-queue-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Height of the review queue workspace while the queue sits beside the item"
+  },
+  "review-queue-keys-display": {
+    component: "ReviewQueue",
+    kind: "other",
+    description: "Display of the key hints inside the review queue buttons; none hides them"
+  },
+  "review-queue-list-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding around the rows of the review queue"
+  },
+  "review-queue-note-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding of the agent's note on a flagged span of the review queue"
+  },
+  "review-queue-note-width": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Maximum width of the agent's note on a flagged span of the review queue"
+  },
+  "review-queue-radius": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Corner radius of the review queue workspace"
+  },
+  "review-queue-rail-bg": {
+    component: "ReviewQueue",
+    kind: "color",
+    description: "Background of the queue column of the review queue"
+  },
+  "review-queue-rail-head-bg": {
+    component: "ReviewQueue",
+    kind: "color",
+    description: "Background of the filters above the rows of the review queue"
+  },
+  "review-queue-rail-head-padding": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Padding around the filters of the review queue"
+  },
+  "review-queue-rail-narrow-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Maximum height of the queue above the item when the review queue is narrow"
+  },
+  "review-queue-rail-width": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Width of the queue column of the review queue"
+  },
+  "review-queue-row-inset": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space around each row of the review queue"
+  },
+  "review-queue-row-min-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Minimum height of a row of the review queue"
+  },
+  "review-queue-row-min-height-touch": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Minimum height of a row of the review queue on touch screens"
+  },
+  "review-queue-row-radius": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Corner radius of a row of the review queue"
+  },
+  "review-queue-row-selected-bg": {
+    component: "ReviewQueue",
+    kind: "color",
+    description: "Background of the open row of the review queue"
+  },
+  "review-queue-row-selected-shadow": {
+    component: "ReviewQueue",
+    kind: "shadow",
+    description: "Edge of the open row of the review queue"
+  },
+  "review-queue-sources-gap": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space between the source chips of a review queue item"
+  },
+  "review-queue-title-font-size": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Font size of the title of the item open in the review queue"
+  },
+  "review-queue-title-line-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Line height of the title of the item open in the review queue"
+  },
+  "review-queue-track-height": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Height of the progress track in the review queue head"
+  },
+  "review-queue-track-width": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Width of the progress track in the review queue head"
+  },
+  "review-queue-who-gap": {
+    component: "ReviewQueue",
+    kind: "length",
+    description: "Space between the agent avatar and its name in the review queue detail"
   }
 };
 
@@ -10178,18 +10986,18 @@ var CODE_BLOCK_COMPONENT_TOKENS = {
 };
 
 // package/src/theme/component-tokens.agent-status.ts
-var token = (kind, description) => ({ component: "AgentStatus", kind, description });
+var token2 = (kind, description) => ({ component: "AgentStatus", kind, description });
 var AGENT_STATUS_COMPONENT_TOKENS = {
-  "agent-status-letter-spacing": token(
+  "agent-status-letter-spacing": token2(
     "length",
     "Letter spacing of the working line and of the pill, normal by default"
   ),
-  "agent-status-muted-color": token(
+  "agent-status-muted-color": token2(
     "color",
     "Colour of the label, time, tokens and Stop while working, and of the time and tokens on the stalled plate"
   ),
-  "agent-status-pill-radius": token("length", "Corner radius of the pill variant"),
-  "agent-status-pill-bg": token("color", "Background of the pill variant while it is not stalled")
+  "agent-status-pill-radius": token2("length", "Corner radius of the pill variant"),
+  "agent-status-pill-bg": token2("color", "Background of the pill variant while it is not stalled")
 };
 
 // package/src/theme/component-tokens.progress-tracker.ts
@@ -10741,41 +11549,41 @@ var DIFF_TIMELINE_COMPONENT_TOKENS = {
 };
 
 // package/src/theme/component-tokens.turn-summary.ts
-var token2 = (kind, description) => ({ component: "TurnSummary", kind, description });
+var token3 = (kind, description) => ({ component: "TurnSummary", kind, description });
 var TURN_SUMMARY_COMPONENT_TOKENS = {
-  "turn-summary-color": token2("color", "Color of the end-of-turn line: its text and its mark"),
-  "turn-summary-font-size": token2("length", "Font size of the end-of-turn line"),
-  "turn-summary-line-height": token2("length", "Line height of the end-of-turn line"),
-  "turn-summary-numeric": token2(
+  "turn-summary-color": token3("color", "Color of the end-of-turn line: its text and its mark"),
+  "turn-summary-font-size": token3("length", "Font size of the end-of-turn line"),
+  "turn-summary-line-height": token3("length", "Line height of the end-of-turn line"),
+  "turn-summary-numeric": token3(
     "other",
     "Numeric variant of the end-of-turn line; tabular-nums keeps the time from jumping"
   ),
-  "turn-summary-value-weight": token2(
+  "turn-summary-value-weight": token3(
     "number",
     "Font weight of the time inside the end-of-turn line"
   ),
-  "turn-summary-value-color": token2("color", "Color of the time inside the end-of-turn line"),
-  "turn-summary-separator-color": token2(
+  "turn-summary-value-color": token3("color", "Color of the time inside the end-of-turn line"),
+  "turn-summary-separator-color": token3(
     "color",
     "Color of the dots between the parts of the end-of-turn line"
   ),
-  "turn-summary-icon-size": token2(
+  "turn-summary-icon-size": token3(
     "length",
     "Width and height of the clock and of the running ring of the end-of-turn line"
   ),
-  "turn-summary-icon-color": token2(
+  "turn-summary-icon-color": token3(
     "color",
     "Color of the clock and of the running ring of the end-of-turn line"
   ),
-  "turn-summary-running-color": token2(
+  "turn-summary-running-color": token3(
     "color",
     "Color of the running ring of the end-of-turn line, the icon color when unset"
   ),
-  "turn-summary-loader-display": token2(
+  "turn-summary-loader-display": token3(
     "other",
     "Display of the Mantine loader shown while background tasks run, none hides it"
   ),
-  "turn-summary-spinner-display": token2(
+  "turn-summary-spinner-display": token3(
     "other",
     "Display of the kit ring shown while background tasks run, inline-block shows it"
   )
@@ -11831,6 +12639,16 @@ var AE_COMPONENT_TOKENS = {
   ...MODEL_PICKER_COMPONENT_TOKENS,
   ...MARKDOWN_COMPONENT_TOKENS,
   ...WIZARD_COMPONENT_TOKENS,
+  ...NEW_CHECKPOINTS_COMPONENT_TOKENS,
+  ...NEW_COMMITS_COMPONENT_TOKENS,
+  ...NEW_DECISIONS_COMPONENT_TOKENS,
+  ...NEW_PROMPTS_COMPONENT_TOKENS,
+  ...NEW_VOICE_SESSION_COMPONENT_TOKENS,
+  ...NEW_ATTEMPTS_COMPONENT_TOKENS,
+  ...NEW_FINDINGS_COMPONENT_TOKENS,
+  ...NEW_TOOL_LOG_COMPONENT_TOKENS,
+  ...NEW_TRACE_COMPONENT_TOKENS,
+  ...NEW_REVIEW_QUEUE_COMPONENT_TOKENS,
   ...NEW_LEDGER_COMPONENT_TOKENS,
   ...NEW_APPROVAL_QUEUE_COMPONENT_TOKENS,
   ...NEW_RESEARCH_COMPONENT_TOKENS,
@@ -12125,1337 +12943,1337 @@ var AE_KEYFRAMES = [
   "ae-spin"
 ];
 var AE_TOKEN_MAX_DURATION = 2e3;
-function token3(group, kind, perScheme, description, on) {
+function token4(group, kind, perScheme, description, on) {
   return on ? { group, kind, description, perScheme, on } : { group, kind, description, perScheme };
 }
 var AE_TOKEN_META = {
-  accent: token3(
+  accent: token4(
     "action",
     "color",
     false,
     "The accent color: checked choice cards, step bars, marked code lines and the active thinking step; stays the accent in the Modern style, where the primary becomes ink"
   ),
-  "accent-contrast": token3(
+  "accent-contrast": token4(
     "action",
     "color",
     false,
     "Color of a glyph drawn on the accent, such as the check mark of a finished tool call; follows the contrast color of the accent"
   ),
-  "anim-appear": token3(
+  "anim-appear": token4(
     "motion",
     "animation",
     false,
     "Keyframes of a new message entering MessageList"
   ),
-  "anim-blink": token3(
+  "anim-blink": token4(
     "motion",
     "animation",
     false,
     "Keyframes of the caret at the end of a streaming answer and of the recording dot"
   ),
-  "anim-fade-in": token3(
+  "anim-fade-in": token4(
     "motion",
     "animation",
     false,
     "Keyframes of new words fading in while Markdown streams"
   ),
-  "anim-glow-drift": token3(
+  "anim-glow-drift": token4(
     "motion",
     "animation",
     false,
     "Keyframes of the glow drifting under the composer while the agent works"
   ),
-  "anim-loading-dots": token3(
+  "anim-loading-dots": token4(
     "motion",
     "animation",
     false,
     "Keyframes of the waiting dots in the footer of a tool approval"
   ),
-  "anim-shimmer": token3(
+  "anim-shimmer": token4(
     "motion",
     "animation",
     false,
     "Keyframes of TextShimmer, the label of a step that is still working"
   ),
-  "anim-spin": token3(
+  "anim-spin": token4(
     "motion",
     "animation",
     false,
     "Keyframes of spinners; the kit spinner icons name ae-spin directly and do not read this token"
   ),
-  "appear-duration": token3(
+  "appear-duration": token4(
     "motion",
     "duration",
     false,
     "How long a new message takes to enter MessageList; longer in the Modern style, where it enters with a blur"
   ),
-  "appear-ease": token3(
+  "appear-ease": token4(
     "motion",
     "easing",
     false,
     "Easing of a new message entering MessageList; ease-out by default, --ae-ease in the Modern style"
   ),
-  bg: token3("surface", "color", true, "Base surface of the chat, panels and layouts"),
-  "bg-secondary": token3(
+  bg: token4("surface", "color", true, "Base surface of the chat, panels and layouts"),
+  "bg-secondary": token4(
     "surface",
     "color",
     true,
     "Stronger tinted fill: notice bars, suggestion pills, question headers and the wizard tray"
   ),
-  "bg-tertiary": token3(
+  "bg-tertiary": token4(
     "surface",
     "color",
     true,
     "Faint tinted fill: side panels of layouts, the terminal output and quiet hover states"
   ),
-  "block-gap": token3(
+  "block-gap": token4(
     "spacing",
     "length",
     false,
     "Gap between the blocks of a transcript when MessageList spaces them evenly"
   ),
-  border: token3(
+  border: token4(
     "border",
     "color",
     true,
     "Default hairline: dividers, panel edges, table and input borders"
   ),
-  "card-border": token3(
+  "card-border": token4(
     "border",
     "color",
     false,
     "Border of tool, code and approval cards; transparent in the Modern style, where the card shadow draws the edge"
   ),
-  "card-shadow": token3(
+  "card-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Shadow of tool, code and approval cards; none by default, layered in the Modern style"
   ),
-  "chip-bg": token3("surface", "color", true, "Fill of pills and chips in the Modern style"),
-  "chip-edge": token3(
+  "chip-bg": token4("surface", "color", true, "Fill of pills and chips in the Modern style"),
+  "chip-edge": token4(
     "border",
     "color",
     true,
     "Inner hairline around pills and chips in the Modern style"
   ),
-  "modern-ink": token3(
+  "modern-ink": token4(
     "action",
     "color",
     true,
     "Near-black fill that replaces the primary color in the Modern style"
   ),
-  "modern-ink-hover": token3(
+  "modern-ink-hover": token4(
     "action",
     "color",
     true,
     "Hover shade of the ink fill in the Modern style"
   ),
-  "modern-on-ink": token3(
+  "modern-on-ink": token4(
     "action",
     "color",
     true,
     "Text and icons on the ink fill in the Modern style",
     "modern-ink"
   ),
-  "code-bg": token3(
+  "code-bg": token4(
     "code",
     "color",
     true,
     "Surface of the EditTool card and its diff in the dark scheme"
   ),
-  "code-block-bg": token3(
+  "code-block-bg": token4(
     "code",
     "color",
     true,
     "Tint laid over the surface of CodeBlock; transparent in the light scheme"
   ),
-  "code-color": token3("code", "color", true, "Text of code in CodeBlock"),
-  "code-comment": token3(
+  "code-color": token4("code", "color", true, "Text of code in CodeBlock"),
+  "code-comment": token4(
     "code",
     "color",
     true,
     "Comments in code highlighted with AI_KIT_CODE_THEME",
     "bg"
   ),
-  "code-function": token3(
+  "code-function": token4(
     "code",
     "color",
     true,
     "Function and type names in code highlighted with AI_KIT_CODE_THEME",
     "bg"
   ),
-  "code-header-bg": token3("code", "color", true, "Header bar of CodeBlock"),
-  "code-keyword": token3(
+  "code-header-bg": token4("code", "color", true, "Header bar of CodeBlock"),
+  "code-keyword": token4(
     "code",
     "color",
     true,
     "Keywords and operators in code highlighted with AI_KIT_CODE_THEME",
     "bg"
   ),
-  "code-number": token3(
+  "code-number": token4(
     "code",
     "color",
     true,
     "Numbers, booleans and constants in code highlighted with AI_KIT_CODE_THEME",
     "bg"
   ),
-  "code-string": token3(
+  "code-string": token4(
     "code",
     "color",
     true,
     "Strings in code highlighted with AI_KIT_CODE_THEME",
     "bg"
   ),
-  "column-inset": token3(
+  "column-inset": token4(
     "spacing",
     "length",
     false,
     "Horizontal padding of the chat column: MessageList, the welcome screen and the composer row"
   ),
-  "column-pad-x": token3(
+  "column-pad-x": token4(
     "spacing",
     "length",
     false,
     "Horizontal padding of inspector panels and of the SettingsLayout content"
   ),
-  "column-pad-y": token3(
+  "column-pad-y": token4(
     "spacing",
     "length",
     false,
     "Vertical padding of a content column; reserved, no kit component reads it yet"
   ),
-  "context-padding": token3(
+  "context-padding": token4(
     "spacing",
     "length",
     false,
     "Padding of the attachments strip in the composer; the attachment radius derives from it"
   ),
-  "control-gap": token3(
+  "control-gap": token4(
     "spacing",
     "length",
     false,
     "Gap between neighbouring controls, as in the actions of SetupGuide"
   ),
-  "control-height-md": token3(
+  "control-height-md": token4(
     "size",
     "length",
     false,
     "Height of medium controls: composer buttons, selectors and menu rows; follows the density setting"
   ),
-  "control-height-sm": token3(
+  "control-height-sm": token4(
     "size",
     "length",
     false,
     "Height of small controls: approval buttons, schema toggles and question options; follows the density setting"
   ),
-  "control-height-xs": token3(
+  "control-height-xs": token4(
     "size",
     "length",
     false,
     "Height of the smallest controls: badges, counters and key hints; follows the density setting"
   ),
-  "control-radius": token3(
+  "control-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of buttons, inputs and other controls"
   ),
-  danger: token3(
+  danger: token4(
     "status",
     "color",
     true,
     "Error text, icons and markers: failed tools, validation errors and destructive actions"
   ),
-  "danger-fill": token3(
+  "danger-fill": token4(
     "status",
     "color",
     false,
     "Fill of a filled destructive button, under white text"
   ),
-  "diff-added-bg": token3("diff", "color", true, "Background of an added line in a diff"),
-  "diff-added-border": token3(
+  "diff-added-bg": token4("diff", "color", true, "Background of an added line in a diff"),
+  "diff-added-border": token4(
     "diff",
     "color",
     true,
     "Gutter stripe of an added line in the inline diff of EditTool"
   ),
-  "diff-added-highlight": token3(
+  "diff-added-highlight": token4(
     "diff",
     "color",
     true,
     "Highlight of the changed words inside an added line"
   ),
-  "diff-added-line": token3(
+  "diff-added-line": token4(
     "diff",
     "color",
     true,
     "Added lines in charts and bars: the diff stat meter and DiffTimeline"
   ),
-  "diff-added-text": token3(
+  "diff-added-text": token4(
     "diff",
     "color",
     true,
     "Text of added-line counts and plus markers",
     "bg"
   ),
-  "diff-removed-bg": token3("diff", "color", true, "Background of a removed line in a diff"),
-  "diff-removed-border": token3(
+  "diff-removed-bg": token4("diff", "color", true, "Background of a removed line in a diff"),
+  "diff-removed-border": token4(
     "diff",
     "color",
     true,
     "Gutter stripe of a removed line in the inline diff of EditTool"
   ),
-  "diff-removed-highlight": token3(
+  "diff-removed-highlight": token4(
     "diff",
     "color",
     true,
     "Highlight of the changed words inside a removed line"
   ),
-  "diff-removed-line": token3(
+  "diff-removed-line": token4(
     "diff",
     "color",
     true,
     "Removed lines in charts and bars: the diff stat meter and DiffTimeline"
   ),
-  "diff-removed-text": token3(
+  "diff-removed-text": token4(
     "diff",
     "color",
     true,
     "Text of removed-line counts and minus markers",
     "bg"
   ),
-  "duration-unfold": token3(
+  "duration-unfold": token4(
     "motion",
     "duration",
     false,
     "How long the collapsible composer and the SetupGuide panel take to unfold"
   ),
-  ease: token3(
+  ease: token4(
     "motion",
     "easing",
     false,
     "The one easing curve of the kit: disclosures, dropdowns, copy and approval transitions"
   ),
-  "error-bg": token3("status", "color", true, "Fill of an error card and of the error alert"),
-  "error-border": token3(
+  "error-bg": token4("status", "color", true, "Fill of an error card and of the error alert"),
+  "error-border": token4(
     "status",
     "color",
     false,
     "Border of an error card and of an attachment that failed to upload"
   ),
-  "fade-in-duration": token3(
+  "fade-in-duration": token4(
     "motion",
     "duration",
     false,
     "How long a new word of a streaming answer takes to fade in"
   ),
-  fg: token3("text", "color", true, "Main text and icons", "bg"),
-  "fg-muted": token3(
+  fg: token4("text", "color", true, "Main text and icons", "bg"),
+  "fg-muted": token4(
     "text",
     "color",
     true,
     "Secondary text: labels, descriptions and timestamps",
     "bg"
   ),
-  "fg-subtle": token3(
+  "fg-subtle": token4(
     "text",
     "color",
     true,
     "Least emphasized text that still reads at 4.5:1: hints, counters and idle step labels; idle icons take icon-idle",
     "bg"
   ),
-  "field-danger-edge": token3(
+  "field-danger-edge": token4(
     "status",
     "color",
     true,
     "Outline of an invalid field in the Modern style"
   ),
-  "field-shadow": token3(
+  "field-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Shadow that outlines inputs and choice cards in the Modern style, in place of a border"
   ),
-  "field-shadow-focus": token3(
+  "field-shadow-focus": token4(
     "shadow",
     "shadow",
     true,
     "Shadow of a focused field in the Modern style"
   ),
-  "field-shadow-hover": token3(
+  "field-shadow-hover": token4(
     "shadow",
     "shadow",
     true,
     "Shadow of a field under the pointer in the Modern style"
   ),
-  focus: token3(
+  focus: token4(
     "action",
     "color",
     true,
     "Focus ring of the components that draw their own ring, and of every control in the Modern style"
   ),
-  "font-mono": token3(
+  "font-mono": token4(
     "typography",
     "font",
     false,
     "Monospace font family: code, commands, diffs and tool arguments"
   ),
-  "font-size-2xs": token3(
+  "font-size-2xs": token4(
     "typography",
     "length",
     false,
     "Smallest text, 10px: badges on attachments and launcher counters"
   ),
-  "font-size-md": token3(
+  "font-size-md": token4(
     "typography",
     "length",
     false,
     "Largest body text: Markdown lead text and large inputs"
   ),
-  "font-size-sm": token3(
+  "font-size-sm": token4(
     "typography",
     "length",
     false,
     "Body text of messages, Markdown and most components"
   ),
-  "font-size-xs": token3(
+  "font-size-xs": token4(
     "typography",
     "length",
     false,
     "Small text: tool rows, labels, captions and menus"
   ),
-  "font-size-xxs": token3(
+  "font-size-xxs": token4(
     "typography",
     "length",
     false,
     "Very small text, 11px: line numbers of EditTool and small badges"
   ),
-  "glow-1": token3("glow", "color", false, "First color of the glow under the composer"),
-  "glow-2": token3("glow", "color", false, "Second color of the glow under the composer"),
-  "glow-3": token3("glow", "color", false, "Third color of the glow under the composer"),
-  "glow-4": token3("glow", "color", false, "Fourth color of the glow under the composer"),
-  hover: token3(
+  "glow-1": token4("glow", "color", false, "First color of the glow under the composer"),
+  "glow-2": token4("glow", "color", false, "Second color of the glow under the composer"),
+  "glow-3": token4("glow", "color", false, "Third color of the glow under the composer"),
+  "glow-4": token4("glow", "color", false, "Fourth color of the glow under the composer"),
+  hover: token4(
     "action",
     "color",
     true,
     "Fill of a row or a ghost button under the pointer: message actions, tool rows and composer buttons"
   ),
-  "icon-idle": token3(
+  "icon-idle": token4(
     "text",
     "color",
     true,
     "Idle icons and chevrons that carry no text, lighter than fg-subtle: composer buttons at rest, row chevrons and tile glyphs"
   ),
-  info: token3(
+  info: token4(
     "status",
     "color",
     true,
     "Informational accents: the stripe of a plan note and a segment of the context breakdown"
   ),
-  "input-bg": token3("surface", "color", true, "Surface of the composer"),
-  "input-border": token3(
+  "input-bg": token4("surface", "color", true, "Surface of the composer"),
+  "input-border": token4(
     "border",
     "color",
     true,
     "Border color of the composer; reserved, the kit outlines the composer with --ae-input-shadow and does not read this token"
   ),
-  "input-color": token3(
+  "input-color": token4(
     "text",
     "color",
     true,
     "Text color of the composer; reserved, the kit uses --ae-fg there and does not read this token"
   ),
-  "input-focus-outline": token3(
+  "input-focus-outline": token4(
     "action",
     "color",
     false,
     "Outline of the focused composer; transparent by default, so the composer shows no ring"
   ),
-  "input-placeholder": token3(
+  "input-placeholder": token4(
     "text",
     "color",
     true,
     "Placeholder of the composer and of every input inside AiKitProvider"
   ),
-  "input-radius": token3(
+  "input-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of the composer, the notice bar above it and the drop zone"
   ),
-  "input-radius-collapsed": token3(
+  "input-radius-collapsed": token4(
     "radius",
     "length",
     false,
     "Corner radius of the composer folded to one line"
   ),
-  "input-shadow": token3("shadow", "shadow", true, "Shadow that outlines the composer"),
-  "inset-bubble-x": token3(
+  "input-shadow": token4("shadow", "shadow", true, "Shadow that outlines the composer"),
+  "inset-bubble-x": token4(
     "spacing",
     "length",
     false,
     "Horizontal inset of a message bubble; reserved, no kit component reads it yet"
   ),
-  "inset-tool-x": token3(
+  "inset-tool-x": token4(
     "spacing",
     "length",
     false,
     "Horizontal inset inside tool cards: approval rows and the headers of SetupGuide and ProgressTracker"
   ),
-  "line-height-sm": token3(
+  "line-height-sm": token4(
     "typography",
     "length",
     false,
     "Line height of body text; also the gap between blocks of a transcript in rows presentation"
   ),
-  "line-height-xs": token3(
+  "line-height-xs": token4(
     "typography",
     "length",
     false,
     "Line height of small text: tool rows, labels and captions"
   ),
-  "max-width": token3(
+  "max-width": token4(
     "size",
     "length",
     false,
     "Widest the chat column, the composer and onboarding cards grow"
   ),
-  "message-radius": token3("radius", "length", false, "Corner radius of the user message bubble"),
-  "message-radius-inner": token3(
+  "message-radius": token4("radius", "length", false, "Corner radius of the user message bubble"),
+  "message-radius-inner": token4(
     "radius",
     "length",
     false,
     "Corner radius of an image inside the user message bubble"
   ),
-  "message-radius-inner-offset": token3(
+  "message-radius-inner-offset": token4(
     "radius",
     "length",
     false,
     "How much smaller the inner radius of a bubble is than the bubble radius"
   ),
-  muted: token3(
+  muted: token4(
     "surface",
     "color",
     true,
     "Quiet fill: attachment tiles, the drop zone and the disabled send button"
   ),
-  "notice-radius": token3(
+  "notice-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of notices: error cards, alerts and the agent status card; equals the tool radius in the Modern style"
   ),
-  "panel-header-height": token3(
+  "panel-header-height": token4(
     "size",
     "length",
     false,
     "Height of the header shared by the chat, artifact, diff and task panels; unset by default, each panel falls back to 48px"
   ),
-  "popover-bg": token3(
+  "popover-bg": token4(
     "surface",
     "color",
     true,
     "Surface of menus, popovers, comboboxes and modals inside AiKitProvider"
   ),
-  "popover-border": token3(
+  "popover-border": token4(
     "border",
     "color",
     false,
     "Border of menus, popovers and modals inside AiKitProvider; transparent in the Modern style"
   ),
-  "popover-shadow": token3(
+  "popover-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Shadow of menus, popovers and modals inside AiKitProvider"
   ),
-  primary: token3(
+  primary: token4(
     "action",
     "color",
     false,
     "The primary fill: main buttons, selected options, the launcher and progress; near-black ink in the Modern style"
   ),
-  "primary-contrast": token3(
+  "primary-contrast": token4(
     "action",
     "color",
     false,
     "Text and icons on the primary fill",
     "primary"
   ),
-  "primary-hover": token3(
+  "primary-hover": token4(
     "action",
     "color",
     false,
     "Hover shade of the primary fill; reserved, kit buttons take their hover from the Mantine theme"
   ),
-  radius: token3(
+  radius: token4(
     "radius",
     "length",
     false,
     "Base surface radius, set by the radius setting; the message and composer radii derive from it"
   ),
-  "row-gap": token3(
+  "row-gap": token4(
     "spacing",
     "length",
     false,
     "Gap between rows of a list; reserved, no kit component reads it yet"
   ),
-  "row-height": token3(
+  "row-height": token4(
     "size",
     "length",
     false,
     "Height of a tool row and of list rows; follows the density setting"
   ),
-  "row-radius": token3(
+  "row-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of rows, menu items, chips and small buttons"
   ),
-  "rows-block-gap": token3(
+  "rows-block-gap": token4(
     "spacing",
     "length",
     false,
     "Gap between blocks of a transcript in rows presentation"
   ),
-  "rows-gutter-width": token3(
+  "rows-gutter-width": token4(
     "size",
     "length",
     false,
     "Width of the gutter beside a row in rows presentation"
   ),
-  "rows-marker-width": token3(
+  "rows-marker-width": token4(
     "size",
     "length",
     false,
     "Width of the marker column in front of a call line in rows presentation"
   ),
-  scrim: token3("surface", "color", true, "Backdrop behind ConfirmDialog"),
-  "segmented-bg": token3(
+  scrim: token4("surface", "color", true, "Backdrop behind ConfirmDialog"),
+  "segmented-bg": token4(
     "surface",
     "color",
     false,
     "Fill behind the options of a SegmentedControl; unset in both built-in styles, where it is transparent"
   ),
-  "segmented-indicator-bg": token3(
+  "segmented-indicator-bg": token4(
     "surface",
     "color",
     true,
     "Fill of the selected SegmentedControl option; unset by default, where it is a 6% tint of the text color"
   ),
-  "segmented-indicator-radius": token3(
+  "segmented-indicator-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of every SegmentedControl option and of the indicator under the selected one; the control radius in the Modern style"
   ),
-  "segmented-indicator-shadow": token3(
+  "segmented-indicator-shadow": token4(
     "shadow",
     "shadow",
     false,
     "Shadow of the indicator under the selected SegmentedControl option; unset in both built-in styles"
   ),
-  "segmented-padding": token3(
+  "segmented-padding": token4(
     "spacing",
     "length",
     false,
     "Space between the edge of a SegmentedControl and its options; none in both built-in styles"
   ),
-  "segmented-radius": token3(
+  "segmented-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of the SegmentedControl itself; the row radius by default, the control radius in the Modern style"
   ),
-  "send-button-bg": token3("action", "color", false, "Fill of the send button"),
-  "send-button-color": token3(
+  "send-button-bg": token4("action", "color", false, "Fill of the send button"),
+  "send-button-color": token4(
     "action",
     "color",
     false,
     "Icon of the send button and text on other primary fills, such as approval buttons and the launcher",
     "send-button-bg"
   ),
-  "shimmer-highlight": token3("text", "color", true, "The bright band that runs across TextShimmer"),
-  "space-2xl": token3("spacing", "length", false, "Spacing step, 32px"),
-  "space-2xs": token3("spacing", "length", false, "Spacing step, 4px"),
-  "space-3xs": token3("spacing", "length", false, "Spacing step, 2px"),
-  "space-lg": token3("spacing", "length", false, "Spacing step, 16px"),
-  "space-md": token3("spacing", "length", false, "Spacing step, 12px"),
-  "space-sm": token3("spacing", "length", false, "Spacing step, 8px"),
-  "space-xl": token3("spacing", "length", false, "Spacing step, 24px"),
-  "space-xs": token3("spacing", "length", false, "Spacing step, 6px"),
-  "status-row-height": token3(
+  "shimmer-highlight": token4("text", "color", true, "The bright band that runs across TextShimmer"),
+  "space-2xl": token4("spacing", "length", false, "Spacing step, 32px"),
+  "space-2xs": token4("spacing", "length", false, "Spacing step, 4px"),
+  "space-3xs": token4("spacing", "length", false, "Spacing step, 2px"),
+  "space-lg": token4("spacing", "length", false, "Spacing step, 16px"),
+  "space-md": token4("spacing", "length", false, "Spacing step, 12px"),
+  "space-sm": token4("spacing", "length", false, "Spacing step, 8px"),
+  "space-xl": token4("spacing", "length", false, "Spacing step, 24px"),
+  "space-xs": token4("spacing", "length", false, "Spacing step, 6px"),
+  "status-row-height": token4(
     "size",
     "length",
     false,
     "Least height of the agent status row and of the working row in MessageList"
   ),
-  success: token3(
+  success: token4(
     "status",
     "color",
     true,
     "Success text and marks: the copied check, approved tools and finished tasks",
     "bg"
   ),
-  "surface-pad": token3(
+  "surface-pad": token4(
     "spacing",
     "length",
     false,
     "Horizontal padding of the artifact, diff review and background task panels"
   ),
-  "terminal-prompt": token3(
+  "terminal-prompt": token4(
     "code",
     "color",
     true,
     "The prompt sign in front of a BashTool command",
     "bg"
   ),
-  "tool-bg": token3(
+  "tool-bg": token4(
     "surface",
     "color",
     true,
     "Surface of tool cards, code blocks, inline code and onboarding cards"
   ),
-  "tool-border": token3(
+  "tool-border": token4(
     "border",
     "color",
     true,
     "Dividers inside tool cards and the default color of the card border"
   ),
-  "tool-color": token3(
+  "tool-color": token4(
     "text",
     "color",
     true,
     "Main text inside tool cards, questions and plans",
     "tool-bg"
   ),
-  "tool-color-muted": token3(
+  "tool-color-muted": token4(
     "text",
     "color",
     true,
     "Secondary text inside tool cards: descriptions, paths and counters"
   ),
-  "tool-radius": token3(
+  "tool-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of tool and code cards, menus and modals"
   ),
-  "top-fade-size": token3(
+  "top-fade-size": token4(
     "size",
     "length",
     false,
     "Height of the fade at the top of a scrolled MessageList"
   ),
-  "turn-gap": token3(
+  "turn-gap": token4(
     "spacing",
     "length",
     false,
     "Gap between the parts of one turn; reserved, no kit component reads it yet"
   ),
-  "user-message-bg": token3("surface", "color", true, "Bubble of the user message"),
-  "user-message-text": token3("text", "color", true, "Text of the user message", "user-message-bg"),
-  "user-message-x": token3(
+  "user-message-bg": token4("surface", "color", true, "Bubble of the user message"),
+  "user-message-text": token4("text", "color", true, "Text of the user message", "user-message-bg"),
+  "user-message-x": token4(
     "spacing",
     "length",
     false,
     "Horizontal padding of the user message bubble; follows the density setting"
   ),
-  "user-message-y": token3(
+  "user-message-y": token4(
     "spacing",
     "length",
     false,
     "Vertical padding of the user message bubble; follows the density setting"
   ),
-  "accent-text": token3(
+  "accent-text": token4(
     "action",
     "color",
     false,
     "Accent used as a text color, such as the number of the current Wizard step; unset by default, where text reads the accent itself, and a darker accent in the Modern style",
     "bg"
   ),
-  "modern-accent": token3(
+  "modern-accent": token4(
     "action",
     "color",
     true,
     "Accent of the Modern style: checked marks, step bars and progress; the accent setting replaces it"
   ),
-  "modern-accent-text": token3(
+  "modern-accent-text": token4(
     "action",
     "color",
     true,
     "Accent of the Modern style when it colors text"
   ),
-  "modern-on-accent": token3("action", "color", true, "Color of a glyph drawn on the Modern accent"),
-  "fg-faint": token3(
+  "modern-on-accent": token4("action", "color", true, "Color of a glyph drawn on the Modern accent"),
+  "fg-faint": token4(
     "text",
     "color",
     true,
     "Decorative marks that carry no text, such as an axis or a separator dot; unset by default, where they read the subtle text color"
   ),
-  divider: token3(
+  divider: token4(
     "border",
     "color",
     true,
     "Hairline between rows and sections inside a card; unset by default, where it reads the border color"
   ),
-  "divider-width": token3(
+  "divider-width": token4(
     "border",
     "length",
     false,
     "Thickness of the hairline between rows and sections: 1px by default, half a pixel in the Modern style"
   ),
-  "field-radius": token3(
+  "field-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of text inputs and selects; unset by default, where fields read the row radius"
   ),
-  "menu-item-radius": token3(
+  "menu-item-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of menu items and combobox options; unset by default, where they read the row radius"
   ),
-  "field-label-font-size": token3(
+  "field-label-font-size": token4(
     "typography",
     "length",
     false,
     "Font size of the label above a field; unset by default, where it is the extra small size"
   ),
-  "field-label-line-height": token3(
+  "field-label-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of the label above a field"
   ),
-  "field-label-gap": token3(
+  "field-label-gap": token4(
     "spacing",
     "length",
     false,
     "Space between the label of a field and the field; none by default"
   ),
-  "dialog-radius": token3(
+  "dialog-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of Modal and Drawer panels; unset by default, where they read the card radius"
   ),
-  "dialog-shadow": token3(
+  "dialog-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Shadow of Modal and Drawer panels; unset by default, where they read the dropdown shadow"
   ),
-  "skeleton-bg": token3(
+  "skeleton-bg": token4(
     "surface",
     "color",
     true,
     "Fill of a Skeleton placeholder, drawn over the surface it sits on; unset by default, where it is a 10% tint of the text color"
   ),
-  "eyebrow-color": token3(
+  "eyebrow-color": token4(
     "text",
     "color",
     false,
     "Color of a small group caption above a list; unset by default, where each reader keeps its own fallback, and the muted text color in the Modern style"
   ),
-  "eyebrow-font-size": token3(
+  "eyebrow-font-size": token4(
     "typography",
     "length",
     false,
     "Font size of a small group caption above a list: extra small by default, 10px in the Modern style"
   ),
-  "eyebrow-letter-spacing": token3(
+  "eyebrow-letter-spacing": token4(
     "typography",
     "length",
     false,
     "Letter spacing of a small group caption; none by default"
   ),
-  "eyebrow-transform": token3(
+  "eyebrow-transform": token4(
     "typography",
     "other",
     false,
     "Text transform of a small group caption: none by default, uppercase in the Modern style"
   ),
-  "tile-bg": token3(
+  "tile-bg": token4(
     "surface",
     "color",
     false,
     "Fill of the tile behind an entity icon (ThemeIcon variant tile); transparent by default"
   ),
-  "tile-icon-size": token3("size", "length", false, "Size of the icon inside an icon tile"),
-  "tile-radius": token3("radius", "length", false, "Corner radius of an icon tile"),
-  "tile-shadow": token3(
+  "tile-icon-size": token4("size", "length", false, "Size of the icon inside an icon tile"),
+  "tile-radius": token4("radius", "length", false, "Corner radius of an icon tile"),
+  "tile-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Hairline shadow that draws the edge of an icon tile; none by default"
   ),
-  "tile-size": token3(
+  "tile-size": token4(
     "size",
     "length",
     false,
     "Size of the tile behind an entity icon; the icon size by default, where the tile is invisible"
   ),
-  "empty-tile-size": token3(
+  "empty-tile-size": token4(
     "size",
     "length",
     false,
     "Side of the tile under the icon of an empty state; not set by default, where the icon has no tile"
   ),
-  "empty-tile-radius": token3("radius", "length", false, "Corner radius of the empty state tile"),
-  "empty-tile-bg": token3("surface", "color", false, "Fill of the tile under the empty state icon"),
-  "empty-icon-size": token3("size", "length", false, "Size of the icon of an empty state"),
-  "empty-icon-gap": token3(
+  "empty-tile-radius": token4("radius", "length", false, "Corner radius of the empty state tile"),
+  "empty-tile-bg": token4("surface", "color", false, "Fill of the tile under the empty state icon"),
+  "empty-icon-size": token4("size", "length", false, "Size of the icon of an empty state"),
+  "empty-icon-gap": token4(
     "spacing",
     "length",
     false,
     "Space between the icon of an empty state and its title"
   ),
-  "empty-text-gap": token3(
+  "empty-text-gap": token4(
     "spacing",
     "length",
     false,
     "Space between the title of an empty state and its description"
   ),
-  "empty-action-gap": token3(
+  "empty-action-gap": token4(
     "spacing",
     "length",
     false,
     "Extra space above the actions of an empty state"
   ),
-  "empty-description-max-width": token3(
+  "empty-description-max-width": token4(
     "size",
     "length",
     false,
     "Widest the description of an empty state gets before it wraps"
   ),
-  "empty-description-font-size": token3(
+  "empty-description-font-size": token4(
     "typography",
     "length",
     false,
     "Text size of the description of an empty state"
   ),
-  "empty-description-line-height": token3(
+  "empty-description-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of the description of an empty state"
   ),
-  "empty-description-wrap": token3(
+  "empty-description-wrap": token4(
     "typography",
     "other",
     false,
     "How the description of an empty state breaks into lines, balance or pretty"
   ),
-  "icon-stroke": token3("size", "number", false, "Stroke width of Tabler icons in the Modern style"),
-  "chart-1": token3(
+  "icon-stroke": token4("size", "number", false, "Stroke width of Tabler icons in the Modern style"),
+  "chart-1": token4(
     "status",
     "color",
     true,
     "First color of a data series, such as the largest part of the context"
   ),
-  "chart-2": token3("status", "color", true, "Second color of a data series"),
-  "chart-3": token3("status", "color", true, "Third color of a data series"),
-  "chart-4": token3("status", "color", true, "Fourth color of a data series"),
-  "chart-5": token3("status", "color", true, "Fifth color of a data series"),
-  "chart-6": token3(
+  "chart-2": token4("status", "color", true, "Second color of a data series"),
+  "chart-3": token4("status", "color", true, "Third color of a data series"),
+  "chart-4": token4("status", "color", true, "Fourth color of a data series"),
+  "chart-5": token4("status", "color", true, "Fifth color of a data series"),
+  "chart-6": token4(
     "status",
     "color",
     true,
     "Sixth color of a data series, the neutral one in the Modern style"
   ),
-  "control-surface-bg": token3(
+  "control-surface-bg": token4(
     "surface",
     "color",
     false,
     "Fill of a Button or ActionIcon of the default variant; unset by default, where the button is transparent"
   ),
-  "control-surface-shadow": token3(
+  "control-surface-shadow": token4(
     "shadow",
     "shadow",
     false,
     "Shadow that raises a Button or ActionIcon of the default variant; none by default"
   ),
-  "control-ease": token3(
+  "control-ease": token4(
     "motion",
     "easing",
     false,
     "Easing of the colour and shadow change of a Button or ActionIcon; ease by default, --ae-ease in the Modern style"
   ),
-  "control-surface-shadow-hover": token3(
+  "control-surface-shadow-hover": token4(
     "shadow",
     "shadow",
     false,
     "Shadow of a raised default Button or ActionIcon under the pointer"
   ),
-  "button-quiet-font-weight": token3(
+  "button-quiet-font-weight": token4(
     "typography",
     "number",
     false,
     "Font weight of default, subtle and light buttons"
   ),
-  "button-disabled-bg": token3(
+  "button-disabled-bg": token4(
     "surface",
     "color",
     false,
     "Fill of a disabled filled Button; unset by default, where Mantine draws its disabled gray"
   ),
-  "button-disabled-color": token3(
+  "button-disabled-color": token4(
     "text",
     "color",
     false,
     "Text color of a disabled filled Button; unset by default, where Mantine uses its disabled text color"
   ),
-  "button-fill": token3(
+  "button-fill": token4(
     "action",
     "color",
     false,
     "Fill of a filled primary Button; unset by default, where it is the primary fill. In the Default look the kit sets a darker primary shade here when white text on the host shade is under 4.5:1"
   ),
-  "button-fill-hover": token3(
+  "button-fill-hover": token4(
     "action",
     "color",
     false,
     "Hover fill of a filled primary Button; unset by default, where it is the primary hover fill"
   ),
-  "button-padding-x-sm": token3(
+  "button-padding-x-sm": token4(
     "size",
     "length",
     false,
     "Inline padding of a Button of size sm; unset by default, where it is 8px"
   ),
-  "tint-hover-mix": token3(
+  "tint-hover-mix": token4(
     "action",
     "length",
     false,
     "Share of the text color mixed into a tinted or destructive button under the pointer; 0% by default"
   ),
-  "row-hover-bg": token3(
+  "row-hover-bg": token4(
     "surface",
     "color",
     false,
     "Fill of a NavLink row under the pointer; unset by default, where it is a 6% tint of the text color"
   ),
-  "row-selected-bg": token3(
+  "row-selected-bg": token4(
     "surface",
     "color",
     true,
     "Fill of the active NavLink row; unset by default, where it is a 6% tint of the text color"
   ),
-  "badge-font-size": token3(
+  "badge-font-size": token4(
     "typography",
     "length",
     false,
     "Font size of a Badge; unset by default, where it is the extra small size"
   ),
-  "badge-height": token3(
+  "badge-height": token4(
     "size",
     "length",
     false,
     "Height of a Badge; unset by default, where it is the smallest control height"
   ),
-  "badge-radius": token3(
+  "badge-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of a Badge; unset by default, where it reads the control radius"
   ),
-  "badge-font-size-xs": token3(
+  "badge-font-size-xs": token4(
     "typography",
     "length",
     false,
     "Font size of a Badge of size xs; unset by default, where it follows the regular Badge"
   ),
-  "badge-height-xs": token3(
+  "badge-height-xs": token4(
     "size",
     "length",
     false,
     "Height of a Badge of size xs; unset by default, where it follows the regular Badge"
   ),
-  "badge-radius-xs": token3(
+  "badge-radius-xs": token4(
     "radius",
     "length",
     false,
     "Corner radius of a Badge of size xs; unset by default, where it follows the regular Badge"
   ),
-  "progress-radius": token3("radius", "length", false, "Corner radius of a Progress bar"),
-  "progress-size": token3("size", "length", false, "Thickness of a Progress bar; 4px when unset"),
-  "progress-track": token3(
+  "progress-radius": token4("radius", "length", false, "Corner radius of a Progress bar"),
+  "progress-size": token4("size", "length", false, "Thickness of a Progress bar; 4px when unset"),
+  "progress-track": token4(
     "surface",
     "color",
     true,
     "Track of a Progress bar under its sections; unset by default, where it is a 10% tint of the text color in light and 8% in dark"
   ),
-  "progress-fill": token3(
+  "progress-fill": token4(
     "action",
     "color",
     false,
     "Fill of a Progress section that gets no color of its own; unset by default, where it is the primary color, and the accent in the Modern style"
   ),
-  "field-description-line-height": token3(
+  "field-description-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of the description under a field, switch or checkbox; unset by default, where it is 1.2 of the font size"
   ),
-  "nav-link-padding": token3(
+  "nav-link-padding": token4(
     "spacing",
     "other",
     false,
     "Padding of a NavLink row, such as a settings navigation item; 6px 8px when unset"
   ),
-  "nav-link-min-height": token3(
+  "nav-link-min-height": token4(
     "size",
     "length",
     false,
     "Least height of a NavLink row; unset by default, where the content sets it, and the medium control height in the Modern style"
   ),
-  "nav-link-font-size": token3(
+  "nav-link-font-size": token4(
     "typography",
     "length",
     false,
     "Font size of the NavLink name; unset by default, where it is the extra small size"
   ),
-  "nav-link-line-height": token3(
+  "nav-link-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of the NavLink name; unset by default, where it is the extra small line height"
   ),
-  "nav-link-font-weight": token3(
+  "nav-link-font-weight": token4(
     "typography",
     "number",
     false,
     "Font weight of a NavLink name that is not selected; a selected row always reads 500"
   ),
-  "nav-link-color": token3(
+  "nav-link-color": token4(
     "text",
     "color",
     false,
     "Color of the NavLink name; unset by default, where the row inherits its color, and the main text color in the Modern style"
   ),
-  "nav-link-description-color": token3(
+  "nav-link-description-color": token4(
     "text",
     "color",
     false,
     "Color of the second line of a NavLink; unset by default, where it is a 40% tint of the text"
   ),
-  "nav-link-description-line-height": token3(
+  "nav-link-description-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of the second line of a NavLink; unset by default, where it is inherited"
   ),
-  "nav-link-icon-color": token3(
+  "nav-link-icon-color": token4(
     "text",
     "color",
     false,
     "Color of the left icon of a NavLink row that is not selected; unset by default, where it is the row text color"
   ),
-  "switch-width": token3(
+  "switch-width": token4(
     "size",
     "length",
     false,
     "Track width of a Switch of the default size; unset by default, where Mantine sets it"
   ),
-  "switch-height": token3(
+  "switch-height": token4(
     "size",
     "length",
     false,
     "Track height of a Switch of the default size; unset by default, where Mantine sets it"
   ),
-  "switch-thumb-size": token3(
+  "switch-thumb-size": token4(
     "size",
     "length",
     false,
     "Thumb size of a Switch of the default size; unset by default, where Mantine sets it"
   ),
-  "switch-width-xs": token3(
+  "switch-width-xs": token4(
     "size",
     "length",
     false,
     "Track width of a compact Switch of size xs; unset by default, where Mantine sets it"
   ),
-  "switch-height-xs": token3(
+  "switch-height-xs": token4(
     "size",
     "length",
     false,
     "Track height of a compact Switch of size xs; unset by default, where Mantine sets it"
   ),
-  "switch-thumb-size-xs": token3(
+  "switch-thumb-size-xs": token4(
     "size",
     "length",
     false,
     "Thumb size of a compact Switch of size xs; unset by default, where Mantine sets it"
   ),
-  "switch-radius-xs": token3(
+  "switch-radius-xs": token4(
     "radius",
     "length",
     false,
     "Corner radius of the track of a compact Switch; unset by default, where the track is a pill"
   ),
-  "switch-thumb-radius-xs": token3(
+  "switch-thumb-radius-xs": token4(
     "radius",
     "length",
     false,
     "Corner radius of the thumb of a compact Switch; unset by default, where it follows the track"
   ),
-  "switch-track-padding": token3(
+  "switch-track-padding": token4(
     "spacing",
     "length",
     false,
     "Space between the Switch thumb and the end of its track; unset by default, where Mantine sets it"
   ),
-  "switch-track-bg": token3(
+  "switch-track-bg": token4(
     "surface",
     "color",
     true,
     "Track of a Switch that is off; unset by default, where it is a tint of the text"
   ),
-  "switch-checked-bg": token3(
+  "switch-checked-bg": token4(
     "action",
     "color",
     false,
     "Track of a Switch that is on; unset by default, where it is the primary color, and the accent in the Modern style"
   ),
-  "switch-thumb-bg": token3(
+  "switch-thumb-bg": token4(
     "surface",
     "color",
     false,
     "Thumb of a Switch in both states; unset by default, where it is muted when off and the primary contrast color when on"
   ),
-  "switch-thumb-shadow": token3(
+  "switch-thumb-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Shadow that lifts the Switch thumb off its track; none by default"
   ),
-  "switch-thumb-indicator-display": token3(
+  "switch-thumb-indicator-display": token4(
     "size",
     "other",
     false,
     "Display of the dot inside the Switch thumb: shown by default, hidden in the Modern style"
   ),
-  "kbd-bg": token3(
+  "kbd-bg": token4(
     "surface",
     "color",
     false,
     "Fill of a key cap; unset by default, where it is a tint of the text around it"
   ),
-  "kbd-color": token3(
+  "kbd-color": token4(
     "text",
     "color",
     false,
     "Text color of a key cap; unset by default, where it is the text color"
   ),
-  "kbd-display": token3(
+  "kbd-display": token4(
     "size",
     "other",
     false,
     "Display of a key cap: inline by default, inline-block in the Modern style so the cap keeps its height"
   ),
-  "kbd-font": token3("typography", "font", false, "Font family of a key cap; monospace when unset"),
-  "kbd-font-size": token3("typography", "length", false, "Font size of a key cap"),
-  "kbd-line-height": token3(
+  "kbd-font": token4("typography", "font", false, "Font family of a key cap; monospace when unset"),
+  "kbd-font-size": token4("typography", "length", false, "Font size of a key cap"),
+  "kbd-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of a key cap, which sets its height in the Modern style"
   ),
-  "kbd-min-size": token3(
+  "kbd-min-size": token4(
     "size",
     "length",
     false,
     "Smallest width of a key cap, so a single letter stays square"
   ),
-  "kbd-padding": token3("spacing", "other", false, "Padding of a key cap"),
-  "kbd-radius": token3(
+  "kbd-padding": token4("spacing", "other", false, "Padding of a key cap"),
+  "kbd-radius": token4(
     "radius",
     "length",
     false,
     "Corner radius of a key cap; unset by default, where it reads the control radius"
   ),
-  "kbd-shadow": token3(
+  "kbd-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Inset hairline that draws the edge of a key cap in the Modern style; none by default"
   ),
-  "tooltip-bg": token3(
+  "tooltip-bg": token4(
     "surface",
     "color",
     true,
     "Fill of a Tooltip; unset by default, where Mantine draws it; the popover surface in the Modern style"
   ),
-  "tooltip-color": token3("text", "color", true, "Text color of a Tooltip", "tooltip-bg"),
-  "tooltip-padding": token3("spacing", "other", false, "Padding of a Tooltip"),
-  "tooltip-radius": token3("radius", "length", false, "Corner radius of a Tooltip"),
-  "tooltip-shadow": token3("shadow", "shadow", true, "Shadow under a Tooltip; none by default"),
-  "tooltip-line-height": token3(
+  "tooltip-color": token4("text", "color", true, "Text color of a Tooltip", "tooltip-bg"),
+  "tooltip-padding": token4("spacing", "other", false, "Padding of a Tooltip"),
+  "tooltip-radius": token4("radius", "length", false, "Corner radius of a Tooltip"),
+  "tooltip-shadow": token4("shadow", "shadow", true, "Shadow under a Tooltip; none by default"),
+  "tooltip-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of a Tooltip; the extra small line height when unset"
   ),
-  "tooltip-font-weight": token3(
+  "tooltip-font-weight": token4(
     "typography",
     "number",
     false,
     "Font weight of a Tooltip; 400 by default, 500 in the Modern style"
   ),
-  "tooltip-arrow-display": token3(
+  "tooltip-arrow-display": token4(
     "size",
     "other",
     false,
     "Display of the Tooltip arrow: shown by default, none in the Modern style"
   ),
-  "segmented-font-size": token3(
+  "segmented-font-size": token4(
     "typography",
     "length",
     false,
     "Font size of a SegmentedControl option; unset by default, where it is the extra small size"
   ),
-  "segmented-gap": token3(
+  "segmented-gap": token4(
     "spacing",
     "length",
     false,
     "Space between the options of a SegmentedControl; none by default, 8px in the Modern style, where every option is its own pill"
   ),
-  "segmented-hover-bg": token3(
+  "segmented-hover-bg": token4(
     "surface",
     "color",
     false,
     "Fill of an unselected SegmentedControl option under the pointer; none by default"
   ),
-  "segmented-item-shadow": token3(
+  "segmented-item-shadow": token4(
     "shadow",
     "shadow",
     true,
     "Inset hairline around every SegmentedControl option in the Modern style; none by default"
   ),
-  "segmented-label-line-height": token3(
+  "segmented-label-line-height": token4(
     "typography",
     "length",
     false,
     "Line height of a SegmentedControl option, which with its padding sets the height of the pill"
   ),
-  "segmented-label-padding": token3(
+  "segmented-label-padding": token4(
     "spacing",
     "other",
     false,
     "Padding of a SegmentedControl option; 4px 8px when unset"
   ),
-  warning: token3(
+  warning: token4(
     "status",
     "color",
     true,
     "Warning text, icons and stripes: rejected hooks, MCP warnings and validation notes",
     "bg"
   ),
-  "warning-bg": token3("status", "color", true, "Fill of a warning card and of the warning alert"),
-  "warning-border": token3("status", "color", false, "Border of a warning card")
+  "warning-bg": token4("status", "color", true, "Fill of a warning card and of the warning alert"),
+  "warning-border": token4("status", "color", false, "Border of a warning card")
 };
 var GLOBAL_KEYWORDS = "initial|inherit|unset|revert";
 var NUMBER = "-?(?:[0-9]+|[0-9]*\\.[0-9]+)";

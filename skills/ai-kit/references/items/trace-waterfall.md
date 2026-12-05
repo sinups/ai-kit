@@ -1,0 +1,234 @@
+# TraceWaterfall
+
+Use TraceWaterfall to show where the time and the money of one agent run went.
+
+- Page: https://sinups.github.io/ai-kit/docs/trace-waterfall
+- Group: Sessions & tasks
+- Import: `import { TraceWaterfall } from "@sinups/ai-kit";`
+
+### When to use
+
+- Debugging an agent run: how long each step took, where the time and the money went, which call is slow
+- A run view next to a chat or a log – every LLM call, tool call and sub-agent as a bar on one timeline
+- Live runs, where people watch spans start, grow and finish while the agent works
+- What a run cost and which steps spent it – with the cost axis
+
+### When not to use
+
+- Who started whom, with status and the last activity – use `AgentTree`
+- Background tasks with progress and output – use `TaskList` or `BackgroundTasksPanel`
+- One tool call with its arguments and result – use `ToolCallCard`
+- Spend and limits over days and weeks – use `UsagePanel`
+- How full the context window is – use `ContextUsage` or `ContextBreakdown`
+- Edits to files over time – use `DiffTimeline`
+
+### Usage
+
+```tsx
+"use client";
+
+import { TraceWaterfall, type TraceSpan } from "@sinups/ai-kit";
+import { IconBrandGithub, IconSearch } from "@tabler/icons-react";
+
+const run: TraceSpan = {
+  id: "run",
+  title: "Orchestrator",
+  kind: "agent",
+  status: "running",
+  model: "Opus 5.5",
+  input: "Launch the new pricing page by Friday",
+  start: 0,
+  children: [
+    {
+      id: "plan",
+      title: "Plan the launch",
+      kind: "llm",
+      status: "completed",
+      model: "Opus 5.5",
+      start: 900,
+      end: 7800,
+      cost: 0.12,
+      tokensIn: 3200,
+      tokensOut: 880,
+    },
+    {
+      id: "research",
+      title: "Researcher",
+      kind: "subagent",
+      status: "running",
+      model: "Sonnet 5.5",
+      start: 8100,
+      children: [
+        {
+          id: "search",
+          title: "web_search",
+          kind: "tool",
+          status: "completed",
+          detail: "Linear pricing",
+          icon: <IconSearch />,
+          start: 9000,
+          end: 14400,
+          cost: 0.005,
+        },
+        {
+          id: "branch",
+          title: "Create branch",
+          kind: "tool",
+          status: "running",
+          detail: "GitHub",
+          icon: <IconBrandGithub />,
+          start: 15800,
+        },
+      ],
+    },
+  ],
+};
+
+export function RunTrace({ startedAt }: { startedAt: number }) {
+  return <TraceWaterfall root={run} startedAt={startedAt} />;
+}
+```
+
+### Notes
+
+Use TraceWaterfall to show where the time and the money of one agent run went. Pass the whole run as one tree in `root`: every span has an `id`, a `title`, a `kind` (`agent`, `subagent`, `llm`, `tool`) and a `status` (`running`, `completed`, `failed`, `cancelled`), and `start` and `end` in milliseconds from the start of the run – leave `end` out while the span runs. The header shows the task of the run (`root.input`, or its title), the run status (Live, Done or Failed, announced politely) and the totals: Duration, Cost, Tokens, LLM calls, Tool calls and Errors. Each span is a row of a tree – name, `detail` or `model`, a tile with your `icon` or a glyph of its kind (a robot for agents, sparkles for model calls, a wrench for tools) – and a bar on the axis with `6.9s · $0.12` next to it: after the bar when there is room, inside a long bar near the end of the axis, before a short one; agents are neutral, LLM calls violet, tool calls blue, failed spans red, and the slowest finished call gets a Slowest tag after its label, never over the bar (`markSlowest`), or a dot by its duration in the narrow layout. `cost`, `tokensIn` and `tokensOut` are the span's own: agents add their children up. While something runs the bars grow into "now" and a now line crosses the axis; drive the clock with `now` (ms from the start, for a replay) or give `startedAt` and the waterfall ticks by itself; when nothing runs the axis settles on the last end. The axis is at least `minRange` long and grows in round steps. `measure="cost"` (or the Time / Cost switch from `withMeasureSwitch`) lays the bars out by money instead: each call steps across from where the previous one ended, so the longest bar is where the money went. The cost axis keeps the time layout: there are no tokens in / out columns and no top-spender tag, the tokens of each call are in its details. A click, Enter or Space opens the details of a span – duration, start, cost, tokens in and out, input, output and the error – in a dialog by the row. Folding a span (its chevron, or ArrowLeft) closes its rows and draws its calls as small marks on its bar with `+N` next to the name. The folded ids, the open span and the axis work controlled or uncontrolled (`collapsed`, `openId`, `measure` and their `default*` and `on*Change`). `loading`, an empty `root` and `error` with `onRetry` have their own states; `formatCost`, `formatDuration` and `labels` change every text.
+
+### Examples
+
+#### A live run
+
+```tsx
+const [root, setRoot] = useState<TraceSpan | null>(null);
+
+agent.on("span", (tree) => setRoot(tree));
+
+<TraceWaterfall root={root} startedAt={run.startedAt} />
+```
+
+#### A finished run with a failed call
+
+```tsx
+<TraceWaterfall root={run} />
+```
+
+#### Where the money went
+
+```tsx
+<TraceWaterfall root={run} title="Run cost" withMeasureSwitch defaultMeasure="cost" />
+```
+
+#### Fold finished branches
+
+```tsx
+<TraceWaterfall root={run} defaultCollapsed={["research", "writer"]} />
+```
+
+#### Open a span from outside
+
+```tsx
+const [openId, setOpenId] = useState<string | null>(null);
+
+<Button onClick={() => setOpenId("usage")}>Open the failed query</Button>
+<TraceWaterfall root={run} openId={openId} onOpenChange={(id) => setOpenId(id)} />
+```
+
+#### Credits instead of dollars
+
+```tsx
+<TraceWaterfall
+  root={run}
+  formatCost={(amount) => `${Math.round(amount * 1000)} cr`}
+  labels={{ cost: "Credits" }}
+/>
+```
+
+#### Narrow
+
+```tsx
+<div style={{ width: 360 }}>
+  <TraceWaterfall root={run} />
+</div>
+```
+
+#### Loading, empty and error
+
+```tsx
+<TraceWaterfall loading />
+<TraceWaterfall root={null} />
+<TraceWaterfall error="Could not load the trace of this run." onRetry={reload} />
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| root | `TraceSpan \| null` |  | The whole run as a tree of spans; pass it again on every change, ids keep rows in place |
+| measure | `TraceMeasure` |  | Axis of the bars when controlled: `time` lays them out by start and end, `cost` steps them across to the total cost |
+| defaultMeasure | `TraceMeasure` |  | Axis of the bars when uncontrolled, `time` by default |
+| onMeasureChange | `(measure: TraceMeasure) => void` |  | Called when the axis is switched |
+| withMeasureSwitch | `boolean` | `false` | Shows the Time / Cost switch in the header |
+| now | `number` |  | Clock of the run in ms from its start, for a replay or a faster demo; wins over `startedAt` |
+| startedAt | `number \| Date` |  | When the run started; without `now` the waterfall ticks its own clock from here while a span runs |
+| collapsed | `string[]` |  | Ids of folded spans when controlled; pair it with `onCollapsedChange` |
+| defaultCollapsed | `string[]` |  | Ids of folded spans when uncontrolled |
+| onCollapsedChange | `(collapsed: string[]) => void` |  | Called with the ids of folded spans when a span is folded or opened |
+| openId | `string \| null` |  | Id of the span whose details are open, when controlled |
+| defaultOpenId | `string \| null` |  | Id of the span whose details are open, when uncontrolled |
+| onOpenChange | `(id: string \| null, span?: TraceSpan) => void` |  | Called when the details open, with the span, or close |
+| markSlowest | `boolean` | `true` | Marks the slowest finished model or tool call with a small tag, `true` by default |
+| minRange | `number` | `10_000` | Shortest time the axis shows in ms, `10000` by default; it grows in round steps as the run gets longer |
+| formatCost | `(amount: number) => string` | `formatTraceCost` | Formats every cost, dollars such as `$0.042` by default |
+| formatDuration | `(ms: number) => string` | `formatTraceDuration` | Formats every duration, `900ms`, `6.9s`, `38s`, `1m 5s` by default |
+| title | `React.ReactNode` |  | Heading of the waterfall, `labels.title` by default; the input or the name of the root span follows it |
+| loading | `boolean` | `false` | Shows placeholder rows while the trace loads |
+| error | `string` |  | Message shown instead of the spans when the trace could not be loaded |
+| onRetry | `() => void` |  | Adds Retry to `error` |
+| labels | `Partial<TraceWaterfallLabels>` |  | Overrides of the default English labels |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Tab: Moves into the waterfall – one row is in the tab order – and on to the details
+- ArrowUp / ArrowDown: Moves between the visible rows
+- Home / End: Jumps to the first and the last row
+- ArrowRight: Opens a folded span, or moves to its first child
+- ArrowLeft: Folds an open span, or moves to its parent
+- Enter / Space: Opens or closes the details of the focused span
+- Escape: Closes the details and returns focus to the row
+
+### Accessibility
+
+- The spans are a `tree` named by the title; every row is a `treeitem` with its level, position and `aria-expanded` on spans with children, named with name, kind, status, duration, cost and Slowest on the slowest call ("Plan the launch, LLM call, Done, 6.9s · $0.12, Slowest")
+- Roving focus: only one row is in the tab order, so the waterfall is a single stop
+- The details are a `dialog` named by the span, with a Close button; focus moves into it and back to the row when it closes
+- The run status (Live, Done, Failed) is a polite live region; the totals are a description list
+- Ticks, grid lines, the now line, the bars and the marks of folded calls are hidden from assistive tech – the same values are in the row names
+- A folded row says how many spans it hides; colour never carries meaning alone: failed rows have an error mark, the slowest call a word
+- Rows are at least 40px on touch screens and the chevron has a 40px target; in forced colors bars get a border and the now line uses Highlight
+
+### Motion
+
+- A new span fades in and rises 4px (240ms on `--ae-ease`) and its bar grows from its start (380ms); the rows of the first render do not animate
+- Running bars grow with the clock and the now line follows (320ms); when the run outgrows the axis the range moves to the next round value and bars and ticks glide with it
+- Folding closes the rows of the children by their height (380ms) and draws their calls as marks on the parent; the chevron turns (360ms)
+- The Slowest tag pops in (220ms); the details open from the row with the theme's menu motion
+- One endless motion per waterfall: the halo of the Live dot. Running rows show a still ring
+- Reduced motion turns it off: rows, bars and marks appear at once, folding and the clock jump, colour changes stay
+
+### Responsive behavior
+
+- Built on a container query: wide, the span tree sits on the left and the timeline on the right
+- Under 560px of container width each row stacks – name and duration on one line, the bar across the whole width under it, the slowest call marked with a dot by its duration; the totals wrap to three columns with less padding so their labels stay whole
+- Under 360px the muted detail after each name drops out, so names keep their room
+- Long names and details end in … with the full text on hover; numbers use tabular figures
+
+### Notes for AI
+
+- Pass the whole tree every time something changes – ids keep rows in place, new ids slide in and their bars grow
+- `start` and `end` are milliseconds from the start of the run, not timestamps – subtract the run's start time from your span times
+- `cost`, `tokensIn` and `tokensOut` are the span's own; do not pre-sum agents, the waterfall adds their children up
+- A retried call is a new span with its own id – keep the failed one with `status: "failed"` and `error`
+- For a live run pass `startedAt` (the component ticks every 200ms) or drive `now` yourself from real events; once nothing runs the axis settles on the last end
+- Put the model in `model` and a few words such as the query or the system in `detail`; a brand logo of about 16px goes in `icon`, without one the tile shows a glyph of the kind
+- Use `measure="cost"` or `withMeasureSwitch` when money matters more than time; `formatCost` for credits or another currency
