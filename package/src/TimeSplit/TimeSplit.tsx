@@ -128,7 +128,8 @@ export const TimeSplit = memo(function TimeSplit({
     const slice = slices.find((item) => item.partIds.includes(selected) || item.id === selected);
     return slice ? slice.id : null;
   }, [selected, slices]);
-  const activeId = focused ?? pointed ?? selectedId;
+  const previewId = focused ?? pointed;
+  const activeId = previewId ?? selectedId;
 
   const liveId = useMemo(() => {
     if (!live) {
@@ -362,7 +363,13 @@ export const TimeSplit = memo(function TimeSplit({
         )}
       </div>
       {error && !loading ? (
-        <ErrorMessage layout="row" fullWidth message={error} onRetry={onRetry} />
+        <ErrorMessage
+          layout="row"
+          fullWidth
+          message={error}
+          onRetry={onRetry}
+          labels={labels.retry ? { retry: labels.retry } : undefined}
+        />
       ) : (
         <Paper
           variant="card"
@@ -370,6 +377,7 @@ export const TimeSplit = memo(function TimeSplit({
           data-crowded={(ready && crowded) || undefined}
           data-stacked={(ready && stacked) || undefined}
           data-state={loading ? 'loading' : total > 0 ? 'ready' : 'empty'}
+          data-preview={(ready && previewId !== null) || undefined}
           aria-busy={loading || undefined}
           aria-label={loading ? labels.loading : undefined}
         >

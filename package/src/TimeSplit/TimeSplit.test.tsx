@@ -191,4 +191,24 @@ describe('TimeSplit', () => {
     await userEvent.click(screen.getByRole('button', { name: /retry/i }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('names Retry through labels', () => {
+    render(
+      <TimeSplit parts={PARTS} error="Nope." onRetry={() => {}} labels={{ retry: 'Повторить' }} />
+    );
+    expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument();
+  });
+
+  it('fades the text of other parts only during a preview, not for a kept selection', () => {
+    const { container } = render(<TimeSplit parts={PARTS} defaultActivePart="waiting" />);
+    const panel = container.querySelector('[data-state="ready"]');
+    const parts = screen.getAllByRole('button');
+    expect(parts[0]).toHaveAttribute('data-dimmed');
+    expect(panel).not.toHaveAttribute('data-preview');
+    act(() => parts[1].focus());
+    expect(panel).toHaveAttribute('data-preview');
+    act(() => parts[1].blur());
+    expect(panel).not.toHaveAttribute('data-preview');
+    expect(parts[0]).toHaveAttribute('data-dimmed');
+  });
 });
