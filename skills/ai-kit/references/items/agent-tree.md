@@ -133,6 +133,7 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 | needsAttention | `(task: BackgroundTask) => boolean` |  | Returns `true` for a task that waits for a person; it is shown as `labels.statusNeedsAttention` and counted in the summary |
 | title | `React.ReactNode` |  | Heading above the tree; with it the totals by status are shown next to it |
 | labels | `Partial<BackgroundTaskLabels & AgentTreeLabels>` |  | Overrides of the default English labels |
+| renderMeta | `(task: BackgroundTask) => React.ReactNode` |  | Extra text after the time and counts of a node, for example its cost |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -180,3 +181,4 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 - All nodes start expanded – collapse some with `defaultCollapsedIds`, or store the state yourself with `collapsedIds` and `onCollapsedChange`
 - `onSelect` gets the full `BackgroundTask`; keep `selectedId` in sync to highlight it. Open `TaskDetail` for the selected task to show its output and actions: the tree has no Stop or Retry
 - Update `tasks` from real task events; do not animate statuses with timers
+- `renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing

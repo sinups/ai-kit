@@ -160,6 +160,7 @@ export const guides: UnitGuides = {
       "All nodes start expanded – collapse some with `defaultCollapsedIds`, or store the state yourself with `collapsedIds` and `onCollapsedChange`",
       "`onSelect` gets the full `BackgroundTask`; keep `selectedId` in sync to highlight it. Open `TaskDetail` for the selected task to show its output and actions: the tree has no Stop or Retry",
       "Update `tasks` from real task events; do not animate statuses with timers",
+      "`renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing",
     ],
   },
 };

@@ -64,6 +64,8 @@ export interface AgentTreeProps {
   title?: React.ReactNode;
   /** Overrides of the default English labels */
   labels?: Partial<BackgroundTaskLabels & AgentTreeLabels>;
+  /** Extra text after the time and counts of a node, for example its cost */
+  renderMeta?: (task: BackgroundTask) => React.ReactNode;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -160,6 +162,7 @@ export const AgentTree = memo(function AgentTree({
   needsAttention,
   title,
   labels: labelsProp,
+  renderMeta,
   className,
   style,
 }: AgentTreeProps) {
@@ -279,6 +282,8 @@ export const AgentTree = memo(function AgentTree({
       task.tokens !== undefined ? `${formatTokens(task.tokens)} ${labels.tokens}` : "",
       task.toolUses !== undefined ? `${task.toolUses} ${labels.toolUses}` : "",
     ].filter(Boolean);
+    const meta = renderMeta?.(task);
+    const hasMeta = meta !== undefined && meta !== null && meta !== false && meta !== "";
     const error = task.status === "failed" ? task.error : undefined;
     const errorId = `${baseId}-error-${entry.index}`;
 
@@ -353,20 +358,21 @@ export const AgentTree = memo(function AgentTree({
             {task.owner.name}
           </Text>
         )}
-        {(started || counts.length > 0) && (
+        {(started || counts.length > 0 || hasMeta) && (
           <Box component="span" className={classes.time}>
             {started && (
               <span className={classes.elapsed}>
                 <TaskElapsed task={task} />
               </span>
             )}
-            {counts.length > 0 && (
+            {(counts.length > 0 || hasMeta) && (
               <span className={classes.counts} data-after={started || undefined}>
                 {counts.map((count) => (
                   <span key={count} className={classes.countItem}>
                     {count}
                   </span>
                 ))}
+                {hasMeta && <span className={classes.countItem}>{meta}</span>}
               </span>
             )}
           </Box>

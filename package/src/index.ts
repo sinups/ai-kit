@@ -1081,6 +1081,58 @@ export { useNow } from './tasks/use-now';
 export { AgentTree } from './tasks/AgentTree/AgentTree';
 export type { AgentTreeProps, AgentTreeLabels } from './tasks/AgentTree/AgentTree';
 export { DEFAULT_AGENT_TREE_LABELS } from './tasks/AgentTree/AgentTree';
+export { AgentFleet } from './AgentFleet/AgentFleet';
+export type { AgentFleetProps, AgentFleetTreeLabels } from './AgentFleet/AgentFleet';
+export {
+  DEFAULT_AGENT_FLEET_LABELS,
+  summarizeBranch as summarizeAgentFleetBranch,
+  summarizeFleet as summarizeAgentFleet,
+  getBranchPhrase as getAgentFleetBranchPhrase,
+} from './AgentFleet/agent-fleet';
+export type {
+  AgentFleetAgent,
+  AgentFleetLabels,
+  AgentFleetBranchSummary,
+  AgentFleetSummary,
+  AgentFleetPhraseKind,
+  NeedsAttention as AgentFleetNeedsAttention,
+} from './AgentFleet/agent-fleet';
+export { FanOutGrid } from './FanOutGrid/FanOutGrid';
+export type { FanOutGridProps } from './FanOutGrid/FanOutGrid';
+export {
+  DEFAULT_FAN_OUT_GRID_LABELS,
+  summarizeFanOut,
+  getFanOutStatusLabel,
+} from './FanOutGrid/fan-out-grid';
+export type {
+  FanOutTask,
+  FanOutTaskStatus,
+  FanOutGridLabels,
+  FanOutSummary,
+  FanOutCounts,
+} from './FanOutGrid/fan-out-grid';
+export { HandoffTrail } from './HandoffTrail/HandoffTrail';
+export type { HandoffTrailProps } from './HandoffTrail/HandoffTrail';
+export {
+  DEFAULT_HANDOFF_TRAIL_LABELS,
+  countDropped as countDroppedHandoffItems,
+  defaultFormatHandoffCost,
+  getAgentStatusLabel as getHandoffAgentStatusLabel,
+  getHandoffWord,
+  groupHandoffs,
+  splitHandoffItems,
+} from './HandoffTrail/handoff-trail';
+export type {
+  Handoff,
+  HandoffAgent,
+  HandoffAgentStatus,
+  HandoffAgentTask,
+  HandoffColumn,
+  HandoffContextItem,
+  HandoffContextKind,
+  HandoffStatus,
+  HandoffTrailLabels,
+} from './HandoffTrail/handoff-trail';
 export { BackgroundTasksDrawer } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export type { BackgroundTasksDrawerProps } from './tasks/BackgroundTasksPanel/BackgroundTasksDrawer';
 export { BackgroundTasksPanel } from './tasks/BackgroundTasksPanel/BackgroundTasksPanel';
@@ -1503,6 +1555,46 @@ export type {
   TimeSplitLayout,
   TimeSplitSlice,
 } from './TimeSplit/time-split';
+export { TokenBudget } from './TokenBudget/TokenBudget';
+export type { TokenBudgetProps } from './TokenBudget/TokenBudget';
+export {
+  DEFAULT_TOKEN_BUDGET_LABELS,
+  TOKEN_BUDGET_DEFAULT_MAX_RUNS,
+  TOKEN_BUDGET_MAX_RUNS,
+  layoutTokenBudget,
+  clampTokenBudgetMaxRuns,
+} from './TokenBudget/token-budget';
+export type {
+  TokenBudgetRun,
+  TokenBudgetModel,
+  TokenBudgetLabels,
+  TokenBudgetLayout,
+  TokenBudgetLayoutOptions,
+  TokenBudgetBar,
+  TokenBudgetLegendKey,
+  TokenBudgetTone,
+} from './TokenBudget/token-budget';
+export { ToolActivityChart } from './ToolActivityChart/ToolActivityChart';
+export type { ToolActivityChartProps } from './ToolActivityChart/ToolActivityChart';
+export {
+  DEFAULT_TOOL_ACTIVITY_CHART_LABELS,
+  TOOL_ACTIVITY_CHART_TONES,
+  layoutToolActivityChart,
+  toolActivityChartFromCalls,
+  defaultFormatToolActivityChartValue,
+  getToolActivityChartDayId,
+  getToolActivityChartLabelStep,
+} from './ToolActivityChart/tool-activity-chart';
+export type {
+  ToolActivityChartTool,
+  ToolActivityChartDay,
+  ToolActivityChartCell,
+  ToolActivityChartLabels,
+  ToolActivityChartDot,
+  ToolActivityChartLayout,
+  ToolActivityChartCall,
+  ToolActivityChartFromCallsOptions,
+} from './ToolActivityChart/tool-activity-chart';
 export { VoiceSession } from './voice/VoiceSession/VoiceSession';
 export type { VoiceSessionProps, VoiceSessionMic } from './voice/VoiceSession/VoiceSession';
 export {

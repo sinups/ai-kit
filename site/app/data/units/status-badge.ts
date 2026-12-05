@@ -228,6 +228,7 @@ export const guides: UnitGuides = {
     notesForAi: [
       "Map your own states to the shared `status` values instead of passing colors",
       "Use `label` to translate or rename a status; the color and the sign stay",
+      "In the `dot` variant `signShape=\"icon\"` draws the status icon (a triangle for `warning`) in place of the dot, in both looks; `pending` and `running` keep their loader",
       "Use `variant=\"dot\"` in dense rows and the default `badge` in headers and at the end of a list row",
       "Put one colored badge in a row; do not pair it with a spinner in the same row",
       "Drive `status` from real events of the server or the task, not from a timer",

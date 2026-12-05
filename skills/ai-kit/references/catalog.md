@@ -201,6 +201,9 @@ using one. Everything imports from `@sinups/ai-kit`.
 | TaskList | `task-list` | TaskList groups background tasks into running, queued and finished with live elapsed time, progress, search, kind filter and stop, retry and remove actions. |
 | TaskDetail | `task-detail` | TaskDetail shows one background task with stats, progress, error, a live output log with copy and follow, and its subtasks. |
 | AgentTree | `agent-tree` | AgentTree shows an agent and its subagents as a collapsible tree with status, last activity and elapsed time. |
+| AgentFleet | `agent-fleet` | Use AgentFleet when several lead agents work at the same time – a launch, the support queue, a release – and each one starts sub-agents of its own. |
+| FanOutGrid | `fan-out-grid` | Use FanOutGrid when one agent hands a big job to many identical workers – enriching leads, translating pages, labelling tickets, running evals – and you want to watch it fill in. |
+| HandoffTrail | `handoff-trail` | Use HandoffTrail for a task that travels from agent to agent like a relay – research, then writing, then review – when people need to see what each agent passed on and what got lost on the way. |
 | TraceWaterfall | `trace-waterfall` | Use TraceWaterfall to show where the time and the money of one agent run went. |
 | ResearchProgress | `research-progress` | ResearchProgress shows a deep research run: the sources an agent finds, the report it writes section by section with citations, and live totals. |
 | ParallelAttempts | `parallel-attempts` | Use ParallelAttempts when an agent tries one task several ways at once – different models, prompts or approaches – and keeps the best result. |
@@ -228,6 +231,8 @@ using one. Everything imports from `@sinups/ai-kit`.
 | EffortSelector | `effort-selector` | EffortSelector picks the reasoning effort level with an extended thinking switch, as a segmented control, a select or a compact toolbar menu. |
 | OutputStylePicker | `output-style-picker` | OutputStylePicker lets users choose how the agent writes answers with radio cards showing a description and a sample answer. |
 | TimeSplit | `time-split` | Use TimeSplit as a dashboard tile that says where an agent's time went over a day, a week or a run. |
+| ToolActivityChart | `tool-activity-chart` | Use ToolActivityChart as a dashboard tile that says which tools an agent reached for, day by day, and how busy it was. |
+| TokenBudget | `token-budget` | Use TokenBudget as a dashboard tile that says how many tokens an agent's runs take against a per-run limit and which model burned them. |
 | UsagePanel | `usage-panel` | UsagePanel shows token and cost usage per period with plan limits, reset countdowns, usage by model and per day. |
 | StatusPanel | `status-panel` | StatusPanel summarizes the agent environment: version, model, account, working directory, MCP servers, memory files and context usage. |
 | MemoryPanel | `memory-panel` | Let the user read and edit the instruction files the agent loads as memory. |

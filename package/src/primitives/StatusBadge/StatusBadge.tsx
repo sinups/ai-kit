@@ -18,6 +18,8 @@ export interface StatusBadgeProps extends Omit<
   size?: MantineSize;
   /** Shows the sign of the status: an icon, a dot or a loader for `pending` and `running`, `true` by default */
   withIcon?: boolean;
+  /** Sign of the `dot` variant: `dot` a colored dot, `icon` the status icon in the same color; `pending` and `running` keep their loader, `dot` by default */
+  signShape?: 'dot' | 'icon';
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -28,13 +30,13 @@ export interface StatusBadgeProps extends Omit<
 
 const ICON_SIZE: Record<MantineSize, number> = { xs: 10, sm: 12, md: 14, lg: 16, xl: 18 };
 
-function StatusGlyph({ meta, size }: { meta: StatusMeta; size: number }) {
+function StatusGlyph({ meta, size, keep }: { meta: StatusMeta; size: number; keep?: boolean }) {
   const StatusIcon = meta.icon;
   return (
     <Box
       component="span"
       className={classes.glyph}
-      data-keep={meta.mark === 'icon' || undefined}
+      data-keep={keep || meta.mark === 'icon' || undefined}
       aria-hidden
     >
       {meta.loading ? (
@@ -53,6 +55,7 @@ export const StatusBadge = memo(function StatusBadge({
   variant = 'badge',
   size = 'sm',
   withIcon = true,
+  signShape = 'dot',
   className,
   style,
   title,
@@ -74,6 +77,7 @@ export const StatusBadge = memo(function StatusBadge({
 
   if (variant === 'dot') {
     const spins = withIcon && meta.loading;
+    const iconSign = withIcon && signShape === 'icon' && !meta.loading;
     return (
       <Group
         gap={6}
@@ -89,12 +93,16 @@ export const StatusBadge = memo(function StatusBadge({
         data-size={size}
       >
         <Box component="span" className={classes.sign} data-color={meta.color} aria-hidden>
-          <Box
-            component="span"
-            className={classes.dot}
-            data-keep={!spins || undefined}
-            data-live={(withIcon && meta.mark === 'live') || undefined}
-          />
+          {iconSign ? (
+            <StatusGlyph meta={meta} size={iconSize} keep />
+          ) : (
+            <Box
+              component="span"
+              className={classes.dot}
+              data-keep={!spins || undefined}
+              data-live={(withIcon && meta.mark === 'live') || undefined}
+            />
+          )}
           {spins && <StatusGlyph meta={meta} size={iconSize} />}
         </Box>
         <Text size={size} c="var(--_status-badge-label)" truncate className={classes.text} data-label>

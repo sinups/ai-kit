@@ -1,0 +1,202 @@
+# HandoffTrail
+
+Use HandoffTrail for a task that travels from agent to agent like a relay – research, then writing, then review – when people need to see what each agent passed on and what got lost on the way.
+
+- Page: https://sinups.github.io/ai-kit/docs/handoff-trail
+- Group: Sessions & tasks
+- Import: `import { HandoffTrail } from "@sinups/ai-kit";`
+
+### When to use
+
+- Several agents work on a task one after another – research, writing, review – and people need to see what each one passed on
+- Debugging a multi-agent pipeline: where did the context get lost, and why
+- Letting a person put a dropped piece of context back into the relay
+
+### When not to use
+
+- Agents working side by side at the same time, or who started whom – use `AgentTree`
+- One agent's messages in a conversation – use `AgentMessage`
+- The steps one agent took over a run – use `CheckpointTrail` or `TraceWaterfall`
+- Several attempts at the same task at once to keep the best – use `ParallelAttempts`
+
+### Usage
+
+```tsx
+"use client";
+
+import { HandoffTrail, type Handoff, type HandoffAgent } from "@sinups/ai-kit";
+import { IconBrandGithub, IconBrandSlack } from "@tabler/icons-react";
+
+const agents: HandoffAgent[] = [
+  {
+    id: "researcher",
+    name: "Researcher",
+    model: "Opus 5.5",
+    cost: 1.27,
+    status: "working",
+    description: "Finds the sources, pulls the facts and decides the angle.",
+    task: { title: "Reply to churned team", icon: <IconBrandSlack />, note: "Reading sources" },
+  },
+  {
+    id: "writer",
+    name: "Writer",
+    model: "GPT-5",
+    cost: 0.57,
+    description: "Turns the brief into a first draft in the team’s voice.",
+    queue: [{ title: "Changelog v2", icon: <IconBrandGithub /> }],
+  },
+  { id: "reviewer", name: "Reviewer", model: "Gemini Pro", cost: 0.3 },
+];
+
+const handoffs: Handoff[] = [
+  {
+    id: "macro",
+    from: "researcher",
+    to: "writer",
+    title: "Support macro for refunds",
+    icon: <IconBrandSlack />,
+    note: "Looks good",
+    items: [
+      { id: "replies", label: "50 good replies", kind: "source" },
+      { id: "policy", label: "refund-policy.md", kind: "file" },
+      { id: "edge", label: "2 edge cases", kind: "fact", lost: true, reason: "Over the context budget of the writer" },
+    ],
+  },
+  {
+    id: "macro-review",
+    from: "writer",
+    to: "reviewer",
+    title: "Support macro for refunds",
+    status: "running",
+    items: [{ id: "draft", label: "Macro draft", kind: "file" }],
+  },
+];
+
+export function Relay() {
+  return (
+    <HandoffTrail
+      agents={agents}
+      handoffs={handoffs}
+      onRestore={(handoff, item) => pipeline.resend(handoff.id, item.id)}
+    />
+  );
+}
+```
+
+### Notes
+
+Use HandoffTrail for a task that travels from agent to agent like a relay – research, then writing, then review – when people need to see what each agent passed on and what got lost on the way. Pass the `agents` in relay order: each `HandoffAgent` is a card with its role (`name`), `model`, the money it has spent (`cost`, formatted by `formatCost`, US dollars by default), a status word (`status`: `idle`, `working`, `blocked`, `done`, `failed`), a short `description`, its logo on a tile (`icon`, the first letter of the name by default) and a box at the bottom: the `task` it holds now with an optional `note` (`Reading sources`), or else the first task of its `queue` as Up next with `+N` for the rest, or else Ready for a task. Between every two neighbouring agents sits a column of the `handoffs` from the first to the second, newest first: each `Handoff` is a card with the task `title`, the context that went along (its kept `items` joined in one line), a status sign with a word – a dot, a triangle for `warning` – (`status`: `running` – With Writer, `done` – Received, `warning` – Needs a look, `failed` – Failed; `note` replaces the word, for example `Looks good` or `2 claims unchecked`) and the number of dropped items in red. A card opens on click, Enter or Space and lists every item with its kind glyph (`file`, `source`, `fact`, `decision`, `note`); a `lost` item is crossed out on a red tint and opens to its `reason`, and with `onRestore` it offers Add back. Open cards are uncontrolled by default (`defaultExpandedIds`) or controlled through `expandedIds` with `onExpandedChange`. From 620px of its own width the agents stand in a row with lines from each agent to the columns on both sides; narrower, everything stacks: an agent, its outgoing column, the next agent. `loading`, an empty list of agents and `error` with `onRetry` have their own states; every text goes through `labels`.
+
+### Examples
+
+#### What was dropped, and putting it back
+
+```tsx
+const [handoffs, setHandoffs] = useState(initialHandoffs);
+
+<HandoffTrail
+  agents={[researcher, writer]}
+  handoffs={handoffs}
+  defaultExpandedIds={["reply-in"]}
+  onRestore={(handoff, item) => {
+    pipeline.resend(handoff.id, item.id);
+    setHandoffs((current) =>
+      current.map((entry) =>
+        entry.id === handoff.id
+          ? { ...entry, items: entry.items.map((other) => (other.id === item.id ? { ...other, lost: false } : other)) }
+          : entry,
+      ),
+    );
+  }}
+/>
+```
+
+#### Four agents, a failed handoff and an empty column; narrower than 880px the relay scrolls sideways
+
+```tsx
+<HandoffTrail
+  agents={[
+    { id: "planner", name: "Planner", model: "Opus 5.5", cost: 0.42, status: "done", description: "Splits the migration into steps." },
+    { id: "coder", name: "Coder", model: "Sonnet 5", cost: 2.1, status: "done", description: "Writes the change for each step." },
+    { id: "tester", name: "Tester", model: "GPT-5 mini", cost: 0.38, status: "failed", description: "Runs the suite and reads the failures.", task: { title: "Auth middleware", note: "4 tests failing" } },
+    { id: "shipper", name: "Shipper", model: "Haiku 5", description: "Opens the pull request." },
+  ]}
+  handoffs={[
+    { id: "plan", from: "planner", to: "coder", title: "Auth middleware", note: "Looks good", items: [{ id: "steps", label: "6 steps" }, { id: "routes", label: "routes.ts", kind: "file" }] },
+    { id: "code", from: "coder", to: "tester", title: "Auth middleware", status: "failed", note: "Tests failing", items: [{ id: "diff", label: "Diff of 9 files", kind: "file" }, { id: "why", label: "Why sessions moved", kind: "decision", lost: true }] },
+  ]}
+/>
+```
+
+#### Narrow, stacked
+
+```tsx
+<div style={{ width: 360 }}>
+  <HandoffTrail agents={[researcher, writer]} handoffs={[replyHandoff, notesHandoff]} />
+</div>
+```
+
+#### Loading, empty and error
+
+```tsx
+<HandoffTrail agents={[]} loading />
+<HandoffTrail agents={[]} />
+<HandoffTrail agents={[]} error="Could not load the relay of this run." onRetry={reload} />
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| agents (required) | `HandoffAgent[]` |  | Agents in relay order; the task travels from the first to the last |
+| handoffs | `Handoff[]` | `[]` | Handoffs, newest first; each lands in the column between its `from` agent and the next one |
+| expandedIds | `string[]` |  | Ids of open handoff cards when controlled; pair it with `onExpandedChange` |
+| defaultExpandedIds | `string[]` |  | Ids of open handoff cards when uncontrolled, none by default |
+| onExpandedChange | `(ids: string[]) => void` |  | Called with the ids of open handoff cards when one is opened or closed |
+| onRestore | `(handoff: Handoff, item: HandoffContextItem) => void` |  | Adds Add back to the reason of a lost item; called with the handoff and the item |
+| formatCost | `(amount: number) => string` |  | Formats the cost of an agent, US dollars by default |
+| loading | `boolean` | `false` | Shows placeholder agent cards while the relay loads |
+| error | `string` |  | Message shown instead of the relay when it could not be loaded |
+| onRetry | `() => void` |  | Adds Retry to `error` |
+| labels | `Partial<HandoffTrailLabels>` |  | Overrides of the default English labels |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Tab: Moves through the handoff cards, then through the lost items and Add back of an open card
+- Enter / Space: Opens or closes the focused handoff card, or the reason of the focused lost item; on Add back, once the item is no longer lost, focus moves to its handoff card
+
+### Accessibility
+
+- The component is a `section` named `labels.title`; each agent is an `article` named by its role, and each column a `section` named “Handed from Researcher to Writer” with its cards in a list
+- A handoff card is a button with `aria-expanded` and `aria-controls`, read as one sentence: the task, the status word and “3 items, 1 dropped”; the items are a list named “Context passed”
+- A lost item is a button read as “2 edge cases, dropped” that opens its reason; status is never colour alone – every sign has a word and dropped items are crossed out and counted
+- A visually hidden polite live region sums the relay up – “3 agents, 4 handoffs, 1 item dropped” – and announces changes
+- Model, cost, the queue and Ready for a task keep a contrast of 4.5:1; the lines between agents and columns are decoration and hidden from screen readers
+- Touch screens get 40px lost items and a 40px hit area around Add back; in forced colours the lines use the text colour and the lost items get a border
+
+### Motion
+
+- A handoff that arrives after mount comes in from the line above: it fades in and moves down 4px in 260ms on `--ae-ease`; handoffs already there when the relay first shows – on mount or when `loading` ends – do not move
+- Opening a card or the reason of a lost item unfolds it: height in 380ms, opacity in 240ms on `--ae-ease`
+- The live sign of a working agent's status is the only endless motion of its card; a card's fill changes in 150ms on hover
+- Reduced motion turns it off: cards appear and unfold at once, the live sign stands still
+
+### Responsive behavior
+
+- Fills the width of its container and adapts to that width, not to the window
+- From 620px the agents stand in a row, each column of handoffs sits between its two agents and lines join them; narrower, the relay stacks – an agent, its outgoing column, the next agent – and the lines are hidden
+- Every agent takes at least 208px, so three agents need about 660px and four about 880px; when they do not fit, the relay scrolls sideways inside the component instead of crushing its cards, and the edge with hidden agents fades out. While loading, the three placeholder cards share the width and never scroll
+- Long roles, models, tasks and descriptions end in … with the full text on hover; descriptions take two lines; context labels wrap, long words included
+- Touch screens get 40px lost items; every state keeps the card the same size except opening it
+
+### Notes for AI
+
+- Put the agents in relay order and give every handoff the ids of its two agents in `from` and `to`; a handoff lands in the column after its `from` agent, so hand on only to the next agent
+- Pass the handoffs newest first and push a new one when the pipeline really hands the task on – it slides in by itself; never fake progress with a timer
+- List everything that went along in `items`, and mark what the next agent did not get with `lost: true` and a short `reason` (budget, timeout, filter); do not remove it – the dropped item is the point of the component
+- Set `status: "running"` while the receiving agent works on the handoff and switch it to `done`, `warning` or `failed` from the real result; put the verdict in `note` (`Looks good`, `2 claims unchecked`)
+- Give an agent `task` with a `note` for what it does now, or `queue` for what waits; set its `status` from the agent's own events and `cost` to the money spent so far
+- Wire `onRestore` to resend the dropped item to the receiving agent and then set `lost: false` on it; without `onRestore` there is no Add back
+- Icons: pass one-colour Tabler glyphs with a `color` prop or full-colour logos; the tile sizes them, so pass no `size`. Use `formatCost` for another currency and `labels` for another language

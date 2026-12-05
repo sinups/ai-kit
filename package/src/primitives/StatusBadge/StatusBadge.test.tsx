@@ -226,4 +226,18 @@ describe('primitives/StatusBadge', () => {
     render(<StatusBadge status={'archived' as never} />);
     expect(screen.getByText('Idle')).toBeInTheDocument();
   });
+
+  it('draws the status icon instead of the dot with signShape="icon"', () => {
+    const { container, unmount } = render(<StatusBadge status="warning" variant="dot" />);
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    unmount();
+
+    const shaped = render(<StatusBadge status="warning" variant="dot" signShape="icon" />);
+    expect(shaped.container.querySelector('svg')).toBeInTheDocument();
+    expect(shaped.container.querySelector('[data-keep]')).toBeInTheDocument();
+    shaped.unmount();
+
+    const running = render(<StatusBadge status="running" variant="dot" signShape="icon" />);
+    expect(running.container.querySelector('svg')).not.toBeInTheDocument();
+  });
 });

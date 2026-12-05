@@ -1,0 +1,559 @@
+.root {
+  --tool-activity-field-height: var(--ae-tool-activity-chart-field-height, rem(82px));
+  --tool-activity-dot-base: var(--ae-tool-activity-chart-dot-size, rem(7px));
+  --tool-activity-total-size: var(
+    --ae-tool-activity-chart-total-font-size,
+    var(--mantine-font-size-md)
+  );
+  --tool-activity-total-height: var(--ae-tool-activity-chart-total-line-height, rem(24px));
+  --tool-activity-fade: var(--ae-tool-activity-chart-fade, 0px);
+
+  container: tool-activity / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: var(--ae-tool-activity-chart-frame-padding, 0);
+  border-radius: var(--ae-tool-activity-chart-frame-radius, 0);
+  background-color: var(--ae-tool-activity-chart-frame-bg, transparent);
+  box-shadow: var(--ae-tool-activity-chart-frame-shadow, none);
+  color: var(--ae-fg-muted);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-tool-activity-chart-header-gap, var(--ae-space-sm));
+  min-width: 0;
+  min-height: var(--ae-tool-activity-chart-header-height, auto);
+  padding: var(--ae-tool-activity-chart-header-padding, 0 0 var(--ae-space-sm));
+}
+
+.root .header .icon.icon {
+  flex: none;
+  color: var(--ae-tool-activity-chart-icon-color, var(--ae-fg-subtle));
+
+  & > svg {
+    width: var(--ae-tool-activity-chart-icon-glyph-size, rem(16px));
+    height: var(--ae-tool-activity-chart-icon-glyph-size, rem(16px));
+    stroke-width: var(--ae-tool-activity-chart-icon-stroke, var(--ae-icon-stroke));
+  }
+}
+
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--ae-tool-activity-chart-title-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-activity-chart-title-line-height, var(--ae-line-height-xs));
+  font-weight: 500;
+  color: var(--ae-tool-activity-chart-title-color, var(--ae-fg-muted));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.openArrow {
+  color: var(--ae-icon-idle);
+  transition: transform 200ms var(--ae-ease);
+}
+
+@media (hover: hover) {
+  .open:hover .openArrow {
+    transform: translateX(rem(2px));
+  }
+}
+
+.root .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: var(--ae-tool-activity-chart-panel-gap, var(--ae-space-md));
+  min-width: 0;
+  min-height: var(--ae-tool-activity-chart-panel-height, auto);
+  padding: var(--ae-tool-activity-chart-panel-padding, var(--ae-surface-pad));
+}
+
+.root .panel.panel[data-state] {
+  background-color: var(--ae-tool-activity-chart-panel-bg, var(--ae-tool-bg));
+}
+
+.now {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: rem(2px);
+  min-width: 0;
+  padding: var(--ae-tool-activity-chart-now-padding, 0);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ae-space-2xs);
+  max-width: 100%;
+  min-height: var(--ae-tool-activity-chart-pill-height, auto);
+  margin-bottom: var(--ae-tool-activity-chart-pill-gap, var(--ae-space-2xs));
+  padding: var(--ae-tool-activity-chart-pill-padding, 0);
+  border-radius: var(--ae-tool-activity-chart-pill-radius, 0);
+  background-color: var(--ae-tool-activity-chart-pill-bg, transparent);
+  box-shadow: var(--ae-tool-activity-chart-pill-shadow, none);
+  font-size: var(--ae-eyebrow-font-size);
+  line-height: var(--ae-line-height-xs);
+  font-weight: 500;
+  letter-spacing: var(--ae-eyebrow-letter-spacing);
+  text-transform: var(--ae-eyebrow-transform);
+  color: var(--ae-tool-activity-chart-pill-color, var(--ae-fg-muted));
+  white-space: nowrap;
+}
+
+.sep {
+  color: var(--ae-fg-faint, var(--ae-fg-subtle));
+}
+
+.today {
+  font-weight: 500;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-tool-activity-chart-today-color, var(--ae-fg));
+}
+
+.total,
+.summary {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.total {
+  font-size: var(--tool-activity-total-size);
+  line-height: var(--tool-activity-total-height);
+  font-weight: 500;
+  letter-spacing: var(--ae-tool-activity-chart-total-letter-spacing, normal);
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg);
+}
+
+.unit {
+  font-weight: 400;
+  color: var(--ae-fg-muted);
+}
+
+.summary {
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
+.chart {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--ae-tool-activity-chart-plot-gap, var(--ae-space-sm));
+  min-width: 0;
+  padding: var(--ae-tool-activity-chart-plot-padding, 0);
+  border-radius: var(--ae-tool-activity-chart-plot-radius, var(--ae-control-radius));
+  outline: none;
+  cursor: default;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: var(--ae-tool-activity-chart-focus-offset, rem(2px));
+  }
+}
+
+.root .rule.rule {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: var(--ae-tool-activity-chart-rule-display, none);
+}
+
+.plot {
+  container: tool-activity-plot / inline-size;
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.field,
+.axis {
+  display: grid;
+  grid-template-columns: repeat(var(--tool-activity-days), minmax(0, 1fr));
+}
+
+.field {
+  --tool-activity-dot: min(
+    var(--tool-activity-dot-base),
+    calc(var(--tool-activity-field-height) / var(--tool-activity-tools) - rem(3px)),
+    calc(100cqw / var(--tool-activity-days) - rem(2px))
+  );
+
+  grid-template-rows: repeat(var(--tool-activity-tools), minmax(0, 1fr));
+  mask-image: linear-gradient(90deg, transparent, black var(--tool-activity-fade));
+  height: min(var(--tool-activity-field-height), calc(var(--tool-activity-tools) * rem(24px)));
+}
+
+.row {
+  display: contents;
+}
+
+.dot {
+  place-self: center;
+  width: var(--tool-activity-dot);
+  height: var(--tool-activity-dot);
+  border-radius: 50%;
+  background-color: var(
+    --ae-tool-activity-chart-off,
+    light-dark(
+      color-mix(in srgb, var(--ae-fg) 8%, transparent),
+      color-mix(in srgb, var(--ae-fg) 10%, transparent)
+    )
+  );
+  transition:
+    opacity 200ms var(--ae-ease),
+    transform 200ms var(--ae-ease);
+  animation: tool-activity-in 260ms var(--ae-ease) var(--tool-activity-wave, 0ms) backwards;
+}
+
+.dot[data-used] {
+  background-color: color-mix(
+    in srgb,
+    var(--tool-activity-color) calc(var(--tool-activity-strength) * 100%),
+    transparent
+  );
+  animation-name: tool-activity-light;
+}
+
+.root[data-entered] .dot {
+  animation-delay: 0ms;
+}
+
+.dot[data-on] {
+  transform: scale(1.5);
+}
+
+.chart[data-picking] .dot:not([data-lit]) {
+  opacity: 0.3;
+}
+
+.axis {
+  height: rem(14px);
+  font-size: var(--ae-tool-activity-chart-axis-font-size, var(--ae-font-size-xxs));
+  line-height: rem(14px);
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg-muted);
+
+  & > span {
+    grid-row: 1;
+    justify-self: center;
+    white-space: nowrap;
+    transition: color 160ms var(--ae-ease);
+  }
+
+  & > span:not([data-show], [data-on]) {
+    visibility: hidden;
+  }
+
+  & > span[data-on] {
+    color: var(--ae-fg);
+  }
+
+  & > span:last-child {
+    justify-self: end;
+  }
+}
+
+.chart[data-picking] .axis > span:not([data-on]) {
+  visibility: hidden;
+}
+
+.pin {
+  position: absolute;
+  top: var(--tool-activity-y);
+  left: var(--tool-activity-x);
+  width: var(--tool-activity-dot-base);
+  height: var(--tool-activity-dot-base);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+
+  &[data-narrow] {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    transform: translateX(-50%);
+  }
+}
+
+.root .tip.tip {
+  display: grid;
+  gap: rem(2px);
+  min-width: rem(128px);
+  max-width: rem(220px);
+  padding: rem(8px) rem(10px);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+  pointer-events: none;
+}
+
+.tipHead {
+  display: flex;
+  align-items: center;
+  gap: var(--ae-space-xs);
+  min-width: 0;
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.tipMark {
+  flex: none;
+  width: rem(7px);
+  height: rem(7px);
+  border-radius: 50%;
+  background-color: var(--tool-activity-color);
+}
+
+.tipName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ae-space-md);
+  white-space: nowrap;
+}
+
+.tipCount {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg);
+}
+
+.root [data-tone='1'] {
+  --tool-activity-color: var(--ae-tool-activity-chart-color-1, var(--ae-chart-2));
+}
+
+.root [data-tone='2'] {
+  --tool-activity-color: var(--ae-tool-activity-chart-color-2, var(--ae-chart-4));
+}
+
+.root [data-tone='3'] {
+  --tool-activity-color: var(--ae-tool-activity-chart-color-3, var(--ae-chart-3));
+}
+
+.root [data-tone='4'] {
+  --tool-activity-color: var(--ae-tool-activity-chart-color-4, var(--ae-chart-6));
+}
+
+.root [data-tone='5'] {
+  --tool-activity-color: var(--ae-tool-activity-chart-color-5, var(--ae-chart-5));
+}
+
+.root [data-tone='6'] {
+  --tool-activity-color: var(
+    --ae-tool-activity-chart-color-6,
+    light-dark(var(--mantine-color-pink-6), var(--mantine-color-pink-4))
+  );
+}
+
+.root [data-tone='7'] {
+  --tool-activity-color: var(
+    --ae-tool-activity-chart-color-7,
+    light-dark(var(--mantine-color-green-7), var(--mantine-color-green-5))
+  );
+}
+
+.root [data-tone='8'] {
+  --tool-activity-color: var(
+    --ae-tool-activity-chart-color-8,
+    light-dark(var(--mantine-color-yellow-7), var(--mantine-color-yellow-5))
+  );
+}
+
+.skeletonPill {
+  width: rem(64px);
+  height: rem(18px);
+  margin-bottom: var(--ae-space-2xs);
+}
+
+.skeletonTotal {
+  width: 70%;
+  height: var(--tool-activity-total-height);
+}
+
+.skeletonSummary {
+  width: 55%;
+  height: rem(16px);
+}
+
+.root .skeletonField {
+  height: var(--tool-activity-field-height);
+}
+
+.root .empty {
+  grid-column: 1 / -1;
+  align-self: center;
+  padding-block: var(--ae-space-md);
+}
+
+@container tool-activity (max-width: 400px) {
+  .root .panel {
+    --tool-activity-dot-base: var(--ae-tool-activity-chart-dot-narrow-size, rem(6px));
+    --tool-activity-total-size: var(
+      --ae-tool-activity-chart-total-narrow-font-size,
+      var(--mantine-font-size-md)
+    );
+    --tool-activity-total-height: var(--ae-tool-activity-chart-total-narrow-line-height, rem(24px));
+  }
+
+  .now {
+    padding: var(--ae-tool-activity-chart-now-narrow-padding, 0);
+  }
+
+  .summary {
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .chart {
+    padding: var(--ae-tool-activity-chart-plot-narrow-padding, 0);
+  }
+}
+
+@keyframes tool-activity-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes tool-activity-light {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@media (forced-colors: active) {
+  .dot,
+  .tipMark {
+    forced-color-adjust: none;
+  }
+
+  .root,
+  .root .panel {
+    border: rem(1px) solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .dot[data-used] {
+    animation: none;
+  }
+
+  .dot {
+    transition: opacity 200ms var(--ae-ease);
+  }
+
+  .dot[data-on] {
+    transform: none;
+  }
+
+  .openArrow {
+    transition: none;
+  }
+
+  .open:hover .openArrow {
+    transform: none;
+  }
+}
+
+:global(.ae-look-modern) {
+  --ae-tool-activity-chart-frame-bg: var(--ae-bg-secondary);
+  --ae-tool-activity-chart-frame-shadow: inset 0 0 0 var(--ae-divider-width) var(--ae-divider);
+  --ae-tool-activity-chart-frame-padding: rem(2px);
+  --ae-tool-activity-chart-frame-radius: calc(var(--ae-tool-radius) + rem(2px));
+  --ae-tool-activity-chart-header-height: rem(48px);
+  --ae-tool-activity-chart-header-padding: 0 rem(10px) 0 rem(12px);
+  --ae-tool-activity-chart-header-gap: rem(10px);
+  --ae-tool-activity-chart-title-font-size: var(--ae-font-size-sm);
+  --ae-tool-activity-chart-title-line-height: var(--ae-line-height-sm);
+  --ae-tool-activity-chart-title-color: var(--ae-fg);
+  --ae-tool-activity-chart-icon-size: rem(28px);
+  --ae-tool-activity-chart-icon-radius: calc(var(--ae-tool-radius) - rem(2px));
+  --ae-tool-activity-chart-icon-color: light-dark(
+    var(--mantine-color-orange-6),
+    var(--mantine-color-orange-4)
+  );
+  --ae-tool-activity-chart-icon-glyph-size: rem(16px);
+  --ae-tool-activity-chart-panel-bg: light-dark(var(--ae-tool-bg), var(--mantine-color-dark-8));
+  --ae-tool-activity-chart-panel-height: rem(150px);
+  --ae-tool-activity-chart-panel-padding: 0;
+  --ae-tool-activity-chart-panel-gap: 0;
+  --ae-tool-activity-chart-now-padding: rem(18px);
+  --ae-tool-activity-chart-now-narrow-padding: 0 rem(12px) 0 rem(14px);
+  --ae-tool-activity-chart-rule-display: block;
+  --ae-tool-activity-chart-pill-height: rem(22px);
+  --ae-tool-activity-chart-pill-padding: 0 rem(8px);
+  --ae-tool-activity-chart-pill-radius: var(--ae-control-radius);
+  --ae-tool-activity-chart-pill-bg: light-dark(var(--ae-tool-bg), var(--mantine-color-dark-8));
+  --ae-tool-activity-chart-pill-shadow: var(--ae-card-shadow);
+  --ae-tool-activity-chart-pill-color: var(--ae-fg);
+  --ae-tool-activity-chart-pill-gap: rem(10px);
+  --ae-tool-activity-chart-today-color: light-dark(
+    var(--mantine-color-pink-8),
+    var(--mantine-color-pink-4)
+  );
+  --ae-tool-activity-chart-total-font-size: rem(18px);
+  --ae-tool-activity-chart-total-line-height: rem(24px);
+  --ae-tool-activity-chart-total-narrow-font-size: rem(16px);
+  --ae-tool-activity-chart-total-narrow-line-height: rem(22px);
+  --ae-tool-activity-chart-total-letter-spacing: rem(-0.2px);
+  --ae-tool-activity-chart-plot-padding: 0 rem(14px);
+  --ae-tool-activity-chart-plot-narrow-padding: 0 rem(10px);
+  --ae-tool-activity-chart-plot-gap: rem(10px);
+  --ae-tool-activity-chart-plot-radius: 0 var(--ae-tool-radius) var(--ae-tool-radius) 0;
+  --ae-tool-activity-chart-focus-offset: rem(-2px);
+  --ae-tool-activity-chart-fade: rem(22px);
+  --ae-tool-activity-chart-axis-font-size: var(--ae-font-size-2xs);
+  --ae-tool-activity-chart-color-1: var(--ae-accent);
+  --ae-tool-activity-chart-color-2: light-dark(
+    var(--mantine-color-pink-6),
+    var(--mantine-color-pink-4)
+  );
+  --ae-tool-activity-chart-color-3: light-dark(
+    color-mix(in srgb, var(--mantine-color-violet-6), var(--mantine-color-grape-6)),
+    color-mix(in srgb, var(--mantine-color-violet-4), var(--mantine-color-grape-4))
+  );
+  --ae-tool-activity-chart-color-4: light-dark(
+    var(--mantine-color-cyan-5),
+    var(--mantine-color-cyan-4)
+  );
+  --ae-tool-activity-chart-color-5: light-dark(
+    var(--mantine-color-orange-6),
+    var(--mantine-color-orange-4)
+  );
+  --ae-tool-activity-chart-color-6: light-dark(
+    var(--mantine-color-green-5),
+    var(--mantine-color-green-4)
+  );
+  --ae-tool-activity-chart-color-7: light-dark(
+    var(--mantine-color-teal-6),
+    var(--mantine-color-teal-4)
+  );
+  --ae-tool-activity-chart-color-8: light-dark(
+    var(--mantine-color-yellow-6),
+    var(--mantine-color-yellow-4)
+  );
+}
