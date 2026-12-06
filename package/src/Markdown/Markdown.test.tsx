@@ -16,6 +16,12 @@ describe('Markdown/Markdown', () => {
     expect(container.querySelector('[data-measuring] table')).toBeInTheDocument();
   });
 
+  it('puts every block straight under the root, so the first and last lose their outer margin', () => {
+    const { container } = render(<Markdown content={'Intro\n\n- one\n- two\n\nOutro'} />);
+    const root = container.querySelector('.root') as HTMLElement;
+    expect(Array.from(root.children).map((child) => child.tagName)).toEqual(['P', 'UL', 'P']);
+  });
+
   it('renders lists', () => {
     render(<Markdown content={'- first\n- second'} />);
     const items = screen.getAllByRole('listitem');

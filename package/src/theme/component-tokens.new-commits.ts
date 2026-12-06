@@ -33,7 +33,7 @@ export const NEW_COMMITS_COMPONENT_TOKENS = {
   'commit-trail-body-bg': token('color', 'Background of the list of commits under the header'),
   'commit-trail-empty-padding': token(
     'length',
-    'Padding of the No commits yet line that takes the place of the list'
+    'Padding of the empty state (No commits yet) that takes the place of the list'
   ),
   'commit-trail-list-padding': token('length', 'Padding around the commit rows of a commit trail'),
   'commit-trail-row-height': token('length', 'Height of a commit row of a commit trail'),

@@ -229,6 +229,9 @@ describe('CommitTrail', () => {
 
     rerender(<CommitTrail commits={[]} branch="main" />);
     expect(screen.getByText('No commits yet')).toBeInTheDocument();
+    expect(
+      screen.getByText('Commits the agent makes on this branch show up here.')
+    ).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'main' })).not.toHaveTextContent('0 commits');
 
     rerender(

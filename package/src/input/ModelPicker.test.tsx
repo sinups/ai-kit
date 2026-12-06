@@ -189,7 +189,12 @@ describe('input/ModelPicker', () => {
     'returns the focus to the trigger after %s in a page-held menu entered from the keyboard',
     async (_case, key) => {
       render(
-        <ModelPicker models={models} defaultValue="qwen-2.5-coder-32b" defaultOpen trapFocus={false} />
+        <ModelPicker
+          models={models}
+          defaultValue="qwen-2.5-coder-32b"
+          defaultOpen
+          trapFocus={false}
+        />
       );
       await screen.findByRole('listbox');
       const trigger = screen.getByRole('button', { name: /Select model/ });
@@ -364,6 +369,23 @@ describe('input/ModelBadge', () => {
 
     rerender(<ModelBadge models={models} value="gone" />);
     expect(screen.getByText('DeepSeek')).toBeInTheDocument();
+  });
+
+  it('draws the mark of a model with an icon and passes props to the root', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const { container } = render(
+      <ModelBadge
+        ref={ref}
+        data-testid="badge"
+        models={[{ id: 'a', name: 'Alpha', icon: <svg data-testid="mark" /> }]}
+        value="a"
+      />
+    );
+    expect(screen.getByTestId('mark')).toBeInTheDocument();
+    expect(ref.current).toBe(screen.getByTestId('badge'));
+    expect(container.querySelector('[aria-hidden="true"]')).toContainElement(
+      screen.getByTestId('mark')
+    );
   });
 
   it('shows the placeholder without models', () => {

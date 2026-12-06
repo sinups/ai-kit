@@ -678,7 +678,7 @@ export const ContextCompaction = memo(function ContextCompaction({
           {title ?? labels.title}
         </span>
         {model && (
-          <Badge size="sm" className={classes.model}>
+          <Badge size="xs" className={classes.model}>
             {model}
           </Badge>
         )}

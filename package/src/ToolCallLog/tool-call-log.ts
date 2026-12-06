@@ -5,6 +5,7 @@ import type { ToolPart } from '../types';
 import { formatTokens, roundCompact } from '../utils/format-tokens';
 import { formatBytes } from '../utils/shell-output';
 import { DEFAULT_DURATION_UNITS, type DurationUnits } from '../utils/format-elapsed';
+import { formatToolDuration } from '../tools/tool-timing';
 
 /** `llm` for a model completion, `tool` for a tool invocation */
 export type ToolCallLogKind = 'llm' | 'tool';
@@ -332,27 +333,7 @@ export function latestKnownTime(calls: ToolCallLogCall[]) {
 }
 
 export function formatCallTime(ms: number, units: DurationUnits = DEFAULT_DURATION_UNITS) {
-  if (!Number.isFinite(ms)) {
-    return '';
-  }
-  const safe = Math.max(0, ms);
-  if (safe < 1000) {
-    return `${Math.round(safe)}${units.milliseconds}`;
-  }
-  if (safe < 10_000) {
-    return `${(Math.floor(safe / 100) / 10).toFixed(1)}${units.seconds}`;
-  }
-  if (safe < 60_000) {
-    return `${Math.floor(safe / 1000)}${units.seconds}`;
-  }
-  const totalSeconds = Math.floor(safe / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) {
-    return `${hours}${units.hours} ${String(minutes).padStart(2, '0')}${units.minutes}`;
-  }
-  return `${minutes}${units.minutes} ${String(seconds).padStart(2, '0')}${units.seconds}`;
+  return formatToolDuration(ms, units);
 }
 
 export function formatTick(ms: number, units: DurationUnits = DEFAULT_DURATION_UNITS) {

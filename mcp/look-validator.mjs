@@ -9688,7 +9688,7 @@ var NEW_COMMITS_COMPONENT_TOKENS = {
   "commit-trail-body-bg": token("color", "Background of the list of commits under the header"),
   "commit-trail-empty-padding": token(
     "length",
-    "Padding of the No commits yet line that takes the place of the list"
+    "Padding of the empty state (No commits yet) that takes the place of the list"
   ),
   "commit-trail-list-padding": token("length", "Padding around the commit rows of a commit trail"),
   "commit-trail-row-height": token("length", "Height of a commit row of a commit trail"),
@@ -17725,6 +17725,10 @@ var DIFF_FILE_LIST_COMPONENT_TOKENS = {
 // package/src/theme/component-tokens.compact-boundary.ts
 var boundary = (kind, description) => ({ component: "CompactBoundary", kind, description });
 var COMPACT_BOUNDARY_COMPONENT_TOKENS = {
+  "compact-boundary-label-line-height": boundary(
+    "length",
+    "Line height of the label and token change of the compaction divider"
+  ),
   "compact-boundary-tokens-color": boundary(
     "color",
     "Color of the token change next to the label of the compaction divider"

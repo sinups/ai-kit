@@ -235,3 +235,4 @@ async function compact() {
 - Drive `compacting` from the agent's real compaction start and end events, not from timers; return a promise from `onCompact` for manual compaction
 - Use `used` when the provider reports the token count; otherwise the sum of `entries` is shown
 - In the transcript, also emit `{ type: "compaction", summary, tokensBefore, tokensAfter }` so `CompactBoundary` marks the place
+- The list keeps the height of `rows` (7) even with fewer entries; inside a chat turn, where a fixed empty area reads as a gap, pass `rows` near the number of entries you expect

@@ -20,6 +20,10 @@
   gap: rem(4px);
 }
 
+.text .labelText {
+  line-height: var(--ae-compact-boundary-label-line-height, var(--text-lh));
+}
+
 .tokens {
   flex-shrink: 0;
   white-space: nowrap;
@@ -74,6 +78,7 @@
 }
 
 :global(.ae-look-modern) {
+  --ae-compact-boundary-label-line-height: var(--ae-line-height-xs);
   --ae-compact-boundary-chevron-color: var(--ae-fg-subtle);
   --ae-compact-boundary-summary-color: var(--ae-fg-muted);
   --ae-compact-boundary-summary-padding: 0 0 0 var(--mantine-spacing-md);

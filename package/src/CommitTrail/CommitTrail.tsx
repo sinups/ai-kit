@@ -6,6 +6,7 @@ import {
   Box,
   CopyButton,
   Divider,
+  EmptyState,
   Menu,
   Paper,
   ScrollArea,
@@ -22,6 +23,7 @@ import {
   IconCopy,
   IconFileText,
   IconGitBranch,
+  IconGitCommit,
 } from '@tabler/icons-react';
 import { AgentAvatar } from '../agents/AgentAvatar/AgentAvatar';
 import { DiffStats } from '../diff/DiffMeta';
@@ -758,7 +760,14 @@ export const CommitTrail = memo(function CommitTrail({
 
   const renderList = () => {
     if (commits.length === 0) {
-      return <p className={classes.none}>{labels.empty}</p>;
+      return (
+        <EmptyState
+          className={classes.empty}
+          icon={<IconGitCommit />}
+          title={labels.empty}
+          description={labels.emptyDescription}
+        />
+      );
     }
     const list = (
       <ol

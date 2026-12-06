@@ -2172,7 +2172,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `commit-trail-title-color` | color | CommitTrail | no |  | Text color of the branch title of a commit trail |
 | `commit-trail-chevron-color` | color | CommitTrail | no |  | Color of the chevron of the branch switcher of a commit trail |
 | `commit-trail-body-bg` | color | CommitTrail | no |  | Background of the list of commits under the header |
-| `commit-trail-empty-padding` | length | CommitTrail | no |  | Padding of the No commits yet line that takes the place of the list |
+| `commit-trail-empty-padding` | length | CommitTrail | no |  | Padding of the empty state (No commits yet) that takes the place of the list |
 | `commit-trail-list-padding` | length | CommitTrail | no |  | Padding around the commit rows of a commit trail |
 | `commit-trail-row-height` | length | CommitTrail | no |  | Height of a commit row of a commit trail |
 | `commit-trail-sub-height` | length | CommitTrail | no |  | Height of a row of a commit a merge brought in, inside a commit trail |
@@ -3792,6 +3792,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-file-list-tree-bar-display` | other | DiffFileList | no |  | Whether a tree row shows the bar of its added and removed lines when it has room: flex or none |
 | `diff-file-list-open-folder-icon-display` | other | DiffFileList | no |  | Whether an open folder of the tree shows the open-folder icon: block or none |
 | `diff-file-list-closed-folder-icon-display` | other | DiffFileList | no |  | Whether an open folder of the tree keeps the closed-folder icon: block or none |
+| `compact-boundary-label-line-height` | length | CompactBoundary | no |  | Line height of the label and token change of the compaction divider |
 | `compact-boundary-tokens-color` | color | CompactBoundary | no |  | Color of the token change next to the label of the compaction divider |
 | `compact-boundary-tokens-weight` | number | CompactBoundary | no |  | Font weight of the token change next to the label of the compaction divider |
 | `compact-boundary-chevron-color` | color | CompactBoundary | no |  | Color of the chevron that shows or hides the summary of the compaction divider |

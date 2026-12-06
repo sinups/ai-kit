@@ -304,7 +304,6 @@
   --ae-spinner-color: var(--ae-commit-trail-pending-color, var(--ae-fg-muted));
 }
 
-
 .message {
   display: block;
   flex: 0 1 auto;
@@ -598,12 +597,11 @@
   }
 }
 
-.none {
-  margin: 0;
-  padding: var(--ae-commit-trail-empty-padding, var(--ae-space-sm) var(--ae-space-md));
-  font-size: var(--ae-font-size-xs);
-  line-height: var(--ae-line-height-xs);
-  color: var(--ae-fg-muted);
+.empty {
+  padding: var(
+    --ae-commit-trail-empty-padding,
+    var(--ae-space-lg) var(--ae-space-lg) var(--ae-space-xl)
+  );
 }
 
 .skeletonMarker {
@@ -703,7 +701,7 @@
   --ae-commit-trail-title-color: var(--ae-fg);
   --ae-commit-trail-chevron-color: var(--ae-fg-faint);
   --ae-commit-trail-list-padding: 0 rem(8px) rem(10px);
-  --ae-commit-trail-empty-padding: rem(2px) rem(16px) rem(14px);
+  --ae-commit-trail-empty-padding: var(--ae-space-md) rem(16px) var(--ae-space-lg);
   --ae-commit-trail-sub-height: rem(24px);
   --ae-commit-trail-marker-gap: rem(14px);
   --ae-commit-trail-line-width: rem(1.5px);
