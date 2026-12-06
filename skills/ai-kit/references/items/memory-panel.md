@@ -220,3 +220,4 @@ export function MemoryCard({
 - The panel draws no card and no title. For a memory card like the main preview put it in `Paper variant="card"` about 440 px wide under your own header: a title with a `Badge` count, a `Switch` "Use memory" wired to your memory setting, and a `SegmentedControl` of scopes that filters `files` before you pass them; add a count line under a `Divider`
 - The panel does not turn memory on or off: keep that setting in your app and stop loading or saving memory when it is off
 - Give the panel a height (`style={{ height }}` or a sized container): the list scrolls inside it
+- With a controlled `selectedId`, moving the selection away from the file being edited closes its editor without asking and drops the draft; opening that file again shows it read-only. Ask before you move the selection if the draft matters

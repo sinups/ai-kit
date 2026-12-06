@@ -186,6 +186,7 @@ export const guides: UnitGuides = {
       "Schema toggles carry `aria-expanded` and labels such as \"Show schema: create_issue\"",
       "Secret values are masked; the reveal button is labelled \"Show value: KEY\"",
       "The enable switch is a native checkbox with `role=\"switch\"` named by `labels.enabledSwitch` (`Server enabled`); the status word next to the name says the result",
+      "While its own promise runs the switch keeps focus and sets `aria-busy`; further presses are ignored until it settles, and the other actions are locked",
       "On touch screens the enable switch answers taps across a 40 px high area",
     ],
     motion: [
@@ -207,7 +208,7 @@ export const guides: UnitGuides = {
       "Leave `tools` undefined and set `toolCount` while tools load – the tab shows skeletons",
       "Switching to a server with another `id` starts fresh: Tools tab, no search, no open schemas, no pending action",
       "`enabledSwitch` needs both `onEnable` and `onDisable` to work both ways; with only one handler the switch shows only in the state that handler leaves",
-      "Return promises from `onEnable` and `onDisable`: the switch shows the new position until the promise settles, then follows `server.status`. A rejection puts the switch back and shows the message",
+      "Return promises from `onEnable` and `onDisable`: the switch shows the new position until the promise settles, then follows `server.status`. A rejection puts the switch back and shows the message. The switch is not disabled by its own pending action, so keyboard focus stays on it; it is disabled only while Authenticate or Reconnect runs",
       "Set `status: \"connecting\"` while you reconnect: Reconnect, Authenticate and Enable are disabled until you set the final status",
       "The detail draws no card of its own; for a standalone settings card wrap it in `Paper variant=\"card\" p=\"md\"` about 560 px wide",
     ],
@@ -287,7 +288,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerDetail",
       description:
-        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server. In both looks Reconnect, Authenticate and Enable are disabled while the server is `connecting`, as they already were in McpServerList. New optional prop `enabledSwitch` and label `enabledSwitch`: one switch instead of the Enable and Disable buttons",
+        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server. In both looks Reconnect, Authenticate and Enable are disabled while the server is `connecting`, as they already were in McpServerList. New optional prop `enabledSwitch` and label `enabledSwitch`: one switch instead of the Enable and Disable buttons; while its own promise runs it stays focusable with `aria-busy` and ignores further presses",
     },
     {
       name: "McpToolDetail",

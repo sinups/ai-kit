@@ -352,7 +352,7 @@ export const guides: UnitGuides = {
     responsive: [
       "States: a question waiting for an answer, a chosen option, the review step, and the folded list of answers. Without `questions` the card renders nothing",
       "When the prompt is at least 640px wide, option previews sit beside the options; narrower, they open under the chosen option",
-      "Tiles fill a grid of columns at least 140px wide (`--ae-question-tile-min-width`): three in a 600px card, one at 360px; the custom answer spans the whole row under them",
+      "Tiles fill a grid of columns at least 112px wide (`--ae-question-tile-min-width`): three in a 400px card, two at 360px; the custom answer spans the whole row under them",
       "Long questions and option labels wrap. In the Modern look the description of an option takes its own line and is cut with an ellipsis; in the Default look it continues the label and wraps",
       "In the Modern look the header has no line, the question is 14px medium, option keys are filled 22px tiles and the folded card lists each question above its answer; in the Default look the folded card is one line (`1: … • 2: …`)",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
@@ -421,8 +421,8 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "question-tool": "560px",
-  "QuestionTool/decision": "560px",
+  "question-tool": "clamp(580px, calc(820px - 25vw), 720px)",
+  "QuestionTool/decision": "clamp(580px, calc(820px - 25vw), 720px)",
   "QuestionTool/single": "clamp(460px, calc(653px - 16.1vw), 595px)",
   "QuestionTool/multi": "clamp(380px, calc(559px - 14.9vw), 505px)",
   "QuestionTool/text": "clamp(360px, calc(503px - 11.9vw), 460px)",

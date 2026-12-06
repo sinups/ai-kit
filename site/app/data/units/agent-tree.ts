@@ -197,8 +197,8 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-tree": "820px",
-  "AgentTree/crew": "820px",
+  "agent-tree": "920px",
+  "AgentTree/crew": "920px",
   "AgentTree/basic": "580px",
   "AgentTree/statuses": "760px",
   "AgentTree/collapsed": "200px",

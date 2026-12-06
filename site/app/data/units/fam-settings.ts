@@ -185,6 +185,7 @@ export const guides: UnitGuides = {
       'The panel draws no card and no title. For a memory card like the main preview put it in `Paper variant="card"` about 440 px wide under your own header: a title with a `Badge` count, a `Switch` "Use memory" wired to your memory setting, and a `SegmentedControl` of scopes that filters `files` before you pass them; add a count line under a `Divider`',
       'The panel does not turn memory on or off: keep that setting in your app and stop loading or saving memory when it is off',
       'Give the panel a height (`style={{ height }}` or a sized container): the list scrolls inside it',
+      'With a controlled `selectedId`, moving the selection away from the file being edited closes its editor without asking and drops the draft; opening that file again shows it read-only. Ask before you move the selection if the draft matters',
     ],
     accessibility: [
       'Files are a `listbox` labelled by `labels.list` and grouped by scope under labelled headings',
@@ -276,7 +277,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'MemoryPanel',
       description:
-        'Modern look: New file is a quiet text button. The detail pane is no longer remounted when editing starts or ends, so focus returns to Edit after saving. Opening another file no longer asks to discard edits when the edited file has already left `files` or the selection has moved away from it',
+        'Modern look: New file is a quiet text button. The detail pane is no longer remounted when editing starts or ends, so focus returns to Edit after saving. Opening another file no longer asks to discard edits when the edited file has already left `files` or the selection has moved away from it. When a controlled `selectedId` moves away from the file being edited, its editor closes, so clicking that file again opens it instead of doing nothing',
     },
     {
       name: 'OutputStylePicker',

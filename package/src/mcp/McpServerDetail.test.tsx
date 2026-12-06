@@ -195,10 +195,41 @@ describe('mcp/McpServerDetail', () => {
     await userEvent.click(toggle);
     expect(onDisable).toHaveBeenCalledWith(GIT_SERVER);
     expect(toggle).not.toBeChecked();
-    expect(toggle).toBeDisabled();
+    expect(toggle).toBeEnabled();
+    expect(toggle).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Reconnect' })).toBeDisabled();
     resolve();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Reconnect' })).toBeEnabled());
+    expect(toggle).not.toHaveAttribute('aria-busy');
+  });
+
+  it('keeps focus on the switch toggled from the keyboard and ignores presses while pending', async () => {
+    let resolve: () => void = () => {};
+    const onDisable = jest.fn(() => new Promise<void>((done) => (resolve = done)));
+    const onEnable = jest.fn();
+    render(
+      <McpServerDetail
+        server={GIT_SERVER}
+        enabledSwitch
+        onEnable={onEnable}
+        onDisable={onDisable}
+      />
+    );
+
+    const toggle = screen.getByRole('switch', { name: 'Server enabled' });
+    toggle.focus();
+    await userEvent.keyboard(' ');
+    expect(onDisable).toHaveBeenCalledTimes(1);
+    expect(toggle).toHaveFocus();
+
+    await userEvent.keyboard(' ');
+    expect(onEnable).not.toHaveBeenCalled();
+    expect(onDisable).toHaveBeenCalledTimes(1);
+    expect(toggle).not.toBeChecked();
+
+    resolve();
+    await waitFor(() => expect(toggle).not.toHaveAttribute('aria-busy'));
+    expect(toggle).toHaveFocus();
   });
 
   it('enables a disabled server with the switch', async () => {

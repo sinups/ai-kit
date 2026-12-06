@@ -159,6 +159,39 @@ describe('memory/MemoryPanel', () => {
     );
   });
 
+  it('reopens a file whose editor the host closed by moving the selection away', async () => {
+    function Host() {
+      const [selectedId, setSelectedId] = useState<string | null>(null);
+      return (
+        <>
+          <button type="button" onClick={() => setSelectedId(null)}>
+            Clear selection
+          </button>
+          <MemoryPanel
+            files={MEMORY_FILES_FIXTURE}
+            now={MEMORY_NOW}
+            locale="en"
+            selectedId={selectedId}
+            onSelectedIdChange={setSelectedId}
+            onSave={jest.fn()}
+          />
+        </>
+      );
+    }
+    await renderWide(<Host />);
+
+    await userEvent.click(screen.getAllByText('AGENTS.local.md')[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Content' }), ' draft');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(screen.queryByRole('heading', { name: 'AGENTS.local.md' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getAllByText('AGENTS.local.md')[0]);
+    expect(screen.getByRole('heading', { name: 'AGENTS.local.md' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Content' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+  });
+
   it('follows a controlled selection and opens the file location', async () => {
     const onOpenLocation = jest.fn();
     const { rerender } = await renderWide(

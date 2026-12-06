@@ -21,8 +21,8 @@
 .caption {
   display: inline-flex;
   align-items: center;
+  flex: none;
   gap: rem(6px);
-  min-width: 0;
   height: var(--ae-question-caption-height, auto);
   padding: var(--ae-question-caption-padding, 0);
   border-radius: var(--ae-question-caption-radius, 0);

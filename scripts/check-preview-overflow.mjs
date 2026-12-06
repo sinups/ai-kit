@@ -5,8 +5,8 @@ const USAGE = `Usage: node scripts/check-preview-overflow.mjs [slug ...] [--widt
 
 Opens every docs page (or the given slugs) on the running site and reports each preview panel
 whose content sticks out of the panel or is cut off by it: an element that starts left of or
-above the panel, a panel that can be scrolled sideways, or text and controls pressed against
-the edge of a panel without padding.`;
+above the panel or ends below it, a panel that can be scrolled sideways or down, or text and
+controls pressed against the edge of a panel without padding.`;
 
 const args = process.argv.slice(2);
 if (args.includes('--help')) {
@@ -57,6 +57,10 @@ for (const look of looks) {
       await page.waitForTimeout(1200);
       const found = await page.evaluate(() => {
         const result = [];
+        const nameOf = (element) =>
+          element.getAttribute('aria-label') ||
+          (element.innerText ?? element.textContent)?.trim().replace(/\s+/g, ' ').slice(0, 30) ||
+          element.tagName.toLowerCase();
         document.querySelectorAll('[data-slot="preview-panel"]').forEach((panel, index) => {
           const scroller = panel.firstElementChild;
           if (!scroller) {
@@ -107,10 +111,7 @@ for (const look of looks) {
               scroller.scrollTop === 0 &&
               ((gapLeft >= 0 && gapLeft < 6) || (gapTop >= 0 && gapTop < 6))
             ) {
-              const name =
-                element.getAttribute('aria-label') ||
-                element.textContent?.trim().slice(0, 30) ||
-                element.tagName.toLowerCase();
+              const name = nameOf(element);
               const cut = 0.5;
               if (!worst || worst.cut < cut) {
                 worst = {
@@ -121,20 +122,23 @@ for (const look of looks) {
             }
             const left = box.left - rect.left;
             const top = scroller.scrollTop === 0 ? box.top - rect.top : 0;
-            const cut = Math.max(left, top);
+            const bottom = owned && scroller.scrollTop === 0 ? rect.bottom - box.bottom : 0;
+            const cut = Math.max(left, top, bottom);
             if (cut > 1 && (!worst || cut > worst.cut)) {
-              const name =
-                element.getAttribute('aria-label') ||
-                element.textContent?.trim().slice(0, 30) ||
-                element.tagName.toLowerCase();
-              worst = {
-                cut,
-                text: `cut ${Math.round(cut)}px ${left > top ? 'left' : 'top'} at “${name}”`,
-              };
+              const name = nameOf(element);
+              const side = cut === left ? 'left' : cut === top ? 'top' : 'bottom';
+              worst = { cut, side, text: `cut ${Math.round(cut)}px ${side} at “${name}”` };
             }
           });
           if (worst) {
             result.push(`${title}: ${worst.text}`);
+          }
+          const hiddenBelow =
+            scroller.scrollHeight -
+            scroller.clientHeight -
+            parseFloat(getComputedStyle(scroller).paddingBottom);
+          if (hiddenBelow > 1 && worst?.side !== 'bottom') {
+            result.push(`${title}: content goes ${Math.round(hiddenBelow)}px below the panel`);
           }
         });
         return result;

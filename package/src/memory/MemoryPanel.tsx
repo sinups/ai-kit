@@ -134,6 +134,10 @@ export const MemoryPanel = memo(function MemoryPanel({
 
   const selectedId = selectedIdProp !== undefined ? selectedIdProp : selectedIdState;
   const sorted = useMemo(() => sortMemoryFiles(files), [files]);
+  if (editingId !== null && editingId !== selectedId) {
+    setEditingId(null);
+    setDirty(false);
+  }
   const selected = files.find((file) => file.id === selectedId) ?? null;
   const editing = selected !== null && editingId === selected.id;
   const currentTime = now ?? Date.now();
@@ -235,7 +239,7 @@ export const MemoryPanel = memo(function MemoryPanel({
             ariaLabel={text.list}
             selectedId={selectedId}
             onSelect={(file) => {
-              if (file.id === editingId) {
+              if (editing && file.id === selectedId) {
                 return;
               }
               leaveEditor(() => {

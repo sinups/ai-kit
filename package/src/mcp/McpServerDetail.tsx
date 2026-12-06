@@ -369,6 +369,7 @@ function McpServerDetailView({
   const isConnected = server.status === 'connected';
   const isConnecting = server.status === 'connecting';
   const showSwitch = enabledSwitch && Boolean(isDisabled ? onEnable : onDisable);
+  const switchPending = action.isPending('enable') || action.isPending('disable');
   const switchChecked = action.isPending('enable')
     ? true
     : action.isPending('disable')
@@ -521,13 +522,17 @@ function McpServerDetailView({
             <Switch
               aria-label={labels.enabledSwitch}
               checked={switchChecked}
-              disabled={anyPending}
+              disabled={anyPending && !switchPending}
+              aria-busy={switchPending || undefined}
               className={classes.enabledSwitch}
               onChange={(event) => {
+                if (switchPending) {
+                  return;
+                }
                 const key = event.currentTarget.checked ? 'enable' : 'disable';
                 const callback = key === 'enable' ? onEnable : onDisable;
                 if (callback) {
-                  action.run(key, () => callback(server));
+                  action.run(key, () => callback(server), { exclusive: true });
                 }
               }}
             />

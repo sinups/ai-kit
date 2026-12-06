@@ -174,10 +174,10 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-message": "780px",
+  "agent-message": "clamp(750px, calc(1060px - 40vw), 940px)",
   "AgentMessage/wide": "clamp(490px, calc(790px - 25vw), 700px)",
-  "AgentMessage/open": "clamp(540px, calc(840px - 25vw), 750px)",
-  "AgentMessage/controlled": "clamp(650px, calc(950px - 25vw), 860px)",
+  "AgentMessage/open": "clamp(556px, calc(840px - 25vw), 750px)",
+  "AgentMessage/controlled": "clamp(690px, calc(950px - 25vw), 860px)",
   "AgentMessage/long": "clamp(436px, calc(736px - 25vw), 646px)",
   "AgentMessage/narrow": "clamp(750px, calc(1050px - 25vw), 960px)",
 };

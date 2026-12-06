@@ -118,7 +118,7 @@
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
-    minmax(min(var(--ae-question-tile-min-width, rem(140px)), 100%), 1fr)
+    minmax(min(var(--ae-question-tile-min-width, rem(112px)), 100%), 1fr)
   );
   gap: var(--ae-question-tiles-gap, rem(8px));
 

@@ -164,6 +164,7 @@ Show one MCP server: name, transport, scope, version and status with Authenticat
 - Schema toggles carry `aria-expanded` and labels such as "Show schema: create_issue"
 - Secret values are masked; the reveal button is labelled "Show value: KEY"
 - The enable switch is a native checkbox with `role="switch"` named by `labels.enabledSwitch` (`Server enabled`); the status word next to the name says the result
+- While its own promise runs the switch keeps focus and sets `aria-busy`; further presses are ignored until it settles, and the other actions are locked
 - On touch screens the enable switch answers taps across a 40 px high area
 
 ### Motion
@@ -188,6 +189,6 @@ Show one MCP server: name, transport, scope, version and status with Authenticat
 - Leave `tools` undefined and set `toolCount` while tools load – the tab shows skeletons
 - Switching to a server with another `id` starts fresh: Tools tab, no search, no open schemas, no pending action
 - `enabledSwitch` needs both `onEnable` and `onDisable` to work both ways; with only one handler the switch shows only in the state that handler leaves
-- Return promises from `onEnable` and `onDisable`: the switch shows the new position until the promise settles, then follows `server.status`. A rejection puts the switch back and shows the message
+- Return promises from `onEnable` and `onDisable`: the switch shows the new position until the promise settles, then follows `server.status`. A rejection puts the switch back and shows the message. The switch is not disabled by its own pending action, so keyboard focus stays on it; it is disabled only while Authenticate or Reconnect runs
 - Set `status: "connecting"` while you reconnect: Reconnect, Authenticate and Enable are disabled until you set the final status
 - The detail draws no card of its own; for a standalone settings card wrap it in `Paper variant="card" p="md"` about 560 px wide
