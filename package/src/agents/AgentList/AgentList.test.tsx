@@ -156,4 +156,13 @@ describe('agents/AgentList', () => {
       'delete',
     ]);
   });
+
+  it('adds host attributes to every row with getRowProps', () => {
+    render(
+      <AgentList agents={AGENTS} getRowProps={(agent) => ({ 'data-cy': `agent-${agent.id}` })} />
+    );
+    const row = document.querySelector(`[data-cy="agent-${AGENTS[0].id}"]`);
+    expect(row).toHaveAttribute('data-part', 'row');
+    expect(document.querySelectorAll('[data-cy^="agent-"]')).toHaveLength(AGENTS.length);
+  });
 });

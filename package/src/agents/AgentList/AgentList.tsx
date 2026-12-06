@@ -13,6 +13,7 @@ import { EntityListCreateButton } from '../../primitives/EntityList/EntityListCr
 import {
   EntityListItem,
   type EntityListItemAction,
+  type EntityRowProps,
 } from '../../primitives/EntityList/EntityListItem';
 import type { ModelOption } from '../../types';
 import { getAgentModelLabel } from '../agent-display';
@@ -105,6 +106,8 @@ export interface AgentListProps {
   error?: React.ReactNode;
   /** Called by the retry button of the error alert */
   onRetry?: () => void;
+  /** Attributes added to every row, for example the `data-cy` handles of the host */
+  getRowProps?: (agent: AgentDefinition) => EntityRowProps;
   /** Overrides of the default English labels */
   labels?: Partial<AgentListLabels>;
   /** Class name added to the root element */
@@ -129,6 +132,7 @@ export const AgentList = memo(function AgentList({
   loading,
   error,
   onRetry,
+  getRowProps,
   labels: labelsProp,
   className,
   style,
@@ -266,6 +270,7 @@ export const AgentList = memo(function AgentList({
             }
             actions={getActions(agent)}
             labels={{ actions: `${labels.actions}: ${agent.displayName || agent.name}` }}
+            rowProps={getRowProps?.(agent)}
             badges={
               <Group gap={4} wrap="nowrap">
                 {!groupBySource && (

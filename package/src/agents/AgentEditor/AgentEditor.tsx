@@ -15,6 +15,8 @@ import { ConfirmDialog } from '../../primitives/ConfirmDialog/ConfirmDialog';
 import { getErrorMessage } from '../../utils/error-message';
 import { FIELD_ORDER_DESCRIPTION_BELOW } from '../../utils/field-order';
 import type { ModelOption } from '../../types';
+import { cx } from '../../utils/cx';
+import classes from './AgentEditor.module.css';
 import {
   AgentIdentityFields,
   AgentModelFields,
@@ -225,7 +227,12 @@ export const AgentEditor = memo(function AgentEditor({
   ];
 
   return (
-    <Stack gap="md" p="md" className={className} style={style} data-dirty={dirty || undefined}>
+    <Stack
+      gap="md"
+      className={cx(classes.root, className)}
+      style={style}
+      data-dirty={dirty || undefined}
+    >
       {readOnly && (
         <Alert color="gray" icon={<IconLock size={16} />}>
           {labels.readOnly}

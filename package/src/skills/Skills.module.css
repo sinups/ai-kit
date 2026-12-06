@@ -165,6 +165,10 @@
   min-width: 0;
 }
 
+.pane {
+  padding: var(--ae-detail-pad);
+}
+
 .preview {
   min-height: rem(160px);
 }

@@ -44,7 +44,7 @@
   }
 
   .inlineMeta {
-    max-width: var(--ae-agent-list-meta-inline-max-width, 50%);
+    max-width: var(--ae-agent-list-meta-inline-max-width, 100%);
   }
 
   .modelLine {

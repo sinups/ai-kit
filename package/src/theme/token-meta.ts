@@ -750,6 +750,12 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     'Success text and marks: the copied check, approved tools and finished tasks',
     'bg',
   ),
+  'detail-pad': token(
+    'spacing',
+    'length',
+    false,
+    'Padding of a settings detail or editor pane: AgentDetail, AgentEditor, SkillDetail, SkillEditor and the detail of McpSettingsPanel in Modern',
+  ),
   'surface-pad': token(
     'spacing',
     'length',
@@ -1319,6 +1325,12 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     'color',
     false,
     'Track of a Switch that is on; unset by default, where it is the primary color, and the accent in the Modern style',
+  ),
+  'switch-checked-thumb-bg': token(
+    'surface',
+    'color',
+    false,
+    'Thumb of a Switch that is on; unset by default, where it follows the thumb color; lets a look give the on state its own thumb, such as a dark thumb on a light ink track',
   ),
   'switch-thumb-bg': token(
     'surface',

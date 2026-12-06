@@ -107,7 +107,7 @@ export const SkillDetail = memo(function SkillDetail({
   ];
 
   return (
-    <Stack gap="lg" p="md" className={cx(classes.content, className)} style={style}>
+    <Stack gap="lg" className={cx(classes.content, classes.pane, className)} style={style}>
       <Stack gap="xs">
         <Group gap="sm" wrap="nowrap" align="flex-start" justify="space-between">
           <Group gap="xs" wrap="nowrap" miw={0}>

@@ -15,7 +15,7 @@ import {
   DEFAULT_AGENT_EDITOR_LABELS,
   type AgentEditorLabels,
 } from '../AgentEditor/AgentEditor';
-import { AgentList, type AgentListLabels } from '../AgentList/AgentList';
+import { AgentList, type AgentListLabels, type AgentListProps } from '../AgentList/AgentList';
 import type { AgentDefinition, AgentDraft, ToolCatalogItem } from '../types';
 import { createAgentDraft, getCopyName } from '../validate-agent';
 import { fillTemplate } from '../../utils/fill-template';
@@ -103,6 +103,8 @@ export interface AgentsSettingsPanelProps {
   breakpoint?: number;
   /** Width of the agent list in px when wide, `320` by default */
   listWidth?: number;
+  /** Attributes added to every row of the agent list, for example `data-cy` handles */
+  getRowProps?: AgentListProps['getRowProps'];
   /** Overrides of the default English labels of the panel and its parts */
   labels?: Partial<AgentsSettingsPanelLabels>;
   /** Class name added to the root element */
@@ -134,6 +136,7 @@ export const AgentsSettingsPanel = memo(function AgentsSettingsPanel({
   onSelectedIdChange,
   breakpoint,
   listWidth,
+  getRowProps,
   labels: labelsProp,
   className,
   style,
@@ -296,6 +299,7 @@ export const AgentsSettingsPanel = memo(function AgentsSettingsPanel({
               loading={loading}
               error={error}
               onRetry={onRetry}
+              getRowProps={getRowProps}
               labels={labels.list}
               onSelect={(agent) => {
                 if (agent.id !== selectedId || mode.kind === 'view') {

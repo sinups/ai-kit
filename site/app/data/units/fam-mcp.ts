@@ -498,7 +498,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpSettingsPanel",
       description:
-        "Modern look (settings coherence): the server list pane has 8px of padding on every side (was 8px 4px) and the detail 12px (was 12px 16px 16px), so search, rows, divider and the detail header line up with the agent and skill panes when the three panels share one settings modal. Default is unchanged",
+        "Modern look (settings coherence): the server list pane has 8px of padding on every side (was 8px 4px) and the detail 12px (was 12px 16px 16px; now read from the kit token `--ae-detail-pad`), so search, rows, divider and the detail header line up with the agent and skill panes when the three panels share one settings modal. Default is unchanged",
     },
     {
       name: "McpDiscoveredServers",

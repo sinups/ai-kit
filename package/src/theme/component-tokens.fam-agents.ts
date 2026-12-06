@@ -83,7 +83,7 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
     component: 'AgentList',
     kind: 'length',
     description:
-      'Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and `50%` on lists up to 24rem wide',
+      'Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and the full line on lists up to 24rem wide, where the description wraps under it',
   },
   'agent-list-model-line-display': {
     component: 'AgentList',

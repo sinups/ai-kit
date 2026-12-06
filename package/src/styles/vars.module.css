@@ -148,6 +148,7 @@
   --ae-switch-track-bg: initial;
   --ae-switch-thumb-shadow: initial;
   --ae-switch-thumb-bg: initial;
+  --ae-switch-checked-thumb-bg: initial;
   --ae-switch-thumb-indicator-display: initial;
   --ae-kbd-bg: initial;
   --ae-kbd-shadow: initial;
@@ -219,6 +220,7 @@
   --ae-column-pad-x: var(--ae-space-lg);
   --ae-column-pad-y: var(--ae-space-xl);
   --ae-surface-pad: var(--ae-space-md);
+  --ae-detail-pad: var(--ae-space-md);
   --ae-max-width: rem(420px);
   --ae-context-padding: rem(10px);
   --ae-user-message-x: rem(14px);

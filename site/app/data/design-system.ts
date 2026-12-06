@@ -404,6 +404,7 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           length("Panel padding inline", "column-pad-x", "space"),
           length("Column padding block", "column-pad-y", "space"),
           length("Panel padding", "surface-pad", "space"),
+          length("Detail pane padding", "detail-pad", "space"),
           length("Tool inset", "inset-tool-x", "space"),
           length("Bubble inset", "inset-bubble-x", "space"),
           length("Bubble padding inline", "user-message-x", "space"),

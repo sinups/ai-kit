@@ -204,7 +204,7 @@ export const SkillEditor = memo(function SkillEditor({
         save();
       }}
     >
-      <Stack gap="var(--ae-form-gap, var(--mantine-spacing-md))" p="md">
+      <Stack gap="var(--ae-form-gap, var(--mantine-spacing-md))" className={classes.pane}>
         <Group justify="space-between" gap="xs">
           <Text component="h3" size="sm" fw={500} className={classes.title}>
             {skill ? text.editTitle : text.createTitle}

@@ -13,5 +13,5 @@
 :global(.ae-look-modern) {
   --ae-mcp-settings-list-padding: var(--mantine-spacing-sm);
   --ae-mcp-settings-summary-display: block;
-  --ae-mcp-settings-detail-padding: var(--mantine-spacing-md);
+  --ae-mcp-settings-detail-padding: var(--ae-detail-pad);
 }

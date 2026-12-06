@@ -170,7 +170,7 @@ export const AgentDetail = memo(function AgentDetail({
   ].filter(Boolean);
 
   return (
-    <Stack gap="lg" p="md" className={cx(classes.root, className)} style={style}>
+    <Stack gap="lg" className={cx(classes.root, className)} style={style}>
       <Group justify="space-between" align="flex-start" gap="sm">
         <Group gap="sm" wrap="nowrap" miw={0} flex="1 1 auto">
           <AgentAvatar agent={agent} size="lg" />
@@ -221,7 +221,13 @@ export const AgentDetail = memo(function AgentDetail({
           {menuItems.length > 0 && (
             <Menu position="bottom-end" withinPortal>
               <Menu.Target>
-                <ActionIcon variant="subtle" color="gray" size="sm" aria-label={labels.more}>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label={labels.more}
+                  className={classes.moreButton}
+                >
                   <IconDots size={16} />
                 </ActionIcon>
               </Menu.Target>

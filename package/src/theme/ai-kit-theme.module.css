@@ -841,7 +841,10 @@
 }
 
 :global(.ae-kit) input:checked + * > .switchThumb {
-  background-color: var(--ae-switch-thumb-bg, var(--mantine-primary-color-contrast));
+  background-color: var(
+    --ae-switch-checked-thumb-bg,
+    var(--ae-switch-thumb-bg, var(--mantine-primary-color-contrast))
+  );
 }
 
 :global(.ae-kit) input:disabled + .switchTrack {

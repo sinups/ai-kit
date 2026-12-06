@@ -57,7 +57,7 @@ export const guides: UnitGuides = {
 
   AgentList: {
     responsive: [
-      "The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line, at most half of it, so the name keeps its width",
+      "The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line whole, with the description wrapping after it, so the name keeps its width",
       "The source filter is a segmented control when the list is at least 480 px wide, a select otherwise",
       "In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line",
       "New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern. The look sets it through the shared `--ae-entity-list-create-*` tokens; `--ae-agent-list-create-*` still work as deprecated aliases that win over them",
@@ -69,6 +69,7 @@ export const guides: UnitGuides = {
       "Search and the source filter keep their own state; pass `agents` unfiltered",
       "Pass `models` so rows show readable model names instead of ids; `inherit` shows `labels.inheritModel`",
       "Turn off grouping with `groupBySource={false}` – each row then gets a source badge",
+      "`getRowProps(agent)` adds attributes to every row, for example `data-cy` handles; `AgentsSettingsPanel` passes its own `getRowProps` on",
     ],
   },
 
@@ -264,6 +265,33 @@ export const changelog: UnitChangelog = {
       name: "AgentDetail",
       description:
         "Fix in both looks: the Show / Hide tools button lines its text up with the values on the right and with the labels when the row stacks on a narrow screen, instead of sitting 8px inside them",
+    },
+    {
+      name: "AgentList",
+      description: "New: prop `getRowProps(agent)` adds attributes to every row, like `getRowProps` of McpServerList and SkillCatalog",
+    },
+    {
+      name: "AgentList",
+      description:
+        "Fix: on a list 24rem wide or less in Default the model opens the second line whole (\"Mistral Small 24B\") with the description wrapping after it, instead of being cut at half the line. Modern is unchanged",
+    },
+    {
+      name: "AgentsSettingsPanel",
+      description: "New: prop `getRowProps`, passed to the rows of the agent list",
+    },
+    {
+      name: "AgentDetail",
+      description:
+        "Fix in both looks: the actions menu button in the header lines its icon up with the right edge of the values below, like Show",
+    },
+    {
+      name: "AgentDetail",
+      description:
+        "Refactor: the pane padding reads the new kit token `--ae-detail-pad` (12px) instead of `p=\"md\"`, shared with AgentEditor, SkillDetail, SkillEditor and the Modern detail of McpSettingsPanel. No visible change",
+    },
+    {
+      name: "SkillDetail",
+      description: "Refactor: the pane padding reads `--ae-detail-pad` (12px) instead of `p=\"md\"`. No visible change",
     },
   ],
   components: [

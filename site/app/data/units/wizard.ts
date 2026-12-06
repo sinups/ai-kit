@@ -367,6 +367,14 @@ export const changelog: UnitChangelog = {
       description:
         "Default change: Instructions is a labelled field like the others; an error replaces the hint under Name and Description; the preview takes the kit card radius. Space between fields follows the new kit token `--ae-form-gap`: 16px in Default as before, 20px in Modern (was 16px)",
     },
+    {
+      name: "AgentEditor",
+      description: "Refactor: the pane padding reads the kit token `--ae-detail-pad` (12px) instead of `p=\"md\"`. No visible change",
+    },
+    {
+      name: "SkillEditor",
+      description: "Refactor: the pane padding reads the kit token `--ae-detail-pad` (12px) instead of `p=\"md\"`. No visible change",
+    },
   ],
   components: ["Wizard"],
 };
