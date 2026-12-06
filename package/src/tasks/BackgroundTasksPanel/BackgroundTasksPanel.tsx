@@ -48,6 +48,8 @@ export interface BackgroundTasksPanelProps {
   listWidth?: number;
   /** Component width in px from which list and detail sit side by side, `720` by default */
   breakpoint?: number;
+  /** Icon of a task instead of the icon of its kind, in the list and in the header of its detail, see `TaskList`; return `undefined` to keep the kind icon, `null` to show none in the list (the detail then keeps the kind tile) */
+  renderIcon?: (task: BackgroundTask) => React.ReactNode;
   /** Overrides of the default English labels */
   labels?: Partial<BackgroundTaskLabels>;
   /** Labels of the output log in the detail that take a number, see `TaskDetail` */
@@ -80,6 +82,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
   compact: compactProp,
   listWidth = 340,
   breakpoint,
+  renderIcon,
   labels: labelsProp,
   outputLabels,
   className,
@@ -177,6 +180,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
                 compact={compact}
                 maxVisible={maxVisible}
                 announceChanges={announceChanges}
+                renderIcon={renderIcon}
                 labels={labelsProp}
               />
             </Box>
@@ -186,6 +190,7 @@ export const BackgroundTasksPanel = memo(function BackgroundTasksPanel({
               <TaskDetail
                 key={selected.id}
                 task={selected}
+                icon={renderIcon?.(selected)}
                 onStop={onStop}
                 onRetryTask={onRetryTask}
                 onSteer={onSteer}

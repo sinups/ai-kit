@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import {
   McpConfigWarnings,
@@ -104,8 +104,9 @@ const SHOP_SECTIONS: DetailSettings["sections"] = [
         id: "apiKey",
         type: "secret",
         label: "API key",
-        placeholder: "Paste a new API key",
+        placeholder: "Paste an API key",
         required: true,
+        stored: true,
       },
     ],
   },
@@ -154,7 +155,7 @@ const SHOP_SECTIONS: DetailSettings["sections"] = [
 function DetailSettingsPreview() {
   const [server, setServer] = useState<McpServer>(SHOP_SERVER);
   const [values, setValues] = useState<DetailSettings["values"]>({
-    apiKey: "sk_live_51HxQ",
+    apiKey: "",
     site: "lumen-studio.com",
     timeZone: "Europe/Berlin",
     syncOrders: true,
@@ -181,14 +182,10 @@ function DetailSettingsPreview() {
             if (String(next.apiKey).startsWith("bad")) {
               throw new Error("The shop rejected this API key");
             }
-            setValues(next);
+            setValues({ ...next, apiKey: "" });
           },
         }}
-        style={
-          {
-            "--ae-mcp-server-detail-settings-divider-inset": "calc(var(--mantine-spacing-md) * -1)",
-          } as CSSProperties
-        }
+        settingsDividerInset="md"
       />
     </Paper>
   );

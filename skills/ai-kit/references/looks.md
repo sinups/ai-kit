@@ -618,11 +618,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-list-group-count-display` | other | TaskList | no |  | Whether a task group header shows the number of its tasks, `none` hides it |
 | `task-list-group-count-bg` | color | TaskList | no |  | Fill of the number of tasks in a group header |
 | `task-list-group-count-color` | color | TaskList | no |  | Text color of the number of tasks in a group header |
-| `task-list-lane-min-width` | length | TaskList | no |  | Narrowest lane of the board layout before the lanes wrap under each other |
+| `task-list-lane-min-width` | length | TaskList | no |  | Narrowest lane of the board layout before the lanes wrap under each other: 300px in Default, where a row keeps its tile, time and menu on the title line, 220px in Modern |
 | `task-list-lane-label-justify` | other | TaskList | no |  | Alignment of the group header inside a lane of the board layout, `center` centres it |
-| `task-list-lane-mark` | other | TaskList | no |  | Text drawn before the header of a lane of the board layout, a CSS string such as `'\2726'` for a four-pointed star; `none` draws nothing |
+| `task-list-lane-mark-display` | other | TaskList | no |  | Whether a four-pointed star is drawn before the header of a lane of the board layout: `inline-block` draws it, `none` hides it; screen readers skip it |
 | `task-list-lane-mark-color` | color | TaskList | no |  | Color of the mark before the header of a lane of the board layout |
-| `task-list-lane-edge-margin` | other | TaskList | no |  | Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark` |
+| `task-list-lane-edge-margin` | other | TaskList | no |  | Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark-display` |
 | `task-list-title-font-weight` | number | TaskList | no |  | Weight of the title of a task row |
 | `task-list-tile-display` | other | TaskList | no |  | Whether a task row shows the kind icon on a tile to the left of the text, `none` hides it |
 | `task-list-kind-display` | other | TaskList | no |  | Whether the title of a task row starts with the kind icon in the color of the status, `none` hides it |
@@ -1265,7 +1265,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `model-picker-radius` | length | ModelPicker | no |  | Corner radius of the picker button and of a row in its menu |
 | `model-picker-font-size` | length | ModelPicker | no |  | Type size of the picker button and of the names in its menu |
 | `model-picker-line-height` | length | ModelPicker | no |  | Line height of the picker button and of the names in its menu |
-| `model-picker-trigger-text-display` | other | ModelPicker | no |  | Display of the model name on a toolbar button that shows a tile; none leaves the tile and the chevron, the name stays in the accessible label |
+| `model-picker-trigger-text-display` | other | ModelPicker | no |  | Display of the name on a toolbar button that has a picture: the model name next to its tile and the ModeSelector mode name next to its icon; none leaves the picture and the chevron, the name stays in the accessible label. A mode without an icon and a single static mode keep their name |
 | `model-picker-chevron-size` | length | ModelPicker | no |  | Size of the chevron on the picker button |
 | `model-picker-glyph-display` | other | ModelPicker | no |  | Display of the tile with the first letter of a model that has no icon; none hides it |
 | `model-picker-menu-width` | length | ModelPicker | no |  | Width of the model menu with descriptions or ratings and the widest a plain menu grows |
@@ -1974,10 +1974,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-fleet-card-row-gap` | length | AgentFleet | no |  | Space between the lines of a lead agent card |
 | `agent-fleet-column-gap` | length | AgentFleet | no |  | Space between the column of lead agent cards and the open tree |
 | `agent-fleet-column-width` | length | AgentFleet | no |  | Width of the column of lead agent cards when the tree opens beside it |
-| `agent-fleet-dim-name-color` | color | AgentFleet | no |  | Name and cost color of lead agents that are not open while one is |
-| `agent-fleet-dim-card-opacity` | number | AgentFleet | no |  | Opacity of the whole card of a lead agent that is not open while another one is; hover and keyboard focus bring it back to full strength. `1` in Default, `0.5` in Modern |
-| `agent-fleet-dim-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength. Modern dims the whole card with `agent-fleet-dim-card-opacity` instead and keeps this at `1` |
-| `agent-fleet-inactive-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset |
+| `agent-fleet-dim-name-color` | color | AgentFleet | no |  | Name and cost color of lead agents that are not open while one is; keep it a text color that reads at 4.5:1 such as `var(--ae-fg-muted)` |
+| `agent-fleet-dim-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of lead agents that are not open while one is; the text keeps its color, so it stays at 4.5:1. `1` in Default, `0.6` in Modern |
+| `agent-fleet-inactive-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset. It replaces the dim of a card that is not open, it does not multiply with it |
 | `agent-fleet-foot-font-size` | length | AgentFleet | no |  | Font size of the phrase, cost and time at the bottom of a lead agent card |
 | `agent-fleet-header-gap` | length | AgentFleet | no |  | Space between the header and the cards of an agent fleet |
 | `agent-fleet-link-display` | other | AgentFleet | no |  | Display of the connector from the open card to its sub-agents, none hides it |
@@ -2710,7 +2709,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `memory-file-detail-title-white-space` | other | MemoryFileDetail | no |  | Wrapping of the file name, nowrap to keep it on one line |
 | `memory-file-detail-title-line-height` | length | MemoryFileDetail | no |  | Line height of the memory file name |
 | `memory-panel-fact-font-weight` | number | MemoryPanel | no |  | Font weight of the remembered sentence in facts mode |
-| `memory-panel-fact-paused-opacity` | number | MemoryPanel | no |  | Opacity of the sentence of a paused fact in facts mode |
+| `memory-panel-fact-paused-color` | color | MemoryPanel | no |  | Text color of the sentence of a paused fact in facts mode; keep it at 4.5:1 or more against the panel |
 | `memory-panel-fact-add-height` | length | MemoryPanel | no |  | Minimum height of the New memory row at the bottom of facts mode |
 | `memory-panel-fact-add-color` | color | MemoryPanel | no |  | Text color of the New memory row at the bottom of facts mode |
 | `memory-panel-create-bg` | color | MemoryPanel | no |  | Background of the New file button above the memory list |
@@ -2845,6 +2844,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `permission-mode-pill-hover-bg` | color | PermissionModeSelector | no |  | Background of a pill of `variant="pills"` under the mouse pointer |
 | `permission-mode-pill-selected-bg` | color | PermissionModeSelector | no |  | Background of the selected pill of `variant="pills"` |
 | `permission-mode-pill-selected-shadow` | shadow | PermissionModeSelector | no |  | Shadow and hairline edge of the selected pill of `variant="pills"` |
+| `permission-mode-pill-danger-bg` | color | PermissionModeSelector | no |  | Background of the selected pill of `variant="pills"` when its mode is `dangerous`; the edge and text take the kit error and danger colors |
 | `permission-mode-pill-radius` | length | PermissionModeSelector | no |  | Corner radius of the pills of `variant="pills"` |
 | `hooks-panel-title-font-size` | length | HooksPanel | no |  | Font size of the heading of the hooks panel |
 | `hooks-panel-title-line-height` | length | HooksPanel | no |  | Line height of the heading of the hooks panel |
@@ -2891,7 +2891,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hook-wizard-code-bg` | color | HookWizard | no |  | Background behind the command or prompt in the review of the hook wizard |
 | `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of the icon of a switched-off hook row in the hooks panel |
 | `hooks-panel-disabled-color` | color | HooksPanel | no |  | Text colour of the matcher or title of a switched-off hook row in the hooks panel |
-| `mcp-server-detail-settings-divider-inset` | length | McpServerDetail | no |  | Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card |
+| `mcp-server-detail-settings-divider-inset` | length | McpServerDetail | no |  | Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card. The `settingsDividerInset` prop sets it on the form and wins over a look |
 | `mcp-server-detail-settings-section-padding-block` | length | McpServerDetail | no |  | Space above and below the fields of each section of the `settings` form |
 | `mcp-server-detail-tile-display` | other | McpServerDetail | no |  | Display of the transport tile next to the server name, none to hide it |
 | `mcp-server-detail-tile-icon-size` | length | McpServerDetail | no |  | Size of the transport glyph on the tile next to the server name |

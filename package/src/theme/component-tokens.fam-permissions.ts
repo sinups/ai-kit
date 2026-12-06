@@ -134,6 +134,12 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: 'shadow',
     description: 'Shadow and hairline edge of the selected pill of `variant="pills"`',
   },
+  'permission-mode-pill-danger-bg': {
+    component: 'PermissionModeSelector',
+    kind: 'color',
+    description:
+      'Background of the selected pill of `variant="pills"` when its mode is `dangerous`; the edge and text take the kit error and danger colors',
+  },
   'permission-mode-pill-radius': {
     component: 'PermissionModeSelector',
     kind: 'length',

@@ -1794,17 +1794,17 @@ var TASKS_LIST_COMPONENT_TOKENS = {
   "task-list-lane-min-width": {
     component: "TaskList",
     kind: "length",
-    description: "Narrowest lane of the board layout before the lanes wrap under each other"
+    description: "Narrowest lane of the board layout before the lanes wrap under each other: 300px in Default, where a row keeps its tile, time and menu on the title line, 220px in Modern"
   },
   "task-list-lane-label-justify": {
     component: "TaskList",
     kind: "other",
     description: "Alignment of the group header inside a lane of the board layout, `center` centres it"
   },
-  "task-list-lane-mark": {
+  "task-list-lane-mark-display": {
     component: "TaskList",
     kind: "other",
-    description: "Text drawn before the header of a lane of the board layout, a CSS string such as `'\\2726'` for a four-pointed star; `none` draws nothing"
+    description: "Whether a four-pointed star is drawn before the header of a lane of the board layout: `inline-block` draws it, `none` hides it; screen readers skip it"
   },
   "task-list-lane-mark-color": {
     component: "TaskList",
@@ -1814,7 +1814,7 @@ var TASKS_LIST_COMPONENT_TOKENS = {
   "task-list-lane-edge-margin": {
     component: "TaskList",
     kind: "other",
-    description: "Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark`"
+    description: "Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark-display`"
   },
   "task-list-title-font-weight": {
     component: "TaskList",
@@ -5085,7 +5085,7 @@ var MODEL_PICKER_COMPONENT_TOKENS = {
   "model-picker-trigger-text-display": {
     component: "ModelPicker",
     kind: "other",
-    description: "Display of the model name on a toolbar button that shows a tile; none leaves the tile and the chevron, the name stays in the accessible label"
+    description: "Display of the name on a toolbar button that has a picture: the model name next to its tile and the ModeSelector mode name next to its icon; none leaves the picture and the chevron, the name stays in the accessible label. A mode without an icon and a single static mode keep their name"
   },
   "model-picker-chevron-size": {
     component: "ModelPicker",
@@ -8691,22 +8691,17 @@ var NEW_FLEET_COMPONENT_TOKENS = {
   "agent-fleet-dim-name-color": {
     component: "AgentFleet",
     kind: "color",
-    description: "Name and cost color of lead agents that are not open while one is"
-  },
-  "agent-fleet-dim-card-opacity": {
-    component: "AgentFleet",
-    kind: "number",
-    description: "Opacity of the whole card of a lead agent that is not open while another one is; hover and keyboard focus bring it back to full strength. `1` in Default, `0.5` in Modern"
+    description: "Name and cost color of lead agents that are not open while one is; keep it a text color that reads at 4.5:1 such as `var(--ae-fg-muted)`"
   },
   "agent-fleet-dim-opacity": {
     component: "AgentFleet",
     kind: "number",
-    description: "Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength. Modern dims the whole card with `agent-fleet-dim-card-opacity` instead and keeps this at `1`"
+    description: "Opacity of the tile, status sign and ring of lead agents that are not open while one is; the text keeps its color, so it stays at 4.5:1. `1` in Default, `0.6` in Modern"
   },
   "agent-fleet-inactive-opacity": {
     component: "AgentFleet",
     kind: "number",
-    description: "Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset"
+    description: "Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset. It replaces the dim of a card that is not open, it does not multiply with it"
   },
   "agent-fleet-foot-font-size": {
     component: "AgentFleet",
@@ -12213,10 +12208,10 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "number",
     description: "Font weight of the remembered sentence in facts mode"
   },
-  "memory-panel-fact-paused-opacity": {
+  "memory-panel-fact-paused-color": {
     component: "MemoryPanel",
-    kind: "number",
-    description: "Opacity of the sentence of a paused fact in facts mode"
+    kind: "color",
+    description: "Text color of the sentence of a paused fact in facts mode; keep it at 4.5:1 or more against the panel"
   },
   "memory-panel-fact-add-height": {
     component: "MemoryPanel",
@@ -12900,6 +12895,11 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: "shadow",
     description: 'Shadow and hairline edge of the selected pill of `variant="pills"`'
   },
+  "permission-mode-pill-danger-bg": {
+    component: "PermissionModeSelector",
+    kind: "color",
+    description: 'Background of the selected pill of `variant="pills"` when its mode is `dangerous`; the edge and text take the kit error and danger colors'
+  },
   "permission-mode-pill-radius": {
     component: "PermissionModeSelector",
     kind: "length",
@@ -13137,7 +13137,7 @@ var FAM_MCP_COMPONENT_TOKENS = {
   "mcp-server-detail-settings-divider-inset": {
     component: "McpServerDetail",
     kind: "length",
-    description: "Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card"
+    description: "Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card. The `settingsDividerInset` prop sets it on the form and wins over a look"
   },
   "mcp-server-detail-settings-section-padding-block": {
     component: "McpServerDetail",

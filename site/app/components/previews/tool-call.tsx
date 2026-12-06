@@ -126,7 +126,7 @@ function TurnPreview() {
   const search = useScriptedCall("success", 1500);
   const fetchPage = useScriptedCall("error", 1200);
   return (
-    <Stack gap="md" className="w-full max-w-[460px] px-4 py-6 max-sm:px-3">
+    <Stack gap="md" mx="auto" className="w-full max-w-[460px] px-4 py-6 max-sm:px-3">
       <UserMessage message={CRM_QUESTION} />
       <ToolCallGroup defaultOpen>
         <ToolCallCard

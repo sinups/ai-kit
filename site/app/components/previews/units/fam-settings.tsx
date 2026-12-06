@@ -393,13 +393,8 @@ function MemoryFactsCard() {
             replace(fact.id, { text });
           }}
           onForgetFact={(fact) => setFacts((items) => items.filter((item) => item.id !== fact.id))}
-          onRestoreFact={(fact) =>
-            setFacts((items) => {
-              const at = FACTS.findIndex((item) => item.id === fact.id);
-              const next = items.filter((item) => item.id !== fact.id);
-              next.splice(at < 0 ? next.length : Math.min(at, next.length), 0, fact);
-              return next;
-            })
+          onRestoreFact={(fact, index) =>
+            setFacts((items) => [...items.slice(0, index), fact, ...items.slice(index)])
           }
           onPauseFact={(fact, paused) => replace(fact.id, { paused })}
         />

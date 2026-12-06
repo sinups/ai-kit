@@ -194,13 +194,13 @@ export const guides: UnitGuides = {
       'The open tree is a region and a tree named "Sub-agents of …"; every sub-agent is a treeitem with its name, status and activity',
       "The counts in the header – agents, sub-agents and how many need you – are a polite live region; the task pill announces when tasks fail or all finish; the total cost is read with its name and not on every change",
       "Status is never color alone: every card spells it out in a badge, and the phrase in its footer says what the ring shows",
-      "Default: cards that step back while another is open keep full strength. Modern: they fade as a whole to half, as in affectUI, so their text drops below 4.5:1 until the pointer or keyboard focus brings the card back; the open branch and the card in focus always read at full contrast. Set `--ae-agent-fleet-dim-card-opacity: 1` on the fleet when every card must keep full contrast",
+      "Cards that step back while another is open never fade their text: in Modern only the tile, the status sign and the ring drop to 60% and the name and cost turn `--ae-fg-muted`, which still reads at 4.5:1; Default keeps them at full strength. A queued or cancelled lead keeps the same 60% on its tile, sign and ring – the two dims replace each other, they do not multiply",
       "Focus shows a 2px ring in `--ae-focus`; in forced colors every card gets a border and the open one an outline",
     ],
     motion: [
       "The open tree rises in (260ms, 4px on `--ae-ease`) while its connector draws itself out of the card (420ms) and the dot on the card edge fades in",
       "Beside the column the tree stands centered on its card as far as the column reaches; when it grows or another agent opens it glides to its new place (380ms)",
-      "In Modern the cards that are not open fade as a whole to half (320ms on `--ae-ease`), so the open branch stands out; hover or focus brings one forward again; a queued or cancelled lead keeps a half-faded tile, sign and ring",
+      "In Modern the cards that are not open step back (320ms on `--ae-ease`): their tile, status sign and ring fade to 60% and the name and cost turn muted, so the open branch stands out while every word stays readable; hover or focus brings a running card forward again; a queued or cancelled lead keeps its faded tile, sign and ring",
       "Nothing on a lead card loops: a running or pending lead shows a still dot in both looks instead of a loader, and the only endless movement in the fleet is the spinner of a running node in the open tree",
       "Hover changes only the shadow or the fill (150ms); nothing moves or changes size",
       "Reduced motion turns it off: the tree, the connector and the glide switch at once, only the color fades stay",
@@ -232,6 +232,11 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentFleet",
       description:
+        "Modern: the cards that are not open no longer fade as a whole to half, which dropped their text below 4.5:1. Their tile, status sign and ring fade to 60% and the name and cost turn `--ae-fg-muted`, the same dim as an inactive node of `AgentTree`; a queued or cancelled lead keeps 60% instead of 25% while another is open. Token `--ae-agent-fleet-dim-card-opacity` is removed. Both looks: hover and focus no longer give a queued or cancelled lead the full-strength name of a running one (defect fix). Docs: the main example in Default no longer leaves an empty band above the fleet at 360",
+    },
+    {
+      name: "AgentFleet",
+      description:
         "Modern: while one lead agent is open, every other lead card fades as a whole to half (320ms), not only its tile, sign and ring, so the focused branch stands out as in affectUI; hover and keyboard focus bring a card back. Tokens `--ae-agent-fleet-dim-card-opacity` (`1` in Default) and `--ae-agent-fleet-inactive-opacity` (the tile of a queued or cancelled lead). Default is unchanged",
     },
     {
@@ -244,7 +249,10 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-fleet": "clamp(620px, calc(1040px - (100vw - 1080px) * 40), 1040px)",
+  "agent-fleet": {
+    default: "clamp(620px, calc(780px - (100vw - 1080px) * 40), 780px)",
+    modern: "clamp(620px, calc(1040px - (100vw - 1080px) * 40), 1040px)",
+  },
   "AgentFleet/needs-you": "720px",
   "AgentFleet/folded": "640px",
   "AgentFleet/credits": "560px",

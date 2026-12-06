@@ -82,7 +82,14 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
         { value: "ignored", label: "Didn't follow instructions" },
         { value: "other", label: "Other" },
       ]}
-      actions={<MessageActionButton label="Read aloud" icon={<IconVolume size={16} stroke={1.5} />} onClick={() => speak(text)} />}
+      actions={
+        <MessageActionButton
+          label="Read aloud"
+          icon={<IconVolume size={16} stroke={1.5} />}
+          solidIcon={<IconVolume size={14} stroke={2.25} />}
+          onClick={() => speak(text)}
+        />
+      }
     />
   );
 }
@@ -97,13 +104,21 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 #### Answer card rated down, solid icons in Modern
 
 ```tsx
+const [rating, setRating] = useState<MessageFeedbackValue | null>("down");
+const [speaking, setSpeaking] = useState(false);
+const toggleSpeech = () => {
+  if (speaking) speechSynthesis.cancel();
+  else speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
+  setSpeaking(!speaking);
+};
+
 <Paper withBorder radius="lg" p="sm" data-message-actions-host>
   <UserMessage message={question} />
   <Group gap={6} mt="sm" wrap="nowrap">
     <ColorSwatch color="var(--mantine-color-orange-6)" size={8} radius="xs" withShadow={false} />
     <Text size="xs" c="dimmed">Sonnet 5.5</Text>
   </Group>
-  <Text size="sm" mt={4} c="var(--ae-fg-muted)">{answer}</Text>
+  <Text size="sm" mt={4}>{answer}</Text>
   <Divider my="xs" mx="calc(var(--mantine-spacing-sm) * -1)" />
   <MessageActions
     messageRole="assistant"

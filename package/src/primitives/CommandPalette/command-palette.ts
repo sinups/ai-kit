@@ -97,3 +97,16 @@ export function buildPaletteSections(
     )
   );
 }
+
+export function scrollOptionIntoViewport(viewport: HTMLElement, option: HTMLElement) {
+  const viewportRect = viewport.getBoundingClientRect();
+  const optionRect = option.getBoundingClientRect();
+  if (optionRect.top < viewportRect.top) {
+    viewport.scrollTop -= viewportRect.top - optionRect.top;
+  } else if (optionRect.bottom > viewportRect.bottom) {
+    viewport.scrollTop += Math.min(
+      optionRect.bottom - viewportRect.bottom,
+      optionRect.top - viewportRect.top
+    );
+  }
+}

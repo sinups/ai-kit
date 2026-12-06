@@ -27,14 +27,20 @@ export interface TaskKindIconProps {
   kind: BackgroundTaskKind;
   /** Icon container size, `md` by default */
   size?: MantineSize;
+  /** Glyph on the tile instead of the icon of the kind, for example a sparkle for every agent */
+  icon?: React.ReactNode;
 }
 
 /** Icon of a background task kind in a light `ThemeIcon` */
-export const TaskKindIcon = memo(function TaskKindIcon({ kind, size = 'md' }: TaskKindIconProps) {
+export const TaskKindIcon = memo(function TaskKindIcon({
+  kind,
+  size = 'md',
+  icon,
+}: TaskKindIconProps) {
   const KindIcon = KIND_ICONS[kind] ?? IconTerminal2;
   return (
     <ThemeIcon variant="light" color="gray" size={size} aria-hidden>
-      <KindIcon size={ICON_SIZE[size]} />
+      {icon ?? <KindIcon size={ICON_SIZE[size]} />}
     </ThemeIcon>
   );
 });

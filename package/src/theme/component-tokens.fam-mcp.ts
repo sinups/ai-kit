@@ -5,7 +5,7 @@ export const FAM_MCP_COMPONENT_TOKENS = {
     component: 'McpServerDetail',
     kind: 'length',
     description:
-      'Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card',
+      'Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card. The `settingsDividerInset` prop sets it on the form and wins over a look',
   },
   'mcp-server-detail-settings-section-padding-block': {
     component: 'McpServerDetail',

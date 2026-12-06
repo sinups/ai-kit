@@ -28,21 +28,45 @@ export function getMcpSettingValue(
   return typeof value === 'string' ? value : getMcpSettingDefault(field);
 }
 
-export function stripMcpUrlPrefix(value: string): string {
-  return value.trim().replace(/^[a-z][a-z\d+.-]*:\/\//i, '');
+const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
+
+export function getMcpUrlScheme(value: string): string | null {
+  return SCHEME.exec(value.trim())?.[0].toLowerCase() ?? null;
+}
+
+export function stripMcpUrlPrefix(value: string, prefix = DEFAULT_MCP_URL_PREFIX): string {
+  const trimmed = value.trim();
+  return trimmed.toLowerCase().startsWith(prefix.toLowerCase())
+    ? trimmed.slice(prefix.length)
+    : trimmed;
 }
 
 export function isValidMcpUrl(value: string, prefix = DEFAULT_MCP_URL_PREFIX): boolean {
-  const address = stripMcpUrlPrefix(value);
+  const address = stripMcpUrlPrefix(value, prefix);
   if (!address || /\s/.test(address)) {
     return false;
   }
+  const scheme = getMcpUrlScheme(address);
+  if (scheme && scheme !== 'http://' && scheme !== 'https://') {
+    return false;
+  }
   try {
-    const { hostname } = new URL(`${prefix}${address}`);
-    return hostname === 'localhost' || /^[^.]+(\.[^.]+)+$/.test(hostname);
+    const { hostname } = new URL(scheme ? address : `${prefix}${address}`);
+    return (
+      hostname === 'localhost' ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) ||
+      /^[^.]+(\.[^.]+)+$/.test(hostname)
+    );
   } catch {
     return false;
   }
+}
+
+export function isKeptMcpSecret(
+  field: McpServerSettingField,
+  value: McpServerSettingValue
+): boolean {
+  return field.type === 'secret' && field.stored === true && value === '';
 }
 
 export function validateMcpSetting(
@@ -53,7 +77,7 @@ export function validateMcpSetting(
     return null;
   }
   if (!value.trim()) {
-    return field.required ? 'required' : null;
+    return field.required && !isKeptMcpSecret(field, value) ? 'required' : null;
   }
   if (field.type === 'url' && !isValidMcpUrl(value, field.prefix ?? DEFAULT_MCP_URL_PREFIX)) {
     return 'invalidUrl';
@@ -85,7 +109,7 @@ export function normalizeMcpSettings(
     result[field.id] =
       typeof value === 'string'
         ? field.type === 'url'
-          ? stripMcpUrlPrefix(value)
+          ? stripMcpUrlPrefix(value, field.prefix ?? DEFAULT_MCP_URL_PREFIX)
           : field.type === 'secret'
             ? value
             : value.trim()

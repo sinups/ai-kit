@@ -9,6 +9,12 @@ export const docs: UnitDocs = [
         title: "Code",
         content: `import { BackgroundTasksPanel, type BackgroundTask } from "@sinups/ai-kit";
 
+declare const runner: {
+  stop: (taskId: string) => Promise<void>;
+  retry: (taskId: string) => Promise<void>;
+  remove: (taskId: string) => void;
+};
+
 export function Tasks({ tasks }: { tasks: BackgroundTask[] }) {
   return (
     <div style={{ height: 600 }}>
@@ -147,16 +153,16 @@ export function AgentInbox({
         type: "usage",
         title: "Usage",
         content:
-          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout=\"rows\"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`. `renderIcon` replaces the kind icon of a task with your own (one sparkle for every agent, the logo of its tool); it takes the status color in front of the title in Modern and sits on the gray tile in Default. In Modern a board lane header starts with a star mark and ends with a gray count (`--ae-task-list-lane-mark`).",
+          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 300px per lane in Default and 220px in Modern (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout=\"rows\"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`. `renderIcon` replaces the kind icon of a task with your own (one sparkle for every agent, the logo of its tool); it takes the status color in front of the title in Modern and sits on the gray tile in Default; `null` shows no icon. In Modern a board lane header starts with a star mark and ends with a gray count (`--ae-task-list-lane-mark-display`).",
       },
       {
         type: "example",
         title: "Board with a list toggle",
         previewId: "TaskList/board",
         code: `<Group justify="space-between">
-  <Breadcrumbs separator="/">
+  <Breadcrumbs separator="/" miw={0} styles={{ root: { flexWrap: "nowrap" } }}>
     <Anchor href="/agents" c="dimmed" size="sm">Agents</Anchor>
-    <Text size="sm">Agent inbox</Text>
+    <Text size="sm" truncate="end">Agent inbox</Text>
   </Breadcrumbs>
   <SegmentedControl
     size="xs"
@@ -324,6 +330,7 @@ export const guides: UnitGuides = {
       "A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers",
       "Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice",
       "Translate with `labels` (`BackgroundTaskLabels`) and `outputLabels` (`ShellOutputLabels`, the log labels that take a number); `BackgroundTasksDrawer` passes both through",
+      "`renderIcon` works as in `TaskList` and also draws the icon on the header of the opened task; when it returns `null` the list shows no icon and the detail keeps the kind tile",
     ],
   },
   TaskList: {
@@ -343,6 +350,7 @@ export const guides: UnitGuides = {
     ],
     accessibility: [
       "Tasks are a `listbox` with `aria-selected`; Running, Queued and Finished are labelled groups",
+      "The star before a Modern board lane header is decoration: screen readers skip it and read only the lane name and count",
       "Status is text in both looks: a badge on finished tasks in Default, a status line on every task in Modern; subtask and tool call counters are named, and progress bars are labelled",
       "A polite live region says how many tasks run, wait and failed when the counts change; turn it off with `announceChanges={false}`",
       "Blocked tasks say \"Blocked by\" and name the blockers in the description",
@@ -357,7 +365,7 @@ export const guides: UnitGuides = {
       "One status ring spins in the list, at the first running task; it stands still under `prefers-reduced-motion`, and so do the fades",
     ],
     responsive: [
-      "`layout=\"board\"`: lanes sit side by side while each gets 220px and wrap into one column below that",
+      "`layout=\"board\"`: lanes sit side by side while each gets 300px in Default (a row keeps its tile, time and menu on the title line) and 220px in Modern, and wrap under each other below that",
       "Default: title and description take one line each, cut by width; elapsed time and progress stay at the end of the row",
       "Modern: the description takes up to two lines, and the status line stays one line and shortens the status word and time when the row is narrow",
       "From 480px of its own width the kind filter is a segmented control, below that a select",
@@ -374,7 +382,7 @@ export const guides: UnitGuides = {
       "The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look",
       "Do not pass a look: the same props render rows in Default and cards in Modern",
       "For an inbox board pass `layout=\"board\"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List, and draw the switch as `SegmentedControl variant=\"tray\"` (a raised segment in a gray track in Modern)",
-      "`renderIcon` gets each task and returns a node: return `undefined` to keep the kind icon. Pass an icon that draws in `currentColor` (for a tabler icon `fill=\"currentColor\"` for a solid shape), so it takes the status color in Modern; do not pass a colored image there",
+      "`renderIcon` gets each task and returns a node: return `undefined` to keep the kind icon and `null` to show no icon at all (no tile in Default, no mark before the title in Modern); `BackgroundTasksPanel` takes the same prop and also puts the icon on the header of the detail. Pass an icon that draws in `currentColor` (for a tabler icon `fill=\"currentColor\"` for a solid shape), so it takes the status color in Modern; do not pass a colored image there",
       "The Modern card reads `lastActivity`, or `description` when there is none, in two lines and cuts the rest; write a sentence there, not a log line, and put the counters in `toolUses` and `children`",
       "For the popover under `TaskStatusPill` pass `layout=\"rows\"` and `announceChanges={false}` (the pill already announces); the ids in `attentionIds` are the tasks you count in the pill's `needsYou`, and their Open button calls `onSelect`, so set it",
       "`rows` show no menu: Remove is not offered there; translate the chip and the button with `labels.needsYou` and `labels.openTask` (`TaskListLabels`)",
@@ -387,6 +395,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "TaskList",
+      description:
+        "Board, Default (defect fix): lanes now need 300px before they sit side by side, so a 760px board shows two lanes and the third under them instead of three lanes that cut titles to a few letters (`Migrate us…`); Modern keeps 220px. Modern board: the star before a lane header is no longer read aloud, and a look switches it with `--ae-task-list-lane-mark-display` (`inline-block` or `none`) instead of `--ae-task-list-lane-mark`, whose quoted value no look could pass. `renderIcon` returning `null` shows no icon instead of an empty gray tile. Docs: the breadcrumb of the main example stays on one line at 360",
+    },
+    {
+      name: "BackgroundTasksPanel",
+      description:
+        "New optional prop `renderIcon`, passed to its `TaskList` and to the header of the detail (`TaskDetail` `icon`). Default is unchanged without it",
+    },
     {
       name: "TaskList",
       description:
@@ -432,8 +450,14 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "task-list": "clamp(736px, calc((640px - 100vw) * 100), 900px)",
-  "TaskList/board": "clamp(736px, calc((640px - 100vw) * 100), 900px)",
+  "task-list": {
+    default: "clamp(520px, calc((640px - 100vw) * 100), 560px)",
+    modern: "clamp(736px, calc((640px - 100vw) * 100), 900px)",
+  },
+  "TaskList/board": {
+    default: "clamp(520px, calc((640px - 100vw) * 100), 560px)",
+    modern: "clamp(736px, calc((640px - 100vw) * 100), 900px)",
+  },
   "TaskList/rows": "400px",
   "TaskList/basic": "800px",
   "TaskList/team": "1000px",

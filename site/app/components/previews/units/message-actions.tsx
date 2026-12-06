@@ -307,7 +307,7 @@ function AnswerCard() {
             Sonnet 5.5
           </Text>
         </Group>
-        <Text size="sm" mt={4} c="var(--ae-fg-muted)">
+        <Text size="sm" mt={4}>
           {CARD_ANSWER}
         </Text>
         <Divider my="xs" mx="calc(var(--mantine-spacing-sm) * -1)" />

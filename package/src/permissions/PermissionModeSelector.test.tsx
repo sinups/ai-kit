@@ -107,6 +107,16 @@ describe('permissions/PermissionModeSelector', () => {
       />
     );
     expect(screen.getByText(/isolated environment/)).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup').closest('[data-variant="pills"]')).toHaveAttribute(
+      'data-danger'
+    );
+  });
+
+  it('marks the pills as dangerous only while a dangerous mode is selected', () => {
+    render(<PermissionModeSelector variant="pills" value="plan" onChange={jest.fn()} />);
+    expect(screen.getByRole('radiogroup').closest('[data-variant="pills"]')).not.toHaveAttribute(
+      'data-danger'
+    );
   });
 
   it('names the select by a hidden label', () => {

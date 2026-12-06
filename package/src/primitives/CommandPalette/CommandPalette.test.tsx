@@ -59,6 +59,23 @@ describe('primitives/CommandPalette', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('never scrolls the page to the highlighted row, only its own list', async () => {
+    const scrollIntoView = jest.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(
+      <CommandPalette
+        opened
+        onClose={() => {}}
+        commands={commands(() => {})}
+        modalProps={{ withinPortal: false, trapFocus: false }}
+      />
+    );
+    const input = await screen.findByRole('combobox', { name: 'Search commands' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(screen.getAllByRole('option')[2]).toHaveAttribute('aria-selected', 'true');
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it('renders the footer under the results only when it is given', async () => {
     const { unmount } = render(
       <CommandPalette opened onClose={() => {}} commands={commands(() => {})} />

@@ -54,25 +54,20 @@ export const NEW_FLEET_COMPONENT_TOKENS = {
   'agent-fleet-dim-name-color': {
     component: 'AgentFleet',
     kind: 'color',
-    description: 'Name and cost color of lead agents that are not open while one is',
-  },
-  'agent-fleet-dim-card-opacity': {
-    component: 'AgentFleet',
-    kind: 'number',
     description:
-      'Opacity of the whole card of a lead agent that is not open while another one is; hover and keyboard focus bring it back to full strength. `1` in Default, `0.5` in Modern',
+      'Name and cost color of lead agents that are not open while one is; keep it a text color that reads at 4.5:1 such as `var(--ae-fg-muted)`',
   },
   'agent-fleet-dim-opacity': {
     component: 'AgentFleet',
     kind: 'number',
     description:
-      'Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength. Modern dims the whole card with `agent-fleet-dim-card-opacity` instead and keeps this at `1`',
+      'Opacity of the tile, status sign and ring of lead agents that are not open while one is; the text keeps its color, so it stays at 4.5:1. `1` in Default, `0.6` in Modern',
   },
   'agent-fleet-inactive-opacity': {
     component: 'AgentFleet',
     kind: 'number',
     description:
-      'Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset',
+      'Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset. It replaces the dim of a card that is not open, it does not multiply with it',
   },
   'agent-fleet-foot-font-size': {
     component: 'AgentFleet',

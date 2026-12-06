@@ -284,6 +284,7 @@ const facts: Record<string, { latency: string; price: string }> = {
 - Names and descriptions are cut with an ellipsis in the list and on the button, and the full text is in `title`; the button shrinks inside a crowded toolbar instead of wrapping
 - The list scrolls after about seven rows
 - On a touch screen the button and every row are at least 40 px high and the key hints in the footer are hidden; below 340 px the tile in a row is hidden
+- Inside `InputBar` in the Modern look, below 36em, the button shows only the tile and the chevron (`--ae-model-picker-trigger-text-display: none`); the name stays in the accessible label
 - In the Modern look the button is 28 px high with a letter tile and 13 px text, the selected row shows a blue check next to the name and blue bars. The Default look keeps the gray check at the end of the row and has no letter tile; a model with `icon` shows it in both looks
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 

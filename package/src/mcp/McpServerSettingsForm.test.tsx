@@ -28,17 +28,22 @@ const SECTIONS: McpServerSettings['sections'] = [
   },
 ];
 
-function Host({ onSave }: { onSave: (values: McpServerSettingValues) => void | Promise<void> }) {
-  const [values, setValues] = useState<McpServerSettingValues>({
-    apiKey: 'sk-live-1',
-    site: 'lumen-studio.com',
-    sync: false,
-  });
+function Host({
+  onSave,
+  sections = SECTIONS,
+  initial = { apiKey: 'sk-live-1', site: 'lumen-studio.com', sync: false },
+}: {
+  onSave: (values: McpServerSettingValues) => void | Promise<void>;
+  sections?: McpServerSettings['sections'];
+  initial?: McpServerSettingValues;
+}) {
+  const [values, setValues] = useState<McpServerSettingValues>(initial);
   return (
     <McpServerDetail
       server={GIT_SERVER}
+      settingsDividerInset="md"
       settings={{
-        sections: SECTIONS,
+        sections,
         values,
         onSave: async (next) => {
           await onSave(next);
@@ -122,5 +127,47 @@ describe('mcp/McpServerDetail settings', () => {
     await waitFor(() => expect(site).toHaveValue('lumen-studio.com'));
     expect(screen.queryByText('Shop rejected the key')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
+  it('keeps a stored secret when its field stays empty', async () => {
+    const onSave = jest.fn();
+    const stored: McpServerSettings['sections'] = [
+      {
+        id: 'key',
+        fields: [{ id: 'apiKey', type: 'secret', label: 'API key', required: true, stored: true }],
+      },
+      SECTIONS[2],
+    ];
+    render(<Host onSave={onSave} sections={stored} initial={{ apiKey: '', sync: false }} />);
+    expect(screen.getByLabelText(/API key/, { selector: 'input' })).toHaveAttribute(
+      'placeholder',
+      'Saved. Paste a new one to replace it'
+    );
+    await userEvent.click(screen.getByRole('switch', { name: 'Sync orders' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith({ apiKey: '', sync: true });
+    expect(screen.queryByText('Required')).not.toBeInTheDocument();
+  });
+
+  it('keeps http:// typed for a local server and shows it instead of the prefix', async () => {
+    const onSave = jest.fn();
+    render(<Host onSave={onSave} />);
+    const site = screen.getByRole('textbox', { name: 'Site address' });
+    expect(screen.getByText('https://')).toBeInTheDocument();
+    await userEvent.clear(site);
+    await userEvent.paste('http://localhost:3000/mcp');
+    expect(site).toHaveValue('http://localhost:3000/mcp');
+    expect(screen.queryByText('https://')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ site: 'http://localhost:3000/mcp' })
+    );
+  });
+
+  it('lets the dividers reach past the card padding given in settingsDividerInset', () => {
+    const { container } = render(<Host onSave={jest.fn()} />);
+    expect(container.querySelector('form')).toHaveStyle({
+      '--ae-mcp-server-detail-settings-divider-inset': 'calc(var(--mantine-spacing-md) * -1)',
+    });
   });
 });

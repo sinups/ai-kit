@@ -33,7 +33,7 @@
   { "theirs": "ai-answer", "ours": "source-list", "fit": "same", "oursExample": 0 },
   { "theirs": "agent-monitor", "ours": "task-detail", "fit": "same", "oursExample": 0 },
   { "theirs": "agent-plan", "ours": "plan-approval", "fit": "same", "oursExample": "Review a plan" },
-  { "theirs": "agent-plan", "ours": "plan-tool", "fit": "same", "oursExample": "In progress", "oursClick": "Expand plan" },
+  { "theirs": "agent-plan", "ours": "plan-tool", "fit": "same", "oursExample": "In progress" },
   { "theirs": "agent-inbox", "ours": "background-tasks-panel", "fit": "partial", "oursExample": 0, "theirsClick": "List", "note": "Their List view against our list pane; the board is TaskList layout=board, the detail pane has no counterpart" },
   { "theirs": "agent-inbox", "ours": "task-list", "fit": "same", "oursExample": "Tasks" },
   { "theirs": "agent-trail", "ours": "todo-tool", "fit": "partial", "oursExample": "Run trail: agent, icons, durations, sub-steps and approval" },

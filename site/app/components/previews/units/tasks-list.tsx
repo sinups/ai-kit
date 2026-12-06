@@ -182,11 +182,13 @@ function BoardDemo() {
   return (
     <Stack w="100%" maw={layout === "board" ? 760 : 520} mx="auto" px="md" pt="xl" pb="md" gap="sm">
       <Group justify="space-between" wrap="nowrap" gap="sm">
-        <Breadcrumbs separator="/">
+        <Breadcrumbs separator="/" miw={0} styles={{ root: { flexWrap: "nowrap" } }}>
           <Anchor href="#" c="dimmed" size="sm" onClick={(event) => event.preventDefault()}>
             Agents
           </Anchor>
-          <Text size="sm">Agent inbox</Text>
+          <Text size="sm" truncate="end">
+            Agent inbox
+          </Text>
         </Breadcrumbs>
         <SegmentedControl
           size="xs"

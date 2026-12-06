@@ -108,7 +108,8 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
   'task-list-lane-min-width': {
     component: 'TaskList',
     kind: 'length',
-    description: 'Narrowest lane of the board layout before the lanes wrap under each other',
+    description:
+      'Narrowest lane of the board layout before the lanes wrap under each other: 300px in Default, where a row keeps its tile, time and menu on the title line, 220px in Modern',
   },
   'task-list-lane-label-justify': {
     component: 'TaskList',
@@ -116,11 +117,11 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
     description:
       'Alignment of the group header inside a lane of the board layout, `center` centres it',
   },
-  'task-list-lane-mark': {
+  'task-list-lane-mark-display': {
     component: 'TaskList',
     kind: 'other',
     description:
-      "Text drawn before the header of a lane of the board layout, a CSS string such as `'\\2726'` for a four-pointed star; `none` draws nothing",
+      'Whether a four-pointed star is drawn before the header of a lane of the board layout: `inline-block` draws it, `none` hides it; screen readers skip it',
   },
   'task-list-lane-mark-color': {
     component: 'TaskList',
@@ -131,7 +132,7 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
     component: 'TaskList',
     kind: 'other',
     description:
-      'Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark`',
+      'Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark-display`',
   },
   'task-list-title-font-weight': {
     component: 'TaskList',

@@ -65,6 +65,11 @@ function LiveSteps() {
   );
 }
 
+function RunningSteps() {
+  const [startedAt] = useState(() => Date.now() - 4000);
+  return <PlanTool part={planPart({ plan: { ...RELEASE_PLAN, steps: stepsAt(2, startedAt) } })} />;
+}
+
 function PlanToolMain() {
   return (
     <Column wide>
@@ -190,6 +195,14 @@ export function renderPlanPreview(previewId: string): ReactNode | undefined {
               },
             })}
           />
+        </Column>
+      );
+    case "PlanTool/running":
+      return (
+        <Column wide>
+          <ClientOnly>
+            <RunningSteps />
+          </ClientOnly>
         </Column>
       );
     case "PlanApproval/steps":

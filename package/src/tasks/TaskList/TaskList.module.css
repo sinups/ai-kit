@@ -38,7 +38,7 @@
   display: grid;
   grid-template-columns: repeat(
     auto-fit,
-    minmax(min(100%, var(--ae-task-list-lane-min-width, rem(220px))), 1fr)
+    minmax(min(100%, var(--ae-task-list-lane-min-width, rem(300px))), 1fr)
   );
   align-items: start;
 }
@@ -47,7 +47,8 @@
   justify-content: var(--ae-task-list-lane-label-justify, flex-start);
 
   &::before {
-    content: var(--ae-task-list-lane-mark, none);
+    content: '\2726' / '';
+    display: var(--ae-task-list-lane-mark-display, none);
     margin-inline-end: var(--ae-task-list-lane-edge-margin, 0);
     color: var(--ae-task-list-lane-mark-color, var(--ae-accent));
     font-size: var(--ae-font-size-xs);
@@ -421,8 +422,9 @@
   --ae-task-list-group-count-display: inline-grid;
   --ae-task-list-group-count-bg: alpha(var(--ae-fg), 0.06);
   --ae-task-list-group-count-color: var(--ae-fg-muted);
+  --ae-task-list-lane-min-width: rem(220px);
   --ae-task-list-lane-label-justify: center;
-  --ae-task-list-lane-mark: '\2726';
+  --ae-task-list-lane-mark-display: inline-block;
   --ae-task-list-lane-mark-color: alpha(var(--ae-accent), 0.6);
   --ae-task-list-lane-edge-margin: auto;
   --ae-task-list-title-font-weight: 500;

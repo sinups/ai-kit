@@ -201,9 +201,16 @@ function AgentAutonomyPreview() {
 
 const DIAL_LABELS = {
   modes: {
-    default: { label: "Always ask" },
-    acceptEdits: { label: "If risky" },
-    bypass: { label: "Full auto", dangerous: false },
+    default: { label: "Always ask", description: "Asks before each tool that no rule allows." },
+    acceptEdits: {
+      label: "If risky",
+      description: "Edits files on its own and asks before commands and other tools.",
+    },
+    bypass: {
+      label: "Full auto",
+      description: "Runs every tool without asking. Deny rules still apply.",
+      dangerous: false,
+    },
   },
 };
 

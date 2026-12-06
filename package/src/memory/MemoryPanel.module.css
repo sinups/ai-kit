@@ -21,13 +21,24 @@
   min-height: 0;
 }
 
-.factsScroll {
+.factsList {
   flex: 1;
   min-height: 0;
+  padding-block-start: var(--mantine-spacing-sm);
 }
 
-.factsList {
-  padding: var(--mantine-spacing-sm);
+.factsList > [data-part='toolbar'] {
+  flex-shrink: 0;
+  padding-inline: var(--mantine-spacing-sm);
+}
+
+.factsList > :not([data-part]) {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .factText {
@@ -35,7 +46,7 @@
 }
 
 .fact[data-paused] .factText {
-  opacity: var(--ae-memory-panel-fact-paused-opacity, 0.55);
+  color: var(--ae-memory-panel-fact-paused-color, var(--ae-fg-muted));
 }
 
 .pausedBadge {
@@ -76,6 +87,26 @@
 .factFilters {
   flex-shrink: 0;
   padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm) 0;
+}
+
+.factFiltersViewport {
+  &[data-more-end] {
+    mask-image: linear-gradient(to right, black calc(100% - rem(24px)), transparent);
+  }
+
+  &[data-more-start] {
+    mask-image: linear-gradient(to right, transparent, black rem(24px));
+  }
+
+  &[data-more-start][data-more-end] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black rem(24px),
+      black calc(100% - rem(24px)),
+      transparent
+    );
+  }
 }
 
 .factFilterLabel {

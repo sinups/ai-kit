@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -68,7 +68,7 @@ export interface MemoryFactListProps {
   onAdd?: (text: string) => void | Promise<void>;
   onEdit?: (fact: MemoryFact, text: string) => void | Promise<void>;
   onForget?: (fact: MemoryFact) => void | Promise<void>;
-  onRestore?: (fact: MemoryFact) => void | Promise<void>;
+  onRestore?: (fact: MemoryFact, index: number) => void | Promise<void>;
   onPause?: (fact: MemoryFact, paused: boolean) => void | Promise<void>;
   now: number;
   locale: string;
@@ -78,6 +78,8 @@ export interface MemoryFactListProps {
 }
 
 type Draft = { mode: 'add' } | { mode: 'edit'; fact: MemoryFact };
+
+type Forgotten = { fact: MemoryFact; index: number };
 
 const ALL = '\u0000all';
 
@@ -101,9 +103,12 @@ export function MemoryFactList({
   const [category, setCategory] = useState(ALL);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [text, setText] = useState('');
-  const [forgotten, setForgotten] = useState<MemoryFact | null>(null);
+  const [forgotten, setForgotten] = useState<Forgotten | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const [filterEdges, setFilterEdges] = useState({ start: false, end: false });
   const action = usePendingActions(labels.failed);
   const categories = getMemoryFactCategories(facts, labels.otherCategory);
   const categoryOf = (fact: MemoryFact) => fact.category || labels.otherCategory;
@@ -118,6 +123,33 @@ export function MemoryFactList({
     }
   }, [draft]);
 
+  const measureFilters = useCallback(() => {
+    const viewport = filtersRef.current;
+    if (!viewport) {
+      return;
+    }
+    const start = viewport.scrollLeft > 1;
+    const end = viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1;
+    setFilterEdges((current) =>
+      current.start === start && current.end === end ? current : { start, end }
+    );
+  }, []);
+
+  const withFilters = categories.length > 1;
+  useEffect(() => {
+    const viewport = filtersRef.current;
+    if (!withFilters || !viewport || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(measureFilters);
+    observer.observe(viewport);
+    if (viewport.firstElementChild) {
+      observer.observe(viewport.firstElementChild);
+    }
+    measureFilters();
+    return () => observer.disconnect();
+  }, [withFilters, measureFilters]);
+
   if (draft?.mode === 'edit' && !facts.some((fact) => fact.id === draft.fact.id)) {
     setDraft(null);
   }
@@ -129,11 +161,23 @@ export function MemoryFactList({
     action.clearError();
   };
 
+  const rowOf = (id: string) =>
+    rootRef.current
+      ?.querySelector(`[data-fact-id="${CSS.escape(id)}"]`)
+      ?.closest<HTMLElement>('[role="option"]') ?? null;
+
   const closeEditor = () => {
+    const editedId = draft?.mode === 'edit' ? draft.fact.id : null;
     setDraft(null);
     setText('');
     action.clearError();
-    requestAnimationFrame(() => addRef.current?.focus());
+    requestAnimationFrame(() => {
+      const target =
+        (editedId ? rowOf(editedId) : null) ??
+        addRef.current ??
+        rootRef.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]');
+      target?.focus();
+    });
   };
 
   const submit = async () => {
@@ -160,9 +204,10 @@ export function MemoryFactList({
     if (draft?.mode === 'edit' && draft.fact.id === fact.id) {
       setDraft(null);
     }
+    const index = facts.findIndex((item) => item.id === fact.id);
     const ok = await action.tryRun(`forget:${fact.id}`, () => onForget(fact));
     if (ok) {
-      setForgotten(onRestore ? fact : null);
+      setForgotten(onRestore ? { fact, index: Math.max(index, 0) } : null);
     }
   };
 
@@ -170,8 +215,8 @@ export function MemoryFactList({
     if (!forgotten || !onRestore) {
       return;
     }
-    const fact = forgotten;
-    const ok = await action.tryRun('restore', () => onRestore(fact));
+    const { fact, index } = forgotten;
+    const ok = await action.tryRun('restore', () => onRestore(fact, index));
     if (ok) {
       setForgotten(null);
     }
@@ -256,9 +301,22 @@ export function MemoryFactList({
   );
 
   return (
-    <Stack gap={0} className={cx(classes.facts, className)} style={style}>
-      {categories.length > 1 && (
-        <ScrollArea type="never" scrollbars="x" className={classes.factFilters}>
+    <Stack ref={rootRef} gap={0} className={cx(classes.facts, className)} style={style}>
+      {withFilters && (
+        <ScrollArea
+          type="never"
+          scrollbars="x"
+          className={classes.factFilters}
+          classNames={{ viewport: classes.factFiltersViewport }}
+          viewportRef={filtersRef}
+          viewportProps={
+            {
+              'data-more-start': filterEdges.start || undefined,
+              'data-more-end': filterEdges.end || undefined,
+            } as React.ComponentProps<'div'>
+          }
+          onScrollPositionChange={measureFilters}
+        >
           <SegmentedControl
             size="xs"
             aria-label={labels.filter}
@@ -282,57 +340,55 @@ export function MemoryFactList({
           />
         </ScrollArea>
       )}
-      <ScrollArea className={classes.factsScroll} type="auto" offsetScrollbars="y">
-        <EntityList<MemoryFact>
-          className={classes.factsList}
-          items={shown}
-          getId={(fact) => fact.id}
-          loading={loading}
-          error={error}
-          onRetry={onRetry}
-          labels={{ retry: labels.retry, noResults: labels.noResults, filter: labels.filter }}
-          ariaLabel={labels.list}
-          onSelect={onEdit ? (fact) => openEditor({ mode: 'edit', fact }) : undefined}
-          selectedId={draft?.mode === 'edit' ? draft.fact.id : null}
-          search={
-            facts.length > 0
-              ? {
-                  value: query,
-                  onChange: setQuery,
-                  placeholder: labels.search,
-                  filter: matchesMemoryFactQuery,
-                }
-              : undefined
-          }
-          groupBy={categories.length > 0 ? categoryOf : undefined}
-          groupOrder={categories}
-          empty={{
-            title: labels.emptyTitle,
-            description: labels.emptyDescription,
-            icon: <IconBrain />,
-          }}
-          renderItem={(fact, { selected }) => (
-            <EntityListItem
-              className={classes.fact}
-              rowProps={{ 'data-paused': fact.paused || undefined }}
-              title={<span className={classes.factText}>{fact.text}</span>}
-              titleLines={3}
-              description={formatMemoryFactMeta(fact, now, locale) || undefined}
-              descriptionLines={1}
-              badges={
-                fact.paused ? (
-                  <Badge size="xs" variant="light" color="yellow" className={classes.pausedBadge}>
-                    {labels.paused}
-                  </Badge>
-                ) : undefined
+      <EntityList<MemoryFact>
+        className={classes.factsList}
+        items={shown}
+        getId={(fact) => fact.id}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        labels={{ retry: labels.retry, noResults: labels.noResults, filter: labels.filter }}
+        ariaLabel={labels.list}
+        onSelect={onEdit ? (fact) => openEditor({ mode: 'edit', fact }) : undefined}
+        selectedId={draft?.mode === 'edit' ? draft.fact.id : null}
+        search={
+          facts.length > 0
+            ? {
+                value: query,
+                onChange: setQuery,
+                placeholder: labels.search,
+                filter: matchesMemoryFactQuery,
               }
-              actions={actionsFor(fact)}
-              labels={{ actions: `${labels.actions}: ${fact.text}` }}
-              selected={selected}
-            />
-          )}
-        />
-      </ScrollArea>
+            : undefined
+        }
+        groupBy={categories.length > 0 && activeCategory === ALL ? categoryOf : undefined}
+        groupOrder={categories}
+        empty={{
+          title: labels.emptyTitle,
+          description: labels.emptyDescription,
+          icon: <IconBrain />,
+        }}
+        renderItem={(fact, { selected }) => (
+          <EntityListItem
+            className={classes.fact}
+            rowProps={{ 'data-paused': fact.paused || undefined, 'data-fact-id': fact.id }}
+            title={<span className={classes.factText}>{fact.text}</span>}
+            titleLines={3}
+            description={formatMemoryFactMeta(fact, now, locale) || undefined}
+            descriptionLines={1}
+            badges={
+              fact.paused ? (
+                <Badge size="xs" variant="light" color="yellow" className={classes.pausedBadge}>
+                  {labels.paused}
+                </Badge>
+              ) : undefined
+            }
+            actions={actionsFor(fact)}
+            labels={{ actions: `${labels.actions}: ${fact.text}` }}
+            selected={selected}
+          />
+        )}
+      />
       {action.error && (
         <Alert
           color="red"
@@ -364,7 +420,7 @@ export function MemoryFactList({
         {forgotten && (
           <Group gap="xs" wrap="nowrap" className={classes.factUndo}>
             <Text size="xs" c="dimmed" truncate="end" className={classes.factUndoText}>
-              {fillTemplate(labels.forgot, { text: forgotten.text })}
+              {fillTemplate(labels.forgot, { text: forgotten.fact.text })}
             </Text>
             <Button
               size="xs"

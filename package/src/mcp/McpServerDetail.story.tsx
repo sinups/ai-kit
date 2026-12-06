@@ -291,8 +291,9 @@ const SHOP_SETTINGS: McpServerSettings['sections'] = [
         id: 'apiKey',
         type: 'secret',
         label: 'API key',
-        placeholder: 'Paste a new API key',
+        placeholder: 'Paste an API key',
         required: true,
+        stored: true,
       },
     ],
   },
@@ -349,7 +350,7 @@ const SHOP_SERVER: McpServer = {
 
 function SettingsCard() {
   const [values, setValues] = React.useState<McpServerSettingValues>({
-    apiKey: 'sk_live_51HxQ',
+    apiKey: '',
     site: 'lumen-studio.com',
     timeZone: 'Europe/Berlin',
     syncOrders: true,
@@ -365,14 +366,10 @@ function SettingsCard() {
           values,
           onSave: async (next) => {
             await wait(600);
-            setValues(next);
+            setValues({ ...next, apiKey: '' });
           },
         }}
-        style={
-          {
-            '--ae-mcp-server-detail-settings-divider-inset': 'calc(var(--mantine-spacing-md) * -1)',
-          } as React.CSSProperties
-        }
+        settingsDividerInset="md"
       />
     </Paper>
   );

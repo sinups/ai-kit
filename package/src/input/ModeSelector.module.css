@@ -73,6 +73,10 @@
   font-weight: 500;
 }
 
+.trigger:not([data-static]):has(.triggerIcon) .label {
+  display: var(--ae-model-picker-trigger-text-display, block);
+}
+
 .chevron {
   flex: none;
   width: var(--ae-model-picker-chevron-size, rem(12px));

@@ -172,7 +172,10 @@ interface McpServerSettingFieldBase {
 export interface McpServerSecretSettingField extends McpServerSettingFieldBase {
   /** Masked input with a show and hide button, for API keys and tokens; the value is saved as typed */
   type: 'secret';
+  /** Placeholder while no secret is stored; a stored secret shows `labels.settingsSecretStored` instead */
   placeholder?: string;
+  /** A secret is already saved on your side: pass `''` as its value, the field says so, and an empty value passes `required` and reaches `onSave` as `''`, meaning keep the stored one */
+  stored?: boolean;
 }
 
 export interface McpServerTextSettingField extends McpServerSettingFieldBase {
@@ -182,7 +185,7 @@ export interface McpServerTextSettingField extends McpServerSettingFieldBase {
 }
 
 export interface McpServerUrlSettingField extends McpServerSettingFieldBase {
-  /** Address input with a fixed scheme in front and a check mark once the address is valid; the value is saved without the scheme */
+  /** Address input with a fixed scheme in front and a check mark once the address is valid; the value is saved without `prefix`, and an address typed with another `http://` or `https://` scheme keeps it, for example `http://localhost:3000/mcp` */
   type: 'url';
   placeholder?: string;
   /** Scheme shown in front of the input, `https://` by default */

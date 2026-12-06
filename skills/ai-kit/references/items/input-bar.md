@@ -527,6 +527,7 @@ const completions: CompletionSource[] = [
 - The text grows from one to five rows and then scrolls; in the Modern look it starts at two rows and scrolls after four
 - Modern sizes, like the affectUI chat composer: 15px text on 24px lines (`--ae-input-text-font-size`, `--ae-input-text-line-height`), 16px around the text, 32px attach and send buttons and 15px pickers in the toolbar; a folded `collapsible` line keeps 20px lines (`--ae-input-collapsed-line-height`). For a centered start screen 680px is the width of their composer
 - On touch screens the toolbar stays one row: the attach and send buttons keep their size and answer in a 40 px area around them, pickers shrink and cut their labels before anything wraps
+- Below 36em in the Modern look the pickers in the toolbar show only their picture and the chevron – the model tile, the mode icon – and the name stays in the accessible label; a mode without an icon keeps its name
 - The queue grows to four messages and then scrolls inside its tray
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 

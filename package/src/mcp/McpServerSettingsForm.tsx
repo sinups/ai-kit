@@ -4,7 +4,9 @@ import {
   Box,
   Button,
   Divider,
+  getSpacing,
   Group,
+  type MantineSpacing,
   PasswordInput,
   Select,
   Stack,
@@ -19,6 +21,7 @@ import {
   DEFAULT_MCP_URL_PREFIX,
   getChangedMcpSettings,
   getMcpSettingValue,
+  getMcpUrlScheme,
   isValidMcpUrl,
   normalizeMcpSettings,
   stripMcpUrlPrefix,
@@ -42,6 +45,7 @@ export interface McpServerSettingsFormLabels {
   saveFailed: string;
   showSecret: string;
   hideSecret: string;
+  secretStored: string;
 }
 
 function SecretInput({
@@ -62,7 +66,7 @@ function SecretInput({
     <PasswordInput
       label={field.label}
       description={field.description}
-      placeholder={field.placeholder}
+      placeholder={field.stored ? labels.secretStored : field.placeholder}
       required={field.required}
       disabled={field.disabled}
       error={error}
@@ -94,6 +98,7 @@ function UrlInput({
 }) {
   const { ref, width } = useElementSize<HTMLSpanElement>();
   const valid = value.trim() !== '' && isValidMcpUrl(value, prefix);
+  const ownScheme = getMcpUrlScheme(value) !== null;
   return (
     <TextInput
       {...props}
@@ -103,16 +108,22 @@ function UrlInput({
       spellCheck={false}
       value={value}
       leftSection={
-        <Text ref={ref} span size="sm" className={classes.urlPrefix} aria-hidden>
-          {prefix}
-        </Text>
+        ownScheme ? undefined : (
+          <Text ref={ref} span size="sm" className={classes.urlPrefix} aria-hidden>
+            {prefix}
+          </Text>
+        )
       }
-      leftSectionWidth={`calc(${width > 0 ? `${width}px` : `${prefix.length}ch`} + var(--input-padding))`}
+      leftSectionWidth={
+        ownScheme
+          ? undefined
+          : `calc(${width > 0 ? `${width}px` : `${prefix.length}ch`} + var(--input-padding))`
+      }
       leftSectionProps={{ className: classes.urlPrefixSection }}
       rightSection={
         valid ? <IconCheck size={16} className={classes.urlValid} aria-hidden /> : undefined
       }
-      onChange={(event) => onChange(stripMcpUrlPrefix(event.currentTarget.value))}
+      onChange={(event) => onChange(stripMcpUrlPrefix(event.currentTarget.value, prefix))}
     />
   );
 }
@@ -120,9 +131,11 @@ function UrlInput({
 export function McpServerSettingsForm({
   settings,
   labels,
+  dividerInset,
 }: {
   settings: McpServerSettings;
   labels: McpServerSettingsFormLabels;
+  dividerInset?: MantineSpacing;
 }) {
   const { sections, values, onSave } = settings;
   const [edits, setEdits] = useState<McpServerSettingValues>({});
@@ -260,6 +273,13 @@ export function McpServerSettingsForm({
       component="form"
       noValidate
       className={classes.settings}
+      style={
+        dividerInset === undefined
+          ? undefined
+          : ({
+              '--ae-mcp-server-detail-settings-divider-inset': `calc(${getSpacing(dividerInset)} * -1)`,
+            } as React.CSSProperties)
+      }
       onSubmit={(event: React.FormEvent) => {
         event.preventDefault();
         void save();

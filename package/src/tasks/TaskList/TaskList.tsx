@@ -8,7 +8,6 @@ import {
   Select,
   Stack,
   Text,
-  ThemeIcon,
   VisuallyHidden,
 } from '@mantine/core';
 import {
@@ -109,7 +108,7 @@ export interface TaskListProps {
   recentWindowMs?: number;
   /** Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default */
   announceChanges?: boolean;
-  /** Icon of a task instead of the icon of its kind, for example a sparkle for every agent; it takes the status color in front of the title in the Modern look and sits on the gray tile in Default; return `undefined` to keep the kind icon */
+  /** Icon of a task instead of the icon of its kind, for example a sparkle for every agent; it takes the status color in front of the title in the Modern look and sits on the gray tile in Default; return `undefined` to keep the kind icon, `null` to show no icon at all */
   renderIcon?: (task: BackgroundTask) => React.ReactNode;
   /** Overrides of the default English labels */
   labels?: Partial<BackgroundTaskLabels & TaskListLabels>;
@@ -414,6 +413,7 @@ export const TaskList = memo(function TaskList({
             const hasElapsed = toTimestamp(task.startedAt) !== undefined;
             const KindIcon = KIND_ICONS[task.kind] ?? IconTerminal2;
             const customIcon = renderIcon?.(task);
+            const withoutIcon = customIcon === null || customIcon === false;
             const progress = task.progress && (
               <Progress
                 w={56}
@@ -429,20 +429,14 @@ export const TaskList = memo(function TaskList({
                 selected={selected}
                 className={cx(classes.task, recent && classes.recent)}
                 rowProps={{ 'data-status': task.status }}
-                icon={
-                  customIcon === undefined ? (
-                    <TaskKindIcon kind={task.kind} />
-                  ) : (
-                    <ThemeIcon variant="light" color="gray" aria-hidden>
-                      {customIcon}
-                    </ThemeIcon>
-                  )
-                }
+                icon={withoutIcon ? undefined : <TaskKindIcon kind={task.kind} icon={customIcon} />}
                 title={
                   <Box component="span" title={task.title}>
-                    <Box component="span" className={classes.kind} data-part="kind" aria-hidden>
-                      {customIcon === undefined ? <KindIcon /> : customIcon}
-                    </Box>
+                    {!withoutIcon && (
+                      <Box component="span" className={classes.kind} data-part="kind" aria-hidden>
+                        {customIcon ?? <KindIcon />}
+                      </Box>
+                    )}
                     {task.title}
                   </Box>
                 }

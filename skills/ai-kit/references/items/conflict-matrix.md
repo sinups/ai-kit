@@ -75,10 +75,12 @@ Use ConflictMatrix when several coding agents work on their own branches of one 
 #### A run as it happens
 
 ```tsx
-// agents and files grow from the agents' events; Run again only restarts this demo
+const [resolutions, setResolutions] = useState<ConflictResolutions>({});
+const changedFiles: ConflictFile[] = trackedFiles.filter((file) => file.edits.length > 0);
+
 <ConflictMatrix
   agents={agents}
-  files={files.filter((file) => file.edits.length > 0)}
+  files={changedFiles}
   resolutions={resolutions}
   onResolve={(_path, _agentId, next) => setResolutions(next)}
   onMerge={merge}

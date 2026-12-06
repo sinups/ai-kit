@@ -27,10 +27,31 @@ const SECTIONS: McpServerSettingsSection[] = [
 ];
 
 describe('mcp/mcp-settings', () => {
-  it('strips any scheme from an address', () => {
+  it('strips only the prefix and keeps any other scheme the person typed', () => {
     expect(stripMcpUrlPrefix(' https://lumen-studio.com/shop ')).toBe('lumen-studio.com/shop');
+    expect(stripMcpUrlPrefix('HTTPS://lumen-studio.com')).toBe('lumen-studio.com');
     expect(stripMcpUrlPrefix('lumen-studio.com')).toBe('lumen-studio.com');
-    expect(stripMcpUrlPrefix('ftp://files.example.com')).toBe('files.example.com');
+    expect(stripMcpUrlPrefix('http://localhost:3000/mcp')).toBe('http://localhost:3000/mcp');
+    expect(stripMcpUrlPrefix('http://localhost:3000/mcp', 'http://')).toBe('localhost:3000/mcp');
+  });
+
+  it('accepts http and https addresses and rejects other schemes', () => {
+    expect(isValidMcpUrl('http://localhost:3000/mcp')).toBe(true);
+    expect(isValidMcpUrl('http://127.0.0.1:8080')).toBe(true);
+    expect(isValidMcpUrl('ftp://files.example.com')).toBe(false);
+    expect(isValidMcpUrl('wss://files.example.com', 'wss://')).toBe(true);
+  });
+
+  it('lets an empty stored secret pass required and reach onSave as an empty string', () => {
+    const stored: McpServerSettingsSection[] = [
+      {
+        id: 'key',
+        fields: [{ id: 'apiKey', type: 'secret', label: 'API key', required: true, stored: true }],
+      },
+    ];
+    expect(validateMcpSettings(stored, { apiKey: '' })).toEqual({});
+    expect(validateMcpSettings(stored, { apiKey: '  ' })).toEqual({ apiKey: 'required' });
+    expect(normalizeMcpSettings(stored, {})).toEqual({ apiKey: '' });
   });
 
   it('accepts host names with a dot or localhost and rejects the rest', () => {
@@ -68,6 +89,9 @@ describe('mcp/mcp-settings', () => {
     expect(getChangedMcpSettings(SECTIONS, saved, { ...saved, site: 'https://shop.dev' })).toEqual(
       []
     );
+    expect(getChangedMcpSettings(SECTIONS, saved, { ...saved, site: 'http://shop.dev' })).toEqual([
+      'site',
+    ]);
     expect(getChangedMcpSettings(SECTIONS, saved, { ...saved, sync: false, name: 'x' })).toEqual([
       'name',
       'sync',

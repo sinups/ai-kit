@@ -9,7 +9,6 @@ import {
   Tabs,
   Text,
   Textarea,
-  ThemeIcon,
 } from '@mantine/core';
 import { IconAlertCircle, IconPlayerStop, IconRefresh, IconSend } from '@tabler/icons-react';
 import { usePendingActions } from '../../hooks/use-pending-actions';
@@ -332,13 +331,7 @@ export const TaskDetail = memo(function TaskDetail({
   const tileSize = compact ? 'md' : 'lg';
   const kindTile = (
     <span className={classes.kind}>
-      {icon ? (
-        <ThemeIcon variant="light" color="gray" size={tileSize} aria-hidden>
-          {icon}
-        </ThemeIcon>
-      ) : (
-        <TaskKindIcon kind={task.kind} size={tileSize} />
-      )}
+      <TaskKindIcon kind={task.kind} size={tileSize} icon={icon} />
     </span>
   );
 

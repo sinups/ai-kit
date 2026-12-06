@@ -114,8 +114,8 @@ export interface MemoryPanelProps {
   onEditFact?: (fact: MemoryFact, text: string) => void | Promise<void>;
   /** Facts mode: adds Forget to the row menu; remove the fact from `facts` when it resolves */
   onForgetFact?: (fact: MemoryFact) => void | Promise<void>;
-  /** Facts mode: shows a "Forgot … Undo" strip after Forget; put the fact back into `facts` */
-  onRestoreFact?: (fact: MemoryFact) => void | Promise<void>;
+  /** Facts mode: shows a "Forgot … Undo" strip after Forget; put the fact back into `facts` at `index`, its position before Forget */
+  onRestoreFact?: (fact: MemoryFact, index: number) => void | Promise<void>;
   /** Facts mode: adds Pause and Resume to the row menu; set `paused` on the fact */
   onPauseFact?: (fact: MemoryFact, paused: boolean) => void | Promise<void>;
   /** Shows skeleton rows in the list */

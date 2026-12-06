@@ -666,6 +666,8 @@ export type {
 export {
   DEFAULT_MCP_URL_PREFIX,
   getChangedMcpSettings,
+  getMcpUrlScheme,
+  isKeptMcpSecret,
   normalizeMcpSettings,
   stripMcpUrlPrefix,
   validateMcpSettings,

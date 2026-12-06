@@ -219,10 +219,11 @@ export const FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: 'number',
     description: 'Font weight of the remembered sentence in facts mode',
   },
-  'memory-panel-fact-paused-opacity': {
+  'memory-panel-fact-paused-color': {
     component: 'MemoryPanel',
-    kind: 'number',
-    description: 'Opacity of the sentence of a paused fact in facts mode',
+    kind: 'color',
+    description:
+      'Text color of the sentence of a paused fact in facts mode; keep it at 4.5:1 or more against the panel',
   },
   'memory-panel-fact-add-height': {
     component: 'MemoryPanel',

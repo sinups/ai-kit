@@ -44,6 +44,18 @@ describe('tasks/TaskList', () => {
     ).toHaveLength(kindSlots.length - 1);
   });
 
+  it('shows no icon at all for a task whose renderIcon returns null', () => {
+    const tasks = createTaskFixtures(NOW);
+    render(
+      <TaskList tasks={tasks} renderIcon={(task) => (task.id === tasks[0].id ? null : undefined)} />
+    );
+    const [first, second] = screen.getAllByRole('option');
+    expect(first.querySelector('[data-part="kind"]')).toBeNull();
+    expect(first.querySelector('.mantine-ThemeIcon-root')).toBeNull();
+    expect(second.querySelector('[data-part="kind"]')).not.toBeNull();
+    expect(second.querySelector('.mantine-ThemeIcon-root')).not.toBeNull();
+  });
+
   it('lays out as a list by default', () => {
     const { container } = render(<TaskList tasks={createTaskFixtures(NOW)} />);
     expect(container.querySelector('[data-layout="list"]')).not.toBeNull();

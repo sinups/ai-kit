@@ -103,9 +103,16 @@ export function Example() {
   label="Autonomy"
   labels={{
     modes: {
-      default: { label: "Always ask" },
-      acceptEdits: { label: "If risky" },
-      bypass: { label: "Full auto", dangerous: false },
+      default: { label: "Always ask", description: "Asks before each tool that no rule allows." },
+      acceptEdits: {
+        label: "If risky",
+        description: "Edits files on its own and asks before commands and other tools.",
+      },
+      bypass: {
+        label: "Full auto",
+        description: "Runs every tool without asking. Deny rules still apply.",
+        dangerous: false,
+      },
     },
   }}
 />`,
@@ -230,7 +237,7 @@ export const guides: UnitGuides = {
       "The segmented control and the pills are one radio group labelled by `label` through `aria-labelledby`; with `withLabel={false}` the label stays in the page for screen readers only",
       "The select uses the label as its name, visible or hidden",
       "The description of the selected mode is an `aria-live=\"polite\"` region, so a change is announced, also when `withDescription={false}` hides it",
-      "A dangerous mode adds a warning `Alert` in words, not only a red control",
+      "A dangerous mode adds a warning `Alert` in words, not only a red control; in `pills` the selected pill turns light red with red text",
       "In forced colors the selected pill keeps an outline from the system highlight color",
     ],
     keyboard: [
@@ -256,7 +263,8 @@ export const guides: UnitGuides = {
       "While `auto` measures its width on the first render the control is hidden for one frame; pass `variant` when the width is known",
       "`variant=\"pills\"` is never picked by `auto`; use it with two or three short labels. Map your autonomy levels onto modes through `modes` and `labels.modes` (for example Always ask → `default`, If risky → `acceptEdits`, Full auto → `bypass`) and set `dangerous: false` on a mode when your card explains the risk itself",
       "For a dial without a visible field label pass `withLabel={false}` and a meaningful `label` (`Autonomy`): it still names the radio group",
-      "`withDescription={false}` only hides the line; put your own explanation next to the control if people need it",
+      "`withDescription={false}` only hides the line: the description is still announced when the mode changes. When you rename a mode in `labels.modes`, also pass its `description` in your words, or a screen reader hears the built-in text of the mode (\"Skip all permission prompts…\" for a Full auto pill)",
+      "A `dangerous` mode keeps its color in every variant: a red segment in `segmented`, a light red raised pill with a red edge and red text in `pills`, plus the warning in words. `dangerous: false` turns off both",
     ],
   },
   HookWizard: {
@@ -297,7 +305,7 @@ export const changelog: UnitChangelog = {
     {
       name: "PermissionModeSelector",
       description:
-        "Modern look: the description of the selected mode has a 16px line height, and the segments sit in a grey tray with the selected one raised in white (the kit `tray` segmented variant, no change in Default). New optional prop `breakpoint` – the width from which `variant=\"auto\"` shows the segments, 440 by default. New `variant=\"pills\"`: separate grey pills with the selected one raised, like the affectUI autonomy dial; new optional props `withLabel` and `withDescription` (both `true` by default). Default and the other variants are unchanged",
+        "Modern look: the description of the selected mode has a 16px line height, and the segments sit in a grey tray with the selected one raised in white (the kit `tray` segmented variant, no change in Default). New optional prop `breakpoint` – the width from which `variant=\"auto\"` shows the segments, 440 by default. New `variant=\"pills\"`: separate grey pills with the selected one raised, like the affectUI autonomy dial; new optional props `withLabel` and `withDescription` (both `true` by default). In `pills` a selected `dangerous` mode shows a light red pill with a red edge and red text (before, the raised pill covered the red and the mode looked like the others); new token `permission-mode-pill-danger-bg`. Default and the other variants are unchanged",
     },
   ],
   components: [

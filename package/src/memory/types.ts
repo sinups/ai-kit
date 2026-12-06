@@ -26,6 +26,6 @@ export interface MemoryFact {
   createdAt?: string;
   /** Group heading and filter tab, for example `Preferences`; facts without one go under `labels.otherCategory` when others have one */
   category?: string;
-  /** The agent keeps the fact but does not use it; the row fades and shows a Paused badge */
+  /** The agent keeps the fact but does not use it; the sentence takes the muted text color and the row shows a Paused badge */
   paused?: boolean;
 }

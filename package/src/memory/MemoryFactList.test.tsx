@@ -32,23 +32,37 @@ const FACTS: MemoryFact[] = [
   },
 ];
 
-function Host({ onAdd, onEdit }: { onAdd?: jest.Mock; onEdit?: jest.Mock }) {
+function Host({
+  onAdd,
+  onEdit,
+  withAdd = true,
+}: {
+  onAdd?: jest.Mock;
+  onEdit?: jest.Mock;
+  withAdd?: boolean;
+}) {
   const [facts, setFacts] = useState(FACTS);
   return (
     <MemoryPanel
       facts={facts}
       now={NOW}
       locale="en"
-      onAddFact={async (text) => {
-        await onAdd?.(text);
-        setFacts((items) => [...items, { id: text, text, source: 'You added' }]);
-      }}
+      onAddFact={
+        withAdd
+          ? async (text) => {
+              await onAdd?.(text);
+              setFacts((items) => [...items, { id: text, text, source: 'You added' }]);
+            }
+          : undefined
+      }
       onEditFact={async (fact, text) => {
         await onEdit?.(fact, text);
         setFacts((items) => items.map((item) => (item.id === fact.id ? { ...item, text } : item)));
       }}
       onForgetFact={(fact) => setFacts((items) => items.filter((item) => item.id !== fact.id))}
-      onRestoreFact={(fact) => setFacts((items) => [...items, fact])}
+      onRestoreFact={(fact, index) =>
+        setFacts((items) => [...items.slice(0, index), fact, ...items.slice(index)])
+      }
       onPauseFact={(fact, paused) =>
         setFacts((items) => items.map((item) => (item.id === fact.id ? { ...item, paused } : item)))
       }
@@ -77,6 +91,7 @@ describe('memory/MemoryPanel facts mode', () => {
       await userEvent.click(screen.getByRole('radio', { name: /Work\s*1/ }));
       expect(screen.queryByText('Likes short answers first')).not.toBeInTheDocument();
       expect(screen.getByText('Product designer at a small studio')).toBeInTheDocument();
+      expect(within(screen.getByRole('listbox')).queryByText('Work')).not.toBeInTheDocument();
     } finally {
       restore();
     }
@@ -131,9 +146,8 @@ describe('memory/MemoryPanel facts mode', () => {
     expect(screen.getByText('Forgot “Designs with Inter and a 4px grid”')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(
-      within(screen.getByRole('listbox')).getByText('Designs with Inter and a 4px grid')
-    ).toBeInTheDocument();
+    const rows = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(rows[1]).toHaveTextContent('Designs with Inter and a 4px grid');
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
   });
 
@@ -148,5 +162,26 @@ describe('memory/MemoryPanel facts mode', () => {
     render(<MemoryPanel facts={[]} now={NOW} />);
     expect(screen.getByText('Nothing remembered yet')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New memory' })).not.toBeInTheDocument();
+  });
+
+  it('returns focus to the edited row, with or without New memory', async () => {
+    for (const withAdd of [true, false]) {
+      const { unmount } = render(<Host withAdd={withAdd} />);
+      await userEvent.click(screen.getByText('Product designer at a small studio'));
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() =>
+        expect(
+          screen.getByText('Product designer at a small studio').closest('[role="option"]')
+        ).toHaveFocus()
+      );
+      unmount();
+    }
+  });
+
+  it('returns focus to New memory after adding', async () => {
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: 'New memory' }));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'New memory' })).toHaveFocus());
   });
 });

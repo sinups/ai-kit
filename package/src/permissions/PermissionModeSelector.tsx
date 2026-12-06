@@ -117,7 +117,8 @@ export const PermissionModeSelector = memo(function PermissionModeSelector({
               value={value}
               onChange={handleChange}
               disabled={disabled}
-              color={selected.dangerous ? 'red' : undefined}
+              color={selected.dangerous && !pills ? 'red' : undefined}
+              mod={{ danger: pills && selected.dangerous }}
               classNames={
                 pills
                   ? {

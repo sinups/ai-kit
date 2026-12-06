@@ -73,7 +73,7 @@ export const MODEL_PICKER_COMPONENT_TOKENS = {
     component: 'ModelPicker',
     kind: 'other',
     description:
-      'Display of the model name on a toolbar button that shows a tile; none leaves the tile and the chevron, the name stays in the accessible label',
+      'Display of the name on a toolbar button that has a picture: the model name next to its tile and the ModeSelector mode name next to its icon; none leaves the picture and the chevron, the name stays in the accessible label. A mode without an icon and a single static mode keep their name',
   },
   'model-picker-chevron-size': {
     component: 'ModelPicker',

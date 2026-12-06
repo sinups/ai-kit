@@ -9,6 +9,7 @@ import {
   DataList,
   EmptyState,
   Group,
+  type MantineSpacing,
   Skeleton,
   Stack,
   Switch,
@@ -135,6 +136,8 @@ export type McpServerDetailLabels = {
   settingsInvalidUrl: string;
   /** Shown when `settings.onSave` rejects without a message */
   settingsSaveFailed: string;
+  /** Placeholder of a `secret` field with `stored: true` while it is empty */
+  settingsSecretStored: string;
   /** Accessible label prefix of the button that shows a `secret` field, `Show` by default */
   showSecret: string;
   /** Accessible label prefix of the button that hides a `secret` field, `Hide` by default */
@@ -193,6 +196,7 @@ export const DEFAULT_MCP_SERVER_DETAIL_LABELS: McpServerDetailLabels = {
   settingsRequired: 'Required',
   settingsInvalidUrl: 'Enter an address such as example.com',
   settingsSaveFailed: 'Could not save the settings',
+  settingsSecretStored: 'Saved. Paste a new one to replace it',
   showSecret: 'Show',
   hideSecret: 'Hide',
   status: MCP_STATUS_LABELS,
@@ -230,6 +234,8 @@ export interface McpServerDetailProps {
   onRemove?: McpServerAction;
   /** Shows a settings form (sections of secret, text, url, select and switch fields with Save) in place of the tabs */
   settings?: McpServerSettings;
+  /** Padding of the card around the detail, for example `md` on `Paper p="md"`: the dividers of the `settings` form reach past it to the card edges */
+  settingsDividerInset?: MantineSpacing;
   /** Button, tab and field overrides */
   labels?: Partial<McpServerDetailLabels>;
   /** Class name added to the root element */
@@ -380,6 +386,7 @@ function McpServerDetailView({
   onEdit,
   onRemove,
   settings,
+  settingsDividerInset,
   labels: labelsOverride,
   className,
   style,
@@ -604,6 +611,7 @@ function McpServerDetailView({
       {settings ? (
         <McpServerSettingsForm
           settings={settings}
+          dividerInset={settingsDividerInset}
           labels={{
             save: labels.settingsSave,
             discard: labels.settingsDiscard,
@@ -613,6 +621,7 @@ function McpServerDetailView({
             saveFailed: labels.settingsSaveFailed,
             showSecret: labels.showSecret,
             hideSecret: labels.hideSecret,
+            secretStored: labels.settingsSecretStored,
           }}
         />
       ) : (

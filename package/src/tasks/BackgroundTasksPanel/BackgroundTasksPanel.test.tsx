@@ -40,6 +40,22 @@ describe('tasks/BackgroundTasksPanel', () => {
     });
     afterEach(() => restore());
 
+    it('draws renderIcon in the list and in the header of the detail', async () => {
+      render(
+        <BackgroundTasksPanel
+          tasks={tasks}
+          defaultSelectedId="tests-shell"
+          renderIcon={(task) => <svg data-testid={`icon-${task.id}`} />}
+        />
+      );
+      expect(await screen.findByRole('listbox')).toBeInTheDocument();
+      const detail = document.querySelector('[data-column="detail"]')!;
+      expect(detail.querySelector('[data-testid="icon-tests-shell"]')).not.toBeNull();
+      expect(
+        screen.getByRole('listbox').querySelectorAll(`[data-testid="icon-${tasks[0].id}"]`).length
+      ).toBeGreaterThan(0);
+    });
+
     it('shows the list and the detail side by side', async () => {
       render(<BackgroundTasksPanel tasks={tasks} defaultSelectedId="tests-shell" />);
 

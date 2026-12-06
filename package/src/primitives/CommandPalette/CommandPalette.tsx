@@ -18,7 +18,11 @@ import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import { IconSearch } from '@tabler/icons-react';
 import { findEdgeEnabledIndex, findNextEnabledIndex } from '../EntityList/entity-list';
 import { ShortcutHint } from '../ShortcutHint/ShortcutHint';
-import { buildPaletteSections, type PaletteCommand } from './command-palette';
+import {
+  buildPaletteSections,
+  scrollOptionIntoViewport,
+  type PaletteCommand,
+} from './command-palette';
 import { splitByIndices } from './fuzzy';
 import classes from './CommandPalette.module.css';
 import { OVERLAY_INNER_CLASS } from '../../styles/overlay';
@@ -172,9 +176,11 @@ export const CommandPalette = memo(function CommandPalette({
     if (activeIndex === -1) {
       return;
     }
-    viewportRef.current
-      ?.querySelector(`[id="${optionId(activeIndex)}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
+    const viewport = viewportRef.current;
+    const option = viewport?.querySelector<HTMLElement>(`[id="${optionId(activeIndex)}"]`);
+    if (viewport && option) {
+      scrollOptionIntoViewport(viewport, option);
+    }
   }, [activeIndex]);
 
   const run = (command: PaletteCommand) => {

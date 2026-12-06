@@ -24,6 +24,12 @@ BackgroundTasksPanel monitors agent background tasks with a grouped task list an
 ```tsx
 import { BackgroundTasksPanel, type BackgroundTask } from "@sinups/ai-kit";
 
+declare const runner: {
+  stop: (taskId: string) => Promise<void>;
+  retry: (taskId: string) => Promise<void>;
+  remove: (taskId: string) => void;
+};
+
 export function Tasks({ tasks }: { tasks: BackgroundTask[] }) {
   return (
     <div style={{ height: 600 }}>
@@ -128,6 +134,7 @@ Monitor background work of an agent session: shell commands, subagents, remote j
 | compact | `boolean` |  | Ghost list toolbar with the search behind an icon; follows the width when omitted |
 | listWidth | `number` | `340` | List pane width in px when wide, `340` by default |
 | breakpoint | `number` |  | Component width in px from which list and detail sit side by side, `720` by default |
+| renderIcon | `(task: BackgroundTask) => React.ReactNode` |  | Icon of a task instead of the icon of its kind, in the list and in the header of its detail, see `TaskList`; return `undefined` to keep the kind icon, `null` to show none in the list (the detail then keeps the kind tile) |
 | labels | `Partial<BackgroundTaskLabels>` |  | Overrides of the default English labels |
 | outputLabels | `Partial<ShellOutputLabels>` |  | Labels of the output log in the detail that take a number, see `TaskDetail` |
 | className | `string` |  | Class name added to the root element |
@@ -172,3 +179,4 @@ Monitor background work of an agent session: shell commands, subagents, remote j
 - A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers
 - Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice
 - Translate with `labels` (`BackgroundTaskLabels`) and `outputLabels` (`ShellOutputLabels`, the log labels that take a number); `BackgroundTasksDrawer` passes both through
+- `renderIcon` works as in `TaskList` and also draws the icon on the header of the opened task; when it returns `null` the list shows no icon and the detail keeps the kind tile

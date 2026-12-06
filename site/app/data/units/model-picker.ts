@@ -275,6 +275,7 @@ export const guides: UnitGuides = {
       "Names and descriptions are cut with an ellipsis in the list and on the button, and the full text is in `title`; the button shrinks inside a crowded toolbar instead of wrapping",
       "The list scrolls after about seven rows",
       "On a touch screen the button and every row are at least 40 px high and the key hints in the footer are hidden; below 340 px the tile in a row is hidden",
+      "Inside `InputBar` in the Modern look, below 36em, the button shows only the tile and the chevron (`--ae-model-picker-trigger-text-display: none`); the name stays in the accessible label",
       "In the Modern look the button is 28 px high with a letter tile and 13 px text, the selected row shows a blue check next to the name and blue bars. The Default look keeps the gray check at the end of the row and has no letter tile; a model with `icon` shows it in both looks",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -324,6 +325,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       '`trigger="icon"` shrinks the button to the size of the toolbar icon buttons and shows a dot when the mode differs from the first',
+      "Inside `InputBar` in the Modern look, below 36em, a mode with an icon shows only the icon and the chevron, like the model picker shows only its tile, so a long name such as Request approval is not cut to Requ…; the name stays in the accessible label. A mode without an icon keeps its name. Elsewhere the same happens when a container sets `--ae-model-picker-trigger-text-display: none`",
       "Labels and descriptions in the menu are cut with an ellipsis; the menu is never wider than the viewport minus 32 px and keeps 16 px from the edge of the screen",
       "On a touch screen the trigger is at least 40 px high and every mode row has 12 px of padding above and below",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
@@ -377,6 +379,11 @@ export const changelog: UnitChangelog = {
       name: "ModeSelector",
       description:
         "Focus moves into the menu when it opens and arrows, Home and End walk the modes; the trigger is named with the active mode in both shapes (Select mode: Agent) and the active mode carries aria-current; touch targets are 40px; the chevron turns while the menu is open. In the Modern look the trigger and the rows follow the model picker and read its tokens (--ae-model-picker-*): 28px trigger with 0 6px padding, 13px text and 20px line, the selected row without a background and a blue check",
+    },
+    {
+      name: "ModeSelector",
+      description:
+        "Fix in the Modern look: below 36em inside InputBar the trigger of a mode with an icon shows the icon and the chevron without the name, the same as the model picker, instead of cutting the name to Requ…; the name stays in the accessible label. The trigger reads --ae-model-picker-trigger-text-display for this. A mode without an icon and a single static mode keep their name. Default is unchanged: InputBar sets the token only in Modern",
     },
     {
       name: "InputPopover",
