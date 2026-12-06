@@ -498,9 +498,9 @@
   text-align: center;
 }
 
-.empty {
-  color: var(--ae-fg-muted);
-  margin: var(--ae-run-recap-chart-offset, var(--ae-space-md)) 0 0;
+.root .empty {
+  margin-top: var(--ae-run-recap-chart-offset, var(--ae-space-md));
+  padding-block: var(--ae-space-md);
 }
 
 .error {
@@ -527,7 +527,7 @@
 
 :global(.ae-look-modern) {
   --ae-run-recap-padding: rem(16px) rem(16px) rem(12px);
-  --ae-run-recap-radius: var(--ae-dialog-radius);
+  --ae-run-recap-radius: var(--ae-tool-radius);
   --ae-run-recap-title-font-size: rem(15px);
   --ae-run-recap-title-line-height: rem(24px);
   --ae-run-recap-chart-height: rem(96px);
@@ -541,7 +541,7 @@
     color-mix(in srgb, var(--mantine-color-black) 22%, transparent)
   );
   --ae-run-recap-lane-padding: rem(4px);
-  --ae-run-recap-lane-radius: var(--ae-dialog-radius);
+  --ae-run-recap-lane-radius: var(--ae-field-radius);
   --ae-run-recap-lane-head-height: rem(32px);
   --ae-run-recap-lane-head-padding: 0 rem(10px) 0 rem(9px);
   --ae-run-recap-cards-gap: rem(4px);

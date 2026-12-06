@@ -63,7 +63,37 @@
   }
 }
 
+.root .rowIcon[data-variant='tile'] {
+  color: var(--ae-skill-catalog-icon-color, inherit);
+}
+
+.create.create {
+  flex-shrink: 0;
+  border: var(--ae-skill-catalog-create-border, var(--button-bd, rem(1px) solid transparent));
+  background: var(--ae-skill-catalog-create-bg, var(--button-bg));
+  color: var(--ae-skill-catalog-create-color, var(--button-color));
+  box-shadow: var(--ae-skill-catalog-create-shadow, none);
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
+      background-color: var(--ae-skill-catalog-create-hover-bg, var(--button-hover));
+      color: var(--ae-skill-catalog-create-color, var(--button-hover-color, var(--button-color)));
+      box-shadow: var(
+        --ae-skill-catalog-create-shadow-hover,
+        var(--ae-skill-catalog-create-shadow, none)
+      );
+    }
+  }
+}
+
 :global(.ae-look-modern) {
+  --ae-skill-catalog-create-border: rem(1px) solid var(--mantine-color-default-border);
+  --ae-skill-catalog-create-bg: var(--mantine-color-default);
+  --ae-skill-catalog-create-color: var(--mantine-color-default-color);
+  --ae-skill-catalog-create-hover-bg: var(--mantine-color-default-hover);
+  --ae-skill-catalog-create-shadow: var(--ae-control-surface-shadow);
+  --ae-skill-catalog-create-shadow-hover: var(--ae-control-surface-shadow-hover);
+  --ae-skill-catalog-icon-color: var(--ae-fg-muted);
   --ae-skill-card-border-color: transparent;
   --ae-skill-card-radius: var(--ae-tool-radius);
   --ae-skill-card-bg: var(--ae-tool-bg);

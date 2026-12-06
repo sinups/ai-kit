@@ -182,6 +182,11 @@ export const changelog: UnitChangelog = {
     {
       name: "JobQueue",
       description:
+        "Modern: the header is 48px like the headers of AgentLanes, TokenBudget, TimeSplit and ToolActivityChart (was 52px); worker slots and the Done / Failed tiles read `--ae-field-radius` instead of a fixed 8px. Default is unchanged",
+    },
+    {
+      name: "JobQueue",
+      description:
         "New queue monitor for agent jobs: Live, Paused or Rate limited with a countdown, Pause / Resume and a worker stepper in the header; Waiting, Running, Throughput and Wait p95 computed from the jobs or taken from the host; the queue in line order with priority and retries, worker slots with their model and a running bar that follows progress, Done and Failed counts and a queue depth chart with the backpressure line and rate-limited stretches. Every job opens a card with its wait, run time, worker, priority and attempt and Move to front / Cancel; controlled or uncontrolled open card, roving keyboard focus, loading, no-workers and error states, labels for every text and 57 component tokens. Modern follows the affectUI agent queue: 52px header, eyebrow stats band with hairlines, 40px worker wells with 24px model tiles, 28px job chips on the card shadow, 92px bins with 20px counts and a 112px smoothed depth chart whose area fades to the baseline",
     },
   ],

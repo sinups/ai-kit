@@ -586,14 +586,20 @@
   --ae-token-budget-dim: 0.3;
   --ae-token-budget-limit-alpha: 50%;
   --ae-token-budget-tip-radius: var(--ae-field-radius);
-  --ae-token-budget-color-1: light-dark(var(--mantine-color-green-5), var(--mantine-color-green-4));
-  --ae-token-budget-color-2: light-dark(var(--mantine-color-cyan-5), var(--mantine-color-cyan-4));
-  --ae-token-budget-color-3: light-dark(var(--mantine-color-grape-5), var(--mantine-color-grape-4));
-  --ae-token-budget-color-4: light-dark(
+  --ae-token-budget-color-1: var(--ae-accent);
+  --ae-token-budget-color-2: light-dark(
+    color-mix(in srgb, var(--mantine-color-violet-6), var(--mantine-color-grape-6)),
+    color-mix(in srgb, var(--mantine-color-violet-4), var(--mantine-color-grape-4))
+  );
+  --ae-token-budget-color-3: light-dark(
     var(--mantine-color-yellow-6),
     var(--mantine-color-yellow-5)
   );
-  --ae-token-budget-color-5: light-dark(var(--mantine-color-blue-6), var(--mantine-color-blue-4));
+  --ae-token-budget-color-4: light-dark(var(--mantine-color-cyan-5), var(--mantine-color-cyan-4));
+  --ae-token-budget-color-5: light-dark(
+    var(--mantine-color-orange-6),
+    var(--mantine-color-orange-4)
+  );
   --ae-token-budget-color-unknown: var(--ae-chart-6);
   --ae-token-budget-over-color: light-dark(
     var(--mantine-color-pink-6),

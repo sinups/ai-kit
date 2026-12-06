@@ -498,8 +498,15 @@ export const SessionList = memo(function SessionList({
       />
     );
 
+  const hasSessions = sessions.length > 0;
   let header: React.ReactNode = null;
-  if (withSearch === true) {
+  if (!hasSessions) {
+    header = toolbar ? (
+      <Group gap={4} wrap="nowrap" justify="flex-end" className={classes.headerRow}>
+        {toolbar}
+      </Group>
+    ) : null;
+  } else if (withSearch === true) {
     header = (
       <Stack gap={6}>
         <Group gap="xs" wrap="nowrap">

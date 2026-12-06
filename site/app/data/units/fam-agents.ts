@@ -60,7 +60,15 @@ export const guides: UnitGuides = {
       "The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line, at most half of it, so the name keeps its width",
       "The source filter is a segmented control when the list is at least 480 px wide, a select otherwise",
       "In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line",
+      "New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern (`--ae-agent-list-create-*`)",
       PROVIDER_LOOK,
+    ],
+    notesForAi: [
+      "Each action appears only when its handler is set: `onCreate`, `onEdit`, `onDuplicate`, `onDelete`; menu items publish `data-action` `edit`, `duplicate`, `delete`",
+      "Search, the source filter and New agent above the list appear only once `agents` has items; while it is empty or loading the empty state carries the only New agent button",
+      "Search and the source filter keep their own state; pass `agents` unfiltered",
+      "Pass `models` so rows show readable model names instead of ids; `inherit` shows `labels.inheritModel`",
+      "Turn off grouping with `groupBySource={false}` – each row then gets a source badge",
     ],
   },
 
@@ -112,7 +120,16 @@ export const guides: UnitGuides = {
       "Search, source filter and New skill share one row from 35 rem of container width and stack below",
       "In Modern a `list` row clamps its description to one line (`--ae-skill-list-description-lines`), so skill rows are 44 px like agent rows; Default keeps two lines",
       "In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface",
+      "In Modern the glyph of a `list` row sits on the same 24 px tile as the server icon in `McpServerList` and the hook icon in `HooksPanel`, colored by `--ae-skill-catalog-icon-color`; in Default it is a bare 16 px glyph",
+      "New skill above the list is a secondary button: the `light` variant in Default, the raised control surface in Modern (`--ae-skill-catalog-create-*`)",
       PROVIDER_LOOK,
+    ],
+    notesForAi: [
+      "Return a promise from `onToggle` – the switch shows a loader until it settles and an alert if it rejects",
+      "`query` and `source` work uncontrolled; pass them with their `on…Change` handlers to keep them in the URL",
+      "Search, the source filter and New skill appear only once `skills` has items; while it is empty or loading the empty state carries the only New skill button",
+      "Rows are grouped by source only while the search is empty",
+      "Add test handles with `getRowProps`, for example `data-cy` per skill",
     ],
   },
 
@@ -200,6 +217,16 @@ export const changelog: UnitChangelog = {
     {
       name: "SkillPicker",
       description: "A disabled picker no longer opens its options on click",
+    },
+    {
+      name: "AgentList",
+      description:
+        "Settings coherence: New agent above the list is a secondary button like Add server and New skill – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-agent-list-create-*`. Search, filter and New agent are hidden while `agents` is empty or loading, so the empty state holds the only New agent button. Menu items publish `data-action`",
+    },
+    {
+      name: "SkillCatalog",
+      description:
+        "Settings coherence: the row glyph sits on the look's tile – a 24 px surface in Modern like server and hook rows, a bare 16 px glyph in Default (was 18 px). New skill takes the raised control surface in Modern through `--ae-skill-catalog-create-*`; the empty state button is filled like the other empty states (was `light`). Search, source filter and New skill are hidden while `skills` is empty or loading, instead of showing `All sources (0)` and a second New skill",
     },
   ],
   components: [

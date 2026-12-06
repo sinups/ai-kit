@@ -834,8 +834,8 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-agent-loop-radius: rem(14px);
-  --ae-agent-loop-padding: rem(22px) rem(24px) rem(24px);
+  --ae-agent-loop-radius: var(--ae-tool-radius);
+  --ae-agent-loop-padding: var(--ae-space-lg);
   --ae-agent-loop-gap: rem(24px);
   --ae-agent-loop-numbers-gap: rem(10px);
   --ae-agent-loop-step-bg: var(--ae-tool-bg);

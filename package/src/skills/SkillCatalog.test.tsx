@@ -201,4 +201,23 @@ describe('skills/SkillCatalog', () => {
     expect(screen.getByRole('listbox', { name: 'Skills' })).toBeInTheDocument();
     expect(screen.queryByRole('listbox', { name: 'Search skills' })).not.toBeInTheDocument();
   });
+
+  it('shows only the empty state, with one New skill, when there are no skills', () => {
+    const { rerender } = render(<SkillCatalog skills={[]} onCreate={() => {}} />);
+    expect(screen.queryByRole('textbox', { name: 'Search skills' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/All sources/)).not.toBeInTheDocument();
+    const create = screen.getAllByRole('button', { name: 'New skill' });
+    expect(create).toHaveLength(1);
+    expect(create[0]).not.toHaveAttribute('data-variant', 'light');
+
+    rerender(<SkillCatalog skills={[]} onCreate={() => {}} loading />);
+    expect(screen.queryByRole('textbox', { name: 'Search skills' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New skill' })).not.toBeInTheDocument();
+  });
+
+  it('puts the row glyph on the tile of the look', () => {
+    render(<SkillCatalog skills={skills} />);
+    const rows = screen.getAllByRole('option');
+    expect(rows[0].querySelector('[data-part="icon-tile"][data-variant="tile"]')).not.toBeNull();
+  });
 });

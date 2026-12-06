@@ -103,6 +103,74 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
     description:
       'White space of the second line of an agent row, `nowrap` keeps the row at two lines',
   },
+  'agent-list-create-border': {
+    component: 'AgentList',
+    kind: 'other',
+    description:
+      'Border of the New agent button above the list, the Mantine `light` variant border by default',
+  },
+  'agent-list-create-bg': {
+    component: 'AgentList',
+    kind: 'color',
+    description: 'Background of the New agent button above the list',
+  },
+  'agent-list-create-color': {
+    component: 'AgentList',
+    kind: 'color',
+    description: 'Text and icon color of the New agent button above the list',
+  },
+  'agent-list-create-hover-bg': {
+    component: 'AgentList',
+    kind: 'color',
+    description: 'Background of the New agent button under the mouse pointer',
+  },
+  'agent-list-create-shadow': {
+    component: 'AgentList',
+    kind: 'shadow',
+    description: 'Shadow of the New agent button above the list, none by default',
+  },
+  'agent-list-create-shadow-hover': {
+    component: 'AgentList',
+    kind: 'shadow',
+    description: 'Shadow of the New agent button under the mouse pointer',
+  },
+  'skill-catalog-create-border': {
+    component: 'SkillCatalog',
+    kind: 'other',
+    description:
+      'Border of the New skill button above the list, the Mantine `light` variant border by default',
+  },
+  'skill-catalog-create-bg': {
+    component: 'SkillCatalog',
+    kind: 'color',
+    description: 'Background of the New skill button above the list',
+  },
+  'skill-catalog-create-color': {
+    component: 'SkillCatalog',
+    kind: 'color',
+    description: 'Text and icon color of the New skill button above the list',
+  },
+  'skill-catalog-create-hover-bg': {
+    component: 'SkillCatalog',
+    kind: 'color',
+    description: 'Background of the New skill button under the mouse pointer',
+  },
+  'skill-catalog-create-shadow': {
+    component: 'SkillCatalog',
+    kind: 'shadow',
+    description: 'Shadow of the New skill button above the list, none by default',
+  },
+  'skill-catalog-create-shadow-hover': {
+    component: 'SkillCatalog',
+    kind: 'shadow',
+    description: 'Shadow of the New skill button under the mouse pointer',
+  },
+  'skill-catalog-icon-color': {
+    component: 'SkillCatalog',
+    kind: 'color',
+    description:
+      'Color of the sparkles icon on the tile of a skill row, the row text color by default',
+  },
   'skill-card-bg': {
     component: 'SkillCatalog',
     kind: 'color',
@@ -221,6 +289,13 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
       'skill-card-description-font-size',
       'skill-card-description-line-height',
       'skill-list-description-lines',
+      'skill-catalog-create-border',
+      'skill-catalog-create-bg',
+      'skill-catalog-create-color',
+      'skill-catalog-create-hover-bg',
+      'skill-catalog-create-shadow',
+      'skill-catalog-create-shadow-hover',
+      'skill-catalog-icon-color',
       'entity-list-description-lines',
     ],
   },

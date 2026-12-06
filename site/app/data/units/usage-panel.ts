@@ -180,6 +180,7 @@ export const guides: UnitGuides = {
       "Inside another card or a settings section with its own surface pass `withSurface={false}`, and `withTitle={false}` when the section already has a heading",
       "More than five models: the breakdown keeps the four largest and folds the rest into `labels.otherModels`; the Default table lists all of them",
       "With no tokens, limits, models or days it shows an empty state instead of zeros",
+      "The heading has the weight and size of the other settings panel headings (`HooksPanel`, `TipsPanel`): `sm`/500 in the text color in Default, 15/24 in Modern; section titles under it stay `xs` and muted",
     ],
   },
 };
@@ -190,6 +191,11 @@ export const changelog: UnitChangelog = {
       name: "UsagePanel",
       description:
         "Modern look: the panel is one card – a 15px heading, the token total as a 24px headline with cost and requests on the same line, one stacked bar with a legend for models (hovering a model dims the others), a column per day with the average and the value of the hovered or focused day, plan limits in columns with 4px bars under a hairline, 12px muted section labels in sentence case (tokens --ae-usage-panel-section-title-transform and --ae-usage-panel-section-title-letter-spacing; Default keeps the kit eyebrow). Both looks: a limit past warnAt or dangerAt gets a named mark next to its title, so the level is no longer carried by the bar color alone; limit bars read the used amount and the limit to screen readers; the percent never rounds to 100% before the end or to 0% after the start; limit: Infinity draws a dashed track without a percent; new data fades in over 160ms after the period changes; the Retry focus ring is no longer cut by the alert; the model table is labelled by its heading; skeletons are a named status; rows with the same model name or the same day no longer collide. Bar colors come from tokens and follow the accent. New: action (a footer with one button and what is left of the tightest limit), withSurface, nine label keys (loading, levelWarning, levelDanger, levelReached, unlimited, otherModels, share, average, remaining); 58 --ae-usage-panel-* tokens for looks",
+    },
+    {
+      name: "UsagePanel",
+      description:
+        "Settings coherence: in Default the panel heading is `sm`/500 in the text color like the headings of `HooksPanel` and `TipsPanel` (was `xs` muted, the same as the Plan limits, By model and By day section titles under it); Modern is unchanged",
     },
   ],
   components: ["UsagePanel"],

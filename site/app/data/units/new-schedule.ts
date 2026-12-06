@@ -259,6 +259,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ScheduledRuns",
       description:
+        "Modern: the To schedule stack takes the panel radius (`--ae-tool-radius`) instead of the dialog radius, day heads use `--ae-field-radius`, and the stack count is a neutral chip like every other count in the kit instead of an accent one. Default is unchanged",
+    },
+    {
+      name: "ScheduledRuns",
+      description:
         "New scheduled runs: a week of agent sessions with a usage limit each – booked tasks (`at`), a To schedule stack sorted in by Auto or left to the person in Manual (`mode`), tasks over the limit split across sessions (`limit`, `minPiece`, `capacity`), past sessions and a now line (`now`), agent toggles that fade other agents' tasks, details with Move, keyboard moving (Space, arrows, Space) with polite announcements, Move here buttons and mouse drag, hand placements controlled or not (`placements`, `onPlace`), a reason chip on the aimed session that can't take the card, a controlled agent filter (`activeAgent`), the whole plan in `onPlanChange`, `planWeek` for the server, loading, empty and error states, `labels`, 33 component tokens. Modern follows the affectUI scheduled runs: 220px stack well r14, 64px cards on the card shadow, eyebrow day heads, sessions r10 with a quiet meter",
     },
   ],

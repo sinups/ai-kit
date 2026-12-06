@@ -207,7 +207,7 @@ export const guides: UnitGuides = {
       "A lane shows up to `limit` cards – pass `onShowAll(kind)` to link to the full list of that lane",
       "Set `headingOrder` to fit the page outline: the recap heading is `h3` by default and the lane headings are one level below",
       "With `status` set, the card changes, the focus moves and the announcement is made only when the new status arrives in `events` – a handler that does not update it leaves the card open and silent",
-      "Translate with `labels`: `title`, `since(time)`, `durationUnits` (suffixes of the time away, `{ hours: ' ч', minutes: ' мин' }`), `countDone(n)`, `countNeeds(n)`, `countFailed(n)`, lane names and empty lines, `approve`, `retry`, `review`, `undo`, `redo`, `done`, `fixed`, `undone`, `working`, `retrying`, `actionFailed`, `actionName(action, title)`, `announce(result, title)`; pass `locale` for times and numbers",
+      "Translate with `labels`: `title`, `since(time)`, `durationUnits` (suffixes of the time away, `{ hours: ' ч', minutes: ' мин' }`), `countDone(n)`, `countNeeds(n)`, `countFailed(n)`, lane names and empty lines, `empty` and `emptyDescription` (the empty state of the whole recap), `approve`, `retry`, `review`, `undo`, `redo`, `done`, `fixed`, `undone`, `working`, `retrying`, `actionFailed`, `actionName(action, title)`, `announce(result, title)`; pass `locale` for times and numbers",
       "Component tokens are `--ae-run-recap-*`: `padding`, `radius`, `title-font-size`, `title-line-height`, `away-color`, `chart-height`, `chart-offset`, `grid-display`, `line-color`, `dot-size`, `board-offset`, `lane-bg`, `lane-shadow`, `lane-padding`, `lane-radius`, `lane-head-height`, `lane-head-padding`, `cards-gap`, `card-bg`, `card-padding`, `card-hot-tint`, `card-hot-shadow`, `tile-resolved-bg`, `tile-resolved-shadow`, `action-fill`, `action-fill-hover`, `action-color`. In Modern dark the lanes are wells below the card and the cards sit above them. The main action is filled with the accent in Default; Modern sets `action-fill` to transparent and gets the raised default button",
     ],
   },
@@ -220,6 +220,11 @@ export const changelog: UnitChangelog = {
       description:
         "New: what agents did while the person was away – counts, a chart of the night with a peak per event and lanes of cards (Needs you, Failed, Done) acted on in place with Review, Approve, Retry, Undo and Redo",
     },
+    {
+      name: "RunRecap",
+      description:
+        "Default and Modern: an empty recap shows the kit empty state – a tile, the title `labels.empty` and the new `labels.emptyDescription` – instead of a single grey line, like every other monitoring panel. Modern: the card and its lanes take the panel radii of the kit (`--ae-tool-radius` for the card, `--ae-field-radius` for the lanes) instead of the dialog radius, so the recap lines up with JobQueue, AgentLanes and DelegateBoard on one screen",
+    },
   ],
   components: ["RunRecap"],
 };
@@ -229,7 +234,7 @@ export const heights: UnitHeights = {
   "RunRecap/server": "clamp(700px, calc(1420px - 58vw), 1220px)",
   "RunRecap/still": "clamp(700px, calc(1420px - 58vw), 1220px)",
   "RunRecap/more": "clamp(630px, calc(1340px - 58vw), 1140px)",
-  "RunRecap/empty": "260px",
+  "RunRecap/empty": "340px",
   "RunRecap/loading": "clamp(520px, calc(1180px - 58vw), 980px)",
   "RunRecap/error": "290px",
   "RunRecap/long": "clamp(720px, calc(1560px - 64vw), 1340px)",

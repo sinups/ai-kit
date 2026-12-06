@@ -103,6 +103,8 @@ Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop.
 ### Responsive behavior
 
 - Fills its container; matchers are cut with an ellipsis and commands keep to one line
+- The command or prompt icon sits on the look's tile: a bare 16 px glyph in Default, a 24 px surface in Modern like the server rows of `McpServerList` (`--ae-hooks-panel-icon-color`)
+- Add hook next to the heading is the `light` variant in Default and the raised control surface in Modern (`--ae-hooks-panel-add-*`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -112,3 +114,4 @@ Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop.
 - Events with hooks open by default; pass `defaultExpanded` to choose which ones
 - Handlers can return promises – the row shows a loader while they run, and `onSave` gets `create` or `edit` as its second argument
 - The summary words come from `labels.summaryHook`, `labels.summaryHooks` and `labels.summaryDisabled`
+- Add hook next to the heading is a secondary button, as the create buttons of `McpServerList`, `SkillCatalog` and `AgentList`; with no hooks yet it moves into the empty state as the one filled button

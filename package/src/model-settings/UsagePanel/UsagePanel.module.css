@@ -7,7 +7,7 @@
   background-color: var(--ae-usage-panel-bg, transparent);
   box-shadow: var(--ae-usage-panel-shadow, none);
 
-  &[data-surface="false"] {
+  &[data-surface='false'] {
     --usage-panel-inset: 0px;
 
     border-radius: 0;
@@ -26,9 +26,9 @@
 }
 
 .root .header .title {
-  font-size: var(--ae-usage-panel-title-font-size, var(--title-fz));
-  line-height: var(--ae-usage-panel-title-line-height, var(--title-lh));
-  color: var(--ae-usage-panel-title-color, var(--ae-fg-muted));
+  font-size: var(--ae-usage-panel-title-font-size, var(--mantine-font-size-sm));
+  line-height: var(--ae-usage-panel-title-line-height, var(--mantine-line-height-sm));
+  color: var(--ae-usage-panel-title-color, var(--ae-fg));
 }
 
 .root .body {
@@ -42,7 +42,10 @@
 
 .root .body .sectionTitle {
   font-size: var(--ae-usage-panel-section-title-font-size, var(--title-fz));
-  letter-spacing: var(--ae-usage-panel-section-title-letter-spacing, var(--ae-eyebrow-letter-spacing));
+  letter-spacing: var(
+    --ae-usage-panel-section-title-letter-spacing,
+    var(--ae-eyebrow-letter-spacing)
+  );
   text-transform: var(--ae-usage-panel-section-title-transform, var(--ae-eyebrow-transform));
 }
 
@@ -99,14 +102,14 @@
 
   min-width: 0;
 
-  &[data-level="warning"] {
+  &[data-level='warning'] {
     --usage-panel-level-color: var(
       --ae-usage-panel-warning-color,
       var(--mantine-color-yellow-filled)
     );
   }
 
-  &[data-level="danger"] {
+  &[data-level='danger'] {
     --usage-panel-level-color: var(--ae-usage-panel-danger-color, var(--mantine-color-red-filled));
   }
 }
@@ -217,23 +220,23 @@
 .swatch {
   --usage-panel-tone: var(--ae-accent);
 
-  &[data-tone="1"] {
+  &[data-tone='1'] {
     --usage-panel-tone: color-mix(in srgb, var(--ae-accent) 65%, transparent);
   }
 
-  &[data-tone="2"] {
+  &[data-tone='2'] {
     --usage-panel-tone: color-mix(in srgb, var(--ae-accent) 40%, transparent);
   }
 
-  &[data-tone="3"] {
+  &[data-tone='3'] {
     --usage-panel-tone: color-mix(in srgb, var(--ae-accent) 24%, transparent);
   }
 
-  &[data-tone="4"] {
+  &[data-tone='4'] {
     --usage-panel-tone: color-mix(in srgb, var(--ae-accent) 14%, transparent);
   }
 
-  &[data-tone="rest"] {
+  &[data-tone='rest'] {
     --usage-panel-tone: alpha(var(--ae-fg), 0.16);
   }
 }
@@ -310,7 +313,7 @@
   border-radius: calc(var(--ae-control-radius) / 3);
 
   &::before {
-    content: "";
+    content: '';
     width: min(100%, var(--ae-usage-panel-day-bar-width, 100%));
     height: max(rem(2px), calc(var(--usage-panel-day, 0) * 100%));
     border-radius: calc(var(--ae-control-radius) / 3);

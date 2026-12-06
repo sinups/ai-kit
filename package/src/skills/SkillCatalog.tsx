@@ -281,13 +281,24 @@ export const SkillCatalog = memo(function SkillCatalog({
       data={sourceOptions}
     />
   );
+  const hasSkills = skills.length > 0;
   const createButton = onCreate && (
-    <Button variant="light" leftSection={<IconPlus size={14} />} onClick={onCreate}>
+    <Button
+      variant="light"
+      leftSection={<IconPlus size={14} />}
+      onClick={onCreate}
+      className={classes.create}
+    >
+      {text.newSkill}
+    </Button>
+  );
+  const emptyCreateButton = onCreate && (
+    <Button size="xs" leftSection={<IconPlus size={14} />} onClick={onCreate}>
       {text.newSkill}
     </Button>
   );
 
-  const header = (
+  const header = hasSkills && (
     <Box className={classes.headerContainer}>
       <Box className={classes.header} data-with-create={onCreate ? true : undefined}>
         <Box className={classes.headerSearch}>{searchInput}</Box>
@@ -301,7 +312,7 @@ export const SkillCatalog = memo(function SkillCatalog({
     title: text.emptyTitle,
     description: text.emptyDescription,
     icon: <IconSparkles size={28} />,
-    action: createButton,
+    action: emptyCreateButton,
   };
 
   let body: React.ReactNode;
@@ -325,7 +336,16 @@ export const SkillCatalog = memo(function SkillCatalog({
           <EntityListItem
             title={skill.name}
             description={skill.description}
-            icon={<IconSparkles size={18} />}
+            icon={
+              <ThemeIcon
+                variant="tile"
+                data-part="icon-tile"
+                className={classes.rowIcon}
+                aria-hidden
+              >
+                <IconSparkles size={16} />
+              </ThemeIcon>
+            }
             badges={renderTags(skill)}
             meta={renderSwitch(skill)}
             actions={actionsFor(skill)}
@@ -367,7 +387,7 @@ export const SkillCatalog = memo(function SkillCatalog({
           description={empty.description}
           icon={empty.icon}
         >
-          {createButton && <EmptyState.Actions>{createButton}</EmptyState.Actions>}
+          {emptyCreateButton && <EmptyState.Actions>{emptyCreateButton}</EmptyState.Actions>}
         </EmptyState>
       ) : (
         <Text size="sm" c="dimmed" ta="center" py="lg">

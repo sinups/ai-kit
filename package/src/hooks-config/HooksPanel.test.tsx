@@ -134,4 +134,18 @@ describe('hooks-config/HooksPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText('Settings are locked')).not.toBeInTheDocument();
   });
+
+  it('moves Add hook into the empty state as its only action', async () => {
+    const onSave = jest.fn();
+    const { rerender } = render(<HooksPanel hooks={[]} onSave={onSave} />);
+    const add = screen.getAllByRole('button', { name: 'Add hook' });
+    expect(add).toHaveLength(1);
+    expect(add[0]).not.toHaveAttribute('data-variant', 'light');
+
+    rerender(<HooksPanel hooks={HOOKS_FIXTURE} onSave={onSave} />);
+    expect(screen.getByRole('button', { name: 'Add hook' })).toHaveAttribute(
+      'data-variant',
+      'light'
+    );
+  });
 });

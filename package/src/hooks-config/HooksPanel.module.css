@@ -27,6 +27,25 @@
   flex-shrink: 0;
 }
 
+.root .rowIcon[data-variant='tile'] {
+  color: var(--ae-hooks-panel-icon-color, inherit);
+}
+
+.add.add {
+  border: var(--ae-hooks-panel-add-border, var(--button-bd, rem(1px) solid transparent));
+  background: var(--ae-hooks-panel-add-bg, var(--button-bg));
+  color: var(--ae-hooks-panel-add-color, var(--button-color));
+  box-shadow: var(--ae-hooks-panel-add-shadow, none);
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
+      background-color: var(--ae-hooks-panel-add-hover-bg, var(--button-hover));
+      color: var(--ae-hooks-panel-add-color, var(--button-hover-color, var(--button-color)));
+      box-shadow: var(--ae-hooks-panel-add-shadow-hover, var(--ae-hooks-panel-add-shadow, none));
+    }
+  }
+}
+
 .eventControl {
   width: calc(100% + 2 * var(--mantine-spacing-md));
   margin-inline: calc(-1 * var(--mantine-spacing-md));
@@ -103,6 +122,13 @@
 }
 
 :global(.ae-look-modern) {
+  --ae-hooks-panel-add-border: rem(1px) solid var(--mantine-color-default-border);
+  --ae-hooks-panel-add-bg: var(--mantine-color-default);
+  --ae-hooks-panel-add-color: var(--mantine-color-default-color);
+  --ae-hooks-panel-add-hover-bg: var(--mantine-color-default-hover);
+  --ae-hooks-panel-add-shadow: var(--ae-control-surface-shadow);
+  --ae-hooks-panel-add-shadow-hover: var(--ae-control-surface-shadow-hover);
+  --ae-hooks-panel-icon-color: var(--ae-fg-muted);
   --ae-hooks-panel-title-font-size: rem(15px);
   --ae-hooks-panel-title-line-height: rem(24px);
   --ae-hooks-panel-title-color: var(--ae-fg);

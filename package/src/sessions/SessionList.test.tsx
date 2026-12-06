@@ -338,4 +338,16 @@ describe('sessions/SessionList', () => {
     expect(pin()).toBeInTheDocument();
     expect(pin()).not.toHaveAttribute('data-grouped');
   });
+
+  it('hides search and the filter while there are no sessions but keeps the host toolbar', () => {
+    const { rerender } = render(
+      <SessionList sessions={[]} now={NOW} toolbar={<button type="button">New chat</button>} />
+    );
+    expect(screen.queryByRole('textbox', { name: 'Search sessions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Filter sessions/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeInTheDocument();
+
+    rerender(<SessionList sessions={SESSIONS} now={NOW} />);
+    expect(screen.getByRole('textbox', { name: 'Search sessions' })).toBeInTheDocument();
+  });
 });

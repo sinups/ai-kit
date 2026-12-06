@@ -339,6 +339,9 @@ describe('RunRecap', () => {
     expect(screen.getByText('Nothing failed')).toBeInTheDocument();
     rerender(<RunRecap events={[]} since={since} until={until} />);
     expect(screen.getByText('Nothing happened while you were away')).toBeInTheDocument();
+    expect(
+      screen.getByText('Finished runs, approvals and failures of this period show up here.')
+    ).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Summary' })).not.toBeInTheDocument();
   });
 

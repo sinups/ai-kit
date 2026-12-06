@@ -104,6 +104,43 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the description of the selected permission mode',
   },
+  'hooks-panel-add-border': {
+    component: 'HooksPanel',
+    kind: 'other',
+    description:
+      'Border of the Add hook button in the panel header, the Mantine `light` variant border by default',
+  },
+  'hooks-panel-add-bg': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Background of the Add hook button in the panel header',
+  },
+  'hooks-panel-add-color': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Text and icon color of the Add hook button in the panel header',
+  },
+  'hooks-panel-add-hover-bg': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description: 'Background of the Add hook button under the mouse pointer',
+  },
+  'hooks-panel-add-shadow': {
+    component: 'HooksPanel',
+    kind: 'shadow',
+    description: 'Shadow of the Add hook button in the panel header, none by default',
+  },
+  'hooks-panel-add-shadow-hover': {
+    component: 'HooksPanel',
+    kind: 'shadow',
+    description: 'Shadow of the Add hook button under the mouse pointer',
+  },
+  'hooks-panel-icon-color': {
+    component: 'HooksPanel',
+    kind: 'color',
+    description:
+      'Color of the command or prompt icon on the tile of a hook row, the row text color by default',
+  },
   'hooks-panel-title-font-size': {
     component: 'HooksPanel',
     kind: 'length',

@@ -210,3 +210,4 @@ Show token and cost usage for a day, week or month: period totals, usage split b
 - Inside another card or a settings section with its own surface pass `withSurface={false}`, and `withTitle={false}` when the section already has a heading
 - More than five models: the breakdown keeps the four largest and folds the rest into `labels.otherModels`; the Default table lists all of them
 - With no tokens, limits, models or days it shows an empty state instead of zeros
+- The heading has the weight and size of the other settings panel headings (`HooksPanel`, `TipsPanel`): `sm`/500 in the text color in Default, 15/24 in Modern; section titles under it stay `xs` and muted

@@ -197,6 +197,13 @@ export const guides: UnitGuides = {
       "Events with hooks open by default; pass `defaultExpanded` to choose which ones",
       "Handlers can return promises – the row shows a loader while they run, and `onSave` gets `create` or `edit` as its second argument",
       "The summary words come from `labels.summaryHook`, `labels.summaryHooks` and `labels.summaryDisabled`",
+      "Add hook next to the heading is a secondary button, as the create buttons of `McpServerList`, `SkillCatalog` and `AgentList`; with no hooks yet it moves into the empty state as the one filled button",
+    ],
+    responsive: [
+      "Fills its container; matchers are cut with an ellipsis and commands keep to one line",
+      "The command or prompt icon sits on the look's tile: a bare 16 px glyph in Default, a 24 px surface in Modern like the server rows of `McpServerList` (`--ae-hooks-panel-icon-color`)",
+      "Add hook next to the heading is the `light` variant in Default and the raised control surface in Modern (`--ae-hooks-panel-add-*`)",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
   PermissionModeSelector: {
@@ -237,6 +244,11 @@ export const changelog: UnitChangelog = {
       name: "HooksPanel",
       description:
         "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a zero count without a chip at the muted text color, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. Loading rows in Modern match `PermissionRulesPanel`. In both looks the close button of the action error now dismisses it and the loading placeholder is a status named by the new label `loading`. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`, `loading`. In both looks the Add hook button inside an event is named with that event for screen readers (\"Add hook: Before tool use\")",
+    },
+    {
+      name: "HooksPanel",
+      description:
+        "Settings coherence: Add hook next to the heading is a secondary button like the other settings lists – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-hooks-panel-add-*`; the empty state keeps a filled Add hook. The hook icon sits on the look's tile (24 px in Modern, unchanged bare glyph in Default). In Modern a hook row is 44 px like the other rows (was 45: the command line had its own line height)",
     },
     {
       name: "AddPermissionRuleWizard",

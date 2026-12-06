@@ -122,4 +122,39 @@ describe('agents/AgentList', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'New agent' })[0]);
     expect(onCreate).toHaveBeenCalled();
   });
+
+  it('keeps search, filter and the toolbar button away while there are no agents', () => {
+    const { rerender } = render(<AgentList agents={[]} onCreate={() => {}} />);
+    expect(screen.queryByRole('textbox', { name: 'Search agents' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'New agent' })).toHaveLength(1);
+
+    rerender(<AgentList agents={[]} onCreate={() => {}} loading />);
+    expect(screen.queryByRole('textbox', { name: 'Search agents' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'New agent' })).not.toBeInTheDocument();
+
+    rerender(<AgentList agents={AGENTS} onCreate={() => {}} />);
+    expect(screen.getByRole('textbox', { name: 'Search agents' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New agent' })).toHaveAttribute(
+      'data-variant',
+      'light'
+    );
+  });
+
+  it('publishes stable action names on the menu items', async () => {
+    render(
+      <AgentList
+        agents={[AGENTS[0]]}
+        onEdit={() => {}}
+        onDuplicate={() => {}}
+        onDelete={() => {}}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Agent actions/ }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((item) => item.getAttribute('data-action'))).toEqual([
+      'edit',
+      'duplicate',
+      'delete',
+    ]);
+  });
 });

@@ -13,6 +13,7 @@ import {
   Stack,
   Switch,
   Text,
+  ThemeIcon,
 } from '@mantine/core';
 import {
   IconAlertCircle,
@@ -189,6 +190,7 @@ export const HooksPanel = memo(function HooksPanel({
   const addButton = onSave && (
     <Button
       size="xs"
+      variant="light"
       leftSection={<IconPlus size={14} />}
       onClick={() => openWizard()}
       className={classes.add}
@@ -240,22 +242,19 @@ export const HooksPanel = memo(function HooksPanel({
           )
         }
         description={
-          <Text
-            component="span"
-            size="xs"
-            c="dimmed"
-            className={hook.type === 'command' ? classes.command : undefined}
-          >
+          <span className={hook.type === 'command' ? classes.command : undefined}>
             {getHookSummary(hook)}
-          </Text>
+          </span>
         }
         descriptionLines={1}
         icon={
-          hook.type === 'command' ? (
-            <IconTerminal2 size={16} aria-label={labels.command} />
-          ) : (
-            <IconMessageChatbot size={16} aria-label={labels.prompt} />
-          )
+          <ThemeIcon variant="tile" data-part="icon-tile" className={classes.rowIcon}>
+            {hook.type === 'command' ? (
+              <IconTerminal2 size={16} aria-label={labels.command} />
+            ) : (
+              <IconMessageChatbot size={16} aria-label={labels.prompt} />
+            )}
+          </ThemeIcon>
         }
         badges={
           <Badge size="xs" variant="light" color="gray" className={classes.badge}>
@@ -330,7 +329,13 @@ export const HooksPanel = memo(function HooksPanel({
         title={labels.emptyTitle}
         description={labels.emptyDescription}
       >
-        {addButton && <EmptyState.Actions>{addButton}</EmptyState.Actions>}
+        {onSave && (
+          <EmptyState.Actions>
+            <Button size="xs" leftSection={<IconPlus size={14} />} onClick={() => openWizard()}>
+              {labels.addHook}
+            </Button>
+          </EmptyState.Actions>
+        )}
       </EmptyState>
     );
   } else {

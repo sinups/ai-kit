@@ -116,11 +116,14 @@ Browse skills with search and a source filter. The `list` variant shows rows gro
 - Search, source filter and New skill share one row from 35 rem of container width and stack below
 - In Modern a `list` row clamps its description to one line (`--ae-skill-list-description-lines`), so skill rows are 44 px like agent rows; Default keeps two lines
 - In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface
+- In Modern the glyph of a `list` row sits on the same 24 px tile as the server icon in `McpServerList` and the hook icon in `HooksPanel`, colored by `--ae-skill-catalog-icon-color`; in Default it is a bare 16 px glyph
+- New skill above the list is a secondary button: the `light` variant in Default, the raised control surface in Modern (`--ae-skill-catalog-create-*`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI
 
 - Return a promise from `onToggle` – the switch shows a loader until it settles and an alert if it rejects
 - `query` and `source` work uncontrolled; pass them with their `on…Change` handlers to keep them in the URL
+- Search, the source filter and New skill appear only once `skills` has items; while it is empty or loading the empty state carries the only New skill button
 - Rows are grouped by source only while the search is empty
 - Add test handles with `getRowProps`, for example `data-cy` per skill

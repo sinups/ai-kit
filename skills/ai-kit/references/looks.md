@@ -2824,6 +2824,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `permission-rule-wizard-example-radius` | length | AddPermissionRuleWizard | no |  | Corner radius of the rule example buttons in the add permission rule wizard |
 | `permission-rule-input-warning-color` | color | PermissionRuleInput | no |  | Text color of the unknown tool and broad rule warning under the permission rule field |
 | `permission-mode-description-line-height` | length | PermissionModeSelector | no |  | Line height of the description of the selected permission mode |
+| `hooks-panel-add-border` | other | HooksPanel | no |  | Border of the Add hook button in the panel header, the Mantine `light` variant border by default |
+| `hooks-panel-add-bg` | color | HooksPanel | no |  | Background of the Add hook button in the panel header |
+| `hooks-panel-add-color` | color | HooksPanel | no |  | Text and icon color of the Add hook button in the panel header |
+| `hooks-panel-add-hover-bg` | color | HooksPanel | no |  | Background of the Add hook button under the mouse pointer |
+| `hooks-panel-add-shadow` | shadow | HooksPanel | no |  | Shadow of the Add hook button in the panel header, none by default |
+| `hooks-panel-add-shadow-hover` | shadow | HooksPanel | no |  | Shadow of the Add hook button under the mouse pointer |
+| `hooks-panel-icon-color` | color | HooksPanel | no |  | Color of the command or prompt icon on the tile of a hook row, the row text color by default |
 | `hooks-panel-title-font-size` | length | HooksPanel | no |  | Font size of the heading of the hooks panel |
 | `hooks-panel-title-line-height` | length | HooksPanel | no |  | Line height of the heading of the hooks panel |
 | `hooks-panel-title-color` | color | HooksPanel | no |  | Color of the heading of the hooks panel |
@@ -2948,6 +2955,19 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-list-model-line-display` | other | AgentList | no |  | Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column, and `block` on lists up to 24rem wide |
 | `agent-list-second-line-display` | other | AgentList | no |  | Display of the second line of an agent row, `block` lets it end with an ellipsis on one line |
 | `agent-list-second-line-white-space` | other | AgentList | no |  | White space of the second line of an agent row, `nowrap` keeps the row at two lines |
+| `agent-list-create-border` | other | AgentList | no |  | Border of the New agent button above the list, the Mantine `light` variant border by default |
+| `agent-list-create-bg` | color | AgentList | no |  | Background of the New agent button above the list |
+| `agent-list-create-color` | color | AgentList | no |  | Text and icon color of the New agent button above the list |
+| `agent-list-create-hover-bg` | color | AgentList | no |  | Background of the New agent button under the mouse pointer |
+| `agent-list-create-shadow` | shadow | AgentList | no |  | Shadow of the New agent button above the list, none by default |
+| `agent-list-create-shadow-hover` | shadow | AgentList | no |  | Shadow of the New agent button under the mouse pointer |
+| `skill-catalog-create-border` | other | SkillCatalog | no |  | Border of the New skill button above the list, the Mantine `light` variant border by default |
+| `skill-catalog-create-bg` | color | SkillCatalog | no |  | Background of the New skill button above the list |
+| `skill-catalog-create-color` | color | SkillCatalog | no |  | Text and icon color of the New skill button above the list |
+| `skill-catalog-create-hover-bg` | color | SkillCatalog | no |  | Background of the New skill button under the mouse pointer |
+| `skill-catalog-create-shadow` | shadow | SkillCatalog | no |  | Shadow of the New skill button above the list, none by default |
+| `skill-catalog-create-shadow-hover` | shadow | SkillCatalog | no |  | Shadow of the New skill button under the mouse pointer |
+| `skill-catalog-icon-color` | color | SkillCatalog | no |  | Color of the sparkles icon on the tile of a skill row, the row text color by default |
 | `skill-card-bg` | color | SkillCatalog | no |  | Background of a skill card in the grid variant |
 | `skill-card-border-color` | color | SkillCatalog | no |  | Border color of a skill card in the grid variant |
 | `skill-card-description-font-size` | length | SkillCatalog | no |  | Font size of the description on a skill card |

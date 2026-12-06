@@ -736,7 +736,7 @@
   --ae-scheduled-runs-title-line-height: rem(24px);
   --ae-scheduled-runs-stack-width: rem(220px);
   --ae-scheduled-runs-stack-padding: var(--ae-space-2xs);
-  --ae-scheduled-runs-stack-radius: var(--ae-dialog-radius);
+  --ae-scheduled-runs-stack-radius: var(--ae-tool-radius);
   --ae-scheduled-runs-stack-bg: color-mix(in srgb, var(--ae-fg) 4.5%, transparent);
   --ae-scheduled-runs-stack-gap: var(--ae-space-sm);
   --ae-scheduled-runs-crew-overlap: rem(9px);
@@ -748,15 +748,13 @@
   --ae-scheduled-runs-card-shadow-hover: var(--ae-control-surface-shadow-hover);
   --ae-scheduled-runs-past-opacity: 0.45;
   --ae-scheduled-runs-stack-shadow: none;
-  --ae-scheduled-runs-count-bg: color-mix(in srgb, var(--ae-accent) 8%, var(--ae-bg));
   --ae-scheduled-runs-blocked-hatch: color-mix(in srgb, var(--ae-fg) 6%, transparent);
-  --ae-scheduled-runs-count-color: var(--ae-accent-text);
   --ae-scheduled-runs-aim-chip-radius: var(--ae-control-radius);
   --ae-scheduled-runs-aim-chip-shadow: var(--ae-card-shadow);
   --ae-scheduled-runs-mark-size: rem(18px);
   --ae-scheduled-runs-head-height: rem(26px);
   --ae-scheduled-runs-head-padding: rem(5px) var(--ae-space-sm) 0;
-  --ae-scheduled-runs-head-radius: calc(var(--ae-row-radius) + rem(2px));
+  --ae-scheduled-runs-head-radius: var(--ae-field-radius);
   --ae-scheduled-runs-head-bg: color-mix(in srgb, var(--ae-fg) 2.5%, transparent);
   --ae-scheduled-runs-head-shadow: inset 0 0 0 0.5px var(--ae-divider);
   --ae-scheduled-runs-cell-radius: var(--ae-tool-radius);
