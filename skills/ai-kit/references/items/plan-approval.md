@@ -24,16 +24,46 @@ PlanApproval lets the user review an agent plan and approve it, approve with edi
 ### Usage
 
 ```tsx
-import { PlanApproval } from "@sinups/ai-kit";
+"use client";
 
-export function Example() {
+import { useState } from "react";
+import { PlanApproval, type Plan, type PlanDecision } from "@sinups/ai-kit";
+
+const plan: Plan = {
+  id: "release-notes",
+  title: "Prepare the v2.4 release notes",
+  steps: [
+    { id: "collect", title: "Collect the merged pull requests", detail: "Everything since v2.3", tool: "github.search" },
+    { id: "group", title: "Group the changes by area", detail: "Features, fixes and breaking changes", tool: "notes.group" },
+    { id: "draft", title: "Draft the release notes", detail: "One page with upgrade steps", tool: "docs.write" },
+    { id: "links", title: "Check every link in the draft", detail: "Docs, issues and migration guide", tool: "http.check" },
+    { id: "post", title: "Post the draft to #releases for review", tool: "slack.post" },
+  ],
+};
+
+type Agent = {
+  approvePlan: (options?: { edits?: string }) => Promise<void>;
+  rejectPlan: (feedback: string) => Promise<void>;
+};
+
+export function ReviewPlan({ agent }: { agent: Agent }) {
+  const [decision, setDecision] = useState<PlanDecision | null>(null);
   return (
     <PlanApproval
       plan={plan}
       decision={decision}
-      onApprove={() => agent.approvePlan()}
-      onApproveWithEdits={(edits) => agent.approvePlan({ edits })}
-      onReject={(feedback) => agent.rejectPlan(feedback)}
+      onApprove={async () => {
+        await agent.approvePlan();
+        setDecision({ kind: "approved" });
+      }}
+      onApproveWithEdits={async (edits) => {
+        await agent.approvePlan({ edits });
+        setDecision({ kind: "approved-with-edits", edits });
+      }}
+      onReject={async (feedback) => {
+        await agent.rejectPlan(feedback);
+        setDecision({ kind: "rejected", feedback });
+      }}
     />
   );
 }
@@ -41,7 +71,7 @@ export function Example() {
 
 ### Notes
 
-Review a plan before the agent starts working, for example after plan mode. `plan` is `{ id?, title, summary? }`, the same shape as `PlanTool`; `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback. Give the plan `steps` (the same `PlanStep` shape as `PlanTool`) and the card reviews them as a numbered list instead of the Markdown: a `Plan · N steps` eyebrow, the title, each step with its `detail` and `tool` chip on a vertical line; the actions stay the same and the list is never collapsed. `view` is `auto` (default, steps when `plan.steps` has items), `document` or `steps`.
+Review a plan before the agent starts working, for example after plan mode. `plan` is a `Plan` – `{ id?, title, summary?, steps? }`, the same type as in `PlanTool`, imported from `@sinups/ai-kit` together with `PlanStep`, `PlanView` and `PlanDecision`. With `steps` the card lists them (see below); without them `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback. Give the plan `steps` (`PlanStep[]`, the same as in `PlanTool`) and the card reviews them as a numbered list instead of the Markdown: a `Plan · N steps` eyebrow, the title, each step with its `detail` and `tool` chip on a vertical line; the actions stay the same and the list is never collapsed. `view` is `auto` (default, steps when `plan.steps` has items), `document` or `steps`.
 
 ### Examples
 

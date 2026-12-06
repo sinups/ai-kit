@@ -162,6 +162,11 @@
     border-top: var(--ae-plan-tool-floating-footer-border-top, 0);
     background-color: transparent;
   }
+
+  &[tabindex]:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(-2px);
+  }
 }
 
 .footer .action {

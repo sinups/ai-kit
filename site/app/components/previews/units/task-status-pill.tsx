@@ -91,19 +91,22 @@ function HeaderPreview() {
       current.map((task) => (task.id === target.id ? { ...task, status: "cancelled", lastActivity: "Stopped" } : task)),
     );
   return (
-    <Stack w="100%" maw={640} mx="auto" p={{ base: 0, xs: "md" }} h={560}>
+    <Stack w="100%" maw={640} mx="auto" p={{ base: "xs", xs: "md" }} h={455}>
       <Paper variant="card" px={{ base: "xs", xs: "md" }} py="xs">
         <Group justify="space-between" gap="sm" wrap="nowrap">
-          <Group gap="xs" wrap="nowrap" className="shrink-0">
+          <Group gap="xs" wrap="nowrap" miw={0}>
             <ThemeIcon size="sm" variant="filled" color="var(--ae-fg)" aria-hidden>
               <IconSquareRoundedLetterA size={14} color="var(--ae-bg)" />
             </ThemeIcon>
-            <Breadcrumbs separator="/" fz="sm" className="whitespace-nowrap">
+            <Breadcrumbs separator="/" fz="sm" className="whitespace-nowrap" visibleFrom="xs">
               <Anchor href="#" c="dimmed" fz="sm" onClick={(event) => event.preventDefault()}>
                 Acme
               </Anchor>
               <Text size="sm">Agents</Text>
             </Breadcrumbs>
+            <Text size="sm" truncate="end" hiddenFrom="xs">
+              Agents
+            </Text>
           </Group>
           <Popover
             opened={opened}
@@ -113,6 +116,7 @@ function HeaderPreview() {
             width={340}
             shadow="md"
             withinPortal={false}
+            middlewares={{ shift: { padding: 8 } }}
           >
             <Popover.Target>
               <TaskStatusPill
@@ -122,7 +126,7 @@ function HeaderPreview() {
                 onOpen={() => setOpened((value) => !value)}
               />
             </Popover.Target>
-            <Popover.Dropdown p={4} maw="100%">
+            <Popover.Dropdown p={4} maw="calc(100vw - 3rem)">
               <Group gap={6} px="xs" pt="xs" pb={4} wrap="nowrap">
                 <Text size="xs" fw={500} c="var(--ae-fg-subtle)" style={EYEBROW}>
                   Background tasks

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { act } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { PlanTool } from './PlanTool';
 
@@ -182,6 +182,31 @@ describe('tools/PlanTool step view', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
     expect(onApprove).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Approved')).toBeInTheDocument();
+  });
+
+  it('keeps focus in the footer when the run status replaces the Approved mark', async () => {
+    const pending = steps.map(({ id, title }) => ({ id, title }));
+    const running = pending.map((step, index) =>
+      index === 0 ? { ...step, status: 'running' as const } : step
+    );
+    let startRun = () => {};
+    function Host() {
+      const [started, setStarted] = React.useState(false);
+      startRun = () => setStarted(true);
+      return (
+        <PlanTool
+          part={stepPart({ steps: started ? running : pending }, { onApprove: jest.fn() })}
+        />
+      );
+    }
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const footer = screen.getByText('Approved').closest('[tabindex="-1"][data-view="steps"]');
+    expect(footer).toHaveFocus();
+
+    act(() => startRun());
+    expect(screen.getByText('Running · 1 of 3')).toBeInTheDocument();
+    expect(footer).toHaveFocus();
   });
 
   it('says how long a finished run took', () => {

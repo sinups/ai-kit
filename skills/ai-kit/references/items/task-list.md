@@ -78,15 +78,33 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 #### Rows for a dropdown, with one that needs you
 
 ```tsx
-<TaskList
-  tasks={tasks}
-  layout="rows"
-  attentionIds={["refund"]}
-  onSelect={openTask}
-  onStop={stop}
-  onRetryTask={retry}
-  announceChanges={false}
-/>
+import { TaskList, type BackgroundTask } from "@sinups/ai-kit";
+
+const tasks: BackgroundTask[] = [
+  { id: "ingest", kind: "workflow", title: "Ingest pipeline", status: "running", lastActivity: "Embedding chunks", progress: { value: 2, max: 4 } },
+  { id: "refund", kind: "agent", title: "Refund review", status: "running", lastActivity: "Approve a $240 refund to Acme Corp" },
+  { id: "report", kind: "agent", title: "Weekly report", status: "failed", description: "The charts service timed out", progress: { value: 2, max: 5 } },
+  { id: "deps", kind: "shell", title: "Dependency upgrade", status: "queued", blockedBy: ["ingest"], progress: { value: 1, max: 4 } },
+];
+
+export function RunningNow({ waiting, openTask, stop, retry }: {
+  waiting: string[];
+  openTask: (task: BackgroundTask) => void;
+  stop: (task: BackgroundTask) => Promise<void>;
+  retry: (task: BackgroundTask) => Promise<void>;
+}) {
+  return (
+    <TaskList
+      tasks={tasks}
+      layout="rows"
+      attentionIds={waiting}
+      onSelect={openTask}
+      onStop={stop}
+      onRetryTask={retry}
+      announceChanges={false}
+    />
+  );
+}
 ```
 
 #### Tasks
@@ -227,3 +245,6 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - For an inbox board pass `layout="board"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List
 - For the popover under `TaskStatusPill` pass `layout="rows"` and `announceChanges={false}` (the pill already announces); the ids in `attentionIds` are the tasks you count in the pill's `needsYou`, and their Open button calls `onSelect`, so set it
 - `rows` show no menu: Remove is not offered there; translate the chip and the button with `labels.needsYou` and `labels.openTask` (`TaskListLabels`)
+- `attentionIds` are ids from `tasks` that wait on the person – derive them from your pending approvals or questions (`approvals.map((approval) => approval.taskId)`), not from a task status: a task has no waiting status
+- To open the rows under the pill: `Popover` with `opened`, `position="bottom-end"` and `width={340}`; `TaskStatusPill` with `opened` and `onOpen` inside `Popover.Target`; `TaskList layout="rows"` inside `Popover.Dropdown p={4} maw="calc(100vw - 2rem)"`. The full example is on the `TaskStatusPill` page
+- The `2/4` fraction is read by its `progress.label` when set, otherwise by `labels.fractionName(value, max)` (`2 of 4 done`); a row without a whole `max` shows no fraction

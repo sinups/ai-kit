@@ -6,11 +6,14 @@ export interface TaskListLabels {
   needsYou: string;
   /** Button of that row that calls `onSelect`, `Open` by default */
   openTask: string;
+  /** Name read for the `2/4` fraction of a row when `progress.label` is not set, `2 of 4 done` by default */
+  fractionName: (value: number, max: number) => string;
 }
 
 export const DEFAULT_TASK_LIST_LABELS: TaskListLabels = {
   needsYou: 'Needs you',
   openTask: 'Open',
+  fractionName: (value, max) => `${value} of ${max} done`,
 };
 
 export type TaskRowTone = 'running' | 'attention' | 'success' | 'danger' | 'idle';
@@ -37,14 +40,26 @@ export function getTaskRowRing(task: BackgroundTask, attention = false): TaskRow
   return { value: task.progress ? getProgressPercent(task.progress) : 0, tone };
 }
 
-export function formatTaskFraction(
+export interface TaskFraction {
+  value: number;
+  max: number;
+}
+
+export function getTaskFraction(
   progress: BackgroundTaskProgress | undefined
-): string | undefined {
+): TaskFraction | undefined {
   if (!progress || progress.max === undefined || progress.max <= 0) {
     return undefined;
   }
   if (!Number.isInteger(progress.value) || !Number.isInteger(progress.max)) {
     return undefined;
   }
-  return `${Math.min(Math.max(0, progress.value), progress.max)}/${progress.max}`;
+  return { value: Math.min(Math.max(0, progress.value), progress.max), max: progress.max };
+}
+
+export function formatTaskFraction(
+  progress: BackgroundTaskProgress | undefined
+): string | undefined {
+  const fraction = getTaskFraction(progress);
+  return fraction && `${fraction.value}/${fraction.max}`;
 }

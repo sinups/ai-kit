@@ -69,7 +69,7 @@ import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
 
 const formatCost = (value: number) => (value < 0.01 ? "<$0.01" : `$${value.toFixed(2)}`);
 
-// crew: BackgroundTask[] with the model in owner.name; a queued node fades
+// crew: BackgroundTask[] with the model in owner.name; a queued node reads Queued
 <Box maw={820} mx="auto">
   <AgentTree
     title={<Group gap={8}><IconSparkle size={14} fill="var(--ae-accent)" aria-hidden />Agents</Group>}
@@ -221,6 +221,6 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 - Update `tasks` from real task events; do not animate statuses with timers
 - `renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing. Pass `metaPosition="start"` to put it before the time (`$0.15 · 25s`): then the meta is in the strong color and the time is muted, and a task that has not started shows only the meta
 - `renderActivityIcons(task)` draws small icons inline in front of `lastActivity` – the logos of the apps, tools or sources the agent works with. Use 12px icons, wrap each in a `span` with a `key` and `aria-hidden` when the text already names the source; return `null` or an empty array for none. It is not called for a task without `lastActivity`
-- A task that has not started yet is `status: "queued"` without `startedAt`: its card fades and its status reads `Queued`. Do not mark it `running` to make the totals look busier
+- A task that has not started yet is `status: "queued"` without `startedAt`: its status reads `Queued`, and in the Modern look its name turns muted and its icon dims (tokens `--ae-agent-tree-inactive-color` and `--ae-agent-tree-inactive-icon-opacity`); the card itself is not faded, so its task stays readable. Do not mark it `running` to make the totals look busier
 - For a crew of agents on different models put the model in `owner.name`, draw its logo with `renderIcon(task)` (a 22px node, return `undefined` to keep the kind icon), pass the cost of each node through `renderMeta` and the total through `summaryMeta`; set `labels.summaryTotal` to `agents` when every node is an agent
 - Pass a node as `title` for a heading with an icon; `summaryMeta` shows only together with `title`

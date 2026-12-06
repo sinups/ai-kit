@@ -80,7 +80,7 @@ export interface TaskDetailProps {
   defaultExpanded?: boolean;
   /** Compact only: called when the chevron opens or closes the body */
   onExpandedChange?: (expanded: boolean) => void;
-  /** Compact only: icon of a step (an item of `children`) in the current step line and in the step list; a kind icon by default */
+  /** Compact only: icon of a step (an item of `children`) in the current step line and in the step list; return `undefined` to keep the kind icon of that step, `null` to leave the slot empty */
   getStepIcon?: (step: BackgroundTask) => React.ReactNode;
   /** Compact only: finished steps listed under the bar, the latest last, `3` by default; `0` hides the list */
   maxSteps?: number;

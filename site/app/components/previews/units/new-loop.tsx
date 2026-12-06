@@ -12,7 +12,7 @@ import {
   IconBrandVercel,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { AgentLoop, type AgentLoopBack, type AgentLoopProps, type AgentLoopStep } from "@sinups/ai-kit";
+import { AgentLoop, type AgentLoopArtifact, type AgentLoopBack, type AgentLoopStep } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame } from "@/app/components/previews/frames";
 
 const TICK_MS = 1600;
@@ -81,9 +81,7 @@ function loopsAt(counts: [number, number, number]): AgentLoopBack[] {
   ];
 }
 
-type Artifacts = NonNullable<AgentLoopProps["artifacts"]>;
-
-function artifactsAt(steps: AgentLoopStep[]): Artifacts {
+function artifactsAt(steps: AgentLoopStep[]): AgentLoopArtifact[] {
   const status = (id: string) => steps.find((step) => step.id === id)?.status;
   const state = (id: string, label: string) => `${status(id) === "done" ? "Ready" : "Pending"} · ${label}`;
   return [

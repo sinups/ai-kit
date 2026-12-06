@@ -638,6 +638,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-list-description-font-size` | length | TaskList | no |  | Font size of the second line of a task row |
 | `task-list-description-line-height` | length | TaskList | no |  | Line height of the second line of a task row |
 | `task-list-rows-min-height` | length | TaskList | no |  | Minimum height of a line of the `rows` layout |
+| `task-list-rows-idle-tone` | color | TaskList | no |  | Ring color of a queued or cancelled task in the `rows` layout; its track is the same color at 28% |
 | `task-detail-padding` | length | TaskDetail | no |  | Padding around the whole task detail |
 | `task-detail-gap` | length | TaskDetail | no |  | Space between the summary, the instruction field, the errors and the tabs |
 | `task-detail-summary-gap` | length | TaskDetail | no |  | Space between the header, description, current activity and progress of the summary |
@@ -1184,6 +1185,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `plan-tool-step-done-fill` | color | PlanTool | no |  | Fill of the marker of a finished step behind its check |
 | `plan-tool-step-pending-color` | color | PlanTool | no |  | Color of the title of a step that has not started yet |
 | `plan-tool-step-rail-color` | color | PlanTool | no |  | Color of the vertical line that joins the markers of the steps |
+| `plan-tool-step-rail-idle-color` | color | PlanTool | no |  | Color of the vertical line between steps while none has started; transparent hides it until the run begins |
 | `plan-tool-step-rail-done-color` | color | PlanTool | no |  | Color of the vertical line below a finished step |
 | `plan-tool-run-font-size` | length | PlanTool | no |  | Font size of the run status in the footer of the step view |
 | `tool-row-base-detail-color` | color | ToolRowBase | no |  | Color of the detail text after the label of a tool row |

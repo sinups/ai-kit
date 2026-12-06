@@ -137,6 +137,7 @@ export const PlanTool = memo(function PlanTool({
   const [isApproved, setIsApproved] = useState(false);
   const { ref: summaryRef, height: summaryHeight } = useElementSize();
   const approvedRef = useRef<HTMLSpanElement>(null);
+  const stepFooterRef = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const [fits, setFits] = useState(false);
   const baseId = useId();
@@ -145,7 +146,8 @@ export const PlanTool = memo(function PlanTool({
 
   useEffect(() => {
     if (isApproved) {
-      approvedRef.current?.focus();
+      // The step view swaps the Approved mark for the run status, and focus on the mark fell to body.
+      (stepFooterRef.current ?? approvedRef.current)?.focus();
     }
   }, [isApproved]);
 
@@ -229,7 +231,7 @@ export const PlanTool = memo(function PlanTool({
             )}
           </div>
           {(started || approval) && (
-            <div className={classes.footer} data-view="steps">
+            <div ref={stepFooterRef} tabIndex={-1} className={classes.footer} data-view="steps">
               {started ? <PlanRunStatus steps={steps} labels={labels} /> : approval}
             </div>
           )}

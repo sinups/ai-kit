@@ -59,7 +59,7 @@ describe('tasks/TaskList rows layout', () => {
     expect(list.querySelectorAll('li')).toHaveLength(4);
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
-    expect(screen.getByText('2/4')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '2 of 4 done' })).toHaveTextContent('2/4');
     expect(screen.getByText('Embedding chunks')).toBeInTheDocument();
     expect(screen.getByText('Blocked by Ingest pipeline')).toBeInTheDocument();
   });
@@ -117,6 +117,23 @@ describe('tasks/TaskList rows layout', () => {
 
     rerender(<TaskList tasks={[]} layout="rows" />);
     expect(screen.getByText('No background tasks')).toBeInTheDocument();
+  });
+
+  it('names the fraction by the progress label or the fractionName label', () => {
+    const labelled: BackgroundTask = {
+      ...tasks[0],
+      id: 'files',
+      progress: { value: 5, max: 8, label: '5 of 8 files' },
+    };
+    render(
+      <TaskList
+        tasks={[tasks[0], labelled]}
+        layout="rows"
+        labels={{ fractionName: (value, max) => `${value} из ${max}` }}
+      />
+    );
+    expect(screen.getByRole('img', { name: '2 из 4' })).toHaveTextContent('2/4');
+    expect(screen.getByRole('img', { name: '5 of 8 files' })).toHaveTextContent('5/8');
   });
 
   it('translates the chip and the button', () => {

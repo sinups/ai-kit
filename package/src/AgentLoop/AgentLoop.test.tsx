@@ -264,6 +264,7 @@ describe('AgentLoop artifacts', () => {
 
   it('lists the artifacts under a counted heading', () => {
     render(<AgentLoop steps={STEPS} loops={LOOPS} artifacts={artifacts} />);
+    expect(screen.getByRole('heading', { name: 'Artifacts 3' })).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Artifacts 3' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
     expect(within(list).getByRole('link', { name: /Checkout · 1440px/ })).toHaveAttribute(

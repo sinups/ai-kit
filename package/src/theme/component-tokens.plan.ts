@@ -351,6 +351,11 @@ export const PLAN_COMPONENT_TOKENS = {
     kind: "color",
     description: "Color of the vertical line that joins the markers of the steps",
   },
+  "plan-tool-step-rail-idle-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the vertical line between steps while none has started; transparent hides it until the run begins",
+  },
   "plan-tool-step-rail-done-color": {
     component: "PlanTool",
     kind: "color",

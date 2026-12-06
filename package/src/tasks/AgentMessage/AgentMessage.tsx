@@ -61,16 +61,16 @@ const defaultFormatTime = (date: Date) =>
 
 function AgentName({
   agent,
-  role,
+  side,
   renderMark,
   className,
 }: {
   agent: AgentIdentity;
-  role: AgentMessageRole;
+  side: AgentMessageRole;
   renderMark?: AgentMessageProps['renderAgentMark'];
   className: string;
 }) {
-  const mark = renderMark?.(agent, role);
+  const mark = renderMark?.(agent, side);
   const hasMark = mark !== undefined && mark !== null && mark !== false;
   return (
     <Badge
@@ -129,7 +129,7 @@ export const AgentMessage = memo(function AgentMessage({
         <div className={classes.route}>
           <AgentName
             agent={message.from}
-            role="sender"
+            side="sender"
             renderMark={renderAgentMark}
             className={classes.sender}
           />
@@ -147,7 +147,7 @@ export const AgentMessage = memo(function AgentMessage({
             {message.to ? (
               <AgentName
                 agent={message.to}
-                role="recipient"
+                side="recipient"
                 renderMark={renderAgentMark}
                 className={classes.recipient}
               />

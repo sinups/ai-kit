@@ -14,7 +14,7 @@ import { IconAlertCircle, IconPlayerStopFilled, IconRefresh } from '@tabler/icon
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import { canRetryTask, canStopTask, getOpenBlockers, getTaskStatusLabel } from '../task-utils';
 import type { BackgroundTask, BackgroundTaskLabels } from '../types';
-import { formatTaskFraction, getTaskRowRing, type TaskListLabels } from './task-list-rows';
+import { getTaskFraction, getTaskRowRing, type TaskListLabels } from './task-list-rows';
 import classes from './TaskList.module.css';
 
 type TaskAction = (task: BackgroundTask) => void | Promise<void>;
@@ -105,7 +105,7 @@ export function TaskRows({
         {tasks.map((task) => {
           const attention = attentionIds?.includes(task.id) ?? false;
           const ring = getTaskRowRing(task, attention);
-          const fraction = formatTaskFraction(task.progress);
+          const fraction = getTaskFraction(task.progress);
           const blockers = task.status === 'queued' ? getOpenBlockers(task, allTasks) : [];
           const detail =
             blockers.length > 0
@@ -185,8 +185,16 @@ export function TaskRows({
                 ) : (
                   <>
                     {fraction && (
-                      <Text span size="xs" className={classes.fraction}>
-                        {fraction}
+                      <Text
+                        span
+                        size="xs"
+                        className={classes.fraction}
+                        role="img"
+                        aria-label={
+                          task.progress?.label ?? labels.fractionName(fraction.value, fraction.max)
+                        }
+                      >
+                        {`${fraction.value}/${fraction.max}`}
                       </Text>
                     )}
                     {onStop && canStopTask(task) && (

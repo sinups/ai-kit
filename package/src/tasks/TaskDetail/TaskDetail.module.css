@@ -260,6 +260,42 @@
   flex: none;
 }
 
+@container task-detail (max-width: 24rem) {
+  .root .compactHeader {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    row-gap: rem(2px);
+  }
+
+  .compactHeader > *,
+  .compactHeader > .kind > * {
+    grid-row: 1 / span 2;
+  }
+
+  .compactHeader > .compactStatus {
+    grid-column: 3;
+  }
+
+  .compactHeader > .meta {
+    grid-row: 2;
+    grid-column: 3;
+    justify-self: end;
+    align-self: start;
+    line-height: var(--mantine-line-height-xs);
+  }
+
+  .compactHeader > .meta + .compactStatus {
+    grid-row: 1;
+    justify-self: end;
+    align-self: end;
+  }
+
+  .compactHeader > .toggle {
+    grid-column: 4;
+  }
+}
+
 .root .toggle {
   flex: none;
   color: var(--ae-fg-subtle);

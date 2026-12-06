@@ -2,9 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Box, Stack } from "@mantine/core";
-import { PlanApproval, PlanTool, type Plan, type PlanDecision } from "@sinups/ai-kit";
+import { PlanApproval, PlanTool, type Plan, type PlanDecision, type PlanStep } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, ResultBlock, wait } from "@/app/components/previews/frames";
-import { useSiteLook } from "@/app/components/site-look";
 
 const SUMMARY = `Refresh failures should retry with backoff instead of signing the user out.
 
@@ -25,9 +24,7 @@ const LONG_PLAN = {
     "Rename the hook and keep the old name as a deprecated alias for one release, see https://example.com/engineering/decisions/2026/token-refresh-naming-and-deprecation-policy.",
 };
 
-type PlanSteps = NonNullable<Plan["steps"]>;
-
-const RELEASE_STEPS: PlanSteps = [
+const RELEASE_STEPS: PlanStep[] = [
   { id: "collect", title: "Collect the merged pull requests", detail: "Everything since v2.3", tool: "github.search" },
   { id: "group", title: "Group the changes by area", detail: "Features, fixes and breaking changes", tool: "notes.group" },
   { id: "draft", title: "Draft the release notes", detail: "One page with upgrade steps", tool: "docs.write" },
@@ -40,7 +37,7 @@ const RELEASE_PLAN = { id: "release-notes", title: "Prepare the v2.4 release not
 const STEP_MS = [1300, 1100, 1700, 900, 1200];
 const REST_MS = 2600;
 
-function stepsAt(running: number, startedAt: number): PlanSteps {
+function stepsAt(running: number, startedAt: number): PlanStep[] {
   return RELEASE_STEPS.map((step, index) =>
     index < running
       ? { ...step, status: "done", durationMs: STEP_MS[index] }
@@ -69,23 +66,13 @@ function LiveSteps() {
 }
 
 function PlanToolMain() {
-  const { look } = useSiteLook();
   return (
-    <Column>
-      {look === "modern" ? (
-        <ClientOnly>
-          <LiveSteps />
-        </ClientOnly>
-      ) : (
-        <PlanTool part={planPart({ plan: PLAN, onApprove: () => {} })} />
-      )}
+    <Column wide>
+      <ClientOnly>
+        <LiveSteps />
+      </ClientOnly>
     </Column>
   );
-}
-
-function PlanApprovalMain() {
-  const { look } = useSiteLook();
-  return look === "modern" ? <PlanApprovalReview plan={RELEASE_PLAN} /> : <PlanApprovalReview />;
 }
 
 type PlanInput = Record<string, unknown>;
@@ -97,9 +84,9 @@ const planPart = (input: PlanInput, state: "output-available" | "input-streaming
   input,
 });
 
-function Column({ children }: { children: ReactNode }) {
+function Column({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <Box w="100%" maw={440} mx="auto" p="md">
+    <Box w="100%" maw={wide ? 472 : 440} mx="auto" p="md">
       {children}
     </Box>
   );
@@ -119,10 +106,12 @@ function PlanApprovalReview({
   fail = false,
   withOptions = false,
   plan = PLAN,
+  wide = false,
 }: {
   fail?: boolean;
   withOptions?: boolean;
   plan?: Plan;
+  wide?: boolean;
 }) {
   const [decision, setDecision] = useState<PlanDecision | null>(null);
   const act = async (next: PlanDecision) => {
@@ -131,7 +120,7 @@ function PlanApprovalReview({
     setDecision(next);
   };
   return (
-    <Column>
+    <Column wide={wide}>
       <PlanApproval
         plan={plan}
         decision={decision}
@@ -177,21 +166,16 @@ export function renderPlanPreview(previewId: string): ReactNode | undefined {
     case "PlanTool":
       return <PlanToolMain />;
     case "PlanApproval":
-      return <PlanApprovalMain />;
+      return <PlanApprovalReview plan={RELEASE_PLAN} wide />;
     case "PlanTool/steps":
       return (
-        <Column>
-          <Stack gap="md">
-            <PlanTool part={planPart({ plan: RELEASE_PLAN, onApprove: () => {} })} />
-            <ClientOnly>
-              <LiveSteps />
-            </ClientOnly>
-          </Stack>
+        <Column wide>
+          <PlanTool part={planPart({ plan: RELEASE_PLAN, onApprove: () => {} })} />
         </Column>
       );
     case "PlanTool/steps-failed":
       return (
-        <Column>
+        <Column wide>
           <PlanTool
             part={planPart({
               plan: {
@@ -209,7 +193,7 @@ export function renderPlanPreview(previewId: string): ReactNode | undefined {
         </Column>
       );
     case "PlanApproval/steps":
-      return <PlanApprovalReview plan={RELEASE_PLAN} />;
+      return <PlanApprovalReview plan={RELEASE_PLAN} wide />;
     case "PlanTool/in-progress":
       return <PlanToolApprove />;
     case "PlanTool/expanded":

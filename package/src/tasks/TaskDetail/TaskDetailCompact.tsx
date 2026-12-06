@@ -51,9 +51,10 @@ function StepIcon({
   step: BackgroundTask;
   getStepIcon?: (step: BackgroundTask) => React.ReactNode;
 }) {
+  const custom = getStepIcon?.(step);
   return (
     <span className={classes.stepIcon} aria-hidden>
-      {getStepIcon ? getStepIcon(step) : <TaskKindIcon kind={step.kind} size="xs" />}
+      {custom === undefined ? <TaskKindIcon kind={step.kind} size="xs" /> : custom}
     </span>
   );
 }

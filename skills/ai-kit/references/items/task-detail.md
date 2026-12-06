@@ -26,7 +26,7 @@ TaskDetail shows one background task with stats, progress, error, a live output 
 ```tsx
 import type { ReactNode } from "react";
 import { Paper } from "@mantine/core";
-import { IconBrandGithub, IconBrandNotion, IconSparkles } from "@tabler/icons-react";
+import { IconBrandGithub, IconBrandNotion, IconBug, IconSparkles } from "@tabler/icons-react";
 import { TaskDetail, type BackgroundTask } from "@sinups/ai-kit";
 
 const now = Date.now();
@@ -48,6 +48,7 @@ const task: BackgroundTask = {
 
 const STEP_ICONS: Record<string, ReactNode> = {
   commits: <IconBrandGithub />,
+  issues: <IconBug />,
   notes: <IconBrandNotion />,
 };
 
@@ -165,7 +166,7 @@ Show one background task. `variant` picks the form. `full` (the default) is the 
 | expanded | `boolean` |  | Compact only: whether the body under the header is shown, makes it controlled |
 | defaultExpanded | `boolean` | `true` | Compact only: whether the body is shown first when uncontrolled, `true` by default |
 | onExpandedChange | `(expanded: boolean) => void` |  | Compact only: called when the chevron opens or closes the body |
-| getStepIcon | `(step: BackgroundTask) => React.ReactNode` |  | Compact only: icon of a step (an item of `children`) in the current step line and in the step list; a kind icon by default |
+| getStepIcon | `(step: BackgroundTask) => React.ReactNode` |  | Compact only: icon of a step (an item of `children`) in the current step line and in the step list; return `undefined` to keep the kind icon of that step, `null` to leave the slot empty |
 | maxSteps | `number` | `3` | Compact only: finished steps listed under the bar, the latest last, `3` by default; `0` hides the list |
 | onOpenLog | `(task: BackgroundTask) => void` |  | Compact only: opens the full log of the task; renders the Log button in the footer when set |
 | extraActions | `React.ReactNode` |  | Compact only: buttons after Stop and Retry in the footer, for example a Pause of your own |
@@ -208,6 +209,7 @@ Show one background task. `variant` picks the form. `full` (the default) is the 
 - On touch screens Stop, Retry, the tabs and "Show all" are 40px tall and the copy button has a 40px hit area
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 - Compact: the title and the subtitle end with an ellipsis instead of wrapping, the step titles too; the chevron and the Log button are 40px on touch screens
+- Compact: under 384px of width the `meta` moves under the status badge, so the title keeps the width for the agent's name
 
 ### Notes for AI
 
@@ -217,11 +219,14 @@ Show one background task. `variant` picks the form. `full` (the default) is the 
 - Showing another task resets the tab to `defaultTab` and clears the steer draft; a `key` is not needed
 - Use `tab` and `onTabChange` to keep the open tab in your own state, for example in the URL
 - `labels` translates the words of the log; the log labels that take a number (`moreLines`, `showAll`, `exitCode`, `timeout`) and `showLess` go in `outputLabels`, typed as `ShellOutputLabels`
-- For a compact card wrap it in `Paper variant="card" w={380}` and pass `outputLines` around 6 and `outputHeight` around 160; the actions move under the title by themselves under 416px
+- For the full detail in a small card wrap it in `Paper variant="card" p="md" w={380}` and pass `outputLines` around 6 and `outputHeight` around 160; the actions move under the title by themselves under 416px. For `variant="compact"` use `Paper variant="card" w={340} maw="100%"` without padding: the card pads itself
+- `Paper variant="card"` is a variant the kit theme adds to Mantine `Paper` (the card edge, radius and shadow of the current look); it works under `AiKitProvider` and needs no class of your own
 - Update `task` from real runner events (status, `lastActivity`, `output`, `tokens`); do not simulate progress with timers
 - `variant="compact"` reads its steps from `task.children`: give each step `status` and, once it ended, `startedAt` and `endedAt`, so the bar is sized by duration and the list shows `2.3s`; a step without times takes the mean width. Without `children` it shows `task.progress` as a single bar
 - The current step line of the compact card shows `lastActivity`, or the title of the running step when it is missing; its timer is the elapsed time of the running step
-- `icon` is any node (a model logo, a Tabler icon) and is drawn on the kind tile in both variants; `getStepIcon` returns the logo of a step's tool, the kind icon is the fallback
+- `icon` is any node (a model logo, a Tabler icon) and is drawn on the kind tile in both variants
+- `getStepIcon(step)` returns the icon of a step's tool; return `undefined` for a step to keep its kind icon and `null` to leave its 16px slot empty, so a partial map such as `STEP_ICONS[step.id]` is safe
+- `meta` is any inline node (text, a `Badge`, a `Tooltip` around a number) set in 12px tabular figures before the status badge; keep it short, under 384px it moves under the badge
 - The kit has no paused status: for Pause put your own `Button size="xs" variant="light" color="gray"` in `extraActions` and keep the task `running` or `queued`
-- `expanded`, `defaultExpanded` and `onExpandedChange` control the fold of the compact card; `meta`, `subtitle`, `getStepIcon`, `maxSteps`, `onOpenLog` and `extraActions` do nothing in `full`
+- `expanded`, `defaultExpanded` (`true` by default, so the body is open) and `onExpandedChange` control the fold of the compact card; `meta`, `subtitle`, `getStepIcon`, `maxSteps`, `onOpenLog` and `extraActions` do nothing in `full`
 - Translate `openLog`, `stepPosition` and `stepPositionName` through `labels` (`TaskDetailLabels`), the last two are functions of the position and the total

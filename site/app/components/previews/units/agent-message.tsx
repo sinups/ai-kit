@@ -10,6 +10,7 @@ import {
   type AgentMessageData,
 } from '@sinups/ai-kit';
 import { NarrowFrame, WideFrame } from '@/app/components/previews/frames';
+import { AgentGlyph } from '@/app/components/previews/agent-glyph';
 
 const MODERN_STAGE = '[.ae-look-modern_&]:border-transparent [.ae-look-modern_&]:bg-transparent';
 
@@ -61,41 +62,6 @@ const LONG: AgentMessageData[] = [
     timestamp: AT,
   },
 ];
-
-const GLYPH_CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-
-export function AgentGlyph({
-  pattern,
-  color,
-  size = 12,
-}: {
-  pattern: string;
-  color: string;
-  size?: number;
-}) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 12 12"
-      fill="currentColor"
-      aria-hidden
-      className="block shrink-0"
-      color={color}
-    >
-      {GLYPH_CELLS.filter((cell) => pattern[cell] === "1").map((cell) => (
-        <rect
-          key={cell}
-          x={(cell % 3) * 4.4 + 0.4}
-          y={Math.floor(cell / 3) * 4.4 + 0.4}
-          width={2.4}
-          height={2.4}
-          rx={0.5}
-        />
-      ))}
-    </svg>
-  );
-}
 
 type StreamAgent = { name: string; color: string; pattern: string };
 
@@ -242,7 +208,12 @@ function Stream() {
   return (
     <Stack gap="sm" p="sm" w="100%" maw={760} mx="auto">
       <Group justify="space-between" wrap="nowrap" gap="sm" px="sm">
-        <ScrollArea type="never" miw={0} flex={1}>
+        <ScrollArea
+          type="never"
+          miw={0}
+          flex={1}
+          className="mask-r-from-[calc(100%-24px)] pe-3"
+        >
           <SegmentedControl size="xs" data={FILTERS} value={filter} onChange={setFilter} />
         </ScrollArea>
         <StatusBadge status="running" variant="dot" size="xs" label="Live" className="shrink-0" />
@@ -255,9 +226,14 @@ function Stream() {
         )}
         {items.map((item) =>
           item.kind === "system" ? (
-            <Text key={item.id} size="xs" c="dimmed" pl={28}>
+            <Text key={item.id} size="xs" c="var(--ae-fg-faint, var(--mantine-color-dimmed))" pl={28}>
               {item.text}{" "}
-              <Text span size="xs" fw={500} c="var(--ae-fg)">
+              <Text
+                span
+                size="xs"
+                fw={500}
+                className="text-(--ae-fg) [.ae-look-modern_&]:text-(--ae-fg-muted)"
+              >
                 {item.agent}
               </Text>
             </Text>

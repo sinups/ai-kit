@@ -164,6 +164,27 @@ describe('tasks/TaskDetail compact', () => {
     expect(screen.queryByRole('img', { name: /Step/ })).not.toBeInTheDocument();
   });
 
+  it('keeps the kind icon for steps getStepIcon returns undefined for and empties the slot for null', () => {
+    const { container } = render(
+      <TaskDetail
+        task={agent}
+        variant="compact"
+        getStepIcon={(item) => {
+          if (item.id === 'a') {
+            return <span data-testid="custom-a" />;
+          }
+          return item.id === 'b' ? null : undefined;
+        }}
+      />
+    );
+    const items = container.querySelectorAll('li');
+    expect(items[0].querySelector('[data-testid="custom-a"]')).not.toBeNull();
+    expect(items[0].querySelector('.mantine-ThemeIcon-root')).toBeNull();
+    expect(items[1].firstElementChild).toBeEmptyDOMElement();
+    const activity = screen.getByText('Drafting the release notes').closest('div');
+    expect(activity?.querySelector('.mantine-ThemeIcon-root')).not.toBeNull();
+  });
+
   it('takes translated labels and renders extra actions', () => {
     render(
       <TaskDetail

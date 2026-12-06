@@ -35,16 +35,23 @@ const waiting = approvals.map((approval) => approval.taskId);
 
 <Paper variant="card" px={{ base: "xs", xs: "md" }} py="xs">
   <Group justify="space-between" gap="sm" wrap="nowrap">
-    <Group gap="xs" wrap="nowrap">
+    <Group gap="xs" wrap="nowrap" miw={0}>
       <ThemeIcon size="sm" variant="filled" color="var(--ae-fg)" aria-hidden>
         <IconSquareRoundedLetterA size={14} color="var(--ae-bg)" />
       </ThemeIcon>
-      <Breadcrumbs separator="/" fz="sm">
+      <Breadcrumbs separator="/" fz="sm" visibleFrom="xs">
         <Anchor href="/" c="dimmed" fz="sm">Acme</Anchor>
         <Text size="sm">Agents</Text>
       </Breadcrumbs>
+      <Text size="sm" truncate="end" hiddenFrom="xs">Agents</Text>
     </Group>
-    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={340}>
+    <Popover
+      opened={opened}
+      onChange={setOpened}
+      position="bottom-end"
+      width={340}
+      middlewares={{ shift: { padding: 8 } }}
+    >
       <Popover.Target>
         <TaskStatusPill
           summary={summarizeTasks(tasks.filter((task) => !waiting.includes(task.id)))}
@@ -53,7 +60,7 @@ const waiting = approvals.map((approval) => approval.taskId);
           onOpen={() => setOpened((value) => !value)}
         />
       </Popover.Target>
-      <Popover.Dropdown p={4} maw="calc(100vw - 2rem)">
+      <Popover.Dropdown p={4} maw="calc(100vw - 3rem)">
         <Text size="xs" fw={500} c="var(--ae-fg-subtle)" px="xs" pt="xs" pb={4}>
           Background tasks {tasks.length}
         </Text>
@@ -158,7 +165,7 @@ export const guides: UnitGuides = {
     notesForAi: [
       "Pass the same `tasks` as the panel – do not flatten them first; subtasks in `children` are counted unless `countSubtasks` is `false`",
       "Pair it with `BackgroundTasksDrawer`: `onOpen` opens the drawer and `opened` mirrors its state",
-      "The short form keeps the words of `needs you` and `failed`, so it can still be about 270 px wide: in a header next to a breadcrumb let the row wrap (`Group` without `wrap=\"nowrap\"`) instead of squeezing the breadcrumb, and cap a popover dropdown at the screen width",
+      "The short form keeps the words of `needs you` and `failed`, so it can still be about 270 px wide: in a header next to a breadcrumb either let the row wrap (`Group` without `wrap=\"nowrap\"`) or show only the current page below `xs` (`Breadcrumbs visibleFrom=\"xs\"` plus a `Text hiddenFrom=\"xs\"`) and give the left group `miw={0}`; cap a popover dropdown below the screen width (`maw=\"calc(100vw - 3rem)\"`) and pass `middlewares={{ shift: { padding: 8 } }}` so it keeps off the edge",
       "With no tasks it renders nothing; set `showWhenEmpty` to show `labels.pillEmpty` instead – with `onOpen` that stays a button that opens an empty drawer",
       "If you already have counts from the server, pass `summary` and skip `tasks`; only cancelled tasks show as `N cancelled`",
       "Labels: `pillRunning`, `pillQueued`, `pillFailed`, `pillCompleted`, `pillEmpty` from `BackgroundTaskLabels`, plus `pillName`, `pillCancelled` and `pillNeedsYou`",
@@ -173,6 +180,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "TaskStatusPill",
+      description:
+        "Docs: the header example no longer scrolls sideways at 360px – below `xs` the breadcrumb shows only the current page, and the dropdown keeps 8px off the edge; the reserved height matches the open dropdown. The pill itself is unchanged",
+    },
     {
       name: "TaskStatusPill",
       description:
@@ -193,8 +205,8 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "task-status-pill": "560px",
-  "TaskStatusPill/header": "560px",
+  "task-status-pill": "500px",
+  "TaskStatusPill/header": "500px",
   "TaskStatusPill/basic": "460px",
   "TaskStatusPill/status-bar": "160px",
   "TaskStatusPill/narrow": "180px",

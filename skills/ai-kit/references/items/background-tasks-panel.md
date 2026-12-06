@@ -101,7 +101,7 @@ Monitor background work of an agent session: shell commands, subagents, remote j
 
 ```tsx
 <>
-  <TaskStatusPill tasks={flattenTaskTree(tasks)} onOpen={open} />
+  <TaskStatusPill tasks={tasks} onOpen={open} />
   <BackgroundTasksDrawer opened={opened} onClose={close} tasks={tasks} onStop={stop} onRetryTask={retry} onRemove={remove} />
 </>
 ```

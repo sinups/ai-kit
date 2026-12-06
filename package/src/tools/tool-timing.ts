@@ -1,6 +1,9 @@
 import type { ToolPart } from '../types';
-import type { DurationUnits } from '../utils/format-elapsed';
-import { DEFAULT_DURATION_UNITS, formatDuration } from '../utils/format-elapsed';
+import {
+  DEFAULT_DURATION_UNITS,
+  formatDuration,
+  type DurationUnits,
+} from '../utils/format-elapsed';
 import { getReportedDuration } from './use-elapsed';
 
 /** Milliseconds since epoch of a number or a valid `Date`, `undefined` for anything else */

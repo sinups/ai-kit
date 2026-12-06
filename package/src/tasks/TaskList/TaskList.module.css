@@ -267,7 +267,7 @@
 }
 
 .row {
-  --task-row-tone: var(--ae-fg-faint);
+  --task-row-tone: var(--ae-task-list-rows-idle-tone, var(--ae-fg-subtle));
   --task-row-track: color-mix(in srgb, var(--task-row-tone) 28%, transparent);
 
   display: flex;
@@ -384,6 +384,7 @@
 }
 
 :global(.ae-look-modern) {
+  --ae-task-list-rows-idle-tone: var(--ae-fg-faint);
   --ae-task-list-row-bg: var(--ae-tool-bg);
   --ae-task-list-row-shadow: var(--ae-card-shadow);
   --ae-task-list-row-hover-shadow:

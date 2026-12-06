@@ -1890,6 +1890,11 @@ var TASKS_LIST_COMPONENT_TOKENS = {
     component: "TaskList",
     kind: "length",
     description: "Minimum height of a line of the `rows` layout"
+  },
+  "task-list-rows-idle-tone": {
+    component: "TaskList",
+    kind: "color",
+    description: "Ring color of a queued or cancelled task in the `rows` layout; its track is the same color at 28%"
   }
 };
 
@@ -4668,6 +4673,11 @@ var PLAN_COMPONENT_TOKENS = {
     component: "PlanTool",
     kind: "color",
     description: "Color of the vertical line that joins the markers of the steps"
+  },
+  "plan-tool-step-rail-idle-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the vertical line between steps while none has started; transparent hides it until the run begins"
   },
   "plan-tool-step-rail-done-color": {
     component: "PlanTool",

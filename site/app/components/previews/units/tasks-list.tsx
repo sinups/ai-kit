@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Anchor, Breadcrumbs, Group, SegmentedControl, Stack, Text } from "@mantine/core";
 import { IconLayoutKanban, IconList } from "@tabler/icons-react";
 import { BackgroundTasksPanel, TaskList, type BackgroundTask } from "@sinups/ai-kit";
-import { ClientOnly, NarrowFrame, WideFrame, noop, wait } from "../frames";
+import { ClientOnly, NarrowFrame, PreviewControls, WideFrame, noop, wait } from "../frames";
 import { createTasks } from "../tasks";
 
 const MINUTE = 60_000;
@@ -206,19 +206,39 @@ function RowsDemo() {
   );
 }
 
+type PanelState = "loading" | "error" | "empty";
+
 function PanelStates() {
+  const [state, setState] = useState<PanelState>("loading");
+  const frame = (value: PanelState) => (state === value ? "" : "max-lg:hidden");
   return (
-    <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
-      <NarrowFrame height={360}>
-        <BackgroundTasksPanel tasks={[]} loading />
-      </NarrowFrame>
-      <NarrowFrame height={360}>
-        <BackgroundTasksPanel tasks={[]} error="Could not reach the task runner" onRetry={noop} />
-      </NarrowFrame>
-      <NarrowFrame height={360}>
-        <BackgroundTasksPanel tasks={[]} />
-      </NarrowFrame>
-    </div>
+    <Stack gap={0} w="100%">
+      <div className="lg:hidden">
+        <PreviewControls justify="flex-start">
+          <SegmentedControl
+            size="xs"
+            value={state}
+            onChange={(value) => setState(value as PanelState)}
+            data={[
+              { value: "loading", label: "Loading" },
+              { value: "error", label: "Error" },
+              { value: "empty", label: "Empty" },
+            ]}
+          />
+        </PreviewControls>
+      </div>
+      <div className="grid w-full grid-cols-1 gap-4 p-4 max-sm:p-3 lg:grid-cols-3">
+        <NarrowFrame height={340} className={frame("loading")}>
+          <BackgroundTasksPanel tasks={[]} loading />
+        </NarrowFrame>
+        <NarrowFrame height={340} className={frame("error")}>
+          <BackgroundTasksPanel tasks={[]} error="Could not reach the task runner" onRetry={noop} />
+        </NarrowFrame>
+        <NarrowFrame height={340} className={frame("empty")}>
+          <BackgroundTasksPanel tasks={[]} />
+        </NarrowFrame>
+      </div>
+    </Stack>
   );
 }
 

@@ -132,7 +132,7 @@
   position: relative;
   min-width: 0;
   animation: agent-loop-in 260ms var(--ae-ease) backwards;
-  animation-delay: calc(var(--agent-loop-i, 0) * 40ms);
+  animation-delay: calc(var(--agent-loop-i, 0) * 30ms);
 
   &:not(:last-child)::after {
     content: '';
@@ -688,15 +688,20 @@
   line-height: var(--ae-line-height-sm);
 }
 
-.artifactName,
+.artifactName {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .artifactCaption {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.artifactCaption {
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);

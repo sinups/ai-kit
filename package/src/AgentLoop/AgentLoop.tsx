@@ -656,10 +656,10 @@ export const AgentLoop = memo(function AgentLoop({
     ready && artifacts.length > 0 ? (
       <div className={classes.artifacts}>
         <Divider className={classes.artifactsDivider} />
-        <p id={artifactsId} className={classes.artifactsHeading}>
+        <h3 id={artifactsId} className={classes.artifactsHeading}>
           <span>{labels.artifacts}</span>
           <span className={classes.artifactsCount}>{artifacts.length}</span>
-        </p>
+        </h3>
         <ul
           className={classes.artifactList}
           aria-labelledby={artifactsId}

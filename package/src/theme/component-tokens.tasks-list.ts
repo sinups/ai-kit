@@ -216,6 +216,12 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Minimum height of a line of the `rows` layout',
   },
+  'task-list-rows-idle-tone': {
+    component: 'TaskList',
+    kind: 'color',
+    description:
+      'Ring color of a queued or cancelled task in the `rows` layout; its track is the same color at 28%',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const TASKS_LIST_TOKEN_FILES: AeComponentTokenFiles = {

@@ -17,7 +17,7 @@ import {
   type QuestionToolPart,
 } from "@sinups/ai-kit";
 import { NarrowFrame, PreviewControls, ResultBlock } from "@/app/components/previews/frames";
-import { AgentGlyph } from "@/app/components/previews/units/agent-message";
+import { AgentGlyph } from "@/app/components/previews/agent-glyph";
 
 const DIRECTION: QuestionConfig = {
   kind: "single",
@@ -120,7 +120,7 @@ const LONG: QuestionConfig = {
 const BAR = "color-mix(in srgb, var(--ae-fg) 14%, transparent)";
 const INK = "color-mix(in srgb, var(--ae-fg) 42%, transparent)";
 
-function Wire({ children }: { children: ReactNode }) {
+function Wire({ children, belowTag }: { children: ReactNode; belowTag?: boolean }) {
   return (
     <Stack
       gap={7}
@@ -128,6 +128,7 @@ function Wire({ children }: { children: ReactNode }) {
       w="90%"
       h="88%"
       p={12}
+      pt={belowTag ? 26 : 12}
       bg="var(--ae-tool-bg)"
       className="rounded-[var(--ae-row-radius)]"
     >
@@ -181,12 +182,10 @@ const EMPTY_STATE: QuestionConfig = {
       label: "Setup checklist",
       recommended: true,
       media: (
-        <Wire>
+        <Wire belowTag>
           <Line w="45%" ink />
-          <Line w="25%" ink />
           <Check w="60%" done />
           <Check w="45%" />
-          <Check w="55%" />
         </Wire>
       ),
     },
@@ -244,7 +243,13 @@ function DecisionPreview() {
   const [later, setLater] = useState(false);
   const [mic, setMic] = useState<MicState>("idle");
   return (
-    <Stack w="100%" maw={624} mx="auto" py="xl" gap="sm">
+    <Stack
+      w="100%"
+      mx="auto"
+      py="xl"
+      gap="sm"
+      className="max-w-[480px] [.ae-look-modern_&]:max-w-[624px]"
+    >
       <Group gap={8} wrap="nowrap" px="sm">
         <AgentGlyph pattern="101010101" color="var(--mantine-color-grape-6)" size={16} />
         <Text size="sm" c="dimmed">
