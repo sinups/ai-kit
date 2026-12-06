@@ -63,6 +63,46 @@
   }
 }
 
+.rowIcon {
+  color: var(--ae-skill-catalog-icon-color, inherit);
+}
+
+.create {
+  --entity-list-create-border: var(
+    --ae-skill-catalog-create-border,
+    var(--ae-entity-list-create-border, var(--button-bd, rem(1px) solid transparent))
+  );
+  --entity-list-create-bg: var(
+    --ae-skill-catalog-create-bg,
+    var(--ae-entity-list-create-bg, var(--button-bg))
+  );
+  --entity-list-create-color: var(
+    --ae-skill-catalog-create-color,
+    var(--ae-entity-list-create-color, var(--button-color))
+  );
+  --entity-list-create-hover-bg: var(
+    --ae-skill-catalog-create-hover-bg,
+    var(--ae-entity-list-create-hover-bg, var(--button-hover))
+  );
+  --entity-list-create-hover-color: var(
+    --ae-skill-catalog-create-color,
+    var(--ae-entity-list-create-color, var(--button-hover-color, var(--button-color)))
+  );
+  --entity-list-create-shadow: var(
+    --ae-skill-catalog-create-shadow,
+    var(--ae-entity-list-create-shadow, none)
+  );
+  --entity-list-create-shadow-hover: var(
+    --ae-skill-catalog-create-shadow-hover,
+    var(
+      --ae-skill-catalog-create-shadow,
+      var(--ae-entity-list-create-shadow-hover, var(--ae-entity-list-create-shadow, none))
+    )
+  );
+
+  flex-shrink: 0;
+}
+
 :global(.ae-look-modern) {
   --ae-skill-card-border-color: transparent;
   --ae-skill-card-radius: var(--ae-tool-radius);

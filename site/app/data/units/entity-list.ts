@@ -77,7 +77,7 @@ export function Example({
         type: "usage",
         title: "Usage",
         content:
-          "Render any collection of entities (servers, agents, skills, sessions) with the four data states: `loading` skeleton rows, `error` with a retry button, `empty` with a first step, and data. Add `search`, a `filters` control (segments from 480px wide with at most four options, a select otherwise), `groupBy` headers with `withGroupCount`, and a `toolbar`. Selection, the search query and the filter value are controlled: keep `selectedId`, `search.value` and `filters.value` in your state. The list is a keyboard listbox: arrows, Home, End, Enter and Space; ArrowDown in the search field moves into the list and Escape clears the query. `EntityListItem` is the matching row with icon, status, badges, meta and an actions menu that does not select the row; `iconTile` puts the icon on the tile of the current look. It also works on its own with `onClick`. `rowProps` adds your own `data-*` and `aria-*` attributes, an `id` or a class to the row, for example `data-cy`; an action's `id` is published as `data-action` on its menu item. `isItemDisabled` marks rows that the keyboard skips and that cannot be selected; pass the same flag to `disabled` of the row so it looks dimmed. `labels` (`EntityListLabels`, defaults in `DEFAULT_ENTITY_LIST_LABELS`) translates Retry, No results, the search placeholder, the filter name, Clear search and Loading; `EntityListItem` takes `labels.actions` (`DEFAULT_ENTITY_LIST_ITEM_LABELS`). Badges never truncate: the title does, and in rows narrower than 320px the badges move under the title. Give the list a height (`className` or `style`) inside a panel and the empty, no results and error states sit in the middle of it.",
+          "Render any collection of entities (servers, agents, skills, sessions) with the four data states: `loading` skeleton rows, `error` with a retry button, `empty` with a first step, and data. Add `search`, a `filters` control (segments from 480px wide with at most four options, a select otherwise), `groupBy` headers with `withGroupCount`, and a `toolbar`. Selection, the search query and the filter value are controlled: keep `selectedId`, `search.value` and `filters.value` in your state. The list is a keyboard listbox: arrows, Home, End, Enter and Space; ArrowDown in the search field moves into the list and Escape clears the query. `EntityListItem` is the matching row with icon, status, badges, meta and an actions menu that does not select the row; `iconTile` puts the icon on a 26px grey tile in Default and the 24px look tile in Modern; `iconTile=\"look\"` uses the kit tile of the look instead (a bare glyph in Default, the same 24px tile in Modern), as the settings lists `McpServerList`, `SkillCatalog` and `HooksPanel` do. It also works on its own with `onClick`. `EntityListCreateButton` is the create button of a list (light in Default, raised surface in Modern through `--ae-entity-list-create-*`); put it in `toolbar`. `hideControlsWhenEmpty` hides the search field and the filter while `items` is empty and the query is blank, so the empty state holds the only first step; the `toolbar` stays, so leave your create button out of it while the list is empty. `rowProps` adds your own `data-*` and `aria-*` attributes, an `id` or a class to the row, for example `data-cy`; an action's `id` is published as `data-action` on its menu item. `isItemDisabled` marks rows that the keyboard skips and that cannot be selected; pass the same flag to `disabled` of the row so it looks dimmed. `labels` (`EntityListLabels`, defaults in `DEFAULT_ENTITY_LIST_LABELS`) translates Retry, No results, the search placeholder, the filter name, Clear search and Loading; `EntityListItem` takes `labels.actions` (`DEFAULT_ENTITY_LIST_ITEM_LABELS`). Badges never truncate: the title does, and in rows narrower than 320px the badges move under the title. Give the list a height (`className` or `style`) inside a panel and the empty, no results and error states sit in the middle of it.",
       },
       {
         type: "example",
@@ -120,7 +120,7 @@ export function Example({
   groupBy={(server) => server.scope}
   loop
   search={{ value: query, onChange: setQuery, placeholder: "Search servers", filter: byName }}
-  toolbar={<Button size="sm" variant="light" leftSection={<IconPlus size={14} />}>Add</Button>}
+  toolbar={<EntityListCreateButton size="sm">Add</EntityListCreateButton>}
   filters={{
     value: transport,
     onChange: setTransport,
@@ -305,9 +305,11 @@ export const guides: UnitGuides = {
       "Selection, `search` and `filters` are controlled – there is no `defaultSelectedId`. Keep `selectedId`, the query and the filter value in state and update them in `onSelect` and `onChange`",
       "Give `search` and `filters` a `filter` function to filter inside the list, or filter `items` yourself and omit it",
       "Pass `empty` for a collection with no items at all. Without it, and after any search or filter with no hits, the list shows `labels.noResults`",
-      "`empty.action` is yours to render: use a small secondary button, `<Button size=\"xs\" variant=\"default\">`, with the first step",
+      "`empty.action` is yours to render: the first step as a small filled button, `<Button size=\"xs\" leftSection={<IconPlus size={14} />}>`, like the empty states of `McpServerList`, `AgentList`, `SkillCatalog` and `HooksPanel`. Don't pick a variant per look",
+      "Modern draws a filled empty-state action as a secondary button through `--ae-empty-action-*`; don't pick a variant per look",
+      "Pass `hideControlsWhenEmpty` instead of hiding `search` and `filters` yourself when the collection is empty. It looks at `items`: if you narrow `items` with your own filter, an empty result hides the filter too and the user cannot undo it – then keep the prop off",
       "Wire `actions[].onClick` to real mutations. If the action removes the row, just update `items` – the list moves focus to the neighbour itself",
-      "Use `iconTile` with a plain icon; pass an `Avatar` or a logo without it",
+      "Use `iconTile` with a plain icon; pass an `Avatar` or a logo without it. Use `iconTile=\"look\"` for rows of a settings list next to `McpServerList`, `SkillCatalog` or `HooksPanel`, so its icons match theirs; color the glyph through `--ae-entity-list-icon-tile-color`, not a class on the tile",
       "Inside a panel give the list a height through `className` or `style` so its empty, no results and error states are centered",
       "A look changes the geometry of rows only through `--ae-entity-list-*` tokens; don't restyle rows with selectors",
     ],
@@ -316,6 +318,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "EmptyState",
+      description:
+        "Modern look: a filled button in the actions of an empty state is drawn as a secondary button – default border, background and text, the raised control shadow and the quiet weight – in McpServerList, SkillCatalog, AgentList, HooksPanel, MemoryPanel and EntityList. New tokens `--ae-empty-action-border`, `--ae-empty-action-bg`, `--ae-empty-action-color`, `--ae-empty-action-hover-bg`, `--ae-empty-action-shadow`, `--ae-empty-action-shadow-hover` and `--ae-empty-action-font-weight`. Light, default and disabled buttons and the Default look are unchanged. New export `EntityListCreateButton`, the create button of a settings list",
+    },
+    {
+      name: "EntityList",
+      description:
+        "New `hideControlsWhenEmpty` on EntityList: hides the search field and the filter while `items` is empty and the query is blank; off by default, so nothing changes for existing lists. New `iconTile=\"look\"` on EntityListItem: the kit tile of the look, a bare glyph in Default and the 24px tile in Modern, which McpServerList, SkillCatalog and HooksPanel now use instead of their own copies. New tokens: `--ae-entity-list-icon-tile-color` and `--ae-entity-list-create-*`, one set for the create button of every settings list (Add server, New skill, New agent, Add hook); Modern sets them to the raised control surface. No visible change in Default or Modern",
+    },
     {
       name: "EntityList",
       description:

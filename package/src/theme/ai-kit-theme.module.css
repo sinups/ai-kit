@@ -1045,6 +1045,39 @@
   margin-top: var(--ae-empty-action-gap, 0);
 }
 
+:global(.ae-kit)
+  .emptyActions
+  .button:where(:not([data-variant]), [data-variant='filled']):where(
+    :not(:disabled, [data-disabled])
+  ) {
+  border: var(--ae-empty-action-border, var(--button-bd, rem(1px) solid transparent));
+  background: var(--ae-empty-action-bg, var(--button-bg));
+  color: var(--ae-empty-action-color, var(--button-color));
+  box-shadow: var(--ae-empty-action-shadow, none);
+  font-weight: var(--ae-empty-action-font-weight, 500);
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading])) {
+      background-color: var(
+        --ae-empty-action-hover-bg,
+        var(--button-hover, var(--mantine-primary-color-filled-hover))
+      );
+      color: var(--ae-empty-action-color, var(--button-hover-color, var(--button-color)));
+      box-shadow: var(--ae-empty-action-shadow-hover, var(--ae-empty-action-shadow, none));
+    }
+  }
+
+  @media (hover: none) {
+    &:active:where(:not([data-loading])) {
+      background-color: var(
+        --ae-empty-action-hover-bg,
+        var(--button-hover, var(--mantine-primary-color-filled-hover))
+      );
+      color: var(--ae-empty-action-color, var(--button-hover-color, var(--button-color)));
+    }
+  }
+}
+
 :global(.ae-kit) .scrollbar {
   opacity: 0;
   transition: opacity 150ms ease;

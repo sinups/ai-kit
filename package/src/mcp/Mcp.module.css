@@ -65,8 +65,7 @@
   container-type: inline-size;
 }
 
-.serverRow .serverIcon[data-variant='tile'] {
-  border: 0;
+.serverIcon {
   color: var(--ae-mcp-server-list-icon-color, inherit);
 }
 
@@ -93,34 +92,43 @@
     var(--ae-divider, var(--ae-border));
 }
 
-.addServer.addServer {
-  border: var(--ae-mcp-server-list-add-border, var(--button-bd, rem(1px) solid transparent));
-  background: var(--ae-mcp-server-list-add-bg, var(--button-bg));
-  color: var(--ae-mcp-server-list-add-color, var(--button-color));
-  box-shadow: var(--ae-mcp-server-list-add-shadow, none);
-
-  @media (hover: hover) {
-    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
-      background-color: var(--ae-mcp-server-list-add-hover-bg, var(--button-hover));
-      color: var(--ae-mcp-server-list-add-color, var(--button-hover-color, var(--button-color)));
-      box-shadow: var(
-        --ae-mcp-server-list-add-shadow-hover,
-        var(--ae-mcp-server-list-add-shadow, none)
-      );
-    }
-  }
+.addServer {
+  --entity-list-create-border: var(
+    --ae-mcp-server-list-add-border,
+    var(--ae-entity-list-create-border, var(--button-bd, rem(1px) solid transparent))
+  );
+  --entity-list-create-bg: var(
+    --ae-mcp-server-list-add-bg,
+    var(--ae-entity-list-create-bg, var(--button-bg))
+  );
+  --entity-list-create-color: var(
+    --ae-mcp-server-list-add-color,
+    var(--ae-entity-list-create-color, var(--button-color))
+  );
+  --entity-list-create-hover-bg: var(
+    --ae-mcp-server-list-add-hover-bg,
+    var(--ae-entity-list-create-hover-bg, var(--button-hover))
+  );
+  --entity-list-create-hover-color: var(
+    --ae-mcp-server-list-add-color,
+    var(--ae-entity-list-create-color, var(--button-hover-color, var(--button-color)))
+  );
+  --entity-list-create-shadow: var(
+    --ae-mcp-server-list-add-shadow,
+    var(--ae-entity-list-create-shadow, none)
+  );
+  --entity-list-create-shadow-hover: var(
+    --ae-mcp-server-list-add-shadow-hover,
+    var(
+      --ae-mcp-server-list-add-shadow,
+      var(--ae-entity-list-create-shadow-hover, var(--ae-entity-list-create-shadow, none))
+    )
+  );
 }
 
 :global(.ae-look-modern) {
-  --ae-mcp-server-list-add-border: rem(1px) solid var(--mantine-color-default-border);
-  --ae-mcp-server-list-add-bg: var(--mantine-color-default);
-  --ae-mcp-server-list-add-color: var(--mantine-color-default-color);
-  --ae-mcp-server-list-add-hover-bg: var(--mantine-color-default-hover);
-  --ae-mcp-server-list-add-shadow: var(--ae-control-surface-shadow);
-  --ae-mcp-server-list-add-shadow-hover: var(--ae-control-surface-shadow-hover);
   --ae-mcp-server-list-summary-padding: rem(10px) rem(8px) 0;
   --ae-mcp-server-list-summary-border-width: var(--ae-divider-width);
-  --ae-mcp-server-list-icon-color: var(--ae-fg-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

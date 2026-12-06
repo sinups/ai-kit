@@ -277,13 +277,18 @@ export const guides: UnitGuides = {
       'Set `toolCount` when `tools` aren\'t loaded so rows can show "12 tools"',
       "Pass `withSummary` when the list stands alone in a panel; translate it with `labels.summary`, which takes `{connected}` and `{total}`",
       "For a picker like the main preview, put the list with `withFilter={false}` in the left half of a `Paper variant=\"card\"` and a summary of the selected server on the right: `ThemeIcon variant=\"tile\"` with `McpTransportIcon`, `StatusBadge` with `getMcpAgentUiStatus(status)`, `instructions` and the first tool titles. Count connected servers in a footer with `StatusBadge variant=\"dot\"` instead of `withSummary`. For every detail of a server use `McpServerDetail`, or `McpSettingsPanel` for the whole screen",
-      "A look changes the rows through `--ae-entity-list-*` and `--ae-status-badge-*` tokens and the line under the list through `--ae-mcp-server-list-*`",
+      "A look changes the rows, the transport icon tile (`--ae-entity-list-icon-tile-*`) and Add server above the list (`--ae-entity-list-create-*`, shared by every settings list) through `--ae-entity-list-*` tokens, the status through `--ae-status-badge-*` and the line under the list through `--ae-mcp-server-list-summary-*`. `--ae-mcp-server-list-add-*` and `--ae-mcp-server-list-icon-color` are deprecated aliases that still win when a look sets them",
     ],
   },
 };
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "McpServerList",
+      description:
+        "Settings lists share one create button and one icon tile: Add server reads the shared `--ae-entity-list-create-*` tokens and the transport icon is the `EntityListItem` look tile (`iconTile=\"look\"`) instead of a private copy. `--ae-mcp-server-list-add-*` and `--ae-mcp-server-list-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
+    },
     {
       name: "McpServerList",
       description:

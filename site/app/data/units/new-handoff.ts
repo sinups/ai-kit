@@ -235,6 +235,11 @@ export const changelog: UnitChangelog = {
     {
       name: "HandoffTrail",
       description:
+        "Modern: agent cards and handoff columns take the panel radius of the kit (`--ae-tool-radius`) instead of the dialog radius; the cards inside a column now nest evenly (column radius minus its 4px padding). Default is unchanged",
+    },
+    {
+      name: "HandoffTrail",
+      description:
         "New relay of agents: agent cards with role, model, cost, status, description and the task they hold or the next in their queue; between every two agents a column of handoffs with the context that went along and the items that were dropped, crossed out with their reason and an optional Add back. Cards open on click or Enter, controlled or not; lines join the agents to their columns from 620px, narrower the relay stacks. Loading, empty and error states, a polite summary, labels for every text and 22 component tokens; Modern follows the affectUI agent handoff: 14px agent cards with 26px tiles, a 4% tray for the handoffs, 72px of accent lines with port dots",
     },
   ],

@@ -9,6 +9,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { EntityList, type EntityListItemState } from '../../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../../primitives/EntityList/EntityListCreateButton';
 import {
   EntityListItem,
   type EntityListItemAction,
@@ -22,21 +23,37 @@ import { AGENT_SOURCE_ORDER, matchesAgentQuery } from '../validate-agent';
 import classes from './AgentList.module.css';
 
 export interface AgentListLabels {
+  /** Accessible name of the list, `Agents` by default */
   list: string;
+  /** Placeholder and accessible name of the search field, `Search agents` by default */
   search: string;
+  /** Accessible name of the source filter, `Source` by default */
   source: string;
+  /** Source filter option that shows every agent, `All sources` by default */
   allSources: string;
+  /** Button that calls `onCreate`, above the list and in the empty state, `New agent` by default */
   newAgent: string;
+  /** Menu item that calls `onEdit` */
   edit: string;
+  /** Menu item that calls `onDuplicate` */
   duplicate: string;
+  /** Menu item that calls `onDelete` */
   delete: string;
+  /** Start of the accessible name of the actions button, followed by the agent name */
   actions: string;
+  /** Accessible name of the lock shown on read-only agents */
   readOnly: string;
+  /** Model shown for an agent without `model`, `Inherit` by default */
   inheritModel: string;
+  /** Shown when the search leaves no agents */
   noResults: string;
+  /** Title of the empty state when `agents` is empty */
   emptyTitle: string;
+  /** Line under the empty state title */
   emptyDescription: string;
+  /** Button of the error alert that calls `onRetry`, `Retry` by default */
   retry: string;
+  /** Group headers and filter options for every `AgentSource`; missing keys keep the English word */
   sources: Record<AgentSource, string>;
 }
 
@@ -128,6 +145,7 @@ export const AgentList = memo(function AgentList({
     const actions: EntityListItemAction[] = [];
     if (onEdit) {
       actions.push({
+        id: 'edit',
         label: labels.edit,
         icon: <IconPencil size={14} />,
         disabled: agent.readOnly,
@@ -136,6 +154,7 @@ export const AgentList = memo(function AgentList({
     }
     if (onDuplicate) {
       actions.push({
+        id: 'duplicate',
         label: labels.duplicate,
         icon: <IconCopy size={14} />,
         onClick: () => onDuplicate(agent),
@@ -143,6 +162,7 @@ export const AgentList = memo(function AgentList({
     }
     if (onDelete) {
       actions.push({
+        id: 'delete',
         label: labels.delete,
         icon: <IconTrash size={14} />,
         color: 'red',
@@ -165,7 +185,8 @@ export const AgentList = memo(function AgentList({
     label: sourceLabels[value],
     count: agents.filter((agent) => agent.source === value).length,
   })).filter((option) => option.count > 0);
-  const showSourceFilter = withSourceFilter && sourceOptions.length > 1;
+  const hasAgents = agents.length > 0;
+  const showSourceFilter = withSourceFilter && hasAgents && sourceOptions.length > 1;
   const activeSource = sourceOptions.some((option) => option.value === source) ? source : 'all';
 
   return (
@@ -182,7 +203,7 @@ export const AgentList = memo(function AgentList({
       groupBy={groupBySource ? groupBy : undefined}
       groupOrder={AGENT_SOURCE_ORDER.map((source) => labels.sources[source])}
       search={
-        withSearch
+        withSearch && hasAgents
           ? {
               value: query,
               onChange: setQuery,
@@ -216,10 +237,11 @@ export const AgentList = memo(function AgentList({
         ),
       }}
       toolbar={
-        onCreate && (
-          <Button size="sm" leftSection={<IconPlus size={16} />} onClick={onCreate}>
+        onCreate &&
+        hasAgents && (
+          <EntityListCreateButton size="sm" onClick={onCreate} className={classes.create}>
             {labels.newAgent}
-          </Button>
+          </EntityListCreateButton>
         )
       }
       className={cx(classes.root, className)}

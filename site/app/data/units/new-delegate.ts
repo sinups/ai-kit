@@ -163,6 +163,11 @@ export const changelog: UnitChangelog = {
     {
       name: "DelegateBoard",
       description:
+        "Default and Modern: estimates and queue times use the duration format of the kit – `~20m`, `1h 5m`, `<1m` instead of `~20 min`, `1 h 5 min` – the same as the `+20m until` preview of the same board and every other panel; costs go through the kit currency format, so `$1,234.50` gets its thousands separator. Change them with `labels.estimate` and `labels.cost`",
+    },
+    {
+      name: "DelegateBoard",
+      description:
         "New board that hands unassigned tasks to agents: each agent shows its model, rate and Busy until time, a picked or dragged task previews the time it adds and its price on the agent under it, Auto hands every task to whoever is free first and `suggestion` lights a proposed hand-off. Click or keyboard pick-up with real drop buttons, number keys 1–9, optional native drag; queued chips move between agents or back; controlled (`tasks` + `onAssign`) or uncontrolled (`defaultTasks`) tasks and mode; loading, empty, no-agents and error states; labels for every text and 33 component tokens. Modern follows the affectUI delegate board: 52px bar with an accent spark and Auto switch, a 236px well with 54px task cards on the card shadow, 28px model tiles, 20px tags and 24px queue chips with an accent running chip",
     },
   ],

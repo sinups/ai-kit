@@ -98,7 +98,7 @@ Use ScheduledRuns to plan a week of work for agents that run in sessions with a 
 
 ### States
 
-`loading` shows a placeholder week; no `tasks` shows an empty state; `error` with `onRetry` shows the error with Retry; an empty stack says Everything's scheduled at its top; long titles and reasons end with an ellipsis and keep the full text in `title`.
+`loading` shows a placeholder week; no `tasks` shows an empty state; `error` with `onRetry` shows the error with Retry; an empty stack says Everything's scheduled at its top; long titles, reasons and a card stat wider than its room end with an ellipsis and keep the full text in `title` (a stat as `Files: 48000000`).
 
 ### Data model
 
@@ -252,7 +252,7 @@ const [mode, setMode] = useState<ScheduledRunsMode>("manual");
 - Under 640px of container the stack moves on top (three and a half cards tall, so the cut card shows there is more, scrolls inside) and the week scrolls sideways; day columns keep at least 132px
 - Every session keeps its height for `capacity` cards, so the board does not jump when cards move
 - Long titles and descriptions end with …, the full text is in the title tooltip and in the details
-- Card stats sit on one line before the share: a stat that does not fit whole drops out instead of being cut, the share always stays; every stat is in the details
+- Card stats sit on one line before the share: a stat that does not fit after the first drops out whole, a first stat wider than the room ends with … and keeps `label: value` in its title tooltip, the share or the reason always stays; every stat is in the details
 - Touch: cards are 60–64px tall, Move and Move here are full buttons, agent toggles get a 40px target; drag is mouse only
 
 ### Notes for AI

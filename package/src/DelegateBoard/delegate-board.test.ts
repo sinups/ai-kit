@@ -93,12 +93,12 @@ describe('moveDelegateTask', () => {
 
 describe('formatting', () => {
   it('writes minutes and hours', () => {
-    expect(formatDelegateMinutes(20 * MIN)).toBe('20 min');
-    expect(formatDelegateMinutes(65 * MIN)).toBe('1 h 5 min');
-    expect(formatDelegateMinutes(120 * MIN)).toBe('2 h');
-    expect(formatDelegateMinutes(10_000)).toBe('<1 min');
-    expect(DEFAULT_DELEGATE_BOARD_LABELS.estimate(20 * MIN)).toBe('~20 min');
-    expect(DEFAULT_DELEGATE_BOARD_LABELS.estimate(10_000)).toBe('<1 min');
+    expect(formatDelegateMinutes(20 * MIN)).toBe('20m');
+    expect(formatDelegateMinutes(65 * MIN)).toBe('1h 5m');
+    expect(formatDelegateMinutes(120 * MIN)).toBe('2h');
+    expect(formatDelegateMinutes(10_000)).toBe('<1m');
+    expect(DEFAULT_DELEGATE_BOARD_LABELS.estimate(20 * MIN)).toBe('~20m');
+    expect(DEFAULT_DELEGATE_BOARD_LABELS.estimate(10_000)).toBe('<1m');
     expect(DEFAULT_DELEGATE_BOARD_LABELS.preview(80 * MIN, '00:50')).toBe('+1h 20m until 00:50');
   });
 
@@ -109,6 +109,8 @@ describe('formatting', () => {
 
   it('formats cost as dollars', () => {
     expect(DEFAULT_DELEGATE_BOARD_LABELS.cost(1.2)).toBe('$1.20');
+    expect(DEFAULT_DELEGATE_BOARD_LABELS.cost(1234.5)).toBe('$1,234.50');
+    expect(DEFAULT_DELEGATE_BOARD_LABELS.cost(3)).toBe('$3');
     expect(DEFAULT_DELEGATE_BOARD_LABELS.rate('$0.08')).toBe('$0.08/min');
   });
 });

@@ -1,10 +1,11 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Badge, Button, Paper, Skeleton, Tooltip, rem } from '@mantine/core';
+import { Badge, Button, EmptyState, Paper, Skeleton, Tooltip, rem } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import {
   IconAlertTriangle,
   IconCheck,
   IconCircleCheck,
+  IconHistory,
   IconUser,
   type Icon,
 } from '@tabler/icons-react';
@@ -539,7 +540,14 @@ export const RunRecap = memo(function RunRecap({
       </div>
     );
   } else if (empty) {
-    body = <p className={classes.empty}>{labels.empty}</p>;
+    body = (
+      <EmptyState
+        className={classes.empty}
+        icon={<IconHistory />}
+        title={labels.empty}
+        description={labels.emptyDescription}
+      />
+    );
   } else {
     body = (
       <>

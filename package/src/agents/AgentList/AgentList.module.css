@@ -56,6 +56,42 @@
   }
 }
 
+.create {
+  --entity-list-create-border: var(
+    --ae-agent-list-create-border,
+    var(--ae-entity-list-create-border, var(--button-bd, rem(1px) solid transparent))
+  );
+  --entity-list-create-bg: var(
+    --ae-agent-list-create-bg,
+    var(--ae-entity-list-create-bg, var(--button-bg))
+  );
+  --entity-list-create-color: var(
+    --ae-agent-list-create-color,
+    var(--ae-entity-list-create-color, var(--button-color))
+  );
+  --entity-list-create-hover-bg: var(
+    --ae-agent-list-create-hover-bg,
+    var(--ae-entity-list-create-hover-bg, var(--button-hover))
+  );
+  --entity-list-create-hover-color: var(
+    --ae-agent-list-create-color,
+    var(--ae-entity-list-create-color, var(--button-hover-color, var(--button-color)))
+  );
+  --entity-list-create-shadow: var(
+    --ae-agent-list-create-shadow,
+    var(--ae-entity-list-create-shadow, none)
+  );
+  --entity-list-create-shadow-hover: var(
+    --ae-agent-list-create-shadow-hover,
+    var(
+      --ae-agent-list-create-shadow,
+      var(--ae-entity-list-create-shadow-hover, var(--ae-entity-list-create-shadow, none))
+    )
+  );
+
+  flex-shrink: 0;
+}
+
 :global(.ae-look-modern) {
   --ae-agent-list-second-line-display: block;
   --ae-agent-list-second-line-white-space: nowrap;

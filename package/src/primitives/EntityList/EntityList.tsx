@@ -128,6 +128,8 @@ export interface EntityListProps<T> {
   search?: EntityListSearch<T>;
   /** Filter control above the list */
   filters?: EntityListFilters<T>;
+  /** Hides the search field and the filter control while `items` is empty and the query is blank, so the empty state holds the only first step; `toolbar` stays; `false` by default */
+  hideControlsWhenEmpty?: boolean;
   /** Returns the group of an item, groups get headers */
   groupBy?: (item: T) => string;
   /** Group keys rendered first in this order, other groups follow in order of appearance */
@@ -162,8 +164,9 @@ function EntityListInner<T>({
   error,
   onRetry,
   empty,
-  search,
-  filters,
+  search: searchProp,
+  filters: filtersProp,
+  hideControlsWhenEmpty = false,
   groupBy,
   groupOrder,
   withGroupCount = false,
@@ -175,6 +178,9 @@ function EntityListInner<T>({
   style,
 }: EntityListProps<T>) {
   const labels = { ...DEFAULT_ENTITY_LIST_LABELS, ...labelsProp };
+  const controlsHidden = hideControlsWhenEmpty && !loading && !error && items.length === 0 && !searchProp?.value.trim();
+  const search = controlsHidden ? undefined : searchProp;
+  const filters = controlsHidden ? undefined : filtersProp;
   const baseId = useId();
   const { ref: sizeRef, width } = useElementSize<HTMLDivElement>();
   const rootRef = useRef<HTMLDivElement>(null);

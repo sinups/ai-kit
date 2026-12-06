@@ -632,7 +632,7 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-handoff-trail-agent-radius: var(--ae-dialog-radius);
+  --ae-handoff-trail-agent-radius: var(--ae-tool-radius);
   --ae-handoff-trail-agent-padding: rem(14px) rem(14px) rem(12px);
   --ae-handoff-trail-agent-gap: rem(10px);
   --ae-handoff-trail-face-size: rem(26px);
@@ -652,7 +652,7 @@
   --ae-handoff-trail-description-line-height: rem(18px);
   --ae-handoff-trail-column-bg: alpha(var(--ae-fg), 0.04);
   --ae-handoff-trail-column-padding: rem(4px);
-  --ae-handoff-trail-column-radius: var(--ae-dialog-radius);
+  --ae-handoff-trail-column-radius: var(--ae-tool-radius);
   --ae-handoff-trail-card-padding: rem(9px) rem(12px) rem(9px) rem(10px);
   --ae-handoff-trail-card-gap: rem(4px);
   --ae-handoff-trail-title-line-height: rem(18px);

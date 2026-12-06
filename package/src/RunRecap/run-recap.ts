@@ -54,8 +54,10 @@ export interface RunRecapLabels {
   emptyNeeds: string;
   emptyFailed: string;
   emptyDone: string;
-  /** Line instead of the chart and the lanes when nothing happened */
+  /** Title of the empty state shown instead of the chart and the lanes when nothing happened */
   empty: string;
+  /** Text under the empty title */
+  emptyDescription: string;
   /** Under a full lane, `+2 more` by default */
   more: (count: number) => string;
   /** Default main action of a `needs` card, `Approve` by default */
@@ -103,6 +105,7 @@ export const DEFAULT_RUN_RECAP_LABELS: RunRecapLabels = {
   emptyFailed: 'Nothing failed',
   emptyDone: 'Nothing finished yet',
   empty: 'Nothing happened while you were away',
+  emptyDescription: 'Finished runs, approvals and failures of this period show up here.',
   more: (count) => `+${count} more`,
   approve: 'Approve',
   retry: 'Retry',

@@ -54,8 +54,8 @@ export interface EntityListItemProps {
   description?: React.ReactNode;
   /** Icon or avatar rendered on the left */
   icon?: React.ReactNode;
-  /** Puts `icon` on the tile of the current look: a 26px grey tile in Default, a 24px tile in Modern; `false` by default */
-  iconTile?: boolean;
+  /** Puts `icon` on a tile: `true` – a 26px grey tile in Default and the 24px look tile in Modern; `'look'` – the kit tile of the look (`--ae-tile-*`), a bare glyph in Default and the same 24px tile in Modern, as settings lists draw it; `false` by default */
+  iconTile?: boolean | 'look';
   /** Status slot rendered next to the title, for example a status badge */
   status?: React.ReactNode;
   /** Content aligned to the right before the actions menu: time, counters */
@@ -184,7 +184,12 @@ export const EntityListItem = memo(function EntityListItem({
       disabled={disabled}
       leftSection={
         iconTile && icon ? (
-          <ThemeIcon variant="tile" data-part="icon-tile" className={classes.iconTile}>
+          <ThemeIcon
+            variant="tile"
+            data-part="icon-tile"
+            data-tile={iconTile === 'look' ? 'look' : undefined}
+            className={classes.iconTile}
+          >
             {icon}
           </ThemeIcon>
         ) : (

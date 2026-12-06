@@ -32,6 +32,7 @@ import {
 } from '@tabler/icons-react';
 import { usePendingActions } from '../hooks/use-pending-actions';
 import { EntityList } from '../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../primitives/EntityList/EntityListCreateButton';
 import {
   EntityListItem,
   type EntityListItemAction,
@@ -52,22 +53,39 @@ import classes from './Skills.module.css';
 export interface SkillCatalogLabels {
   /** Accessible name of the list of skills, `Skills` by default */
   list?: string;
+  /** Placeholder and accessible name of the search field, `Search skills` by default */
   search: string;
+  /** Accessible name of the source filter, `Source` by default */
   source: string;
+  /** Source filter option that shows every skill, followed by the count, `All sources` by default */
   allSources: string;
+  /** Button that calls `onCreate`, above the list and in the empty state, `New skill` by default */
   newSkill: string;
+  /** Start of the accessible name of the actions button, followed by the skill name */
   actions: string;
+  /** Menu item that calls `onEdit` */
   edit: string;
+  /** Menu item that calls `onDuplicate` */
   duplicate: string;
+  /** Menu item that calls `onRemove` */
   remove: string;
+  /** Start of the accessible name of the enable switch, followed by the skill name */
   enable: string;
+  /** Shown when the search or the source filter leaves no skills */
   noResults: string;
+  /** Title of the empty state when `skills` is empty */
   emptyTitle: string;
+  /** Line under the empty state title */
   emptyDescription: string;
+  /** Button of the error alert that calls `onRetry`, `Retry` by default */
   retry: string;
+  /** Shown above the list when `onToggle` rejects without a message */
   toggleError: string;
+  /** Accessible name of the close button of that alert, `Dismiss` by default */
   dismiss: string;
+  /** Usage line of a grid card from `usageCount`: `1 use`, `12 uses` */
   uses: (count: number) => string;
+  /** Group headers and filter options for every `SkillSource` */
   sources: Record<SkillSource, string>;
 }
 
@@ -281,13 +299,19 @@ export const SkillCatalog = memo(function SkillCatalog({
       data={sourceOptions}
     />
   );
+  const hasSkills = skills.length > 0;
   const createButton = onCreate && (
-    <Button variant="light" leftSection={<IconPlus size={14} />} onClick={onCreate}>
+    <EntityListCreateButton onClick={onCreate} className={classes.create}>
+      {text.newSkill}
+    </EntityListCreateButton>
+  );
+  const emptyCreateButton = onCreate && (
+    <Button size="xs" leftSection={<IconPlus size={14} />} onClick={onCreate}>
       {text.newSkill}
     </Button>
   );
 
-  const header = (
+  const header = hasSkills && (
     <Box className={classes.headerContainer}>
       <Box className={classes.header} data-with-create={onCreate ? true : undefined}>
         <Box className={classes.headerSearch}>{searchInput}</Box>
@@ -301,7 +325,7 @@ export const SkillCatalog = memo(function SkillCatalog({
     title: text.emptyTitle,
     description: text.emptyDescription,
     icon: <IconSparkles size={28} />,
-    action: createButton,
+    action: emptyCreateButton,
   };
 
   let body: React.ReactNode;
@@ -325,7 +349,8 @@ export const SkillCatalog = memo(function SkillCatalog({
           <EntityListItem
             title={skill.name}
             description={skill.description}
-            icon={<IconSparkles size={18} />}
+            icon={<IconSparkles size={16} className={classes.rowIcon} aria-hidden />}
+            iconTile="look"
             badges={renderTags(skill)}
             meta={renderSwitch(skill)}
             actions={actionsFor(skill)}
@@ -367,7 +392,7 @@ export const SkillCatalog = memo(function SkillCatalog({
           description={empty.description}
           icon={empty.icon}
         >
-          {createButton && <EmptyState.Actions>{createButton}</EmptyState.Actions>}
+          {emptyCreateButton && <EmptyState.Actions>{emptyCreateButton}</EmptyState.Actions>}
         </EmptyState>
       ) : (
         <Text size="sm" c="dimmed" ta="center" py="lg">
@@ -443,6 +468,7 @@ export const SkillCatalog = memo(function SkillCatalog({
                         {actions.map((action) => (
                           <Menu.Item
                             key={action.label}
+                            data-action={action.id}
                             leftSection={action.icon}
                             color={action.color}
                             onClick={action.onClick}

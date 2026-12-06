@@ -1,4 +1,5 @@
 import type React from 'react';
+import { formatCost } from '../model-settings/usage';
 import type { ModelOption } from '../types';
 
 export type DelegateMode = 'auto' | 'manual';
@@ -125,28 +126,22 @@ function minutes(ms: number) {
   return Math.max(0, Math.round(ms / MINUTE));
 }
 
-/** `20 min`, `1 h 5 min`, `<1 min` */
+/** `20m`, `1h 5m`, `<1m` – the duration format of the kit */
 export function formatDelegateMinutes(ms: number): string {
   const total = minutes(ms);
   if (total < 1) {
-    return '<1 min';
+    return '<1m';
   }
-  const hours = Math.floor(total / 60);
-  const rest = total % 60;
-  if (hours === 0) {
-    return `${rest} min`;
-  }
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
-}
-
-function shortMinutes(ms: number) {
-  const total = Math.max(1, minutes(ms));
   const hours = Math.floor(total / 60);
   const rest = total % 60;
   if (hours === 0) {
     return `${rest}m`;
   }
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+}
+
+function shortMinutes(ms: number) {
+  return formatDelegateMinutes(Math.max(ms, MINUTE));
 }
 
 function sameDay(a: Date, b: Date) {
@@ -182,7 +177,7 @@ export const DEFAULT_DELEGATE_BOARD_LABELS: DelegateBoardLabels = {
   loading: 'Loading the board',
   howTo:
     'Drag onto an agent, or press Enter, choose an agent with the arrow keys and press Enter again. Number keys hand it over at once.',
-  cost: (amount) => `$${amount.toFixed(2)}`,
+  cost: (amount) => formatCost(amount),
   rate: (cost) => `${cost}/min`,
   inQueues: (cost) => `${cost} in queues`,
   estimate: (ms) => (ms < 30_000 ? formatDelegateMinutes(ms) : `~${formatDelegateMinutes(ms)}`),

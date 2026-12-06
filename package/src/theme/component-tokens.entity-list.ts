@@ -61,6 +61,43 @@ export const ENTITY_LIST_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Fill of the tile under the icon of an entity row',
   },
+  'entity-list-icon-tile-color': {
+    component: 'EntityList',
+    kind: 'color',
+    description:
+      'Color of the icon on the look tile of a row with `iconTile="look"`, the row text color by default',
+  },
+  'entity-list-create-border': {
+    component: 'EntityList',
+    kind: 'other',
+    description:
+      'Border of the create button of a list (`EntityListCreateButton`: Add server, New skill, New agent, Add hook), the Mantine `light` variant border by default',
+  },
+  'entity-list-create-bg': {
+    component: 'EntityList',
+    kind: 'color',
+    description: 'Background of the create button of a list',
+  },
+  'entity-list-create-color': {
+    component: 'EntityList',
+    kind: 'color',
+    description: 'Text and icon color of the create button of a list',
+  },
+  'entity-list-create-hover-bg': {
+    component: 'EntityList',
+    kind: 'color',
+    description: 'Background of the create button of a list under the mouse pointer',
+  },
+  'entity-list-create-shadow': {
+    component: 'EntityList',
+    kind: 'shadow',
+    description: 'Shadow of the create button of a list, none by default',
+  },
+  'entity-list-create-shadow-hover': {
+    component: 'EntityList',
+    kind: 'shadow',
+    description: 'Shadow of the create button of a list under the mouse pointer',
+  },
   'entity-list-title-color': {
     component: 'EntityList',
     kind: 'color',
@@ -109,6 +146,7 @@ export const ENTITY_LIST_TOKEN_FILES: AeComponentTokenFiles = {
       'primitives/EntityList/EntityList.module.css',
       'primitives/EntityList/EntityList.tsx',
       'primitives/EntityList/EntityListItem.tsx',
+      'primitives/EntityList/EntityListCreateButton.tsx',
     ],
   },
 };

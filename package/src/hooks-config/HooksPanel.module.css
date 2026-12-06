@@ -27,6 +27,44 @@
   flex-shrink: 0;
 }
 
+.rowIcon {
+  color: var(--ae-hooks-panel-icon-color, inherit);
+}
+
+.add {
+  --entity-list-create-border: var(
+    --ae-hooks-panel-add-border,
+    var(--ae-entity-list-create-border, var(--button-bd, rem(1px) solid transparent))
+  );
+  --entity-list-create-bg: var(
+    --ae-hooks-panel-add-bg,
+    var(--ae-entity-list-create-bg, var(--button-bg))
+  );
+  --entity-list-create-color: var(
+    --ae-hooks-panel-add-color,
+    var(--ae-entity-list-create-color, var(--button-color))
+  );
+  --entity-list-create-hover-bg: var(
+    --ae-hooks-panel-add-hover-bg,
+    var(--ae-entity-list-create-hover-bg, var(--button-hover))
+  );
+  --entity-list-create-hover-color: var(
+    --ae-hooks-panel-add-color,
+    var(--ae-entity-list-create-color, var(--button-hover-color, var(--button-color)))
+  );
+  --entity-list-create-shadow: var(
+    --ae-hooks-panel-add-shadow,
+    var(--ae-entity-list-create-shadow, none)
+  );
+  --entity-list-create-shadow-hover: var(
+    --ae-hooks-panel-add-shadow-hover,
+    var(
+      --ae-hooks-panel-add-shadow,
+      var(--ae-entity-list-create-shadow-hover, var(--ae-entity-list-create-shadow, none))
+    )
+  );
+}
+
 .eventControl {
   width: calc(100% + 2 * var(--mantine-spacing-md));
   margin-inline: calc(-1 * var(--mantine-spacing-md));

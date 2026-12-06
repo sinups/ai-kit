@@ -547,31 +547,31 @@
   --ae-tool-activity-chart-axis-font-size: var(--ae-font-size-2xs);
   --ae-tool-activity-chart-color-1: var(--ae-accent);
   --ae-tool-activity-chart-color-2: light-dark(
-    var(--mantine-color-pink-6),
-    var(--mantine-color-pink-4)
-  );
-  --ae-tool-activity-chart-color-3: light-dark(
     color-mix(in srgb, var(--mantine-color-violet-6), var(--mantine-color-grape-6)),
     color-mix(in srgb, var(--mantine-color-violet-4), var(--mantine-color-grape-4))
   );
+  --ae-tool-activity-chart-color-3: light-dark(
+    var(--mantine-color-pink-6),
+    var(--mantine-color-pink-4)
+  );
   --ae-tool-activity-chart-color-4: light-dark(
+    var(--mantine-color-yellow-6),
+    var(--mantine-color-yellow-4)
+  );
+  --ae-tool-activity-chart-color-5: light-dark(
     var(--mantine-color-cyan-5),
     var(--mantine-color-cyan-4)
   );
-  --ae-tool-activity-chart-color-5: light-dark(
+  --ae-tool-activity-chart-color-6: light-dark(
     var(--mantine-color-orange-6),
     var(--mantine-color-orange-4)
   );
-  --ae-tool-activity-chart-color-6: light-dark(
+  --ae-tool-activity-chart-color-7: light-dark(
     var(--mantine-color-green-5),
     var(--mantine-color-green-4)
   );
-  --ae-tool-activity-chart-color-7: light-dark(
+  --ae-tool-activity-chart-color-8: light-dark(
     var(--mantine-color-teal-6),
     var(--mantine-color-teal-4)
-  );
-  --ae-tool-activity-chart-color-8: light-dark(
-    var(--mantine-color-yellow-6),
-    var(--mantine-color-yellow-4)
   );
 }

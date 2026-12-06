@@ -150,3 +150,4 @@ History of past conversations for a sidebar or a history page. Pass every sessio
 - Return a promise from `onRename` and `onDelete`: a rejection keeps the rename field open with the message, or the delete dialog open with it
 - Keep `selectedId` in sync with the open conversation so the right row is highlighted
 - The list draws no card; place it inside the host surface (sidebar, `MasterDetail`, `Paper`)
+- Search and the filter appear only once `sessions` has items; while it is empty or loading only the `toolbar` you pass stays above the list

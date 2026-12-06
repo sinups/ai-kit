@@ -78,7 +78,7 @@ export function Week({ onBook }: { onBook: (taskId: string, to: ScheduledSlot) =
         type: "usage",
         title: "States",
         content:
-          "`loading` shows a placeholder week; no `tasks` shows an empty state; `error` with `onRetry` shows the error with Retry; an empty stack says Everything's scheduled at its top; long titles and reasons end with an ellipsis and keep the full text in `title`.",
+          "`loading` shows a placeholder week; no `tasks` shows an empty state; `error` with `onRetry` shows the error with Retry; an empty stack says Everything's scheduled at its top; long titles, reasons and a card stat wider than its room end with an ellipsis and keep the full text in `title` (a stat as `Files: 48000000`).",
       },
       {
         type: "usage",
@@ -234,7 +234,7 @@ export const guides: UnitGuides = {
       "Under 640px of container the stack moves on top (three and a half cards tall, so the cut card shows there is more, scrolls inside) and the week scrolls sideways; day columns keep at least 132px",
       "Every session keeps its height for `capacity` cards, so the board does not jump when cards move",
       "Long titles and descriptions end with …, the full text is in the title tooltip and in the details",
-      "Card stats sit on one line before the share: a stat that does not fit whole drops out instead of being cut, the share always stays; every stat is in the details",
+      "Card stats sit on one line before the share: a stat that does not fit after the first drops out whole, a first stat wider than the room ends with … and keeps `label: value` in its title tooltip, the share or the reason always stays; every stat is in the details",
       "Touch: cards are 60–64px tall, Move and Move here are full buttons, agent toggles get a 40px target; drag is mouse only",
     ],
     notesForAi: [
@@ -256,6 +256,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "ScheduledRuns",
+      description:
+        "Fix: a card stat wider than its room was cut mid-glyph – `48000000` on the No room card lost 16px on the right in Default and 7px in Modern at 1400px. Now the first stat ends with … (`4800…` in Default, `48000…` in Modern) and its title tooltip says `Files: 48000000`; further stats that do not fit still drop out whole. Cards whose stats fit are unchanged in both looks",
+    },
+    {
+      name: "ScheduledRuns",
+      description:
+        "Modern: the To schedule stack takes the panel radius (`--ae-tool-radius`) instead of the dialog radius, day heads use `--ae-field-radius`, and the stack count is a neutral chip like every other count in the kit instead of an accent one. Default is unchanged",
+    },
     {
       name: "ScheduledRuns",
       description:

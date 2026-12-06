@@ -88,11 +88,29 @@ describe('hooks-config/HooksPanel', () => {
     expect(onSave).toHaveBeenCalledWith({ ...HOOKS_FIXTURE[4], enabled: true }, 'edit');
   });
 
+  it('publishes the edit and delete actions of a hook as data-action', async () => {
+    render(<HooksPanel hooks={HOOKS_FIXTURE} onSave={jest.fn()} onDelete={jest.fn()} />);
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Actions' })[0]);
+    expect(await screen.findByRole('menuitem', { name: 'Edit' })).toHaveAttribute(
+      'data-action',
+      'edit'
+    );
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute(
+      'data-action',
+      'delete'
+    );
+  });
+
   it('names each Add hook button of an event by that event and opens the wizard for it', async () => {
     render(<HooksPanel hooks={HOOKS_FIXTURE} onSave={jest.fn()} />);
 
     const addButtons = screen.getAllByRole('button', { name: /^Add hook/ });
     expect(addButtons[0]).toHaveAccessibleName('Add hook');
+    expect(addButtons[0]).toHaveAttribute('data-part', 'create');
+    expect(
+      document.querySelector('[data-part="icon-tile"][data-tile="look"] svg')
+    ).toHaveAccessibleName('command');
     expect(new Set(addButtons.map((button) => button.getAttribute('aria-label'))).size).toBe(
       addButtons.length
     );
@@ -133,5 +151,19 @@ describe('hooks-config/HooksPanel', () => {
     expect(await screen.findByText('Settings are locked')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText('Settings are locked')).not.toBeInTheDocument();
+  });
+
+  it('moves Add hook into the empty state as its only action', async () => {
+    const onSave = jest.fn();
+    const { rerender } = render(<HooksPanel hooks={[]} onSave={onSave} />);
+    const add = screen.getAllByRole('button', { name: 'Add hook' });
+    expect(add).toHaveLength(1);
+    expect(add[0]).not.toHaveAttribute('data-variant', 'light');
+
+    rerender(<HooksPanel hooks={HOOKS_FIXTURE} onSave={onSave} />);
+    expect(screen.getByRole('button', { name: 'Add hook' })).toHaveAttribute(
+      'data-variant',
+      'light'
+    );
   });
 });

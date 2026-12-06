@@ -249,6 +249,7 @@ export const guides: UnitGuides = {
       'Return a promise from `onRename` and `onDelete`: a rejection keeps the rename field open with the message, or the delete dialog open with it',
       'Keep `selectedId` in sync with the open conversation so the right row is highlighted',
       'The list draws no card; place it inside the host surface (sidebar, `MasterDetail`, `Paper`)',
+      'Search and the filter appear only once `sessions` has items; while it is empty or loading only the `toolbar` you pass stays above the list',
     ],
   },
   SessionPreview: {
@@ -322,6 +323,11 @@ export const changelog: UnitChangelog = {
       name: 'SessionList',
       description:
         'Modern look: the pin glyph is hidden inside the Pinned group, where the group label already says it, and takes the idle icon color; the row actions fade in over 160ms on `--ae-ease`. In both looks: a rename keeps focus in the field while it saves and after a rejection (the field is read-only with `aria-busy` instead of disabled); closing the on-demand search returns focus to the Search button; Down in the search field moves into the list and Esc clears the query; the row actions appear on hover only with a mouse; on a touch pointer the on-demand Search and Close search buttons are 40px',
+    },
+    {
+      name: 'SessionList',
+      description:
+        'Settings coherence: search and the filter are hidden while `sessions` is empty or loading, as in `McpServerList`, `SkillCatalog` and `AgentList`, instead of a search field and an `All 0` filter over nothing; a `toolbar` you pass stays',
     },
     {
       name: 'SessionPreview',

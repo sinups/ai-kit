@@ -908,9 +908,8 @@
 
 :global(.ae-look-modern) {
   --ae-job-queue-body-bg: var(--ae-tool-bg);
-  --ae-job-queue-header-height: rem(52px);
-  --ae-job-queue-header-padding: var(--ae-space-md) var(--ae-space-md) var(--ae-space-md)
-    var(--ae-space-lg);
+  --ae-job-queue-header-height: rem(48px);
+  --ae-job-queue-header-padding: rem(10px) var(--ae-space-md) rem(10px) var(--ae-space-lg);
   --ae-job-queue-icon-color: var(--ae-accent);
   --ae-job-queue-title-font-size: var(--ae-font-size-sm);
   --ae-job-queue-title-line-height: var(--ae-line-height-sm);
@@ -938,7 +937,7 @@
   --ae-job-queue-mark-size: rem(14px);
   --ae-job-queue-mark-radius: rem(4px);
   --ae-job-queue-slot-height: rem(40px);
-  --ae-job-queue-slot-radius: rem(8px);
+  --ae-job-queue-slot-radius: var(--ae-field-radius);
   --ae-job-queue-who-width: 40%;
   --ae-job-queue-model-tile-size: rem(24px);
   --ae-job-queue-model-tile-radius: rem(5px);
@@ -948,7 +947,7 @@
   --ae-job-queue-bin-width: rem(92px);
   --ae-job-queue-bins-offset: rem(24px);
   --ae-job-queue-bin-padding: var(--ae-space-md);
-  --ae-job-queue-bin-radius: rem(8px);
+  --ae-job-queue-bin-radius: var(--ae-field-radius);
   --ae-job-queue-bin-icon-size: rem(20px);
   --ae-job-queue-count-font-size: rem(20px);
   --ae-job-queue-count-line-height: rem(28px);

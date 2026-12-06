@@ -14,37 +14,44 @@ export const MCP_SERVER_LIST_COMPONENT_TOKENS = {
   'mcp-server-list-add-border': {
     component: 'McpServerList',
     kind: 'other',
-    description: 'Border of the Add server button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-border` for the Add server button; set the shared token instead',
   },
   'mcp-server-list-add-bg': {
     component: 'McpServerList',
     kind: 'color',
-    description: 'Background of the Add server button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-bg` for the Add server button; set the shared token instead',
   },
   'mcp-server-list-add-color': {
     component: 'McpServerList',
     kind: 'color',
-    description: 'Text color of the Add server button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-color` for the Add server button; set the shared token instead',
   },
   'mcp-server-list-add-hover-bg': {
     component: 'McpServerList',
     kind: 'color',
-    description: 'Background of the Add server button under the pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-hover-bg` for the Add server button; set the shared token instead',
   },
   'mcp-server-list-add-shadow': {
     component: 'McpServerList',
     kind: 'shadow',
-    description: 'Shadow of the Add server button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow` for the Add server button; set the shared token instead',
   },
   'mcp-server-list-add-shadow-hover': {
     component: 'McpServerList',
     kind: 'shadow',
-    description: 'Shadow of the Add server button under the pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow-hover` for the Add server button; set the shared token instead',
   },
   'mcp-server-list-icon-color': {
     component: 'McpServerList',
     kind: 'color',
-    description: 'Color of the transport icon on the tile of a server row',
+    description:
+      'Deprecated alias of `--ae-entity-list-icon-tile-color` for the transport icon of a server row; set the shared token instead',
   },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
@@ -52,5 +59,13 @@ export const MCP_SERVER_LIST_TOKEN_FILES: AeComponentTokenFiles = {
   McpServerList: {
     prefix: 'mcp-server-list-',
     files: ['mcp/Mcp.module.css', 'mcp/McpServerList.tsx'],
+    shared: [
+      'entity-list-create-border',
+      'entity-list-create-bg',
+      'entity-list-create-color',
+      'entity-list-create-hover-bg',
+      'entity-list-create-shadow',
+      'entity-list-create-shadow-hover',
+    ],
   },
 };

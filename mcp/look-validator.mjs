@@ -1240,6 +1240,41 @@ var ENTITY_LIST_COMPONENT_TOKENS = {
     kind: "color",
     description: "Fill of the tile under the icon of an entity row"
   },
+  "entity-list-icon-tile-color": {
+    component: "EntityList",
+    kind: "color",
+    description: 'Color of the icon on the look tile of a row with `iconTile="look"`, the row text color by default'
+  },
+  "entity-list-create-border": {
+    component: "EntityList",
+    kind: "other",
+    description: "Border of the create button of a list (`EntityListCreateButton`: Add server, New skill, New agent, Add hook), the Mantine `light` variant border by default"
+  },
+  "entity-list-create-bg": {
+    component: "EntityList",
+    kind: "color",
+    description: "Background of the create button of a list"
+  },
+  "entity-list-create-color": {
+    component: "EntityList",
+    kind: "color",
+    description: "Text and icon color of the create button of a list"
+  },
+  "entity-list-create-hover-bg": {
+    component: "EntityList",
+    kind: "color",
+    description: "Background of the create button of a list under the mouse pointer"
+  },
+  "entity-list-create-shadow": {
+    component: "EntityList",
+    kind: "shadow",
+    description: "Shadow of the create button of a list, none by default"
+  },
+  "entity-list-create-shadow-hover": {
+    component: "EntityList",
+    kind: "shadow",
+    description: "Shadow of the create button of a list under the mouse pointer"
+  },
   "entity-list-title-color": {
     component: "EntityList",
     kind: "color",
@@ -2794,37 +2829,37 @@ var MCP_SERVER_LIST_COMPONENT_TOKENS = {
   "mcp-server-list-add-border": {
     component: "McpServerList",
     kind: "other",
-    description: "Border of the Add server button above the list"
+    description: "Deprecated alias of `--ae-entity-list-create-border` for the Add server button; set the shared token instead"
   },
   "mcp-server-list-add-bg": {
     component: "McpServerList",
     kind: "color",
-    description: "Background of the Add server button above the list"
+    description: "Deprecated alias of `--ae-entity-list-create-bg` for the Add server button; set the shared token instead"
   },
   "mcp-server-list-add-color": {
     component: "McpServerList",
     kind: "color",
-    description: "Text color of the Add server button above the list"
+    description: "Deprecated alias of `--ae-entity-list-create-color` for the Add server button; set the shared token instead"
   },
   "mcp-server-list-add-hover-bg": {
     component: "McpServerList",
     kind: "color",
-    description: "Background of the Add server button under the pointer"
+    description: "Deprecated alias of `--ae-entity-list-create-hover-bg` for the Add server button; set the shared token instead"
   },
   "mcp-server-list-add-shadow": {
     component: "McpServerList",
     kind: "shadow",
-    description: "Shadow of the Add server button above the list"
+    description: "Deprecated alias of `--ae-entity-list-create-shadow` for the Add server button; set the shared token instead"
   },
   "mcp-server-list-add-shadow-hover": {
     component: "McpServerList",
     kind: "shadow",
-    description: "Shadow of the Add server button under the pointer"
+    description: "Deprecated alias of `--ae-entity-list-create-shadow-hover` for the Add server button; set the shared token instead"
   },
   "mcp-server-list-icon-color": {
     component: "McpServerList",
     kind: "color",
-    description: "Color of the transport icon on the tile of a server row"
+    description: "Deprecated alias of `--ae-entity-list-icon-tile-color` for the transport icon of a server row; set the shared token instead"
   }
 };
 
@@ -12910,6 +12945,41 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: "length",
     description: 'Corner radius of the pills of `variant="pills"`'
   },
+  "hooks-panel-add-border": {
+    component: "HooksPanel",
+    kind: "other",
+    description: "Deprecated alias of `--ae-entity-list-create-border` for the Add hook button; set the shared token instead"
+  },
+  "hooks-panel-add-bg": {
+    component: "HooksPanel",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-bg` for the Add hook button; set the shared token instead"
+  },
+  "hooks-panel-add-color": {
+    component: "HooksPanel",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-color` for the Add hook button; set the shared token instead"
+  },
+  "hooks-panel-add-hover-bg": {
+    component: "HooksPanel",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-hover-bg` for the Add hook button; set the shared token instead"
+  },
+  "hooks-panel-add-shadow": {
+    component: "HooksPanel",
+    kind: "shadow",
+    description: "Deprecated alias of `--ae-entity-list-create-shadow` for the Add hook button; set the shared token instead"
+  },
+  "hooks-panel-add-shadow-hover": {
+    component: "HooksPanel",
+    kind: "shadow",
+    description: "Deprecated alias of `--ae-entity-list-create-shadow-hover` for the Add hook button; set the shared token instead"
+  },
+  "hooks-panel-icon-color": {
+    component: "HooksPanel",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-icon-tile-color` for the icon of a hook row; set the shared token instead"
+  },
   "hooks-panel-title-font-size": {
     component: "HooksPanel",
     kind: "length",
@@ -13547,6 +13617,71 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
     component: "AgentList",
     kind: "other",
     description: "White space of the second line of an agent row, `nowrap` keeps the row at two lines"
+  },
+  "agent-list-create-border": {
+    component: "AgentList",
+    kind: "other",
+    description: "Deprecated alias of `--ae-entity-list-create-border` for the New agent button; set the shared token instead"
+  },
+  "agent-list-create-bg": {
+    component: "AgentList",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-bg` for the New agent button; set the shared token instead"
+  },
+  "agent-list-create-color": {
+    component: "AgentList",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-color` for the New agent button; set the shared token instead"
+  },
+  "agent-list-create-hover-bg": {
+    component: "AgentList",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-hover-bg` for the New agent button; set the shared token instead"
+  },
+  "agent-list-create-shadow": {
+    component: "AgentList",
+    kind: "shadow",
+    description: "Deprecated alias of `--ae-entity-list-create-shadow` for the New agent button; set the shared token instead"
+  },
+  "agent-list-create-shadow-hover": {
+    component: "AgentList",
+    kind: "shadow",
+    description: "Deprecated alias of `--ae-entity-list-create-shadow-hover` for the New agent button; set the shared token instead"
+  },
+  "skill-catalog-create-border": {
+    component: "SkillCatalog",
+    kind: "other",
+    description: "Deprecated alias of `--ae-entity-list-create-border` for the New skill button; set the shared token instead"
+  },
+  "skill-catalog-create-bg": {
+    component: "SkillCatalog",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-bg` for the New skill button; set the shared token instead"
+  },
+  "skill-catalog-create-color": {
+    component: "SkillCatalog",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-color` for the New skill button; set the shared token instead"
+  },
+  "skill-catalog-create-hover-bg": {
+    component: "SkillCatalog",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-create-hover-bg` for the New skill button; set the shared token instead"
+  },
+  "skill-catalog-create-shadow": {
+    component: "SkillCatalog",
+    kind: "shadow",
+    description: "Deprecated alias of `--ae-entity-list-create-shadow` for the New skill button; set the shared token instead"
+  },
+  "skill-catalog-create-shadow-hover": {
+    component: "SkillCatalog",
+    kind: "shadow",
+    description: "Deprecated alias of `--ae-entity-list-create-shadow-hover` for the New skill button; set the shared token instead"
+  },
+  "skill-catalog-icon-color": {
+    component: "SkillCatalog",
+    kind: "color",
+    description: "Deprecated alias of `--ae-entity-list-icon-tile-color` for the sparkles icon of a skill row; set the shared token instead"
   },
   "skill-card-bg": {
     component: "SkillCatalog",
@@ -19651,6 +19786,48 @@ var AE_TOKEN_META = {
     false,
     "Shadow of a raised default Button or ActionIcon under the pointer"
   ),
+  "empty-action-border": token6(
+    "action",
+    "other",
+    false,
+    "Border of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
+  "empty-action-bg": token6(
+    "action",
+    "color",
+    false,
+    "Background of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
+  "empty-action-color": token6(
+    "action",
+    "color",
+    false,
+    "Text color of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
+  "empty-action-hover-bg": token6(
+    "action",
+    "color",
+    false,
+    "Background under the pointer of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
+  "empty-action-shadow": token6(
+    "action",
+    "shadow",
+    false,
+    "Shadow of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
+  "empty-action-shadow-hover": token6(
+    "action",
+    "shadow",
+    false,
+    "Shadow under the pointer of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
+  "empty-action-font-weight": token6(
+    "action",
+    "number",
+    false,
+    "Font weight of a filled button in the actions of an empty state; Modern draws it as a secondary button"
+  ),
   "button-quiet-font-weight": token6(
     "typography",
     "number",
@@ -20281,6 +20458,13 @@ var AE_TOKENS = [
   "control-surface-bg",
   "control-surface-shadow",
   "control-surface-shadow-hover",
+  "empty-action-border",
+  "empty-action-bg",
+  "empty-action-color",
+  "empty-action-hover-bg",
+  "empty-action-shadow",
+  "empty-action-shadow-hover",
+  "empty-action-font-weight",
   "control-ease",
   "button-quiet-font-weight",
   "button-disabled-bg",
