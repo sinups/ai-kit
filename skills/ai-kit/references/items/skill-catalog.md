@@ -116,8 +116,8 @@ Browse skills with search and a source filter. The `list` variant shows rows gro
 - Search, source filter and New skill share one row from 35 rem of container width and stack below
 - In Modern a `list` row clamps its description to one line (`--ae-skill-list-description-lines`), so skill rows are 44 px like agent rows; Default keeps two lines
 - In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface
-- In Modern the glyph of a `list` row sits on the same 24 px tile as the server icon in `McpServerList` and the hook icon in `HooksPanel`, colored by `--ae-skill-catalog-icon-color`; in Default it is a bare 16 px glyph
-- New skill above the list is a secondary button: the `light` variant in Default, the raised control surface in Modern (`--ae-skill-catalog-create-*`)
+- In Modern the glyph of a `list` row sits on the same 24 px tile as the server icon in `McpServerList` and the hook icon in `HooksPanel`, drawn by `EntityListItem iconTile="look"` and colored by `--ae-entity-list-icon-tile-color` (`--ae-skill-catalog-icon-color` is a deprecated alias); in Default it is a bare 16 px glyph
+- New skill above the list is a secondary button: the `light` variant in Default, the raised control surface in Modern through the shared `--ae-entity-list-create-*` tokens; `--ae-skill-catalog-create-*` are deprecated aliases that win over them
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI

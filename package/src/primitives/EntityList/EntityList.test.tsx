@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { act, waitFor } from '@testing-library/react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { EntityList, type EntityListProps } from './EntityList';
+import { EntityListCreateButton } from './EntityListCreateButton';
 import { EntityListItem } from './EntityListItem';
 
 interface Server {
@@ -380,6 +381,66 @@ describe('primitives/EntityList', () => {
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
   });
 
+  describe('hideControlsWhenEmpty', () => {
+    const controls = (items: Server[], query = '', hide = true, state: { loading?: boolean; error?: string } = {}) => {
+      const filters = {
+        value: 'all',
+        onChange: () => {},
+        options: [
+          { value: 'all', label: 'All' },
+          { value: 'local', label: 'Local' },
+        ],
+      };
+      return renderList({
+        items,
+        hideControlsWhenEmpty: hide,
+        search: { value: query, onChange: () => {}, placeholder: 'Search servers' },
+        filters,
+        toolbar: <button type="button">Add server</button>,
+        empty: { title: 'No servers' },
+        ...state,
+      });
+    };
+
+    it('hides the search and the filter while there are no items and no query', () => {
+      controls([]);
+      expect(screen.getByText('No servers')).toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Search servers' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox', { name: 'Filter' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Add server' })).toBeInTheDocument();
+    });
+
+    it('keeps the search while a query is typed so it can be cleared', () => {
+      controls([], 'git');
+      expect(screen.getByRole('textbox', { name: 'Search servers' })).toHaveValue('git');
+      expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument();
+    });
+
+    it('treats a blank query as no query', () => {
+      controls([], '   ');
+      expect(screen.queryByRole('textbox', { name: 'Search servers' })).not.toBeInTheDocument();
+    });
+
+    it('keeps the controls when there are items', () => {
+      controls(SERVERS);
+      expect(screen.getByRole('textbox', { name: 'Search servers' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['loading', { loading: true }],
+      ['failed', { error: 'Could not load servers' }],
+    ])('keeps the controls while the list is %s', (_, state) => {
+      controls([], '', true, state);
+      expect(screen.getByRole('textbox', { name: 'Search servers' })).toBeInTheDocument();
+    });
+
+    it('keeps the controls of an empty list by default', () => {
+      controls([], '', false);
+      expect(screen.getByRole('textbox', { name: 'Search servers' })).toBeInTheDocument();
+    });
+  });
+
   it('names the skeleton rows and renders no retry button without onRetry', () => {
     const { rerender } = renderList({ loading: true, labels: { loading: 'Loading servers' } });
     const status = screen.getByRole('status', { name: 'Loading servers' });
@@ -518,5 +579,41 @@ describe('primitives/EntityListItem', () => {
     const tile = container.querySelector('[data-part="icon-tile"]');
     expect(tile).toHaveAttribute('data-variant', 'tile');
     expect(tile).toContainElement(screen.getByTestId('icon'));
+    expect(tile).not.toHaveAttribute('data-tile');
+
+    rerender(
+      <EntityListItem title="Repository" icon={<svg data-testid="icon" />} iconTile="look" />
+    );
+    expect(container.querySelector('[data-part="icon-tile"]')).toHaveAttribute('data-tile', 'look');
+  });
+});
+
+describe('primitives/EntityListCreateButton', () => {
+  it('is a light button with a plus icon that keeps the host class and handler', async () => {
+    const onClick = jest.fn();
+    render(
+      <EntityListCreateButton onClick={onClick} className="host" data-cy="create">
+        Add server
+      </EntityListCreateButton>
+    );
+    const button = screen.getByRole('button', { name: 'Add server' });
+    expect(button).toHaveAttribute('data-variant', 'light');
+    expect(button).toHaveAttribute('data-part', 'create');
+    expect(button).toHaveAttribute('data-cy', 'create');
+    expect(button).toHaveClass('host');
+    expect(button.querySelector('[data-position="left"] svg')).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes another variant and left section from the host', () => {
+    render(
+      <EntityListCreateButton variant="filled" leftSection={<span data-testid="mark" />}>
+        New skill
+      </EntityListCreateButton>
+    );
+    const button = screen.getByRole('button', { name: 'New skill' });
+    expect(button).toHaveAttribute('data-variant', 'filled');
+    expect(screen.getByTestId('mark')).toBeInTheDocument();
   });
 });

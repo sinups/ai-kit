@@ -2,8 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { Button, Group, Stack, Switch, Text } from "@mantine/core";
-import { IconPlug, IconPlus, IconServer, IconTrash } from "@tabler/icons-react";
-import { EntityList, EntityListItem, StatusBadge } from "@sinups/ai-kit";
+import { IconPlug, IconServer, IconTrash } from "@tabler/icons-react";
+import { EntityList, EntityListCreateButton, EntityListItem, StatusBadge } from "@sinups/ai-kit";
 import { NarrowFrame, PreviewControls, WideFrame, noop } from "../frames";
 
 type Server = {
@@ -49,9 +49,9 @@ const transportIcon = (server: Server) => (server.transport === "http" ? <IconPl
 
 function addButton(label = "Add") {
   return (
-    <Button size="sm" variant="light" leftSection={<IconPlus size={14} />}>
+    <EntityListCreateButton size="sm">
       {label}
-    </Button>
+    </EntityListCreateButton>
   );
 }
 

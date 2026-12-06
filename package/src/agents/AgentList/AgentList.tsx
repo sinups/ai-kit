@@ -9,6 +9,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { EntityList, type EntityListItemState } from '../../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../../primitives/EntityList/EntityListCreateButton';
 import {
   EntityListItem,
   type EntityListItemAction,
@@ -238,15 +239,9 @@ export const AgentList = memo(function AgentList({
       toolbar={
         onCreate &&
         hasAgents && (
-          <Button
-            size="sm"
-            variant="light"
-            leftSection={<IconPlus size={14} />}
-            onClick={onCreate}
-            className={classes.create}
-          >
+          <EntityListCreateButton size="sm" onClick={onCreate} className={classes.create}>
             {labels.newAgent}
-          </Button>
+          </EntityListCreateButton>
         )
       }
       className={cx(classes.root, className)}

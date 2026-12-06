@@ -377,9 +377,17 @@
 
 .stat {
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
   align-items: center;
   gap: rem(3px);
+  min-width: 0;
+}
+
+.statValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .statList {
@@ -395,6 +403,7 @@
 
 .statIcon {
   display: inline-flex;
+  flex: none;
   color: var(--ae-fg-subtle);
 
   & svg {

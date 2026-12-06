@@ -60,7 +60,7 @@ export const guides: UnitGuides = {
       "The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line, at most half of it, so the name keeps its width",
       "The source filter is a segmented control when the list is at least 480 px wide, a select otherwise",
       "In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line",
-      "New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern (`--ae-agent-list-create-*`)",
+      "New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern. The look sets it through the shared `--ae-entity-list-create-*` tokens; `--ae-agent-list-create-*` still work as deprecated aliases that win over them",
       PROVIDER_LOOK,
     ],
     notesForAi: [
@@ -120,8 +120,8 @@ export const guides: UnitGuides = {
       "Search, source filter and New skill share one row from 35 rem of container width and stack below",
       "In Modern a `list` row clamps its description to one line (`--ae-skill-list-description-lines`), so skill rows are 44 px like agent rows; Default keeps two lines",
       "In Modern grid cards are raised surfaces without a border (`--ae-skill-card-*`): the skill glyph sits on a 24 px tile, the description is 12/16, the shadow deepens on hover and the selected card gets the selection tint over its surface",
-      "In Modern the glyph of a `list` row sits on the same 24 px tile as the server icon in `McpServerList` and the hook icon in `HooksPanel`, colored by `--ae-skill-catalog-icon-color`; in Default it is a bare 16 px glyph",
-      "New skill above the list is a secondary button: the `light` variant in Default, the raised control surface in Modern (`--ae-skill-catalog-create-*`)",
+      "In Modern the glyph of a `list` row sits on the same 24 px tile as the server icon in `McpServerList` and the hook icon in `HooksPanel`, drawn by `EntityListItem iconTile=\"look\"` and colored by `--ae-entity-list-icon-tile-color` (`--ae-skill-catalog-icon-color` is a deprecated alias); in Default it is a bare 16 px glyph",
+      "New skill above the list is a secondary button: the `light` variant in Default, the raised control surface in Modern through the shared `--ae-entity-list-create-*` tokens; `--ae-skill-catalog-create-*` are deprecated aliases that win over them",
       PROVIDER_LOOK,
     ],
     notesForAi: [
@@ -222,6 +222,16 @@ export const changelog: UnitChangelog = {
       name: "AgentList",
       description:
         "Settings coherence: New agent above the list is a secondary button like Add server and New skill – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-agent-list-create-*`. Search, filter and New agent are hidden while `agents` is empty or loading, so the empty state holds the only New agent button. Menu items publish `data-action`",
+    },
+    {
+      name: "AgentList",
+      description:
+        "Settings lists share one create button: New agent is drawn by the kit's create button of entity lists and reads the shared `--ae-entity-list-create-*` tokens, which Modern sets once for every list. `--ae-agent-list-create-*` are deprecated aliases: a look that sets them still wins. No visible change in either look",
+    },
+    {
+      name: "SkillCatalog",
+      description:
+        "Settings lists share one create button and one icon tile: New skill reads the shared `--ae-entity-list-create-*` tokens, and the row glyph is the `EntityListItem` look tile (`iconTile=\"look\"`, `--ae-entity-list-icon-tile-*`) instead of a private copy. Menu items of a grid card publish `data-action` like the list rows. `--ae-skill-catalog-create-*` and `--ae-skill-catalog-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
     },
     {
       name: "SkillCatalog",

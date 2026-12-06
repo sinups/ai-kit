@@ -134,10 +134,9 @@ describe('agents/AgentList', () => {
 
     rerender(<AgentList agents={AGENTS} onCreate={() => {}} />);
     expect(screen.getByRole('textbox', { name: 'Search agents' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'New agent' })).toHaveAttribute(
-      'data-variant',
-      'light'
-    );
+    const create = screen.getByRole('button', { name: 'New agent' });
+    expect(create).toHaveAttribute('data-variant', 'light');
+    expect(create).toHaveAttribute('data-part', 'create');
   });
 
   it('publishes stable action names on the menu items', async () => {

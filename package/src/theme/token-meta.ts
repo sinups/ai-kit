@@ -1042,6 +1042,48 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     false,
     'Shadow of a raised default Button or ActionIcon under the pointer',
   ),
+  'empty-action-border': token(
+    'action',
+    'other',
+    false,
+    'Border of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
+  'empty-action-bg': token(
+    'action',
+    'color',
+    false,
+    'Background of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
+  'empty-action-color': token(
+    'action',
+    'color',
+    false,
+    'Text color of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
+  'empty-action-hover-bg': token(
+    'action',
+    'color',
+    false,
+    'Background under the pointer of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
+  'empty-action-shadow': token(
+    'action',
+    'shadow',
+    false,
+    'Shadow of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
+  'empty-action-shadow-hover': token(
+    'action',
+    'shadow',
+    false,
+    'Shadow under the pointer of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
+  'empty-action-font-weight': token(
+    'action',
+    'number',
+    false,
+    'Font weight of a filled button in the actions of an empty state; Modern draws it as a secondary button',
+  ),
   'button-quiet-font-weight': token(
     'typography',
     'number',

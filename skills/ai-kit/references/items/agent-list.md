@@ -105,7 +105,7 @@ List subagent definitions with avatar, description and model, grouped by source 
 - The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line, at most half of it, so the name keeps its width
 - The source filter is a segmented control when the list is at least 480 px wide, a select otherwise
 - In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line
-- New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern (`--ae-agent-list-create-*`)
+- New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern. The look sets it through the shared `--ae-entity-list-create-*` tokens; `--ae-agent-list-create-*` still work as deprecated aliases that win over them
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; in the Modern look values come from `--ae-*` tokens
 
 ### Notes for AI

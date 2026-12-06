@@ -108,38 +108,43 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: 'HooksPanel',
     kind: 'other',
     description:
-      'Border of the Add hook button in the panel header, the Mantine `light` variant border by default',
+      'Deprecated alias of `--ae-entity-list-create-border` for the Add hook button; set the shared token instead',
   },
   'hooks-panel-add-bg': {
     component: 'HooksPanel',
     kind: 'color',
-    description: 'Background of the Add hook button in the panel header',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-bg` for the Add hook button; set the shared token instead',
   },
   'hooks-panel-add-color': {
     component: 'HooksPanel',
     kind: 'color',
-    description: 'Text and icon color of the Add hook button in the panel header',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-color` for the Add hook button; set the shared token instead',
   },
   'hooks-panel-add-hover-bg': {
     component: 'HooksPanel',
     kind: 'color',
-    description: 'Background of the Add hook button under the mouse pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-hover-bg` for the Add hook button; set the shared token instead',
   },
   'hooks-panel-add-shadow': {
     component: 'HooksPanel',
     kind: 'shadow',
-    description: 'Shadow of the Add hook button in the panel header, none by default',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow` for the Add hook button; set the shared token instead',
   },
   'hooks-panel-add-shadow-hover': {
     component: 'HooksPanel',
     kind: 'shadow',
-    description: 'Shadow of the Add hook button under the mouse pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow-hover` for the Add hook button; set the shared token instead',
   },
   'hooks-panel-icon-color': {
     component: 'HooksPanel',
     kind: 'color',
     description:
-      'Color of the command or prompt icon on the tile of a hook row, the row text color by default',
+      'Deprecated alias of `--ae-entity-list-icon-tile-color` for the icon of a hook row; set the shared token instead',
   },
   'hooks-panel-title-font-size': {
     component: 'HooksPanel',
@@ -408,5 +413,13 @@ export const FAM_PERMISSIONS_TOKEN_FILES: AeComponentTokenFiles = {
   HooksPanel: {
     prefix: 'hooks-panel-',
     files: ['hooks-config/HooksPanel.module.css'],
+    shared: [
+      'entity-list-create-border',
+      'entity-list-create-bg',
+      'entity-list-create-color',
+      'entity-list-create-hover-bg',
+      'entity-list-create-shadow',
+      'entity-list-create-shadow-hover',
+    ],
   },
 };

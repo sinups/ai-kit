@@ -102,6 +102,16 @@
   background-color: var(--ae-entity-list-icon-tile-bg, var(--mantine-color-gray-light));
 }
 
+.item .iconTile[data-tile='look'] {
+  width: var(--ae-entity-list-icon-tile-size, var(--ae-tile-size));
+  height: var(--ae-entity-list-icon-tile-size, var(--ae-tile-size));
+  min-width: var(--ae-entity-list-icon-tile-size, var(--ae-tile-size));
+  min-height: var(--ae-entity-list-icon-tile-size, var(--ae-tile-size));
+  border-radius: var(--ae-entity-list-icon-tile-radius, var(--ae-tile-radius));
+  background-color: var(--ae-entity-list-icon-tile-bg, var(--ae-tile-bg));
+  color: var(--ae-entity-list-icon-tile-color, inherit);
+}
+
 .item .title {
   min-width: 0;
   max-width: 100%;
@@ -178,7 +188,41 @@
   overflow-wrap: anywhere;
 }
 
+.create.create {
+  border: var(
+    --entity-list-create-border,
+    var(--ae-entity-list-create-border, var(--button-bd, rem(1px) solid transparent))
+  );
+  background: var(--entity-list-create-bg, var(--ae-entity-list-create-bg, var(--button-bg)));
+  color: var(--entity-list-create-color, var(--ae-entity-list-create-color, var(--button-color)));
+  box-shadow: var(--entity-list-create-shadow, var(--ae-entity-list-create-shadow, none));
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
+      background-color: var(
+        --entity-list-create-hover-bg,
+        var(--ae-entity-list-create-hover-bg, var(--button-hover))
+      );
+      color: var(
+        --entity-list-create-hover-color,
+        var(--ae-entity-list-create-color, var(--button-hover-color, var(--button-color)))
+      );
+      box-shadow: var(
+        --entity-list-create-shadow-hover,
+        var(--ae-entity-list-create-shadow-hover, var(--ae-entity-list-create-shadow, none))
+      );
+    }
+  }
+}
+
 :global(.ae-look-modern) {
+  --ae-entity-list-create-border: rem(1px) solid var(--mantine-color-default-border);
+  --ae-entity-list-create-bg: var(--mantine-color-default);
+  --ae-entity-list-create-color: var(--mantine-color-default-color);
+  --ae-entity-list-create-hover-bg: var(--mantine-color-default-hover);
+  --ae-entity-list-create-shadow: var(--ae-control-surface-shadow);
+  --ae-entity-list-create-shadow-hover: var(--ae-control-surface-shadow-hover);
+  --ae-entity-list-icon-tile-color: var(--ae-fg-muted);
   --ae-entity-list-gap: 0;
   --ae-entity-list-group-gap: 0;
   --ae-entity-list-group-label-padding: rem(10px) rem(8px) rem(4px);

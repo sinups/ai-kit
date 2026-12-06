@@ -27,23 +27,42 @@
   flex-shrink: 0;
 }
 
-.root .rowIcon[data-variant='tile'] {
+.rowIcon {
   color: var(--ae-hooks-panel-icon-color, inherit);
 }
 
-.add.add {
-  border: var(--ae-hooks-panel-add-border, var(--button-bd, rem(1px) solid transparent));
-  background: var(--ae-hooks-panel-add-bg, var(--button-bg));
-  color: var(--ae-hooks-panel-add-color, var(--button-color));
-  box-shadow: var(--ae-hooks-panel-add-shadow, none);
-
-  @media (hover: hover) {
-    &:hover:where(:not([data-loading], :disabled, [data-disabled])) {
-      background-color: var(--ae-hooks-panel-add-hover-bg, var(--button-hover));
-      color: var(--ae-hooks-panel-add-color, var(--button-hover-color, var(--button-color)));
-      box-shadow: var(--ae-hooks-panel-add-shadow-hover, var(--ae-hooks-panel-add-shadow, none));
-    }
-  }
+.add {
+  --entity-list-create-border: var(
+    --ae-hooks-panel-add-border,
+    var(--ae-entity-list-create-border, var(--button-bd, rem(1px) solid transparent))
+  );
+  --entity-list-create-bg: var(
+    --ae-hooks-panel-add-bg,
+    var(--ae-entity-list-create-bg, var(--button-bg))
+  );
+  --entity-list-create-color: var(
+    --ae-hooks-panel-add-color,
+    var(--ae-entity-list-create-color, var(--button-color))
+  );
+  --entity-list-create-hover-bg: var(
+    --ae-hooks-panel-add-hover-bg,
+    var(--ae-entity-list-create-hover-bg, var(--button-hover))
+  );
+  --entity-list-create-hover-color: var(
+    --ae-hooks-panel-add-color,
+    var(--ae-entity-list-create-color, var(--button-hover-color, var(--button-color)))
+  );
+  --entity-list-create-shadow: var(
+    --ae-hooks-panel-add-shadow,
+    var(--ae-entity-list-create-shadow, none)
+  );
+  --entity-list-create-shadow-hover: var(
+    --ae-hooks-panel-add-shadow-hover,
+    var(
+      --ae-hooks-panel-add-shadow,
+      var(--ae-entity-list-create-shadow-hover, var(--ae-entity-list-create-shadow, none))
+    )
+  );
 }
 
 .eventControl {
@@ -122,13 +141,6 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-hooks-panel-add-border: rem(1px) solid var(--mantine-color-default-border);
-  --ae-hooks-panel-add-bg: var(--mantine-color-default);
-  --ae-hooks-panel-add-color: var(--mantine-color-default-color);
-  --ae-hooks-panel-add-hover-bg: var(--mantine-color-default-hover);
-  --ae-hooks-panel-add-shadow: var(--ae-control-surface-shadow);
-  --ae-hooks-panel-add-shadow-hover: var(--ae-control-surface-shadow-hover);
-  --ae-hooks-panel-icon-color: var(--ae-fg-muted);
   --ae-hooks-panel-title-font-size: rem(15px);
   --ae-hooks-panel-title-line-height: rem(24px);
   --ae-hooks-panel-title-color: var(--ae-fg);

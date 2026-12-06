@@ -97,6 +97,13 @@
   --ae-control-surface-bg: initial;
   --ae-control-surface-shadow: initial;
   --ae-control-surface-shadow-hover: initial;
+  --ae-empty-action-border: initial;
+  --ae-empty-action-bg: initial;
+  --ae-empty-action-color: initial;
+  --ae-empty-action-hover-bg: initial;
+  --ae-empty-action-shadow: initial;
+  --ae-empty-action-shadow-hover: initial;
+  --ae-empty-action-font-weight: 500;
   --ae-control-ease: ease;
   --ae-button-quiet-font-weight: 400;
   --ae-button-disabled-bg: initial;
@@ -466,6 +473,12 @@
   --ae-control-surface-bg: var(--ae-tool-bg);
   --ae-control-surface-shadow: var(--ae-card-shadow);
   --ae-control-surface-shadow-hover: var(--ae-field-shadow-hover);
+  --ae-empty-action-border: rem(1px) solid var(--mantine-color-default-border);
+  --ae-empty-action-bg: var(--mantine-color-default);
+  --ae-empty-action-color: var(--mantine-color-default-color);
+  --ae-empty-action-hover-bg: var(--mantine-color-default-hover);
+  --ae-empty-action-shadow: var(--ae-control-surface-shadow);
+  --ae-empty-action-shadow-hover: var(--ae-control-surface-shadow-hover);
   --ae-control-ease: var(--ae-ease);
   --ae-button-quiet-font-weight: 500;
   --ae-button-disabled-bg: var(--ae-modern-ink);

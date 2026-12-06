@@ -361,6 +361,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `control-surface-bg` | color | surface | no |  | Fill of a Button or ActionIcon of the default variant; unset by default, where the button is transparent |
 | `control-surface-shadow` | shadow | shadow | no |  | Shadow that raises a Button or ActionIcon of the default variant; none by default |
 | `control-surface-shadow-hover` | shadow | shadow | no |  | Shadow of a raised default Button or ActionIcon under the pointer |
+| `empty-action-border` | other | action | no |  | Border of a filled button in the actions of an empty state; Modern draws it as a secondary button |
+| `empty-action-bg` | color | action | no |  | Background of a filled button in the actions of an empty state; Modern draws it as a secondary button |
+| `empty-action-color` | color | action | no |  | Text color of a filled button in the actions of an empty state; Modern draws it as a secondary button |
+| `empty-action-hover-bg` | color | action | no |  | Background under the pointer of a filled button in the actions of an empty state; Modern draws it as a secondary button |
+| `empty-action-shadow` | shadow | action | no |  | Shadow of a filled button in the actions of an empty state; Modern draws it as a secondary button |
+| `empty-action-shadow-hover` | shadow | action | no |  | Shadow under the pointer of a filled button in the actions of an empty state; Modern draws it as a secondary button |
+| `empty-action-font-weight` | number | action | no |  | Font weight of a filled button in the actions of an empty state; Modern draws it as a secondary button |
 | `control-ease` | easing | motion | no |  | Easing of the colour and shadow change of a Button or ActionIcon; ease by default, --ae-ease in the Modern style |
 | `button-quiet-font-weight` | number | typography | no |  | Font weight of default, subtle and light buttons |
 | `button-disabled-bg` | color | surface | no |  | Fill of a disabled filled Button; unset by default, where Mantine draws its disabled gray |
@@ -511,6 +518,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `entity-list-icon-tile-size` | length | EntityList | no |  | Side of the tile under the icon of an entity row with `iconTile` |
 | `entity-list-icon-tile-radius` | length | EntityList | no |  | Corner radius of the tile under the icon of an entity row |
 | `entity-list-icon-tile-bg` | color | EntityList | no |  | Fill of the tile under the icon of an entity row |
+| `entity-list-icon-tile-color` | color | EntityList | no |  | Color of the icon on the look tile of a row with `iconTile="look"`, the row text color by default |
+| `entity-list-create-border` | other | EntityList | no |  | Border of the create button of a list (`EntityListCreateButton`: Add server, New skill, New agent, Add hook), the Mantine `light` variant border by default |
+| `entity-list-create-bg` | color | EntityList | no |  | Background of the create button of a list |
+| `entity-list-create-color` | color | EntityList | no |  | Text and icon color of the create button of a list |
+| `entity-list-create-hover-bg` | color | EntityList | no |  | Background of the create button of a list under the mouse pointer |
+| `entity-list-create-shadow` | shadow | EntityList | no |  | Shadow of the create button of a list, none by default |
+| `entity-list-create-shadow-hover` | shadow | EntityList | no |  | Shadow of the create button of a list under the mouse pointer |
 | `entity-list-title-color` | color | EntityList | no |  | Colour of the main line of an entity row, selected or not |
 | `entity-list-title-font-weight` | number | EntityList | no |  | Weight of the main line of an entity row |
 | `entity-list-description-line-height` | length | EntityList | no |  | Line height of the secondary text of an entity row |
@@ -811,13 +825,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-message-toggle-shift` | number | AgentMessage | no |  | Shift of the show message button to the start by its own padding: 0 for none, 1 lines its text up with the summary |
 | `mcp-server-list-summary-padding` | length | McpServerList | no |  | Padding around the line under the server list that counts connected servers |
 | `mcp-server-list-summary-border-width` | length | McpServerList | no |  | Width of the line that separates the count of connected servers from the list |
-| `mcp-server-list-add-border` | other | McpServerList | no |  | Border of the Add server button above the list |
-| `mcp-server-list-add-bg` | color | McpServerList | no |  | Background of the Add server button above the list |
-| `mcp-server-list-add-color` | color | McpServerList | no |  | Text color of the Add server button above the list |
-| `mcp-server-list-add-hover-bg` | color | McpServerList | no |  | Background of the Add server button under the pointer |
-| `mcp-server-list-add-shadow` | shadow | McpServerList | no |  | Shadow of the Add server button above the list |
-| `mcp-server-list-add-shadow-hover` | shadow | McpServerList | no |  | Shadow of the Add server button under the pointer |
-| `mcp-server-list-icon-color` | color | McpServerList | no |  | Color of the transport icon on the tile of a server row |
+| `mcp-server-list-add-border` | other | McpServerList | no |  | Deprecated alias of `--ae-entity-list-create-border` for the Add server button; set the shared token instead |
+| `mcp-server-list-add-bg` | color | McpServerList | no |  | Deprecated alias of `--ae-entity-list-create-bg` for the Add server button; set the shared token instead |
+| `mcp-server-list-add-color` | color | McpServerList | no |  | Deprecated alias of `--ae-entity-list-create-color` for the Add server button; set the shared token instead |
+| `mcp-server-list-add-hover-bg` | color | McpServerList | no |  | Deprecated alias of `--ae-entity-list-create-hover-bg` for the Add server button; set the shared token instead |
+| `mcp-server-list-add-shadow` | shadow | McpServerList | no |  | Deprecated alias of `--ae-entity-list-create-shadow` for the Add server button; set the shared token instead |
+| `mcp-server-list-add-shadow-hover` | shadow | McpServerList | no |  | Deprecated alias of `--ae-entity-list-create-shadow-hover` for the Add server button; set the shared token instead |
+| `mcp-server-list-icon-color` | color | McpServerList | no |  | Deprecated alias of `--ae-entity-list-icon-tile-color` for the transport icon of a server row; set the shared token instead |
 | `usage-panel-padding` | length | UsagePanel | no |  | Padding between the surface of the usage panel and its content |
 | `usage-panel-radius` | length | UsagePanel | no |  | Corner radius of the surface of the usage panel |
 | `usage-panel-bg` | color | UsagePanel | no |  | Background of the surface of the usage panel |
@@ -2824,13 +2838,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `permission-rule-wizard-example-radius` | length | AddPermissionRuleWizard | no |  | Corner radius of the rule example buttons in the add permission rule wizard |
 | `permission-rule-input-warning-color` | color | PermissionRuleInput | no |  | Text color of the unknown tool and broad rule warning under the permission rule field |
 | `permission-mode-description-line-height` | length | PermissionModeSelector | no |  | Line height of the description of the selected permission mode |
-| `hooks-panel-add-border` | other | HooksPanel | no |  | Border of the Add hook button in the panel header, the Mantine `light` variant border by default |
-| `hooks-panel-add-bg` | color | HooksPanel | no |  | Background of the Add hook button in the panel header |
-| `hooks-panel-add-color` | color | HooksPanel | no |  | Text and icon color of the Add hook button in the panel header |
-| `hooks-panel-add-hover-bg` | color | HooksPanel | no |  | Background of the Add hook button under the mouse pointer |
-| `hooks-panel-add-shadow` | shadow | HooksPanel | no |  | Shadow of the Add hook button in the panel header, none by default |
-| `hooks-panel-add-shadow-hover` | shadow | HooksPanel | no |  | Shadow of the Add hook button under the mouse pointer |
-| `hooks-panel-icon-color` | color | HooksPanel | no |  | Color of the command or prompt icon on the tile of a hook row, the row text color by default |
+| `hooks-panel-add-border` | other | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-create-border` for the Add hook button; set the shared token instead |
+| `hooks-panel-add-bg` | color | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-create-bg` for the Add hook button; set the shared token instead |
+| `hooks-panel-add-color` | color | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-create-color` for the Add hook button; set the shared token instead |
+| `hooks-panel-add-hover-bg` | color | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-create-hover-bg` for the Add hook button; set the shared token instead |
+| `hooks-panel-add-shadow` | shadow | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-create-shadow` for the Add hook button; set the shared token instead |
+| `hooks-panel-add-shadow-hover` | shadow | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-create-shadow-hover` for the Add hook button; set the shared token instead |
+| `hooks-panel-icon-color` | color | HooksPanel | no |  | Deprecated alias of `--ae-entity-list-icon-tile-color` for the icon of a hook row; set the shared token instead |
 | `hooks-panel-title-font-size` | length | HooksPanel | no |  | Font size of the heading of the hooks panel |
 | `hooks-panel-title-line-height` | length | HooksPanel | no |  | Line height of the heading of the hooks panel |
 | `hooks-panel-title-color` | color | HooksPanel | no |  | Color of the heading of the hooks panel |
@@ -2955,19 +2969,19 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-list-model-line-display` | other | AgentList | no |  | Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column, and `block` on lists up to 24rem wide |
 | `agent-list-second-line-display` | other | AgentList | no |  | Display of the second line of an agent row, `block` lets it end with an ellipsis on one line |
 | `agent-list-second-line-white-space` | other | AgentList | no |  | White space of the second line of an agent row, `nowrap` keeps the row at two lines |
-| `agent-list-create-border` | other | AgentList | no |  | Border of the New agent button above the list, the Mantine `light` variant border by default |
-| `agent-list-create-bg` | color | AgentList | no |  | Background of the New agent button above the list |
-| `agent-list-create-color` | color | AgentList | no |  | Text and icon color of the New agent button above the list |
-| `agent-list-create-hover-bg` | color | AgentList | no |  | Background of the New agent button under the mouse pointer |
-| `agent-list-create-shadow` | shadow | AgentList | no |  | Shadow of the New agent button above the list, none by default |
-| `agent-list-create-shadow-hover` | shadow | AgentList | no |  | Shadow of the New agent button under the mouse pointer |
-| `skill-catalog-create-border` | other | SkillCatalog | no |  | Border of the New skill button above the list, the Mantine `light` variant border by default |
-| `skill-catalog-create-bg` | color | SkillCatalog | no |  | Background of the New skill button above the list |
-| `skill-catalog-create-color` | color | SkillCatalog | no |  | Text and icon color of the New skill button above the list |
-| `skill-catalog-create-hover-bg` | color | SkillCatalog | no |  | Background of the New skill button under the mouse pointer |
-| `skill-catalog-create-shadow` | shadow | SkillCatalog | no |  | Shadow of the New skill button above the list, none by default |
-| `skill-catalog-create-shadow-hover` | shadow | SkillCatalog | no |  | Shadow of the New skill button under the mouse pointer |
-| `skill-catalog-icon-color` | color | SkillCatalog | no |  | Color of the sparkles icon on the tile of a skill row, the row text color by default |
+| `agent-list-create-border` | other | AgentList | no |  | Deprecated alias of `--ae-entity-list-create-border` for the New agent button; set the shared token instead |
+| `agent-list-create-bg` | color | AgentList | no |  | Deprecated alias of `--ae-entity-list-create-bg` for the New agent button; set the shared token instead |
+| `agent-list-create-color` | color | AgentList | no |  | Deprecated alias of `--ae-entity-list-create-color` for the New agent button; set the shared token instead |
+| `agent-list-create-hover-bg` | color | AgentList | no |  | Deprecated alias of `--ae-entity-list-create-hover-bg` for the New agent button; set the shared token instead |
+| `agent-list-create-shadow` | shadow | AgentList | no |  | Deprecated alias of `--ae-entity-list-create-shadow` for the New agent button; set the shared token instead |
+| `agent-list-create-shadow-hover` | shadow | AgentList | no |  | Deprecated alias of `--ae-entity-list-create-shadow-hover` for the New agent button; set the shared token instead |
+| `skill-catalog-create-border` | other | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-create-border` for the New skill button; set the shared token instead |
+| `skill-catalog-create-bg` | color | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-create-bg` for the New skill button; set the shared token instead |
+| `skill-catalog-create-color` | color | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-create-color` for the New skill button; set the shared token instead |
+| `skill-catalog-create-hover-bg` | color | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-create-hover-bg` for the New skill button; set the shared token instead |
+| `skill-catalog-create-shadow` | shadow | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-create-shadow` for the New skill button; set the shared token instead |
+| `skill-catalog-create-shadow-hover` | shadow | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-create-shadow-hover` for the New skill button; set the shared token instead |
+| `skill-catalog-icon-color` | color | SkillCatalog | no |  | Deprecated alias of `--ae-entity-list-icon-tile-color` for the sparkles icon of a skill row; set the shared token instead |
 | `skill-card-bg` | color | SkillCatalog | no |  | Background of a skill card in the grid variant |
 | `skill-card-border-color` | color | SkillCatalog | no |  | Border color of a skill card in the grid variant |
 | `skill-card-description-font-size` | length | SkillCatalog | no |  | Font size of the description on a skill card |

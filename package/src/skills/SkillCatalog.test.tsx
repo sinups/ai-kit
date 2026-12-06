@@ -218,6 +218,6 @@ describe('skills/SkillCatalog', () => {
   it('puts the row glyph on the tile of the look', () => {
     render(<SkillCatalog skills={skills} />);
     const rows = screen.getAllByRole('option');
-    expect(rows[0].querySelector('[data-part="icon-tile"][data-variant="tile"]')).not.toBeNull();
+    expect(rows[0].querySelector('[data-part="icon-tile"][data-tile="look"]')).not.toBeNull();
   });
 });

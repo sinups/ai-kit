@@ -107,6 +107,7 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Focus", "focus", "border"),
           color("Accent", "accent", "fill"),
           color("On accent", "accent-contrast", "text"),
+          color("Empty state action", "empty-action-bg", "fill"),
         ],
       },
       {

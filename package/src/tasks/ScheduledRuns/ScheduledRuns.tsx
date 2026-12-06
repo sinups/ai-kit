@@ -435,13 +435,13 @@ export const ScheduledRuns = memo(function ScheduledRuns({
   };
 
   const renderStat = (stat: NonNullable<ScheduledTask['stats']>[number], index: number) => (
-    <span key={index} className={classes.stat}>
+    <span key={index} className={classes.stat} title={`${stat.label}: ${stat.value}`}>
       {stat.icon && (
         <span className={classes.statIcon} aria-hidden>
           {stat.icon}
         </span>
       )}
-      {stat.value}
+      <span className={classes.statValue}>{stat.value}</span>
     </span>
   );
 

@@ -511,6 +511,8 @@ export type {
   EntityListItemAction,
   EntityListItemLabels,
 } from './primitives/EntityList/EntityListItem';
+export { EntityListCreateButton } from './primitives/EntityList/EntityListCreateButton';
+export type { EntityListCreateButtonProps } from './primitives/EntityList/EntityListCreateButton';
 
 export type { EntityGroup } from './primitives/EntityList/entity-list';
 

@@ -107,69 +107,79 @@ export const FAM_AGENTS_COMPONENT_TOKENS = {
     component: 'AgentList',
     kind: 'other',
     description:
-      'Border of the New agent button above the list, the Mantine `light` variant border by default',
+      'Deprecated alias of `--ae-entity-list-create-border` for the New agent button; set the shared token instead',
   },
   'agent-list-create-bg': {
     component: 'AgentList',
     kind: 'color',
-    description: 'Background of the New agent button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-bg` for the New agent button; set the shared token instead',
   },
   'agent-list-create-color': {
     component: 'AgentList',
     kind: 'color',
-    description: 'Text and icon color of the New agent button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-color` for the New agent button; set the shared token instead',
   },
   'agent-list-create-hover-bg': {
     component: 'AgentList',
     kind: 'color',
-    description: 'Background of the New agent button under the mouse pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-hover-bg` for the New agent button; set the shared token instead',
   },
   'agent-list-create-shadow': {
     component: 'AgentList',
     kind: 'shadow',
-    description: 'Shadow of the New agent button above the list, none by default',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow` for the New agent button; set the shared token instead',
   },
   'agent-list-create-shadow-hover': {
     component: 'AgentList',
     kind: 'shadow',
-    description: 'Shadow of the New agent button under the mouse pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow-hover` for the New agent button; set the shared token instead',
   },
   'skill-catalog-create-border': {
     component: 'SkillCatalog',
     kind: 'other',
     description:
-      'Border of the New skill button above the list, the Mantine `light` variant border by default',
+      'Deprecated alias of `--ae-entity-list-create-border` for the New skill button; set the shared token instead',
   },
   'skill-catalog-create-bg': {
     component: 'SkillCatalog',
     kind: 'color',
-    description: 'Background of the New skill button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-bg` for the New skill button; set the shared token instead',
   },
   'skill-catalog-create-color': {
     component: 'SkillCatalog',
     kind: 'color',
-    description: 'Text and icon color of the New skill button above the list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-color` for the New skill button; set the shared token instead',
   },
   'skill-catalog-create-hover-bg': {
     component: 'SkillCatalog',
     kind: 'color',
-    description: 'Background of the New skill button under the mouse pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-hover-bg` for the New skill button; set the shared token instead',
   },
   'skill-catalog-create-shadow': {
     component: 'SkillCatalog',
     kind: 'shadow',
-    description: 'Shadow of the New skill button above the list, none by default',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow` for the New skill button; set the shared token instead',
   },
   'skill-catalog-create-shadow-hover': {
     component: 'SkillCatalog',
     kind: 'shadow',
-    description: 'Shadow of the New skill button under the mouse pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-shadow-hover` for the New skill button; set the shared token instead',
   },
   'skill-catalog-icon-color': {
     component: 'SkillCatalog',
     kind: 'color',
     description:
-      'Color of the sparkles icon on the tile of a skill row, the row text color by default',
+      'Deprecated alias of `--ae-entity-list-icon-tile-color` for the sparkles icon of a skill row; set the shared token instead',
   },
   'skill-card-bg': {
     component: 'SkillCatalog',
@@ -258,6 +268,14 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
   AgentList: {
     prefix: 'agent-list-',
     files: ['agents/AgentList/AgentList.module.css', 'agents/AgentList/AgentList.tsx'],
+    shared: [
+      'entity-list-create-border',
+      'entity-list-create-bg',
+      'entity-list-create-color',
+      'entity-list-create-hover-bg',
+      'entity-list-create-shadow',
+      'entity-list-create-shadow-hover',
+    ],
   },
   AgentDetail: {
     prefix: 'agent-detail-',
@@ -270,6 +288,12 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
       'skill-detail-title-font-size',
       'skill-detail-title-line-height',
       'entity-list-description-lines',
+      'entity-list-create-border',
+      'entity-list-create-bg',
+      'entity-list-create-color',
+      'entity-list-create-hover-bg',
+      'entity-list-create-shadow',
+      'entity-list-create-shadow-hover',
     ],
   },
   SkillDetail: {
@@ -297,6 +321,12 @@ export const FAM_AGENTS_TOKEN_FILES: AeComponentTokenFiles = {
       'skill-catalog-create-shadow-hover',
       'skill-catalog-icon-color',
       'entity-list-description-lines',
+      'entity-list-create-border',
+      'entity-list-create-bg',
+      'entity-list-create-color',
+      'entity-list-create-hover-bg',
+      'entity-list-create-shadow',
+      'entity-list-create-shadow-hover',
     ],
   },
 };

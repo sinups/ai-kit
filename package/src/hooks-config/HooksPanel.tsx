@@ -13,7 +13,6 @@ import {
   Stack,
   Switch,
   Text,
-  ThemeIcon,
 } from '@mantine/core';
 import {
   IconAlertCircle,
@@ -27,6 +26,7 @@ import {
 import { usePendingActions } from '../hooks/use-pending-actions';
 import { ConfirmDialog } from '../primitives/ConfirmDialog/ConfirmDialog';
 import { EntityList } from '../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../primitives/EntityList/EntityListCreateButton';
 import { EntityListItem } from '../primitives/EntityList/EntityListItem';
 import { cx } from '../utils/cx';
 import {
@@ -53,20 +53,35 @@ import { fillTemplate } from '../utils/fill-template';
 export type HookSaveMode = 'create' | 'edit';
 
 export interface HooksPanelLabels {
+  /** Heading of the panel, `Hooks` by default */
   title: string;
+  /** Line under the heading */
   description: string;
+  /** Button that opens the wizard, next to the heading, inside every event and in the empty state */
   addHook: string;
+  /** Menu item that opens the wizard on a hook */
   edit: string;
+  /** Menu item that asks to delete a hook, and the confirm button of that dialog */
   delete: string;
+  /** Start of the accessible name of the enable switch of a hook, followed by its matcher */
   enabled: string;
+  /** Button of the error alert that calls `onRetry`, `Retry` by default */
   retry: string;
+  /** Title of the empty state when `hooks` is empty */
   emptyTitle: string;
+  /** Line under the empty state title */
   emptyDescription: string;
+  /** Shown inside an expanded event that has no hooks */
   emptyEvent: string;
+  /** Title of a hook row of type `command` for an event without matchers, and the name of its icon */
   command: string;
+  /** Title of a hook row of type `prompt` for an event without matchers, and the name of its icon */
   prompt: string;
+  /** Shown above the events when an action rejects without a message */
   error: string;
+  /** Cancel button of the delete dialog */
   cancel: string;
+  /** Accessible name of the loader of a hook whose action is running */
   pending: string;
   /** Title of the delete confirmation */
   deleteTitle: string;
@@ -81,8 +96,11 @@ export interface HooksPanelLabels {
   summaryDisabled: string;
   /** Accessible name of the loading placeholder */
   loading: string;
+  /** Label and description of an event, per `HookEvent`; missing events keep the English text */
   events: HookEventTextOverrides;
+  /** Label of a scope badge, per hook scope; missing scopes keep the English text */
   scopes: HookScopeTextOverrides;
+  /** Texts that describe matchers and hooks in rows and the wizard */
   messages: Partial<HookMessages>;
   /** Labels of the hook wizard */
   wizard: Partial<HookWizardLabels>;
@@ -188,15 +206,9 @@ export const HooksPanel = memo(function HooksPanel({
   };
 
   const addButton = onSave && (
-    <Button
-      size="xs"
-      variant="light"
-      leftSection={<IconPlus size={14} />}
-      onClick={() => openWizard()}
-      className={classes.add}
-    >
+    <EntityListCreateButton size="xs" onClick={() => openWizard()} className={classes.add}>
       {labels.addHook}
-    </Button>
+    </EntityListCreateButton>
   );
 
   const renderHook = (hook: HookConfig) => {
@@ -208,6 +220,7 @@ export const HooksPanel = memo(function HooksPanel({
       ...(onSave
         ? [
             {
+              id: 'edit',
               label: labels.edit,
               icon: <IconEdit size={14} />,
               disabled: pending,
@@ -218,6 +231,7 @@ export const HooksPanel = memo(function HooksPanel({
       ...(onDelete
         ? [
             {
+              id: 'delete',
               label: labels.delete,
               icon: <IconTrash size={14} />,
               color: 'red',
@@ -248,14 +262,13 @@ export const HooksPanel = memo(function HooksPanel({
         }
         descriptionLines={1}
         icon={
-          <ThemeIcon variant="tile" data-part="icon-tile" className={classes.rowIcon}>
-            {hook.type === 'command' ? (
-              <IconTerminal2 size={16} aria-label={labels.command} />
-            ) : (
-              <IconMessageChatbot size={16} aria-label={labels.prompt} />
-            )}
-          </ThemeIcon>
+          hook.type === 'command' ? (
+            <IconTerminal2 size={16} aria-label={labels.command} className={classes.rowIcon} />
+          ) : (
+            <IconMessageChatbot size={16} aria-label={labels.prompt} className={classes.rowIcon} />
+          )
         }
+        iconTile="look"
         badges={
           <Badge size="xs" variant="light" color="gray" className={classes.badge}>
             {getHookScopeText(hook.scope, labels.scopes).label}

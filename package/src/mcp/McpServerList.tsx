@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { Alert, Box, Button, Stack, ThemeIcon } from '@mantine/core';
+import { Alert, Box, Button, Stack } from '@mantine/core';
 import {
   IconAlertCircle,
   IconKey,
@@ -13,6 +13,7 @@ import {
 import { usePendingActions } from '../hooks/use-pending-actions';
 import { ConfirmDialog } from '../primitives/ConfirmDialog/ConfirmDialog';
 import { EntityList } from '../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../primitives/EntityList/EntityListCreateButton';
 import {
   EntityListItem,
   type EntityListItemAction,
@@ -399,15 +400,9 @@ export const McpServerList = memo(function McpServerList({
         groupOrder={scopeGroupOrder}
         toolbar={
           onAdd && hasServers ? (
-            <Button
-              size="sm"
-              variant="light"
-              leftSection={<IconPlus size={14} />}
-              onClick={onAdd}
-              className={classes.addServer}
-            >
+            <EntityListCreateButton size="sm" onClick={onAdd} className={classes.addServer}>
               {labels.addServer}
-            </Button>
+            </EntityListCreateButton>
           ) : undefined
         }
         renderItem={(server, { selected }) => {
@@ -418,10 +413,9 @@ export const McpServerList = memo(function McpServerList({
             <EntityListItem
               title={server.name}
               icon={
-                <ThemeIcon variant="tile" data-part="icon-tile" className={classes.serverIcon}>
-                  <McpTransportIcon transport={server.transport} />
-                </ThemeIcon>
+                <McpTransportIcon transport={server.transport} className={classes.serverIcon} />
               }
+              iconTile="look"
               status={
                 <StatusBadge
                   status={getMcpAgentUiStatus(server.status)}

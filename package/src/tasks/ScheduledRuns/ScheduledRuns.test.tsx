@@ -221,6 +221,24 @@ describe('ScheduledRuns', () => {
     );
   });
 
+  it('keeps the label and the full value of a card stat in its title', () => {
+    render(
+      <ScheduledRuns
+        tasks={[
+          {
+            id: 'copy',
+            title: 'Copy invoice rows',
+            usage: 40,
+            stats: [{ label: 'Files', value: 48_000_000 }],
+          },
+        ]}
+      />
+    );
+    expect(within(card(/^Copy invoice rows/)).getByTitle('Files: 48000000')).toHaveTextContent(
+      '48000000'
+    );
+  });
+
   it('shows loading, empty and error states', async () => {
     const onRetry = jest.fn();
     const { rerender } = render(<ScheduledRuns tasks={[]} loading />);

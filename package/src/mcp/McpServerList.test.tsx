@@ -109,7 +109,7 @@ describe('mcp/McpServerList', () => {
     render(<McpServerList servers={[{ ...FAILED, name, error }]} />);
 
     const row = document.querySelector('[data-part="row"]') as HTMLElement;
-    expect(row.querySelector('[data-part="icon-tile"] svg')).toBeInTheDocument();
+    expect(row.querySelector('[data-part="icon-tile"][data-tile="look"] svg')).toBeInTheDocument();
     expect(within(row).getByText(name)).toHaveAttribute('data-truncate', 'end');
     expect(within(row).getByText(error)).toHaveAttribute('title', error);
     expect(within(row).getByText('16 tools')).toHaveAttribute('data-part', 'tools');
@@ -283,7 +283,9 @@ describe('mcp/McpServerList', () => {
 
     await userEvent.click(screen.getByText('issues'));
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'issues' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add server' }));
+    const add = screen.getByRole('button', { name: 'Add server' });
+    expect(add).toHaveAttribute('data-part', 'create');
+    await userEvent.click(add);
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
@@ -364,6 +366,6 @@ describe('mcp/McpServerList', () => {
 
     rerender(<McpServerList servers={[]} onAdd={() => {}} />);
     expect(screen.getByText('No MCP servers')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add server' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add server' })).not.toHaveAttribute('data-part');
   });
 });
