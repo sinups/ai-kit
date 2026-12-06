@@ -207,7 +207,7 @@ export const guides: UnitGuides = {
 };
 
 const SHARED_CHANGES =
-  "In the Modern look the notice is a card on the surface with a ring shadow and the tool radius, the title is 13/20 with the message on its own line, buttons are 28px with the control radius, and the main button is raised on the surface instead of filled. In both looks: the message and the quiet button meet 4.5:1 (the message was 3.1:1 in light and 2.8:1 in dark); a long button label ends in an ellipsis instead of spilling onto the next button; text buttons are 40px and the close button answers in a 40px area on touch screens; in the Modern look the notice comes in with the kit appear and stands still with reduced motion; the press and the color changes use the kit curve, and the press takes 120ms instead of 150ms; Escape closes it when there is a close button; the text is announced through a live region filled after mount, without the buttons; two buttons with the same label no longer share a key; the close icon uses the muted text color at full strength (3:1 or more) and the kit icon stroke; a button gets a `title` only when its label is cut. In the Modern look the buttons stay at the right edge when they wrap";
+  "Modern: the notice is a card on the surface with a ring shadow and the tool radius, the title is 13/20 with the message on its own line, buttons are 28px in 13px text with the control radius – the main button filled with the ink, an ordinary one raised on the surface, the quiet one as text – and they stay at the right edge when they wrap; the notice comes in with the kit appear and stands still with reduced motion. Both looks: the message and the quiet button meet 4.5:1 (the message was 3.1:1 in light and 2.8:1 in dark); a long button label ends in an ellipsis instead of spilling onto the next button; text buttons are 40px and the close button answers in a 40px area on touch screens; the press and the color changes use the kit curve, and the press takes 120ms instead of 150ms; Escape closes it when there is a close button; the text is announced through a live region filled after mount, without the buttons; two buttons with the same label no longer share a key; the close icon uses the muted text color at full strength (3:1 or more) and the kit icon stroke; a button gets a `title` only when its label is cut";
 
 export const changelog: UnitChangelog = {
   updates: [
@@ -223,7 +223,7 @@ export const changelog: UnitChangelog = {
     { name: "SpendThresholdNotice", description: SHARED_CHANGES },
     {
       name: "ToolUnavailableNotice",
-      description: `${SHARED_CHANGES}. In the Modern look the title is in the danger color, so the notice reads as a failure`,
+      description: `${SHARED_CHANGES}. Modern: the title is in the danger color, so the notice reads as a failure`,
     },
   ],
   components: [],
