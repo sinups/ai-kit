@@ -1,0 +1,189 @@
+# SuggestionDiff
+
+Use SuggestionDiff when an AI rewrote a piece of prose – an email, a paragraph, a product description – and a person approves each edit.
+
+- Page: https://sinups.github.io/ai-kit/docs/suggestion-diff
+- Group: Diff
+- Import: `import { SuggestionDiff } from "@sinups/ai-kit";`
+
+### When to use
+
+- An AI rewrote a piece of prose – an email, a paragraph, a product description – and a person approves each edit
+- Actions like Make it shorter, Fix the tone or Fix grammar, where most edits are small and scattered through the text
+- Review steps in an agent flow where the text changes only with an explicit yes
+
+### When not to use
+
+- Code or line-based text – use `DiffView` in a tool card, or `DiffFileView` and `DiffReview` for files
+- Full rewrites where almost every word changes – show the new text next to the old one, or offer it as a tone in `DraftReviewCard`
+- A message the agent drafted for sending – use `DraftReviewCard`
+- Live suggestions while someone types – this reviews a finished suggestion and is not a text field
+- A tool call or another action with parameters – use `ToolApprovalCard`
+
+### Usage
+
+```tsx
+"use client";
+
+import { SuggestionDiff } from "@sinups/ai-kit";
+
+export function ShorterRewrite({ draft, rewrite }: { draft: string; rewrite: string }) {
+  return (
+    <SuggestionDiff
+      instruction="Make it shorter"
+      original={draft}
+      suggested={rewrite}
+      onChange={(text) => editor.setDraft(text)}
+      onResolve={(text) => editor.commit(text)}
+    />
+  );
+}
+```
+
+### Notes
+
+Use SuggestionDiff when an AI rewrote a piece of prose – an email, a paragraph, a product description – and a person approves each edit. Pass the text as it is now in `original` and the model's rewrite in `suggested`: the two are diffed word by word and neighbouring edits that are separated only by spaces become one suggestion, so “a lot faster than before” → “twice as fast” is one decision, not five. When the edits come from the model already, pass `segments` instead – an array of plain strings and suggestions `{ id, remove, insert }` in reading order; a suggestion with only `remove` deletes words, with only `insert` adds them. The header reads `labels.title` (Suggested by AI) followed by `instruction`, what the person asked for. Every suggestion shows the removed words struck on a red tint and the new words on a green tint; hovering or focusing one opens a small popover with Accept (Y) and Reject (N). The footer counts the pending suggestions, steps between them with ‹ ›, and has Reject all and the primary Accept all. When the last one is decided the footer turns into All changes reviewed with Undo (`withUndo={false}` hides it); Undo takes back the last decision or the last batch; when the decisions came from outside and there is nothing to take back, it reopens every suggestion. Decisions are a map `{ [id]: 'accepted' | 'rejected' }` – a suggestion missing from it is pending: leave them uncontrolled (`defaultDecisions`) or control them with `decisions` and `onDecisionsChange`. `onAccept(suggestion, index)` and `onReject(suggestion, index)` report one decision, `onAcceptAll(ids)` and `onRejectAll(ids)` a batch and `onUndo()` an Undo. `onChange(text)` gets the text so far after every decision – pending and rejected suggestions keep the original words – and `onResolve(text)` the final text once nothing is pending. `loading` shows placeholder lines while the model writes, `error` with `onRetry` replaces the text with the error, text without differences reads No changes suggested, `disabled` shows the marks without any action, `withCard={false}` drops the surface inside a host card and `labels` change every word. The diff helpers are exported: `buildSuggestionSegments(original, suggested)` returns the same segments the component builds and `resolveSuggestionText(segments, decisions)` the text for any set of decisions, for example on the server.
+
+### Examples
+
+#### Controlled, with the text so far
+
+```tsx
+const segments = buildSuggestionSegments(draft, rewrite);
+const [decisions, setDecisions] = useState<SuggestionDecisions>({ "suggestion-2": "accepted" });
+const text = resolveSuggestionText(segments, decisions);
+
+<SuggestionDiff
+  instruction="Make it shorter"
+  segments={segments}
+  decisions={decisions}
+  onDecisionsChange={setDecisions}
+/>
+```
+
+#### Pre-computed segments
+
+```tsx
+const segments: SuggestionSegment[] = [
+  "Our team ",
+  { id: "were", remove: "were", insert: "was" },
+  " able to ship the release ",
+  { id: "early", insert: "a week early " },
+  "despite ",
+  { id: "the", remove: "the " },
+  "several ",
+  { id: "setbacks", remove: "setbacks,", insert: "setbacks." },
+  " Thanks to everyone who ",
+  { id: "helped", remove: "helped!!", insert: "helped!" },
+];
+
+<SuggestionDiff instruction="Fix grammar" segments={segments} onResolve={save} />
+```
+
+#### All changes reviewed
+
+```tsx
+<SuggestionDiff
+  instruction="Make it shorter"
+  original={draft}
+  suggested={rewrite}
+  defaultDecisions={{
+    "suggestion-1": "accepted",
+    "suggestion-2": "accepted",
+    "suggestion-3": "rejected",
+    "suggestion-4": "accepted",
+  }}
+/>
+```
+
+#### Narrow
+
+```tsx
+<div style={{ width: 336 }}>
+  <SuggestionDiff instruction="Make it shorter" original={draft} suggested={rewrite} />
+</div>
+```
+
+#### No changes, loading, error and disabled
+
+```tsx
+<SuggestionDiff instruction="Fix grammar" original={notes} suggested={notes} />
+<SuggestionDiff instruction="Make it shorter" loading />
+<SuggestionDiff instruction="Make it shorter" error="The model stopped before it finished the rewrite." onRetry={regenerate} />
+<SuggestionDiff instruction="Fix grammar" segments={segments} disabled />
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| original | `string` |  | The text as it is now; diffed word by word against `suggested` |
+| suggested | `string` |  | The text the AI suggests; edits separated only by spaces become one suggestion |
+| segments | `SuggestionSegment[]` |  | Pre-computed text and suggestions in reading order, instead of `original` and `suggested` |
+| instruction | `React.ReactNode` |  | What the AI was asked to do, shown after the title: `Make it shorter` |
+| decisions | `SuggestionDecisions` |  | Decisions by suggestion id when controlled; pair it with `onDecisionsChange` |
+| defaultDecisions | `SuggestionDecisions` |  | Decisions by suggestion id when uncontrolled, none by default |
+| onDecisionsChange | `(decisions: SuggestionDecisions) => void` |  | Called with every new set of decisions: one decision, Accept all, Reject all or Undo |
+| onAccept | `(suggestion: TextSuggestion, index: number) => void` |  | Called when one suggestion is accepted, with its position in reading order from 0 |
+| onReject | `(suggestion: TextSuggestion, index: number) => void` |  | Called when one suggestion is rejected, with its position in reading order from 0 |
+| onAcceptAll | `(ids: string[]) => void` |  | Called by Accept all with the ids it accepted |
+| onRejectAll | `(ids: string[]) => void` |  | Called by Reject all with the ids it rejected |
+| onUndo | `() => void` |  | Called after Undo took back the last decision or batch |
+| onChange | `(text: string) => void` |  | Called after every decision and Undo with the text so far; pending suggestions keep the original words |
+| onResolve | `(text: string) => void` |  | Called when the last pending suggestion is decided, with the final text |
+| withUndo | `boolean` | `true` | Shows Undo once every suggestion is decided, `true` by default |
+| loading | `boolean` | `false` | Shows placeholders while the suggestion is generated |
+| error | `string` |  | Message shown instead of the text when the suggestion could not be made |
+| onRetry | `() => void` |  | Adds Retry to `error` |
+| disabled | `boolean` | `false` | Shows the suggestions without letting anyone decide them |
+| withCard | `boolean` | `true` | Draws the card surface, `true` by default; turn it off inside a host card |
+| labels | `Partial<SuggestionDiffLabels>` |  | Overrides of the default English labels |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Tab / Shift Tab: Move between the pending suggestions, then to the footer buttons; decided ones are skipped
+- Y / Enter: Accept the focused suggestion; focus moves to the next pending one
+- N / Backspace / Delete: Reject the focused suggestion; focus moves to the next pending one
+- Space: Open the popover over the focused suggestion
+- Esc: Hide the popover; focus stays on the suggestion
+- ‹ / ›: Footer arrows: highlight the previous or next pending suggestion, wrapping around. A focused suggestion hands focus to it, otherwise focus stays on the arrow
+
+### Accessibility
+
+- The card is a `section` named by its header – Suggested by AI and the instruction
+- Every pending suggestion is a focusable button named like “Suggestion 2 of 4: replace “available” with “live”. Press Y to accept, N to reject”, with `aria-keyshortcuts`
+- Removed words are a `del`, new words an `ins`; once decided, the side that was dropped is hidden from screen readers and the text reads as plain prose
+- Every decision, Accept all, Reject all and Undo is announced in a polite live region with the number left
+- After the last decision focus moves to Undo, so the keyboard is never stranded; after Undo it returns to the suggestion that came back. The footer layer that is not shown is `inert`
+- The popover is a named group; its buttons take no focus, so focus stays on the suggestion
+- Colour is never the only cue: struck words, `del` and `ins`; text keeps 4.5:1 on its tint in both looks and schemes. Forced colours underline the new words and draw the popover border
+
+### Motion
+
+- Accepting folds the struck words into nothing in 360ms on `--ae-ease` while the green tint fades and the new words settle into the text; rejecting does the opposite
+- Accepting and rejecting animate the font size of the folding words on purpose: an inline phrase has no box to scale, and the paragraph has to close the gap as it folds. Opacity carries the fade
+- The popover fades up above the suggestion (160ms, 4px) and steps to the next one by `translate` in 120ms
+- The footer cross-fades into All changes reviewed (260ms) and the check draws itself (320ms)
+- The arrows scroll the page only when the next suggestion is out of view – smoothly, or at once with reduced motion
+- Reduced motion: every change happens at once
+
+### Responsive behavior
+
+- Fills its container from 320px; the paragraph wraps freely and a suggestion wraps across lines with its tint
+- The popover stays inside the card horizontally and drops below the suggestion when it would cover the header
+- In cards narrower than 420px the word after the count is left to screen readers and only the count chip shows; below 360px the ‹ › arrows step aside
+- Touch screens get 40px buttons, and the popover buttons drop the key hints
+- A suggestion in the paragraph stays the height of its line on touch – it is text, not a control; a tap opens the popover, whose buttons are 40px
+
+### Notes for AI
+
+- Pass the user's text as `original` and the model's rewrite as `suggested`; ask the model to keep unchanged sentences verbatim – the fewer stray edits, the easier the review
+- When the model returns edits itself, map them to `segments` – plain strings for kept text and `{ id, remove, insert }` for each edit, in reading order; use stable ids from the model so decisions survive a re-render
+- Write the result back with `onResolve(text)` for the final text, or `onChange(text)` for a live draft; pending suggestions keep the original words. Do not rebuild the text yourself – `resolveSuggestionText(segments, decisions)` does it
+- Control `decisions` only when they live elsewhere (a collaborative document, a server); otherwise leave them uncontrolled
+- Put what the person asked for in `instruction` – Make it shorter, Fix grammar – and leave `labels.title` as the source
+- Show `loading` while the rewrite streams and `error` with `onRetry` when it fails; do not render an empty card
+- Use `DiffView` for code; this component is for prose only
+- Restyle through the `--ae-suggestion-diff-*` tokens rather than class overrides
