@@ -949,6 +949,7 @@ function AgentChatApprovalsPreview() {
       isPending: true,
       reason: "Creates an issue in the tracker workspace",
       requestedBy: { name: "triage agent", color: "blue" },
+      labels: { approve: "Allow", reject: "Deny" },
       approveOptions: [
         { value: "once", label: "Allow once" },
         { value: "session", label: "Allow for this session" },

@@ -296,6 +296,7 @@ function LabelsPreview() {
             create: decision
               ? { outcome: { decision: "approved", scope: decision } }
               : {
+                  labels: german ? undefined : { approve: "Allow", reject: "Deny" },
                   approveOptions: [
                     { value: "once", label: german ? "Einmal erlauben" : "Allow once" },
                     { value: "session", label: german ? "Für diese Sitzung" : "Allow for this session" },

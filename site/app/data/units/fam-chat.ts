@@ -221,6 +221,7 @@ export function WritingAssistant({
     isPending: true,
     reason: "Creates an issue in the tracker workspace",
     requestedBy: { name: "triage agent", color: "blue" },
+    labels: { approve: "Allow", reject: "Deny" },
     approveOptions: [
       { value: "once", label: "Allow once" },
       { value: "session", label: "Allow for this session" },
@@ -676,6 +677,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: 'AgentChat',
+      description:
+        'Docs: the approval buttons in the "Approving an MCP call" and "Translated chat" (English) examples say Allow / Deny instead of the generic Next / Skip, like the other permission examples',
+    },
     {
       name: 'MessageList',
       description:

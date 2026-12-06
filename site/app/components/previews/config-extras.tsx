@@ -504,7 +504,11 @@ function ThemeSample() {
         <Text size="xs" c="dimmed" p="xs" ff="monospace">
           yarn jest upload-queue
         </Text>
-        <ToolApprovalFooter onApprove={noop} onReject={noop} />
+        <ToolApprovalFooter
+          labels={{ approve: "Run", reject: "Skip" }}
+          onApprove={noop}
+          onReject={noop}
+        />
       </Paper>
       <InputBar status="ready" onSend={noop} onStop={noop} contentWidth="100%" />
     </Stack>
