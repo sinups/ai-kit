@@ -261,6 +261,7 @@
 
 .waveBar {
   fill: var(--ae-fg);
+  fill-opacity: var(--ae-voice-session-wave-opacity, 1);
 
   &[data-lane='agent'] {
     fill: var(--vs-agent);
@@ -700,6 +701,7 @@
 
 :global(.ae-look-modern) {
   --ae-voice-session-agent-color: var(--ae-accent);
+  --ae-voice-session-wave-opacity: 0.5;
   --ae-voice-session-endpoint-color: var(--ae-chart-6);
   --ae-voice-session-model-color: var(--ae-accent);
   --ae-voice-session-stat-color: var(--ae-fg-muted);
@@ -747,4 +749,8 @@
   --ae-voice-session-footer-height-narrow: rem(52px);
   --ae-voice-session-footer-padding-narrow: var(--ae-space-md) rem(10px) var(--ae-space-md)
     rem(14px);
+
+  @mixin dark {
+    --ae-voice-session-wave-opacity: 0.75;
+  }
 }

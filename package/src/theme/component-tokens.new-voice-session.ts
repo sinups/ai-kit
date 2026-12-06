@@ -191,6 +191,11 @@ export const NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Font size of the pause label between the voices on the lanes of a voice session',
   },
+  'voice-session-wave-opacity': {
+    component: 'VoiceSession',
+    kind: 'number',
+    description: 'Opacity of the bars of both voice waves on the lanes of a voice session',
+  },
   'voice-session-pause-color': {
     component: 'VoiceSession',
     kind: 'color',

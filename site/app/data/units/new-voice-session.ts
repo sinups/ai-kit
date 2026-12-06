@@ -181,6 +181,11 @@ export const changelog: UnitChangelog = {
     {
       name: "VoiceSession",
       description:
+        "Modern look: both voice waves are drawn at half strength in the light scheme and three quarters in the dark one, like the quiet lanes of affectUI, so the live pause label and the latency number stay the brightest marks on the card (before: solid ink and solid accent bars). New token: `--ae-voice-session-wave-opacity`",
+    },
+    {
+      name: "VoiceSession",
+      description:
         "New card of a live voice call with an agent: turn number and call status, the last exchange word by word, two voice lanes sampled every 90ms with the pause between the voices measured and labelled (live while the agent thinks, red over budget, with the stages on hover or tap), voice-to-voice latency of the latest answer against a budget as a number, a badge, a stage bar with a budget mark and a legend, and the call time, turns and P50 in the footer. Pause / Resume controlled or uncontrolled, Barge in, an optional `MicButton`, a settings menu, connecting, ended and lost-connection states, labels for every text and 44 component tokens; Modern follows the affectUI voice session: 28px header with a 16/14/0/20 inset, 13/20 type, 20/28 number, 6px stage bar, three-column legend, 64px footer with chips and 28px buttons",
     },
   ],
