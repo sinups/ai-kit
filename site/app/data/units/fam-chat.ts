@@ -357,6 +357,28 @@ export function WritingAssistant({
   onStop={handleStop}
   contentWidth={760}
   collapseToolRuns
+  alignComposer
+  topFade
+/>`,
+      },
+      {
+        type: 'example',
+        title: 'Failed answer and retry',
+        previewId: 'AgentChat/error',
+        code: `const [error, setError] = useState<Error>();
+
+<AgentChat
+  messages={messages}
+  status={status}
+  onSend={send}
+  onStop={stop}
+  error={error}
+  onRetry={() => {
+    setError(undefined);
+    regenerate();
+  }}
+  contentWidth={720}
+  alignComposer
 />`,
       },
     ],
@@ -592,7 +614,8 @@ export const guides: UnitGuides = {
     responsive: [
       "Fills its container; `contentWidth` sets the transcript and composer column, for example `760` or `'100%'`",
       'The welcome layout lifts the greeting less in containers narrower than 600px, keeping it close to the composer',
-      '`alignComposer` keeps the composer aligned with the transcript when a scrollbar takes width',
+      '`alignComposer` puts the composer edges on the text edges of the transcript at any width and follows its scrollbar; without it the composer keeps its own 12px inset, 4px off the messages in a narrow container. Full-page chats, side panels and widgets set it',
+      '`error` renders an error card with `labels.errorTitle` under the last message; with `onRetry` the card gets a retry button, and the composer stays usable',
       'Welcome starter actions are 36px tall, 40px on touch screens in both looks',
       'In the Modern look the welcome avatar is one flat 42px rounded tile with a 4% fill, as in the empty state; starter actions use the control radius, a 3% hover and 16px muted icons, the focus ring takes the kit focus color and a text badge is an accent tint',
       'Colors, radius and density follow the nearest `AiKitProvider`, in light and dark',
@@ -677,6 +700,11 @@ export const changelog: UnitChangelog = {
       name: 'AgentChat',
       description:
         'In the Modern look the welcome avatar becomes one flat 42px rounded tile with a 4% fill, and starter actions get the control radius, a 3% hover on the kit curve, 16px muted icons, the kit focus color and an accent badge. In both looks starter actions are 40px tall on touch screens instead of 36px, so the welcome block sits about 11px higher at 360px',
+    },
+    {
+      name: 'AgentChat',
+      description:
+        'Docs: the full-page example sets `alignComposer` and `topFade`, so the composer edges meet the message edges; a new example shows a failed answer with `error` and `onRetry`; the responsive notes say what `alignComposer` changes',
     },
   ],
   components: [],

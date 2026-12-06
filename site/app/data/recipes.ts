@@ -15,10 +15,10 @@ export const RECIPES: Recipe[] = [
     title: "Full-page chat",
     summary:
       "One centered column: a header, the feed and the composer pinned to the bottom. Switch Empty to see the welcome state with starter actions.",
-    components: ["AgentChat", "MessageList", "InputBar", "TranscriptSearch"],
+    components: ["ChatHeader", "AgentChat", "MessageList", "InputBar", "TranscriptSearch"],
     height: "700px",
     code: `<Box h="100dvh" style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-  <Header title="Add retry to token refresh" />
+  <ChatHeader title="Add retry to token refresh" titleOrder={3} collapseSecondary={false} />
   <AgentChat
     {...chat}
     contentWidth={760}
@@ -44,7 +44,7 @@ export const RECIPES: Recipe[] = [
     height: "700px",
     code: `<Box style={{ display: "flex", flex: 1, minHeight: 0 }}>
   {!compact && (
-    <Box component="nav" w={272} style={{ background: "var(--ae-bg-tertiary)", borderInlineEnd: "1px solid var(--ae-border)" }}>
+    <Box component="nav" w={272} style={{ background: "var(--ae-bg-tertiary)", borderInlineEnd: "var(--ae-divider-width) solid var(--ae-divider, var(--ae-border))" }}>
       <SessionList sessions={sessions} selectedId={selectedId} onSelect={select} withSearch="on-demand" />
     </Box>
   )}
@@ -57,21 +57,25 @@ export const RECIPES: Recipe[] = [
   {
     id: "inspector",
     title: "Chat with an inspector",
-    summary: "A resizable pane with the diff review or background tasks. On a phone it opens as a bottom drawer.",
-    components: ["DiffReview", "BackgroundTasksPanel", "AgentChat"],
+    summary: "A resizable inspector with the diff review and background tasks as tabs. The header button shows and hides it; on a phone it opens as a bottom drawer.",
+    components: ["ChatInspectorLayout", "ChatHeader", "DiffReview", "BackgroundTasksPanel", "AgentChat"],
     height: "700px",
-    code: `<Splitter withHandle={false} lineSize={1} handleColor="var(--ae-border)">
-  <Splitter.Pane defaultSize={55} min="360px">
-    <AgentChat {...chat} contentWidth={760} alignComposer topFade />
-  </Splitter.Pane>
-  <Splitter.Pane defaultSize={45} min="320px" collapsible collapseThreshold="240px">
-    {kind === "diff" ? (
-      <DiffReview changes={changes} decisions={decisions} onAccept={accept} onReject={reject} header="Changes" />
-    ) : (
-      <BackgroundTasksPanel tasks={tasks} header="Background tasks" />
-    )}
-  </Splitter.Pane>
-</Splitter>`,
+    code: `const panels = [
+  { id: "changes", label: "Changes", content: <DiffReview changes={changes} decisions={decisions} onAccept={accept} onReject={reject} /> },
+  { id: "tasks", label: "Tasks", content: <BackgroundTasksPanel tasks={tasks} /> },
+];
+
+<ChatInspectorLayout panels={panels} opened={opened} onOpenedChange={setOpened} defaultSize={45}>
+  <ChatHeader
+    title="Add retry to token refresh"
+    rightSection={
+      <ActionIcon variant="subtle" color="gray" aria-label="Show inspector" aria-pressed={opened} onClick={toggle}>
+        <IconLayoutSidebarRight size={18} />
+      </ActionIcon>
+    }
+  />
+  <AgentChat {...chat} contentWidth={760} alignComposer topFade style={{ flex: 1, minHeight: 0 }} />
+</ChatInspectorLayout>`,
   },
   {
     id: "settings",

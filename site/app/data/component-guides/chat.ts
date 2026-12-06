@@ -32,7 +32,7 @@ export const CHAT_GUIDES: Record<string, ComponentGuide> = {
     responsive: [
       "Fills its container; `contentWidth` sets the transcript and composer column, for example `760` or `'100%'`",
       "The welcome layout lifts the greeting less in containers narrower than 600px, keeping it close to the composer",
-      "`alignComposer` keeps the composer aligned with the transcript when a scrollbar takes width",
+      "`alignComposer` puts the composer edges on the text edges of the transcript at any width and follows its scrollbar; without it the composer keeps its own 12px inset, 4px off the messages in a narrow container. Full-page chats, side panels and widgets set it",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [

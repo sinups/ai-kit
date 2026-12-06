@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import { Box, Drawer, rem, Splitter, Tabs } from '@mantine/core';
+import { Box, Drawer, rem, Splitter, Tabs, type DrawerProps } from '@mantine/core';
 import { useElementSize, type SplitterPaneSize, type UseSplitterReturnValue } from '@mantine/hooks';
 import { cx } from '../../utils/cx';
 import { OVERLAY_INNER_CLASS } from '../../styles/overlay';
@@ -56,6 +56,8 @@ export interface ChatInspectorLayoutProps {
   drawerPosition?: 'bottom' | 'right';
   /** Drawer size in compact mode, `92%` by default */
   drawerSize?: string;
+  /** Other props of the compact-mode `Drawer`, for example `withinPortal={false}` to keep it inside a framed preview or `zIndex` */
+  drawerProps?: Partial<Omit<DrawerProps, 'opened' | 'onClose' | 'children' | 'classNames'>>;
   /** Overrides of the default English labels */
   labels?: Partial<ChatInspectorLayoutLabels>;
   /** Class name added to the root element */
@@ -81,6 +83,7 @@ export const ChatInspectorLayout = memo(function ChatInspectorLayout({
   minInspectorWidth = '360px',
   drawerPosition = 'bottom',
   drawerSize = '92%',
+  drawerProps,
   labels: labelsOverride,
   className,
   style,
@@ -218,6 +221,7 @@ export const ChatInspectorLayout = memo(function ChatInspectorLayout({
       </Splitter>
       {isCompact && (
         <Drawer
+          {...drawerProps}
           opened={isOpened}
           onClose={() => setOpened(false)}
           position={drawerPosition}

@@ -315,6 +315,11 @@ export const changelog: UnitChangelog = {
         "Modern: the splitter and the tab line are one 0.5px --ae-divider hairline, like the chat header border. The docs example moves the inspector into a drawer on a phone instead of squeezing the chat",
     },
     {
+      name: "ChatInspectorLayout",
+      description:
+        "New: `drawerProps` reaches the compact-mode `Drawer` (for example `withinPortal={false}` or `zIndex`), so a host can keep the drawer inside its own frame without forking the layout",
+    },
+    {
       name: "ValidationErrorsList",
       description:
         "Modern: each file is a card with the kit card shadow and the problem counter is a neutral chip. On touch screens the Docs link answers in a 40 px area. The docs examples show the list without an outer frame, because in Modern each file already is a card",

@@ -12,7 +12,6 @@ import {
   ScrollArea,
   SegmentedControl,
   Select,
-  Splitter,
   Stack,
   Switch,
   Text,
@@ -31,8 +30,9 @@ import {
 } from "@tabler/icons-react";
 import {
   AgentChat,
-  AiKitProvider,
   BackgroundTasksPanel,
+  ChatHeader,
+  ChatInspectorLayout,
   DiffReview,
   McpSettingsPanel,
   OVERLAY_INNER_CLASS,
@@ -43,6 +43,7 @@ import {
   UsagePanel,
   Wizard,
   type AgentChatEmptyState,
+  type ChatInspectorPanel,
   type FileDecision,
   type SettingsNavItem,
   type UsagePeriod,
@@ -50,6 +51,7 @@ import {
 } from "@sinups/ai-kit";
 import { ChatLauncherPreview, useDemoChat } from "@/app/components/previews/launcher";
 import { ClientOnly } from "@/app/components/previews/frames";
+import { SiteKitProvider } from "@/app/components/site-look";
 import { SESSION_MESSAGES, createSessions } from "@/app/components/previews/sessions";
 import { DIFF_FIXTURES } from "@/app/components/previews/diff";
 import { createTasks } from "@/app/components/previews/tasks";
@@ -133,21 +135,13 @@ function Header({
   action?: React.ReactNode;
 }) {
   return (
-    <Group
-      component="header"
-      h={48}
-      px="md"
-      gap="xs"
-      wrap="nowrap"
-      className="shrink-0"
-      style={{ borderBottom: "1px solid var(--ae-border)" }}
-    >
-      {leading}
-      <Text size="sm" fw={500} truncate style={{ flex: 1 }}>
-        {title}
-      </Text>
-      {action}
-    </Group>
+    <ChatHeader
+      title={title}
+      titleOrder={3}
+      collapseSecondary={false}
+      leftSection={leading || undefined}
+      rightSection={action}
+    />
   );
 }
 
@@ -158,14 +152,14 @@ function RecipeShell({ children }: { children: (frame: Frame) => React.ReactNode
   const layout: Frame = frame === "mobile" || (width > 0 && width < 560) ? "mobile" : "desktop";
   return (
     <ClientOnly>
-      <AiKitProvider>
+      <SiteKitProvider>
         <Stack gap="sm" className="w-full" ref={ref}>
           <FrameSwitch frame={frame} onChange={setFrame} />
           <RecipeFrame key={frame} frame={frame}>
             {width > 0 && children(layout)}
           </RecipeFrame>
         </Stack>
-      </AiKitProvider>
+      </SiteKitProvider>
     </ClientOnly>
   );
 }
@@ -261,7 +255,7 @@ function ChatWithSidebar({ frame }: { frame: Frame }) {
             flexDirection: "column",
             flexShrink: 0,
             background: "var(--ae-bg-tertiary)",
-            borderInlineEnd: "1px solid var(--ae-border)",
+            borderInlineEnd: "var(--ae-divider-width) solid var(--ae-divider, var(--ae-border))",
           }}
         >
           {history}
@@ -309,60 +303,59 @@ function ChatWithSidebar({ frame }: { frame: Frame }) {
   );
 }
 
-function Inspector({ kind }: { kind: "diff" | "tasks" }) {
+function ChangesPanel() {
   const [decisions, setDecisions] = useState<Record<string, FileDecision>>({});
-  const tasks = useMemo(() => createTasks(), []);
-  const header = (
-    <Text size="sm" fw={500}>
-      {kind === "diff" ? "Changes" : "Background tasks"}
-    </Text>
-  );
-  return kind === "diff" ? (
+  return (
     <DiffReview
       changes={DIFF_FIXTURES}
       decisions={decisions}
       onAccept={(change) => setDecisions((current) => ({ ...current, [change.path]: "accepted" }))}
       onReject={(change) => setDecisions((current) => ({ ...current, [change.path]: "rejected" }))}
       withHotkeys={false}
-      header={header}
     />
-  ) : (
-    <BackgroundTasksPanel tasks={tasks} header={header} />
   );
 }
 
+function TasksPanel() {
+  const tasks = useMemo(() => createTasks(), []);
+  return <BackgroundTasksPanel tasks={tasks} />;
+}
+
+const INSPECTOR_PANELS: ChatInspectorPanel[] = [
+  { id: "changes", label: "Changes", content: <ChangesPanel /> },
+  { id: "tasks", label: "Tasks", content: <TasksPanel /> },
+];
+
 function ChatWithInspector({ frame }: { frame: Frame }) {
   const compact = frame === "mobile";
-  const [kind, setKind] = useState<"diff" | "tasks">("diff");
-  const [drawerOpened, setDrawerOpened] = useState(false);
+  const [opened, setOpened] = useState(!compact);
   const chat = useDemoChat(SESSION_MESSAGES);
 
-  const chatColumn = (
-    <Box style={{ display: "flex", flexDirection: "column", height: "100%", minWidth: 0 }}>
+  return (
+    <ChatInspectorLayout
+      panels={INSPECTOR_PANELS}
+      opened={opened}
+      onOpenedChange={setOpened}
+      compact={compact}
+      defaultSize={45}
+      minChatWidth="300px"
+      minInspectorWidth="280px"
+      drawerProps={{ withinPortal: false }}
+    >
       <Header
         title="Add retry to token refresh"
         action={
-          <Group gap={4} wrap="nowrap">
-            <SegmentedControl
-              size="xs"
-              value={kind}
-              onChange={(value) => setKind(value as "diff" | "tasks")}
-              data={[
-                { value: "diff", label: "Changes" },
-                { value: "tasks", label: "Tasks" },
-              ]}
-            />
-            {compact && (
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label="Open inspector"
-                onClick={() => setDrawerOpened(true)}
-              >
-                <IconLayoutSidebarRight size={18} />
-              </ActionIcon>
-            )}
-          </Group>
+          <Tooltip label={opened ? "Hide inspector" : "Show inspector"}>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              aria-label={opened ? "Hide inspector" : "Show inspector"}
+              aria-pressed={opened}
+              onClick={() => setOpened((current) => !current)}
+            >
+              <IconLayoutSidebarRight size={18} />
+            </ActionIcon>
+          </Tooltip>
         }
       />
       <AgentChat
@@ -376,38 +369,7 @@ function ChatWithInspector({ frame }: { frame: Frame }) {
         wrapLines={compact}
         style={{ flex: 1, minHeight: 0 }}
       />
-    </Box>
-  );
-
-  if (compact) {
-    return (
-      <>
-        {chatColumn}
-        <Drawer
-          opened={drawerOpened}
-          onClose={() => setDrawerOpened(false)}
-          position="bottom"
-          size="92%"
-          withCloseButton={false}
-          classNames={{ inner: OVERLAY_INNER_CLASS }}
-        >
-          <Inspector kind={kind} />
-        </Drawer>
-      </>
-    );
-  }
-
-  return (
-    <Splitter withHandle={false} lineSize={1} handleColor="var(--ae-border)" style={{ flex: 1, minHeight: 0 }}>
-      <Splitter.Pane defaultSize={55} min="300px">
-        {chatColumn}
-      </Splitter.Pane>
-      <Splitter.Pane defaultSize={45} min="280px" collapsible collapseThreshold="200px">
-        <Box style={{ height: "100%", overflow: "auto" }}>
-          <Inspector key={kind} kind={kind} />
-        </Box>
-      </Splitter.Pane>
-    </Splitter>
+    </ChatInspectorLayout>
   );
 }
 
@@ -591,9 +553,9 @@ export function RecipePreview({ id }: { id: RecipeId }) {
   if (id === "widget") {
     return (
       <ClientOnly>
-        <AiKitProvider>
+        <SiteKitProvider>
           <ChatLauncherPreview />
-        </AiKitProvider>
+        </SiteKitProvider>
       </ClientOnly>
     );
   }

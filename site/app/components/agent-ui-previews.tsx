@@ -745,7 +745,23 @@ function useLocalChat(initial: ChatMessage[]) {
 
 function AgentChatFullPagePreview() {
   const chat = useLocalChat([...compactedMessages, ...toolRunMessages]);
-  return <AgentChat {...chat} contentWidth={760} collapseToolRuns />;
+  return <AgentChat {...chat} contentWidth={760} collapseToolRuns alignComposer topFade />;
+}
+
+function AgentChatErrorPreview() {
+  const chat = useLocalChat(toolRunMessages);
+  const [error, setError] = useState<Error | undefined>(
+    () => new Error("The model did not answer in 60 seconds (504 Gateway Timeout).")
+  );
+  return (
+    <AgentChat
+      {...chat}
+      error={error}
+      onRetry={() => setError(undefined)}
+      contentWidth={720}
+      alignComposer
+    />
+  );
 }
 
 export function renderAgentUiPreview(previewId: string): React.ReactNode | undefined {
@@ -854,6 +870,8 @@ export function renderAgentUiPreview(previewId: string): React.ReactNode | undef
       );
     case "AgentChat/full-page":
       return <AgentChatFullPagePreview />;
+    case "AgentChat/error":
+      return <AgentChatErrorPreview />;
     default:
       return (
         renderPrimitivePreview(previewId) ??

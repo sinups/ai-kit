@@ -59,4 +59,19 @@ describe('primitives/ChatInspectorLayout', () => {
     );
     expect(screen.getByText('diff review')).toBeInTheDocument();
   });
+
+  it('passes drawerProps to the compact drawer', () => {
+    const { container } = render(
+      <ChatInspectorLayout
+        compact
+        opened
+        inspector={<div>diff review</div>}
+        drawerProps={{ withinPortal: false }}
+      >
+        <div>chat</div>
+      </ChatInspectorLayout>
+    );
+
+    expect(container).toHaveTextContent('diff review');
+  });
 });

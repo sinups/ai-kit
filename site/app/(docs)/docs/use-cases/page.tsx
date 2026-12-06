@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import type { ChatMessage } from "@sinups/ai-kit";
-import { AgentChat, InputBar } from "@sinups/ai-kit";
+import { AgentChat } from "@sinups/ai-kit";
 import { SiteKitProvider } from "@/app/components/site-look";
 import { DocNavButton } from "@/app/components/doc-nav-button";
 import { DocPageShell } from "@/app/components/doc-page-shell";
@@ -633,13 +633,6 @@ export default function UseCasesPage() {
   // autoFocus on an InputBar near the bottom of the page would make the
   // browser scroll the outer <main> container down to reveal the focused
   // field, defeating initialScrollBehavior="top".
-  const InputBarSlot = (props: React.ComponentProps<typeof InputBar>) => (
-    <InputBar {...props} />
-  );
-  const WidgetInputBarSlot = (props: React.ComponentProps<typeof InputBar>) => (
-    <InputBar {...props} onAttach={() => {}} />
-  );
-
   return (
     <DocPageShell
       sections={[
@@ -672,11 +665,7 @@ export default function UseCasesPage() {
           A realistic coding conversation with planning, tools, diffs, and
           tests.
         </p>
-        <div
-          style={
-            { "--ae-input-focus-outline": "var(--mantine-color-cyan-5)" } as React.CSSProperties
-          }
-        >
+        <div>
           <div className="border border-border rounded-lg overflow-hidden bg-background h-[680px]">
             <SiteKitProvider>
               <AgentChat
@@ -684,7 +673,7 @@ export default function UseCasesPage() {
                 onSend={() => {}}
                 status="ready"
                 onStop={() => {}}
-                slots={{ InputBar: InputBarSlot }}
+                alignComposer
                 showCopyToolbar={false}
                 initialScrollBehavior="top"
               />
@@ -708,7 +697,7 @@ export default function UseCasesPage() {
             onSend={() => {}}
             status="ready"
             onStop={() => {}}
-            slots={{ InputBar: InputBarSlot }}
+            alignComposer
             showCopyToolbar={true}
             initialScrollBehavior="top"
           />
@@ -730,7 +719,8 @@ export default function UseCasesPage() {
             onSend={() => {}}
             status="ready"
             onStop={() => {}}
-            slots={{ InputBar: WidgetInputBarSlot }}
+            alignComposer
+            inputBarProps={{ onAttach: () => {} }}
             initialScrollBehavior="top"
           />
 </SiteKitProvider>
@@ -752,7 +742,7 @@ export default function UseCasesPage() {
             onSend={() => {}}
             status="ready"
             onStop={() => {}}
-            slots={{ InputBar: InputBarSlot }}
+            alignComposer
             initialScrollBehavior="top"
           />
 </SiteKitProvider>
