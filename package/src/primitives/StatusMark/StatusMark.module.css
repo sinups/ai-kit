@@ -16,7 +16,7 @@
   }
 
   &[data-status='waiting'] .mark {
-    color: var(--ae-warning);
+    color: var(--ae-warning-mark, var(--ae-warning));
   }
 
   &[data-status='error'] {

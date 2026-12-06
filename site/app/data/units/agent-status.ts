@@ -184,12 +184,18 @@ export const guides: UnitGuides = {
       'Use `variant="pill"` under the user\'s question and the plain line at the end of a transcript; pass `withMeta` only when the pill must tick',
       'Use `size="sm"` for a status inside a message bubble or next to a button',
       "Pass it as `workingRow` of `AgentChat` to replace the default working line",
+      "The rays and the check are `--ae-accent`, the same color as every running sign of the kit; the stalled icon is `--ae-warning-mark` (the warning color when the look does not set it). Elapsed time is printed by `formatElapsedTime`: `7s`, `1m 12s`, nothing under a second",
     ],
   },
 };
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "AgentStatus",
+      description:
+        "Modern look: the stalled warning icon is `--ae-warning-mark`, the color of every other waiting sign of the kit. Default unchanged (the token is unset there)",
+    },
     {
       name: "AgentStatus",
       description:

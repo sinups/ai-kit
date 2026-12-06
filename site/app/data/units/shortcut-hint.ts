@@ -120,6 +120,7 @@ export const guides: UnitGuides = {
       "To put a shortcut into your own text or an `aria-label`, call `formatShortcut` for the symbols and `describeShortcut` for the words instead of mapping keys yourself",
       "Do not put a hint on every button. In a menu pass it to `rightSection`; in a tooltip pass it as `label` with the `label` prop for the text",
       "Do not restyle the inner `kbd` from outside. A look or a parent changes it through the `--ae-shortcut-hint-*` tokens; in the Default look the keys also follow the kit `--ae-kbd-*` tokens",
+      "Use `ShortcutHint` for every shortcut the person should press, and Mantine `Kbd` only for one key mentioned inside running text. In the Default look both are tinted monospace chips; in the Modern look a bare `Kbd` is a 20px key with a thin ring and no fill, 11px interface font, while `ShortcutHint` is one filled 20px chip for the whole combination in 12px. Do not build a combination from several `Kbd`",
     ],
   },
 };

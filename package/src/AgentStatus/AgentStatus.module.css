@@ -36,7 +36,7 @@
 
 .noticeIcon {
   flex-shrink: 0;
-  color: var(--ae-warning);
+  color: var(--ae-warning-mark, var(--ae-warning));
 }
 
 .root > :not(.status, .tokens) {

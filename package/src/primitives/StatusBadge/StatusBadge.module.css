@@ -182,8 +182,8 @@
   );
   --ae-status-badge-success-color: color-mix(in srgb, var(--ae-success) 80%, var(--ae-fg));
   --ae-status-badge-info-bg: light-dark(
-    color-mix(in srgb, var(--ae-info) 10%, transparent),
-    color-mix(in srgb, var(--ae-info) 22%, transparent)
+    color-mix(in srgb, var(--ae-accent-text) 10%, transparent),
+    color-mix(in srgb, var(--ae-accent-text) 22%, transparent)
   );
   --ae-status-badge-danger-bg: light-dark(
     var(--ae-error-bg),
@@ -191,17 +191,17 @@
   );
   --ae-status-badge-dot-neutral: color-mix(in srgb, var(--ae-fg) 30%, transparent);
   --ae-status-badge-info-color: light-dark(
-    color-mix(in srgb, var(--ae-info) 86%, var(--ae-fg)),
-    color-mix(in srgb, var(--ae-info) 72%, var(--ae-fg))
+    color-mix(in srgb, var(--ae-accent-text) 86%, var(--ae-fg)),
+    color-mix(in srgb, var(--ae-accent-text) 72%, var(--ae-fg))
   );
   --ae-status-badge-warning-color: color-mix(in srgb, var(--ae-warning) 86%, var(--ae-fg));
   --ae-status-badge-text-font-size: var(--ae-font-size-xs);
   --ae-status-badge-text-font-size-xs: var(--ae-font-size-xxs);
   --ae-status-badge-text-line-height: var(--ae-line-height-xs);
   --ae-status-badge-sign-neutral: var(--ae-fg-subtle);
-  --ae-status-badge-sign-info: var(--ae-info);
+  --ae-status-badge-sign-info: var(--ae-accent);
   --ae-status-badge-sign-success: var(--ae-success);
-  --ae-status-badge-sign-warning: var(--ae-warning);
+  --ae-status-badge-sign-warning: var(--ae-warning-mark, var(--ae-warning));
   --ae-status-badge-sign-danger: var(--ae-danger);
 }
 

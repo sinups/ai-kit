@@ -257,6 +257,7 @@ export const guides: UnitGuides = {
       "Put one colored badge in a row; do not pair it with a spinner in the same row",
       "Drive `status` from real events of the server or the task, not from a timer",
       "Announce a change of status in the container (`role=\"status\"`), the badge does not do it",
+      "Colors in the Modern look come from the shared state tokens, the same ones `StatusMark`, `TaskStatusPill` and `AgentStatus` use: running is the accent: in the `dot` variant the dot is `--ae-accent` and follows a custom `accent`; the default `badge` variant draws its word, tint and dot in `--ae-accent-text`, which the look sets and a custom `accent` does not change. Success is `--ae-success`, error `--ae-danger`, warning and needs-auth `--ae-warning` for the word and `--ae-warning-mark` for the dot of the `dot` variant, the rest neutral. The Default look keeps the Mantine colors of the status: blue, green, yellow, orange, red and gray",
     ],
   },
   StatusMark: {
@@ -297,6 +298,7 @@ export const guides: UnitGuides = {
       "Use `waiting` when a person has to act and `queued` when the work has not started",
       "Set `still` on the rows of a group that already shows one spinner",
       "Drive `status` from real events; the mark animates only when the status changes after mount",
+      "Sign colors: `error` and `declined` use `--ae-danger`, `waiting` uses `--ae-warning-mark` (the warning color when the look does not set it), `success` uses `--ae-success` in Default and an accent disc in Modern, `running` takes the text color in Default and `--ae-accent` in Modern, `queued` and `cancelled` take the text color",
     ],
   },
   Unfold: {
@@ -339,6 +341,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "StatusBadge",
+      description:
+        "Modern look: the running dot of the `dot` variant is `--ae-accent` (slightly lighter in light, follows a custom accent); the `badge` variant keeps `--ae-accent-text`; the warning and needs-auth dot of the `dot` variant is `--ae-warning-mark`. Default unchanged",
+    },
+    {
+      name: "StatusMark",
+      description:
+        "Modern look: the `waiting` sign is `--ae-warning-mark`, like the needs-you dot of TaskStatusPill. Default unchanged (the token is unset there)",
+    },
     {
       name: "StatusBadge",
       description:
