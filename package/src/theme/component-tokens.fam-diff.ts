@@ -50,7 +50,8 @@ export const FAM_DIFF_COMPONENT_TOKENS = {
   'diff-file-view-number-color': {
     component: 'DiffFileView',
     kind: 'color',
-    description: 'Color of the line numbers of unchanged rows of a file diff',
+    description:
+      'Color of every line number of a file diff; unset colors added and removed numbers by kind',
   },
   'diff-file-view-split-border-color': {
     component: 'DiffFileView',

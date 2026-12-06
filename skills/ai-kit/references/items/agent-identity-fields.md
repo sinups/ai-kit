@@ -108,7 +108,7 @@ The field groups that AgentEditor and AgentCreateWizard are built from, exported
 ### Accessibility
 
 - Every field has a visible label; Name and When to use carry the required asterisk
-- `errors` are passed to the Mantine inputs, which set `aria-invalid` and show the message under the field
+- `errors` are passed to the Mantine inputs, which set `aria-invalid` and show the message under the field in place of its hint
 - The slug input uses a monospace font so it reads as an identifier
 
 ### Motion
@@ -117,7 +117,8 @@ The field groups that AgentEditor and AgentCreateWizard are built from, exported
 
 ### Responsive behavior
 
-- Display name and Name sit side by side from 32 rem of container width, stacked below
+- Display name and Name sit side by side from 32 rem of container width, stacked below with the same 16px between fields as the rest of the form
+- On touch screens each color swatch has a 40px target
 - When to use grows from two to six rows as the text gets longer
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 

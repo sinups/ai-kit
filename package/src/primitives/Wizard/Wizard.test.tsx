@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextInput } from '@mantine/core';
+import { Autocomplete, Select, TagsInput, TextInput } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { waitFor } from '@testing-library/react';
 import type { WizardStep } from './wizard-state';
@@ -796,5 +796,153 @@ describe('primitives/Wizard fields', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<WizardTextInput name="name" />)).toThrow('inside a Wizard step');
     jest.restoreAllMocks();
+  });
+  it('moves focus to the step heading when the first field opens its list on focus', async () => {
+    const steps: WizardStep<{ tool: string }>[] = [
+      { id: 'intro', label: 'Intro', render: () => <div>Intro</div> },
+      {
+        id: 'tool',
+        label: 'Tool',
+        heading: 'Which tool?',
+        render: ({ values, setValue }) => (
+          <Autocomplete
+            label="Tool"
+            data-opens-list-on-focus
+            data={['Bash', 'Read']}
+            value={values.tool}
+            onChange={(tool) => setValue('tool', tool)}
+          />
+        ),
+      },
+    ];
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={steps}
+        initialValues={{ tool: '' }}
+        onComplete={jest.fn()}
+      />
+    );
+
+    const focused: string[] = [];
+    const track = (event: FocusEvent) => focused.push((event.target as HTMLElement).tagName);
+    document.addEventListener('focusin', track);
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    document.removeEventListener('focusin', track);
+    expect(screen.getByRole('heading', { name: 'Which tool?' })).toHaveFocus();
+    expect(focused).not.toContain('INPUT');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('focuses the step content when a list field comes first and the step has no heading', async () => {
+    const steps: WizardStep<{ tool: string }>[] = [
+      { id: 'intro', label: 'Intro', render: () => <div>Intro</div> },
+      {
+        id: 'tool',
+        label: 'Tool',
+        render: ({ values, setValue }) => (
+          <Autocomplete
+            label="Tool"
+            data-opens-list-on-focus
+            data={['Bash', 'Read']}
+            value={values.tool}
+            onChange={(tool) => setValue('tool', tool)}
+          />
+        ),
+      },
+    ];
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={steps}
+        initialValues={{ tool: '' }}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('group', { name: 'Tool' })).toHaveFocus();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['Select', Select],
+    ['TagsInput', TagsInput],
+  ] as const)('keeps focus on a first %s field, which opens nothing on focus', async (_, Field) => {
+    const steps: WizardStep<Values>[] = [
+      STEPS[2],
+      {
+        id: 'pick',
+        label: 'Pick',
+        heading: 'Pick a tool',
+        render: () => <Field label="Tool" data={['Bash', 'Read']} />,
+      },
+    ];
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={steps}
+        initialValues={INITIAL}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByLabelText('Tool', { selector: 'input' })).toHaveFocus();
+  });
+
+  it('keeps focus on a first field that opens nothing', async () => {
+    const steps: WizardStep<Values>[] = [
+      STEPS[2],
+      { ...STEPS[0], id: 'again', heading: 'Name it' },
+    ];
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={steps}
+        initialValues={INITIAL}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByLabelText('Server name')).toHaveFocus();
+  });
+
+  it('keeps Back, Cancel and Skip quiet so only the main button is filled', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={[STEPS[2], { ...STEPS[0], id: 'later', optional: true }]}
+        initialValues={INITIAL}
+        onCancel={jest.fn()}
+        onComplete={jest.fn()}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    for (const name of ['Back', 'Cancel', 'Skip']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('data-variant', 'subtle');
+    }
+  });
+
+  it('shows a step icon without the number dot and the review heading', async () => {
+    render(
+      <Wizard
+        orientation="horizontal"
+        steps={[{ ...STEPS[2], icon: <svg data-testid="step-icon" /> }]}
+        initialValues={INITIAL}
+        review={() => <div>Summary</div>}
+        reviewHeading="Check it"
+        reviewDescription="Nothing is saved yet."
+        onComplete={jest.fn()}
+      />
+    );
+
+    const marker = screen.getByTestId('step-icon').parentElement as HTMLElement;
+    expect(marker.textContent).toBe('');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: 'Check it' })).toBeInTheDocument();
+    expect(screen.getByText('Nothing is saved yet.')).toBeInTheDocument();
   });
 });

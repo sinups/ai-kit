@@ -4,12 +4,13 @@ export const NEW_SUGGESTION_DIFF_COMPONENT_TOKENS = {
   'suggestion-diff-added-bg': {
     component: 'SuggestionDiff',
     kind: 'color',
-    description: 'Tint behind the new words of a pending suggestion',
+    description: 'Tint behind the new words of a pending suggestion; unset uses --ae-diff-added-bg',
   },
   'suggestion-diff-added-bg-active': {
     component: 'SuggestionDiff',
     kind: 'color',
-    description: 'Tint behind the new words of the suggestion under the popover',
+    description:
+      'Tint behind the new words of the suggestion under the popover; unset uses --ae-diff-added-highlight',
   },
   'suggestion-diff-added-color': {
     component: 'SuggestionDiff',
@@ -72,12 +73,14 @@ export const NEW_SUGGESTION_DIFF_COMPONENT_TOKENS = {
   'suggestion-diff-removed-bg': {
     component: 'SuggestionDiff',
     kind: 'color',
-    description: 'Tint behind the struck words of a pending suggestion',
+    description:
+      'Tint behind the struck words of a pending suggestion; unset uses --ae-diff-removed-bg',
   },
   'suggestion-diff-removed-bg-active': {
     component: 'SuggestionDiff',
     kind: 'color',
-    description: 'Tint behind the struck words of the suggestion under the popover',
+    description:
+      'Tint behind the struck words of the suggestion under the popover; unset uses --ae-diff-removed-highlight',
   },
   'suggestion-diff-removed-color': {
     component: 'SuggestionDiff',

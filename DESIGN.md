@@ -98,8 +98,10 @@ secondary text, `0.6` check icon (`input/ModelPicker.module.css`). `--ae-hover` 
 | `--ae-danger` / `--ae-danger-fill` | Mantine `red` text / `red-9` | Destructive text and filled destructive buttons (white text ≥ 4.5:1 in both schemes) |
 | `--ae-success` / `--ae-warning` / `--ae-info` | Mantine `green` / `orange` / `blue` text | Status icons and text |
 | `--ae-terminal-prompt` | `#d97706` / `#fbbf24` | `$` in bash cards |
-| `--ae-diff-added-*` / `--ae-diff-removed-*` | green / red: bg 0.1 (dark 0.15), border 0.5 (dark 0.4), text `#15803d` / `#dc2626` (dark `#4ade80` / `#f87171`) | Diff lines and stats |
-| `--ae-diff-added-highlight` / `--ae-diff-removed-highlight` | green 0.3 / red 0.25 (dark 0.35 / 0.35) | Changed words inside a replaced line |
+| `--ae-diff-added-*` / `--ae-diff-removed-*` | green / red: bg 0.1 (dark 0.15), border 0.5 (dark 0.4), text `#166e33` / `#ae1a1a` (dark `#4ade80` / `#fb9191`) | Diff lines and stats |
+| `--ae-diff-added-highlight` / `--ae-diff-removed-highlight` | green 0.22 / red 0.18 (dark `rgb(0 90 37 / .8)` / `rgb(130 20 20 / .9)`) | Changed words inside a replaced line |
+
+One palette for code and prose: line or run tint `--ae-diff-*-bg`, changed word or active suggestion `--ae-diff-*-highlight`, sign/strike/counts `--ae-diff-*-text`, bars `--ae-diff-*-line`; components never derive their own tint. In Modern, line numbers are neutral and colour lives in the +/− column.
 
 ### Radii
 

@@ -21,7 +21,7 @@ import { cx } from '../../utils/cx';
 import { getErrorMessage } from '../../utils/error-message';
 import { VisuallyHiddenStatus } from '../VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { useWizard, type WizardNextResult } from './use-wizard';
-import { getFirstField } from './wizard-focus';
+import { getFirstField, opensListOnFocus } from './wizard-focus';
 import type { WizardStep } from './wizard-state';
 import { WizardFormContext, type WizardFormContextValue } from './WizardFields';
 import classes from './Wizard.module.css';
@@ -74,6 +74,10 @@ export interface WizardProps<V> {
   onCancel?: () => void;
   /** Renders a final `Review` step with a summary of the values; its id is `wizard-review` in `step` and `onStepChange` */
   review?: (values: V) => React.ReactNode;
+  /** Heading of the `review` step, rendered like `WizardStep.heading` */
+  reviewHeading?: React.ReactNode;
+  /** Line under the heading of the `review` step */
+  reviewDescription?: string;
   /** Id of the first step shown */
   initialStep?: string;
   /** Controlled id of the active step, pair it with `onStepChange` */
@@ -137,6 +141,8 @@ function WizardInner<V>({
   success,
   onCancel,
   review,
+  reviewHeading,
+  reviewDescription,
   initialStep,
   step,
   onStepChange,
@@ -173,11 +179,13 @@ function WizardInner<V>({
             {
               id: WIZARD_REVIEW_STEP_ID,
               label: labels.review,
+              heading: reviewHeading,
+              description: reviewDescription,
               render: (ctx) => review(ctx.values),
             },
           ]
         : steps,
-    [steps, review, labels.review]
+    [steps, review, reviewHeading, reviewDescription, labels.review]
   );
 
   const wizard = useWizard({
@@ -234,12 +242,18 @@ function WizardInner<V>({
         label: activeStep.label,
       })
     );
-    (
-      getFirstField(contentRef.current) ??
-      stepHeadingRef.current ??
-      compactHeadingRef.current ??
-      contentRef.current
-    )?.focus();
+    const field = getFirstField(contentRef.current);
+    if (field && !opensListOnFocus(field)) {
+      field.focus();
+      return;
+    }
+    for (const heading of [stepHeadingRef.current, compactHeadingRef.current]) {
+      heading?.focus();
+      if (heading && document.activeElement === heading) {
+        return;
+      }
+    }
+    contentRef.current?.focus();
   }, [activeStep?.id]);
 
   useEffect(() => {
@@ -352,10 +366,12 @@ function WizardInner<V>({
                   {completed && !unverified ? (
                     <IconCheck size={12} stroke={2.5} className={classes.stepCheck} aria-hidden />
                   ) : (
-                    <>
-                      {item.icon ?? index + 1}
-                      <span className={classes.stepDot}>.</span>
-                    </>
+                    (item.icon ?? (
+                      <>
+                        {index + 1}
+                        <span className={classes.stepDot}>.</span>
+                      </>
+                    ))
                   )}
                 </span>
                 <span className={classes.stepLabel}>
@@ -444,7 +460,7 @@ function WizardInner<V>({
     >
       {layout !== 'compact' && <VisuallyHidden id={headingId}>{activeStep.label}</VisuallyHidden>}
       {(activeStep.heading || activeStep.description || activeStep.optional) && (
-        <Stack gap={4} className={classes.stepHeader}>
+        <Stack gap={4} className={classes.stepHeader} data-wizard-step-header>
           {activeStep.heading && (
             <Text
               ref={stepHeadingRef}

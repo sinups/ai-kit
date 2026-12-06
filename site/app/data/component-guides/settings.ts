@@ -58,8 +58,9 @@ export const SETTINGS_GUIDES: Record<string, ComponentGuide> = {
     ],
     accessibility: [
       "Behavior and scope are `radiogroup`s of radio cards with `aria-checked`, labelled by the step name",
-      "Each step's content is a `role=\"group\"` labelled by the step title, and focus moves into it when the step changes",
-      "The review step lists the rule, behavior, scope and effect as a table, and a broad rule gets a warning `Alert` in words",
+      "Each step's content is a `role=\"group\"` labelled by the step title, and every step opens with a heading",
+      "When the rule step opens, its heading takes the focus, so the tool suggestions do not open over Back and Next; Tab reaches the rule field and opens them",
+      "The review step lists the effect, rule, behavior and scope in rows, each with an Edit button named with the row (\"Edit: Scope\"); a broad rule gets a warning `Alert` in words",
     ],
     motion: [
       "The modal opens with Mantine's transition; with `prefers-reduced-motion` it appears instantly",
@@ -105,6 +106,7 @@ export const SETTINGS_GUIDES: Record<string, ComponentGuide> = {
       "Controlled only: pass `value` and `onChange`; the value is the rule text, not a parsed object",
       "Validation errors show after the first blur; set `forceValidation` when a submit button should reveal them earlier",
       "An `error` from the host replaces the built-in validation error",
+      "Set `openOnFocus={false}` when the host focuses the field itself, for example on opening a dialog, so the suggestions open only on click or typing",
       "`behavior` only changes the description wording – pass the behavior the rule will be saved with",
     ],
   },
@@ -193,7 +195,8 @@ export const SETTINGS_GUIDES: Record<string, ComponentGuide> = {
     accessibility: [
       "Event and scope steps are `radiogroup`s of radio cards labelled by the step name",
       "The matcher, command, prompt and timeout fields are labelled, with hints and errors attached to the field",
-      "The review step shows the hook as a table and the JSON the hook will receive as a code block",
+      "Every step opens with a heading; when the matcher step opens, its heading takes the focus, so the tool list does not open over Back and Next, and Tab reaches the matcher field",
+      "The review step lists the answers in rows, each with an Edit button named with the row (\"Edit: Command\"), then the JSON the hook will receive as a code block",
     ],
     motion: [
       "The modal opens with Mantine's transition; with `prefers-reduced-motion` it appears instantly",

@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { waitFor } from '@testing-library/react';
+import { validateAiKitLook } from '../theme/ai-kit-look';
 import { AddPermissionRuleWizard } from './AddPermissionRuleWizard';
 
 const user = userEvent.setup({ delay: null });
@@ -117,5 +118,50 @@ describe('permissions/AddPermissionRuleWizard', () => {
     expect(
       screen.getByRole('heading', { level: 3, name: 'Which calls does it match?' })
     ).toBeInTheDocument();
+  });
+  it('names every step with a heading and returns to a step from the review', async () => {
+    render(<AddPermissionRuleWizard opened onClose={jest.fn()} onSubmit={jest.fn()} />);
+
+    expect(await screen.findByRole('heading', { name: 'What should happen?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Which calls does it match?' })).toHaveFocus()
+    );
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Bash(npm run test:*)' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(screen.getByRole('heading', { name: 'Check the rule' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit: Effect' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit: Scope' }));
+    expect(screen.getByRole('heading', { name: 'Where should it apply?' })).toBeInTheDocument();
+  });
+  it('still accepts looks that set the review tokens of the earlier table', () => {
+    const variables = Object.fromEntries(
+      [
+        'intro-display',
+        'review-radius',
+        'review-shadow',
+        'review-border-style',
+        'review-label-width',
+        'review-cell-padding',
+        'review-label-bg',
+        'review-label-weight',
+      ].map((name) => [`permission-rule-wizard-${name}`, 'initial'])
+    );
+    const result = validateAiKitLook({
+      name: 'old-review',
+      extends: 'modern',
+      tokens: {
+        variables: {
+          ...variables,
+          'permission-rule-wizard-review-radius': '0px',
+          'permission-rule-wizard-review-label-weight': '500',
+          'permission-rule-wizard-intro-display': 'flex',
+        },
+      },
+    });
+    expect(result.issues).toEqual([]);
   });
 });

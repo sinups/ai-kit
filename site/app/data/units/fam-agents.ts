@@ -237,7 +237,16 @@ export const heights: UnitHeights = {
   "SkillCatalog/states": "clamp(380px, calc((640px - 100vw) * 1000), 790px)",
   "skill-detail": "clamp(680px, calc(880px - 25vw), 800px)",
   "SkillDetail/basic": "clamp(680px, calc(880px - 25vw), 800px)",
-  "skill-editor": "clamp(760px, calc(1000px - 25vw), 920px)",
-  "SkillEditor/edit": "clamp(760px, calc(1000px - 25vw), 920px)",
-  "SkillEditor/create": "clamp(760px, calc(880px - 25vw), 800px)",
+  "skill-editor": {
+    default: "clamp(760px, calc(1000px - 25vw), 920px)",
+    modern: "clamp(792px, calc(1032px - 25vw), 952px)",
+  },
+  "SkillEditor/edit": {
+    default: "clamp(760px, calc(1000px - 25vw), 920px)",
+    modern: "clamp(792px, calc(1032px - 25vw), 952px)",
+  },
+  "SkillEditor/create": {
+    default: "clamp(760px, calc(880px - 25vw), 800px)",
+    modern: "clamp(792px, calc(912px - 25vw), 832px)",
+  },
 };

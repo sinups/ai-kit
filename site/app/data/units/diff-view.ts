@@ -109,6 +109,7 @@ export const guides: UnitGuides = {
       "For syntax colors pass a `highlighter` and a `language` such as `ts`",
       "Keep it to a few dozen lines: every line is rendered and highlighted, and above about 4 million line pairs the middle of the diff falls back to everything removed then everything added – use `DiffReview` for large files",
       "Translate `labels` (`added`, `removed`, `changes`, `noChanges`) together with the rest of the interface",
+      "Do not tint lines or words through `--ae-diff-view-added-bg` and its siblings to match a screen: change the shared `--ae-diff-*` tokens, so DiffFileView and SuggestionDiff move with it",
       "Inside a card of your own, set `--ae-diff-view-bg: transparent`, `--ae-diff-view-radius: 0` and `--ae-diff-view-shadow: none` on the wrapper so the Modern well does not draw a box in a box",
     ],
   },
@@ -130,7 +131,7 @@ export const changelog: UnitChangelog = {
     {
       name: "DiffView",
       description:
-        "Modern look: a standalone diff sits in a light well with rounded corners and a hairline edge, every changed line shows a `+` or `−` column instead of the bar, line numbers are muted, and changed lines and words are tinted more softly. Both looks: lines keep their background, bar and number while the code scrolls sideways; added and removed lines are read out with hidden text from the new `labels` prop; a diff that scrolls sideways is a named, focusable group with the kit focus ring; the `+`/`−` appears under forced colors; `wordHighlight` pairs lines by similarity, so an inserted line no longer shifts the pairs; two empty texts show `No changes` and two equal texts announce it",
+        "Modern look: a standalone diff sits in a light well with rounded corners and a hairline edge, every changed line shows a `+` or `−` column instead of the bar, line numbers are muted, and the `+`/`−` column takes the diff text color. Changed lines and words take the shared diff tints (`--ae-diff-added-bg`, `--ae-diff-removed-bg`, `--ae-diff-added-highlight`, `--ae-diff-removed-highlight`), the same values as DiffFileView and SuggestionDiff, so a review screen shows one green and one red; in Modern dark the lines were nearly invisible before. Both looks: lines keep their background, bar and number while the code scrolls sideways; added and removed lines are read out with hidden text from the new `labels` prop; a diff that scrolls sideways is a named, focusable group with the kit focus ring; the `+`/`−` appears under forced colors; `wordHighlight` pairs lines by similarity, so an inserted line no longer shifts the pairs; two empty texts show `No changes` and two equal texts announce it",
     },
     {
       name: "EditTool",

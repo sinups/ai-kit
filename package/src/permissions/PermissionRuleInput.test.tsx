@@ -40,4 +40,13 @@ describe('permissions/PermissionRuleInput', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'WebFetch' }));
     expect(screen.getByLabelText('Rule')).toHaveValue('WebFetch');
   });
+
+  it('keeps the suggestions closed on focus when openOnFocus is false', async () => {
+    render(<Controlled openOnFocus={false} />);
+    const input = screen.getByLabelText('Rule');
+    input.focus();
+    expect(screen.queryByRole('option', { name: 'WebFetch' })).not.toBeInTheDocument();
+    await userEvent.click(input);
+    expect(await screen.findByRole('option', { name: 'WebFetch' })).toBeInTheDocument();
+  });
 });

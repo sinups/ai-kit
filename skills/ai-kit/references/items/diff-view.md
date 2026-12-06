@@ -127,4 +127,5 @@ A unified line diff of two strings for one file edit, with line numbers, a mark 
 - For syntax colors pass a `highlighter` and a `language` such as `ts`
 - Keep it to a few dozen lines: every line is rendered and highlighted, and above about 4 million line pairs the middle of the diff falls back to everything removed then everything added – use `DiffReview` for large files
 - Translate `labels` (`added`, `removed`, `changes`, `noChanges`) together with the rest of the interface
+- Do not tint lines or words through `--ae-diff-view-added-bg` and its siblings to match a screen: change the shared `--ae-diff-*` tokens, so DiffFileView and SuggestionDiff move with it
 - Inside a card of your own, set `--ae-diff-view-bg: transparent`, `--ae-diff-view-radius: 0` and `--ae-diff-view-shadow: none` on the wrapper so the Modern well does not draw a box in a box

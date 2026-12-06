@@ -156,6 +156,7 @@ export const AE_TOKENS = [
   'field-label-font-size',
   'field-label-line-height',
   'field-label-gap',
+  'form-gap',
   'dialog-radius',
   'dialog-shadow',
   'skeleton-bg',

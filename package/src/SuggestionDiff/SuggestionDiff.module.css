@@ -396,12 +396,8 @@
   --ae-suggestion-diff-icon-size: rem(16px);
   --ae-suggestion-diff-sparkle-color: var(--ae-accent);
   --ae-suggestion-diff-mark-radius: var(--ae-badge-radius-xs);
-  --ae-suggestion-diff-removed-bg: alpha(var(--ae-diff-removed-line), 0.08);
-  --ae-suggestion-diff-removed-bg-active: alpha(var(--ae-diff-removed-line), 0.14);
   --ae-suggestion-diff-removed-color: var(--ae-fg-muted);
   --ae-suggestion-diff-strike-color: alpha(var(--ae-diff-removed-line), 0.6);
-  --ae-suggestion-diff-added-bg: alpha(var(--ae-diff-added-line), 0.1);
-  --ae-suggestion-diff-added-bg-active: alpha(var(--ae-diff-added-line), 0.16);
   --ae-suggestion-diff-added-color: var(--ae-fg);
   --ae-suggestion-diff-footer-min-height: rem(44px);
   --ae-suggestion-diff-footer-padding: rem(8px) rem(8px) rem(8px) rem(16px);
@@ -410,10 +406,6 @@
   --ae-suggestion-diff-count-font-size: var(--ae-font-size-xs);
 
   @mixin dark {
-    --ae-suggestion-diff-removed-bg: alpha(var(--ae-diff-removed-line), 0.14);
-    --ae-suggestion-diff-removed-bg-active: alpha(var(--ae-diff-removed-line), 0.22);
     --ae-suggestion-diff-strike-color: alpha(var(--ae-diff-removed-line), 0.7);
-    --ae-suggestion-diff-added-bg: alpha(var(--ae-diff-added-line), 0.14);
-    --ae-suggestion-diff-added-bg-active: alpha(var(--ae-diff-added-line), 0.22);
   }
 }

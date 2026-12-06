@@ -99,3 +99,5 @@ Add or edit an MCP server in four steps: Basics (unique name, scope, transport),
 - Pasting a whole command line into an empty Command field, or over the whole selected command, splits it and replaces the arguments
 - `onSubmit` receives a normalized draft: stdio keeps `env` and drops `url` and headers, remote transports the reverse
 - Pass `existingNames` – names are compared without case, the edited server's own name is ignored
+- Every step opens with a heading and a line from `labels` (`basicsHeading`, `connectionHeading`, `environmentHeading`, `headersHeading`, `reviewHeading` and their descriptions); translate them with the field labels
+- The review is a `WizardReview`: each row has Edit that returns to its step

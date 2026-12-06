@@ -17,22 +17,16 @@
   overflow: auto;
 }
 
-.intro {
+.wizard.wizard [data-wizard-step-header][data-wizard-step-header] {
   display: var(--ae-hook-wizard-intro-display, none);
-  flex-direction: column;
 }
 
-.intro .introHeading {
-  margin: 0;
-  color: var(--ae-fg);
-  font-size: rem(15px);
-  font-weight: 500;
-  line-height: rem(24px);
+.fields.fields {
+  gap: var(--ae-hook-wizard-field-gap, var(--mantine-spacing-sm));
 }
 
-.intro .introDescription {
-  font-size: var(--ae-font-size-sm);
-  line-height: var(--ae-line-height-sm);
+:global(.ae-kit) .choice.choice {
+  border-radius: var(--ae-hook-wizard-choice-radius, var(--mantine-radius-md));
 }
 
 .reviewCard {
@@ -60,8 +54,26 @@
   );
 }
 
+:global(.ae-kit) .reviewEditCell.reviewEditCell {
+  display: var(--ae-hook-wizard-review-edit-display, none);
+  width: rem(64px);
+  padding: var(
+    --ae-hook-wizard-review-cell-padding,
+    var(--table-vertical-spacing) var(--table-horizontal-spacing, var(--mantine-spacing-xs))
+  );
+  text-align: end;
+}
+
+:global(.ae-kit) .reviewEdit.reviewEdit {
+  color: var(--ae-wizard-review-edit-color, var(--ae-fg));
+  font-size: var(--ae-wizard-review-edit-size, var(--ae-font-size-sm));
+}
+
 :global(.ae-look-modern) {
   --ae-hook-wizard-intro-display: flex;
+  --ae-hook-wizard-field-gap: var(--ae-form-gap);
+  --ae-hook-wizard-choice-radius: var(--ae-tool-radius);
+  --ae-hook-wizard-review-edit-display: table-cell;
   --ae-hook-wizard-review-radius: var(--ae-field-radius);
   --ae-hook-wizard-review-shadow: var(--ae-card-shadow);
   --ae-hook-wizard-review-label-width: rem(96px);

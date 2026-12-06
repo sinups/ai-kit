@@ -278,4 +278,5 @@ const segments: SuggestionSegment[] = [
 - Use `DiffView` for code; this component is for prose only
 - Enter on a focused suggestion accepts it, like Y – do not bind Enter to anything else around the card
 - If the host changes controlled `decisions` from outside (a collaborator, a server), the card drops its Undo history; keep your own history if the host needs to undo those changes
+- The red and green tints are the shared `--ae-diff-*-bg` and `--ae-diff-*-highlight` tokens, the same as the code diffs; change those to retint the whole review screen instead of `--ae-suggestion-diff-added-bg` and its siblings
 - Restyle through the `--ae-suggestion-diff-*` tokens rather than class overrides; the count chip is sized by `--ae-suggestion-diff-count-size` and `--ae-suggestion-diff-count-font-size`

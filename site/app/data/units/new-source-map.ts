@@ -207,7 +207,7 @@ export const guides: UnitGuides = {
       "Typed values without a source text – tool input or output, settings – use `SchemaValues` or `SchemaView`",
       "Citing sources under an answer in a chat – use `CitedText` with `CitationChip` and `SourceList`",
       "A person approving the extracted record with Accept or Reject – put the map inside `ToolApprovalCard` or a row of `ApprovalQueue`",
-      "Comparing two versions of a text – use `DiffView` or `InlineDiff`",
+      "Comparing two versions of a text – use `DiffView` for code or `SuggestionDiff` for prose",
     ],
     keyboard: [
       { keys: ["Tab"], action: "Moves to the scrollable text, then to the field list – one stop, on the pinned field or the last one focused" },

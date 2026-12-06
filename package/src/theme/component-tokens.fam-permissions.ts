@@ -377,6 +377,38 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     description:
       'Text colour of the matcher or title of a switched-off hook row in the hooks panel',
   },
+  'permission-rule-wizard-field-gap': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Gap between the fields of a step of the add permission rule wizard',
+  },
+  'permission-rule-wizard-choice-radius': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'length',
+    description: 'Corner radius of the choice cards in the steps of the add permission rule wizard',
+  },
+  'permission-rule-wizard-review-edit-display': {
+    component: 'AddPermissionRuleWizard',
+    kind: 'other',
+    description:
+      'CSS display of the Edit column of the review table of the add permission rule wizard: none hides it, table-cell shows it',
+  },
+  'hook-wizard-field-gap': {
+    component: 'HookWizard',
+    kind: 'length',
+    description: 'Gap between the fields of a step of the hook wizard',
+  },
+  'hook-wizard-choice-radius': {
+    component: 'HookWizard',
+    kind: 'length',
+    description: 'Corner radius of the choice cards in the steps of the hook wizard',
+  },
+  'hook-wizard-review-edit-display': {
+    component: 'HookWizard',
+    kind: 'other',
+    description:
+      'CSS display of the Edit column of the review table of the hook wizard: none hides it, table-cell shows it',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const FAM_PERMISSIONS_TOKEN_FILES: AeComponentTokenFiles = {
@@ -390,6 +422,7 @@ export const FAM_PERMISSIONS_TOKEN_FILES: AeComponentTokenFiles = {
       'permissions/AddPermissionRuleWizard.module.css',
       'permissions/AddPermissionRuleWizard.tsx',
     ],
+    shared: ['wizard-review-edit-color', 'wizard-review-edit-size'],
   },
   PermissionRuleInput: {
     prefix: 'permission-rule-input-',
@@ -402,6 +435,7 @@ export const FAM_PERMISSIONS_TOKEN_FILES: AeComponentTokenFiles = {
   HookWizard: {
     prefix: 'hook-wizard-',
     files: ['hooks-config/HookWizard.module.css'],
+    shared: ['wizard-review-edit-color', 'wizard-review-edit-size'],
   },
   HooksPanel: {
     prefix: 'hooks-panel-',
