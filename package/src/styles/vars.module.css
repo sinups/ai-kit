@@ -294,7 +294,7 @@
   --ae-muted: var(--mantine-color-dark-6);
   --ae-fg: var(--mantine-color-text);
   --ae-fg-muted: #a8a8a8;
-  --ae-fg-subtle: #969696;
+  --ae-fg-subtle: #a5a5a5;
   --ae-neutral-tint-fg: #b4b4b4;
   --ae-border: var(--mantine-color-dark-5);
   --ae-danger: var(--mantine-color-red-text);

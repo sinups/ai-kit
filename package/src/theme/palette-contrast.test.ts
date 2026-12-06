@@ -101,7 +101,10 @@ const TEXT = [
 ];
 
 const SURFACES: Record<'default' | 'modern', Record<Scheme, string[]>> = {
-  default: { light: ['bg', 'tool-bg', 'muted', 'bg-secondary'], dark: ['bg', 'tool-bg', 'muted'] },
+  default: {
+    light: ['bg', 'tool-bg', 'muted', 'bg-secondary'],
+    dark: ['bg', 'tool-bg', 'muted', 'bg-secondary'],
+  },
   modern: { light: ['tool-bg', 'bg-secondary', 'muted'], dark: ['bg', 'tool-bg', 'popover-bg'] },
 };
 
@@ -129,7 +132,7 @@ function neutralTintText(look: 'default' | 'modern', scheme: Scheme, under: stri
 }
 
 const TINT_SURFACES: typeof SURFACES = {
-  default: { light: SURFACES.default.light, dark: [...SURFACES.default.dark, 'bg-secondary'] },
+  default: SURFACES.default,
   modern: SURFACES.modern,
 };
 
