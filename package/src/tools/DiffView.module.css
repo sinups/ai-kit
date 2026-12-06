@@ -2,7 +2,7 @@
   padding: var(--ae-diff-view-padding-y, rem(8px)) 0;
   font-family: var(--ae-font-mono);
   font-size: var(--ae-font-size-xs);
-  line-height: rem(18px);
+  line-height: var(--ae-diff-view-line-height, rem(18px));
   overflow-x: auto;
   color: var(--ae-fg);
   background-color: var(--ae-diff-view-bg, transparent);
@@ -39,7 +39,7 @@
   position: relative;
   display: flex;
   align-items: stretch;
-  min-height: rem(18px);
+  min-height: var(--ae-diff-view-line-height, rem(18px));
   white-space: pre;
 
   &[data-type='add'] {
@@ -175,6 +175,7 @@
   --ae-diff-view-radius: var(--ae-field-radius);
   --ae-diff-view-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-diff-view-padding-y: rem(6px);
+  --ae-diff-view-line-height: var(--ae-line-height-sm);
   --ae-diff-view-gutter-width: 0px;
   --ae-diff-view-sign-display: inline-block;
   --ae-diff-view-sign-width: rem(14px);

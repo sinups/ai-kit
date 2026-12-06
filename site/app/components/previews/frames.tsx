@@ -22,7 +22,7 @@ export function NarrowFrame({
   return (
     <div
       className={cn(
-        "mx-auto w-[360px] max-w-full overflow-hidden rounded-lg border border-border bg-background",
+        "mx-auto w-[360px] max-w-full overflow-hidden rounded-lg border border-border bg-[var(--ae-bg)]",
         className,
       )}
       style={height ? { height } : undefined}
@@ -62,7 +62,7 @@ export function WideFrame({
     <div
       className={cn(
         "w-full overflow-hidden",
-        !bare && "rounded-lg border border-border bg-background",
+        !bare && "rounded-lg border border-border bg-[var(--ae-bg)]",
         className,
       )}
       style={height ? { height } : undefined}

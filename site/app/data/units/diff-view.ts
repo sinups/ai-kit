@@ -129,6 +129,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "DiffView",
+      description:
+        "Modern look: diff lines are 20px tall like CodeBlock, DiffFileView and command output in the same answer, instead of 18px; new token `--ae-diff-view-line-height`",
+    },
+    {
       name: "EditTool",
       description: "Modern look: the header ends with a status mark (spinner, check or error) and the finished time, like the other tool cards; new optional `isError` and `duration` props on `EditToolDiffCard`. Default unchanged",
     },

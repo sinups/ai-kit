@@ -187,19 +187,23 @@
   border-collapse: collapse;
 
   & > thead {
-    background-color: var(--ae-tool-bg);
+    background-color: var(--ae-markdown-th-bg, var(--ae-tool-bg));
   }
 }
 
 .th {
   text-align: left;
+  font-size: var(--ae-markdown-th-font-size, inherit);
+  line-height: var(--ae-markdown-th-line-height, inherit);
   font-weight: 500;
-  padding: rem(8px) rem(12px);
-  background-color: var(--ae-tool-bg);
+  color: var(--ae-markdown-th-color, inherit);
+  padding: var(--ae-markdown-cell-padding, rem(8px) rem(12px));
+  background-color: var(--ae-markdown-th-bg, var(--ae-tool-bg));
 }
 
 .td {
-  padding: rem(8px) rem(12px);
+  padding: var(--ae-markdown-cell-padding, rem(8px) rem(12px));
+  line-height: var(--ae-markdown-cell-line-height, inherit);
   border-top: rem(1px) solid var(--ae-border);
   color: var(--ae-markdown-text-color, alpha(var(--ae-fg), 0.8));
 }
@@ -272,6 +276,12 @@
   --ae-markdown-text-color: var(--ae-fg);
   --ae-markdown-line-height: var(--ae-line-height-sm);
   --ae-markdown-block-gap: rem(10px);
+  --ae-markdown-th-bg: transparent;
+  --ae-markdown-th-color: var(--ae-fg-muted);
+  --ae-markdown-th-font-size: var(--ae-font-size-xs);
+  --ae-markdown-th-line-height: var(--ae-line-height-xs);
+  --ae-markdown-cell-padding: rem(10px) rem(12px);
+  --ae-markdown-cell-line-height: var(--ae-line-height-sm);
   --ae-markdown-h1-font-size: var(--mantine-font-size-lg);
   --ae-markdown-strong-weight: 600;
   --ae-markdown-link-color: var(--ae-accent-text);

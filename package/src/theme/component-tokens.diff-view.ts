@@ -86,6 +86,11 @@ export const DIFF_VIEW_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Space between the line number column and the code',
   },
+  'diff-view-line-height': {
+    component: 'DiffView',
+    kind: 'length',
+    description: 'Height of one diff line',
+  },
   'diff-view-mark-radius': {
     component: 'DiffView',
     kind: 'length',

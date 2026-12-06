@@ -16,6 +16,36 @@ export const MARKDOWN_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Space under a paragraph, a list and a quote in rendered Markdown',
   },
+  'markdown-th-bg': {
+    component: 'Markdown',
+    kind: 'color',
+    description: 'Background of the header row of a table',
+  },
+  'markdown-th-color': {
+    component: 'Markdown',
+    kind: 'color',
+    description: 'Text color of the header row of a table',
+  },
+  'markdown-th-font-size': {
+    component: 'Markdown',
+    kind: 'length',
+    description: 'Font size of the header row of a table',
+  },
+  'markdown-th-line-height': {
+    component: 'Markdown',
+    kind: 'length',
+    description: 'Line height of the header row of a table',
+  },
+  'markdown-cell-padding': {
+    component: 'Markdown',
+    kind: 'other',
+    description: 'Padding of a table cell, header cells included',
+  },
+  'markdown-cell-line-height': {
+    component: 'Markdown',
+    kind: 'length',
+    description: 'Line height of a table body cell',
+  },
   'markdown-h1-font-size': {
     component: 'Markdown',
     kind: 'length',
