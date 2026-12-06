@@ -16,7 +16,7 @@
     background-color 150ms ease,
     color 150ms ease;
 
-  &[aria-expanded="true"] {
+  &[aria-expanded='true'] {
     background-color: var(--ae-model-picker-trigger-open-bg, transparent);
     color: var(--ae-model-picker-trigger-hover-color, var(--ae-fg));
   }
@@ -24,6 +24,13 @@
   @mixin hover {
     background-color: var(--ae-model-picker-trigger-hover-bg, alpha(var(--ae-fg), 0.06));
     color: var(--ae-model-picker-trigger-hover-color, var(--ae-fg));
+  }
+
+  &:disabled {
+    background-color: transparent;
+    color: var(--ae-fg-muted);
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   &[data-static] {
@@ -84,7 +91,7 @@
   color: var(--ae-fg-muted);
   transition: transform 300ms var(--ae-ease);
 
-  .trigger[aria-expanded="true"] & {
+  .trigger[aria-expanded='true'] & {
     transform: rotate(180deg);
   }
 

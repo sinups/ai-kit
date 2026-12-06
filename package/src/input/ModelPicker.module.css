@@ -40,6 +40,15 @@
     color: var(--ae-model-picker-trigger-hover-color, var(--ae-fg));
   }
 
+  &:disabled {
+    --model-picker-version: initial;
+
+    background-color: transparent;
+    color: var(--ae-model-picker-trigger-color, var(--model-picker-strong));
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   @media (pointer: coarse) {
     min-height: rem(40px);
   }

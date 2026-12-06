@@ -241,6 +241,8 @@ export function renderInputBarPreview(previewId: string): ReactNode | undefined 
             onSend={noop}
             onStop={noop}
             onAttach={noop}
+            leftActions={<ModeSelector modes={APPROVAL_MODES} defaultValue="ask" />}
+            rightActions={<ModelPicker models={COMPOSER_MODELS} defaultValue="auto" />}
           />
         </Bottom>
       );

@@ -6,6 +6,7 @@ import { ShortcutHint } from '../primitives/ShortcutHint/ShortcutHint';
 import type { ModelOption } from '../types';
 import { cx } from '../utils/cx';
 import { InputPopover, type PopoverAlign, type PopoverSide } from './InputPopover';
+import { useInputToolbarDisabled } from './input-toolbar-disabled';
 import classes from './ModelPicker.module.css';
 
 export interface ModelPickerLabels {
@@ -72,6 +73,11 @@ export interface ModelPickerProps {
   settings?: React.ReactNode;
   /** Line under the menu for the model under the pointer or the keyboard focus, the active model otherwise; for latency and price */
   footer?: (model: ModelOption) => React.ReactNode;
+  /**
+   * Turns the trigger off: it is dimmed, skipped by Tab and the menu does not open. Inside a disabled
+   * `InputBar` it is on by default; pass `false` to keep the picker working there.
+   */
+  disabled?: boolean;
   /** Class name added to the trigger button */
   className?: string;
   /** Inline styles added to the trigger button */
@@ -179,9 +185,11 @@ export const ModelPicker = memo(function ModelPicker({
   trapFocus = true,
   settings,
   footer,
+  disabled: disabledProp,
   className,
   style,
 }: ModelPickerProps) {
+  const disabled = useInputToolbarDisabled(disabledProp);
   const labels = { ...DEFAULT_MODEL_PICKER_LABELS, ...labelsProp };
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -233,12 +241,15 @@ export const ModelPicker = memo(function ModelPicker({
       align={align}
       sideOffset={sideOffset}
       trapFocus={trapFocus}
+      disabled={disabled}
       className={cx(classes.menu, rich && classes.menuRich)}
       trigger={
         <UnstyledButton
           className={cx(classes.trigger, className)}
           style={style}
           aria-label={`${labels.trigger}: ${triggerText}`}
+          disabled={disabled}
+          data-disabled={disabled || undefined}
         >
           {activeModel && (
             <ModelTile model={activeModel} className={classes.triggerTile} lettered={lettered} />

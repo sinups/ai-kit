@@ -32,6 +32,7 @@ import {
   getUsageRatio,
   type ContextUsageLevel,
 } from './context-usage';
+import { useInputToolbarDisabled } from '../input/input-toolbar-disabled';
 import classes from './ContextUsage.module.css';
 
 export type ContextUsageSegment = {
@@ -110,6 +111,11 @@ export interface ContextUsageProps {
   formatTokens?: (tokens: number) => string;
   /** Overrides of the default English labels */
   labels?: Partial<ContextUsageLabels>;
+  /**
+   * Turns the ring off: it is dimmed, skipped by Tab and the details do not open on click or hover.
+   * Inside a disabled `InputBar` it is on by default; pass `false` to keep the details available there.
+   */
+  disabled?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -153,9 +159,11 @@ export const ContextUsage = memo(function ContextUsage({
   onOpenChange,
   formatTokens = formatTokenCount,
   labels: labelsProp,
+  disabled: disabledProp,
   className,
   style,
 }: ContextUsageProps) {
+  const disabled = useInputToolbarDisabled(disabledProp);
   const labels = { ...DEFAULT_CONTEXT_USAGE_LABELS, ...labelsProp };
   const [openedBy, setOpenedByState] = useState<OpenMode | null>(defaultOpened ? 'initial' : null);
   const openedByRef = useRef(openedBy);
@@ -163,7 +171,7 @@ export const ContextUsage = memo(function ContextUsage({
     openedByRef.current = null;
     setOpenedByState(null);
   }
-  const isOpen = openedProp ?? openedBy !== null;
+  const isOpen = !disabled && (openedProp ?? openedBy !== null);
   const isOpenRef = useRef(isOpen);
   isOpenRef.current = isOpen;
   const setOpenedBy = (next: OpenMode | null) => {
@@ -186,7 +194,7 @@ export const ContextUsage = memo(function ContextUsage({
   }, HOVER_CLOSE_DELAY);
   const hoverOpen = () => {
     hoverClose.clear();
-    if (!isOpenRef.current) {
+    if (!isOpenRef.current && !disabled) {
       setOpenedBy('hover');
     }
   };
@@ -195,6 +203,9 @@ export const ContextUsage = memo(function ContextUsage({
     setOpenedBy(null);
   };
   const toggle = () => {
+    if (disabled) {
+      return;
+    }
     hoverClose.clear();
     const mode = openedByRef.current;
     const fromKeyboard = pressedByKey.current;
@@ -294,6 +305,7 @@ export const ContextUsage = memo(function ContextUsage({
       <Popover
         opened={isOpen}
         onDismiss={close}
+        disabled={disabled}
         trapFocus={openedBy === 'click'}
         returnFocus
         position="top-end"
@@ -309,6 +321,8 @@ export const ContextUsage = memo(function ContextUsage({
             ref={trigger}
             className={classes.trigger}
             data-with-label={withLabel || undefined}
+            data-disabled={disabled || undefined}
+            disabled={disabled}
             aria-label={`${ariaLabel}: ${formatPercent(ratio)}`}
             aria-expanded={isOpen}
             data-mantine-stop-propagation={isOpen || undefined}

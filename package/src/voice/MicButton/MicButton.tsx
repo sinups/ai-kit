@@ -2,6 +2,7 @@ import React, { memo, useId } from 'react';
 import { ActionIcon, Tooltip, VisuallyHidden } from '@mantine/core';
 import { IconMicrophone, IconMicrophoneOff, IconPlayerStopFilled } from '@tabler/icons-react';
 import { SpiralLoader } from '../../SpiralLoader/SpiralLoader';
+import { useInputToolbarDisabled } from '../../input/input-toolbar-disabled';
 import { cx } from '../../utils/cx';
 import classes from './MicButton.module.css';
 
@@ -43,7 +44,7 @@ export interface MicButtonProps {
   onToggle?: () => void;
   /** Failure shown in the tooltip for `error` */
   error?: string;
-  /** Turns the button off regardless of `state` */
+  /** Turns the button off regardless of `state`. Inside a disabled `InputBar` it is on by default; pass `false` to keep dictation available there */
   disabled?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<MicButtonLabels>;
@@ -72,11 +73,12 @@ export const MicButton = memo(function MicButton({
   level,
   onToggle,
   error,
-  disabled = false,
+  disabled: disabledProp,
   labels: labelsProp,
   className,
   style,
 }: MicButtonProps) {
+  const disabled = useInputToolbarDisabled(disabledProp);
   const labels = { ...DEFAULT_MIC_BUTTON_LABELS, ...labelsProp };
   const descriptionId = useId();
   const tooltip = state === 'error' && error ? error : labels[LABEL_KEYS[state]];

@@ -639,7 +639,7 @@ export function Example() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Standalone mode selector: agent mode, plan mode, or any custom set. Bring your own icons or omit them. `trigger="icon"` shrinks the button to the icon of the current mode, the size of the neighbouring toolbar icons, and leaves the names and descriptions to the menu — the accessible name and the tooltip still say which mode is on, and a dot marks a mode other than the first. A mode without an icon keeps its name on the button. With a single mode the selector renders a non-interactive label.',
+          'Standalone mode selector: agent mode, plan mode, or any custom set. Bring your own icons or omit them. `trigger="icon"` shrinks the button to the icon of the current mode, the size of the neighbouring toolbar icons, and leaves the names and descriptions to the menu — the accessible name and the tooltip still say which mode is on, and a dot marks a mode other than the first. A mode without an icon keeps its name on the button. With a single mode the selector renders a non-interactive label. `disabled` dims the button to half opacity, takes it out of the Tab order and keeps the menu closed. Inside a disabled `InputBar` it is disabled too unless it gets `disabled={false}`.',
       },
       {
         type: 'example',

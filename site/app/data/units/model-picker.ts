@@ -66,7 +66,7 @@ export function Composer({
         type: "usage",
         title: "Usage",
         content:
-          "A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` (a `ReactNode`, such as a 16px icon) for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side` (`'top'`, `'bottom'`, `'left'` or `'right'`), `align` (`'start'`, `'center'` or `'end'`) and `sideOffset` in px place the menu; it opens above the button, aligned to its start, because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. Opening moves the focus to the selected model and keeps Tab inside the menu; `trapFocus={false}` leaves the focus where it is, for a menu the page holds open without the person asking. `labels` replaces every English string; the defaults in `DEFAULT_MODEL_PICKER_LABELS` are `trigger` `Select model`, `placeholder` `Auto`, `list` `Models`, `empty` `No models available`, `model` `Model`, `speed` `Speed`, `quality` `Quality`, `cost` `Cost` and `unrated` `Varies`. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model without a menu: its `icon` in front when it has one, as on the button, then the name and version; `placeholder` when `models` is empty; `ref` and other `div` props go to its root.",
+          "A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` (a `ReactNode`, such as a 16px icon) for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side` (`'top'`, `'bottom'`, `'left'` or `'right'`), `align` (`'start'`, `'center'` or `'end'`) and `sideOffset` in px place the menu; it opens above the button, aligned to its start, because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. `disabled` dims the button to half opacity, takes it out of the Tab order and keeps the menu closed, even while `open` is `true`. Inside a disabled `InputBar` it is disabled too unless it gets `disabled={false}`. Opening moves the focus to the selected model and keeps Tab inside the menu; `trapFocus={false}` leaves the focus where it is, for a menu the page holds open without the person asking. `labels` replaces every English string; the defaults in `DEFAULT_MODEL_PICKER_LABELS` are `trigger` `Select model`, `placeholder` `Auto`, `list` `Models`, `empty` `No models available`, `model` `Model`, `speed` `Speed`, `quality` `Quality`, `cost` `Cost` and `unrated` `Varies`. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model without a menu: its `icon` in front when it has one, as on the button, then the name and version; `placeholder` when `models` is empty; `ref` and other `div` props go to its root.",
       },
       {
         type: "example",
@@ -370,6 +370,21 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "InputPopover",
+      description:
+        "New: `disabled` prop keeps the dropdown closed; clicks and arrow keys on the trigger do nothing. Nothing changes without it",
+    },
+    {
+      name: "ModeSelector",
+      description:
+        "New: `disabled` prop dims it to half opacity, takes it out of the Tab order and keeps the menu closed. Default change: inside a disabled InputBar the selector is now disabled unless it gets `disabled={false}` (see the InputBar entry). Elsewhere nothing changes without the prop",
+    },
+    {
+      name: "ModelPicker",
+      description:
+        "New: `disabled` prop dims it to half opacity, takes it out of the Tab order and keeps the menu closed, even while `open` is true. Default change: inside a disabled InputBar the picker is now disabled unless it gets `disabled={false}` (see the InputBar entry). Elsewhere nothing changes without the prop",
+    },
     {
       name: "ModelPicker",
       description:

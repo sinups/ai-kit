@@ -3,6 +3,7 @@ import { Badge, UnstyledButton } from '@mantine/core';
 import { IconCheck, IconChevronDown } from '@tabler/icons-react';
 import { cx } from '../utils/cx';
 import { InputPopover } from './InputPopover';
+import { useInputToolbarDisabled } from './input-toolbar-disabled';
 import classes from './ModeSelector.module.css';
 
 export type ModeOption = {
@@ -48,6 +49,11 @@ export interface ModeSelectorProps {
   trigger?: 'label' | 'icon';
   /** Distance between the button and the panel in px, `8` by default */
   sideOffset?: number;
+  /**
+   * Turns the button off: it is dimmed, skipped by Tab and the menu does not open. Inside a disabled
+   * `InputBar` it is on by default; pass `false` to keep the selector working there.
+   */
+  disabled?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -64,9 +70,11 @@ export const ModeSelector = memo(function ModeSelector({
   labels: labelsProp,
   trigger: triggerVariant = 'label',
   sideOffset,
+  disabled: disabledProp,
   className,
   style,
 }: ModeSelectorProps) {
+  const disabled = useInputToolbarDisabled(disabledProp);
   const labels = { ...DEFAULT_MODE_SELECTOR_LABELS, ...labelsProp };
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -112,6 +120,8 @@ export const ModeSelector = memo(function ModeSelector({
       style={style}
       data-compact={compact || undefined}
       data-static={!hasMultiple || undefined}
+      data-disabled={disabled || undefined}
+      disabled={hasMultiple ? disabled : undefined}
       title={compact ? activeMode?.label : undefined}
       aria-label={hasMultiple ? `${labels.trigger}: ${activeMode?.label}` : undefined}
       onKeyDown={hasMultiple ? pickByDigit : undefined}
@@ -136,6 +146,7 @@ export const ModeSelector = memo(function ModeSelector({
       side="top"
       align="start"
       sideOffset={sideOffset}
+      disabled={disabled}
       trigger={trigger}
     >
       {labels.title && <div className={classes.title}>{labels.title}</div>}

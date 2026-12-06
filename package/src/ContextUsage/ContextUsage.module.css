@@ -21,6 +21,12 @@
     background-color: var(--ae-hover);
   }
 
+  &:disabled {
+    background-color: transparent;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   &[data-with-label] {
     width: auto;
     padding: 0 rem(8px) 0 rem(4px);

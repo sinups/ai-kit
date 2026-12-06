@@ -24,6 +24,8 @@ export interface InputPopoverProps {
   align?: PopoverAlign;
   /** Distance between the trigger and the panel in px, `8` by default */
   sideOffset?: number;
+  /** Keeps the panel closed: clicks and arrow keys on the trigger do nothing, `false` by default */
+  disabled?: boolean;
   /** Moves focus into the open panel and keeps Tab inside it, `true` by default; pass `false` when the page opens the panel on its own, so the page keeps the focus */
   trapFocus?: boolean;
   /** Class name applied to the dropdown */
@@ -110,6 +112,7 @@ export function InputPopover({
   align = 'start',
   sideOffset = 8,
   trapFocus = true,
+  disabled = false,
   className,
   style,
 }: InputPopoverProps) {
@@ -136,6 +139,9 @@ export function InputPopover({
     }
   }, [opened]);
   const toggle = (event: React.MouseEvent<HTMLElement>) => {
+    if (disabled) {
+      return;
+    }
     const dropdown = opened ? dropdownOf(event.currentTarget) : null;
     const fromKeyboard = pressedByKey.current;
     pressedByKey.current = false;
@@ -160,7 +166,7 @@ export function InputPopover({
   };
   const openOnArrow = (event: React.KeyboardEvent<HTMLElement>) => {
     const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
-    if (arrow && !opened && !event.defaultPrevented && !hasModifier(event)) {
+    if (arrow && !opened && !disabled && !event.defaultPrevented && !hasModifier(event)) {
       event.preventDefault();
       setOpened(true);
     }
@@ -181,8 +187,9 @@ export function InputPopover({
 
   return (
     <Popover
-      opened={opened}
+      opened={opened && !disabled}
       onChange={setOpened}
+      disabled={disabled}
       position={toPosition(side, align)}
       offset={sideOffset}
       middlewares={{ shift: { padding: VIEWPORT_GUTTER } }}

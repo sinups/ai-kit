@@ -24,7 +24,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Pick the reasoning effort: Low, Medium, High or Max by default, or your own `levels`. A level is an `EffortLevel`: `value` (passed to `onChange`), `label` and an optional `description` shown under the control while that level is selected. From `breakpoint` (380px of its own width) the levels are a segmented control, below that a select; levels whose labels do not fit the width stay a select even past the breakpoint, so a long label is never cut. `variant=\"inline\"` renders a compact menu button for a composer toolbar: the brain icon, the level name and a chevron. In the Modern look it is a 28px button with 13/20 text, 6px padding, the control radius and a 14px chevron; inside the `InputBar` toolbar it takes the size of the mode and model pickers there (32px, 15/22), and below 36em it shows only the icon and the chevron, like them, with the name kept in its accessible label. Its geometry reads the `--ae-effort-selector-trigger-*` tokens and `--ae-effort-selector-chevron-size`. Pass `thinking` together with `onThinkingChange` to add an extended thinking switch, 12px below the level description (`--ae-effort-selector-section-gap`). `labels` translates the field label, the switch label and its description (`EffortSelectorLabels`: `label`, `thinking`, `thinkingDescription`; English defaults in `DEFAULT_EFFORT_SELECTOR_LABELS`). The default levels are exported as `DEFAULT_EFFORT_LEVELS`, so you can translate their labels and descriptions and pass them back as `levels`. `disabled` locks the levels, the switch and the inline button. In the Modern look the segments are sized by their labels instead of stretching across the component, and the inline menu is as wide as its longest description so every level stays one line.",
+          "Pick the reasoning effort: Low, Medium, High or Max by default, or your own `levels`. A level is an `EffortLevel`: `value` (passed to `onChange`), `label` and an optional `description` shown under the control while that level is selected. From `breakpoint` (380px of its own width) the levels are a segmented control, below that a select; levels whose labels do not fit the width stay a select even past the breakpoint, so a long label is never cut. `variant=\"inline\"` renders a compact menu button for a composer toolbar: the brain icon, the level name and a chevron. In the Modern look it is a 28px button with 13/20 text, 6px padding, the control radius and a 14px chevron; inside the `InputBar` toolbar it takes the size of the mode and model pickers there (32px, 15/22), and below 36em it shows only the icon and the chevron, like them, with the name kept in its accessible label. Its geometry reads the `--ae-effort-selector-trigger-*` tokens and `--ae-effort-selector-chevron-size`. Pass `thinking` together with `onThinkingChange` to add an extended thinking switch, 12px below the level description (`--ae-effort-selector-section-gap`). `labels` translates the field label, the switch label and its description (`EffortSelectorLabels`: `label`, `thinking`, `thinkingDescription`; English defaults in `DEFAULT_EFFORT_SELECTOR_LABELS`). The default levels are exported as `DEFAULT_EFFORT_LEVELS`, so you can translate their labels and descriptions and pass them back as `levels`. `disabled` locks the levels, the switch and the inline button. Inside a disabled `InputBar` it is disabled too unless it gets `disabled={false}`. In the Modern look the segments are sized by their labels instead of stretching across the component, and the inline menu is as wide as its longest description so every level stays one line.",
       },
       {
         type: "example",
@@ -136,6 +136,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "EffortSelector",
+      description:
+        "Default change: inside a disabled InputBar the selector is now disabled unless it gets `disabled={false}` (see the InputBar entry). Nothing changes elsewhere",
+    },
     {
       name: "EffortSelector",
       description:

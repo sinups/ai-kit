@@ -209,13 +209,16 @@ export function Composer({
         type: 'example',
         title: 'Disabled',
         previewId: 'InputBar/disabled',
-        code: `<InputBar
+        code: `// The mode and model pickers turn off with the composer; pass disabled={false} to keep one on
+<InputBar
   disabled
   placeholder="Sign in to send messages"
   status="ready"
   onSend={handleSend}
   onStop={handleStop}
   onAttach={onAttach}
+  leftActions={<ModeSelector modes={modes} defaultValue="ask" />}
+  rightActions={<ModelPicker models={models} defaultValue="auto" />}
 />`,
       },
       {
@@ -398,7 +401,7 @@ export const guides: UnitGuides = {
       "The send button is a real button whose `aria-label` follows the state – `labels.send`, `labels.stop` or `labels.waitForUploads`; with nothing to send it is `aria-disabled` and stays in the Tab order. The button of a folded line follows the same names; with text it is `aria-disabled` while files upload, and on an empty line it focuses the field",
       "With `completions` the field carries `aria-haspopup=\"listbox\"`, `aria-expanded`, `aria-autocomplete=\"list\"`, `aria-controls` and `aria-activedescendant`, so the highlighted item is read while focus stays in the text; keys pressed during IME composition are ignored",
       "Queued messages are a list named by `labels.queued`; their number is announced through a polite live region with `labels.queuedCount`. Removing one never drops focus on the page",
-      "`disabled` turns off the field, the attach button and Send; Stop stays available while the agent answers",
+      "`disabled` turns off the field, the attach button and Send; Stop stays available while the agent answers. The kit controls in `leftActions` and `rightActions` – `ModeSelector`, `ModelPicker`, `EffortSelector`, `ContextUsage` and `MicButton` – turn off with it; a control that should stay usable gets `disabled={false}`. Pass the same `disabled` to controls of your own",
       "A collapsed composer and a closed info bar are `inert`, so hidden controls are not reachable by Tab",
       "Remove buttons of context chips, queued messages and pasted text have their own labels in `labels`; the focus ring of Send is round like the button",
     ],
@@ -472,6 +475,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "InputBar",
+      description:
+        "Default change: inside a disabled InputBar the kit controls in `leftActions` and `rightActions` – ModeSelector, ModelPicker, EffortSelector, ContextUsage and MicButton – now turn off too, in both looks; before they stayed usable. Pass `disabled={false}` to keep one on. An enabled InputBar changes nothing",
+    },
     {
       name: "InputBar",
       description:

@@ -14,6 +14,7 @@ import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
 import { IconBrain, IconCheck, IconChevronDown } from '@tabler/icons-react';
 import { DEFAULT_EFFORT_LEVELS, findEffortLevel } from '../effort';
 import type { EffortLevel, EffortLevelValue } from '../types';
+import { useInputToolbarDisabled } from '../../input/input-toolbar-disabled';
 import { cx } from '../../utils/cx';
 import classes from './EffortSelector.module.css';
 
@@ -47,7 +48,7 @@ export interface EffortSelectorProps {
   variant?: 'default' | 'inline';
   /** Component width in px from which the levels are a segmented control instead of a select, `380` by default. Levels whose labels do not fit the width stay a select */
   breakpoint?: number;
-  /** Disables the control */
+  /** Disables the levels, the switch and the inline button. Inside a disabled `InputBar` it is on by default; pass `false` to keep the selector working there */
   disabled?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<EffortSelectorLabels>;
@@ -83,11 +84,12 @@ export const EffortSelector = memo(function EffortSelector({
   onThinkingChange,
   variant = 'default',
   breakpoint = 380,
-  disabled = false,
+  disabled: disabledProp,
   labels: labelsProp,
   className,
   style,
 }: EffortSelectorProps) {
+  const disabled = useInputToolbarDisabled(disabledProp);
   const labels = { ...DEFAULT_EFFORT_SELECTOR_LABELS, ...labelsProp };
   const { ref, width } = useElementSize();
   const labelId = useId();

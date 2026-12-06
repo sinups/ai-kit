@@ -51,6 +51,7 @@ import { PromptHistorySearch, type PromptHistorySearchLabels } from './PromptHis
 import { SendButton } from './SendButton';
 import { SuggestionItem, Suggestions } from './Suggestions';
 import { CompletionItem, CompletionSource, useCompletionItems } from './use-completion-items';
+import { InputToolbarDisabledContext } from './input-toolbar-disabled';
 import classes from './InputBar.module.css';
 
 const DEFAULT_PLACEHOLDER = 'Send a message...';
@@ -169,7 +170,11 @@ export interface InputBarProps {
   value?: string;
   /** Called with the new text on every change, and with `''` after a send; required with `value` */
   onChange?: (value: string) => void;
-  /** Turns off the field, the attach button and Send; Stop stays available while the agent answers */
+  /**
+   * Turns off the field, the attach button and Send; Stop stays available while the agent answers.
+   * Kit controls in `leftActions` and `rightActions` (ModeSelector, ModelPicker, EffortSelector,
+   * ContextUsage, MicButton) turn off with it unless they get `disabled={false}`
+   */
   disabled?: boolean;
   /** Focuses the field on mount */
   autoFocus?: boolean;
@@ -1167,41 +1172,43 @@ export const InputBar = memo(function InputBar({
                       )}
                     </div>
                   )}
-                  <div className={classes.toolbarGrid}>
-                    <div className={classes.toolbarClip} inert={collapsed || undefined}>
-                      <div className={classes.toolbar}>
-                        <div className={cx(classes.toolbarGroup, classes.toolbarLeft)}>
-                          {onAttach && (
-                            <AttachmentButton
-                              onClick={onAttach}
-                              labels={labels.attach}
-                              disabled={disabled}
-                            />
-                          )}
-                          {leftActions}
-                        </div>
-                        <div className={classes.toolbarGroup}>
-                          {rightActions}
-                          {!collapsible && (
-                            <UnstyledButton
-                              className={classes.sendWrap}
-                              aria-disabled={sendInactive || undefined}
-                              aria-label={sendLabel}
-                              onClick={() => {
-                                if (isStreaming) {
-                                  onStop();
-                                } else if (hasInput) {
-                                  handleSubmit();
-                                }
-                              }}
-                            >
-                              <SendButton state={sendState} />
-                            </UnstyledButton>
-                          )}
+                  <InputToolbarDisabledContext.Provider value={Boolean(disabled)}>
+                    <div className={classes.toolbarGrid}>
+                      <div className={classes.toolbarClip} inert={collapsed || undefined}>
+                        <div className={classes.toolbar}>
+                          <div className={cx(classes.toolbarGroup, classes.toolbarLeft)}>
+                            {onAttach && (
+                              <AttachmentButton
+                                onClick={onAttach}
+                                labels={labels.attach}
+                                disabled={disabled}
+                              />
+                            )}
+                            {leftActions}
+                          </div>
+                          <div className={classes.toolbarGroup}>
+                            {rightActions}
+                            {!collapsible && (
+                              <UnstyledButton
+                                className={classes.sendWrap}
+                                aria-disabled={sendInactive || undefined}
+                                aria-label={sendLabel}
+                                onClick={() => {
+                                  if (isStreaming) {
+                                    onStop();
+                                  } else if (hasInput) {
+                                    handleSubmit();
+                                  }
+                                }}
+                              >
+                                <SendButton state={sendState} />
+                              </UnstyledButton>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </InputToolbarDisabledContext.Provider>
                 </div>
               </div>
             </Combobox.DropdownTarget>

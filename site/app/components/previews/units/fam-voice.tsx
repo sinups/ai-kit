@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Button, Group, Paper, Stack, Text } from '@mantine/core';
+import { Button, Group, Stack, Text } from '@mantine/core';
 import { InputBar, MicButton, SpeakingIndicator, VoiceLevel, type MicState } from '@sinups/ai-kit';
 import { noop } from '@/app/components/previews/frames';
 
@@ -150,20 +150,18 @@ function SpeakingPreview() {
   const levels = useWobble(speaking, 3);
   return (
     <Stack gap="sm" p="md" align="center">
-      <Paper withBorder radius="md" px="sm" py="xs" miw={200}>
-        <Group gap="xs" wrap="nowrap">
-          <SpeakingIndicator
-            speaking={speaking}
-            levels={levels}
-            onStop={() => setSpeaking(false)}
-          />
-          {!speaking && (
-            <Text size="sm" c="dimmed">
-              Stopped
-            </Text>
-          )}
-        </Group>
-      </Paper>
+      <Group gap="xs" wrap="nowrap">
+        <SpeakingIndicator
+          speaking={speaking}
+          levels={levels}
+          onStop={() => setSpeaking(false)}
+        />
+        {!speaking && (
+          <Text size="sm" c="dimmed">
+            Stopped
+          </Text>
+        )}
+      </Group>
       <Button size="compact-xs" variant="default" onClick={() => setSpeaking((value) => !value)}>
         {speaking ? 'End speech' : 'Speak again'}
       </Button>
