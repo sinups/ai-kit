@@ -250,7 +250,7 @@ export const heights: UnitHeights = {
   markdown: '520px',
   'Markdown/release': '420px',
   'Markdown/streaming': '440px',
-  'Markdown/table': '300px',
+  'Markdown/table': 'clamp(300px, calc(390px - 15vw), 340px)',
   'Markdown/typography': '640px',
   'Markdown/narrow': '520px',
   'Markdown/responsive-tables': '460px',

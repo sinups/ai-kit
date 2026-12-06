@@ -49,6 +49,9 @@ const LONG_COMMANDS: PaletteCommand[] = [
 ];
 
 const INLINE_FULL_SCREEN = { "--modal-content-height": "100%" } as CSSProperties;
+const INLINE_FRAMED = { "--modal-content-max-height": "100%" } as CSSProperties;
+const INLINE_Y_OFFSET = 16;
+const SEARCH_AND_LIST_PADDING = 68;
 
 const inlineModal = {
   withinPortal: false,
@@ -59,7 +62,7 @@ const inlineModal = {
   closeOnClickOutside: false,
   closeOnEscape: false,
   transitionProps: { duration: 0 },
-  yOffset: 16,
+  yOffset: INLINE_Y_OFFSET,
   xOffset: 16,
   zIndex: 1,
 };
@@ -124,12 +127,12 @@ function InlinePalette({
           onClose={noop}
           commands={commands}
           recentIds={recentIds}
-          maxHeight={maxHeight}
+          maxHeight={maxHeight ?? height - 2 * INLINE_Y_OFFSET - SEARCH_AND_LIST_PADDING}
           onSelect={(command) => setLast(command.label)}
           modalProps={{
             ...inlineModal,
             fullScreen: filled,
-            styles: filled ? { content: INLINE_FULL_SCREEN } : undefined,
+            styles: { content: filled ? INLINE_FULL_SCREEN : INLINE_FRAMED },
           }}
         />
       </div>
@@ -178,19 +181,19 @@ function HotkeyPalette() {
 export function renderCommandPalettePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "CommandPalette":
-      return <InlinePalette height={500} recentIds={["theme", "new-chat"]} />;
+      return <InlinePalette height={450} recentIds={["theme", "new-chat"]} />;
     case "CommandPalette/basic":
       return <HotkeyPalette />;
     case "CommandPalette/recent":
-      return <InlinePalette height={500} recentIds={["mcp", "new-chat"]} />;
+      return <InlinePalette height={450} recentIds={["mcp", "new-chat"]} />;
     case "CommandPalette/query":
-      return <InlinePalette height={340} query="set" />;
+      return <InlinePalette height={320} query="set" />;
     case "CommandPalette/empty":
-      return <InlinePalette height={200} query="deploy to staging" />;
+      return <InlinePalette height={160} query="deploy to staging" />;
     case "CommandPalette/long":
-      return <InlinePalette height={420} commands={LONG_COMMANDS} maxHeight={320} />;
+      return <InlinePalette height={410} commands={LONG_COMMANDS} maxHeight={320} />;
     case "CommandPalette/narrow":
-      return <InlinePalette height={560} narrow fullScreen recentIds={["theme"]} />;
+      return <InlinePalette height={510} narrow fullScreen recentIds={["theme"]} />;
     default:
       return undefined;
   }

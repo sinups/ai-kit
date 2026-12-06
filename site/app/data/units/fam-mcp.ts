@@ -253,6 +253,12 @@ export const guides: UnitGuides = {
       "The \"N selected\" count is a polite live region",
       "The description warns that project servers can run commands on the machine",
     ],
+    notesForAi: [
+      "Renders nothing when `servers` is empty – mount it unconditionally and drop servers from the list once the decision is saved",
+      "`onApprove` receives the selected servers; `onReject` receives every listed server",
+      "All servers start selected unless `defaultSelectedIds` says otherwise",
+      "`labels.title` is a `{count}` template or a function of the count – use the function for plural forms; the English default says \"1 new MCP server\" for one",
+    ],
     responsive: [
       "Fills its container; each row shows the command or URL and the source file on two lines",
       "In Modern the footer is at least 44 px tall, with the count on the left and the buttons on the right",
@@ -303,7 +309,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpDiscoveredServers",
       description:
-        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button that keeps its surface while disabled or loading. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target",
+        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button that keeps its surface while disabled or loading. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target. In both looks the default title reads \"Found 1 new MCP server\" for a single server, and `labels.title` also accepts a function of the count for plural forms",
     },
     {
       name: "McpConfigWarnings",
@@ -339,7 +345,13 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "McpSettingsPanel/states": "460px",
+  "McpSettingsPanel/states": "calc(460px + clamp(0px, calc((768px - 100vw) * 1000), 380px))",
+  "mcp-discovered-servers": "480px",
+  "McpDiscoveredServers/wide": "480px",
+  "McpDiscoveredServers/narrow": "480px",
+  "McpDiscoveredServers/error": "480px",
+  "mcp-tool-detail": "680px",
+  "McpToolDetail/wide": "680px",
   "mcp-server-detail": "520px",
   "McpServerDetail/card": "520px",
   "McpServerDetail/loading": "380px",

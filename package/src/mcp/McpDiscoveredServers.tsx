@@ -22,8 +22,8 @@ import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
 
 export type McpDiscoveredServersLabels = {
-  /** `{count}` is replaced with the number of servers */
-  title: string;
+  /** `{count}` is replaced with the number of servers; a function gets the count, for plural forms */
+  title: string | ((count: number) => string);
   description: string;
   selectAll: string;
   approve: string;
@@ -36,7 +36,10 @@ export type McpDiscoveredServersLabels = {
 };
 
 export const DEFAULT_MCP_DISCOVERED_SERVERS_LABELS: McpDiscoveredServersLabels = {
-  title: 'Found {count} new MCP servers in this project',
+  title: (count) =>
+    count === 1
+      ? 'Found 1 new MCP server in this project'
+      : `Found ${count} new MCP servers in this project`,
   description: 'Project servers can run commands on your machine. Approve only the ones you trust.',
   selectAll: 'Select all',
   approve: 'Approve selected',
@@ -87,6 +90,10 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
   const selectedServers = servers.filter((server) => !deselected.has(server.id));
   const selectedIds = selectedServers.map((server) => server.id);
   const pending = action.isPending('approve') || action.isPending('reject');
+  const title =
+    typeof labels.title === 'function'
+      ? labels.title(servers.length)
+      : fillTemplate(labels.title, { count: servers.length });
 
   if (servers.length === 0) {
     return null;
@@ -109,7 +116,7 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
       <Stack gap="sm" className={classes.body}>
         <Stack gap={2} className={classes.head}>
           <Text size="sm" fw={500} className={classes.title}>
-            {fillTemplate(labels.title, { count: servers.length })}
+            {title}
           </Text>
           <Text size="xs" c="dimmed">
             {labels.description}
@@ -146,11 +153,7 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
             px="sm"
           />
 
-          <Stack
-            gap={4}
-            role="group"
-            aria-label={fillTemplate(labels.title, { count: servers.length })}
-          >
+          <Stack gap={4} role="group" aria-label={title}>
             {servers.map((server) => (
               <Group key={server.id} gap={0} wrap="nowrap" align="center">
                 <Box component="label" px="sm" className={classes.check}>

@@ -134,6 +134,7 @@ const ToolGroupSection = memo(function ToolGroupSection({
           variant="subtle"
           color="gray"
           size="sm"
+          className={classes.groupToggle}
           aria-label={expanded ? labels.collapseGroup : labels.expandGroup}
           aria-expanded={expanded}
           onClick={onToggleExpanded}

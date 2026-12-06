@@ -265,7 +265,7 @@ export function Example({ catalog }: { catalog: ToolCatalogItem[] }) {
         type: "usage",
         title: "Usage",
         content:
-          "Pick the tools an agent may call. Switch between All tools and Selected; in Selected mode tools are searchable, grouped by `group` (built-in, each MCP server) with collapsible headers, and marked read-only or destructive. A counter shows how many tools are selected. Shows an empty state when the catalog is empty.",
+          "Pick the tools an agent may call. `value` is `\"all\"` or an array of tool names (`AgentToolSelection`) and `onChange` returns the next value in the same shape, so the selector is always controlled. Switch between All tools and Selected; tools are searchable, grouped by `group` (built-in, each MCP server) under collapsible headers with a select-all checkbox and a count, and marked read-only or destructive. In All tools mode the list stays visible with every box checked and disabled. A counter shows how many tools are selected. A catalog item is a `ToolCatalogItem`: `name` (unique, stored in `value`), `group`, and optional `title` (shown instead of the name), `description`, `readOnly` and `destructive`. `label`, `description` and `error` work as on any Mantine input; `disabled` turns off every control; `defaultCollapsedGroups` closes groups on the first render; `labels` (`ToolSelectorLabels`, defaults in `DEFAULT_TOOL_SELECTOR_LABELS`) holds every text, the counter as `{selected} of {total} selected`. Shows an empty state when the catalog is empty and a line when the search matches nothing.",
       },
       {
         type: "example",

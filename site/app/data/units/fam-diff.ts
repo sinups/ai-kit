@@ -249,6 +249,8 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "DiffReview/states": "460px",
   "DiffReview/panel": "620px",
+  "diff-file-view": "clamp(1010px, calc(2750px - 268vw), 1780px)",
+  "DiffFileView/wide": "clamp(1010px, calc(2750px - 268vw), 1780px)",
   "DiffFileView/stubs": "clamp(720px, calc(860px - 15vw), 800px)",
   "DiffFileView/hidden": "clamp(560px, calc(660px - 10vw), 620px)",
 };

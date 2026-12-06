@@ -387,6 +387,7 @@ export const HooksPanel = memo(function HooksPanel({
                         variant="subtle"
                         leftSection={<IconPlus size={12} />}
                         onClick={() => openWizard({ event: eventName })}
+                        aria-label={`${labels.addHook}: ${event.label}`}
                         className={classes.eventAdd}
                       >
                         {labels.addHook}

@@ -91,6 +91,34 @@ describe('mcp/McpDiscoveredServers', () => {
     expect(await screen.findByText('.mcp.json is read-only')).toBeInTheDocument();
   });
 
+  it('words the title for one server and accepts a template or a function', () => {
+    const { rerender } = render(
+      <McpDiscoveredServers servers={DISCOVERED_SERVERS.slice(0, 1)} onApprove={jest.fn()} />
+    );
+    expect(screen.getByText('Found 1 new MCP server in this project')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Found 1 new MCP server in this project' })
+    ).toBeInTheDocument();
+
+    rerender(
+      <McpDiscoveredServers
+        servers={DISCOVERED_SERVERS}
+        onApprove={jest.fn()}
+        labels={{ title: '{count} servers to review' }}
+      />
+    );
+    expect(screen.getByText('3 servers to review')).toBeInTheDocument();
+
+    rerender(
+      <McpDiscoveredServers
+        servers={DISCOVERED_SERVERS}
+        onApprove={jest.fn()}
+        labels={{ title: (count) => `Neue Server: ${count}` }}
+      />
+    );
+    expect(screen.getByRole('group', { name: 'Neue Server: 3' })).toBeInTheDocument();
+  });
+
   it('renders nothing without servers', () => {
     const { container } = render(<McpDiscoveredServers servers={[]} onApprove={jest.fn()} />);
     expect(container.querySelector('.mantine-Paper-root')).toBeNull();

@@ -295,8 +295,12 @@
   white-space: nowrap;
 }
 
-.countBadge {
+.count .countBadge {
   flex: none;
+  min-width: var(--ae-suggestion-diff-count-size, var(--badge-height));
+  height: var(--ae-suggestion-diff-count-size, var(--badge-height));
+  font-size: var(--ae-suggestion-diff-count-font-size, var(--badge-fz));
+  line-height: calc(var(--ae-suggestion-diff-count-size, var(--badge-height)) - rem(2px));
   font-variant-numeric: tabular-nums;
 }
 
@@ -325,7 +329,7 @@
   display: flex;
   gap: var(--ae-space-3xs);
 
-  @container suggestion-diff (max-width: 359px) {
+  @container suggestion-diff (max-width: 299px) {
     display: none;
   }
 }
@@ -389,6 +393,8 @@
   --ae-suggestion-diff-footer-min-height: rem(44px);
   --ae-suggestion-diff-footer-padding: rem(8px) rem(8px) rem(8px) rem(16px);
   --ae-suggestion-diff-count-gap: rem(8px);
+  --ae-suggestion-diff-count-size: rem(20px);
+  --ae-suggestion-diff-count-font-size: var(--ae-font-size-xs);
 
   @mixin dark {
     --ae-suggestion-diff-removed-bg: alpha(var(--ae-diff-removed-line), 0.14);

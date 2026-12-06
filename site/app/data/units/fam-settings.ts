@@ -13,6 +13,33 @@ function withExample(
   return doc ? [{ ...doc, blocks: [...(doc.blocks ?? []), ...examples] }] : [];
 }
 
+const MEMORY_STATES_CODE = `<>
+  <MemoryPanel files={[]} loading style={{ height: 300 }} />
+  <MemoryPanel
+    files={[]}
+    error="Could not read ~/.agent/AGENTS.md: permission denied"
+    onRetry={reload}
+    onCreate={createFile}
+    style={{ height: 300 }}
+  />
+  <MemoryPanel files={[]} onCreate={createFile} style={{ height: 300 }} />
+</>`;
+
+function withMemoryStatesCode(base: ComponentDoc[]): ComponentDoc[] {
+  return base.map((doc) =>
+    doc.name === 'MemoryPanel'
+      ? {
+          ...doc,
+          blocks: doc.blocks?.map((block) =>
+            block.type === 'example' && block.previewId === 'MemoryPanel/states'
+              ? { ...block, code: MEMORY_STATES_CODE }
+              : block
+          ),
+        }
+      : doc
+  );
+}
+
 export const docs: UnitDocs = [
   ...withExample(
     HELP_COMPONENT_DOCS,
@@ -33,7 +60,7 @@ export const docs: UnitDocs = [
 />`,
     }
   ),
-  ...withExample(CONFIG_EXTRA_COMPONENT_DOCS, 'MemoryPanel', {
+  ...withExample(withMemoryStatesCode(CONFIG_EXTRA_COMPONENT_DOCS), 'MemoryPanel', {
     type: 'example',
     title: 'Memory card: a switch, scope tabs and a count',
     previewId: 'MemoryPanel/card',
@@ -316,6 +343,7 @@ export const heights: UnitHeights = {
   'CommandsHelp/empty': '260px',
   'memory-panel': '700px',
   'MemoryPanel/card': '700px',
+  'MemoryPanel/states': 'calc(350px + clamp(0px, calc((768px - 100vw) * 1000), 630px))',
   'MemoryFileDetail/states': '620px',
   'MemoryFileDetail/empty': 'max(290px, calc(490px - 40vw))',
   'StatusPanel/states': '460px',

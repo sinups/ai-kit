@@ -189,6 +189,7 @@ export const guides: UnitGuides = {
       "The command and prompt icons carry `aria-label`s, and a disabled hook shows its switch off; Default also dims the row, Modern keeps its text at full contrast",
       "The loading placeholder is a `role=\"status\"` `aria-busy` container named by `labels.loading`; a failed action shows an `Alert` whose close button is named by `labels.dismiss`",
       "The count next to the heading is hidden from screen readers because every event header already says how many hooks it has",
+      "The Add hook button inside an event is named with that event, such as \"Add hook: Before tool use\"; the one next to the heading keeps the plain label",
     ],
     notesForAi: [
       "`hooks` is a flat array of `HookConfig` (`id`, `event`, `type`, `command` or `prompt`, `scope`, optional `matcher`, `timeout`, `enabled`)",
@@ -235,7 +236,7 @@ export const changelog: UnitChangelog = {
     {
       name: "HooksPanel",
       description:
-        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a zero count without a chip at the muted text color, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. Loading rows in Modern match `PermissionRulesPanel`. In both looks the close button of the action error now dismisses it and the loading placeholder is a status named by the new label `loading`. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`, `loading`",
+        "Modern look on the affectUI memory panel: a 15px heading with the number of hooks, a zero count without a chip at the muted text color, matchers as plain monospace text, quiet Add hook buttons inside events, a left-aligned empty event line and a summary line under the events. Loading rows in Modern match `PermissionRulesPanel`. In both looks the close button of the action error now dismisses it and the loading placeholder is a status named by the new label `loading`. New labels `summaryHook`, `summaryHooks`, `summaryDisabled`, `loading`. In both looks the Add hook button inside an event is named with that event for screen readers (\"Add hook: Before tool use\")",
     },
     {
       name: "AddPermissionRuleWizard",
@@ -270,6 +271,7 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "PermissionRulesPanel/states": "540px",
   "HooksPanel/states": "540px",
+  "hooks-panel": "clamp(930px, calc(1090px - 13vw), 1045px)",
   "HooksPanel/wide": "1040px",
   "HooksPanel/narrow": "1160px",
   "PermissionModeSelector/bypass": "320px",

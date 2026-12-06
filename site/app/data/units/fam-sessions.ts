@@ -338,6 +338,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
+  'SessionList/states': 'calc(380px + clamp(0px, calc((768px - 100vw) * 1000), 288px))',
   'SessionList/on-demand': '620px',
   'session-preview': '700px',
   'SessionPreview/basic': '700px',

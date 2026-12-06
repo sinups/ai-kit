@@ -120,7 +120,7 @@ Show token and cost usage for a day, week or month: period totals, usage split b
 #### Long names, seven models, thirty days, another locale
 
 ```tsx
-<div style={{ width: 360 }}>
+<ScrollArea w={360} h={660}>
   <UsagePanel
     period={period}
     onPeriodChange={setPeriod}
@@ -132,7 +132,7 @@ Show token and cost usage for a day, week or month: period totals, usage split b
     daily={thirtyDays}
     labels={{ title: "Verbrauch", periods: { day: "Tag", week: "Woche", month: "Monat" }, otherModels: "Weitere" }}
   />
-</div>
+</ScrollArea>
 ```
 
 #### Inside another card

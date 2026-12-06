@@ -301,5 +301,5 @@ export const heights: UnitHeights = {
   "McpServerList/long": "360px",
   "McpServerList/read-only": "360px",
   "McpServerList/no-results": "260px",
-  "McpServerList/states": "380px",
+  "McpServerList/states": "calc(380px + clamp(0px, calc((768px - 100vw) * 1000), 164px))",
 };

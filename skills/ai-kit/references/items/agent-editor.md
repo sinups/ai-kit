@@ -111,3 +111,5 @@ Edit or create a subagent in one form: identity (display name, name, when to use
 - Pass `existingNames` so the slug is checked for uniqueness; the name is locked for existing agents unless `allowRename`
 - Use `onDirtyChange` to guard your own navigation; Cancel already asks before discarding
 - Skills appear only when `skills` is non-empty or the draft already has some
+- The editor reads `agent` and `initialDraft` once, when it mounts: when the host switches to another agent, render it with `key={agent.id}` (as `AgentsSettingsPanel` does), otherwise the form keeps the previous agent
+- The full form is tall – identity, instructions, tools, model and appearance; in a fixed-height pane or a drawer put it in a `ScrollArea`, as the docs examples do

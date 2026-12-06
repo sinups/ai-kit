@@ -78,6 +78,33 @@ describe('agents/ToolSelector', () => {
     expect(screen.getByText('No tools match the search')).toBeInTheDocument();
   });
 
+  it('selects only the matching tools of a group while searching', async () => {
+    const onChange = jest.fn();
+    render(<Harness initial={[]} onChange={onChange} />);
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search tools' }), 'SELECT query');
+    expect(screen.getByText('0/1')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'MCP: postgres' }));
+    expect(onChange).toHaveBeenLastCalledWith(['mcp__postgres__query']);
+    expect(screen.getByText('1 of 16 selected')).toBeInTheDocument();
+  });
+
+  it('expands collapsed groups while searching', async () => {
+    render(
+      <ToolSelector
+        catalog={TOOL_CATALOG}
+        value={[]}
+        onChange={jest.fn()}
+        defaultCollapsedGroups={['MCP: postgres']}
+      />
+    );
+    expect(screen.getAllByRole('button', { name: 'Expand group' })).toHaveLength(1);
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Search tools' }), 'postgres');
+    expect(screen.queryByRole('button', { name: 'Expand group' })).not.toBeInTheDocument();
+  });
+
   it('collapses a group', async () => {
     render(<Harness initial={[]} />);
     const toggle = screen.getAllByRole('button', { name: 'Collapse group' })[0];

@@ -32,13 +32,13 @@ export const DEFAULT_MCP_TOOL_DETAIL_LABELS: McpToolDetailLabels = {
 export interface McpToolDetailProps {
   /** Tool definition from `tools/list` */
   tool: McpToolDefinition;
-  /** Name of the server that provides the tool, shown above the tool name */
+  /** Name of the server that provides the tool, shown under the tool name and in the back button */
   serverName?: string;
-  /** Renders a back button above the header */
+  /** Renders a back button above the header, `Back: <serverName>` with `serverName` */
   onBack?: () => void;
   /** Renders a "Try tool" button */
   onTry?: (tool: McpToolDefinition) => void;
-  /** Heading and button overrides */
+  /** Overrides of `DEFAULT_MCP_TOOL_DETAIL_LABELS`: `back`, `input`, `output`, `noInput`, `tryTool` and the `annotations` badge labels */
   labels?: Partial<McpToolDetailLabels>;
   /** Class name added to the root element */
   className?: string;

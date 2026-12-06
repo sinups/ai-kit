@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button } from "@mantine/core";
+import { Button, ScrollArea } from "@mantine/core";
 import {
   UsagePanel,
   type DailyUsage,
@@ -163,33 +163,37 @@ function LongPreview() {
     { id: "weekly", label: "Wochenlimit", used: 6_200_000, limit: 10_000_000, resetsAt: hoursFromNow(80) },
   ]);
   return (
-    <Column narrow>
-      <UsagePanel
-        period={period}
-        onPeriodChange={setPeriod}
-        locale="de-DE"
-        currency="EUR"
-        summary={{ tokens: 24_800_000, cost: 1_284.4, requests: 5_120 }}
-        limits={limits}
-        models={MANY_MODELS}
-        daily={daily}
-        labels={{
-          title: "Verbrauch",
-          periods: { day: "Tag", week: "Woche", month: "Monat" },
-          periodLabel: "Zeitraum",
-          cost: "Kosten",
-          requests: "Anfragen",
-          limits: "Limits",
-          byModel: "Nach Modell",
-          byDay: "Nach Tag",
-          model: "Modell",
-          otherModels: "Weitere",
-          resetsIn: (duration) => `Neu in ${duration}`,
-          average: (tokens) => `Ø ${tokens} / Tag`,
-          share: (percent) => `${percent} der Tokens`,
-        }}
-      />
-    </Column>
+    <NarrowFrame height={660} className={MODERN_STAGE}>
+      <ScrollArea h="100%" type="auto" viewportProps={{ tabIndex: 0, "aria-label": "Verbrauch" }}>
+        <div className="p-4">
+          <UsagePanel
+            period={period}
+            onPeriodChange={setPeriod}
+            locale="de-DE"
+            currency="EUR"
+            summary={{ tokens: 24_800_000, cost: 1_284.4, requests: 5_120 }}
+            limits={limits}
+            models={MANY_MODELS}
+            daily={daily}
+            labels={{
+              title: "Verbrauch",
+              periods: { day: "Tag", week: "Woche", month: "Monat" },
+              periodLabel: "Zeitraum",
+              cost: "Kosten",
+              requests: "Anfragen",
+              limits: "Limits",
+              byModel: "Nach Modell",
+              byDay: "Nach Tag",
+              model: "Modell",
+              otherModels: "Weitere",
+              resetsIn: (duration) => `Neu in ${duration}`,
+              average: (tokens) => `Ø ${tokens} / Tag`,
+              share: (percent) => `${percent} der Tokens`,
+            }}
+          />
+        </div>
+      </ScrollArea>
+    </NarrowFrame>
   );
 }
 

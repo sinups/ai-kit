@@ -105,6 +105,7 @@ Ask the user to approve MCP servers that a project configuration adds, before an
 
 ### Notes for AI
 
-- Renders nothing when `servers` is empty – mount it unconditionally
+- Renders nothing when `servers` is empty – mount it unconditionally and drop servers from the list once the decision is saved
 - `onApprove` receives the selected servers; `onReject` receives every listed server
 - All servers start selected unless `defaultSelectedIds` says otherwise
+- `labels.title` is a `{count}` template or a function of the count – use the function for plural forms; the English default says "1 new MCP server" for one

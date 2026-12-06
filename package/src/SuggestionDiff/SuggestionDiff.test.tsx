@@ -183,6 +183,121 @@ describe('SuggestionDiff', () => {
     expect(screen.getByRole('button', { name: 'Accept all' })).toBeDisabled();
   });
 
+  it('moves between suggestions with the left and right arrows', () => {
+    render(<SuggestionDiff segments={SEGMENTS} />);
+    focus(pending()[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(pending()[1]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(pending()[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(pending()[1]);
+    expect(pending()).toHaveLength(2);
+  });
+
+  it('accepts with Enter', () => {
+    const onAccept = jest.fn();
+    render(<SuggestionDiff segments={SEGMENTS} onAccept={onAccept} />);
+    focus(pending()[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
+    expect(onAccept).toHaveBeenCalledWith(SEGMENTS[1], 0);
+  });
+
+  it('keeps defaultDecisions when there is nothing to undo', () => {
+    render(
+      <SuggestionDiff
+        segments={SEGMENTS}
+        defaultDecisions={{ live: 'accepted', fast: 'rejected' }}
+      />
+    );
+    expect(screen.getByText('All changes reviewed')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+    expect(pending()).toHaveLength(0);
+  });
+
+  it('undoes back to defaultDecisions, not to nothing', async () => {
+    render(<SuggestionDiff segments={SEGMENTS} defaultDecisions={{ live: 'accepted' }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Accept all' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(pending()).toHaveLength(1);
+    expect(pending()[0]).toHaveAttribute('data-suggestion-id', 'fast');
+  });
+
+  it('drops the undo history when the host changes controlled decisions', async () => {
+    function Host() {
+      const [decisions, setDecisions] = useState<SuggestionDecisions>({});
+      return (
+        <>
+          <SuggestionDiff
+            segments={SEGMENTS}
+            decisions={decisions}
+            onDecisionsChange={setDecisions}
+          />
+          <button
+            type="button"
+            onClick={() => setDecisions({ live: 'rejected', fast: 'rejected' })}
+          >
+            Reset from host
+          </button>
+        </>
+      );
+    }
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: 'Accept all' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reset from host' }));
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the undo history across its own controlled updates', async () => {
+    function Host() {
+      const [decisions, setDecisions] = useState<SuggestionDecisions>({});
+      return (
+        <SuggestionDiff
+          segments={SEGMENTS}
+          decisions={decisions}
+          onDecisionsChange={setDecisions}
+        />
+      );
+    }
+    render(<Host />);
+    focus(pending()[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'y' });
+    fireEvent.keyDown(document.activeElement!, { key: 'n' });
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(pending()).toHaveLength(1);
+    expect(pending()[0]).toHaveAttribute('data-suggestion-id', 'fast');
+  });
+
+  it('keeps the undo history when the host passes equal segments as a new array', async () => {
+    function Host() {
+      const [text, setText] = useState('');
+      return (
+        <>
+          <SuggestionDiff segments={[...SEGMENTS]} onChange={setText} />
+          <output>{text}</output>
+        </>
+      );
+    }
+    render(<Host />);
+    focus(pending()[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'y' });
+    await userEvent.click(screen.getByRole('button', { name: 'Accept all' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(pending()).toHaveLength(1);
+    expect(pending()[0]).toHaveAttribute('data-suggestion-id', 'fast');
+  });
+
+  it('drops the undo history when the suggestions change', async () => {
+    const { rerender } = render(<SuggestionDiff segments={SEGMENTS} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Accept all' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    rerender(
+      <SuggestionDiff segments={['The dashboard is ', { id: 'up', remove: 'down', insert: 'up' }, '.']} />
+    );
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+  });
+
   it('takes labels', () => {
     render(
       <SuggestionDiff

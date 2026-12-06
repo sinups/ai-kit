@@ -1391,6 +1391,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `suggestion-diff-added-color` | color | SuggestionDiff | no |  | Text colour of the new words of a pending suggestion |
 | `suggestion-diff-body-padding` | length | SuggestionDiff | no |  | Padding of the text area of a suggestion diff, around the header and the paragraph |
 | `suggestion-diff-count-gap` | length | SuggestionDiff | no |  | Space between the count chip and the word suggestions in the footer |
+| `suggestion-diff-count-font-size` | length | SuggestionDiff | no |  | Font size of the number in the count chip of a suggestion diff; the Badge xs size when unset |
+| `suggestion-diff-count-size` | length | SuggestionDiff | no |  | Height and minimum width of the count chip of a suggestion diff; the Badge xs height when unset |
 | `suggestion-diff-footer-min-height` | length | SuggestionDiff | no |  | Minimum height of the footer with the count and the actions of a suggestion diff |
 | `suggestion-diff-footer-padding` | length | SuggestionDiff | no |  | Padding of the footer with the count and the actions of a suggestion diff |
 | `suggestion-diff-icon-size` | length | SuggestionDiff | no |  | Size of the sparkle, check, chevron and button icons of a suggestion diff |

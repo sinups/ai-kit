@@ -26,6 +26,7 @@ import {
   getPendingIds,
   getSuggestions,
   isSuggestion,
+  placeOnLines,
   resolveSuggestionText,
   splitEdges,
   stepPending,
@@ -86,12 +87,16 @@ export interface SuggestionDiffProps {
   style?: React.CSSProperties;
 }
 
-type PopoverPlace = { left: number; top: number; below: boolean };
+type PopoverPlace = { left: number; top: number; below: boolean; height?: number };
 
 const POPOVER_GAP = 6;
 const POPOVER_EDGE = 4;
 const ACCEPT_KEYS = new Set(['y', 'Y', 'Enter']);
 const REJECT_KEYS = new Set(['n', 'N', 'Backspace', 'Delete']);
+const STEP_KEYS = new Map<string, 1 | -1>([
+  ['ArrowRight', 1],
+  ['ArrowLeft', -1],
+]);
 
 /** AI suggestions to a piece of prose shown inline: struck and added words accepted or rejected one by one, with keys, a popover and Undo */
 export function SuggestionDiff({
@@ -139,6 +144,7 @@ export function SuggestionDiff({
     onChange: onDecisionsChange,
   });
   const [history, setHistory] = useState<SuggestionDecisions[]>([]);
+  const committedRef = useRef<SuggestionDecisions | undefined>(decisions);
   const [announcement, setAnnouncement] = useState('');
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -189,13 +195,46 @@ export function SuggestionDiff({
     );
     const header = labelRef.current;
     const ceiling = header ? header.offsetTop + header.offsetHeight : 0;
-    const above = first.top - box.top - height - POPOVER_GAP;
-    const below = above < ceiling;
-    const top = below ? last.bottom - box.top + POPOVER_GAP : above;
+    const paragraph = target.parentElement;
+    const lineHeight = paragraph ? parseFloat(getComputedStyle(paragraph).lineHeight) : NaN;
+    let next: PopoverPlace;
+    if (paragraph && lineHeight > 0) {
+      next = {
+        left,
+        ...placeOnLines({
+          origin: paragraph.getBoundingClientRect().top - box.top,
+          lineHeight,
+          firstMiddle: first.top + first.height / 2 - box.top,
+          lastMiddle: last.top + last.height / 2 - box.top,
+          height,
+          ceiling,
+        }),
+      };
+    } else {
+      const above = first.top - box.top - height - POPOVER_GAP;
+      const below = above < ceiling;
+      const top = below ? last.bottom - box.top + POPOVER_GAP : above;
+      next = { left, top, below };
+    }
     setFollow(placeRef.current !== null && !reduceMotion);
-    placeRef.current = { left, top, below };
+    placeRef.current = next;
     setPlace(placeRef.current);
   }, [activeId, current, bodyWidth, reduceMotion]);
+
+  const suggestionsKey = suggestions
+    .map((item) => `${item.id}\u0000${item.remove ?? ''}\u0000${item.insert ?? ''}`)
+    .join('\u0001');
+
+  useEffect(() => {
+    setHistory([]);
+  }, [suggestionsKey]);
+
+  useEffect(() => {
+    if (decisions !== undefined && decisions !== committedRef.current) {
+      setHistory([]);
+    }
+    committedRef.current = decisions;
+  }, [decisions]);
 
   useEffect(() => {
     const target = focusAfter.current;
@@ -214,6 +253,7 @@ export function SuggestionDiff({
 
   const commit = (next: SuggestionDecisions) => {
     setHistory((stack) => [...stack, current]);
+    committedRef.current = next;
     setDecisions(next);
     const text = textOf(next);
     onChange?.(text);
@@ -273,13 +313,14 @@ export function SuggestionDiff({
   };
 
   const undo = () => {
-    if (!interactive) {
+    if (!interactive || history.length === 0) {
       return;
     }
-    const previous = history.length > 0 ? history[history.length - 1] : {};
+    const previous = history[history.length - 1];
     setHistory((stack) => stack.slice(0, -1));
     const restored = suggestions.find((item) => current[item.id] && !previous[item.id]);
     focusAfter.current = restored?.id ?? null;
+    committedRef.current = previous;
     setDecisions(previous);
     onChange?.(textOf(previous));
     onUndo?.();
@@ -288,8 +329,8 @@ export function SuggestionDiff({
     );
   };
 
-  const step = (direction: 1 | -1) => {
-    const nextId = stepPending(suggestions, current, activeId, direction);
+  const step = (direction: 1 | -1, fromId: string | null = activeId) => {
+    const nextId = stepPending(suggestions, current, fromId, direction);
     if (!nextId) {
       return;
     }
@@ -310,12 +351,16 @@ export function SuggestionDiff({
     if (event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }
+    const direction = STEP_KEYS.get(event.key);
     if (ACCEPT_KEYS.has(event.key)) {
       event.preventDefault();
       decide(id, 'accepted');
     } else if (REJECT_KEYS.has(event.key)) {
       event.preventDefault();
       decide(id, 'rejected');
+    } else if (direction) {
+      event.preventDefault();
+      step(direction, id);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       setHoverId(null);
@@ -379,7 +424,7 @@ export function SuggestionDiff({
         role={actionable ? 'button' : undefined}
         tabIndex={actionable ? 0 : undefined}
         aria-label={name}
-        aria-keyshortcuts={actionable ? 'Y N Enter Backspace' : undefined}
+        aria-keyshortcuts={actionable ? 'Y N Enter Backspace ArrowLeft ArrowRight' : undefined}
         onFocus={actionable ? () => setFocusId(suggestion.id) : undefined}
         onBlur={
           actionable ? () => setFocusId((id) => (id === suggestion.id ? null : id)) : undefined
@@ -441,7 +486,9 @@ export function SuggestionDiff({
       data-below={place?.below || undefined}
       data-follow={follow || undefined}
       inert={!activeId || undefined}
-      style={place ? { translate: `${place.left}px ${place.top}px` } : undefined}
+      style={
+        place ? { translate: `${place.left}px ${place.top}px`, minHeight: place.height } : undefined
+      }
     >
       <Button
         size="sm"
@@ -556,7 +603,7 @@ export function SuggestionDiff({
                 <IconCheck className={classes.ok} aria-hidden />
                 {labels.reviewed}
               </span>
-              {withUndo && (
+              {withUndo && history.length > 0 && (
                 <Button
                   ref={undoRef}
                   variant="default"
@@ -596,10 +643,8 @@ export function SuggestionDiff({
             {labels.title}
             {instruction !== undefined && instruction !== null && instruction !== '' && (
               <>
-                <span className={classes.dot} aria-hidden>
-                  {' · '}
-                </span>
-                <span className={classes.instruction}>{instruction}</span>
+                <span aria-hidden>{' · '}</span>
+                {instruction}
               </>
             )}
           </span>

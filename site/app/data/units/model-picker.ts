@@ -376,10 +376,10 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "model-picker": "580px",
   "ModelPicker/composer": "580px",
-  "ModelPicker/basic": "460px",
-  "ModelPicker/plain": "200px",
+  "ModelPicker/basic": "500px",
+  "ModelPicker/plain": "220px",
   "ModelPicker/in-input-bar": "300px",
-  "ModelPicker/many": "500px",
+  "ModelPicker/many": "540px",
   "ModelPicker/long": "300px",
   "ModelPicker/empty": "180px",
   "ModelPicker/badge": "140px",

@@ -92,3 +92,5 @@ Create or edit a skill: a slug name checked against `existingNames`, description
 - `onSave` receives a normalized `SkillDraft`; Save stays disabled for an existing skill until something changes
 - Pass `existingNames` so duplicate names are caught before saving
 - Use `onDirtyChange` to guard your own navigation; Cancel already asks before discarding
+- The editor reads `skill` and `initialDraft` once, when it mounts: when the host switches to another skill, render it with `key={skill.id}` (as `SkillsSettingsPanel` does), otherwise the form keeps the previous skill
+- The form grows with its content (the instructions area up to 24 rows); in a fixed-height pane put it in a `ScrollArea`

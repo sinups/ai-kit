@@ -32,7 +32,7 @@ export function Example({ catalog }: { catalog: ToolCatalogItem[] }) {
 
 ### Notes
 
-Pick the tools an agent may call. Switch between All tools and Selected; in Selected mode tools are searchable, grouped by `group` (built-in, each MCP server) with collapsible headers, and marked read-only or destructive. A counter shows how many tools are selected. Shows an empty state when the catalog is empty.
+Pick the tools an agent may call. `value` is `"all"` or an array of tool names (`AgentToolSelection`) and `onChange` returns the next value in the same shape, so the selector is always controlled. Switch between All tools and Selected; tools are searchable, grouped by `group` (built-in, each MCP server) under collapsible headers with a select-all checkbox and a count, and marked read-only or destructive. In All tools mode the list stays visible with every box checked and disabled. A counter shows how many tools are selected. A catalog item is a `ToolCatalogItem`: `name` (unique, stored in `value`), `group`, and optional `title` (shown instead of the name), `description`, `readOnly` and `destructive`. `label`, `description` and `error` work as on any Mantine input; `disabled` turns off every control; `defaultCollapsedGroups` closes groups on the first render; `labels` (`ToolSelectorLabels`, defaults in `DEFAULT_TOOL_SELECTOR_LABELS`) holds every text, the counter as `{selected} of {total} selected`. Shows an empty state when the catalog is empty and a line when the search matches nothing.
 
 ### Examples
 
@@ -78,6 +78,7 @@ Pick the tools an agent may call. Switch between All tools and Selected; in Sele
 - The expand button has `aria-expanded` and the label `expandGroup` or `collapseGroup`
 - The "3 of 12 selected" counter is an `aria-live="polite"` region
 - Destructive and read-only tools carry text badges, not only a color
+- On touch screens the expand button is at least 40px
 
 ### Motion
 
@@ -95,3 +96,6 @@ Pick the tools an agent may call. Switch between All tools and Selected; in Sele
 - Switching from All tools back to Selected restores the previous selection, or every tool when there was none
 - A search query opens every group; `defaultCollapsedGroups` only sets the first render
 - `group` on each `ToolCatalogItem` decides the sections, for example `Built-in` or `MCP: git`
+- While a search is typed, a group checkbox and its count cover only the matching tools of that group
+- Give every catalog item a unique `name`: it is the React key and the value stored in the selection; names in `value` that are not in the catalog are kept and not counted
+- There is no inner scroll: in a dialog or a settings panel put the selector inside the scrolling body, for example `ScrollArea`

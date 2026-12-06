@@ -4,6 +4,7 @@ import {
   describeSuggestion,
   getPendingIds,
   getSuggestions,
+  placeOnLines,
   resolveSuggestionText,
   splitEdges,
   stepPending,
@@ -89,5 +90,33 @@ describe('helpers', () => {
     );
     expect(describeSuggestion({ id: 'a', remove: 'very ' }, labels)).toBe('remove “very”');
     expect(describeSuggestion({ id: 'a', insert: 'now' }, labels)).toBe('insert “now”');
+  });
+});
+
+describe('placeOnLines', () => {
+  const base = { origin: 30, lineHeight: 22, height: 40, ceiling: 24 };
+
+  it('covers whole lines above the first line of the suggestion', () => {
+    expect(
+      placeOnLines({ ...base, firstMiddle: 30 + 22 * 3 + 10, lastMiddle: 30 + 22 * 3 + 10 })
+    ).toEqual({
+      top: 30 + 22,
+      below: false,
+      height: 44,
+    });
+  });
+
+  it('goes below the last line when the lines above would cover the header', () => {
+    expect(placeOnLines({ ...base, firstMiddle: 30 + 11, lastMiddle: 30 + 22 + 11 })).toEqual({
+      top: 30 + 44,
+      below: true,
+      height: 44,
+    });
+  });
+
+  it('keeps a height that is already a whole number of lines', () => {
+    expect(placeOnLines({ ...base, height: 44, firstMiddle: 140, lastMiddle: 140 }).height).toBe(
+      44
+    );
   });
 });

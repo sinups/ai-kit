@@ -88,6 +88,19 @@ describe('hooks-config/HooksPanel', () => {
     expect(onSave).toHaveBeenCalledWith({ ...HOOKS_FIXTURE[4], enabled: true }, 'edit');
   });
 
+  it('names each Add hook button of an event by that event and opens the wizard for it', async () => {
+    render(<HooksPanel hooks={HOOKS_FIXTURE} onSave={jest.fn()} />);
+
+    const addButtons = screen.getAllByRole('button', { name: /^Add hook/ });
+    expect(addButtons[0]).toHaveAccessibleName('Add hook');
+    expect(new Set(addButtons.map((button) => button.getAttribute('aria-label'))).size).toBe(
+      addButtons.length
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Add hook: After tool use' }));
+    expect(await screen.findByText('Add hook', { selector: 'h2' })).toBeInTheDocument();
+  });
+
   it('shows empty, loading and error states', async () => {
     const onRetry = jest.fn();
     const { container, rerender } = render(<HooksPanel hooks={[]} onSave={jest.fn()} />);

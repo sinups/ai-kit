@@ -58,10 +58,10 @@ Document one MCP tool from `tools/list`: title and raw name, the server it comes
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | tool (required) | `McpToolDefinition` |  | Tool definition from `tools/list` |
-| serverName | `string` |  | Name of the server that provides the tool, shown above the tool name |
-| onBack | `() => void` |  | Renders a back button above the header |
+| serverName | `string` |  | Name of the server that provides the tool, shown under the tool name and in the back button |
+| onBack | `() => void` |  | Renders a back button above the header, `Back: <serverName>` with `serverName` |
 | onTry | `(tool: McpToolDefinition) => void` |  | Renders a "Try tool" button |
-| labels | `Partial<McpToolDetailLabels>` |  | Heading and button overrides |
+| labels | `Partial<McpToolDetailLabels>` |  | Overrides of `DEFAULT_MCP_TOOL_DETAIL_LABELS`: `back`, `input`, `output`, `noInput`, `tryTool` and the `annotations` badge labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 

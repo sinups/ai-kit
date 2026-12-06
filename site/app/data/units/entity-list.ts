@@ -330,7 +330,7 @@ export const heights: UnitHeights = {
   "EntityList/basic": "420px",
   "EntityList/grouped": "440px",
   "EntityList/filters": "460px",
-  "EntityList/states": "420px",
+  "EntityList/states": "clamp(420px, calc((640px - 100vw) * 1000), 580px)",
   "EntityList/no-results": "240px",
   "EntityList/long": "340px",
   "EntityList/standalone": "260px",

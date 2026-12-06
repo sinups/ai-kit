@@ -29,6 +29,13 @@
   flex-shrink: 0;
 }
 
+.groupToggle {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
 .chevron {
   transition: transform 360ms var(--ae-ease);
 

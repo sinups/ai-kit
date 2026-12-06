@@ -194,5 +194,5 @@ export const heights: UnitHeights = {
   "VoiceSession/interrupted": "clamp(620px, calc(760px - 16.67vw), 700px)",
   "VoiceSession/mic": "clamp(620px, calc(760px - 16.67vw), 700px)",
   "VoiceSession/narrow": "700px",
-  "VoiceSession/states": "clamp(1720px, calc(1960px - 20vw), 1900px)",
+  "VoiceSession/states": "clamp(1740px, calc(1980px - 20vw), 1920px)",
 };

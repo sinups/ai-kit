@@ -688,4 +688,5 @@ export const heights: UnitHeights = {
   'TranscriptSearch/states': 'clamp(300px, calc(420px - 10vw), 340px)',
   'StarterCategories/none': 'clamp(220px, calc(360px - 15vw), 300px)',
   'StarterCategories/basic': '520px',
+  'starter-categories': '520px',
 };

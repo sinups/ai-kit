@@ -232,6 +232,7 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
       "The expand button has `aria-expanded` and the label `expandGroup` or `collapseGroup`",
       "The \"3 of 12 selected\" counter is an `aria-live=\"polite\"` region",
       "Destructive and read-only tools carry text badges, not only a color",
+      "On touch screens the expand button is at least 40px",
     ],
     motion: [
       "Groups unfold with `Collapse`, instant under `prefers-reduced-motion`; the chevron turn is a 150 ms transition",
@@ -246,6 +247,9 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
       "Switching from All tools back to Selected restores the previous selection, or every tool when there was none",
       "A search query opens every group; `defaultCollapsedGroups` only sets the first render",
       "`group` on each `ToolCatalogItem` decides the sections, for example `Built-in` or `MCP: git`",
+      "While a search is typed, a group checkbox and its count cover only the matching tools of that group",
+      "Give every catalog item a unique `name`: it is the React key and the value stored in the selection; names in `value` that are not in the catalog are kept and not counted",
+      "There is no inner scroll: in a dialog or a settings panel put the selector inside the scrolling body, for example `ScrollArea`",
     ],
   },
 

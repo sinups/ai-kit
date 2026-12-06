@@ -121,6 +121,24 @@ export const guides: UnitGuides = {
       { keys: ["Enter"], action: "In Name: submits the form. In Tags: adds the typed tag" },
       { keys: ["←", "→"], action: "On the Write / Preview tabs: switches tabs" },
     ],
+    notesForAi: [
+      "`onSave` receives a normalized `SkillDraft`; Save stays disabled for an existing skill until something changes",
+      "Pass `existingNames` so duplicate names are caught before saving",
+      "Use `onDirtyChange` to guard your own navigation; Cancel already asks before discarding",
+      "The editor reads `skill` and `initialDraft` once, when it mounts: when the host switches to another skill, render it with `key={skill.id}` (as `SkillsSettingsPanel` does), otherwise the form keeps the previous skill",
+      "The form grows with its content (the instructions area up to 24 rows); in a fixed-height pane put it in a `ScrollArea`",
+    ],
+  },
+
+  AgentEditor: {
+    notesForAi: [
+      "`onSave` gets a valid `AgentDraft`; reject the promise to show the message in an alert, the draft stays",
+      "Pass `existingNames` so the slug is checked for uniqueness; the name is locked for existing agents unless `allowRename`",
+      "Use `onDirtyChange` to guard your own navigation; Cancel already asks before discarding",
+      "Skills appear only when `skills` is non-empty or the draft already has some",
+      "The editor reads `agent` and `initialDraft` once, when it mounts: when the host switches to another agent, render it with `key={agent.id}` (as `AgentsSettingsPanel` does), otherwise the form keeps the previous agent",
+      "The full form is tall – identity, instructions, tools, model and appearance; in a fixed-height pane or a drawer put it in a `ScrollArea`, as the docs examples do",
+    ],
   },
 
   SkillDetail: {
@@ -195,4 +213,27 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "SkillsSettingsPanel/uncontrolled": "600px",
   "SkillPicker/disabled": "220px",
+  "tool-selector": "max(clamp(830px, calc((760px - 100vw) * 100), 1060px), clamp(0px, calc(min(100vw - 1023px, 1031px - 100vw) * 1000), 1000px))",
+  "ToolSelector/wide": "max(clamp(830px, calc((760px - 100vw) * 100), 1060px), clamp(0px, calc(min(100vw - 1023px, 1031px - 100vw) * 1000), 1000px))",
+  "ToolSelector/narrow": "clamp(980px, calc(1100px - 30vw), 1010px)",
+  "agent-editor": "680px",
+  "AgentEditor/edit": "680px",
+  "AgentEditor/create": "680px",
+  "AgentEditor/narrow": "680px",
+  "agent-detail": "clamp(660px, calc(980px - 25vw), 900px)",
+  "AgentDetail/basic": "clamp(660px, calc(980px - 25vw), 900px)",
+  "AgentDetail/read-only": "clamp(640px, calc(860px - 25vw), 780px)",
+  "AgentList/states": "clamp(380px, calc((640px - 100vw) * 1000), 670px)",
+  "agent-identity-fields": "clamp(720px, calc(1040px - 26vw), 960px)",
+  "AgentIdentityFields/wide": "clamp(720px, calc(1040px - 26vw), 960px)",
+  "AgentIdentityFields/narrow": "clamp(900px, calc(1000px - 8vw), 960px)",
+  "skill-catalog": "clamp(590px, calc(720px - 15vw), 680px)",
+  "SkillCatalog/list": "clamp(590px, calc(720px - 15vw), 680px)",
+  "SkillCatalog/grid": "clamp(540px, calc(1080px - 55vw), 900px)",
+  "SkillCatalog/states": "clamp(380px, calc((640px - 100vw) * 1000), 790px)",
+  "skill-detail": "clamp(680px, calc(880px - 25vw), 800px)",
+  "SkillDetail/basic": "clamp(680px, calc(880px - 25vw), 800px)",
+  "skill-editor": "clamp(760px, calc(1000px - 25vw), 920px)",
+  "SkillEditor/edit": "clamp(760px, calc(1000px - 25vw), 920px)",
+  "SkillEditor/create": "clamp(760px, calc(880px - 25vw), 800px)",
 };

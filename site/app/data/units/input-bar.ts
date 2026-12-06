@@ -465,7 +465,10 @@ export const heights: UnitHeights = {
   "InputBar/composer": "360px",
   "InputBar/running": "220px",
   "InputBar/long": "280px",
-  "InputBar/upload-error": "260px",
+  "InputBar/upload-error": "280px",
+  "InputBar/question": "440px",
+  "ai-kit-provider": "clamp(450px, calc((768px - 100vw) * 1000), 690px)",
+  "AiKitProvider/settings": "clamp(450px, calc((768px - 100vw) * 1000), 690px)",
   "InputBar/disabled": "220px",
   "InputBar/footer": "240px",
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Group, ScrollArea, Stack, Text } from "@mantine/core";
 import {
   AgentAvatar,
   AgentCreateWizard,
@@ -233,26 +233,34 @@ function AgentDetailPreview({ readOnly = false }: { readOnly?: boolean }) {
   );
 }
 
+const EDITOR_FRAME_HEIGHT = 590;
+
 function AgentEditorPreview({ create = false, narrow = false }: { create?: boolean; narrow?: boolean }) {
   const [saved, setSaved] = useState<AgentDraft | null>(null);
   const editor = (
-    <div className="p-4">
-      <AgentEditor
-        agent={create ? undefined : AGENTS[1]}
-        catalog={CATALOG}
-        models={MODELS}
-        skills={SKILLS}
-        existingNames={AGENTS.map((agent) => agent.name)}
-        onSave={async (draft) => {
-          await wait(500);
-          setSaved(draft);
-        }}
-        onCancel={() => setSaved(null)}
-      />
-      <ResultBlock value={saved} />
-    </div>
+    <ScrollArea h="100%" type="auto" offsetScrollbars="y">
+      <div className="p-4">
+        <AgentEditor
+          agent={create ? undefined : AGENTS[1]}
+          catalog={CATALOG}
+          models={MODELS}
+          skills={SKILLS}
+          existingNames={AGENTS.map((agent) => agent.name)}
+          onSave={async (draft) => {
+            await wait(500);
+            setSaved(draft);
+          }}
+          onCancel={() => setSaved(null)}
+        />
+        <ResultBlock value={saved} />
+      </div>
+    </ScrollArea>
   );
-  return narrow ? <NarrowFrame>{editor}</NarrowFrame> : <WideFrame>{editor}</WideFrame>;
+  return narrow ? (
+    <NarrowFrame height={EDITOR_FRAME_HEIGHT}>{editor}</NarrowFrame>
+  ) : (
+    <WideFrame height={EDITOR_FRAME_HEIGHT}>{editor}</WideFrame>
+  );
 }
 
 function AgentCreateWizardPreview({ generate = false }: { generate?: boolean }) {

@@ -133,6 +133,8 @@ export const guides: UnitGuides = {
       "Give every command a unique `id`; a repeated id in `recentIds` is listed once",
       "`shortcut` is only drawn: register the same keys with `useHotkeys` from `@mantine/hooks` so the command also runs while the palette is closed",
       "Every time the palette opens the query is empty and the first enabled command is highlighted",
+      "The `hotkey` also fires while focus is in an input or a textarea (not in a contenteditable editor), so use a modifier combination such as `mod+K`, never a bare key like `/`",
+      "Rendered inside a panel instead of a portal (`modalProps={{ withinPortal: false }}`), the dialog is still as tall as the viewport allows: set `maxHeight` so the list fits the panel",
     ],
   },
 };
@@ -152,8 +154,8 @@ export const heights: UnitHeights = {
   "command-palette": "540px",
   "CommandPalette/basic": "200px",
   "CommandPalette/recent": "540px",
-  "CommandPalette/query": "380px",
-  "CommandPalette/empty": "240px",
-  "CommandPalette/long": "460px",
+  "CommandPalette/query": "410px",
+  "CommandPalette/empty": "250px",
+  "CommandPalette/long": "500px",
   "CommandPalette/narrow": "600px",
 };

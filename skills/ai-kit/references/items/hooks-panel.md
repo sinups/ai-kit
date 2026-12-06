@@ -94,6 +94,7 @@ Configure lifecycle hooks such as PreToolUse, PostToolUse, SessionStart or Stop.
 - The command and prompt icons carry `aria-label`s, and a disabled hook shows its switch off; Default also dims the row, Modern keeps its text at full contrast
 - The loading placeholder is a `role="status"` `aria-busy` container named by `labels.loading`; a failed action shows an `Alert` whose close button is named by `labels.dismiss`
 - The count next to the heading is hidden from screen readers because every event header already says how many hooks it has
+- The Add hook button inside an event is named with that event, such as "Add hook: Before tool use"; the one next to the heading keeps the plain label
 
 ### Motion
 

@@ -5724,6 +5724,16 @@ var NEW_SUGGESTION_DIFF_COMPONENT_TOKENS = {
     kind: "length",
     description: "Space between the count chip and the word suggestions in the footer"
   },
+  "suggestion-diff-count-font-size": {
+    component: "SuggestionDiff",
+    kind: "length",
+    description: "Font size of the number in the count chip of a suggestion diff; the Badge xs size when unset"
+  },
+  "suggestion-diff-count-size": {
+    component: "SuggestionDiff",
+    kind: "length",
+    description: "Height and minimum width of the count chip of a suggestion diff; the Badge xs height when unset"
+  },
   "suggestion-diff-footer-min-height": {
     component: "SuggestionDiff",
     kind: "length",

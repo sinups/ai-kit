@@ -241,7 +241,7 @@ function RichPicker() {
 
 function RichPreview() {
   return (
-    <Stage height={420}>
+    <Stage height={410}>
       <RichPicker />
     </Stage>
   );
@@ -271,7 +271,7 @@ export function renderModelPickerPreview(previewId: string): ReactNode | undefin
       return <RichPreview />;
     case "ModelPicker/plain":
       return (
-        <Stage height={160}>
+        <Stage height={130}>
           <ModelPicker models={PLAIN_MODELS} defaultValue="llama-3.3-70b" side="bottom" />
         </Stage>
       );
@@ -290,7 +290,7 @@ export function renderModelPickerPreview(previewId: string): ReactNode | undefin
       );
     case "ModelPicker/many":
       return (
-        <Stage height={460}>
+        <Stage height={450}>
           <ModelPicker
             models={MANY_MODELS}
             defaultValue="mistral-small-24b"
@@ -312,7 +312,7 @@ export function renderModelPickerPreview(previewId: string): ReactNode | undefin
       );
     case "ModelPicker/empty":
       return (
-        <Stage height={140}>
+        <Stage height={90}>
           <ModelPicker models={[]} side="bottom" />
         </Stage>
       );

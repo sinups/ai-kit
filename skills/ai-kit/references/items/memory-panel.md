@@ -91,9 +91,15 @@ Let the user read and edit the instruction files the agent loads as memory. File
 
 ```tsx
 <>
-  <MemoryPanel files={[]} loading />
-  <MemoryPanel files={[]} error="Could not read ~/.agent/AGENTS.md: permission denied" onRetry={reload} />
-  <MemoryPanel files={[]} onCreate={createFile} />
+  <MemoryPanel files={[]} loading style={{ height: 300 }} />
+  <MemoryPanel
+    files={[]}
+    error="Could not read ~/.agent/AGENTS.md: permission denied"
+    onRetry={reload}
+    onCreate={createFile}
+    style={{ height: 300 }}
+  />
+  <MemoryPanel files={[]} onCreate={createFile} style={{ height: 300 }} />
 </>
 ```
 

@@ -366,7 +366,7 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "todo-tool": "440px",
   "TodoTool/trail": "460px",
-  "TodoTool/plan": "460px",
+  "TodoTool/plan": "clamp(460px, calc(520px - 10vw), 490px)",
   "TodoTool/new": "max(340px, calc(381px - 5vw))",
   "TodoTool/plain": "max(300px, calc(351px - 5vw))",
   "TodoTool/live": "max(400px, calc(465px - 5vw))",

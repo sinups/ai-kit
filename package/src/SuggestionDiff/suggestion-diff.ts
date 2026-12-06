@@ -220,6 +220,29 @@ export function stepPending(
   return null;
 }
 
+export function placeOnLines({
+  origin,
+  lineHeight,
+  firstMiddle,
+  lastMiddle,
+  height,
+  ceiling,
+}: {
+  origin: number;
+  lineHeight: number;
+  firstMiddle: number;
+  lastMiddle: number;
+  height: number;
+  ceiling: number;
+}): { top: number; below: boolean; height: number } {
+  const lineOf = (middle: number) => Math.floor((middle - origin) / lineHeight);
+  const block = Math.ceil((height - 0.5) / lineHeight) * lineHeight;
+  const above = origin + lineOf(firstMiddle) * lineHeight - block;
+  const below = above < ceiling;
+  const top = below ? origin + (lineOf(lastMiddle) + 1) * lineHeight : above;
+  return { top, below, height: block };
+}
+
 export function splitEdges(text: string): [string, string, string] {
   const match = /^(\s*)([\s\S]*?)(\s*)$/.exec(text);
   return match ? [match[1], match[2], match[3]] : ['', text, ''];

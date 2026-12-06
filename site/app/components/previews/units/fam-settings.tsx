@@ -201,6 +201,28 @@ const MEMORY_FILES: MemoryFile[] = [
 ];
 
 
+function MemoryPanelStates() {
+  return (
+    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+      <NarrowFrame height={300}>
+        <MemoryPanel files={[]} loading style={{ height: '100%' }} />
+      </NarrowFrame>
+      <NarrowFrame height={300}>
+        <MemoryPanel
+          files={[]}
+          error="Could not read ~/.agent/AGENTS.md: permission denied"
+          onRetry={noop}
+          onCreate={noop}
+          style={{ height: '100%' }}
+        />
+      </NarrowFrame>
+      <NarrowFrame height={300}>
+        <MemoryPanel files={[]} onCreate={noop} style={{ height: '100%' }} />
+      </NarrowFrame>
+    </div>
+  );
+}
+
 function MemoryPanelCard() {
   const [files, setFiles] = useState(MEMORY_FILES);
   const [enabled, setEnabled] = useState(true);
@@ -287,6 +309,8 @@ export function renderFamSettingsPreview(previewId: string): ReactNode | undefin
     case 'MemoryPanel':
     case 'MemoryPanel/card':
       return <MemoryPanelCard />;
+    case 'MemoryPanel/states':
+      return <MemoryPanelStates />;
     case 'CommandsHelp/states':
       return (
         <NarrowFrame>

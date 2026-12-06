@@ -442,20 +442,12 @@ const MEMORY_FILES: MemoryFile[] = [
   },
 ];
 
-function MemoryPanelPreview({
-  narrow = false,
-  state,
-}: {
-  narrow?: boolean;
-  state?: "loading" | "error" | "empty";
-}) {
+function MemoryPanelPreview({ narrow = false }: { narrow?: boolean }) {
   const [files, setFiles] = useState(MEMORY_FILES);
   const [selectedId, setSelectedId] = useState<string | null>(narrow ? null : "project");
   const panel = (
     <MemoryPanel
-      files={state === "empty" || state === "loading" ? [] : files}
-      loading={state === "loading"}
-      error={state === "error" ? "Could not read ~/.agent/AGENTS.md: permission denied" : undefined}
+      files={files}
       onRetry={noop}
       now={NOW}
       selectedId={selectedId}
@@ -624,14 +616,6 @@ export function renderConfigExtrasPreview(previewId: string): React.ReactNode | 
       return <MemoryPanelPreview />;
     case "MemoryPanel/narrow":
       return <MemoryPanelPreview narrow />;
-    case "MemoryPanel/states":
-      return (
-        <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-3">
-          <MemoryPanelPreview narrow state="loading" />
-          <MemoryPanelPreview narrow state="error" />
-          <MemoryPanelPreview narrow state="empty" />
-        </div>
-      );
     case "MemoryFileDetail":
     case "MemoryFileDetail/basic":
       return <MemoryFileDetailPreview />;

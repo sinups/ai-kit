@@ -207,7 +207,7 @@ function RingWindowPreview() {
   const used = groups.reduce((sum, group) => sum + getGroupTokens(group), 0);
   return (
     <ClientOnly>
-      <Stack justify="flex-end" w="100%" maw={560} mx="auto" px="md" pb="md" h={600}>
+      <Stack justify="flex-end" w="100%" maw={560} mx="auto" px="md" pb="md" h={550}>
         <InputBar
           status="ready"
           onSend={noop}

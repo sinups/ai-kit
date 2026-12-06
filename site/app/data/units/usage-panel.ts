@@ -106,7 +106,7 @@ export function Example({ onUpgrade }: { onUpgrade: () => void }) {
         type: "example",
         title: "Long names, seven models, thirty days, another locale",
         previewId: "UsagePanel/long",
-        code: `<div style={{ width: 360 }}>
+        code: `<ScrollArea w={360} h={660}>
   <UsagePanel
     period={period}
     onPeriodChange={setPeriod}
@@ -118,7 +118,7 @@ export function Example({ onUpgrade }: { onUpgrade: () => void }) {
     daily={thirtyDays}
     labels={{ title: "Verbrauch", periods: { day: "Tag", week: "Woche", month: "Monat" }, otherModels: "Weitere" }}
   />
-</div>`,
+</ScrollArea>`,
       },
       {
         type: "example",
@@ -196,11 +196,11 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "usage-panel": "720px",
-  "UsagePanel/wide": "720px",
-  "UsagePanel/narrow": "720px",
+  "usage-panel": "calc(720px + clamp(0px, calc((768px - 100vw) * 1000), 80px))",
+  "UsagePanel/wide": "calc(720px + clamp(0px, calc((768px - 100vw) * 1000), 80px))",
+  "UsagePanel/narrow": "800px",
   "UsagePanel/levels": "560px",
-  "UsagePanel/states": "420px",
+  "UsagePanel/states": "calc(420px + clamp(0px, calc((768px - 100vw) * 1000), 356px))",
   "UsagePanel/long": "720px",
-  "UsagePanel/plain": "720px",
+  "UsagePanel/plain": "792px",
 };
