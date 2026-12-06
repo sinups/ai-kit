@@ -304,7 +304,7 @@ button.source {
 }
 
 :global(.ae-look-modern) {
-  --ae-thinking-tool-inset: rem(8px);
+  --ae-thinking-tool-inset: 0;
   --ae-thinking-tool-steps-padding: rem(4px) 0 rem(12px);
   --ae-thinking-tool-step-gap: rem(12px);
   --ae-thinking-tool-step-indent: rem(26px);
@@ -336,13 +336,13 @@ button.source {
         :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
     ) {
     --ae-tool-row-base-min-height: rem(36px);
-    --ae-tool-row-base-padding-inline: rem(8px);
+    --ae-tool-row-base-padding-inline: 0;
     --ae-tool-row-base-gap: rem(10px);
     --ae-tool-row-base-icon-size: rem(16px);
     --ae-tool-row-base-chevron-size: rem(16px);
     --ae-tool-row-base-chevron-stroke: 1.1;
     --ae-tool-row-base-trigger-width: fit-content;
-    --ae-tool-row-base-chevron-opacity: 0;
+    --ae-tool-row-base-chevron-opacity: 1;
     --ae-tool-row-base-chevron-color: var(--ae-fg-subtle);
     --ae-tool-row-base-chevron-hover-color: var(--ae-fg-muted);
     --ae-tool-row-base-label-hover-opacity: 0.7;

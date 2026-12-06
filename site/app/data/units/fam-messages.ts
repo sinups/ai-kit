@@ -288,7 +288,7 @@ export const guides: UnitGuides = {
   ArtifactPanel: {
     responsive: [
       "Title and `kind · vN` line truncate; the content scrolls inside the panel",
-      "In the Modern look the line under the header is a 0.5px divider and the title's focus ring takes the kit focus color",
+      "In the Modern look the line under the header is a 0.5px divider and the title's focus ring takes the kit focus color; in both looks the ring stays inside the title",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
   },
@@ -459,7 +459,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ArtifactPanel",
       description:
-        "Modern look: a 0.5px divider under the header and the kit focus color on the title",
+        "Modern look: a 0.5px divider under the header and the kit focus color on the title. Fix: in both looks a panel rendered with an artifact from the start no longer takes the focus from the page; it moves the focus to its title only when it opens or switches artifact later, and the new `autoFocus` prop also focuses on the first render. Fix: in both looks the title's focus ring is drawn inside the title instead of covering the line under it",
     },
   ],
   components: [

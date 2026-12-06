@@ -18,7 +18,11 @@
 }
 
 .title {
-  margin: 0;
+  width: fit-content;
+  max-width: calc(100% + rem(8px));
+  margin: 0 rem(-4px);
+  padding-inline: rem(4px);
+  border-radius: var(--ae-control-radius);
   color: var(--ae-fg);
 
   &:focus {
@@ -28,7 +32,7 @@
   &:focus-visible {
     outline: rem(2px) solid
       var(--ae-artifact-panel-focus-color, var(--mantine-primary-color-filled));
-    outline-offset: rem(2px);
+    outline-offset: rem(-2px);
   }
 }
 

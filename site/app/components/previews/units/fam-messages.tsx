@@ -238,7 +238,7 @@ const CONVERSATION_ANSWER =
   "Team grew fastest: signups rose from 96 in July to 171 in September, up 78%. Pro grew 31% and Free 12%.";
 
 const CONVERSATION_CHART = `data:image/svg+xml;base64,${btoa(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140"><rect width="320" height="140" fill="whitesmoke"/><rect x="40" y="80" width="56" height="40" fill="silver"/><rect x="132" y="56" width="56" height="64" fill="gray"/><rect x="224" y="24" width="56" height="96" fill="dimgray"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140"><rect x="40" y="80" width="56" height="40" fill="silver"/><rect x="132" y="56" width="56" height="64" fill="gray"/><rect x="224" y="24" width="56" height="96" fill="dimgray"/></svg>',
 )}`;
 
 function ConversationPreview() {

@@ -28,6 +28,11 @@ export interface ArtifactPanelProps {
   onClose: () => void;
   /** Overrides of the default English labels */
   labels?: Partial<ArtifactPanelLabels>;
+  /**
+   * Moves the focus to the title when the panel first renders with an artifact, `false` by default;
+   * a panel that opens or switches to another artifact later always takes the focus
+   */
+  autoFocus?: boolean;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -45,6 +50,7 @@ export const ArtifactPanel = memo(function ArtifactPanel({
   actions,
   onClose,
   labels: labelsProp,
+  autoFocus = false,
   className,
   style,
 }: ArtifactPanelProps) {
@@ -52,11 +58,13 @@ export const ArtifactPanel = memo(function ArtifactPanel({
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const artifactId = artifact?.id;
+  const shownId = useRef(autoFocus ? undefined : artifactId);
 
   useEffect(() => {
-    if (artifactId !== undefined) {
+    if (artifactId !== undefined && artifactId !== shownId.current) {
       titleRef.current?.focus({ preventScroll: true });
     }
+    shownId.current = artifactId;
   }, [artifactId]);
 
   if (!artifact) {

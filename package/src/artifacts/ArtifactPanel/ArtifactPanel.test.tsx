@@ -73,6 +73,37 @@ describe('artifacts', () => {
     expect(screen.queryByRole('region')).toBeNull();
   });
 
+  it('leaves the focus on the page when it renders with an artifact from the start', () => {
+    render(
+      <>
+        <textarea aria-label="Message" autoFocus />
+        <ArtifactPanel artifact={REPORT} onClose={() => {}} />
+      </>,
+      { wrapper }
+    );
+    expect(screen.getByRole('region', { name: 'Quarterly report' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus();
+  });
+
+  it('takes the focus on the first render with autoFocus', () => {
+    render(<ArtifactPanel artifact={REPORT} onClose={() => {}} autoFocus />, { wrapper });
+    expect(screen.getByRole('heading', { name: 'Quarterly report' })).toHaveFocus();
+  });
+
+  it('takes the focus when it switches to another artifact after the first render', () => {
+    const { rerender } = render(<ArtifactPanel artifact={REPORT} onClose={() => {}} />, {
+      wrapper,
+    });
+    expect(screen.getByRole('heading', { name: 'Quarterly report' })).not.toHaveFocus();
+    rerender(
+      <ArtifactPanel
+        artifact={{ ...REPORT, id: 'appendix', title: 'Appendix' }}
+        onClose={() => {}}
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'Appendix' })).toHaveFocus();
+  });
+
   it('keeps the focus where it is when only the version changes', async () => {
     render(<Chat compact={false} />, { wrapper });
     fireEvent.click(screen.getByRole('button', { name: 'Open Quarterly report' }));
