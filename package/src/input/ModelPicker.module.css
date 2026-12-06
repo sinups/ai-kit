@@ -26,7 +26,7 @@
     background-color 150ms var(--ae-ease),
     color 150ms var(--ae-ease);
 
-  &[aria-expanded="true"] {
+  &[aria-expanded='true'] {
     --model-picker-version: var(--ae-model-picker-version-hover-color, var(--model-picker-strong));
 
     background-color: var(--ae-model-picker-trigger-open-bg, transparent);
@@ -108,7 +108,7 @@
   color: var(--ae-fg-subtle);
   transition: transform 300ms var(--ae-ease);
 
-  .trigger[aria-expanded="true"] & {
+  .trigger[aria-expanded='true'] & {
     transform: rotate(180deg);
   }
 }

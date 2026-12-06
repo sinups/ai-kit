@@ -70,15 +70,13 @@ export function Composer({
         type: "usage",
         title: "Usage",
         content:
-          'A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (400px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. `defaultOpened` shows the details on the first render without moving focus into them; `opened` with `onOpenChange(opened)` makes them controlled, for example to open them from a warning elsewhere. `formatTokens(tokens)` writes every token count here and in the breakdown (`176k` and `1.2M` by default). Sized to sit in `InputBar` `rightActions`.',
+          'A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (400px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it: a suggestion is `ContextSuggestion` `{ id?, severity: "info" | "warning" | "critical", title, description?, savings?, action?: { label, onClick } }`, `action` is `ContextBreakdownAction` `{ label, onClick }` for the footer button, and `onRemoveItem(groupId, itemId)` adds a remove button to every item. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. `defaultOpened` shows the details on the first render without moving focus into them; `opened` with `onOpenChange(opened)` makes them controlled, for example to open them from a warning elsewhere. `formatTokens(tokens)` writes every token count here and in the breakdown (`176k` and `1.2M` by default). Sized to sit in `InputBar` `rightActions`.',
       },
       {
         type: "example",
         title: "Open over the composer",
         previewId: "ContextUsage/window",
-        code: `const [opened, setOpened] = useState(false);
-
-<InputBar
+        code: `<InputBar
   status="ready"
   onSend={send}
   onStop={stop}
@@ -94,8 +92,6 @@ export function Composer({
       action={{ label: "New chat", onClick: startNewChat }}
       formatTokens={(tokens) => \`\${Number((tokens / 1000).toFixed(1))}K\`}
       withLabel
-      opened={opened}
-      onOpenChange={setOpened}
     />
   }
 />`,
@@ -115,9 +111,7 @@ export function Composer({
         type: "example",
         title: "With a breakdown",
         previewId: "ContextUsage/breakdown",
-        code: `const [opened, setOpened] = useState(false);
-
-<ContextUsage
+        code: `<ContextUsage
   used={117_900}
   total={200_000}
   breakdown={groups}
@@ -125,8 +119,6 @@ export function Composer({
   title="Context window"
   model="sonnet-4"
   withLabel
-  opened={opened}
-  onOpenChange={setOpened}
 />`,
       },
       {
@@ -344,9 +336,17 @@ export const guides: UnitGuides = {
       "The mark in the transcript where a conversation was compacted – use `CompactBoundary`",
     ],
     keyboard: [
-      { keys: ["Enter", "Space"], action: "Opens or closes the details; opened this way, focus is kept inside them" },
+      {
+        keys: ["Enter", "Space"],
+        action:
+          "Opens or closes the details; opened this way, focus is kept inside them. On details opened by the pointer, by `defaultOpened` or by the host through `opened`, moves the focus into them instead of closing them",
+      },
       { keys: ["Tab"], action: "Moves through the groups, the remove buttons, the suggestion buttons and the compact button inside the details" },
-      { keys: ["Escape"], action: "Closes the details and returns focus to the ring" },
+      {
+        keys: ["Escape"],
+        action:
+          "In the details or on the ring: closes the details and returns focus to the ring, without closing a modal around it",
+      },
     ],
     accessibility: [
       "The ring is a button named `Context usage: 64%` with `aria-expanded`; `ariaLabel` replaces the words before the colon",
@@ -370,6 +370,8 @@ export const guides: UnitGuides = {
     notesForAi: [
       "Pass `used` and `total` in tokens from the real usage of the last model response; `warnAt` and `dangerAt` are ratios (0.8 and 0.95)",
       "`segments` is `{ label, value, color? }[]`. `breakdown` is `ContextBreakdownGroup[]` and replaces `segments` in the details",
+      "`suggestions` is `ContextSuggestion[]`: `{ id?, severity: 'info' | 'warning' | 'critical', title, description?, savings?, action?: { label, onClick } }`. `action` is `ContextBreakdownAction`: `{ label, onClick }`",
+      "Leave out `opened` and `onOpenChange` unless the host opens the details from elsewhere; hover and click on the ring work without them",
       "Percents are whole numbers; a share above 0 and under 1% reads `<1%` and one above 99% that is not full reads `>99%`, so `100%` always means the window is full",
       "`onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears",
       "Do not render a second compact button next to the ring; the details already have one",
@@ -437,6 +439,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "ContextUsage",
+      description:
+        "Fix: Enter or Space on the ring of details opened by the pointer, by defaultOpened or by the host now moves the focus into them instead of closing them; before, a keyboard user closed them and needed a second press. Escape on the ring closes the details, also when the focus is not inside them, and does not close a modal around it. A click on the ring still closes them. Nothing changes visually",
+    },
     {
       name: "ContextUsage",
       description:

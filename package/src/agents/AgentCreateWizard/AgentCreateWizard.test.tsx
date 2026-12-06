@@ -35,6 +35,7 @@ describe('agents/AgentCreateWizard', () => {
       );
 
       expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
+      const clickNext = () => user.click(screen.getByRole('button', { name: 'Next' }));
       const fill = async (field: HTMLElement, text: string) => {
         await user.click(field);
         await user.paste(text);
@@ -44,22 +45,23 @@ describe('agents/AgentCreateWizard', () => {
         screen.getByRole('textbox', { name: /When to use/ }),
         'Use for open questions that need reading'
       );
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-      expect(screen.getByText('An agent with this name already exists')).toBeInTheDocument();
+      await clickNext();
+      expect(await screen.findByText('An agent with this name already exists')).toBeInTheDocument();
       await user.clear(screen.getByRole('textbox', { name: /^Name/ }));
       await fill(screen.getByRole('textbox', { name: /^Name/ }), 'deep-researcher');
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await clickNext();
 
-      await fill(screen.getByRole('textbox', { name: 'System prompt' }), '# Research');
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await fill(await screen.findByRole('textbox', { name: 'System prompt' }), '# Research');
+      await clickNext();
 
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-      expect(screen.getByText('Select at least one tool')).toBeInTheDocument();
+      expect(await screen.findByRole('checkbox', { name: 'Built-in' })).not.toBeChecked();
+      await clickNext();
+      expect(await screen.findByText('Select at least one tool')).toBeInTheDocument();
       await user.click(screen.getByRole('checkbox', { name: 'Built-in' }));
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await clickNext();
 
-      await user.click(screen.getByRole('button', { name: 'Skip' }));
-      expect(screen.getByText('8 tools from Built-in')).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Skip' }));
+      expect(await screen.findByText('8 tools from Built-in')).toBeInTheDocument();
       expect(
         screen.getByText(/The agent can call destructive tools: Write, Bash/)
       ).toBeInTheDocument();
@@ -103,7 +105,7 @@ describe('agents/AgentCreateWizard', () => {
     expect(await screen.findByText('Step 1 of 6')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(
-      screen.getByText('Generate a draft or switch to manual configuration')
+      await screen.findByText('Generate a draft or switch to manual configuration')
     ).toBeInTheDocument();
 
     await user.type(
@@ -118,9 +120,9 @@ describe('agents/AgentCreateWizard', () => {
     expect(onGenerate).toHaveBeenLastCalledWith('Write changelogs');
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('changelog-writer');
+    expect(await screen.findByRole('textbox', { name: /^Name/ })).toHaveValue('changelog-writer');
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByRole('textbox', { name: 'System prompt' })).toHaveValue(
+    expect(await screen.findByRole('textbox', { name: 'System prompt' })).toHaveValue(
       'Write the changelog.'
     );
   });
@@ -152,8 +154,9 @@ describe('agents/AgentCreateWizard', () => {
 
     finish({ displayName: 'Changelog writer' });
     expect(await screen.findByText(/Draft generated/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Step 2 of 6')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
   });
 

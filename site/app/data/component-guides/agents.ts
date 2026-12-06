@@ -182,6 +182,8 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
       "The method step appears only when `onGenerate` is set; it must resolve with a partial `AgentDraft`",
       "Pass `existingNames` so a taken slug fails on the identity step, not on the server",
       "A rejected `onCreate` keeps the wizard open and shows the message",
+      "While a draft is generating, Next, Back, Cancel and the method choice are disabled, but Escape and the close button still close the wizard; a draft that arrives after closing is dropped",
+      "The Model step is optional and has a Skip button; Create agent validates every step again and jumps to the first invalid one",
     ],
   },
 

@@ -135,7 +135,46 @@ export function CheckoutCrew() {
         type: "usage",
         title: "Usage",
         content:
-          "Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text next to the time (its cost; `metaPosition=\"start\"` puts it first, as in `$0.15 · 25s`), `renderActivityIcons` for small logos of the apps or sources in front of the last activity, and `needsAttention` to mark the tasks that wait for a person, and `tokenLimit` (a number, or a function that returns the limit of one node) to turn the token count of a node into a meter `44k / 200k` filled in `owner.color` (a subagent without one takes the color of its nearest parent); the meter turns red when a node reaches its limit. A `queued` node that has not started is dimmed in the Modern look; a `queued` node that already has `tokens`, `toolUses` or `startedAt` is an idle agent and keeps its full color. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.",
+          "Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text next to the time (its cost; `metaPosition=\"start\"` puts it first, as in `$0.15 · 25s`), `renderActivityIcons` for small logos of the apps or sources in front of the last activity, and `needsAttention` to mark the tasks that wait for a person, and `tokenLimit` (a number, or a function that returns the limit of one node) to turn the token count of a node into a meter `44k / 200k` filled in `owner.color` (a node without one, subagent or command, takes the color of its nearest ancestor that has one); the meter turns red when a node reaches its limit. A `queued` node that has not started is dimmed in the Modern look; a `queued` node that already has `tokens`, `toolUses` or `startedAt` is an idle agent and keeps its full color. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.",
+      },
+      {
+        type: "code",
+        title: "Data model",
+        content: `import type { MantineColor } from "@mantine/core";
+
+type BackgroundTaskKind = "shell" | "agent" | "remote" | "workflow"; // picks the icon of a node
+type BackgroundTaskStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
+
+interface AgentIdentity {
+  name: string;          // shown under the title in the Modern look; put the model here for a crew
+  color?: MantineColor;  // fill of the token meter; descendants without one inherit it
+}
+
+interface BackgroundTask {
+  id: string;                 // unique across the whole tree
+  kind: BackgroundTaskKind;
+  title: string;              // one line, cut with an ellipsis and a tooltip
+  status: BackgroundTaskStatus;
+  startedAt?: number | Date;  // epoch ms or a Date; without it no elapsed time is shown
+  endedAt?: number | Date;    // the elapsed time stops here
+  tokens?: number;            // "12.4k tokens" in the Modern look; with tokenLimit a meter "44k / 200k" in both looks
+  toolUses?: number;          // "37 tool uses" next to the time in the Modern look
+  lastActivity?: string;      // the line under the title; renderActivityIcons draws in front of it
+  error?: string;             // shown under a failed node, up to two lines
+  owner?: AgentIdentity;
+  parentId?: string;          // read only by buildTaskTree(flat)
+  children?: BackgroundTask[];
+  // read by TaskList and TaskDetail, ignored by AgentTree:
+  description?: string;
+  progress?: { value: number; max?: number; label?: string };
+  output?: string;
+  exitCode?: number;
+  blockedBy?: string[];
+  messages?: AgentMessageData[];
+}
+
+// all of them are exported from "@sinups/ai-kit":
+// BackgroundTask, BackgroundTaskKind, BackgroundTaskStatus, AgentIdentity, buildTaskTree`,
       },
       {
         type: "example",
@@ -462,7 +501,7 @@ export const guides: UnitGuides = {
       "A task that has not started yet is `status: \"queued\"` without `startedAt`, `tokens` or `toolUses`: its status reads `Queued`, and in the Modern look its name turns muted and its icon dims (tokens `--ae-agent-tree-inactive-color` and `--ae-agent-tree-inactive-icon-opacity`); the card itself is not faded, so its task stays readable. Do not mark it `running` to make the totals look busier",
       "For a crew of agents on different models put the model in `owner.name`, draw its logo with `renderIcon(task)` (a 22px node, return `undefined` to keep the kind icon), pass the cost of each node through `renderMeta` and the total through `summaryMeta`; set `labels.summaryTotal` to `agents` when every node is an agent",
       "Pass a node as `title` for a heading with an icon; `summaryMeta` shows only together with `title`",
-      "For a crew where every agent has a context window, pass `tokens` on each node and `tokenLimit` – a number for one limit, or `(task) => limits[task.id]` for a limit per model; return `undefined` for a node without a meter. A node with a meter shows `44k / 200k` instead of `44k tokens`; a node without `tokens` shows no meter. The fill takes `owner.color` (a Mantine color such as `violet`), otherwise the `owner.color` of the nearest parent, otherwise the accent – so subagents need no owner to match their agent; at or over the limit the bar is red and so are its numbers (`--ae-agent-tree-meter-full-color`, mixed with the text color by `--ae-agent-tree-meter-full-ink`). The bar is hidden from screen readers, the numbers with the word `labels.tokens` describe the node",
+      "For a crew where every agent has a context window, pass `tokens` on each node and `tokenLimit` – a number for one limit, or `(task) => limits[task.id]` for a limit per model; return `undefined` for a node without a meter. A node with a meter shows `44k / 200k` instead of `44k tokens`; a node without `tokens` shows no meter. The fill takes `owner.color` (a Mantine color such as `violet`), otherwise the `owner.color` of the nearest ancestor that has one, otherwise the accent – so subagents need no owner to match their agent. Every descendant inherits it, a `shell` command under an agent included: its tokens are spent for that agent. To give a command its own color, set `owner.color` on it; to show no meter on it, return `undefined` from `tokenLimit` for its id; at or over the limit the bar is red and so are its numbers (`--ae-agent-tree-meter-full-color`, mixed with the text color by `--ae-agent-tree-meter-full-ink`). The bar is hidden from screen readers, the numbers with the word `labels.tokens` describe the node",
       "To read like a crew rather than a task list, rename the statuses through `labels`: `statusRunning: \"Working\"`, `statusQueued: \"Idle\"`, `pillRunning: \"working\"`, `summaryTotal: \"agents\"`. An idle agent is `status: \"queued\"` without `startedAt`, so it shows no elapsed time. Give it the `tokens` (or `toolUses`) it already spent: a queued node with work behind it is not dimmed, so an idle agent does not look as if it never ran. There is no separate idle status, so the totals count idle agents with the queued ones (only running, waiting and failed are shown)",
     ],
   },
@@ -478,7 +517,7 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentTree",
       description:
-        "With `tokenLimit`, a node without `owner.color` fills its meter in the `owner.color` of its nearest parent instead of the accent, so subagents match their agent without a fake owner. A `queued` node that already has `tokens`, `toolUses` or `startedAt` (an idle agent) is no longer marked inactive, so the Modern look does not mute its name and icon. New token `--ae-agent-tree-meter-full-ink` for the numbers of a full meter (they no longer follow `--ae-agent-tree-status-ink`, and now use `--ae-agent-tree-meter-full-color`). Default look unchanged",
+        "With `tokenLimit`, a node without `owner.color` fills its meter in the `owner.color` of its nearest ancestor that has one instead of the accent, so subagents match their agent without a fake owner. This applies to every descendant, a `shell` or other command under an agent included. A `queued` node that already has `tokens`, `toolUses` or `startedAt` (an idle agent) is no longer marked inactive. In the Modern look this changes three things on such a node: its name is not muted, its icon is not dimmed, and the link line from its parent keeps the link color (`--ae-agent-tree-link-color`) instead of turning to `--ae-border`. New token `--ae-agent-tree-meter-full-ink` (60% by default) for the numbers of a full meter. Breaking for custom looks: these numbers no longer follow `--ae-agent-tree-status-ink`, and they now mix `--ae-agent-tree-meter-full-color` instead of the danger color, so a look that set `status-ink` or `meter-full-color` to recolor them should set `--ae-agent-tree-meter-full-ink` as well. Default and Modern render a full meter as before (60% in Default, 80% in Modern). Default look unchanged",
     },
     {
       name: "AgentTree",
@@ -505,8 +544,14 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-tree": "clamp(720px, calc(1240px - 50vw), 960px)",
-  "AgentTree/meters": "clamp(720px, calc(1240px - 50vw), 960px)",
+  "agent-tree": {
+    default: "656px",
+    modern: "clamp(540px, calc((680px - 100vw) * 100), 936px)",
+  },
+  "AgentTree/meters": {
+    default: "656px",
+    modern: "clamp(540px, calc((680px - 100vw) * 100), 936px)",
+  },
   "AgentTree/crew": "clamp(640px, calc(1240px - 50vw), 960px)",
   "AgentTree/basic": "580px",
   "AgentTree/statuses": "760px",

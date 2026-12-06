@@ -77,7 +77,7 @@ export interface AgentTreeProps {
   renderIcon?: (task: BackgroundTask) => React.ReactNode;
   /** Extra text at the end of the summary next to `title`, for example the total cost */
   summaryMeta?: React.ReactNode;
-  /** Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` instead of the token count, filled in `owner.color`, or the `owner.color` of the nearest parent that has one, or the accent. A number applies to every node, a function returns the limit of one node or `undefined` for none */
+  /** Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` instead of the token count, filled in `owner.color`, or the `owner.color` of the nearest ancestor that has one (for every descendant, commands included), or the accent. A number applies to every node, a function returns the limit of one node or `undefined` for none */
   tokenLimit?: number | ((task: BackgroundTask) => number | undefined);
   /** Class name added to the root element */
   className?: string;

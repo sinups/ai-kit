@@ -97,6 +97,20 @@ const VISIBILITY_STEPS = Array.from({ length: 21 }, (_, step) => step / 20);
 
 type SeenState = "waiting" | "shown" | "visitor";
 
+function ownDropdowns(element: HTMLElement): HTMLElement[] {
+  return Array.from(element.querySelectorAll<HTMLElement>("[aria-controls]")).flatMap((trigger) => {
+    const dropdown = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+    return dropdown ? [dropdown] : [];
+  });
+}
+
+function isInsidePreview(element: HTMLElement | null, target: EventTarget | null): boolean {
+  if (!element || !(target instanceof Node)) {
+    return false;
+  }
+  return element.contains(target) || ownDropdowns(element).some((dropdown) => dropdown.contains(target));
+}
+
 export function useOpenWhenSeen(): {
   ref: (element: HTMLDivElement | null) => void;
   open: boolean;
@@ -132,23 +146,33 @@ export function useOpenWhenSeen(): {
     const remember = (event: Event) => {
       lastTarget.current = event.target;
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      const fromPage = event.target === document.body || event.target === document.documentElement;
+      if (event.key === "Escape" && !event.defaultPrevented && fromPage) {
+        setSeen("visitor");
+        setOpen(false);
+      }
+    };
+    const takeOver = (event: FocusEvent) => {
+      if (element && ownDropdowns(element).some((dropdown) => dropdown.contains(event.target as Node))) {
+        setSeen("visitor");
+      }
+    };
     document.addEventListener("pointerdown", remember, true);
     document.addEventListener("keydown", remember, true);
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("focusin", takeOver);
     return () => {
       document.removeEventListener("pointerdown", remember, true);
       document.removeEventListener("keydown", remember, true);
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("focusin", takeOver);
     };
-  }, [seen]);
+  }, [element, seen]);
   const onOpenChange = useCallback(
     (next: boolean) => {
-      if (seen === "shown" && !next) {
-        const target = lastTarget.current;
-        const fromPreview =
-          target instanceof Element &&
-          (element?.contains(target) || target.closest('[role="dialog"]') !== null);
-        if (!fromPreview) {
-          return;
-        }
+      if (seen === "shown" && !next && !isInsidePreview(element, lastTarget.current)) {
+        return;
       }
       setSeen("visitor");
       setOpen(next);

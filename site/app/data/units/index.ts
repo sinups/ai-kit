@@ -1,3 +1,4 @@
+import type { UnitHeights } from "@/app/data/units/types";
 import * as entityList from "@/app/data/units/entity-list";
 import * as statusBadge from "@/app/data/units/status-badge";
 import * as shortcutHint from "@/app/data/units/shortcut-hint";
@@ -181,7 +182,7 @@ export const UNIT_GUIDES = UNITS.map((unit) => unit.guides);
 
 export const UNIT_CHANGELOGS = UNITS.map((unit) => unit.changelog);
 
-export const UNIT_HEIGHTS = UNITS.reduce<Record<string, string>>(
+export const UNIT_HEIGHTS = UNITS.reduce<UnitHeights>(
   (heights, unit) => ({ ...heights, ...unit.heights }),
   {},
 );

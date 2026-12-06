@@ -724,11 +724,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-tree-header-gap` | length | AgentTree | no |  | Space between the heading with the totals and the agent tree |
 | `agent-tree-focus-color` | color | AgentTree | no |  | Color of the focus ring around a node of the agent tree |
 | `agent-tree-enter-duration` | duration | AgentTree | no |  | Duration of the rise of children when a node is expanded, 0ms for none |
-| `agent-tree-status-ink` | other | AgentTree | no |  | Share of the status color in the status text of the agent tree, the rest is the text color, as a percentage |
+| `agent-tree-status-ink` | other | AgentTree | no |  | Share of the status color in the status text of the agent tree, the rest is the text color, as a percentage; the numbers of a full token meter use agent-tree-meter-full-ink instead |
 | `agent-tree-name-color` | color | AgentTree | no |  | Color of the name of a node of the agent tree |
 | `agent-tree-link-display` | other | AgentTree | no |  | Whether the lines from a parent to its children are drawn: block or none |
 | `agent-tree-link-width` | length | AgentTree | no |  | Thickness of the lines from a parent to its children |
-| `agent-tree-link-color` | color | AgentTree | no |  | Color of the lines from a parent to its children |
+| `agent-tree-link-color` | color | AgentTree | no |  | Color of the lines from a parent to its children; the line to a node that has not started (queued without tokens, tool uses or a start time) or was cancelled uses the border color instead |
 | `agent-tree-node-columns` | other | AgentTree | no |  | Columns of the grid inside a node of the agent tree, as grid-template-columns |
 | `agent-tree-node-areas` | other | AgentTree | no |  | Places of the parts inside a node, as grid-template-areas: fold, icon, name, owner, status, task, line, meter, error, time |
 | `agent-tree-node-gap` | length | AgentTree | no |  | Space between the columns inside a node of the agent tree |

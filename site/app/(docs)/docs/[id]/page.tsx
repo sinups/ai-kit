@@ -16,13 +16,14 @@ import { RelatedCard } from "@/app/components/related-card";
 import { INSTALL_COMMAND, buildComponentPrompt } from "@/app/lib/component-prompt";
 import { BASE_PATH } from "@/app/lib/site";
 import { UNIT_HEIGHTS } from "@/app/data/units";
+import type { UnitHeights } from "@/app/data/units/types";
 
 /**
  * Per-component overrides for the detail preview pane height.
  * Small widgets (pickers, buttons) don't need the default 450px canvas.
  * Keys are normalized component ids (kebab-case).
  */
-const PREVIEW_HEIGHTS: Record<string, string> = {
+const PREVIEW_HEIGHTS: UnitHeights = {
   "diff-timeline": "740px",
   "mode-selector": "140px",
   "send-button": "140px",
@@ -165,7 +166,7 @@ const FULLBLEED_PREVIEW_IDS = new Set<string>([
  * (e.g. a picker docs page is compact, but its "Inside InputBar" example
  * embeds a full composer).
  */
-const EXAMPLE_HEIGHTS: Record<string, string> = {
+const EXAMPLE_HEIGHTS: UnitHeights = {
   "AgentChat/presentation": "540px",
   "AgentChat/tool-catalog": "460px",
   "AgentChat/labels": "560px",

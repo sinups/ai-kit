@@ -1,4 +1,4 @@
-import React, { cloneElement, isValidElement } from 'react';
+import React, { cloneElement, isValidElement, useEffect, useRef } from 'react';
 import { Box, FloatingPosition, Popover } from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
 import { cx } from '../utils/cx';
@@ -35,11 +35,15 @@ export interface InputPopoverProps {
 type TriggerProps = {
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
+  onPointerDown?: (event: React.PointerEvent<HTMLElement>) => void;
 };
 
 const VIEWPORT_GUTTER = { left: 16, right: 16, top: 5, bottom: 5 };
 
 const ITEM_SELECTOR = '[data-popover-item]:not(:disabled, [aria-disabled="true"])';
+
+const TABBABLE_SELECTOR =
+  'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 function hasModifier(event: React.KeyboardEvent<HTMLElement>): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing;
@@ -77,6 +81,20 @@ function moveBetweenItems(event: React.KeyboardEvent<HTMLElement>) {
   }
 }
 
+function dropdownOf(trigger: HTMLElement): HTMLElement | null {
+  const id = trigger.getAttribute('aria-controls');
+  return id ? trigger.ownerDocument.getElementById(id) : null;
+}
+
+function focusInside(dropdown: HTMLElement) {
+  const target =
+    dropdown.querySelector<HTMLElement>('[data-autofocus]') ??
+    dropdown.querySelector<HTMLElement>(ITEM_SELECTOR) ??
+    dropdown.querySelector<HTMLElement>(TABBABLE_SELECTOR) ??
+    dropdown;
+  target.focus();
+}
+
 function toPosition(side: PopoverSide, align: PopoverAlign): FloatingPosition {
   return align === 'center' ? side : (`${side}-${align}` as FloatingPosition);
 }
@@ -101,7 +119,31 @@ export function InputPopover({
     finalValue: false,
     onChange: onOpenChange,
   });
+  const pressedByKey = useRef(false);
+  const returnTo = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (opened) {
+      return;
+    }
+    const target = returnTo.current;
+    returnTo.current = null;
+    if (!target) {
+      return;
+    }
+    const active = target.ownerDocument.activeElement;
+    if (!active || active === target.ownerDocument.body) {
+      target.focus();
+    }
+  }, [opened]);
   const toggle = (event: React.MouseEvent<HTMLElement>) => {
+    const dropdown = opened ? dropdownOf(event.currentTarget) : null;
+    const fromKeyboard = pressedByKey.current;
+    pressedByKey.current = false;
+    if (dropdown && fromKeyboard && !dropdown.contains(document.activeElement)) {
+      returnTo.current = event.currentTarget;
+      focusInside(dropdown);
+      return;
+    }
     event.currentTarget.focus();
     setOpened(!opened);
   };
@@ -124,11 +166,16 @@ export function InputPopover({
     }
   };
   const handleTargetKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    pressedByKey.current = !event.defaultPrevented && (event.key === 'Enter' || event.key === ' ');
     closeOnEscape(event);
     openOnArrow(event);
   };
+  const forgetKey = () => {
+    pressedByKey.current = false;
+  };
   const targetProps = {
     onKeyDown: handleTargetKeyDown,
+    onPointerDown: forgetKey,
     'data-mantine-stop-propagation': opened || undefined,
   };
 
@@ -153,6 +200,10 @@ export function InputPopover({
             onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
               trigger.props.onKeyDown?.(event);
               handleTargetKeyDown(event);
+            },
+            onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+              trigger.props.onPointerDown?.(event);
+              forgetKey();
             },
             onClick: (event: React.MouseEvent<HTMLElement>) => {
               trigger.props.onClick?.(event);

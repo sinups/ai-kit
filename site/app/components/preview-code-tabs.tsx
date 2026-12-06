@@ -17,6 +17,7 @@ import { CheckIcon, CopyIcon } from "@/app/components/docs-code-icons";
 import { cn } from "@/lib/utils";
 import { FilterMenu } from "@/app/components/filter-menu";
 import { SITE_LOOKS, useSiteLook } from "@/app/components/site-look";
+import type { PreviewHeight } from "@/app/data/units/types";
 
 type PreviewCodeTabsProps = {
   preview: ReactNode;
@@ -25,7 +26,7 @@ type PreviewCodeTabsProps = {
   promptText?: string;
   label?: string;
   resetHotkey?: boolean;
-  height?: string;
+  height?: PreviewHeight;
   align?: "start" | "center" | "end";
   className?: string;
   previewClassName?: string;
@@ -38,13 +39,15 @@ export function PreviewCodeTabs({
   promptText,
   label,
   resetHotkey = false,
-  height = "520px",
+  height: heightByLook = "520px",
   align = "center",
   className,
   previewClassName,
 }: PreviewCodeTabsProps) {
   const [value, setValue] = useState<"preview" | "code">("preview");
   const { look, setLook } = useSiteLook();
+  const height =
+    typeof heightByLook === "string" ? heightByLook : heightByLook[look === "modern" ? "modern" : "default"];
   const [resetKey, setResetKey] = useState(0);
   const reset = useCallback(() => setResetKey((key) => key + 1), []);
 

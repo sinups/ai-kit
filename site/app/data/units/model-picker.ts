@@ -35,7 +35,6 @@ export function Composer({
   stop: () => void;
 }) {
   const [model, setModel] = useState("qwen-2.5-coder-32b");
-  const [open, setOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [search, setSearch] = useState(true);
   return (
@@ -50,8 +49,6 @@ export function Composer({
           value={model}
           onChange={setModel}
           side="bottom"
-          open={open}
-          onOpenChange={setOpen}
           footer={(option) => prices[option.id] ?? "Latency and price depend on the routed model"}
           settings={
             <Stack gap={0}>
@@ -69,15 +66,13 @@ export function Composer({
         type: "usage",
         title: "Usage",
         content:
-          "A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side` (`'top'`, `'bottom'`, `'left'` or `'right'`), `align` (`'start'`, `'center'` or `'end'`) and `sideOffset` in px place the menu; it opens above the button, aligned to its start, because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. Opening moves the focus to the selected model and keeps Tab inside the menu; `trapFocus={false}` leaves the focus where it is, for a menu the page holds open without the person asking. `labels` replaces every English string: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost` and `unrated`, with the defaults in `DEFAULT_MODEL_PICKER_LABELS`. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.",
+          "A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` (a `ReactNode`, such as a 16px icon) for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side` (`'top'`, `'bottom'`, `'left'` or `'right'`), `align` (`'start'`, `'center'` or `'end'`) and `sideOffset` in px place the menu; it opens above the button, aligned to its start, because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. Opening moves the focus to the selected model and keeps Tab inside the menu; `trapFocus={false}` leaves the focus where it is, for a menu the page holds open without the person asking. `labels` replaces every English string; the defaults in `DEFAULT_MODEL_PICKER_LABELS` are `trigger` `Select model`, `placeholder` `Auto`, `list` `Models`, `empty` `No models available`, `model` `Model`, `speed` `Speed`, `quality` `Quality`, `cost` `Cost` and `unrated` `Varies`. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.",
       },
       {
         type: "example",
         title: "In a composer, opening below",
         previewId: "ModelPicker/composer",
-        code: `const [open, setOpen] = useState(false);
-
-<InputBar
+        code: `<InputBar
   contentWidth="100%"
   placeholder="Ask anything..."
   status={status}
@@ -89,8 +84,6 @@ export function Composer({
       value={model}
       onChange={setModel}
       side="bottom"
-      open={open}
-      onOpenChange={setOpen}
       footer={modelFooter}
       settings={settings}
     />
@@ -101,7 +94,9 @@ export function Composer({
         type: "example",
         title: "Descriptions, ratings, settings and a footer",
         previewId: "ModelPicker/basic",
-        code: `const [open, setOpen] = useState(false);
+        code: `const [model, setModel] = useState("qwen-2.5-coder-32b");
+const [thinking, setThinking] = useState(false);
+const [effort, setEffort] = useState("Medium");
 const facts: Record<string, { latency: string; price: string }> = {
   "llama-3.3-70b": { latency: "1.8s", price: "$0.88" },
   "qwen-2.5-coder-32b": { latency: "0.9s", price: "$0.40" },
@@ -118,12 +113,10 @@ const facts: Record<string, { latency: string; price: string }> = {
   value={model}
   onChange={setModel}
   side="bottom"
-  open={open}
-  onOpenChange={setOpen}
-  footer={(model) =>
-    facts[model.id] ? (
+  footer={(option) =>
+    facts[option.id] ? (
       <>
-        <b>~{facts[model.id].latency}</b> first token · <b>{facts[model.id].price}</b> / M tokens
+        <b>~{facts[option.id].latency}</b> first token · <b>{facts[option.id].price}</b> / M tokens
       </>
     ) : (
       "Latency and price depend on the routed model"
@@ -180,14 +173,10 @@ const facts: Record<string, { latency: string; price: string }> = {
         type: "example",
         title: "Ten models: the list scrolls",
         previewId: "ModelPicker/many",
-        code: `const [open, setOpen] = useState(false);
-
-<ModelPicker
+        code: `<ModelPicker
   models={tenModels}
   defaultValue="mistral-small-24b"
   side="bottom"
-  open={open}
-  onOpenChange={setOpen}
   footer={(model) => prices[model.id]}
 />`,
       },
@@ -246,7 +235,7 @@ export const guides: UnitGuides = {
       {
         keys: ["Enter", "Space"],
         action:
-          "On the button: opens the menu and moves focus to the selected model. In the list: picks the focused model, closes the menu and returns focus to the button",
+          "On the button: opens the menu and moves focus to the selected model; on a menu the page holds open with `trapFocus={false}`, moves the focus into it instead of closing it. In the list: picks the focused model, closes the menu and returns focus to the button",
       },
       {
         keys: ["↓", "↑"],
@@ -259,7 +248,11 @@ export const guides: UnitGuides = {
         action:
           "Moves from the focused model to the controls in `settings` and back; focus stays inside the open menu, also when the list is all it holds",
       },
-      { keys: ["Escape"], action: "Closes the menu and returns focus to the button" },
+      {
+        keys: ["Escape"],
+        action:
+          "In the menu or on the button: closes the menu and returns focus to the button, also for a menu the page holds open",
+      },
     ],
     accessibility: [
       "The button is named `labels.trigger` followed by the active model, for example `Select model: Qwen 2.5 Coder 32B`, so the visible text is part of the name",
@@ -295,7 +288,8 @@ export const guides: UnitGuides = {
       "Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`",
       "`className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens",
       "There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker",
-      "Opening the menu, also through `open` or `defaultOpen`, moves the focus into it and keeps Tab inside. When the page opens it without the person asking, for example to show it once the button scrolls into view, pass `trapFocus={false}` so the page keeps its focus and shortcuts; set it back to `true` (the default) once the person opens the menu themselves",
+      "Opening the menu, also through `open` or `defaultOpen`, moves the focus into it and keeps Tab inside. When the page opens it without the person asking, for example to show it once the button scrolls into view, pass `trapFocus={false}` so the page keeps its focus and shortcuts; set it back to `true` (the default) once the person opens the menu themselves. While it is `false`, Enter or Space on the button moves the focus into the open menu and Escape on the button closes it; a click on the button closes it",
+      "Without a reason to control the menu, leave out `open` and `onOpenChange`; the picker opens and closes itself",
       "The menu picks its side when it opens and keeps it while open: opened while the button is off screen, it may stay above the button although there is room below. Open it when the button is visible",
     ],
   },
@@ -340,7 +334,7 @@ export const guides: UnitGuides = {
       {
         keys: ["Enter", "Space"],
         action:
-          "On a button trigger: opens or closes the panel; focus moves into the panel when it opens",
+          "On a button trigger: opens or closes the panel; focus moves into the panel when it opens. On a panel that is already open while the focus is outside it (`trapFocus={false}`), moves the focus into it instead of closing it",
       },
       {
         keys: ["↓", "↑"],
@@ -349,7 +343,10 @@ export const guides: UnitGuides = {
       },
       { keys: ["Home", "End"], action: "On a marked row: moves to the first or last row" },
       { keys: ["Tab"], action: "Cycles through the controls of the open panel" },
-      { keys: ["Escape"], action: "Closes the panel without closing a modal around it" },
+      {
+        keys: ["Escape"],
+        action: "In the panel or on the trigger: closes the panel without closing a modal around it",
+      },
     ],
     accessibility: [
       "Built on Mantine `Popover` with `trapFocus` and `returnFocus`: focus moves into the panel when it opens, to the element with `data-autofocus` or the first control, and goes back to the trigger on close. `trapFocus={false}` leaves the focus where it is, for a panel the page opens on its own",
@@ -395,6 +392,11 @@ export const changelog: UnitChangelog = {
       name: "InputPopover",
       description:
         "New optional prop trapFocus, true by default: false opens the panel without moving the focus into it, for a panel the page opens on its own. ModelPicker passes the same prop on",
+    },
+    {
+      name: "InputPopover",
+      description:
+        "Fix: Enter or Space on the trigger of a panel that is open while the focus is outside it (trapFocus false) now moves the focus into the panel, to data-autofocus, the first data-popover-item row or the first control, instead of closing it and needing a second press. A click still closes it. ModelPicker gets the same behaviour. Nothing changes visually",
     },
   ],
   components: [],

@@ -1,12 +1,12 @@
-import React, { memo, useCallback, useId, useState } from "react";
-import { Box, Text, ThemeIcon, UnstyledButton, VisuallyHidden } from "@mantine/core";
-import { useUncontrolled } from "@mantine/hooks";
-import { IconCheck, IconChevronDown } from "@tabler/icons-react";
-import { ShortcutHint } from "../primitives/ShortcutHint/ShortcutHint";
-import type { ModelOption } from "../types";
-import { cx } from "../utils/cx";
-import { InputPopover, type PopoverAlign, type PopoverSide } from "./InputPopover";
-import classes from "./ModelPicker.module.css";
+import React, { memo, useCallback, useId, useState } from 'react';
+import { Box, Text, ThemeIcon, UnstyledButton, VisuallyHidden } from '@mantine/core';
+import { useUncontrolled } from '@mantine/hooks';
+import { IconCheck, IconChevronDown } from '@tabler/icons-react';
+import { ShortcutHint } from '../primitives/ShortcutHint/ShortcutHint';
+import type { ModelOption } from '../types';
+import { cx } from '../utils/cx';
+import { InputPopover, type PopoverAlign, type PopoverSide } from './InputPopover';
+import classes from './ModelPicker.module.css';
 
 export interface ModelPickerLabels {
   /** Start of the accessible name of the trigger, followed by the active model; `Select model` by default */
@@ -30,15 +30,15 @@ export interface ModelPickerLabels {
 }
 
 export const DEFAULT_MODEL_PICKER_LABELS: ModelPickerLabels = {
-  trigger: "Select model",
-  placeholder: "Auto",
-  list: "Models",
-  empty: "No models available",
-  model: "Model",
-  speed: "Speed",
-  quality: "Quality",
-  cost: "Cost",
-  unrated: "Varies",
+  trigger: 'Select model',
+  placeholder: 'Auto',
+  list: 'Models',
+  empty: 'No models available',
+  model: 'Model',
+  speed: 'Speed',
+  quality: 'Quality',
+  cost: 'Cost',
+  unrated: 'Varies',
 };
 
 export interface ModelPickerProps {
@@ -80,9 +80,9 @@ export interface ModelPickerProps {
 
 const RATING_STEPS = [1, 2, 3, 4, 5];
 
-type RatingKey = "speed" | "quality" | "cost";
+type RatingKey = 'speed' | 'quality' | 'cost';
 
-const RATING_KEYS: RatingKey[] = ["speed", "quality", "cost"];
+const RATING_KEYS: RatingKey[] = ['speed', 'quality', 'cost'];
 
 function clampRating(value: number): number {
   return Math.min(5, Math.max(0, Math.round(value)));
@@ -90,7 +90,7 @@ function clampRating(value: number): number {
 
 function ratingOf(model: ModelOption, key: RatingKey): number | undefined {
   const value = model[key];
-  return typeof value === "number" && Number.isFinite(value) ? clampRating(value) : undefined;
+  return typeof value === 'number' && Number.isFinite(value) ? clampRating(value) : undefined;
 }
 
 function isRated(model: ModelOption): boolean {
@@ -103,7 +103,7 @@ function modelTitle(model: ModelOption): string {
 
 function isFocusVisible(element: Element): boolean {
   try {
-    return element.matches(":focus-visible");
+    return element.matches(':focus-visible');
   } catch {
     return true;
   }
@@ -127,7 +127,7 @@ function ModelTile({ model, className, lettered }: ModelTileProps) {
       data-glyph={(!hasIcon(model) && !lettered) || undefined}
       aria-hidden="true"
     >
-      {hasIcon(model) ? model.icon : (Array.from(model.name.trim())[0]?.toUpperCase() ?? "")}
+      {hasIcon(model) ? model.icon : (Array.from(model.name.trim())[0]?.toUpperCase() ?? '')}
     </ThemeIcon>
   );
 }
@@ -139,7 +139,7 @@ function ModelRatings({ model, labels }: { model: ModelOption; labels: ModelPick
   const spoken = RATING_KEYS.flatMap((key) => {
     const rating = ratingOf(model, key);
     return rating === undefined ? [] : [`${labels[key]} ${rating}/5`];
-  }).join(", ");
+  }).join(', ');
   return (
     <span className={classes.ratings}>
       <VisuallyHidden>{spoken}</VisuallyHidden>
@@ -152,7 +152,7 @@ function ModelRatings({ model, labels }: { model: ModelOption; labels: ModelPick
                 key={step}
                 className={classes.segment}
                 data-on={step <= rating || undefined}
-                style={{ "--model-picker-step": column * 2 + index } as React.CSSProperties}
+                style={{ '--model-picker-step': column * 2 + index } as React.CSSProperties}
               />
             ))}
           </span>
@@ -170,8 +170,8 @@ export const ModelPicker = memo(function ModelPicker({
   onChange,
   placeholder,
   labels: labelsProp,
-  side = "top",
-  align = "start",
+  side = 'top',
+  align = 'start',
   sideOffset,
   open,
   defaultOpen,
@@ -211,7 +211,7 @@ export const ModelPicker = memo(function ModelPicker({
       onChange?.(id);
       setOpened(false);
     },
-    [isControlled, onChange, setOpened],
+    [isControlled, onChange, setOpened]
   );
 
   const triggerText = activeModel ? modelTitle(activeModel) : (placeholder ?? labels.placeholder);
@@ -244,7 +244,7 @@ export const ModelPicker = memo(function ModelPicker({
             <ModelTile model={activeModel} className={classes.triggerTile} lettered={lettered} />
           )}
           <span
-            key={activeModel?.id ?? "placeholder"}
+            key={activeModel?.id ?? 'placeholder'}
             className={classes.triggerText}
             data-swapped={swapped || undefined}
             title={triggerText}
@@ -305,12 +305,12 @@ export const ModelPicker = memo(function ModelPicker({
                 data-pointed={isUnderPointer || undefined}
                 onClick={() => handleSelect(model.id)}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") {
+                  if (event.pointerType === 'mouse') {
                     setPointedId(model.id);
                   }
                 }}
                 onPointerMove={(event) => {
-                  if (event.pointerType === "mouse" && pointedId !== model.id) {
+                  if (event.pointerType === 'mouse' && pointedId !== model.id) {
                     setPointedId(model.id);
                   }
                 }}
@@ -354,7 +354,7 @@ export const ModelPicker = memo(function ModelPicker({
             {footerContent}
           </span>
           <span className={classes.footerKeys} aria-hidden="true">
-            <ShortcutHint keys={["up", "down"]} />
+            <ShortcutHint keys={['up', 'down']} />
             <ShortcutHint keys="enter" />
           </span>
         </div>
@@ -363,7 +363,7 @@ export const ModelPicker = memo(function ModelPicker({
   );
 });
 
-ModelPicker.displayName = "ModelPicker";
+ModelPicker.displayName = 'ModelPicker';
 
 export interface ModelBadgeProps {
   /** Models the active one is looked up in, the same array as for `ModelPicker` */
@@ -406,4 +406,4 @@ export const ModelBadge = memo(function ModelBadge({
   );
 });
 
-ModelBadge.displayName = "ModelBadge";
+ModelBadge.displayName = 'ModelBadge';

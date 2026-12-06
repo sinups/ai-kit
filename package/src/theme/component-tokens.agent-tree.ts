@@ -47,7 +47,7 @@ export const AGENT_TREE_COMPONENT_TOKENS = {
     component: 'AgentTree',
     kind: 'other',
     description:
-      'Share of the status color in the status text of the agent tree, the rest is the text color, as a percentage',
+      'Share of the status color in the status text of the agent tree, the rest is the text color, as a percentage; the numbers of a full token meter use agent-tree-meter-full-ink instead',
   },
   'agent-tree-name-color': {
     component: 'AgentTree',
@@ -67,7 +67,8 @@ export const AGENT_TREE_COMPONENT_TOKENS = {
   'agent-tree-link-color': {
     component: 'AgentTree',
     kind: 'color',
-    description: 'Color of the lines from a parent to its children',
+    description:
+      'Color of the lines from a parent to its children; the line to a node that has not started (queued without tokens, tool uses or a start time) or was cancelled uses the border color instead',
   },
   'agent-tree-node-columns': {
     component: 'AgentTree',

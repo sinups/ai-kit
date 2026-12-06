@@ -494,6 +494,33 @@ describe('tasks/AgentTree token meter', () => {
     expect(fill('lead')).toContain('blue');
   });
 
+  it('passes the meter color to a command under an agent unless the command has its own', () => {
+    const nested: BackgroundTask[] = [
+      {
+        ...crew[0],
+        children: [
+          { id: 'build', kind: 'shell', title: 'yarn build', status: 'running', tokens: 2_000 },
+          {
+            id: 'deploy',
+            kind: 'remote',
+            title: 'Deploy',
+            status: 'queued',
+            owner: { name: 'CI', color: 'grape' },
+            tokens: 1_000,
+          },
+        ],
+      },
+    ];
+    render(
+      <AgentTree tasks={nested} tokenLimit={(task) => (task.id === 'lead' ? 200_000 : 8_000)} />
+    );
+    const fill = (id: string) =>
+      row(id).querySelector('[role=progressbar]')?.getAttribute('style') ?? '';
+
+    expect(fill('build')).toContain('blue');
+    expect(fill('deploy')).toContain('grape');
+  });
+
   it('keeps an idle agent that already worked active and dims only one that never started', () => {
     render(<AgentTree tasks={crew} tokenLimit={200_000} />);
 

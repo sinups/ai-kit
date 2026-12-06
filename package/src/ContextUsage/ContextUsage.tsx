@@ -177,6 +177,8 @@ export const ContextUsage = memo(function ContextUsage({
   const [usedBefore, setUsedBefore] = useState<number | null>(null);
   const [saved, setSaved] = useState<number | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const pressedByKey = useRef(false);
+  const returnToTrigger = useRef(false);
   const hoverClose = useTimeout(() => {
     if (openedByRef.current === 'hover') {
       setOpenedBy(null);
@@ -194,12 +196,44 @@ export const ContextUsage = memo(function ContextUsage({
   };
   const toggle = () => {
     hoverClose.clear();
-    const pinned = openedByRef.current === 'click' || (isOpen && openedByRef.current !== 'hover');
+    const mode = openedByRef.current;
+    const fromKeyboard = pressedByKey.current;
+    pressedByKey.current = false;
+    if (isOpen && mode !== 'click' && fromKeyboard) {
+      returnToTrigger.current = true;
+      setOpenedBy('click');
+      return;
+    }
+    const pinned = mode === 'click' || (isOpen && mode !== 'hover');
     setOpenedBy(pinned ? null : 'click');
+  };
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    pressedByKey.current = !event.defaultPrevented && (event.key === 'Enter' || event.key === ' ');
+    if (
+      isOpen &&
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      close();
+    }
   };
   const ratio = getUsageRatio(used, total);
   const level = getUsageLevel(ratio, warnAt, dangerAt);
   const hasBreakdown = Boolean(breakdown && breakdown.length > 0);
+
+  useEffect(() => {
+    if (isOpen || !returnToTrigger.current) {
+      return;
+    }
+    returnToTrigger.current = false;
+    const ring = trigger.current;
+    const active = ring?.ownerDocument.activeElement;
+    if (ring && (!active || active === ring.ownerDocument.body)) {
+      ring.focus();
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (usedBefore === null) {
@@ -277,7 +311,12 @@ export const ContextUsage = memo(function ContextUsage({
             data-with-label={withLabel || undefined}
             aria-label={`${ariaLabel}: ${formatPercent(ratio)}`}
             aria-expanded={isOpen}
+            data-mantine-stop-propagation={isOpen || undefined}
             onClick={toggle}
+            onKeyDown={handleTriggerKeyDown}
+            onPointerDown={() => {
+              pressedByKey.current = false;
+            }}
             onMouseEnter={hoverOpen}
             onMouseLeave={hoverClose.start}
           >

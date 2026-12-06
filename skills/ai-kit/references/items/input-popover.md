@@ -93,11 +93,11 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 
 ### Keyboard
 
-- Enter / Space: On a button trigger: opens or closes the panel; focus moves into the panel when it opens
+- Enter / Space: On a button trigger: opens or closes the panel; focus moves into the panel when it opens. On a panel that is already open while the focus is outside it (`trapFocus={false}`), moves the focus into it instead of closing it
 - ↓ / ↑: On the trigger: opens the panel. On a row marked with `data-popover-item`: moves to the next or previous row, in a loop
 - Home / End: On a marked row: moves to the first or last row
 - Tab: Cycles through the controls of the open panel
-- Escape: Closes the panel without closing a modal around it
+- Escape: In the panel or on the trigger: closes the panel without closing a modal around it
 
 ### Accessibility
 

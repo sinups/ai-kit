@@ -84,15 +84,13 @@ export function Composer({
 
 ### Notes
 
-A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (400px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. `defaultOpened` shows the details on the first render without moving focus into them; `opened` with `onOpenChange(opened)` makes them controlled, for example to open them from a warning elsewhere. `formatTokens(tokens)` writes every token count here and in the breakdown (`176k` and `1.2M` by default). Sized to sit in `InputBar` `rightActions`.
+A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (400px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it: a suggestion is `ContextSuggestion` `{ id?, severity: "info" | "warning" | "critical", title, description?, savings?, action?: { label, onClick } }`, `action` is `ContextBreakdownAction` `{ label, onClick }` for the footer button, and `onRemoveItem(groupId, itemId)` adds a remove button to every item. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. `defaultOpened` shows the details on the first render without moving focus into them; `opened` with `onOpenChange(opened)` makes them controlled, for example to open them from a warning elsewhere. `formatTokens(tokens)` writes every token count here and in the breakdown (`176k` and `1.2M` by default). Sized to sit in `InputBar` `rightActions`.
 
 ### Examples
 
 #### Open over the composer
 
 ```tsx
-const [opened, setOpened] = useState(false);
-
 <InputBar
   status="ready"
   onSend={send}
@@ -109,8 +107,6 @@ const [opened, setOpened] = useState(false);
       action={{ label: "New chat", onClick: startNewChat }}
       formatTokens={(tokens) => `${Number((tokens / 1000).toFixed(1))}K`}
       withLabel
-      opened={opened}
-      onOpenChange={setOpened}
     />
   }
 />
@@ -130,8 +126,6 @@ const [opened, setOpened] = useState(false);
 #### With a breakdown
 
 ```tsx
-const [opened, setOpened] = useState(false);
-
 <ContextUsage
   used={117_900}
   total={200_000}
@@ -140,8 +134,6 @@ const [opened, setOpened] = useState(false);
   title="Context window"
   model="sonnet-4"
   withLabel
-  opened={opened}
-  onOpenChange={setOpened}
 />
 ```
 
@@ -205,9 +197,9 @@ const [used, setUsed] = useState(176_000);
 
 ### Keyboard
 
-- Enter / Space: Opens or closes the details; opened this way, focus is kept inside them
+- Enter / Space: Opens or closes the details; opened this way, focus is kept inside them. On details opened by the pointer, by `defaultOpened` or by the host through `opened`, moves the focus into them instead of closing them
 - Tab: Moves through the groups, the remove buttons, the suggestion buttons and the compact button inside the details
-- Escape: Closes the details and returns focus to the ring
+- Escape: In the details or on the ring: closes the details and returns focus to the ring, without closing a modal around it
 
 ### Accessibility
 
@@ -235,6 +227,8 @@ const [used, setUsed] = useState(176_000);
 
 - Pass `used` and `total` in tokens from the real usage of the last model response; `warnAt` and `dangerAt` are ratios (0.8 and 0.95)
 - `segments` is `{ label, value, color? }[]`. `breakdown` is `ContextBreakdownGroup[]` and replaces `segments` in the details
+- `suggestions` is `ContextSuggestion[]`: `{ id?, severity: 'info' | 'warning' | 'critical', title, description?, savings?, action?: { label, onClick } }`. `action` is `ContextBreakdownAction`: `{ label, onClick }`
+- Leave out `opened` and `onOpenChange` unless the host opens the details from elsewhere; hover and click on the ring work without them
 - Percents are whole numbers; a share above 0 and under 1% reads `<1%` and one above 99% that is not full reads `>99%`, so `100%` always means the window is full
 - `onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears
 - Do not render a second compact button next to the ring; the details already have one

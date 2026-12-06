@@ -33,6 +33,76 @@ describe('ContextUsage/ContextUsage', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus();
   });
 
+  it('Enter on the ring of details the host holds open moves the focus into them instead of closing them', async () => {
+    const onOpenChange = jest.fn();
+    render(
+      <ContextUsage
+        used={1000}
+        total={200_000}
+        breakdown={[{ id: 'system', label: 'System prompt', tokens: 1000 }]}
+        onRemoveItem={() => {}}
+        opened
+        onOpenChange={onOpenChange}
+      />
+    );
+    expect(await screen.findByText('System prompt')).toBeInTheDocument();
+    const trigger = screen.getByRole('button', { name: /Context usage/ });
+    trigger.focus();
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    );
+  });
+
+  it('returns the focus to the ring after Escape in details pinned from the keyboard', async () => {
+    render(
+      <ContextUsage
+        used={1000}
+        total={200_000}
+        breakdown={[{ id: 'system', label: 'System prompt', tokens: 1000 }]}
+        onRemoveItem={() => {}}
+        defaultOpened
+      />
+    );
+    expect(await screen.findByText('System prompt')).toBeInTheDocument();
+    screen.getByRole('button', { name: /Context usage/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('button', { name: /Context usage/ })).toHaveFocus();
+  });
+
+  it('Escape on the ring closes details the host holds open', async () => {
+    const onOpenChange = jest.fn();
+    render(<ContextUsage used={1000} total={200_000} opened onOpenChange={onOpenChange} />);
+    expect(await screen.findByText('1k / 200k tokens · <1%')).toBeInTheDocument();
+    screen.getByRole('button', { name: /Context usage/ }).focus();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('a click on the ring still closes details opened on the first render', async () => {
+    render(<ContextUsage used={1000} total={200_000} defaultOpened />);
+    const trigger = screen.getByRole('button', { name: /Context usage/ });
+    expect(await screen.findByText('1k / 200k tokens · <1%')).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('follows a controlled open state and reports the requested changes', async () => {
     const onOpenChange = jest.fn();
     const { rerender } = render(

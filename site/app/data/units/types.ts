@@ -11,7 +11,9 @@ export type UnitChangelog = {
   components: string[];
 };
 
-export type UnitHeights = Record<string, string>;
+export type PreviewHeight = string | { default: string; modern: string };
+
+export type UnitHeights = Record<string, PreviewHeight>;
 
 export type UnitData = {
   docs: UnitDocs;

@@ -20,27 +20,50 @@ AgentCreateWizard creates a subagent step by step or generates a draft from a ta
 ### Usage
 
 ```tsx
-import { AgentCreateWizard } from "@sinups/ai-kit";
+import { useState } from "react";
+import { Button } from "@mantine/core";
+import {
+  AgentCreateWizard,
+  type AgentDraft,
+  type ModelOption,
+  type ToolCatalogItem,
+} from "@sinups/ai-kit";
 
-export function Example() {
+export function NewAgent({
+  catalog,
+  models,
+  existingNames,
+  generateDraft,
+  createAgent,
+}: {
+  catalog: ToolCatalogItem[];
+  models: ModelOption[];
+  existingNames: string[];
+  generateDraft: (task: string) => Promise<Partial<AgentDraft>>;
+  createAgent: (draft: AgentDraft) => Promise<void>;
+}) {
+  const [opened, setOpened] = useState(false);
+
   return (
-    <AgentCreateWizard
-      opened={opened}
-      onClose={close}
-      catalog={catalog}
-      models={models}
-      skills={skills}
-      existingNames={agents.map((agent) => agent.name)}
-      onGenerate={(task) => api.generateAgentDraft(task)}
-      onCreate={(draft) => api.createAgent(draft)}
-    />
+    <>
+      <Button onClick={() => setOpened(true)}>New agent</Button>
+      <AgentCreateWizard
+        opened={opened}
+        onClose={() => setOpened(false)}
+        catalog={catalog}
+        models={models}
+        existingNames={existingNames}
+        onGenerate={generateDraft}
+        onCreate={createAgent}
+      />
+    </>
   );
 }
 ```
 
 ### Notes
 
-Create a subagent step by step in a modal: Method, Identity, Prompt, Tools and Model, then a review. With `onGenerate` the first step offers Generate with AI, which turns a task description into a draft to adjust on the next steps; otherwise the wizard starts from an empty agent. The review warns when the agent can call destructive tools. A rejected `onCreate` is shown in the wizard, success closes it.
+Create a subagent step by step in a modal: Method, Identity, Prompt, Tools and Model, then a review. With `onGenerate` the first step offers Generate with AI, which turns a task description into a draft to adjust on the next steps; otherwise the wizard starts from an empty agent. The review warns when the agent can call destructive tools. A rejected `onCreate` is shown in the wizard, success closes it. `catalog` is `ToolCatalogItem[]`: `{ name, group, title?, description?, readOnly?, destructive? }`; `destructive` tools are named in the review warning. `onCreate` receives an `AgentDraft`: `{ name, displayName, description, systemPrompt, model ('inherit' or a model id), tools (string[] or 'all'), disallowedTools, skills, color?, icon?, maxTurns? }`. `onGenerate(task)` resolves with a `Partial<AgentDraft>`. `initialDraft` pre-fills the fields, `skills` and `colors` fill the pickers of the Model step, and `labels` overrides `DEFAULT_AGENT_CREATE_WIZARD_LABELS`, including the nested `validation`, `toolSelector` and `toolSummary`.
 
 ### Examples
 
@@ -101,3 +124,5 @@ Create a subagent step by step in a modal: Method, Identity, Prompt, Tools and M
 - The method step appears only when `onGenerate` is set; it must resolve with a partial `AgentDraft`
 - Pass `existingNames` so a taken slug fails on the identity step, not on the server
 - A rejected `onCreate` keeps the wizard open and shows the message
+- While a draft is generating, Next, Back, Cancel and the method choice are disabled, but Escape and the close button still close the wizard; a draft that arrives after closing is dropped
+- The Model step is optional and has a Skip button; Create agent validates every step again and jumps to the first invalid one

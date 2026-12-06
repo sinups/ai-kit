@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Box, Group, Paper, Stack } from "@mantine/core";
 import { IconArrowsMinimize, IconSparkles } from "@tabler/icons-react";
 import {
@@ -211,8 +211,9 @@ const BREAKDOWN_DETAILS_ROOM = 505;
 
 function useRoomForDetails(stage: HTMLElement | null, open: boolean, initialRoom: number): number {
   const [room, setRoom] = useState(initialRoom);
+  const frozen = useRef(false);
   useEffect(() => {
-    if (!stage || !open) {
+    if (!stage || !open || frozen.current) {
       return undefined;
     }
     let observer: ResizeObserver | undefined;
@@ -229,14 +230,24 @@ function useRoomForDetails(stage: HTMLElement | null, open: boolean, initialRoom
         const lift = trigger.getBoundingClientRect().top - content.getBoundingClientRect().top;
         setRoom(Math.max(0, Math.ceil(details.offsetHeight + DETAILS_OFFSET - lift)));
       };
-      observer = new ResizeObserver(fit);
-      observer.observe(details);
       fit();
+      if (!frozen.current) {
+        observer = new ResizeObserver(fit);
+        observer.observe(details);
+      }
+    };
+    const freeze = () => {
+      frozen.current = true;
+      observer?.disconnect();
     };
     measure();
+    document.addEventListener("pointerdown", freeze, true);
+    document.addEventListener("keydown", freeze, true);
     return () => {
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
+      document.removeEventListener("pointerdown", freeze, true);
+      document.removeEventListener("keydown", freeze, true);
     };
   }, [stage, open]);
   return room;

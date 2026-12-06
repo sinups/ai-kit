@@ -375,7 +375,7 @@ const CHECKOUT_TOOLS: Record<string, string[]> = {
 
 function CheckoutCrew() {
   return (
-    <Box w="100%" maw={880} mx="auto" px="md" py="xl">
+    <Box w="100%" maw={880} mx="auto" px="md">
       <AgentTree
         title={
           <Group gap={8} wrap="nowrap">
