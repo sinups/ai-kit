@@ -415,7 +415,7 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     'text',
     'color',
     true,
-    'Text and initials on a gray tint: light Badge, Avatar, ThemeIcon and buttons in gray; unset by default, where it is the muted text color. The Default look sets a shade that reads at 4.5:1 on the tint in light',
+    'Text and initials on a gray tint: light Badge, Avatar, ThemeIcon and buttons in gray; unset by default, where it is the muted text color. The Default look sets a shade that reads at 4.5:1 on the tint in light and dark',
   ),
   'field-danger-edge': token(
     'status',

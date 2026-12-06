@@ -128,12 +128,17 @@ function neutralTintText(look: 'default' | 'modern', scheme: Scheme, under: stri
   return resolve(look, scheme, own && own !== 'initial' ? 'neutral-tint-fg' : 'fg-muted', under);
 }
 
+const TINT_SURFACES: typeof SURFACES = {
+  default: { light: SURFACES.default.light, dark: [...SURFACES.default.dark, 'bg-secondary'] },
+  modern: SURFACES.modern,
+};
+
 describe.each(['default', 'modern'] as const)('theme/palette %s gray tint', (look) => {
   it.each(['light', 'dark'] as const)(
     'keeps gray light Badge text and Avatar initials at 4.5:1 on their tint (%s)',
     (scheme) => {
       const card = resolve(look, scheme, 'tool-bg', PAGE[scheme]);
-      for (const name of SURFACES[look][scheme]) {
+      for (const name of TINT_SURFACES[look][scheme]) {
         const surface = resolve(look, scheme, name, name === 'tool-bg' ? PAGE[scheme] : card);
         const fg = tokenRgba(look, scheme, 'fg');
         const tint = blend(`rgba(${fg.r}, ${fg.g}, ${fg.b}, ${fg.a * 0.08})`, surface);
