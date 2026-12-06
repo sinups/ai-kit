@@ -40,7 +40,7 @@ export function Example({ running, failed }: { running: boolean; failed: boolean
 
 ### Notes
 
-One line for a tool call that has no card of its own: an optional `icon` component, a `title` that shimmers while `isPending`, a muted `subtitle` cut with an ellipsis, and `trailingContent` (for example `ToolActivity` with elapsed time) at the end. Write `title` for the current state yourself. `isError` turns the title red and heavier and sets `data-error`. `tone="quiet"` dims a row for a call that has not started. `lookIcon` and `lookStatusMark` are drawn only by a look with a leading icon column and status marks (Modern): there the row is a 44px card whose icon, title and right-edge status mark line up with the other tool cards; Default stays a plain line. The row is not interactive; for a row that opens use `ToolRowBase` with `expandable`.
+One line for a tool call that has no card of its own: an optional `icon` component, a `title` that shimmers while `isPending`, a muted `subtitle` cut with an ellipsis, and `trailingContent` (for example `ToolActivity` with elapsed time) at the end. `duration` is the time a finished call took in ms; Modern shows it after the check, Default does not. Write `title` for the current state yourself. `isError` turns the title red and heavier and sets `data-error`. `tone="quiet"` dims a row for a call that has not started. `lookIcon` and `lookStatusMark` are drawn only by a look with a leading icon column and status marks (Modern): there the row is a 44px card whose icon, title and right-edge status mark line up with the other tool cards; Default stays a plain line. The row is not interactive; for a row that opens use `ToolRowBase` with `expandable`.
 
 ### Examples
 
@@ -103,6 +103,7 @@ One line for a tool call that has no card of its own: an optional `icon` compone
 | isError | `boolean` | `false` | Whether the tool failed, the label turns the danger color |
 | tone | `'default' \| 'quiet'` | `'default'` | `quiet` dims the row for a call that is not running yet, `default` by default |
 | trailingContent | `React.ReactNode` |  | Content rendered at the end of the row, for example `ToolActivity` with elapsed time |
+| duration | `number` |  | Time the finished call took in ms, see `getToolPartDuration`. With `lookStatusMark` a look that turns it on (Modern) shows it after the check and hides `trailingContent` of the finished row so the time is not repeated; Default shows nothing for it |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -124,7 +125,7 @@ One line for a tool call that has no card of its own: an optional `icon` compone
 
 - The title never wraps; the subtitle fills the rest of the line and is cut with an ellipsis
 - Modern: the icon takes the idle icon color (`--ae-icon-idle`), 45% ink; inside `ToolGroup` and `SubagentTool` it grows to 16px on a 44px card
-- Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow) with `trailingContent` and the status mark at its right edge; Default keeps a plain line
+- Modern: the row is a 44px card (14px inline padding, 16px icon, tool surface and card shadow) with `trailingContent` and the status mark at its right edge, and the `duration` of a finished call 6px after the mark in 12px muted tabular figures; Default keeps a plain line
 - Modern: a row without `icon` still shows a leading icon (`lookIcon`, `IconTool` by default) so a list of rows keeps one left edge; Default hides that column (`--ae-generic-tool-look-icon-display`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
@@ -133,3 +134,4 @@ One line for a tool call that has no card of its own: an optional `icon` compone
 - `icon` shows in every look; `lookIcon` is drawn only when `icon` is missing and only by a look that turns the icon column on (Modern). Do pass `icon` when the icon carries meaning; do not pass `lookIcon` expecting it in Default
 - `lookStatusMark` adds a spinner, check or warning at the right edge of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone="quiet"`) never get one. `ToolRenderer` and `SubagentTool` turn it on; `ToolGroup` turns it on once the group has finished
 - Write `title` in past tense for a finished call and present progressive while `isPending`; `subtitle` is cut with an ellipsis
+- Pass `duration` in ms for a finished call, from `getToolPartDuration(part)` when you have the tool part. With `lookStatusMark` Modern shows it after the check and hides `trailingContent` of that finished row so the time is not repeated; Default shows nothing for it

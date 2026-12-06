@@ -2998,6 +2998,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `generic-tool-shadow` | shadow | GenericTool | no |  | Shadow of a generic tool row, none by default and the card shadow in Modern |
 | `generic-tool-content-grow` | number | GenericTool | no |  | Whether the title, subtitle and status mark of a generic row fill its width, 1 in Modern puts the mark at the end |
 | `generic-tool-trail-display` | other | GenericTool | no |  | Display of the cluster of trailing content and status mark, contents by default and inline-flex in Modern |
+| `generic-tool-duration-display` | other | GenericTool | no |  | Display of the time a finished call of a generic tool row took, after the status mark; none by default, inline in Modern |
+| `generic-tool-duration-offset` | length | GenericTool | no |  | Start margin of the finished time of a generic tool row that brings it closer to the status mark than the row gap, 0 by default |
+| `generic-tool-settled-trail-display` | other | GenericTool | no |  | Display of the trailing content of a finished call of a generic tool row whose time is known; contents by default, none in Modern, where the time after the mark replaces it |
 | `action-row-icon-color` | color | ActionRow | no |  | Color of the look-only tool icon of an action row |
 | `action-row-look-icon-display` | other | ActionRow | no |  | Display of the look-only tool icon of an action row, none by default and flex in Modern |
 | `action-row-status-mark-display` | other | ActionRow | no |  | Display of the spinner or check at the end of an action row, none by default and inline-flex in Modern |
@@ -3022,6 +3025,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mcp-tool-row-body-inset` | length | McpTool | no |  | Inline inset of the arguments, output and result lines under an MCP row, 14px in Modern |
 | `mcp-tool-row-body-shadow` | shadow | McpTool | no |  | Shadow of the opened body of an MCP row, a hairline at its top in Modern |
 | `mcp-tool-row-trail-display` | other | McpTool | no |  | Display of the cluster of elapsed time and status mark, contents by default and inline-flex in Modern |
+| `mcp-tool-row-duration-display` | other | McpTool | no |  | Display of the time a finished call of an MCP tool row took, after the status mark; none by default, inline in Modern |
+| `mcp-tool-row-duration-offset` | length | McpTool | no |  | Start margin of the finished time of an MCP tool row that brings it closer to the status mark than the row gap, 0 by default |
+| `mcp-tool-row-settled-trail-display` | other | McpTool | no |  | Display of the trailing content of a finished call of an MCP tool row whose time is known; contents by default, none in Modern, where the time after the mark replaces it |
 | `mcp-tool-row-open-padding-bottom` | length | McpTool | no |  | Bottom padding of an MCP row that is open or shows result lines, 12px in Modern so the panel does not touch the card edge |
 | `mcp-tool-row-bg` | color | McpTool | no |  | Background of an MCP row, transparent by default and the tool surface in Modern |
 | `mcp-tool-row-shadow` | shadow | McpTool | no |  | Shadow of an MCP row, none by default and the card shadow in Modern |
@@ -3168,6 +3174,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `rewind-dialog-title-line-height` | length | RewindDialog | no |  | Line height of the title of the rewind dialog |
 | `rewind-dialog-close-icon-size` | length | RewindDialog | no |  | Size of the cross icon of the close button of the rewind dialog |
 | `rewind-dialog-close-color` | color | RewindDialog | no |  | Color of the close button of the rewind dialog |
+| `rewind-dialog-close-radius` | length | RewindDialog | no |  | Corner radius of the close button of the rewind dialog |
+| `rewind-dialog-close-hover-bg` | color | RewindDialog | no |  | Background of the close button of the rewind dialog under the pointer |
+| `rewind-dialog-close-hover-color` | color | RewindDialog | no |  | Color of the close button of the rewind dialog under the pointer |
+| `rewind-dialog-close-transition` | other | RewindDialog | no |  | Color and background transition of the close button of the rewind dialog, none by default |
 | `rewind-dialog-close-display` | other | RewindDialog | no |  | Display of the close button of the rewind dialog, `inline-flex` by default, `none` hides it and leaves Cancel and Escape |
 | `rewind-dialog-body-padding` | length | RewindDialog | no |  | Padding of the body of the rewind dialog |
 | `tool-result-notice-note-padding` | length | ToolResultNotice | no |  | Padding of the quoted feedback of a rejected tool call |

@@ -64,7 +64,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 
 | Component | Slug | What it is |
 | --- | --- | --- |
-| ToolRenderer | `tool-renderer` | Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. |
+| ToolRenderer | `tool-renderer` | Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`, plus optional timing: `startedAt` and `finishedAt` as ms since epoch or a `Date`, or `durationMs`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. |
 | BashTool | `bash-tool` | BashTool renders shell commands the agent runs: live command line, streaming stdout/stderr, exit codes, and collapse/expand. Built for coding-agent-style terminals. |
 | EditTool | `edit-tool` | EditTool shows file edits as a proper diff: old vs new, structured patches, line numbers, and collapsible hunks - with an optional approve/reject footer. |
 | SearchTool | `search-tool` | SearchTool renders grouped web search results - tabs per source, snippets, and dates - so agents can cite and the user can verify at a glance. |

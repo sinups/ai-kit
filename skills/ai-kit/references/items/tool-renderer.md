@@ -1,6 +1,6 @@
 # ToolRenderer
 
-Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool.
+Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`, plus optional timing: `startedAt` and `finishedAt` as ms since epoch or a `Date`, or `durationMs`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool.
 
 - Page: https://sinups.github.io/ai-kit/docs/tool-renderer
 - Group: Tools
@@ -45,7 +45,7 @@ export function Example({ part, chatStatus }: { part: ToolPart; chatStatus: stri
 
 ### Notes
 
-Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. Types listed in `toolRegistry` render as GenericTool with a title, and anything else as a generic row with the tool name. `dynamic-tool` parts are routed by their `toolName`. Entries in `toolRenderers` are keyed by the full part type (`tool-Bash`, `tool-mcp__git__search`) and take precedence over built-in cards; a bare name only matches `mcp__user-tools__<name>`. They receive `name`, `input`, `output` (unwrapped for MCP), `status` (`streaming`, `pending`, `success`, `error`), `part` and `onAction`, which reports to `onToolAction`. Pass `chatStatus` so a tool without output is shown as pending while the chat streams and as finished after it stops. MessageList uses ToolRenderer for every tool part, so in a chat you usually pass `toolRenderers` to AgentChat instead. The card parts are also exported for custom layouts: `BashToolTerminalCard`, `EditToolDiffCard`, `SearchGroupRich`, `ThinkingCollapsed` and `GenericToolRow`.
+Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`, plus optional timing: `startedAt` and `finishedAt` as ms since epoch or a `Date`, or `durationMs`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. Types listed in `toolRegistry` render as GenericTool with a title, and anything else as a generic row with the tool name. `dynamic-tool` parts are routed by their `toolName`. Entries in `toolRenderers` are keyed by the full part type (`tool-Bash`, `tool-mcp__git__search`) and take precedence over built-in cards; a bare name only matches `mcp__user-tools__<name>`. They receive `name`, `input`, `output` (unwrapped for MCP), `status` (`streaming`, `pending`, `success`, `error`), `part` and `onAction`, which reports to `onToolAction`. Pass `chatStatus` so a tool without output is shown as pending while the chat streams and as finished after it stops. MessageList uses ToolRenderer for every tool part, so in a chat you usually pass `toolRenderers` to AgentChat instead. The card parts are also exported for custom layouts: `BashToolTerminalCard`, `EditToolDiffCard`, `SearchGroupRich`, `ThinkingCollapsed` and `GenericToolRow`.
 
 ### Examples
 
@@ -55,6 +55,31 @@ Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output
 {parts.map((part) => (
   <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
 ))}
+```
+
+#### Finished calls with timing
+
+```tsx
+<ToolRenderer
+  part={{
+    type: "tool-mcp__crm__search_deals",
+    toolCallId: "deals-1",
+    state: "output-available",
+    input: { stage: "open" },
+    output: { content: [{ type: "text", text: "12 open deals" }] },
+    startedAt: call.startedAt,
+    finishedAt: call.finishedAt,
+  }}
+/>
+<ToolRenderer
+  part={{
+    type: "tool-fetch_page",
+    toolCallId: "fetch-1",
+    state: "output-available",
+    input: { url: "https://example.com/pricing" },
+    durationMs: 2_300,
+  }}
+/>
 ```
 
 #### Custom renderer
@@ -111,5 +136,6 @@ Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output
 - `tool-Task` and `tool-Agent` become a `ToolGroup` – pass their children as `nestedTools`, not as separate parts
 - The built-in `tool-Bash` card shows plain output without ANSI colors; for colors and the exit code register `"tool-Bash": ({ part }) => <BashTool part={part} formatOutput withOutputMeta />` in `toolRenderers`
 - The `tool-Grep` and `tool-Glob` rows count `output.numFiles`, or the length of `output.filenames` when `numFiles` is missing; with neither they read `No matches` / `No files found`. One file reads `Grepped 1 file` / `Found 1 file` (`labels.toolTitles.greppedOne`, `foundOneFile`); a host that overrides only the plural gets its plural for one file too. The row shows the pattern after the label and opens into the list of `output.filenames`
-- Modern turns every one-line call (registry tools, MCP tools, Grep, Glob, web search, unknown tools) into a 44px card with a 16px icon, 14px inline padding and a status mark at the end of the row, so it lines up with the Bash and Edit cards. Default keeps plain rows. There is no time on finished rows: a tool part carries no duration; pass `showActivity` to show the running time
+- Modern turns every one-line call (registry tools, MCP tools, unknown tools) into a 44px card with a 16px icon, 14px inline padding and a status mark at the end of the row, so it lines up with the Bash and Edit cards. Default keeps plain rows. Pass `showActivity` to show the running time
+- Put the timing of each call on the part: `startedAt` when the call starts and `finishedAt` when it ends (ms since epoch or a `Date`), or `durationMs` once it is known. Modern shows the time of a finished generic or MCP call after the check (`1s`, `700ms`, formatted by `formatDuration`); Default does not show it. `durationMs` wins over `finishedAt - startedAt`; without either the row falls back to `output.totalDurationMs`, `output.duration`, `output.duration_ms` and `callProviderMetadata.custom`, and `getToolPartDuration(part)` returns the same number for your own layout
 - The gap between calls belongs to the list that renders them: `MessageList` sets it in a transcript; in your own list use 8px in Modern to match the tool-call stack

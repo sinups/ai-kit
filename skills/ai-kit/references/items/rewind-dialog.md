@@ -38,7 +38,7 @@ export function Example() {
 
 ### Notes
 
-Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, no close button and tighter padding, and on touch screens it opens as a bottom sheet. In the Default look the close button, Escape and Cancel close the dialog; in the Modern look Escape, Cancel and a click outside do. While an action is in progress the dialog cannot be closed. On touch screens the Default close button keeps the kit's 40px touch area around its 28px box.
+Return the conversation to an earlier user message. User messages become rewind points with their time and the number of messages that will be removed; the user chooses whether to restore only the conversation or the conversation and code (`modes`). The dialog closes when `onRewind` resolves and shows the error when it rejects. In the Modern look the dialog has a 15px title, a quiet 28px close cross in line with it and tighter padding, and on touch screens it opens as a bottom sheet. In both looks the close cross, Escape and Cancel close the dialog, and in the Modern look a click outside does too. While an action is in progress the dialog cannot be closed. On touch screens the Default close button keeps the kit's 40px touch area around its 28px box.
 
 ### Examples
 
@@ -86,7 +86,7 @@ Return the conversation to an earlier user message. User messages become rewind 
 - A large modal; a search field appears above the list when there are more than five points
 - Each point shows one line of the message and the number of later messages
 - On touch screens the close button keeps the kit's 40px touch area around its 28px box
-- In the Modern look the title is 15px, there is no close button (Escape, Cancel and a click outside close the dialog), the header padding is 16px top, 14px right and 20px left, and the body padding is 4px top, 20px sides and 16px bottom
+- In the Modern look the title is 15px and the close cross is a 28px button with a 15px icon in subtle ink, 6px corners and a 3% fill under the pointer, centred on the title line 13px from the top and 12px from the right edge; the header padding is 13px top, 12px right and 20px left, and the body padding is 1px top, 20px sides and 16px bottom, so the description still starts 4px under the title
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
