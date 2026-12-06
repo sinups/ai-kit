@@ -35,6 +35,7 @@ import { renderConfirmDialogPreview } from "@/app/components/previews/units/conf
 import { renderDiffFileListPreview } from "@/app/components/previews/units/diff-file-list";
 import { renderCompactBoundaryPreview } from "@/app/components/previews/units/compact-boundary";
 import { renderIdleReturnPreview } from "@/app/components/previews/units/idle-return";
+import { renderNewSuggestionDiffPreview } from "@/app/components/previews/units/new-suggestion-diff";
 import { renderNewDelegatePreview } from "@/app/components/previews/units/new-delegate";
 import { renderNewCommentsPreview } from "@/app/components/previews/units/new-comments";
 import { renderNewSchedulePreview } from "@/app/components/previews/units/new-schedule";
@@ -171,6 +172,7 @@ const UNIT_PREVIEWS: ((previewId: string) => ReactNode | undefined)[] = [
   renderNewSchedulePreview,
   renderNewCommentsPreview,
   renderNewDelegatePreview,
+  renderNewSuggestionDiffPreview,
 ];
 
 export function renderUnitPreview(previewId: string): ReactNode | undefined {

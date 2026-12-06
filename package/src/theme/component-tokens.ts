@@ -21,6 +21,7 @@ import { THINKING_COMPONENT_TOKENS } from './component-tokens.thinking';
 import { MODEL_PICKER_COMPONENT_TOKENS } from './component-tokens.model-picker';
 import { MARKDOWN_COMPONENT_TOKENS } from './component-tokens.markdown';
 import { WIZARD_COMPONENT_TOKENS } from './component-tokens.wizard';
+import { NEW_SUGGESTION_DIFF_COMPONENT_TOKENS } from './component-tokens.new-suggestion-diff';
 import { NEW_DELEGATE_COMPONENT_TOKENS } from './component-tokens.new-delegate';
 import { NEW_COMMENTS_COMPONENT_TOKENS } from './component-tokens.new-comments';
 import { NEW_SCHEDULE_COMPONENT_TOKENS } from './component-tokens.new-schedule';
@@ -427,6 +428,7 @@ export const AE_COMPONENT_TOKENS = {
   ...MODEL_PICKER_COMPONENT_TOKENS,
   ...MARKDOWN_COMPONENT_TOKENS,
   ...WIZARD_COMPONENT_TOKENS,
+  ...NEW_SUGGESTION_DIFF_COMPONENT_TOKENS,
   ...NEW_DELEGATE_COMPONENT_TOKENS,
   ...NEW_COMMENTS_COMPONENT_TOKENS,
   ...NEW_SCHEDULE_COMPONENT_TOKENS,

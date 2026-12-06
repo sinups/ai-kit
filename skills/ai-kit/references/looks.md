@@ -1386,6 +1386,23 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
+| `suggestion-diff-added-bg` | color | SuggestionDiff | no |  | Tint behind the new words of a pending suggestion |
+| `suggestion-diff-added-bg-active` | color | SuggestionDiff | no |  | Tint behind the new words of the suggestion under the popover |
+| `suggestion-diff-added-color` | color | SuggestionDiff | no |  | Text colour of the new words of a pending suggestion |
+| `suggestion-diff-body-padding` | length | SuggestionDiff | no |  | Padding of the text area of a suggestion diff, around the header and the paragraph |
+| `suggestion-diff-count-gap` | length | SuggestionDiff | no |  | Space between the count chip and the word suggestions in the footer |
+| `suggestion-diff-footer-min-height` | length | SuggestionDiff | no |  | Minimum height of the footer with the count and the actions of a suggestion diff |
+| `suggestion-diff-footer-padding` | length | SuggestionDiff | no |  | Padding of the footer with the count and the actions of a suggestion diff |
+| `suggestion-diff-icon-size` | length | SuggestionDiff | no |  | Size of the sparkle, check, chevron and button icons of a suggestion diff |
+| `suggestion-diff-label-gap` | length | SuggestionDiff | no |  | Space between the sparkle and the header text of a suggestion diff |
+| `suggestion-diff-label-margin` | length | SuggestionDiff | no |  | Space between the header and the paragraph of a suggestion diff |
+| `suggestion-diff-mark-radius` | length | SuggestionDiff | no |  | Corner radius of the tinted removed and added words of a suggestion diff |
+| `suggestion-diff-removed-bg` | color | SuggestionDiff | no |  | Tint behind the struck words of a pending suggestion |
+| `suggestion-diff-removed-bg-active` | color | SuggestionDiff | no |  | Tint behind the struck words of the suggestion under the popover |
+| `suggestion-diff-removed-color` | color | SuggestionDiff | no |  | Text colour of the struck words of a pending suggestion |
+| `suggestion-diff-sparkle-color` | color | SuggestionDiff | no |  | Colour of the sparkle before the header of a suggestion diff |
+| `suggestion-diff-strike-color` | color | SuggestionDiff | no |  | Colour of the line through the removed words of a pending suggestion |
+| `suggestion-diff-text-line-height` | length | SuggestionDiff | no |  | Line height of the paragraph of a suggestion diff, room for the word tints |
 | `delegate-board-body-bg` | color | DelegateBoard | no |  | Background of the pile and agents area under the bar of a delegate board |
 | `delegate-board-bar-height` | length | DelegateBoard | no |  | Minimum height of the bar with the title, hint and Auto switch of a delegate board |
 | `delegate-board-bar-padding` | length | DelegateBoard | no |  | Padding of the bar of a delegate board |

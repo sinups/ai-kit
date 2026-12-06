@@ -156,6 +156,17 @@ export {
   type DraftReviewResult,
   type DraftTone,
 } from './DraftReviewCard/draft-review';
+export { SuggestionDiff, type SuggestionDiffProps } from './SuggestionDiff/SuggestionDiff';
+export {
+  DEFAULT_SUGGESTION_DIFF_LABELS,
+  buildSuggestionSegments,
+  resolveSuggestionText,
+  type SuggestionDecision,
+  type SuggestionDecisions,
+  type SuggestionDiffLabels,
+  type SuggestionSegment,
+  type TextSuggestion,
+} from './SuggestionDiff/suggestion-diff';
 export { filterFiles, useFileIntake } from './input/file-intake';
 export type {
   FileIntake,

@@ -225,7 +225,7 @@ export const COMPONENT_GROUPS: Array<{ title: string; components: string[] }> = 
       "AgentMessage",
     ],
   },
-  { title: "Diff", components: ["DiffReview", "ConflictMatrix", "DiffTimeline", "CommitTrail", "DiffFileList", "DiffFileView", "DiffStats"] },
+  { title: "Diff", components: ["DiffReview", "SuggestionDiff", "ConflictMatrix", "DiffTimeline", "CommitTrail", "DiffFileList", "DiffFileView", "DiffStats"] },
   {
     title: "Settings",
     components: [

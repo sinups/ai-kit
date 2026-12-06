@@ -14,6 +14,7 @@ const result = await build({
     sourcefile: 'look-validator.ts',
   },
   absWorkingDir: ROOT,
+  preserveSymlinks: true,
   bundle: true,
   format: 'esm',
   platform: 'node',
