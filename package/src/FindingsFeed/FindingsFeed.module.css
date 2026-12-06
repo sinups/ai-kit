@@ -631,8 +631,7 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-findings-feed-header-padding: rem(14px) rem(16px);
-  --ae-findings-feed-header-gap: rem(10px);
+  --ae-findings-feed-header-padding: var(--ae-space-md) var(--ae-space-lg);
   --ae-findings-feed-spark-color: var(--ae-accent);
   --ae-findings-feed-total-danger-color: var(--ae-danger);
   --ae-findings-feed-total-warning-color: var(--ae-warning);

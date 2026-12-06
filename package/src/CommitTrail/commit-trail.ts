@@ -1,6 +1,7 @@
 import type { MantineColor } from '@mantine/core';
 import { toDate } from '../sessions/format-relative-time';
 import type { SessionDate } from '../sessions/types';
+import { formatAge } from '../utils/format-age';
 
 export const COMMIT_KINDS = [
   'feat',
@@ -70,25 +71,47 @@ export interface CommitKindMeta {
 }
 
 export interface CommitTrailLabels {
+  /** Heading of a trail without `branch` or `branches`, `Commits` by default */
   title: string;
+  /** Count in the header, `6 commits` */
   commits: (count: number) => string;
+  /** Title of the trail without commits */
   empty: string;
+  /** Text under the title of the trail without commits */
+  emptyDescription: string;
+  /** Accessible name of the list while it loads */
   loading: string;
+  /** Age of a commit that is still being written */
   committing: string;
+  /** Message of a commit without one */
   untitled: string;
+  /** Tooltip and accessible name of the copy button of a hash */
   copyHash: string;
+  /** Tooltip after the hash is copied */
   copied: string;
+  /** Word between the authors of a commit with co-authors */
   with: string;
+  /** Age of a commit younger than a minute */
   now: string;
+  /** Accessible name of the branch switcher */
   switchBranch: string;
+  /** Accessible name of the list of commits of a branch */
   branchCommits: (branch: string) => string;
+  /** Accessible name of a file chip in a message */
   file: string;
+  /** Accessible name of a branch chip in a message */
   branch: string;
+  /** Count of changed files of an open commit */
   files: (count: number) => string;
+  /** Count of commits a merge brings in */
   merged: (count: number) => string;
+  /** Read when a commit lands */
   landed: (who: string, message: string) => string;
+  /** Accessible name of a row that is still being written */
   pendingRow: (who: string, message: string) => string;
+  /** Read at the end of a trail with `hasMore` */
   older: string;
+  /** Text of the kind tags */
   kinds: Record<CommitKindName, string>;
 }
 
@@ -96,6 +119,7 @@ export const DEFAULT_COMMIT_TRAIL_LABELS: CommitTrailLabels = {
   title: 'Commits',
   commits: (count) => `${count} ${count === 1 ? 'commit' : 'commits'}`,
   empty: 'No commits yet',
+  emptyDescription: 'Commits the agent makes on this branch show up here.',
   loading: 'Loading commits',
   committing: 'Committing',
   untitled: 'Untitled commit',
@@ -206,13 +230,6 @@ export function isMerge(commit: TrailCommit): boolean {
   return (commit.commits?.length ?? 0) > 0;
 }
 
-const MINUTE = 60;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-const WEEK = 7 * DAY;
-const MONTH = 30 * DAY;
-const YEAR = 365 * DAY;
-
 export function validDate(value: SessionDate | undefined): Date | undefined {
   if (value === undefined || value === null || value === '') {
     return undefined;
@@ -233,23 +250,7 @@ export function formatCommitAge(
   if (!date) {
     return '';
   }
-  const seconds = Math.max(0, (now.getTime() - date.getTime()) / 1000);
-  if (seconds < MINUTE) {
-    return labels.now;
-  }
-  const units: [string, number, number][] = [
-    ['m', MINUTE, HOUR],
-    ['h', HOUR, DAY],
-    ['d', DAY, WEEK],
-    ['w', WEEK, MONTH],
-    ['mo', MONTH, YEAR],
-  ];
-  for (const [unit, size, limit] of units) {
-    if (seconds < limit) {
-      return `${Math.floor(seconds / size)}${unit}`;
-    }
-  }
-  return `${Math.floor(seconds / YEAR)}y`;
+  return formatAge((now.getTime() - date.getTime()) / 1000, { now: labels.now });
 }
 
 export function formatCommitDate(at: SessionDate | undefined, locale: string): string {

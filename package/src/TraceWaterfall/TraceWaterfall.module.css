@@ -611,7 +611,19 @@
 }
 
 .close {
+  position: relative;
   flex: none;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: rem(40px);
+      height: rem(40px);
+      transform: translate(-50%, -50%);
+    }
+  }
 }
 
 .facts {

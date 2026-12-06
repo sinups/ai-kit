@@ -1,6 +1,7 @@
 import type { AgentDefinition } from '../agents/types';
 import type { AgentUiStatus } from '../primitives/StatusBadge/status-meta';
 import type { SessionDate } from '../sessions/types';
+import { formatAge } from '../utils/format-age';
 
 export type FindingSeverity = 'critical' | 'warning' | 'note';
 
@@ -199,27 +200,17 @@ export function findingLocation(finding: Pick<Finding, 'path' | 'line'>): string
   return finding.line === undefined ? file : `${file}:${finding.line}`;
 }
 
-const AGE_STEPS: [FindingAgeUnit, number, number][] = [
-  ['s', 1, 60],
-  ['m', 60, 3600],
-  ['h', 3600, 86400],
-  ['d', 86400, Number.POSITIVE_INFINITY],
-];
+const FINDING_AGE_UNITS: readonly FindingAgeUnit[] = ['s', 'm', 'h', 'd'];
 
 export function formatFindingAge(
   at: SessionDate,
   now: SessionDate,
   labels: Pick<FindingsFeedLabels, 'now' | 'age'> = DEFAULT_FINDINGS_FEED_LABELS
 ): string {
-  const from = toTime(at);
-  const to = toTime(now);
-  if (!Number.isFinite(from) || !Number.isFinite(to)) {
-    return '';
-  }
-  const seconds = Math.max(0, (to - from) / 1000);
-  if (seconds < 5) {
-    return labels.now;
-  }
-  const [unit, size] = AGE_STEPS.find(([, , limit]) => seconds < limit) ?? AGE_STEPS[0];
-  return labels.age(Math.floor(seconds / size), unit);
+  return formatAge((toTime(now) - toTime(at)) / 1000, {
+    nowBelow: 5,
+    now: labels.now,
+    units: FINDING_AGE_UNITS,
+    format: labels.age,
+  });
 }

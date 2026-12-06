@@ -4,6 +4,10 @@ const boundary = (kind: AeComponentTokenMeta['kind'], description: string) =>
   ({ component: 'CompactBoundary', kind, description }) satisfies AeComponentTokenMeta;
 
 export const COMPACT_BOUNDARY_COMPONENT_TOKENS = {
+  'compact-boundary-label-line-height': boundary(
+    'length',
+    'Line height of the label and token change of the compaction divider'
+  ),
   'compact-boundary-tokens-color': boundary(
     'color',
     'Color of the token change next to the label of the compaction divider'

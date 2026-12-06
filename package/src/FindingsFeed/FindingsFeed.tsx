@@ -319,8 +319,13 @@ export const FindingsFeed = memo(function FindingsFeed({
     return agent ? agentName(agent) : id;
   };
 
-  const ageOf = (at: SessionDate) =>
-    formatTime ? formatTime(toDate(at), nowDate) : formatFindingAge(at, nowDate, labels);
+  const ageOf = (at: SessionDate) => {
+    const date = toDate(at);
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    return formatTime ? formatTime(date, nowDate) : formatFindingAge(at, nowDate, labels);
+  };
 
   const renderFinding = (finding: Finding, index: number) => {
     const out = index >= limit;

@@ -289,6 +289,19 @@ describe('ChangeLedger', () => {
     expect(rows()[0]).toHaveTextContent('60s');
   });
 
+  it('never hands a bad date to formatTime', () => {
+    const formatTime = jest.fn(() => 'formatted');
+    render(
+      <ChangeLedger
+        entries={[{ ...ENTRIES[2], at: 'not a date' }]}
+        now={NOW}
+        formatTime={formatTime}
+      />
+    );
+    expect(formatTime).not.toHaveBeenCalled();
+    expect(rows()[0]).not.toHaveTextContent('formatted');
+  });
+
   it('refreshes relative times without a now prop', () => {
     jest.useFakeTimers();
     jest.setSystemTime(NOW);

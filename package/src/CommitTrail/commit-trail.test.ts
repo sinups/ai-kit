@@ -47,6 +47,28 @@ describe('commit-trail', () => {
     expect(formatCommitAge(undefined, now, labels)).toBe('');
   });
 
+  it('keeps every age boundary and the now label', () => {
+    const labels = DEFAULT_COMMIT_TRAIL_LABELS;
+    const DAY = 24 * 60 * MINUTE;
+    const table: [number, string][] = [
+      [MINUTE - 1, 'now'],
+      [MINUTE, '1m'],
+      [60 * MINUTE - 1, '59m'],
+      [DAY - 1, '23h'],
+      [7 * DAY - 1, '6d'],
+      [7 * DAY, '1w'],
+      [30 * DAY - 1, '4w'],
+      [30 * DAY, '1mo'],
+      [365 * DAY - 1, '12mo'],
+      [365 * DAY, '1y'],
+    ];
+    expect(table.map(([ms]) => formatCommitAge(COMMIT_TRAIL_NOW - ms, now, labels))).toEqual(
+      table.map(([, text]) => text)
+    );
+    expect(formatCommitAge(COMMIT_TRAIL_NOW, now, { now: 'сейчас' })).toBe('сейчас');
+    expect(formatCommitAge(new Date(COMMIT_TRAIL_NOW - 2 * MINUTE), now, labels)).toBe('2m');
+  });
+
   it('writes the full date in the locale', () => {
     expect(formatCommitDate('2026-12-05T11:29:00Z', 'en-US')).toMatch(/Dec 5, 2026/);
     expect(formatCommitDate('last week', 'en-US')).toBe('last week');

@@ -167,6 +167,11 @@ export const changelog: UnitChangelog = {
       description:
         'The label of the `dot` variant reads `--ae-status-badge-dot-label-color`, `--ae-status-badge-dot-label-warning` and `--ae-status-badge-dot-label-danger`, so a component can colour its own totals; every fallback ends in the dimmed colour of before, so Default and Modern of StatusBadge look the same',
     },
+    {
+      name: 'FindingsFeed',
+      description:
+        "Ages come from one age formatter shared with ReviewQueue and CommitTrail (same output as before); `formatTime` is no longer called with a date that does not parse. In Modern the header is 44px with 8px between its parts, like the headers of TraceWaterfall, CommitTrail and CheckpointTrail (was 48px and 10px)",
+    },
   ],
   components: ['FindingsFeed'],
 };

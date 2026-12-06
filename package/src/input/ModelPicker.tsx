@@ -365,7 +365,10 @@ export const ModelPicker = memo(function ModelPicker({
 
 ModelPicker.displayName = 'ModelPicker';
 
-export interface ModelBadgeProps {
+export interface ModelBadgeProps extends Omit<
+  React.ComponentPropsWithoutRef<'div'>,
+  'children' | 'className' | 'style'
+> {
   /** Models the active one is looked up in, the same array as for `ModelPicker` */
   models: ModelOption[];
   /** Id of the active model; the first model is shown when it matches none */
@@ -378,9 +381,11 @@ export interface ModelBadgeProps {
   className?: string;
   /** Inline styles added to the root element */
   style?: React.CSSProperties;
+  /** Ref of the root element */
+  ref?: React.Ref<HTMLDivElement>;
 }
 
-/** Read-only label of the active model, for toolbars without model switching */
+/** Read-only label of the active model, for toolbars without model switching; a model with `icon` shows it in front of the name, as `ModelPicker` does */
 export const ModelBadge = memo(function ModelBadge({
   models,
   value,
@@ -388,12 +393,17 @@ export const ModelBadge = memo(function ModelBadge({
   labels: labelsProp,
   className,
   style,
+  ref,
+  ...others
 }: ModelBadgeProps) {
   const labels = { ...DEFAULT_MODEL_PICKER_LABELS, ...labelsProp };
   const activeModel = models.find((m) => m.id === value) ?? models[0];
   const text = activeModel ? modelTitle(activeModel) : (placeholder ?? labels.placeholder);
   return (
-    <Box className={cx(classes.badge, className)} style={style}>
+    <Box {...others} ref={ref} className={cx(classes.badge, className)} style={style}>
+      {activeModel && hasIcon(activeModel) && (
+        <ModelTile model={activeModel} className={classes.triggerTile} lettered />
+      )}
       <span className={classes.triggerText} title={text}>
         <span className={classes.triggerName}>
           {activeModel?.name ?? placeholder ?? labels.placeholder}

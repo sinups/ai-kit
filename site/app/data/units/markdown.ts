@@ -235,6 +235,11 @@ export const changelog: UnitChangelog = {
     {
       name: 'Markdown',
       description:
+        'Fix, visible in both looks: several blocks are no longer wrapped in an extra element, so the first block loses its top margin and the last its bottom margin, as the root rule intended. A reply that ends in a list or code no longer leaves 8px under it, so every part of a chat turn sits the same 12px from the next (before: 20px under a reply that ended in code, 12px under the others)',
+    },
+    {
+      name: 'Markdown',
+      description:
         'Docs: the main example is an answer inside a chat turn and fits its stage instead of being cut off at the bottom',
     },
     {

@@ -68,6 +68,25 @@ describe('findings-feed', () => {
     expect(formatFindingAge('nope', FINDINGS_NOW)).toBe('');
   });
 
+  it('keeps every age boundary and the labels of the age', () => {
+    const age = (seconds: number) => formatFindingAge(FINDINGS_NOW - seconds * 1000, FINDINGS_NOW);
+    const table: [number, string][] = [
+      [4.999, 'now'],
+      [5, '5s'],
+      [59.9, '59s'],
+      [60, '1m'],
+      [3599, '59m'],
+      [3600, '1h'],
+      [86399, '23h'],
+      [86400, '1d'],
+      [400 * 86400, '400d'],
+    ];
+    expect(table.map(([seconds]) => age(seconds))).toEqual(table.map(([, text]) => text));
+    const labels = { now: 'сейчас', age: (value: number, unit: string) => `${value} ${unit}.` };
+    expect(formatFindingAge(FINDINGS_NOW - 1000, FINDINGS_NOW, labels)).toBe('сейчас');
+    expect(formatFindingAge(FINDINGS_NOW - 7200_000, FINDINGS_NOW, labels)).toBe('2 h.');
+  });
+
   it('writes counts and the agent summary in English', () => {
     const { count, checks, agentSummary } = DEFAULT_FINDINGS_FEED_LABELS;
     expect(count(1, 'critical')).toBe('1 critical');

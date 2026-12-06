@@ -278,6 +278,7 @@ function createOptions({
   return {
     disableParsingRawHTML: true,
     forceBlock: true,
+    wrapper: React.Fragment,
     overrides: OVERRIDES,
     renderRule: (next, node, renderChildren, state) => {
       if (node.type === RuleType.codeBlock) {

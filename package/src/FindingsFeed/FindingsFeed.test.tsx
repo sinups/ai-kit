@@ -215,6 +215,23 @@ describe('FindingsFeed', () => {
     expect(section).toHaveTextContent('21/64 Prüfungen');
     expect(screen.getByRole('list', { name: 'Neueste Funde' })).toHaveTextContent('just now');
   });
+  it('never hands a bad date to formatTime', () => {
+    const formatTime = jest.fn(() => 'formatted');
+    const broken: Finding = { ...FINDINGS[0], id: 'broken', at: 'not a date' };
+    render(
+      <FindingsFeed
+        agents={FINDINGS_AGENTS}
+        findings={[broken]}
+        now={FINDINGS_NOW}
+        formatTime={formatTime}
+      />
+    );
+    expect(formatTime).not.toHaveBeenCalled();
+    expect(screen.getByRole('list', { name: 'Latest findings' })).not.toHaveTextContent(
+      'formatted'
+    );
+  });
+
   it('keeps the short totals for narrow cards away from screen readers', () => {
     const { container } = render(
       <FindingsFeed agents={FINDINGS_AGENTS} findings={FINDINGS} now={FINDINGS_NOW} />

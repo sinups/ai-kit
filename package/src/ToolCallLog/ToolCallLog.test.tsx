@@ -148,7 +148,7 @@ describe('ToolCallLog', () => {
     expect(within(details).getByText('Started at +0ms into the run')).toBeInTheDocument();
     expect(within(details).getByText('Waiting')).toBeInTheDocument();
     expect(within(details).getByText('Streaming')).toBeInTheDocument();
-    expect(within(details).getByText('6.0s')).toBeInTheDocument();
+    expect(within(details).getByText('6s')).toBeInTheDocument();
   });
 
   it('works controlled', async () => {

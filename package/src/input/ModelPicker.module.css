@@ -55,7 +55,8 @@
   }
 }
 
-.trigger .triggerTile {
+.trigger .triggerTile,
+.badge .triggerTile {
   width: var(--ae-model-picker-trigger-tile-size, var(--ae-tile-size));
   min-width: var(--ae-model-picker-trigger-tile-size, var(--ae-tile-size));
   height: var(--ae-model-picker-trigger-tile-size, var(--ae-tile-size));
@@ -358,6 +359,7 @@
 .badge {
   display: inline-flex;
   align-items: center;
+  gap: var(--ae-model-picker-trigger-gap, rem(4px));
   min-width: 0;
   max-width: 100%;
   height: var(--ae-model-picker-trigger-height, var(--ae-control-height-md));

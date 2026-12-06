@@ -299,6 +299,11 @@ export const changelog: UnitChangelog = {
       description:
         'Two new views of the same tree. `view="cost"` – the cost waterfall: Total cost, Total tokens with in and out, a Most expensive button that opens its step, In / Out / Cost / Time columns and a Cost / Tokens switch (`measure="tokens"` is new and works in every view) with a Top tag on the most expensive call. `view="plan"` – plan against actual: `plannedStart` / `plannedEnd` per span and the new `queued` status give each step a dashed planned bar, its real bar with the overrun in amber and `+12s` / `−4s`, an expected place for steps that have not started, Time and Cost against `budget`, a verdict (On plan, ahead, behind), planned and expected finish lines and a legend. New props `view`, `measures` and `budget`, 26 new labels and 15 new component tokens; Modern follows the affectUI plan-vs-actual and cost-waterfall pages; the default `trace` view is unchanged',
     },
+    {
+      name: 'TraceWaterfall',
+      description:
+        'The close button of the span details has a 40px target on touch screens',
+    },
   ],
   components: ['TraceWaterfall'],
 };

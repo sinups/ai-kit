@@ -110,14 +110,16 @@ describe('tool-call-log', () => {
     expect(latestKnownTime(CALLS)).toBe(19_000);
   });
 
-  it('formats times like the Network tab', () => {
+  it('formats times like every other tool duration in the kit', () => {
     expect(formatCallTime(501)).toBe('501ms');
-    expect(formatCallTime(7_480)).toBe('7.4s');
+    expect(formatCallTime(7_480)).toBe('7.5s');
     expect(formatCallTime(12_300)).toBe('12s');
-    expect(formatCallTime(63_000)).toBe('1m 03s');
-    expect(formatCallTime(3_723_000)).toBe('1h 02m');
+    expect(formatCallTime(63_000)).toBe('1m 3s');
+    expect(formatCallTime(3_723_000)).toBe('1h 2m');
     expect(formatCallTime(Number.NaN)).toBe('');
     expect(formatCallTime(-5)).toBe('0ms');
+    expect(formatCallTime(6_000)).toBe('6s');
+    expect(formatCallTime(9_980)).toBe('10s');
   });
 
   it('puts ticks on round steps', () => {

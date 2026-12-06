@@ -2162,6 +2162,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `run-recap-title-line-height` | length | RunRecap | no |  | Line height of the recap heading, While you were away |
 | `run-recap-tile-resolved-bg` | color | RunRecap | no |  | Background of the mark tile of a card the user has approved or retried, behind the green check |
 | `run-recap-tile-resolved-shadow` | shadow | RunRecap | no |  | Shadow of the mark tile of a card the user has approved or retried |
+| `checkpoint-trail-mark-color` | color | CheckpointTrail | no |  | Color of the branch icon before the title of a checkpoint trail |
 | `checkpoint-trail-title-font-size` | length | CheckpointTrail | no |  | Text size of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-line-height` | length | CheckpointTrail | no |  | Line height of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-color` | color | CheckpointTrail | no |  | Text color of the title of a checkpoint trail |
@@ -2182,7 +2183,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `commit-trail-title-color` | color | CommitTrail | no |  | Text color of the branch title of a commit trail |
 | `commit-trail-chevron-color` | color | CommitTrail | no |  | Color of the chevron of the branch switcher of a commit trail |
 | `commit-trail-body-bg` | color | CommitTrail | no |  | Background of the list of commits under the header |
-| `commit-trail-empty-padding` | length | CommitTrail | no |  | Padding of the No commits yet line that takes the place of the list |
+| `commit-trail-empty-padding` | length | CommitTrail | no |  | Padding of the empty state (No commits yet) that takes the place of the list |
 | `commit-trail-list-padding` | length | CommitTrail | no |  | Padding around the commit rows of a commit trail |
 | `commit-trail-row-height` | length | CommitTrail | no |  | Height of a commit row of a commit trail |
 | `commit-trail-sub-height` | length | CommitTrail | no |  | Height of a row of a commit a merge brought in, inside a commit trail |
@@ -3818,6 +3819,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-file-list-tree-bar-display` | other | DiffFileList | no |  | Whether a tree row shows the bar of its added and removed lines when it has room: flex or none |
 | `diff-file-list-open-folder-icon-display` | other | DiffFileList | no |  | Whether an open folder of the tree shows the open-folder icon: block or none |
 | `diff-file-list-closed-folder-icon-display` | other | DiffFileList | no |  | Whether an open folder of the tree keeps the closed-folder icon: block or none |
+| `compact-boundary-label-line-height` | length | CompactBoundary | no |  | Line height of the label and token change of the compaction divider |
 | `compact-boundary-tokens-color` | color | CompactBoundary | no |  | Color of the token change next to the label of the compaction divider |
 | `compact-boundary-tokens-weight` | number | CompactBoundary | no |  | Font weight of the token change next to the label of the compaction divider |
 | `compact-boundary-chevron-color` | color | CompactBoundary | no |  | Color of the chevron that shows or hides the summary of the compaction divider |

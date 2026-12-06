@@ -46,7 +46,7 @@ export function BranchHistory() {
         type: 'usage',
         title: 'Usage',
         content:
-          'Use CommitTrail to show the history of one branch where people and agents both commit. Every commit of `commits` (newest first) is one quiet line on a trail: a marker, the message, a coloured tag for the kind of change (`kind`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `release`, `merge` or one of your own through `kinds`) and how long ago it was (`at`). Names in backticks in a message become chips – a name with an extension is a file, anything else a branch – and `refs` adds a tooltip text to them ("src/webhooks/queue.ts"). A `tag` shows as a quiet chip after the message. Pressing a commit opens it, one at a time: who wrote it (`author`, `coAuthor`; agents marked with `agent: true` get their `AgentAvatar`, people an `avatar` image when you give one) and the full date, the short hash with Copy, the files and the `+/−` lines (`files`, `additions`, `deletions`, drawn with `DiffStats`) and the rest of the message (`body`). A merge carries the commits it brought in on `commits`: its row folds them, and unfolded they bend off the trail as small dots. The header shows the branch and the count; with two or more `branches` the title opens a menu to switch (`branch` + `onBranchChange`, swap `commits` on change). A commit an agent is still writing has `pending: true`: its marker turns and the age reads "Committing"; drop `pending` and the commit lands in place, its check draws itself and screen readers hear "Claude committed: …". `open`, `expanded` and `branch` work controlled or uncontrolled. `hasMore` and `total` say older commits exist, `maxHeight` makes the list scroll, `loading`, `error` with `onRetry` and an empty list have their own states, and `labels`, `locale` and `formatTime` change every word.',
+          'Use CommitTrail to show the history of one branch where people and agents both commit. Every commit of `commits` (newest first) is one quiet line on a trail: a marker, the message, a coloured tag for the kind of change (`kind`: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `release`, `merge` or one of your own through `kinds`) and how long ago it was (`at`). Names in backticks in a message become chips – a name with an extension is a file, anything else a branch – and `refs` adds a tooltip text to them ("src/webhooks/queue.ts"). A `tag` shows as a quiet chip after the message. Pressing a commit opens it, one at a time: who wrote it (`author`, `coAuthor`; agents marked with `agent: true` get their `AgentAvatar`, people an `avatar` image when you give one) and the full date, the short hash with Copy, the files and the `+/−` lines (`files`, `additions`, `deletions`, drawn with `DiffStats`) and the rest of the message (`body`). A merge carries the commits it brought in on `commits`: its row folds them, and unfolded they bend off the trail as small dots. The header shows the branch and the count; with two or more `branches` the title opens a menu to switch (`branch` + `onBranchChange`, swap `commits` on change). A commit an agent is still writing has `pending: true`: its marker turns and the age reads "Committing"; drop `pending` and the commit lands in place, its check draws itself and screen readers hear "Claude committed: …". `open`, `expanded` and `branch` work controlled or uncontrolled. `hasMore` and `total` say older commits exist, `maxHeight` makes the list scroll, `loading` shows skeleton rows, `error` with `onRetry` an error row with Retry, and an empty `commits` the same empty state as the other trails (`labels.empty` and `labels.emptyDescription` under a commit icon); `labels`, `locale` and `formatTime` change every word.',
       },
       {
         type: 'example',
@@ -198,6 +198,16 @@ export const changelog: UnitChangelog = {
       description:
         'New trail of the commits of a branch: one line per commit with the message (names in backticks as file and branch chips with tooltips), a release tag, a coloured kind tag and the age; a commit opens to its authors, full date, hash with Copy, files, `DiffStats` and body; merges fold the commits they brought in and bend them off the trail; a branch switcher in the header; `pending` commits turn and land with a drawn check and a live announcement; controlled or uncontrolled `open`, `expanded` and `branch`, `hasMore`, `total`, `maxHeight`, loading, empty and error states, keyboard navigation, labels for every word and 37 component tokens. Modern follows the affectUI commit trail: a blue trail with washed markers, 32px rows, 24px merged rows and quiet chips',
     },
+    {
+      name: 'CommitTrail',
+      description:
+        'A branch without commits shows the kit empty state, like CheckpointTrail, ChangeLedger, FindingsFeed, TraceWaterfall and ToolCallLog: a commit icon, the title `No commits yet` and the new `labels.emptyDescription` (`Commits the agent makes on this branch show up here.`) instead of one muted line. Every field of `CommitTrailLabels` now has a description',
+    },
+    {
+      name: 'CommitTrail',
+      description:
+        "Ages come from one age formatter shared with FindingsFeed and ReviewQueue (same output as before: `now`, `4m`, `2h`, `3d`, `1w`, `5mo`, `2y`). The branch line of a folded merge is hidden instead of only transparent, so its curve no longer sticks 4px out of the row",
+    },
   ],
   components: ['CommitTrail'],
 };
@@ -207,6 +217,6 @@ export const heights: UnitHeights = {
   'CommitTrail/live': '400px',
   'CommitTrail/branches': '420px',
   'CommitTrail/scrolling': '550px',
-  'CommitTrail/states': '570px',
+  'CommitTrail/states': '600px',
   'CommitTrail/narrow': '480px',
 };

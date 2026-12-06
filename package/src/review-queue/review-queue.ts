@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { AgentDefinition } from '../agents/types';
 import type { FileChange } from '../diff/types';
+import { formatAge, type AgeUnit } from '../utils/format-age';
 
 export type ReviewQueueRisk = 'high' | 'medium' | 'low';
 
@@ -158,20 +159,10 @@ export interface ReviewQueueLabels {
 }
 
 const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
+const REVIEW_AGE_UNITS: readonly AgeUnit[] = ['m', 'h', 'd'];
 
 export function formatReviewAge(ms: number): string {
-  if (!Number.isFinite(ms) || ms < MINUTE) {
-    return 'now';
-  }
-  if (ms < HOUR) {
-    return `${Math.floor(ms / MINUTE)}m`;
-  }
-  if (ms < DAY) {
-    return `${Math.floor(ms / HOUR)}h`;
-  }
-  return `${Math.floor(ms / DAY)}d`;
+  return formatAge(ms / 1000, { units: REVIEW_AGE_UNITS }) || 'now';
 }
 
 export const DEFAULT_REVIEW_QUEUE_LABELS: ReviewQueueLabels = {

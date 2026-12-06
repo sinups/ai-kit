@@ -111,11 +111,11 @@ export const CompactBoundary = memo(function CompactBoundary({
 
   const text = (
     <Box component="span" className={classes.text}>
-      <Text span size="xs" c="inherit" truncate="end" miw={0}>
+      <Text span size="xs" c="inherit" truncate="end" miw={0} className={classes.labelText}>
         {label}
       </Text>
       {tokenChange && (
-        <Text span size="xs" className={classes.tokens}>
+        <Text span size="xs" className={cx(classes.labelText, classes.tokens)}>
           {`\u00a0· ${fillTemplate(labels.tokens, { tokens: tokenChange })}`}
         </Text>
       )}

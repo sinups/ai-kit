@@ -41,7 +41,7 @@
 
 .mark {
   flex: none;
-  color: var(--ae-fg-subtle);
+  color: var(--ae-checkpoint-trail-mark-color, var(--ae-fg-subtle));
   stroke-width: var(--ae-icon-stroke);
 }
 
@@ -501,6 +501,7 @@
 }
 
 :global(.ae-look-modern) {
+  --ae-checkpoint-trail-mark-color: var(--ae-accent);
   --ae-checkpoint-trail-title-font-size: var(--ae-font-size-sm);
   --ae-checkpoint-trail-title-line-height: var(--ae-line-height-sm);
   --ae-checkpoint-trail-title-color: var(--ae-fg);
