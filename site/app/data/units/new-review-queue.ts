@@ -213,7 +213,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'ReviewQueue',
       description:
-        "Waiting times come from one age formatter shared with FindingsFeed and CommitTrail; `formatReviewAge` returns the same text as before. The usage code passes its own `items` instead of an undeclared queue type",
+        "Refactor: Waiting times come from one age formatter shared with FindingsFeed and CommitTrail; `formatReviewAge` returns the same text as before. The usage code passes its own `items` instead of an undeclared queue type",
     },
   ],
   components: ["ReviewQueue"],

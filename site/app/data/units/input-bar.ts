@@ -457,7 +457,7 @@ export const changelog: UnitChangelog = {
     {
       name: "SendButton",
       description:
-        "The fill fades between empty and ready over 150 ms; in the Modern look the stop square scales in, Send is 28 px with a 6 % empty fill and 8 px corners, and Stop stays round. The empty fill is visible in the dark Default",
+        "Modern look: The fill fades between empty and ready over 150 ms; in the Modern look the stop square scales in, Send is 28 px with a 6 % empty fill and 8 px corners, and Stop stays round. The empty fill is visible in the dark Default",
     },
     {
       name: "AttachmentButton",

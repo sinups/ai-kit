@@ -1,0 +1,10 @@
+.tokenName {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.used {
+  color: hsl(var(--doc-text-muted));
+}

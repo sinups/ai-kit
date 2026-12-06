@@ -214,7 +214,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'ToolRowBase',
       description:
-        'The focus ring of an expandable row follows the visible row with rounded corners instead of the full-width button; on touch screens an expandable row is 40px tall and its chevron always visible; on hover the chevron darkens. New optional `announcement` prop: a polite status outside the button. New tokens for the height, padding, gap, icon, chevron size and stroke, and button width of a row',
+        'Fix: The focus ring of an expandable row follows the visible row with rounded corners instead of the full-width button; on touch screens an expandable row is 40px tall and its chevron always visible; on hover the chevron darkens. New optional `announcement` prop: a polite status outside the button. New tokens for the height, padding, gap, icon, chevron size and stroke, and button width of a row',
     },
   ],
   components: [],

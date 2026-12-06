@@ -656,22 +656,22 @@ export const changelog: UnitChangelog = {
     {
       name: 'MessageList',
       description:
-        'In both looks the copy button under a message is reachable with Tab (it had `tabIndex={-1}`), the toolbar shows while focus is inside it, the press scale runs on the kit curve instead of `ease-out`, and with `prefers-reduced-motion` the button and its icons no longer scale',
+        'Fix: In both looks the copy button under a message is reachable with Tab (it had `tabIndex={-1}`), the toolbar shows while focus is inside it, the press scale runs on the kit curve instead of `ease-out`, and with `prefers-reduced-motion` the button and its icons no longer scale',
     },
     {
       name: 'StarterCategories',
       description:
-        'In the Modern look categories are quiet 28px pills without a ring, 13px labels, muted icons, a flat 6% tint when picked, a 3% hover on the kit curve. In Windows high contrast the picked category gets a highlight outline. In both looks the first category is picked when `categories` arrive after the first render, or when the list is replaced by one without the picked id, instead of none, and an uncontrolled `onChange` is called with it',
+        'Modern look: In the Modern look categories are quiet 28px pills without a ring, 13px labels, muted icons, a flat 6% tint when picked, a 3% hover on the kit curve. In Windows high contrast the picked category gets a highlight outline. In both looks the first category is picked when `categories` arrive after the first render, or when the list is replaced by one without the picked id, instead of none, and an uncontrolled `onChange` is called with it',
     },
     {
       name: 'TranscriptSearch',
       description:
-        'In the Modern look the bar floats like a popover with the tool radius, a 13px query, an accent caret, a muted magnifier, tabular digits in the counter. In both looks Enter and Escape no longer jump or close while an input method composes text, and close is now the same subtle 24px icon button with a 14px cross as the arrows (it was a 22px Mantine close button), so it also gets their hover and 40px touch zone; on touch screens the query is 16px instead of 12px',
+        'Modern look: In the Modern look the bar floats like a popover with the tool radius, a 13px query, an accent caret, a muted magnifier, tabular digits in the counter. In both looks Enter and Escape no longer jump or close while an input method composes text, and close is now the same subtle 24px icon button with a 14px cross as the arrows (it was a 22px Mantine close button), so it also gets their hover and 40px touch zone; on touch screens the query is 16px instead of 12px',
     },
     {
       name: 'ChatHeader',
       description:
-        "In both looks a string title or subtitle shows its full text as a `title` tooltip when cut. The line under the header is now the kit divider: unchanged 1px in the Default look, a 0.5px hairline in the Modern look. The docs example shows the server count as the kit's neutral badge instead of a teal one",
+        "Default change: In both looks a string title or subtitle shows its full text as a `title` tooltip when cut. The line under the header is now the kit divider: unchanged 1px in the Default look, a 0.5px hairline in the Modern look. The docs example shows the server count as the kit's neutral badge instead of a teal one",
     },
     {
       name: 'AgentChat',

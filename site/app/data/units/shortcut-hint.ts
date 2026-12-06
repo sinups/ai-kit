@@ -130,7 +130,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ShortcutHint",
       description:
-        "One combination is now one kbd with a kbd per key inside. In the Modern look it is drawn as a single quiet chip in the interface font without plus signs, 20px high; the Default look keeps a chip per key. In both looks: the label and the plus signs are a dimmed shade of the surrounding text and the keys take the tooltip text color inside a tooltip, so the hint is readable there; size now changes the keys, not only the label; symbols are read to screen readers in words (Command Shift P), with keysLabel to override them; pageup, pagedown, home, end and f1–f12 are named keys; empty keys render nothing; the root takes ref and any HTML attribute. New describeShortcut returns the spoken form Keys given as an array are trimmed, so `[\"shift \", \" enter\"]` resolves like `shift+enter`.",
+        "Default change: One combination is now one kbd with a kbd per key inside. In the Modern look it is drawn as a single quiet chip in the interface font without plus signs, 20px high; the Default look keeps a chip per key. In both looks: the label and the plus signs are a dimmed shade of the surrounding text and the keys take the tooltip text color inside a tooltip, so the hint is readable there; size now changes the keys, not only the label; symbols are read to screen readers in words (Command Shift P), with keysLabel to override them; pageup, pagedown, home, end and f1–f12 are named keys; empty keys render nothing; the root takes ref and any HTML attribute. New describeShortcut returns the spoken form Keys given as an array are trimmed, so `[\"shift \", \" enter\"]` resolves like `shift+enter`.",
     },
   ],
   components: [],

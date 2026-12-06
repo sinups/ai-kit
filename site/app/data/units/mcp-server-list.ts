@@ -287,7 +287,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerList",
       description:
-        "Settings lists share one create button and one icon tile: Add server reads the shared `--ae-entity-list-create-*` tokens and the transport icon is the `EntityListItem` look tile (`iconTile=\"look\"`) instead of a private copy. `--ae-mcp-server-list-add-*` and `--ae-mcp-server-list-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
+        "Deprecated: Settings lists share one create button and one icon tile: Add server reads the shared `--ae-entity-list-create-*` tokens and the transport icon is the `EntityListItem` look tile (`iconTile=\"look\"`) instead of a private copy. `--ae-mcp-server-list-add-*` and `--ae-mcp-server-list-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
     },
     {
       name: "McpServerList",

@@ -403,7 +403,7 @@ export const changelog: UnitChangelog = {
     {
       name: "TaskList",
       description:
-        "Board, Default (defect fix): lanes now need 300px before they sit side by side, so a 760px board shows two lanes and the third under them instead of three lanes that cut titles to a few letters (`Migrate us…`); Modern keeps 220px. Modern board: the star before a lane header is no longer read aloud, and a look switches it with the token `task-list-lane-mark-display` (`inline-block` or `none`; in a look config the name goes without the `--ae-` prefix: `tokens.variables['task-list-lane-mark-display']`) instead of `--ae-task-list-lane-mark`, whose quoted value no look could pass. `renderIcon` returning `null` shows no icon instead of an empty gray tile. Docs: the breadcrumb of the main example stays on one line at 360",
+        "Fix: Board, Default (defect fix): lanes now need 300px before they sit side by side, so a 760px board shows two lanes and the third under them instead of three lanes that cut titles to a few letters (`Migrate us…`); Modern keeps 220px. Modern board: the star before a lane header is no longer read aloud, and a look switches it with the token `task-list-lane-mark-display` (`inline-block` or `none`; in a look config the name goes without the `--ae-` prefix: `tokens.variables['task-list-lane-mark-display']`) instead of `--ae-task-list-lane-mark`, whose quoted value no look could pass. `renderIcon` returning `null` shows no icon instead of an empty gray tile. Docs: the breadcrumb of the main example stays on one line at 360",
     },
     {
       name: "BackgroundTasksPanel",
@@ -418,7 +418,7 @@ export const changelog: UnitChangelog = {
     {
       name: "TaskList",
       description:
-        "`rows`, Default (contrast pass): the ring of a queued or cancelled task is drawn in `--ae-fg-subtle` instead of an undefined faint color, so its arc reaches 3:1 on white; Modern is unchanged. Token `--ae-task-list-rows-idle-tone`. Both looks: the `2/4` fraction is read as `2 of 4 done` (or the `progress.label`); new label `fractionName`",
+        "Fix: `rows`, Default (contrast pass): the ring of a queued or cancelled task is drawn in `--ae-fg-subtle` instead of an undefined faint color, so its arc reaches 3:1 on white; Modern is unchanged. Token `--ae-task-list-rows-idle-tone`. Both looks: the `2/4` fraction is read as `2 of 4 done` (or the `progress.label`); new label `fractionName`",
     },
     {
       name: "TaskList",

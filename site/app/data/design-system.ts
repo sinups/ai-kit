@@ -1,4 +1,4 @@
-import { AE_TOKEN_META, type AeToken } from "@sinups/ai-kit";
+import { AE_TOKEN_META, AE_TOKENS, type AeToken } from "@sinups/ai-kit";
 
 export type TokenSample =
   | "text"
@@ -16,7 +16,8 @@ export type TokenSample =
   | "pattern"
   | "icon"
   | "focus"
-  | "layer";
+  | "layer"
+  | "value";
 
 export type TokenMeasure = "color" | "length" | "shadow" | "raw" | "font";
 
@@ -25,17 +26,22 @@ export type TokenRow = {
   token?: string;
   description?: string;
   value?: string;
+  fallback?: string;
   sample: TokenSample;
   measure?: TokenMeasure;
   pattern?: string;
   iconSize?: number;
   layer?: number;
   usedIn?: string[];
+  kind?: string;
+  deprecated?: { replacement?: string };
 };
 
 export type TokenGroup = {
+  id?: string;
   title: string;
   description?: string;
+  href?: string;
   rows: TokenRow[];
 };
 
@@ -45,6 +51,8 @@ export type DesignSystemPage = {
   lead: string;
   groups: TokenGroup[];
 };
+
+type TokenKind = (typeof AE_TOKEN_META)[AeToken]["kind"];
 
 const ae = (name: string, token: AeToken, sample: TokenSample, measure: TokenMeasure): TokenRow => ({
   name,
@@ -57,6 +65,66 @@ const ae = (name: string, token: AeToken, sample: TokenSample, measure: TokenMea
 const color = (name: string, token: AeToken, sample: TokenSample): TokenRow => ae(name, token, sample, "color");
 
 const length = (name: string, token: AeToken, sample: TokenSample): TokenRow => ae(name, token, sample, "length");
+
+const raw = (name: string, token: AeToken, sample: TokenSample = "value"): TokenRow => ae(name, token, sample, "raw");
+
+export function sampleOf(token: string, kind: TokenKind): TokenSample {
+  switch (kind) {
+    case "color":
+      if (/(^|-)(border|edge|divider|outline|ring)(-|$)/.test(token)) return "border";
+      if (/(^|-)(bg|fill|track|tint|scrim|highlight|line|surface|stripe|glow)(-|$)/.test(token)) return "fill";
+      return "text";
+    case "shadow":
+      return "shadow";
+    case "easing":
+      return "ease";
+    case "duration":
+      return "duration";
+    case "font":
+      return "font-family";
+    case "length":
+      if (/radius/.test(token)) return "radius";
+      if (/font-size/.test(token)) return "font-size";
+      if (/line-height|letter-spacing|max-width|width$|mix/.test(token)) return "value";
+      if (/height|(^|-)size(-|$)/.test(token)) return "height";
+      return "space";
+    default:
+      return "value";
+  }
+}
+
+export function measureOf(token: string, kind: TokenKind): TokenMeasure {
+  if (kind === "color") return "color";
+  if (kind === "shadow") return "shadow";
+  if (kind === "font") return "font";
+  if (kind === "length" && /radius|gap|pad|inset|size|height|offset/.test(token) && !/line-height/.test(token)) {
+    return "length";
+  }
+  return "raw";
+}
+
+function humanize(rest: string): string {
+  const words = rest.replace(/-/g, " ").replace(/\bbg\b/g, "background").replace(/\bx\b/, "inline").replace(/\by\b/, "block");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const auto = (name: string, token: AeToken): TokenRow => {
+  const { kind } = AE_TOKEN_META[token];
+  return ae(name, token, sampleOf(token, kind), measureOf(token, kind));
+};
+
+const family = (prefix: string, exclude: string[] = []): TokenRow[] =>
+  AE_TOKENS.filter((token) => token.startsWith(prefix) && !exclude.includes(token)).map((token) =>
+    auto(humanize(token.slice(prefix.length)) || humanize(token), token),
+  );
+
+const DEPRECATED_ALIAS = /^Deprecated alias of `(--ae-[a-z0-9-]+)`/;
+
+export function deprecatedReplacement(description: string): { replacement?: string } | undefined {
+  if (!/deprecated/i.test(description)) return undefined;
+  const match = DEPRECATED_ALIAS.exec(description);
+  return match ? { replacement: match[1] } : {};
+}
 
 export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
   {
@@ -72,6 +140,12 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Subtle", "fg-subtle", "text"),
           color("On a gray tint", "neutral-tint-fg", "text"),
           color("Placeholder", "input-placeholder", "text"),
+          color("Tool text", "tool-color", "text"),
+          color("Tool muted", "tool-color-muted", "text"),
+          color("User message", "user-message-text", "text"),
+          color("Shimmer band", "shimmer-highlight", "text"),
+          color("Faint marks", "fg-faint", "fill"),
+          color("Composer text", "input-color", "text"),
         ],
       },
       {
@@ -85,6 +159,9 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Input", "input-bg", "fill"),
           color("Popover", "popover-bg", "fill"),
           color("User message", "user-message-bg", "fill"),
+          color("Chip", "chip-bg", "fill"),
+          color("Skeleton", "skeleton-bg", "fill"),
+          color("Scrim", "scrim", "fill"),
         ],
       },
       {
@@ -94,6 +171,11 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Tool border", "tool-border", "border"),
           color("Card border", "card-border", "border"),
           color("Popover border", "popover-border", "border"),
+          color("Chip edge", "chip-edge", "border"),
+          color("Divider", "divider", "border"),
+          raw("Divider width", "divider-width"),
+          color("Composer border", "input-border", "border"),
+          color("Composer focus outline", "input-focus-outline", "border"),
         ],
       },
       {
@@ -108,7 +190,20 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Accent", "accent", "fill"),
           color("On accent", "accent-contrast", "text"),
           color("Accent text", "accent-text", "text"),
+          color("Send button icon", "send-button-color", "text"),
           color("Empty state action", "empty-action-bg", "fill"),
+        ],
+      },
+      {
+        title: "Modern palette",
+        description: "The ink and accent the Modern look paints with; a custom look can point the action tokens at them.",
+        rows: [
+          color("Ink", "modern-ink", "fill"),
+          color("Ink hover", "modern-ink-hover", "fill"),
+          color("On ink", "modern-on-ink", "text"),
+          color("Accent", "modern-accent", "fill"),
+          color("Accent text", "modern-accent-text", "text"),
+          color("On accent", "modern-on-accent", "text"),
         ],
       },
       {
@@ -122,6 +217,9 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Info", "info", "text"),
           color("Error background", "error-bg", "fill"),
           color("Warning background", "warning-bg", "fill"),
+          color("Error border", "error-border", "border"),
+          color("Warning border", "warning-border", "border"),
+          color("Invalid field edge", "field-danger-edge", "border"),
         ],
       },
       {
@@ -133,6 +231,10 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Removed text", "diff-removed-text", "text"),
           color("Added line", "diff-added-line", "fill"),
           color("Removed line", "diff-removed-line", "fill"),
+          color("Added gutter", "diff-added-border", "border"),
+          color("Removed gutter", "diff-removed-border", "border"),
+          color("Added words", "diff-added-highlight", "fill"),
+          color("Removed words", "diff-removed-highlight", "fill"),
         ],
       },
       {
@@ -145,6 +247,10 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Function", "code-function", "text"),
           color("Number", "code-number", "text"),
           color("Comment", "code-comment", "text"),
+          color("Terminal prompt", "terminal-prompt", "text"),
+          color("Code surface", "code-bg", "fill"),
+          color("CodeBlock tint", "code-block-bg", "fill"),
+          color("CodeBlock header", "code-header-bg", "fill"),
         ],
       },
       {
@@ -155,6 +261,18 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           color("Glow 2", "glow-2", "fill"),
           color("Glow 3", "glow-3", "fill"),
           color("Glow 4", "glow-4", "fill"),
+        ],
+      },
+      {
+        title: "Charts",
+        description: "Series colors of charts and breakdowns, in order; every mark reaches 3:1 to the page and the card.",
+        rows: [
+          color("Series 1", "chart-1", "fill"),
+          color("Series 2", "chart-2", "fill"),
+          color("Series 3", "chart-3", "fill"),
+          color("Series 4", "chart-4", "fill"),
+          color("Series 5", "chart-5", "fill"),
+          color("Series 6", "chart-6", "fill"),
         ],
       },
     ],
@@ -189,6 +307,16 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           length("sm", "line-height-sm", "line-height"),
         ],
       },
+      {
+        title: "Captions",
+        description: "The small group caption above a list (the eyebrow): muted and plain in the default look, 10px uppercase in the Modern look.",
+        rows: [
+          color("Color", "eyebrow-color", "text"),
+          length("Size", "eyebrow-font-size", "font-size"),
+          raw("Letter spacing", "eyebrow-letter-spacing"),
+          raw("Transform", "eyebrow-transform"),
+        ],
+      },
     ],
   },
   {
@@ -204,7 +332,14 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           length("Notice", "notice-radius", "radius"),
           length("Control", "control-radius", "radius"),
           length("Row", "row-radius", "radius"),
+          length("Composer", "input-radius", "radius"),
           length("Collapsed input", "input-radius-collapsed", "radius"),
+          length("Field", "field-radius", "radius"),
+          length("Menu item", "menu-item-radius", "radius"),
+          length("Dialog", "dialog-radius", "radius"),
+          length("User message", "message-radius", "radius"),
+          length("Image in a message", "message-radius-inner", "radius"),
+          length("Inner offset", "message-radius-inner-offset", "radius"),
         ],
       },
     ],
@@ -223,6 +358,9 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           ae("Field hover", "field-shadow-hover", "shadow", "shadow"),
           ae("Field focus", "field-shadow-focus", "shadow", "shadow"),
           ae("Popover", "popover-shadow", "shadow", "shadow"),
+          ae("Dialog", "dialog-shadow", "shadow", "shadow"),
+          ae("Raised control", "control-surface-shadow", "shadow", "shadow"),
+          ae("Raised control hover", "control-surface-shadow-hover", "shadow", "shadow"),
         ],
       },
     ],
@@ -253,6 +391,33 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           length("sm", "control-height-sm", "height"),
           length("md", "control-height-md", "height"),
           length("Row", "row-height", "height"),
+          length("Status row", "status-row-height", "height"),
+          length("Panel header", "panel-header-height", "height"),
+        ],
+      },
+      {
+        title: "Layout",
+        description: "Padding of columns and panels and the gaps between transcript blocks. Tokens marked reserved are part of the contract but no kit component reads them yet.",
+        rows: [
+          raw("Column width", "max-width"),
+          length("Chat column inset", "column-inset", "space"),
+          length("Panel padding inline", "column-pad-x", "space"),
+          length("Column padding block", "column-pad-y", "space"),
+          length("Panel padding", "surface-pad", "space"),
+          length("Tool inset", "inset-tool-x", "space"),
+          length("Bubble inset", "inset-bubble-x", "space"),
+          length("Bubble padding inline", "user-message-x", "space"),
+          length("Bubble padding block", "user-message-y", "space"),
+          length("Attachments strip", "context-padding", "space"),
+          length("Between controls", "control-gap", "space"),
+          length("Between fields", "form-gap", "space"),
+          length("Between blocks", "block-gap", "space"),
+          length("Between blocks, rows", "rows-block-gap", "space"),
+          length("Between rows", "row-gap", "space"),
+          length("Within a turn", "turn-gap", "space"),
+          length("Row gutter", "rows-gutter-width", "space"),
+          length("Row marker", "rows-marker-width", "space"),
+          length("Top fade", "top-fade-size", "height"),
         ],
       },
     ],
@@ -267,6 +432,7 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
         rows: [
           ae("Ease", "ease", "ease", "raw"),
           ae("Appear", "appear-ease", "ease", "raw"),
+          ae("Controls", "control-ease", "ease", "raw"),
         ],
       },
       {
@@ -291,6 +457,11 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
           { name: "Glow drift", pattern: "glow", sample: "pattern", value: "11s, ease-in-out", description: "InputBar glow while the agent works" },
         ],
       },
+      {
+        title: "Keyframes",
+        description: "A look can point these at another of the kit's keyframes (ae-appear, ae-appear-soft, ae-blink, ae-fade-in, ae-glow-drift, ae-loading-dots, ae-shimmer, ae-spin).",
+        rows: family("anim-").map((row) => ({ ...row, sample: "value" as const })),
+      },
     ],
   },
   {
@@ -310,10 +481,83 @@ export const DESIGN_SYSTEM_PAGES: DesignSystemPage[] = [
       },
       {
         title: "Stroke and color",
-        description: "Icons keep Tabler's default stroke of 2; the 24px launcher icons use 1.75. Icons take the color of their text.",
+        description: "Icons keep Tabler's default stroke of 2 in the default look and 1.5 in the Modern look (--ae-icon-stroke); the 24px launcher icons use 1.75. Icons take the color of their text.",
         rows: [
           ae("Idle", "icon-idle", "text", "color"),
+          raw("Stroke", "icon-stroke"),
         ],
+      },
+    ],
+  },
+  {
+    slug: "controls",
+    title: "Controls",
+    lead: "The kit theme draws Mantine's own controls – buttons, fields, badges, switches, key caps, tooltips – and a few shared building blocks. Each token below is read by every instance of that control in the kit; most are unset in the default look, where Mantine's value stays, and set by the Modern look.",
+    groups: [
+      {
+        title: "Button",
+        rows: [
+          color("Primary fill", "button-fill", "fill"),
+          color("Primary fill hover", "button-fill-hover", "fill"),
+          color("Disabled fill", "button-disabled-bg", "fill"),
+          color("Disabled text", "button-disabled-color", "text"),
+          color("Raised surface", "control-surface-bg", "fill"),
+          ae("Raised shadow", "control-surface-shadow", "shadow", "shadow"),
+          ae("Raised shadow hover", "control-surface-shadow-hover", "shadow", "shadow"),
+          raw("Quiet weight", "button-quiet-font-weight"),
+          length("Padding sm", "button-padding-x-sm", "space"),
+          raw("Tint hover mix", "tint-hover-mix"),
+          ae("Ease", "control-ease", "ease", "raw"),
+        ],
+      },
+      {
+        title: "Fields",
+        rows: [
+          length("Radius", "field-radius", "radius"),
+          ae("Shadow", "field-shadow", "shadow", "shadow"),
+          ae("Shadow hover", "field-shadow-hover", "shadow", "shadow"),
+          ae("Shadow focus", "field-shadow-focus", "shadow", "shadow"),
+          color("Invalid edge", "field-danger-edge", "border"),
+          length("Label size", "field-label-font-size", "font-size"),
+          raw("Label line height", "field-label-line-height"),
+          length("Label gap", "field-label-gap", "space"),
+          raw("Description line height", "field-description-line-height"),
+          length("Between fields", "form-gap", "space"),
+          color("Chip", "chip-bg", "fill"),
+          color("Chip edge", "chip-edge", "border"),
+        ],
+      },
+      { title: "Badge", rows: family("badge-") },
+      { title: "Switch", rows: family("switch-") },
+      { title: "SegmentedControl", rows: family("segmented-") },
+      {
+        title: "NavLink",
+        rows: [...family("nav-link-"), color("Row hover", "row-hover-bg", "fill"), color("Row selected", "row-selected-bg", "fill")],
+      },
+      { title: "Kbd", rows: family("kbd-") },
+      { title: "Tooltip", rows: family("tooltip-") },
+      {
+        title: "Progress and Skeleton",
+        rows: [...family("progress-"), color("Skeleton", "skeleton-bg", "fill")],
+      },
+      {
+        title: "Menus and dialogs",
+        rows: [
+          length("Menu item radius", "menu-item-radius", "radius"),
+          length("Dialog radius", "dialog-radius", "radius"),
+          ae("Dialog shadow", "dialog-shadow", "shadow", "shadow"),
+          color("Scrim", "scrim", "fill"),
+        ],
+      },
+      {
+        title: "Icon tile",
+        description: 'ThemeIcon variant="tile": the tile behind an entity icon in lists and cards.',
+        rows: family("tile-"),
+      },
+      {
+        title: "Empty state",
+        description: "The icon, text and actions of an empty list or panel.",
+        rows: family("empty-"),
       },
     ],
   },

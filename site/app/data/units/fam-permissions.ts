@@ -320,12 +320,12 @@ export const changelog: UnitChangelog = {
     {
       name: "HooksPanel",
       description:
-        "Settings lists share one create button and one icon tile: Add hook next to the heading reads the shared `--ae-entity-list-create-*` tokens, and the hook icon is the `EntityListItem` look tile (`iconTile=\"look\"`) instead of a private copy. Row menu items publish `data-action` `edit` and `delete`. `--ae-hooks-panel-add-*` and `--ae-hooks-panel-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
+        "Deprecated: Settings lists share one create button and one icon tile: Add hook next to the heading reads the shared `--ae-entity-list-create-*` tokens, and the hook icon is the `EntityListItem` look tile (`iconTile=\"look\"`) instead of a private copy. Row menu items publish `data-action` `edit` and `delete`. `--ae-hooks-panel-add-*` and `--ae-hooks-panel-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
     },
     {
       name: "HooksPanel",
       description:
-        "Settings coherence: Add hook next to the heading is a secondary button like the other settings lists – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-hooks-panel-add-*`; the empty state keeps a filled Add hook. The hook icon sits on the look's tile (24 px in Modern, unchanged bare glyph in Default). In Modern a hook row is 44 px like the other rows (was 45: the command line had its own line height)",
+        "Default change: Settings coherence: Add hook next to the heading is a secondary button like the other settings lists – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-hooks-panel-add-*`; the empty state keeps a filled Add hook. The hook icon sits on the look's tile (24 px in Modern, unchanged bare glyph in Default). In Modern a hook row is 44 px like the other rows (was 45: the command line had its own line height)",
     },
     {
       name: "AddPermissionRuleWizard",

@@ -172,7 +172,7 @@ export const changelog: UnitChangelog = {
     {
       name: "CompactBoundary",
       description:
-        "The token change no longer disappears when the label is cut short: only the label truncates. The summary unfolds on the kit curve in 420 ms instead of 150 ms, the chevron turns in 360 ms on the kit curve, the label color fades in 150 ms on hover, and all of it stops under reduced motion. The closed summary is inert, and the button points at it with aria-controls; the summary is rendered on first open. On touch the label button is at least 40px high. New optional props expanded and onExpandedChange. A token size that is not a finite number is left out instead of printed as NaN. In the Modern look the summary is muted text indented under the label, and the chevron is subtle",
+        "Fix: The token change no longer disappears when the label is cut short: only the label truncates. The summary unfolds on the kit curve in 420 ms instead of 150 ms, the chevron turns in 360 ms on the kit curve, the label color fades in 150 ms on hover, and all of it stops under reduced motion. The closed summary is inert, and the button points at it with aria-controls; the summary is rendered on first open. On touch the label button is at least 40px high. New optional props expanded and onExpandedChange. A token size that is not a finite number is left out instead of printed as NaN. In the Modern look the summary is muted text indented under the label, and the chevron is subtle",
     },
   ],
   components: ["CompactBoundary"],

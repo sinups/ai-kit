@@ -447,7 +447,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ContextUsage",
       description:
-        "Controlled `opened`: after the host closes the details or declines an open, the next click on the ring opens them again (it took two clicks), and a focus trap is set only for a click open",
+        "Fix: Controlled `opened`: after the host closes the details or declines an open, the next click on the ring opens them again (it took two clicks), and a focus trap is set only for a click open",
     },
     {
       name: "ContextUsage",
@@ -467,12 +467,12 @@ export const changelog: UnitChangelog = {
     {
       name: "ContextUsage",
       description:
-        "The details with a breakdown are now 340px wide and stay inside a 360px screen; before they grew to the content and overflowed. In the light scheme warning and danger text, the ring and the compact button pass 4.5:1: warning is a dark amber, danger is red 9; the dark scheme keeps its colors. onCompact may return a promise: the button is busy until it settles and the freed tokens are announced. Focus moves to the ring before compacting, so it is not lost when the button goes away. Level changes are announced. On touch the ring and the compact button are at least 40px. New props title, model, modelIcon, action and onRemoveItem are passed to the breakdown; new labels compacting, compacted, warning, danger. In the Modern look the details are 360px wide",
+        "Fix: The details with a breakdown are now 340px wide and stay inside a 360px screen; before they grew to the content and overflowed. In the light scheme warning and danger text, the ring and the compact button pass 4.5:1: warning is a dark amber, danger is red 9; the dark scheme keeps its colors. onCompact may return a promise: the button is busy until it settles and the freed tokens are announced. Focus moves to the ring before compacting, so it is not lost when the button goes away. Level changes are announced. On touch the ring and the compact button are at least 40px. New props title, model, modelIcon, action and onRemoveItem are passed to the breakdown; new labels compacting, compacted, warning, danger. In the Modern look the details are 360px wide",
     },
     {
       name: "ContextBreakdown",
       description:
-        "In the Modern look the summary is a large number with a percent tag, the bar is a field of cells, rows are 32px with square color marks, the percent column gives way to a footer with the free space, and pointing at a group lights its cells. In both looks: groups unfold on the kit curve in 420ms and the chevron turns in 360ms; the usage bar is one named image instead of unnamed progress bars; the savings of a suggestion sit on their own line; an empty list says so; truncated names have a title; group rows are at least 40px on touch. New optional props: title, model, modelIcon, warnAt, dangerAt, onRemoveItem, action, expanded, onExpandedChange, and action on a group with a busy state for a returned promise. Group colors come from --ae-chart-1 to --ae-chart-6",
+        "Modern look: In the Modern look the summary is a large number with a percent tag, the bar is a field of cells, rows are 32px with square color marks, the percent column gives way to a footer with the free space, and pointing at a group lights its cells. In both looks: groups unfold on the kit curve in 420ms and the chevron turns in 360ms; the usage bar is one named image instead of unnamed progress bars; the savings of a suggestion sit on their own line; an empty list says so; truncated names have a title; group rows are at least 40px on touch. New optional props: title, model, modelIcon, warnAt, dangerAt, onRemoveItem, action, expanded, onExpandedChange, and action on a group with a busy state for a returned promise. Group colors come from --ae-chart-1 to --ae-chart-6",
     },
   ],
   components: [],

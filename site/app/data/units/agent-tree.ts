@@ -475,12 +475,12 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentTree",
       description:
-        "A count in the meta line that does not fit (for example `12.4k tokens` in a narrow Modern card) now ends with an ellipsis instead of being cut mid-word. Default shows no counts, so it is unchanged",
+        "Fix: A count in the meta line that does not fit (for example `12.4k tokens` in a narrow Modern card) now ends with an ellipsis instead of being cut mid-word. Default shows no counts, so it is unchanged",
     },
     {
       name: "AgentTree",
       description:
-        "With `tokenLimit`, a node without `owner.color` fills its meter in the `owner.color` of its nearest ancestor that has one instead of the accent, so subagents match their agent without a fake owner. This applies to every descendant, a `shell` or other command under an agent included. A `queued` node that already has `tokens`, `toolUses` or `startedAt` (an idle agent) is no longer marked inactive. In the Modern look this changes three things on such a node: its name is not muted, its icon is not dimmed, and the link line from its parent keeps the link color (`--ae-agent-tree-link-color`) instead of turning to `--ae-border`. New token `--ae-agent-tree-meter-full-ink` (60% by default) for the numbers of a full meter. Breaking for custom looks: these numbers no longer follow `--ae-agent-tree-status-ink`, and they now mix `--ae-agent-tree-meter-full-color` instead of the danger color, so a look that set `status-ink` or `meter-full-color` to recolor them should set `--ae-agent-tree-meter-full-ink` as well. Default and Modern render a full meter as before (60% in Default, 80% in Modern). Default look unchanged",
+        "Default change: With `tokenLimit`, a node without `owner.color` fills its meter in the `owner.color` of its nearest ancestor that has one instead of the accent, so subagents match their agent without a fake owner. This applies to every descendant, a `shell` or other command under an agent included. A `queued` node that already has `tokens`, `toolUses` or `startedAt` (an idle agent) is no longer marked inactive. In the Modern look this changes three things on such a node: its name is not muted, its icon is not dimmed, and the link line from its parent keeps the link color (`--ae-agent-tree-link-color`) instead of turning to `--ae-border`. New token `--ae-agent-tree-meter-full-ink` (60% by default) for the numbers of a full meter. Breaking for custom looks: these numbers no longer follow `--ae-agent-tree-status-ink`, and they now mix `--ae-agent-tree-meter-full-color` instead of the danger color, so a look that set `status-ink` or `meter-full-color` to recolor them should set `--ae-agent-tree-meter-full-ink` as well. Default and Modern render a full meter as before (60% in Default, 80% in Modern). Default look unchanged",
     },
     {
       name: "AgentTree",

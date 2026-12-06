@@ -373,17 +373,17 @@ export const changelog: UnitChangelog = {
     {
       name: "ModelPicker",
       description:
-        "A row can now carry a description, an icon and speed, quality and cost ratings (new optional fields of ModelOption), with column names above the list. New props: settings for controls under the list, footer for a line about the highlighted model, side, align, open, defaultOpen and onOpenChange. In the Modern look the button gets a letter tile, 13px text and a blue check next to the name. In both looks: the list is reachable from the keyboard (focus moves into the menu, arrows, Home and End walk the models, Tab stays inside); the button is named with the active model (Select model: Llama 3.3 70B) and the models are options of a listbox; the secondary text (button, versions, descriptions, column names, footer, ModelBadge) reaches 4.5:1 in both schemes, so it is darker in light and lighter in dark; long names are cut with an ellipsis and the menu never leaves the viewport; a long list scrolls; an empty list says No models available; touch targets are 40px; the chevron turns while the menu is open and the name fades in after a change Hover and color changes of the button and the rows run on the kit curve instead of the browser ease.",
+        "New: A row can now carry a description, an icon and speed, quality and cost ratings (new optional fields of ModelOption), with column names above the list. New props: settings for controls under the list, footer for a line about the highlighted model, side, align, open, defaultOpen and onOpenChange. In the Modern look the button gets a letter tile, 13px text and a blue check next to the name. In both looks: the list is reachable from the keyboard (focus moves into the menu, arrows, Home and End walk the models, Tab stays inside); the button is named with the active model (Select model: Llama 3.3 70B) and the models are options of a listbox; the secondary text (button, versions, descriptions, column names, footer, ModelBadge) reaches 4.5:1 in both schemes, so it is darker in light and lighter in dark; long names are cut with an ellipsis and the menu never leaves the viewport; a long list scrolls; an empty list says No models available; touch targets are 40px; the chevron turns while the menu is open and the name fades in after a change Hover and color changes of the button and the rows run on the kit curve instead of the browser ease.",
     },
     {
       name: "ModelBadge",
       description:
-        "A model with an icon shows it in front of the name, as the ModelPicker button does, so a toolbar that swaps the picker for the badge while the agent runs keeps the mark; models without an icon look as before. The badge takes ref and any div prop (data-*, aria-*) on its root.",
+        "New: A model with an icon shows it in front of the name, as the ModelPicker button does, so a toolbar that swaps the picker for the badge while the agent runs keeps the mark; models without an icon look as before. The badge takes ref and any div prop (data-*, aria-*) on its root.",
     },
     {
       name: "ModeSelector",
       description:
-        "Focus moves into the menu when it opens and arrows, Home and End walk the modes; the trigger is named with the active mode in both shapes (Select mode: Agent) and the active mode carries aria-current; touch targets are 40px; the chevron turns while the menu is open. In the Modern look the trigger and the rows follow the model picker and read its tokens (--ae-model-picker-*): 28px trigger with 0 6px padding, 13px text and 20px line, the selected row without a background and a blue check",
+        "Fix: Focus moves into the menu when it opens and arrows, Home and End walk the modes; the trigger is named with the active mode in both shapes (Select mode: Agent) and the active mode carries aria-current; touch targets are 40px; the chevron turns while the menu is open. In the Modern look the trigger and the rows follow the model picker and read its tokens (--ae-model-picker-*): 28px trigger with 0 6px padding, 13px text and 20px line, the selected row without a background and a blue check",
     },
     {
       name: "ModeSelector",
@@ -393,7 +393,7 @@ export const changelog: UnitChangelog = {
     {
       name: "InputPopover",
       description:
-        "Traps focus while open, opens on the arrow keys, walks rows marked with data-popover-item with arrows, Home and End, and is never wider than the viewport minus 32px",
+        "Fix: Traps focus while open, opens on the arrow keys, walks rows marked with data-popover-item with arrows, Home and End, and is never wider than the viewport minus 32px",
     },
     {
       name: "InputPopover",

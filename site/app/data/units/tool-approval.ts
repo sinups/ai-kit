@@ -235,7 +235,7 @@ export const changelog: UnitChangelog = {
     {
       name: "ToolApprovalFooter",
       description:
-        "Buttons are 40px high on touch screens; the press uses the kit curve and is off under reduced motion",
+        "Fix: Buttons are 40px high on touch screens; the press uses the kit curve and is off under reduced motion",
     },
   ],
   components: [],

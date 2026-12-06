@@ -355,17 +355,17 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentCreateWizard",
       description:
-        "Settings flow made one with the other wizards: every step opens with a question heading and a sentence (new labels `methodHeading`, `identityHeading`, `promptHeading`, `toolsHeading`, `appearanceHeading`, `reviewHeading`, `reviewDescription`; the step descriptions are now sentences), the review is `WizardReview` with Edit per row instead of a table, method cards use the same padding and kit card radius as the other choice lists, and fields keep the wizard spacing",
+        "Default change: Settings flow made one with the other wizards: every step opens with a question heading and a sentence (new labels `methodHeading`, `identityHeading`, `promptHeading`, `toolsHeading`, `appearanceHeading`, `reviewHeading`, `reviewDescription`; the step descriptions are now sentences), the review is `WizardReview` with Edit per row instead of a table, method cards use the same padding and kit card radius as the other choice lists, and fields keep the wizard spacing",
     },
     {
       name: "AgentIdentityFields",
       description:
-        "An error now replaces the hint under Name, When to use and Max turns instead of stacking under it. Space between fields follows the new kit token `--ae-form-gap`: 16px in Default (was 12px) and 20px in Modern, the same in `AgentModelFields`. The color swatches focus with the kit focus color, and on touch screens each has a 40px target with 16px between swatches so the targets do not overlap. The preview of `AgentPromptField` takes the kit card radius",
+        "Default change: An error now replaces the hint under Name, When to use and Max turns instead of stacking under it. Space between fields follows the new kit token `--ae-form-gap`: 16px in Default (was 12px) and 20px in Modern, the same in `AgentModelFields`. The color swatches focus with the kit focus color, and on touch screens each has a 40px target with 16px between swatches so the targets do not overlap. The preview of `AgentPromptField` takes the kit card radius",
     },
     {
       name: "SkillEditor",
       description:
-        "Instructions is a labelled field like the others; an error replaces the hint under Name and Description; the preview takes the kit card radius. Space between fields follows the new kit token `--ae-form-gap`: 16px in Default as before, 20px in Modern (was 16px)",
+        "Default change: Instructions is a labelled field like the others; an error replaces the hint under Name and Description; the preview takes the kit card radius. Space between fields follows the new kit token `--ae-form-gap`: 16px in Default as before, 20px in Modern (was 16px)",
     },
   ],
   components: ["Wizard"],

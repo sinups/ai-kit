@@ -190,7 +190,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'PromptHistorySearch',
       description:
-        'The dialog is named `Prompt history` instead of `Command palette`; an empty history says `No prompts sent yet` instead of `No matching prompts`. New labels `title`, `close` and `noHistory`, new prop `modalProps`',
+        'Fix: The dialog is named `Prompt history` instead of `Command palette`; an empty history says `No prompts sent yet` instead of `No matching prompts`. New labels `title`, `close` and `noHistory`, new prop `modalProps`',
     },
   ],
   components: ['ChatDropZone', 'PromptHistorySearch'],

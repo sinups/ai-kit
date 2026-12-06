@@ -236,17 +236,17 @@ export const changelog: UnitChangelog = {
     {
       name: "FileAttachment",
       description:
-        "In the Modern look the chip takes the row of an upload list: the second line is 12/16, the upload bar is 2px in the accent color across the chip, and retry and × are 28px buttons inside the chip that are always visible. In both looks: an upload that finishes on screen gets a check mark and is announced; a name that does not fit keeps its extension; an upload error wraps up to three lines instead of being cut; JSON, YAML and XML files get a braces icon instead of the JavaScript one; the chip is a group named by the file, and its buttons are described by the file name or built from it when a label is a function; retry and × answer in a 40px area on touch screens; a progress that is not a number counts as unknown; the stripes and the spinner stand still with reduced motion; the spinner over a thumbnail is the kit ring",
+        "Modern look: In the Modern look the chip takes the row of an upload list: the second line is 12/16, the upload bar is 2px in the accent color across the chip, and retry and × are 28px buttons inside the chip that are always visible. In both looks: an upload that finishes on screen gets a check mark and is announced; a name that does not fit keeps its extension; an upload error wraps up to three lines instead of being cut; JSON, YAML and XML files get a braces icon instead of the JavaScript one; the chip is a group named by the file, and its buttons are described by the file name or built from it when a label is a function; retry and × answer in a 40px area on touch screens; a progress that is not a number counts as unknown; the stripes and the spinner stand still with reduced motion; the spinner over a thumbnail is the kit ring",
     },
     {
       name: "PastedTextAttachment",
       description:
-        "The chip is a group named by the paste, and its remove button is described by that name. In the Modern look the remove button sits inside the chip and is always visible",
+        "Fix: The chip is a group named by the paste, and its remove button is described by that name. In the Modern look the remove button sits inside the chip and is always visible",
     },
     {
       name: "ImageLightbox",
       description:
-        "The dialog has a name: the file name of the image on screen, or labels.imageAlt. The close button answers in a 40px area on touch screens",
+        "Fix: The dialog has a name: the file name of the image on screen, or labels.imageAlt. The close button answers in a 40px area on touch screens",
     },
   ],
   components: [],

@@ -347,7 +347,7 @@ export const changelog: UnitChangelog = {
     {
       name: "TodoTool",
       description:
-        "Durations are written with the `durationUnits` of `ChatLabelsProvider`, like GenericTool and McpTool (they were always English). The Approval badge is hidden from screen readers, since the status line already says the todo waits for approval. Modern look, dark: the icon tile takes the popover surface so it stands apart from the card",
+        "Fix: Durations are written with the `durationUnits` of `ChatLabelsProvider`, like GenericTool and McpTool (they were always English). The Approval badge is hidden from screen readers, since the status line already says the todo waits for approval. Modern look, dark: the icon tile takes the popover surface so it stands apart from the card",
     },
     {
       name: "TodoTool",

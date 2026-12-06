@@ -199,7 +199,7 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "ToolSelector",
-      description: "The group chevron turns in 360 ms on `--ae-ease` instead of 150 ms `ease`. On touch screens (`pointer: coarse`) the group expand button is 40×40 px in both looks; with a mouse it stays 24×24 px in Default and 28×28 px in Modern",
+      description: "Default change: The group chevron turns in 360 ms on `--ae-ease` instead of 150 ms `ease`. On touch screens (`pointer: coarse`) the group expand button is 40×40 px in both looks; with a mouse it stays 24×24 px in Default and 28×28 px in Modern",
     },
     {
       name: "SkillCatalog",
@@ -216,27 +216,27 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "SkillPicker",
-      description: "A disabled picker no longer opens its options on click",
+      description: "Fix: A disabled picker no longer opens its options on click",
     },
     {
       name: "AgentList",
       description:
-        "Settings coherence: New agent above the list is a secondary button like Add server and New skill – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-agent-list-create-*`. Search, filter and New agent are hidden while `agents` is empty or loading, so the empty state holds the only New agent button. Menu items publish `data-action`",
+        "Default change: Settings coherence: New agent above the list is a secondary button like Add server and New skill – `light` in Default (was filled), the raised control surface in Modern (was filled black) through `--ae-agent-list-create-*`. Search, filter and New agent are hidden while `agents` is empty or loading, so the empty state holds the only New agent button. Menu items publish `data-action`",
     },
     {
       name: "AgentList",
       description:
-        "Settings lists share one create button: New agent is drawn by the kit's create button of entity lists and reads the shared `--ae-entity-list-create-*` tokens, which Modern sets once for every list. `--ae-agent-list-create-*` are deprecated aliases: a look that sets them still wins. No visible change in either look",
+        "Deprecated: Settings lists share one create button: New agent is drawn by the kit's create button of entity lists and reads the shared `--ae-entity-list-create-*` tokens, which Modern sets once for every list. `--ae-agent-list-create-*` are deprecated aliases: a look that sets them still wins. No visible change in either look",
     },
     {
       name: "SkillCatalog",
       description:
-        "Settings lists share one create button and one icon tile: New skill reads the shared `--ae-entity-list-create-*` tokens, and the row glyph is the `EntityListItem` look tile (`iconTile=\"look\"`, `--ae-entity-list-icon-tile-*`) instead of a private copy. Menu items of a grid card publish `data-action` like the list rows. `--ae-skill-catalog-create-*` and `--ae-skill-catalog-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
+        "Deprecated: Settings lists share one create button and one icon tile: New skill reads the shared `--ae-entity-list-create-*` tokens, and the row glyph is the `EntityListItem` look tile (`iconTile=\"look\"`, `--ae-entity-list-icon-tile-*`) instead of a private copy. Menu items of a grid card publish `data-action` like the list rows. `--ae-skill-catalog-create-*` and `--ae-skill-catalog-icon-color` are deprecated aliases that still win when a look sets them. No visible change in either look",
     },
     {
       name: "SkillCatalog",
       description:
-        "Settings coherence: the row glyph sits on the look's tile – a 24 px surface in Modern like server and hook rows, a bare 16 px glyph in Default (was 18 px). New skill takes the raised control surface in Modern through `--ae-skill-catalog-create-*`; the empty state button is filled like the other empty states (was `light`). Search, source filter and New skill are hidden while `skills` is empty or loading, instead of showing `All sources (0)` and a second New skill",
+        "Default change: Settings coherence: the row glyph sits on the look's tile – a 24 px surface in Modern like server and hook rows, a bare 16 px glyph in Default (was 18 px). New skill takes the raised control surface in Modern through `--ae-skill-catalog-create-*`; the empty state button is filled like the other empty states (was `light`). Search, source filter and New skill are hidden while `skills` is empty or loading, instead of showing `All sources (0)` and a second New skill",
     },
   ],
   components: [

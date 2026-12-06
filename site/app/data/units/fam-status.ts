@@ -333,7 +333,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'HookActivity',
       description:
-        'A row that first rendered as `running` and then turned `blocked` or `error` now opens like one that arrived blocked. A finished row without `hooks` says `Ran Stop hooks` instead of `Ran 0 Stop hooks`. Cut hook names keep the full name in a `title`. New optional props `expanded` and `onExpandedChange`. Modern look: the ThinkingTool row grid, details aligned with the title on a 12% ink rail from the hook icon, durations at the end of each hook row in tabular figures',
+        'Fix: A row that first rendered as `running` and then turned `blocked` or `error` now opens like one that arrived blocked. A finished row without `hooks` says `Ran Stop hooks` instead of `Ran 0 Stop hooks`. Cut hook names keep the full name in a `title`. New optional props `expanded` and `onExpandedChange`. Modern look: the ThinkingTool row grid, details aligned with the title on a 12% ink rail from the hook icon, durations at the end of each hook row in tabular figures',
     },
   ],
   components: ['ContextEventRow', 'HookActivity'],

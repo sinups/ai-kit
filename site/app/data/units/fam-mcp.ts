@@ -513,12 +513,12 @@ export const changelog: UnitChangelog = {
     {
       name: "McpImportDialog",
       description:
-        "A new `servers` list while the dialog is open now resets names and selection for that list, so servers that arrive later are selected and renamed like the first ones",
+        "Fix: A new `servers` list while the dialog is open now resets names and selection for that list, so servers that arrive later are selected and renamed like the first ones",
     },
     {
       name: "McpServerWizard",
       description:
-        "Pasting a full command line over the whole selected command now replaces the arguments instead of appending the pasted ones to the old arguments. Settings flow made one with the other wizards: every step opens with a heading and a sentence (new labels `basicsHeading`, `connectionHeading`, `environmentHeading`, `headersHeading`, `reviewHeading`, `reviewDescription`; `basicsDescription`, `connectionDescription`, `environmentStep` and `headersStep` are now sentences), the review is `WizardReview` with Edit per row instead of a data list, step icons lose the trailing dot, the transport and variable hints sit under their controls like the other hints, the command hint gives way to its error, and fields keep the wizard spacing in Modern",
+        "Fix: Pasting a full command line over the whole selected command now replaces the arguments instead of appending the pasted ones to the old arguments. Settings flow made one with the other wizards: every step opens with a heading and a sentence (new labels `basicsHeading`, `connectionHeading`, `environmentHeading`, `headersHeading`, `reviewHeading`, `reviewDescription`; `basicsDescription`, `connectionDescription`, `environmentStep` and `headersStep` are now sentences), the review is `WizardReview` with Edit per row instead of a data list, step icons lose the trailing dot, the transport and variable hints sit under their controls like the other hints, the command hint gives way to its error, and fields keep the wizard spacing in Modern",
     },
   ],
   components: [

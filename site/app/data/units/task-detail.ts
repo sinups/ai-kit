@@ -221,7 +221,7 @@ export const changelog: UnitChangelog = {
     {
       name: "TaskDetail",
       description:
-        "Compact, both looks: a step for which `getStepIcon` returns `undefined` keeps its kind icon instead of an empty slot (`null` still empties it); under 384px of width `meta` moves under the status badge so the title is no longer cut to its first word. Docs: the compact card, `Paper variant=\"card\"`, `meta` and `defaultExpanded` are described",
+        "Fix: Compact, both looks: a step for which `getStepIcon` returns `undefined` keeps its kind icon instead of an empty slot (`null` still empties it); under 384px of width `meta` moves under the status badge so the title is no longer cut to its first word. Docs: the compact card, `Paper variant=\"card\"`, `meta` and `defaultExpanded` are described",
     },
     {
       name: "TaskDetail",

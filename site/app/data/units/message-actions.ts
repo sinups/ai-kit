@@ -338,7 +338,7 @@ export const changelog: UnitChangelog = {
     {
       name: "MessageActions",
       description:
-        "`defaultFeedbackReason` is used only together with `defaultFeedbackOpen` and only when it names one of the reasons; an unknown value is no longer sent with Send",
+        "Fix: `defaultFeedbackReason` is used only together with `defaultFeedbackOpen` and only when it names one of the reasons; an unknown value is no longer sent with Send",
     },
     {
       name: "MessageActions",

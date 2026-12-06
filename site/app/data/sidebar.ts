@@ -351,8 +351,10 @@ export const DESIGN_SYSTEM: SidebarItem[] = [
   { label: "Spacing", href: "/design-system/spacing", description: "The spacing scale and control heights." },
   { label: "Motion", href: "/design-system/motion", description: "Easing, durations and the motion patterns." },
   { label: "Iconography", href: "/design-system/iconography", description: "The icon set, sizes and colors." },
+  { label: "Controls", href: "/design-system/controls", description: "Buttons, fields, badges, switches, key caps and tooltips." },
   { label: "Focus", href: "/design-system/focus", description: "One keyboard focus ring everywhere." },
   { label: "Layers", href: "/design-system/layers", description: "What sits above what: modals, overlays and the launcher." },
+  { label: "Component tokens", href: "/design-system/components", description: "Tokens that change one component, by component group." },
 ];
 
 const UTILITIES: SidebarItem[] = [

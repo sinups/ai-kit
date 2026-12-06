@@ -1,5 +1,6 @@
 import { UNIT_CHANGELOGS } from "@/app/data/units";
 import { mergeUnreleased } from "@/app/data/units/merge";
+import { kindsOf, type ChangeKind } from "@/app/data/changelog-kinds";
 
 export type ChangelogTag =
   | "Components"
@@ -487,3 +488,82 @@ const RELEASES: ChangelogRelease[] = [
 ];
 
 export const CHANGELOG: ChangelogRelease[] = mergeUnreleased(RELEASES, UNIT_CHANGELOGS);
+
+export type { ChangeKind };
+
+export type ChangelogEntry = {
+  text: string;
+  kinds: ChangeKind[];
+};
+
+export type ChangelogComponent = {
+  name: string;
+  entries: ChangelogEntry[];
+};
+
+export type ChangelogSection<T> = {
+  title: string;
+  items: T[];
+};
+
+export type ChangelogReleaseView = Omit<ChangelogRelease, "points" | "updates" | "components"> & {
+  points: ChangelogEntry[];
+  pointsTitle: string;
+  added: ChangelogSection<string>[];
+  updated: ChangelogSection<ChangelogComponent>[];
+  updatedCount: number;
+};
+
+const SHOWN_UNDER: Record<string, string[]> = {
+  NoticeBar: ["IdleReturnPrompt", "SpendThresholdNotice", "ToolUnavailableNotice"],
+};
+
+const entryOf = (text: string): ChangelogEntry => ({ text, kinds: kindsOf(text) });
+
+function sectionsOf<T>(
+  items: T[],
+  nameOf: (item: T) => string,
+  groups: Array<{ title: string; components: string[] }>,
+  other: string,
+): ChangelogSection<T>[] {
+  const titleOf = new Map<string, string>();
+  for (const group of groups) for (const name of group.components) if (!titleOf.has(name)) titleOf.set(name, group.title);
+  const order = [...groups.map((group) => group.title), other];
+  const byTitle = new Map<string, T[]>();
+  for (const item of items) {
+    const title = titleOf.get(nameOf(item)) ?? other;
+    byTitle.set(title, [...(byTitle.get(title) ?? []), item]);
+  }
+  return order.filter((title) => byTitle.has(title)).map((title) => ({ title, items: byTitle.get(title) ?? [] }));
+}
+
+export function buildChangelogView(
+  groups: Array<{ title: string; components: string[] }>,
+  other = "Theme and provider",
+): ChangelogReleaseView[] {
+  const unitUpdates = UNIT_CHANGELOGS.flatMap((unit) => unit.updates);
+  const unitComponents = UNIT_CHANGELOGS.flatMap((unit) => unit.components);
+  return RELEASES.map(({ points, updates, components, paragraphs, ...release }) => {
+    const last = paragraphs.at(-1);
+    const intro = last?.endsWith(":") && points?.length ? last : undefined;
+    const unreleased = release.id === "unreleased";
+    const rows = [...(updates ?? []), ...(unreleased ? unitUpdates : [])];
+    const byName = new Map<string, ChangelogEntry[]>();
+    for (const row of rows) {
+      for (const name of SHOWN_UNDER[row.name] ?? [row.name]) {
+        byName.set(name, [...(byName.get(name) ?? []), entryOf(row.description)]);
+      }
+    }
+    const changed = [...byName].map(([name, entries]) => ({ name, entries }));
+    const added = [...new Set([...components, ...(unreleased ? unitComponents : [])])];
+    return {
+      ...release,
+      paragraphs: intro ? paragraphs.slice(0, -1) : paragraphs,
+      pointsTitle: intro ? intro.slice(0, -1) : "Across the kit",
+      points: (points ?? []).map(entryOf),
+      added: sectionsOf(added, (name) => name, groups, other),
+      updated: sectionsOf(changed, (item) => item.name, groups, other),
+      updatedCount: changed.length,
+    };
+  });
+}

@@ -195,7 +195,7 @@ export const changelog: UnitChangelog = {
     {
       name: "UsagePanel",
       description:
-        "Settings coherence: in Default the panel heading is `sm`/500 in the text color like the headings of `HooksPanel` and `TipsPanel` (was `xs` muted, the same as the Plan limits, By model and By day section titles under it); Modern is unchanged",
+        "Default change: Settings coherence: in Default the panel heading is `sm`/500 in the text color like the headings of `HooksPanel` and `TipsPanel` (was `xs` muted, the same as the Plan limits, By model and By day section titles under it); Modern is unchanged",
     },
   ],
   components: ["UsagePanel"],

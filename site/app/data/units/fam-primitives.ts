@@ -292,22 +292,22 @@ export const changelog: UnitChangelog = {
     {
       name: "KeyValueEditor",
       description:
-        "Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. On touch screens the secret and Remove buttons sit 16 px apart, so their 40 px areas no longer overlap. Modern: rows sit in a light well (none while the list is empty) and Add is a quiet full-width row",
+        "Fix: Removing a row keeps focus in the editor on the next or previous Remove button, or on Add, and no longer opens the on-screen keyboard. On touch screens the secret and Remove buttons sit 16 px apart, so their 40 px areas no longer overlap. Modern: rows sit in a light well (none while the list is empty) and Add is a quiet full-width row",
     },
     {
       name: "SchemaValues",
       description:
-        "Revealed secrets are masked again when different values arrive, while an equal object passed again keeps them revealed; Show more and Show less answer in a 40 px area on touch screens; reveal and Show more buttons report their state; short field names no longer break letter by letter, in the table and in stacked rows; the chevron turns over 360ms on the kit curve",
+        "Fix: Revealed secrets are masked again when different values arrive, while an equal object passed again keeps them revealed; Show more and Show less answer in a 40 px area on touch screens; reveal and Show more buttons report their state; short field names no longer break letter by letter, in the table and in stacked rows; the chevron turns over 360ms on the kit curve",
     },
     {
       name: "SchemaView",
       description:
-        "Short parameter names no longer break letter by letter, in the table and in stacked rows; the chevron turns over 360ms on the kit curve",
+        "Fix: Short parameter names no longer break letter by letter, in the table and in stacked rows; the chevron turns over 360ms on the kit curve",
     },
     {
       name: "InvalidSettingsNotice",
       description:
-        "An empty errors list no longer reads as 0 problems with a warning tone. Modern: the notice is a card with an ink title and no side stripe, and Open file takes the ink primary. On touch screens Dismiss answers in a 40 px area, also where that area reaches past the edge of the alert",
+        "Fix: An empty errors list no longer reads as 0 problems with a warning tone. Modern: the notice is a card with an ink title and no side stripe, and Open file takes the ink primary. On touch screens Dismiss answers in a 40 px area, also where that area reaches past the edge of the alert",
     },
     {
       name: "ChatInspectorLayout",

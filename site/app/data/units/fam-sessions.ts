@@ -327,7 +327,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'SessionList',
       description:
-        'Settings coherence: search and the filter are hidden while `sessions` is empty or loading, as in `McpServerList`, `SkillCatalog` and `AgentList`, instead of a search field and an `All 0` filter over nothing; a `toolbar` you pass stays',
+        'Default change: Settings coherence: search and the filter are hidden while `sessions` is empty or loading, as in `McpServerList`, `SkillCatalog` and `AgentList`, instead of a search field and an `All 0` filter over nothing; a `toolbar` you pass stays',
     },
     {
       name: 'SessionPreview',

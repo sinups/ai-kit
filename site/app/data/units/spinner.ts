@@ -220,17 +220,17 @@ export const changelog: UnitChangelog = {
     {
       name: "SpiralLoader",
       description:
-        "The still frame under reduced motion is drawn inside its square (it used to hang a quarter of the width to the left with a stray dot on the right). New label prop for a loader that stands alone; style accepts a function or an array; the root is inline-block on the middle of the line. Tokens --ae-spiral-color, --ae-spiral-opacity and --ae-spiral-stroke: the Modern look draws it in the subtle text color at full opacity with a 1.8 stroke",
+        "Fix: The still frame under reduced motion is drawn inside its square (it used to hang a quarter of the width to the left with a stray dot on the right). New label prop for a loader that stands alone; style accepts a function or an array; the root is inline-block on the middle of the line. Tokens --ae-spiral-color, --ae-spiral-opacity and --ae-spiral-stroke: the Modern look draws it in the subtle text color at full opacity with a 1.8 stroke",
     },
     {
       name: "BashTool",
       description:
-        "The spinner of a running command stops with reduced motion; in the Modern look it is the kit ring with a track, turning once in 800ms",
+        "Fix: The spinner of a running command stops with reduced motion; in the Modern look it is the kit ring with a track, turning once in 800ms",
     },
     {
       name: "PlanTool",
       description:
-        "The spinner of a plan being written stops with reduced motion; in the Modern look it is the kit ring, turning once in 800ms",
+        "Fix: The spinner of a plan being written stops with reduced motion; in the Modern look it is the kit ring, turning once in 800ms",
     },
   ],
   components: ["Spinner"],

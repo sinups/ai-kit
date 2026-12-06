@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Badge, Kbd } from "@mantine/core";
 import { IconFolder, IconSearch, IconSparkles } from "@tabler/icons-react";
 import { SiteKitProvider, useSiteLook } from "@/app/components/site-look";
 import type { TokenGroup, TokenRow } from "@/app/data/design-system";
+import styles from "./design-system.module.css";
+
+const NOT_SET = "Not set";
 
 const MEASURE_PROPERTY = {
   color: "color",
@@ -22,16 +26,21 @@ function readable(value: string): string {
   return value.replace(/(^|[(,\s])\.(\d)/g, "$10.$2").replace(/,(?=\S)/g, ", ");
 }
 
+function reference(row: TokenRow): string | undefined {
+  if (!row.token) return undefined;
+  return row.fallback ? `var(${row.token}, ${row.fallback})` : `var(${row.token})`;
+}
+
 function readValue(probe: HTMLElement, row: TokenRow): string | undefined {
   if (!row.token) return row.value;
-  if (!row.measure || row.measure === "raw") {
-    const raw = getComputedStyle(probe).getPropertyValue(row.token).trim();
-    return raw ? readable(raw) : undefined;
-  }
+  const own = getComputedStyle(probe).getPropertyValue(row.token).trim();
+  if (!own && !row.fallback) return row.token.startsWith("--ae-") ? NOT_SET : undefined;
+  if (!row.measure || row.measure === "raw") return readable(own || (row.fallback ?? ""));
   const property = MEASURE_PROPERTY[row.measure];
-  probe.style.setProperty(property, `var(${row.token})`);
+  probe.style.setProperty(property, reference(row) ?? "");
   const value = getComputedStyle(probe).getPropertyValue(property).trim();
   probe.style.removeProperty(property);
+  if (!value || value === "auto") return readable(own || (row.fallback ?? ""));
   if (row.measure === "font") return value.split(",")[0]?.replace(/["']/g, "").trim();
   if (row.measure === "shadow" && value === "none") return "none";
   return value;
@@ -45,7 +54,7 @@ function useLiveValues(rows: TokenRow[]) {
   const measure = useCallback(() => {
     const probe = probeRef.current;
     if (!probe) return;
-    setValues(Object.fromEntries(rows.map((row) => [row.name + (row.token ?? ""), readValue(probe, row)])));
+    setValues(Object.fromEntries(rows.map((row) => [keyOf(row), readValue(probe, row)])));
   }, [rows]);
 
   useEffect(() => {
@@ -64,8 +73,12 @@ function useLiveValues(rows: TokenRow[]) {
   return [probeRef, values] as const;
 }
 
+function keyOf(row: TokenRow): string {
+  return row.name + (row.token ?? "");
+}
+
 function Sample({ row }: { row: TokenRow }) {
-  const token = row.token ? `var(${row.token})` : undefined;
+  const token = reference(row);
   switch (row.sample) {
     case "text":
       return (
@@ -154,9 +167,70 @@ function Sample({ row }: { row: TokenRow }) {
           </span>
         </span>
       );
+    case "value":
+      return <span className="ds-swatch ds-swatch--bare" />;
     default:
       return <span className="ds-swatch" />;
   }
+}
+
+function usedLine(usedIn: string[]): string {
+  if (usedIn.length === 0) return "Used by the theme only";
+  const rest = usedIn.length > 6 ? ` and ${usedIn.length - 6} more` : "";
+  return `Used in ${usedIn.slice(0, 6).join(", ")}${rest}`;
+}
+
+function Rows({ rows, values }: { rows: TokenRow[]; values: Record<string, string | undefined> }) {
+  return (
+    <ul className="ds-table">
+      {rows.map((row) => (
+        <li key={keyOf(row)} className="ds-row" data-deprecated={row.deprecated ? true : undefined}>
+          <Sample row={row} />
+          <span className="min-w-0">
+            <span className="ds-row__name">
+              {row.token === row.name ? <code className={styles.tokenName}>{row.name}</code> : row.name}
+              {row.deprecated && (
+                <Badge component="span" size="xs" variant="light" color="gray" ml={8}>
+                  Deprecated
+                </Badge>
+              )}
+            </span>
+            <span className="ds-row__desc">
+              {row.kind ? `${row.kind} · ` : null}
+              {row.token && row.token !== row.name ? <code>{row.token}</code> : null}
+              {row.token && row.token !== row.name && row.description ? " · " : null}
+              {row.deprecated?.replacement ? (
+                <>
+                  Use <code>{row.deprecated.replacement}</code> instead
+                </>
+              ) : (
+                row.description
+              )}
+            </span>
+            {row.usedIn && <span className={`ds-row__used ${styles.used}`}>{usedLine(row.usedIn)}</span>}
+          </span>
+          <span className="ds-row__value">{values[keyOf(row)] ?? row.value ?? ""}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GroupHead({ group }: { group: TokenGroup }) {
+  return (
+    <>
+      <h2 className="ds-group__title" id={group.id}>
+        {group.href ? (
+          <Link href={group.href} className="doc-link">
+            {group.title}
+          </Link>
+        ) : (
+          group.title
+        )}
+      </h2>
+      {group.description && <p className="ds-group__desc">{group.description}</p>}
+    </>
+  );
 }
 
 export function TokenTable({ group }: { group: TokenGroup }) {
@@ -164,35 +238,31 @@ export function TokenTable({ group }: { group: TokenGroup }) {
 
   return (
     <section className="ds-group">
-      <h2 className="ds-group__title">{group.title}</h2>
-      {group.description && <p className="ds-group__desc">{group.description}</p>}
+      <GroupHead group={group} />
       <SiteKitProvider>
         <div ref={probeRef} hidden />
-        <ul className="ds-table">
-          {group.rows.map((row) => (
-            <li key={row.name + (row.token ?? "")} className="ds-row">
-              <Sample row={row} />
-              <span className="min-w-0">
-                <span className="ds-row__name">{row.name}</span>
-                <span className="ds-row__desc">
-                  {row.token ? <code>{row.token}</code> : null}
-                  {row.token && row.description ? " · " : null}
-                  {row.description}
-                </span>
-                {row.usedIn && (
-                  <span className="ds-row__used">
-                    {row.usedIn.length === 0
-                      ? "Used by the theme only"
-                      : `Used in ${row.usedIn.slice(0, 6).join(", ")}${row.usedIn.length > 6 ? ` and ${row.usedIn.length - 6} more` : ""}`}
-                  </span>
-                )}
-              </span>
-              <span className="ds-row__value">{values[row.name + (row.token ?? "")] ?? row.value ?? ""}</span>
-            </li>
-          ))}
-        </ul>
+        <Rows rows={group.rows} values={values} />
       </SiteKitProvider>
     </section>
+  );
+}
+
+export function TokenTables({ groups }: { groups: TokenGroup[] }) {
+  const rows = useMemo(() => groups.flatMap((group) => group.rows), [groups]);
+  const [probeRef, values] = useLiveValues(rows);
+
+  return (
+    <SiteKitProvider>
+      <div ref={probeRef} hidden />
+      <div className="flex flex-col gap-8">
+        {groups.map((group) => (
+          <section key={group.title} className="ds-group">
+            <GroupHead group={group} />
+            <Rows rows={group.rows} values={values} />
+          </section>
+        ))}
+      </div>
+    </SiteKitProvider>
   );
 }
 
@@ -255,6 +325,23 @@ export function OverviewArt({ slug }: { slug: string }) {
       );
     case "focus":
       return <span className="ds-focus ds-focus--art" />;
+    case "controls":
+      return (
+        <span className="flex items-center gap-2.5">
+          <Badge size="sm" variant="light" color="gray">
+            Badge
+          </Badge>
+          <Kbd>K</Kbd>
+        </span>
+      );
+    case "components":
+      return (
+        <span className="grid grid-cols-3 gap-[3px]">
+          {Array.from({ length: 6 }, (_, index) => (
+            <span key={index} className="ds-art-layer w-[22px]" />
+          ))}
+        </span>
+      );
     case "layers":
       return (
         <span className="grid gap-[3px]">

@@ -221,7 +221,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'ToolCallLog',
       description:
-        'Times follow the kit tool duration format (`formatToolDuration`), the one ToolCallCard and TraceWaterfall use: `7.5s` instead of `7.4s` (rounded, not cut), `6s` instead of `6.0s`, `1m 5s` instead of `1m 05s`, `1h 2m` instead of `1h 02m`. The same call no longer shows two different times in the card and in the log',
+        'Default change: Times follow the kit tool duration format (`formatToolDuration`), the one ToolCallCard and TraceWaterfall use: `7.5s` instead of `7.4s` (rounded, not cut), `6s` instead of `6.0s`, `1m 5s` instead of `1m 05s`, `1h 2m` instead of `1h 02m`. The same call no longer shows two different times in the card and in the log',
     },
   ],
   components: ['ToolCallLog'],

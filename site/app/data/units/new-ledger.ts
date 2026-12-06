@@ -223,7 +223,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'ChangeLedger',
       description:
-        '`formatTime` is no longer called with a date that does not parse; the row shows no time instead',
+        'Fix: `formatTime` is no longer called with a date that does not parse; the row shows no time instead',
     },
   ],
   components: ['ChangeLedger'],

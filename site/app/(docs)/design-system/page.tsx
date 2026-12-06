@@ -4,6 +4,7 @@ import { OverviewGrid } from "@/app/components/design-system/token-table";
 import { DocPageShell } from "@/app/components/doc-page-shell";
 import { componentIdFromName } from "@/app/data/component-docs";
 import { countTokens, DESIGN_SYSTEM_PAGES } from "@/app/data/design-system";
+import { COMPONENT_TOKEN_SECTIONS } from "@/app/data/design-system-components";
 import { COMPONENT_GROUPS } from "@/app/data/sidebar";
 import { buildPageMetadata } from "@/app/utils/page-metadata";
 
@@ -18,12 +19,20 @@ export const metadata = buildPageMetadata({
 const PRIMITIVES = COMPONENT_GROUPS.find((group) => group.title === "Primitives")?.components ?? [];
 
 export default function DesignSystemPage() {
-  const cards = DESIGN_SYSTEM_PAGES.map((page) => ({
-    slug: page.slug,
-    title: page.title,
-    count: countTokens(page),
-    href: `/design-system/${page.slug}`,
-  }));
+  const cards = [
+    ...DESIGN_SYSTEM_PAGES.map((page) => ({
+      slug: page.slug,
+      title: page.title,
+      count: countTokens(page),
+      href: `/design-system/${page.slug}`,
+    })),
+    {
+      slug: "components",
+      title: "Component tokens",
+      count: COMPONENT_TOKEN_SECTIONS.reduce((sum, section) => sum + section.count, 0),
+      href: "/design-system/components",
+    },
+  ];
 
   return (
     <DocPageShell>
