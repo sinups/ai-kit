@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Group } from "@mantine/core";
 import { cn } from "@/lib/utils";
 
@@ -91,4 +91,33 @@ export function ClientOnly({ children }: { children: ReactNode }) {
     () => false,
   );
   return mounted ? <>{children}</> : null;
+}
+
+const VISIBILITY_STEPS = Array.from({ length: 21 }, (_, step) => step / 20);
+
+export function useOpenWhenSeen(): {
+  ref: (element: HTMLDivElement | null) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+} {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!element) {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const room = Math.min(entry.boundingClientRect.height, window.innerHeight);
+        if (entry.isIntersecting && entry.intersectionRect.height >= room * 0.9) {
+          setOpen(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: VISIBILITY_STEPS },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return { ref: setElement, open, onOpenChange: setOpen };
 }

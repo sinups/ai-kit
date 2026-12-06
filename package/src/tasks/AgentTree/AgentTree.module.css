@@ -128,7 +128,7 @@
   grid-template-columns: var(--ae-agent-tree-node-columns, auto auto minmax(0, 1fr) auto);
   grid-template-areas: var(
     --ae-agent-tree-node-areas,
-    'fold icon name time' 'fold icon line line' '. . error error'
+    'fold icon name time' 'fold icon line line' '. . meter meter' '. . error error'
   );
   column-gap: var(--ae-agent-tree-node-gap, rem(6px));
   align-items: start;
@@ -403,6 +403,42 @@
   }
 }
 
+.meter {
+  grid-area: meter;
+  display: flex;
+  align-items: center;
+  gap: var(--ae-agent-tree-meter-gap, rem(8px));
+  min-width: 0;
+  margin-top: var(--ae-agent-tree-meter-offset, rem(4px));
+}
+
+.meterBar {
+  flex: 1 1 auto;
+  min-width: rem(24px);
+  max-width: var(--ae-agent-tree-meter-bar-max-width, rem(160px));
+}
+
+.meter .meterFill {
+  transition: width var(--ae-agent-tree-meter-duration, 320ms) var(--ae-ease);
+}
+
+.meter[data-full] .meterFill {
+  background-color: var(--ae-agent-tree-meter-full-color, var(--ae-danger));
+}
+
+.meterText {
+  flex: none;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-agent-tree-meter-font-size, var(--ae-font-size-xxs));
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ae-line-height-xs);
+  white-space: nowrap;
+
+  .meter[data-full] & {
+    color: color-mix(in srgb, var(--ae-danger) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+  }
+}
+
 .node .error {
   grid-area: error;
   display: -webkit-box;
@@ -436,7 +472,7 @@
   --ae-agent-tree-node-fade-duration: 150ms;
   --ae-agent-tree-node-columns: auto minmax(0, 1fr) auto;
   --ae-agent-tree-node-areas: 'icon name status' 'icon owner status' 'task task task'
-    'error error error' 'time time fold';
+    'meter meter meter' 'error error error' 'time time fold';
   --ae-agent-tree-node-gap: rem(8px);
   --ae-agent-tree-node-width: rem(264px);
   --ae-agent-tree-chart-node-width: rem(216px);
@@ -479,6 +515,8 @@
   --ae-agent-tree-task-line-height: rem(16px);
   --ae-agent-tree-task-white-space: normal;
   --ae-agent-tree-task-prefix: '';
+  --ae-agent-tree-meter-offset: rem(10px);
+  --ae-agent-tree-meter-bar-max-width: none;
 }
 
 @keyframes agent-tree-in {
@@ -617,5 +655,9 @@
 
   .item:has(> .node[data-enter]) {
     animation: none;
+  }
+
+  .meter .meterFill {
+    transition: none;
   }
 }

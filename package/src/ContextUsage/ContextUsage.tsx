@@ -116,6 +116,8 @@ export interface ContextUsageProps {
   style?: React.CSSProperties;
 }
 
+const VIEWPORT_GUTTER = 16;
+
 const LEVEL_COLOR: Record<ContextUsageLevel, MantineColor> = {
   normal: 'gray.6',
   warning: 'var(--context-usage-level-color)',
@@ -262,6 +264,7 @@ export const ContextUsage = memo(function ContextUsage({
         returnFocus
         position="top-end"
         offset={6}
+        middlewares={{ shift: { padding: VIEWPORT_GUTTER } }}
         shadow="lg"
         classNames={{
           dropdown: cx(classes.dropdown, hasBreakdown && classes.dropdownBreakdown),

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Button, Code, Group, Stack, Text } from "@mantine/core";
 import {
   IconArchive,
@@ -51,7 +58,7 @@ const LONG_COMMANDS: PaletteCommand[] = [
 const INLINE_FULL_SCREEN = { "--modal-content-height": "100%" } as CSSProperties;
 const INLINE_FRAMED = { "--modal-content-max-height": "100%" } as CSSProperties;
 const INLINE_Y_OFFSET = 16;
-const SEARCH_AND_LIST_PADDING = 68;
+const SEARCH_FIELD_HEIGHT = 56;
 
 const inlineModal = {
   withinPortal: false,
@@ -90,6 +97,57 @@ function useTypedQuery(query: string | undefined) {
   return frameRef;
 }
 
+function fitToRows(frame: HTMLElement, budget: number): number {
+  const list = frame.querySelector<HTMLElement>('[role="listbox"]');
+  if (!list) {
+    return budget;
+  }
+  const top = list.getBoundingClientRect().top;
+  const padding = parseFloat(getComputedStyle(list).paddingBottom) || 0;
+  const bottoms = [...list.querySelectorAll('[role="option"]')].map(
+    (option) => option.getBoundingClientRect().bottom - top + padding,
+  );
+  const fitting = bottoms.filter((bottom) => bottom <= budget);
+  if (fitting.length === bottoms.length || fitting.length === 0) {
+    return budget;
+  }
+  return Math.floor(Math.max(...fitting));
+}
+
+function useRowAlignedHeight(frameRef: RefObject<HTMLDivElement | null>, budget: number) {
+  const [fitted, setFitted] = useState(budget);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) {
+      return undefined;
+    }
+    let list: Element | null = null;
+    const fit = () => setFitted(fitToRows(frame, budget));
+    const resize = new ResizeObserver(fit);
+    const follow = () => {
+      const next = frame.querySelector('[role="listbox"]');
+      if (next !== list) {
+        if (list) {
+          resize.unobserve(list);
+        }
+        list = next;
+        if (list) {
+          resize.observe(list);
+        }
+      }
+      fit();
+    };
+    const mutations = new MutationObserver(follow);
+    mutations.observe(frame, { childList: true, subtree: true });
+    follow();
+    return () => {
+      mutations.disconnect();
+      resize.disconnect();
+    };
+  }, [frameRef, budget]);
+  return fitted;
+}
+
 function InlinePalette({
   height,
   query,
@@ -108,6 +166,10 @@ function InlinePalette({
   narrow?: boolean;
 }) {
   const frameRef = useTypedQuery(query);
+  const rowAlignedHeight = useRowAlignedHeight(
+    frameRef,
+    maxHeight ?? height - 2 * INLINE_Y_OFFSET - SEARCH_FIELD_HEIGHT,
+  );
   const [last, setLast] = useState<string | null>(null);
   const narrowViewport = useMediaQuery("(max-width: 36em)") ?? false;
   const filled = fullScreen ?? narrowViewport;
@@ -127,7 +189,7 @@ function InlinePalette({
           onClose={noop}
           commands={commands}
           recentIds={recentIds}
-          maxHeight={maxHeight ?? height - 2 * INLINE_Y_OFFSET - SEARCH_AND_LIST_PADDING}
+          maxHeight={rowAlignedHeight}
           onSelect={(command) => setLast(command.label)}
           modalProps={{
             ...inlineModal,
@@ -187,7 +249,7 @@ export function renderCommandPalettePreview(previewId: string): ReactNode | unde
     case "CommandPalette/recent":
       return <InlinePalette height={450} recentIds={["mcp", "new-chat"]} />;
     case "CommandPalette/query":
-      return <InlinePalette height={320} query="set" />;
+      return <InlinePalette height={470} query="set" />;
     case "CommandPalette/empty":
       return <InlinePalette height={160} query="deploy to staging" />;
     case "CommandPalette/long":

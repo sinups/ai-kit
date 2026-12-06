@@ -343,3 +343,82 @@ export function Chart() {
     </Stack>
   );
 }
+
+function MetersTree() {
+  const agent = (
+    id: string,
+    title: string,
+    color: string,
+    tokens: number,
+    extra: Partial<BackgroundTask> = {}
+  ): BackgroundTask => ({
+    id,
+    kind: 'agent',
+    title,
+    status: 'queued',
+    owner: { name: '', color },
+    tokens,
+    ...extra,
+  });
+  const tasks: BackgroundTask[] = [
+    agent('lead', 'Lead', 'blue', 44_000, {
+      owner: { name: 'Claude Opus', color: 'blue' },
+      status: 'running',
+      lastActivity: 'Delegating',
+      children: [
+        agent('researcher', 'Researcher', 'violet', 32_000, {
+          owner: { name: 'Claude Sonnet', color: 'violet' },
+          status: 'running',
+          lastActivity: 'Reading the bug report',
+          children: [agent('web-search', 'Web search', 'violet', 1_000)],
+        }),
+        agent('coder', 'Coder', 'cyan', 12_000, {
+          owner: { name: 'Claude Sonnet', color: 'cyan' },
+          lastActivity: 'Waiting for work',
+          children: [
+            agent('linter', 'Linter', 'cyan', 960),
+            agent('test-runner', 'Test runner', 'cyan', 64_000),
+          ],
+        }),
+        agent('reviewer', 'Reviewer', 'teal', 6_000, {
+          owner: { name: 'Claude Opus', color: 'teal' },
+          lastActivity: 'Waiting for work',
+          children: [agent('docs-writer', 'Docs writer', 'teal', 6_000)],
+        }),
+      ],
+    }),
+  ];
+  const limits: Record<string, number> = {
+    linter: 32_000,
+    'web-search': 64_000,
+    'test-runner': 64_000,
+  };
+  return (
+    <Paper w={880} maw="100%" p="md">
+      <AgentTree
+        title="Fix the checkout crash"
+        tasks={tasks}
+        labels={{
+          summaryTotal: 'agents',
+          pillRunning: 'working',
+          statusRunning: 'Working',
+          statusQueued: 'Idle',
+        }}
+        tokenLimit={(task) => limits[task.id] ?? 200_000}
+      />
+    </Paper>
+  );
+}
+
+export function Meters() {
+  return (
+    <Stack p={40} gap={40}>
+      <AiKitProvider look="default">
+        <MetersTree />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <MetersTree />
+      </AiKitProvider>
+    </Stack>
+  );
+}

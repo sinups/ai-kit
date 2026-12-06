@@ -14,6 +14,12 @@ function revise(name: string, usage: string, examples: ComponentBlock[] = []): C
   return { ...base, blocks: [...blocks, ...examples] };
 }
 
+function withBlocksAfterUsage(doc: ComponentDoc, extra: ComponentBlock[]): ComponentDoc {
+  const blocks = doc.blocks ?? [];
+  const at = blocks.findIndex((block) => block.type === "usage") + 1;
+  return { ...doc, blocks: [...blocks.slice(0, at), ...extra, ...blocks.slice(at)] };
+}
+
 function withCode(doc: ComponentDoc, content: string): ComponentDoc {
   return {
     ...doc,
@@ -133,9 +139,68 @@ export const docs: UnitDocs = [
     "McpImportDialog",
     "Import MCP servers found in another client's configuration. Every candidate is selected initially and shows its transport and target (command or URL). Names that collide with `existingNames` (case-insensitive) get a `_1`, `_2` suffix, marked Renamed, and stay editable; invalid, taken or duplicate names block the Import button with a message under the field. `onImport` receives the selected servers with their final names. While its promise is pending the button shows a loader and the inputs are disabled; a rejection keeps the dialog open with the message in an alert; on success the dialog closes. With an empty `servers` list the dialog shows an empty state. When `servers` changes while the dialog is open, names and selection are worked out again for the new list. The rename and validation rules are exported as `resolveImportNames` and `validateImportNames`, so you can apply the same rules on the server side. The modal, fields and buttons take both looks from the theme.",
   ),
-  revise(
-    "McpDiscoveredServers",
-    "Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the \"N selected\" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert. It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count, a ringed surface Reject button and the ink Approve button. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.",
+  withBlocksAfterUsage(
+    revise(
+      "McpDiscoveredServers",
+      "Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the \"N selected\" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert with the error message (or `labels.error` when the rejection has none). The title counts the servers: `labels.title` for two or more, `labels.titleOne` for one (\"Found 1 new MCP server in this project\"). It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count, a ringed surface Reject button and the ink Approve button. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.",
+      [
+        {
+          type: "example",
+          title: "One server",
+          previewId: "McpDiscoveredServers/one",
+          code: `<McpDiscoveredServers
+  servers={[
+    {
+      id: "errors",
+      name: "errors",
+      transport: "http",
+      url: "https://errors.example.com/mcp",
+      source: ".mcp.json",
+    },
+  ]}
+  onApprove={approve}
+  onReject={reject}
+/>`,
+        },
+      ],
+    ),
+    [
+      {
+        type: "code",
+        title: "Data model",
+        content: `type McpTransport = "stdio" | "http" | "sse";
+
+interface McpDiscoveredServer {
+  id: string;          // stable id in the list; defaultSelectedIds and React keys use it
+  name: string;        // server name as written in the configuration
+  transport: McpTransport;
+  command?: string;    // stdio: the executable, for example "npx"
+  args?: string[];     // stdio: its arguments – the row shows command and args joined by spaces
+  url?: string;        // http and sse: the endpoint – the row shows it instead of the command
+  env?: { key: string; value: string }[];      // passed through, not shown
+  headers?: { key: string; value: string }[];  // passed through, not shown
+  source: string;      // file the server was found in, for example ".mcp.json" – second line of the row
+}
+
+interface McpDiscoveredServersProps {
+  servers: McpDiscoveredServer[];                                   // undecided servers; [] renders nothing
+  onApprove: (servers: McpDiscoveredServer[]) => void | Promise<void>; // the selected ones
+  onReject?: (servers: McpDiscoveredServer[]) => void | Promise<void>; // every listed one; no Reject button without it
+  defaultSelectedIds?: string[];                                    // all selected when omitted
+  labels?: Partial<Omit<McpDiscoveredServersLabels, "title">> & {
+    title?: string | ((count: number) => string);                   // see Labels
+  };
+  className?: string;
+  style?: React.CSSProperties;
+}`,
+      },
+      {
+        type: "usage",
+        title: "Labels",
+        content:
+          "`labels` takes any subset of `McpDiscoveredServersLabels`; the English defaults are exported as `DEFAULT_MCP_DISCOVERED_SERVERS_LABELS`. `title: string` – `Found {count} new MCP servers in this project`, the title for two or more servers and the name of the server group; in `labels` it may also be a function `(count: number) => string`, which is then used for every count, one included. `titleOne: string` – `Found {count} new MCP server in this project`, the title for one server; it is used when you do not override `title`, or when you set it together with `title` – a translated `title` alone is used for one server too, so a translation never falls back to English. `description: string` – the warning under the title. `selectAll: string` – `Select all`. `approve: string` – `Approve selected`. `reject: string` – `Reject`. `selected: string` – `{count} selected`, the live count in the footer. `error: string` – `Could not save the decision`, shown when a rejected promise carries no message. `dismiss: string` – `Dismiss`, the name of the alert's close button. `transports: Record<McpTransport, string>` – `{ stdio: \"stdio\", http: \"HTTP\", sse: \"SSE\" }`, the transport badge; pass the whole object. Compatibility: `DEFAULT_MCP_DISCOVERED_SERVERS_LABELS.title` stays a string template (the singular is the separate `titleOne` key), so code that reads the default as a string or extracts it for translation keeps working; a host that passes `title` as a string or as a function keeps working too.",
+      },
+    ],
   ),
   revise(
     "McpConfigWarnings",
@@ -257,7 +322,8 @@ export const guides: UnitGuides = {
       "Renders nothing when `servers` is empty – mount it unconditionally and drop servers from the list once the decision is saved",
       "`onApprove` receives the selected servers; `onReject` receives every listed server",
       "All servers start selected unless `defaultSelectedIds` says otherwise",
-      "`labels.title` is a `{count}` template or a function of the count – use the function for plural forms; the English default says \"1 new MCP server\" for one",
+      "Translate the title with `labels.title` (two or more, `{count}` template) and `labels.titleOne` (one server); for languages with more plural forms pass `title` as a function `(count) => string`, which then covers every count",
+      "Shape of a server: `{ id, name, transport: \"stdio\" | \"http\" | \"sse\", command?, args?, url?, source }` – stdio rows show `command` and `args`, http and sse rows show `url`; `source` is the file it came from",
     ],
     responsive: [
       "Fills its container; each row shows the command or URL and the source file on two lines",
@@ -309,7 +375,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpDiscoveredServers",
       description:
-        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button that keeps its surface while disabled or loading. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target. In both looks the default title reads \"Found 1 new MCP server\" for a single server, and `labels.title` also accepts a function of the count for plural forms",
+        "Modern look: a raised card without a border on the tool surface, a 15px title, hairlines under the header and above a 44px footer (52px on touch) with the count and the buttons, and Reject is a ringed surface button that keeps its surface while disabled or loading. In both looks the selected count is a polite live region, the footer wraps the buttons to their own line instead of overflowing at 360px, and on touch screens the row checkbox has a 40px target. In both looks the default title reads \"Found 1 new MCP server\" for a single server: new label `titleOne` (string, `{count}` template), and `labels.title` also accepts a function of the count for plural forms. `DEFAULT_MCP_DISCOVERED_SERVERS_LABELS.title` stays the same string; a host that overrides only `title` sees its own text for one server as before",
     },
     {
       name: "McpConfigWarnings",
@@ -350,6 +416,7 @@ export const heights: UnitHeights = {
   "McpDiscoveredServers/wide": "480px",
   "McpDiscoveredServers/narrow": "480px",
   "McpDiscoveredServers/error": "480px",
+  "McpDiscoveredServers/one": "360px",
   "mcp-tool-detail": "680px",
   "McpToolDetail/wide": "680px",
   "mcp-server-detail": "520px",

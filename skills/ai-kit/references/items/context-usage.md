@@ -221,7 +221,7 @@ const [used, setUsed] = useState(176_000);
 ### Responsive behavior
 
 - The ring is 28px in the Default look and 32px in the Modern look; on a touch screen the target is at least 40px
-- Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either
+- Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either. Near the edge of the screen the details move in so 16px stay free on that side
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -233,6 +233,7 @@ const [used, setUsed] = useState(176_000);
 - Do not render a second compact button next to the ring; the details already have one
 - Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`
 - Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them
+- The details pick their side when they open and keep it while open: opened while the ring is off screen, for example with `defaultOpened` far down a long page, they can stay below the ring although there is room above. Open them when the ring is on screen
 - In controlled mode the host may close the details itself (`opened={false}` after an action) or decline an open: the next click on the ring asks to open again with `onOpenChange(true)`, and only a click opens them with a focus trap
 - `InputBar` `onSend` receives `{ role: "user", content }`, not a string: pass `(message) => onSend(message.content)` when your handler takes text
 - Pass `formatTokens` once to change how counts read (for example `175.6K`); it reaches the breakdown too, so do not format numbers inside `labels`

@@ -25,31 +25,36 @@ Use SuggestionDiff when an AI rewrote a piece of prose – an email, a paragraph
 ```tsx
 "use client";
 
+import { useState } from "react";
 import { SuggestionDiff } from "@sinups/ai-kit";
 
 type ShorterRewriteProps = {
   draft: string;
   rewrite: string;
-  onPreview: (text: string) => void;
   onApply: (text: string) => void;
 };
 
-export function ShorterRewrite({ draft, rewrite, onPreview, onApply }: ShorterRewriteProps) {
+export function ShorterRewrite({ draft, rewrite, onApply }: ShorterRewriteProps) {
+  const [original] = useState(draft);
+  const [preview, setPreview] = useState(draft);
   return (
-    <SuggestionDiff
-      instruction="Make it shorter"
-      original={draft}
-      suggested={rewrite}
-      onChange={onPreview}
-      onResolve={onApply}
-    />
+    <>
+      <SuggestionDiff
+        instruction="Make it shorter"
+        original={original}
+        suggested={rewrite}
+        onChange={setPreview}
+        onResolve={onApply}
+      />
+      <p aria-live="polite">{preview}</p>
+    </>
   );
 }
 ```
 
 ### Notes
 
-Use SuggestionDiff when an AI rewrote a piece of prose – an email, a paragraph, a product description – and a person approves each edit. Pass the text as it is now in `original` and the model's rewrite in `suggested`: the two are diffed word by word and neighbouring edits that are separated only by spaces become one suggestion, so “a lot faster than before” → “twice as fast” is one decision, not five. When the edits come from the model already, pass `segments` instead – an array of plain strings and suggestions `{ id, remove, insert }` in reading order; a suggestion with only `remove` deletes words, with only `insert` adds them. The header reads `labels.title` (Suggested by AI) followed by `instruction`, what the person asked for. Every suggestion shows the removed words struck on a red tint and the new words on a green tint; hovering or focusing one opens a small popover with Accept (Y) and Reject (N). The footer counts the pending suggestions, steps between them with ‹ ›, and has Reject all and the primary Accept all. When the last one is decided the footer turns into All changes reviewed with Undo (`withUndo={false}` hides it); Undo takes back the last decision or the last batch made in this card, back to `defaultDecisions` at most; it is not shown when there is nothing to take back – for example when every suggestion arrived decided through `defaultDecisions` or `decisions`. The undo history belongs to the card: when the host replaces controlled `decisions` with a value the card did not send through `onDecisionsChange` (or `segments` change), the history is cleared, so Undo never restores a stale snapshot. Decisions are a map `{ [id]: 'accepted' | 'rejected' }` – a suggestion missing from it is pending: leave them uncontrolled (`defaultDecisions`) or control them with `decisions` and `onDecisionsChange`. `onAccept(suggestion, index)` and `onReject(suggestion, index)` report one decision, `onAcceptAll(ids)` and `onRejectAll(ids)` a batch and `onUndo()` an Undo. `onChange(text)` gets the text so far after every decision – pending and rejected suggestions keep the original words – and `onResolve(text)` the final text once nothing is pending. `loading` shows placeholder lines while the model writes, `error` with `onRetry` replaces the text with the error, text without differences reads No changes suggested, `disabled` shows the marks without any action, `withCard={false}` drops the surface inside a host card and `labels` change every word. The diff helpers are exported: `buildSuggestionSegments(original, suggested)` returns the same segments the component builds and `resolveSuggestionText(segments, decisions)` the text for any set of decisions, for example on the server.
+Use SuggestionDiff when an AI rewrote a piece of prose – an email, a paragraph, a product description – and a person approves each edit. Pass the text as it is now in `original` and the model's rewrite in `suggested`: the two are diffed word by word and neighbouring edits that are separated only by spaces become one suggestion, so “a lot faster than before” → “twice as fast” is one decision, not five. When the edits come from the model already, pass `segments` instead – an array of plain strings and suggestions `{ id, remove, insert }` in reading order; a suggestion with only `remove` deletes words, with only `insert` adds them. The header reads `labels.title` (Suggested by AI) followed by `instruction`, what the person asked for. Every suggestion shows the removed words struck on a red tint and the new words on a green tint; hovering or focusing one opens a small popover with Accept (Y) and Reject (N). The footer counts the pending suggestions, steps between them with ‹ ›, and has Reject all and the primary Accept all. When the last one is decided the footer turns into All changes reviewed with Undo (`withUndo={false}` hides it); Undo takes back the last decision or the last batch made in this card, back to `defaultDecisions` at most; it is not shown when there is nothing to take back – for example when every suggestion arrived decided through `defaultDecisions` or `decisions`. The undo history belongs to the card: when the host replaces controlled `decisions` with a value the card did not send through `onDecisionsChange` (or `segments` change), the history is cleared, so Undo never restores a stale snapshot. Decisions are a map `{ [id]: 'accepted' | 'rejected' }` – a suggestion missing from it is pending: leave them uncontrolled (`defaultDecisions`) or control them with `decisions` and `onDecisionsChange`. `onAccept(suggestion, index)` and `onReject(suggestion, index)` report one decision, `onAcceptAll(ids)` and `onRejectAll(ids)` a batch and `onUndo()` an Undo. `onChange(text)` gets the text so far after every decision – pending and rejected suggestions keep the original words – and `onResolve(text)` the final text once nothing is pending. That text is a preview: keep it in its own state and leave `original` as it was when the review started (the code above freezes it with `useState(draft)`); feeding it back into `original` rebuilds the suggestions with new ids, so the decisions and Undo start over. `loading` shows placeholder lines while the model writes, `error` with `onRetry` replaces the text with the error, text without differences reads No changes suggested, `disabled` shows the marks without any action, `withCard={false}` drops the surface inside a host card and `labels` change every word. The diff helpers are exported: `buildSuggestionSegments(original, suggested)` returns the same segments the component builds and `resolveSuggestionText(segments, decisions)` the text for any set of decisions, for example on the server.
 
 ### Examples
 
@@ -181,8 +186,9 @@ const segments: SuggestionSegment[] = [
 
 - Fills its container from 320px; the paragraph wraps freely and a suggestion wraps across lines with its tint
 - The popover stays inside the card horizontally, snaps to whole lines of the paragraph and drops below the suggestion when it would cover the header
-- In cards narrower than 420px the word after the count is left to screen readers and only the count chip shows; the ‹ › arrows stay down to a 300px card, so touch users can still step through suggestions on a phone, and step aside below that
-- Touch screens get 40px buttons, and the popover buttons drop the key hints
+- In cards narrower than 420px the word after the count is left to screen readers and only the count chip shows
+- The ‹ › arrows show in cards 300px wide or more with a mouse and 330px or more on touch screens, where they are 40px targets; in narrower cards – a 280px card on a 360px phone page, for example – they step aside, and a tap on a suggestion in the text opens its popover instead
+- Touch screens get 40px buttons – Accept all, Reject all, the arrows and the popover buttons – and the popover buttons drop the key hints
 - A suggestion in the paragraph stays the height of its line on touch – it is text, not a control; a tap opens the popover, whose buttons are 40px
 
 ### Notes for AI

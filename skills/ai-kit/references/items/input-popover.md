@@ -110,7 +110,7 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 
 ### Responsive behavior
 
-- At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger
+- At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger, and near the edge of the screen it moves in so 16 px stay free on that side
 - Rendered in a portal, with colors, radius and density of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

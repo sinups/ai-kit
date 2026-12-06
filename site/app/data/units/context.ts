@@ -357,7 +357,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "The ring is 28px in the Default look and 32px in the Modern look; on a touch screen the target is at least 40px",
-      "Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either",
+      "Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either. Near the edge of the screen the details move in so 16px stay free on that side",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -368,6 +368,7 @@ export const guides: UnitGuides = {
       "Do not render a second compact button next to the ring; the details already have one",
       "Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`",
       "Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them",
+      "The details pick their side when they open and keep it while open: opened while the ring is off screen, for example with `defaultOpened` far down a long page, they can stay below the ring although there is room above. Open them when the ring is on screen",
       "In controlled mode the host may close the details itself (`opened={false}` after an action) or decline an open: the next click on the ring asks to open again with `onOpenChange(true)`, and only a click opens them with a focus trap",
       "`InputBar` `onSend` receives `{ role: \"user\", content }`, not a string: pass `(message) => onSend(message.content)` when your handler takes text",
       "Pass `formatTokens` once to change how counts read (for example `175.6K`); it reaches the breakdown too, so do not format numbers inside `labels`",
@@ -437,6 +438,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ContextUsage",
       description:
+        "Fix: near the edge of the screen the details now keep 16px free, the gutter their maximum width leaves; before they stopped 5px from the edge and at 360px ran 11px past the page padding. Placement elsewhere is unchanged",
+    },
+    {
+      name: "ContextUsage",
+      description:
         "New optional props defaultOpened, opened and onOpenChange: the details can open on the first render without taking focus, or be controlled by the host. New optional prop formatTokens writes every count, in the ring details and the breakdown. In the Modern look the details are 400px wide and the footer rule of the breakdown runs edge to edge. The main example is the ring opened over the composer",
     },
     {
@@ -463,7 +469,7 @@ export const heights: UnitHeights = {
   "ContextUsage/window": "640px",
   "context-breakdown": "600px",
   "ContextUsage/levels": "260px",
-  "ContextUsage/breakdown": "720px",
+  "ContextUsage/breakdown": "640px",
   "ContextUsage/compacting": "320px",
   "ContextUsage/in-input-bar": "320px",
   "ContextBreakdown/window": "640px",
@@ -472,5 +478,5 @@ export const heights: UnitHeights = {
   "ContextBreakdown/full": "clamp(480px, calc((380px - 100vw) * 100), 530px)",
   "ContextBreakdown/empty": "clamp(330px, calc((380px - 100vw) * 100), 390px)",
   "ContextBreakdown/long": "520px",
-  "ContextBreakdown/in-context-usage": "720px",
+  "ContextBreakdown/in-context-usage": "640px",
 };

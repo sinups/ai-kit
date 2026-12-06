@@ -137,7 +137,10 @@ export const guides: UnitGuides = {
       "Use `onDirtyChange` to guard your own navigation; Cancel already asks before discarding",
       "Skills appear only when `skills` is non-empty or the draft already has some",
       "The editor reads `agent` and `initialDraft` once, when it mounts: when the host switches to another agent, render it with `key={agent.id}` (as `AgentsSettingsPanel` does), otherwise the form keeps the previous agent",
-      "The full form is tall – identity, instructions, tools, model and appearance; in a fixed-height pane or a drawer put it in a `ScrollArea`, as the docs examples do",
+      "The full form is tall – identity, instructions, tools, model and appearance – and Save is at its end; in a fixed-height pane or a drawer put it in a `ScrollArea`, as the code and the examples do",
+      "`agent` is an `AgentDefinition` (`id`, `name` slug, `description` of 20+ characters, `systemPrompt`, `tools: string[] | \"all\"`, `source`, optional `model`, `disallowedTools`, `skills`, `color`, `icon`, `maxTurns`, `readOnly`); `onSave` gets an `AgentDraft` – the same fields without `id`, `source`, `readOnly` and `updatedAt`, with arrays and strings always present",
+      "`models` are `ModelOption` objects (`id`, `name`, optional `version`); the select stores `id` in `draft.model` and always offers `inherit` first; a model id the agent has that is not in `models` is kept and shown as its id",
+      "Build a draft for your own form or the server with `createAgentDraft(agent)` and check it with `validateAgentDraft(draft, { existingNames })` – the same rules the editor uses",
     ],
   },
 
@@ -178,7 +181,7 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "ToolSelector",
-      description: "The group chevron turns in 360 ms on `--ae-ease` instead of 150 ms `ease`",
+      description: "The group chevron turns in 360 ms on `--ae-ease` instead of 150 ms `ease`. On touch screens (`pointer: coarse`) the group expand button is 40×40 px in both looks; with a mouse it stays 24×24 px in Default and 28×28 px in Modern",
     },
     {
       name: "SkillCatalog",

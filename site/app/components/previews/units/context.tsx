@@ -16,6 +16,7 @@ import {
   NarrowFrame,
   WideFrame,
   noop,
+  useOpenWhenSeen,
   wait,
 } from "@/app/components/previews/frames";
 
@@ -205,9 +206,20 @@ function WindowPreview({ expanded = false }: { expanded?: boolean }) {
 function RingWindowPreview() {
   const { groups, removeItem, reset } = useWindowGroups();
   const used = groups.reduce((sum, group) => sum + getGroupTokens(group), 0);
+  const { ref, open, onOpenChange } = useOpenWhenSeen();
   return (
     <ClientOnly>
-      <Stack justify="flex-end" w="100%" maw={560} mx="auto" px="md" pb="md" h={550}>
+      <Stack
+        ref={ref}
+        data-preview-open
+        justify="flex-end"
+        w="100%"
+        maw={560}
+        mx="auto"
+        px="md"
+        pb="md"
+        h={550}
+      >
         <InputBar
           status="ready"
           onSend={noop}
@@ -225,7 +237,8 @@ function RingWindowPreview() {
               action={{ label: "New chat", onClick: reset }}
               formatTokens={formatK}
               withLabel
-              defaultOpened
+              opened={open}
+              onOpenChange={onOpenChange}
             />
           }
         />
@@ -293,8 +306,9 @@ function RingLevelsPreview() {
 }
 
 function RingBreakdownPreview() {
+  const { ref, open, onOpenChange } = useOpenWhenSeen();
   return (
-    <Group justify="center" className="w-full py-6">
+    <Stack ref={ref} data-preview-open justify="flex-end" align="center" className="w-full" h={580}>
       <ContextUsage
         used={USED}
         total={200_000}
@@ -303,8 +317,10 @@ function RingBreakdownPreview() {
         title="Context window"
         model="sonnet-4"
         withLabel
+        opened={open}
+        onOpenChange={onOpenChange}
       />
-    </Group>
+    </Stack>
   );
 }
 

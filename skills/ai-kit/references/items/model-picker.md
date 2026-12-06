@@ -276,7 +276,7 @@ const facts: Record<string, { latency: string; price: string }> = {
 
 ### Responsive behavior
 
-- A menu with descriptions, ratings, `settings` or `footer` is 320 px wide and never wider than the viewport minus 32 px; a plain menu is 180 to 320 px
+- A menu with descriptions, ratings, `settings` or `footer` is 320 px wide and never wider than the viewport minus 32 px; a plain menu is 180 to 320 px. Near the edge of the screen the menu moves in so 16 px stay free on that side, the same gutter its width leaves
 - Names and descriptions are cut with an ellipsis in the list and on the button, and the full text is in `title`; the button shrinks inside a crowded toolbar instead of wrapping
 - The list scrolls after about seven rows
 - On a touch screen the button and every row are at least 40 px high and the key hints in the footer are hidden; below 340 px the tile in a row is hidden
@@ -294,3 +294,5 @@ const facts: Record<string, { latency: string; price: string }> = {
 - Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`
 - `className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens
 - There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker
+- Opening the menu, also through `open` or `defaultOpen`, moves the focus into it; do not render it open on page load just to show it. Open it after a person acts, or when the button is on screen
+- The menu picks its side when it opens and keeps it while open: opened while the button is off screen, it may stay above the button although there is room below. Open it when the button is visible

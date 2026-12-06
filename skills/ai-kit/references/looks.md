@@ -730,7 +730,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-tree-link-width` | length | AgentTree | no |  | Thickness of the lines from a parent to its children |
 | `agent-tree-link-color` | color | AgentTree | no |  | Color of the lines from a parent to its children |
 | `agent-tree-node-columns` | other | AgentTree | no |  | Columns of the grid inside a node of the agent tree, as grid-template-columns |
-| `agent-tree-node-areas` | other | AgentTree | no |  | Places of the parts inside a node, as grid-template-areas: fold, icon, name, owner, status, task, line, error, time |
+| `agent-tree-node-areas` | other | AgentTree | no |  | Places of the parts inside a node, as grid-template-areas: fold, icon, name, owner, status, task, line, meter, error, time |
 | `agent-tree-node-gap` | length | AgentTree | no |  | Space between the columns inside a node of the agent tree |
 | `agent-tree-node-max-width` | length | AgentTree | no |  | Largest width of a node of the agent tree |
 | `agent-tree-node-width` | length | AgentTree | no |  | Width of a node of the agent tree; a deeper node keeps it while the tree has room |
@@ -774,6 +774,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-tree-task-line-height` | length | AgentTree | no |  | Line height of the last activity of a node |
 | `agent-tree-task-white-space` | other | AgentTree | no |  | Wrapping of the last activity: nowrap or normal |
 | `agent-tree-task-prefix` | other | AgentTree | no |  | Text before the last activity, a quoted string |
+| `agent-tree-meter-color` | color | AgentTree | no |  | Fill of the token meter of a node whose owner has no color; with tokenLimit the meter shows tokens against the limit |
+| `agent-tree-meter-full-color` | color | AgentTree | no |  | Fill of the token meter and color of its numbers once a node reaches its token limit |
+| `agent-tree-meter-gap` | length | AgentTree | no |  | Space between the token meter bar and its numbers, such as 44k / 200k |
+| `agent-tree-meter-bar-max-width` | length | AgentTree | no |  | Widest the bar of the token meter grows; none lets it fill the card, a length keeps it short in a wide row |
+| `agent-tree-meter-offset` | length | AgentTree | no |  | Space above the token meter of a node |
+| `agent-tree-meter-font-size` | length | AgentTree | no |  | Font size of the numbers of the token meter |
+| `agent-tree-meter-duration` | duration | AgentTree | no |  | How long the token meter takes to fill to a new value; 0ms under reduced motion |
 | `agent-message-width` | other | AgentMessage | no |  | Width of a message on its own surface (`withSurface`): auto spans the row, fit-content makes a bubble as wide as its text |
 | `agent-message-max-width` | length | AgentMessage | no |  | Largest width of a message between agents |
 | `agent-message-padding` | length | AgentMessage | no |  | Padding inside a message on its own surface (`withSurface`) |

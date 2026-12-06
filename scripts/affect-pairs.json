@@ -4,7 +4,7 @@
   { "theirs": "approval-card", "ours": "tool-approval-card", "fit": "partial", "out": "tool-approval-card", "oursExample": "Request with arguments" },
   { "theirs": "permission-request", "ours": "tool-approval-card", "fit": "partial", "out": "tool-approval-card-permission", "oursExample": "Request with arguments" },
   { "theirs": "agent-tree", "ours": "agent-tree", "fit": "same", "oursExample": "Agent with subagents" },
-  { "theirs": "agent-crew", "ours": "agent-tree", "fit": "same", "out": "agent-tree-crew", "oursExample": "Agent with subagents", "theirsExample": 0, "note": "Deliberate drift: our crew shows an Orchestrator with a cost-first footer and no token-meter bars; affectUI example 0 (Fix the checkout crash: Lead, Researcher, Coder, Reviewer with token bars) needs a separate likeness task" },
+  { "theirs": "agent-crew", "ours": "agent-tree", "fit": "same", "out": "agent-tree-crew", "oursExample": "Fix the checkout crash: a crew with token meters", "theirsExample": 0, "note": "Same crew as their example 0: Lead, Researcher, Coder, Reviewer with Working and Idle, model under the name and a token meter per agent (tokenLimit, fill in owner.color), no cost footer. Kept ours: idle pill shows the word, the fold button with the child count, tool logos inline before the activity, no handoff line and no project switcher chevron" },
   { "theirs": "decision-card", "ours": "question-tool", "fit": "same", "oursExample": 0, "theirsExample": 0 },
   { "theirs": "chat-composer", "ours": "input-bar", "fit": "same", "oursExample": 0 },
   { "theirs": "run-controls", "ours": "input-bar", "fit": "partial", "out": "input-bar-run-controls", "oursExample": "Message queue" },

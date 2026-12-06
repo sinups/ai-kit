@@ -404,9 +404,6 @@ export function SuggestionDiff({
     const decision = current[suggestion.id];
     const pending = !decision;
     const actionable = pending && interactive;
-    const name = actionable
-      ? `${labels.position(index + 1, total)}: ${describeSuggestion(suggestion, labels)}. ${labels.keyHint}`
-      : undefined;
     return (
       <span
         key={suggestion.id}
@@ -421,24 +418,22 @@ export function SuggestionDiff({
         data-state={decision ?? 'pending'}
         data-active={activeId === suggestion.id || undefined}
         data-suggestion-id={suggestion.id}
-        role={actionable ? 'button' : undefined}
-        tabIndex={actionable ? 0 : undefined}
-        aria-label={name}
-        aria-keyshortcuts={actionable ? 'Y N Enter Backspace ArrowLeft ArrowRight' : undefined}
-        onFocus={actionable ? () => setFocusId(suggestion.id) : undefined}
-        onBlur={
-          actionable ? () => setFocusId((id) => (id === suggestion.id ? null : id)) : undefined
-        }
-        onPointerEnter={
-          actionable
-            ? (event) => {
+        {...(actionable
+          ? {
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': `${labels.position(index + 1, total)}: ${describeSuggestion(suggestion, labels)}. ${labels.keyHint}`,
+              'aria-keyshortcuts': 'Y N Enter Backspace ArrowLeft ArrowRight',
+              onFocus: () => setFocusId(suggestion.id),
+              onBlur: () => setFocusId((id) => (id === suggestion.id ? null : id)),
+              onPointerEnter: (event: React.PointerEvent) => {
                 if (event.pointerType === 'mouse') {
                   setHoverId(suggestion.id);
                 }
-              }
-            : undefined
-        }
-        onKeyDown={actionable ? onChangeKeyDown(suggestion.id) : undefined}
+              },
+              onKeyDown: onChangeKeyDown(suggestion.id),
+            }
+          : {})}
       >
         {suggestion.remove &&
           renderSide('remove', suggestion.remove, decision === 'accepted', false)}
@@ -561,6 +556,7 @@ export function SuggestionDiff({
                       variant="subtle"
                       color="gray"
                       size="sm"
+                      className={classes.navButton}
                       aria-label={labels.previous}
                       disabled={!interactive}
                       onClick={() => step(-1)}
@@ -571,6 +567,7 @@ export function SuggestionDiff({
                       variant="subtle"
                       color="gray"
                       size="sm"
+                      className={classes.navButton}
                       aria-label={labels.next}
                       disabled={!interactive}
                       onClick={() => step(1)}

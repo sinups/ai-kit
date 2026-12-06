@@ -264,7 +264,7 @@ export const guides: UnitGuides = {
       "With `prefers-reduced-motion` the menu appears at once, the chevron flips without a turn and the bars change without movement",
     ],
     responsive: [
-      "A menu with descriptions, ratings, `settings` or `footer` is 320 px wide and never wider than the viewport minus 32 px; a plain menu is 180 to 320 px",
+      "A menu with descriptions, ratings, `settings` or `footer` is 320 px wide and never wider than the viewport minus 32 px; a plain menu is 180 to 320 px. Near the edge of the screen the menu moves in so 16 px stay free on that side, the same gutter its width leaves",
       "Names and descriptions are cut with an ellipsis in the list and on the button, and the full text is in `title`; the button shrinks inside a crowded toolbar instead of wrapping",
       "The list scrolls after about seven rows",
       "On a touch screen the button and every row are at least 40 px high and the key hints in the footer are hidden; below 340 px the tile in a row is hidden",
@@ -281,6 +281,8 @@ export const guides: UnitGuides = {
       "Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`",
       "`className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens",
       "There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker",
+      "Opening the menu, also through `open` or `defaultOpen`, moves the focus into it; do not render it open on page load just to show it. Open it after a person acts, or when the button is on screen",
+      "The menu picks its side when it opens and keeps it while open: opened while the button is off screen, it may stay above the button although there is room below. Open it when the button is visible",
     ],
   },
   ModeSelector: {
@@ -314,7 +316,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       '`trigger="icon"` shrinks the button to the size of the toolbar icon buttons and shows a dot when the mode differs from the first',
-      "Labels and descriptions in the menu are cut with an ellipsis; the menu is never wider than the viewport minus 32 px",
+      "Labels and descriptions in the menu are cut with an ellipsis; the menu is never wider than the viewport minus 32 px and keeps 16 px from the edge of the screen",
       "On a touch screen the trigger is at least 40 px high and every mode row has 12 px of padding above and below",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -341,7 +343,7 @@ export const guides: UnitGuides = {
       "Pass a real button as `trigger`; a non-element trigger is wrapped in a `span` that can't be focused",
     ],
     responsive: [
-      "At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger",
+      "At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger, and near the edge of the screen it moves in so 16 px stay free on that side",
       "Rendered in a portal, with colors, radius and density of the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -368,6 +370,11 @@ export const changelog: UnitChangelog = {
       name: "InputPopover",
       description:
         "Traps focus while open, opens on the arrow keys, walks rows marked with data-popover-item with arrows, Home and End, and is never wider than the viewport minus 32px",
+    },
+    {
+      name: "InputPopover",
+      description:
+        "Fix: near the edge of the screen the panel now keeps 16px free, the gutter its maximum width leaves; before it stopped 5px from the edge, so at 360px a 320px ModelPicker or ModeSelector menu ran 11px past the page padding. Placement elsewhere is unchanged",
     },
   ],
   components: [],

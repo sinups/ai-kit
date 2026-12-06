@@ -1873,9 +1873,11 @@ export type { McpConfigWarningsLabels, McpConfigWarningsProps } from './mcp/McpC
 export {
   DEFAULT_MCP_DISCOVERED_SERVERS_LABELS,
   McpDiscoveredServers,
+  getMcpDiscoveredServersTitle,
 } from './mcp/McpDiscoveredServers';
 export type {
   McpDiscoveredServersLabels,
+  McpDiscoveredServersLabelOverrides,
   McpDiscoveredServersProps,
 } from './mcp/McpDiscoveredServers';
 export { DEFAULT_MCP_IMPORT_DIALOG_LABELS, McpImportDialog } from './mcp/McpImportDialog';

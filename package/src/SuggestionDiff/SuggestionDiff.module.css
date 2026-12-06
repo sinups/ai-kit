@@ -329,8 +329,21 @@
   display: flex;
   gap: var(--ae-space-3xs);
 
-  @container suggestion-diff (max-width: 299px) {
+  @container suggestion-diff (max-width: 297px) {
     display: none;
+  }
+
+  @media (pointer: coarse) {
+    @container suggestion-diff (max-width: 327px) {
+      display: none;
+    }
+  }
+}
+
+.navButton {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
   }
 }
 

@@ -97,7 +97,7 @@ Standalone mode selector: agent mode, plan mode, or any custom set. Bring your o
 ### Responsive behavior
 
 - `trigger="icon"` shrinks the button to the size of the toolbar icon buttons and shows a dot when the mode differs from the first
-- Labels and descriptions in the menu are cut with an ellipsis; the menu is never wider than the viewport minus 32 px
+- Labels and descriptions in the menu are cut with an ellipsis; the menu is never wider than the viewport minus 32 px and keeps 16 px from the edge of the screen
 - On a touch screen the trigger is at least 40 px high and every mode row has 12 px of padding above and below
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 

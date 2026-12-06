@@ -238,7 +238,7 @@ const EDITOR_FRAME_HEIGHT = 590;
 function AgentEditorPreview({ create = false, narrow = false }: { create?: boolean; narrow?: boolean }) {
   const [saved, setSaved] = useState<AgentDraft | null>(null);
   const editor = (
-    <ScrollArea h="100%" type="auto" offsetScrollbars="y">
+    <ScrollArea h="100%" type="always" offsetScrollbars="y" styles={{ scrollbar: { opacity: 1 } }}>
       <div className="p-4">
         <AgentEditor
           agent={create ? undefined : AGENTS[1]}

@@ -39,7 +39,11 @@ export function Example({
 
 ### Notes
 
-Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the "N selected" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert. It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count, a ringed surface Reject button and the ink Approve button. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.
+Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the "N selected" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert with the error message (or `labels.error` when the rejection has none). The title counts the servers: `labels.title` for two or more, `labels.titleOne` for one ("Found 1 new MCP server in this project"). It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count, a ringed surface Reject button and the ink Approve button. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.
+
+### Labels
+
+`labels` takes any subset of `McpDiscoveredServersLabels`; the English defaults are exported as `DEFAULT_MCP_DISCOVERED_SERVERS_LABELS`. `title: string` – `Found {count} new MCP servers in this project`, the title for two or more servers and the name of the server group; in `labels` it may also be a function `(count: number) => string`, which is then used for every count, one included. `titleOne: string` – `Found {count} new MCP server in this project`, the title for one server; it is used when you do not override `title`, or when you set it together with `title` – a translated `title` alone is used for one server too, so a translation never falls back to English. `description: string` – the warning under the title. `selectAll: string` – `Select all`. `approve: string` – `Approve selected`. `reject: string` – `Reject`. `selected: string` – `{count} selected`, the live count in the footer. `error: string` – `Could not save the decision`, shown when a rejected promise carries no message. `dismiss: string` – `Dismiss`, the name of the alert's close button. `transports: Record<McpTransport, string>` – `{ stdio: "stdio", http: "HTTP", sse: "SSE" }`, the transport badge; pass the whole object. Compatibility: `DEFAULT_MCP_DISCOVERED_SERVERS_LABELS.title` stays a string template (the singular is the separate `titleOne` key), so code that reads the default as a string or extracts it for translation keeps working; a host that passes `title` as a string or as a function keeps working too.
 
 ### Examples
 
@@ -67,6 +71,24 @@ Ask the user to approve MCP servers that a project configuration adds, before an
 />
 ```
 
+#### One server
+
+```tsx
+<McpDiscoveredServers
+  servers={[
+    {
+      id: "errors",
+      name: "errors",
+      transport: "http",
+      url: "https://errors.example.com/mcp",
+      source: ".mcp.json",
+    },
+  ]}
+  onApprove={approve}
+  onReject={reject}
+/>
+```
+
 ### Props
 
 | Name | Type | Default | Description |
@@ -75,7 +97,7 @@ Ask the user to approve MCP servers that a project configuration adds, before an
 | onApprove (required) | `(servers: McpDiscoveredServer[]) => void \| Promise<void>` |  | Called with the selected servers; the buttons show a loader until the promise settles |
 | onReject | `(servers: McpDiscoveredServer[]) => void \| Promise<void>` |  | Called with all listed servers, selected or not, to dismiss the prompt; the Reject button is hidden when omitted |
 | defaultSelectedIds | `string[]` |  | Ids selected initially, all servers by default; servers added to the list later start selected |
-| labels | `Partial<McpDiscoveredServersLabels>` |  | Button and message overrides |
+| labels | `McpDiscoveredServersLabelOverrides` |  | Button and message overrides; `title` may also be a function of the server count for plural forms |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -108,4 +130,5 @@ Ask the user to approve MCP servers that a project configuration adds, before an
 - Renders nothing when `servers` is empty – mount it unconditionally and drop servers from the list once the decision is saved
 - `onApprove` receives the selected servers; `onReject` receives every listed server
 - All servers start selected unless `defaultSelectedIds` says otherwise
-- `labels.title` is a `{count}` template or a function of the count – use the function for plural forms; the English default says "1 new MCP server" for one
+- Translate the title with `labels.title` (two or more, `{count}` template) and `labels.titleOne` (one server); for languages with more plural forms pass `title` as a function `(count) => string`, which then covers every count
+- Shape of a server: `{ id, name, transport: "stdio" | "http" | "sse", command?, args?, url?, source }` – stdio rows show `command` and `args`, http and sse rows show `url`; `source` is the file it came from

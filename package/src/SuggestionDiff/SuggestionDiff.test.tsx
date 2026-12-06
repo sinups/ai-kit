@@ -36,6 +36,23 @@ describe('SuggestionDiff', () => {
     expect(screen.getByRole('button', { name: 'Next suggestion' })).toBeInTheDocument();
   });
 
+  it('takes decided and disabled suggestions out of the tab order with no role or name', () => {
+    const { container, rerender } = render(
+      <SuggestionDiff segments={SEGMENTS} defaultDecisions={{ live: 'accepted' }} />
+    );
+    const decided = container.querySelector('[data-suggestion-id="live"]')!;
+    expect(decided).not.toHaveAttribute('role');
+    expect(decided).not.toHaveAttribute('tabindex');
+    expect(decided).not.toHaveAttribute('aria-label');
+    expect(container.querySelector('[data-suggestion-id="fast"]')).toHaveAttribute('tabindex', '0');
+
+    rerender(<SuggestionDiff segments={SEGMENTS} disabled />);
+    expect(pending()).toHaveLength(0);
+    expect(container.querySelector('[data-suggestion-id="fast"]')).not.toHaveAttribute(
+      'aria-keyshortcuts'
+    );
+  });
+
   it('diffs original against suggested', () => {
     const { container } = render(
       <SuggestionDiff original="It is very big." suggested="It is huge." />
@@ -293,7 +310,9 @@ describe('SuggestionDiff', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Accept all' }));
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
     rerender(
-      <SuggestionDiff segments={['The dashboard is ', { id: 'up', remove: 'down', insert: 'up' }, '.']} />
+      <SuggestionDiff
+        segments={['The dashboard is ', { id: 'up', remove: 'down', insert: 'up' }, '.']}
+      />
     );
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
   });

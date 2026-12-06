@@ -163,8 +163,14 @@ function LongPreview() {
     { id: "weekly", label: "Wochenlimit", used: 6_200_000, limit: 10_000_000, resetsAt: hoursFromNow(80) },
   ]);
   return (
-    <NarrowFrame height={660} className={MODERN_STAGE}>
-      <ScrollArea h="100%" type="auto" viewportProps={{ tabIndex: 0, "aria-label": "Verbrauch" }}>
+    <NarrowFrame className={MODERN_STAGE}>
+      <ScrollArea.Autosize
+        mah={880}
+        type="always"
+        offsetScrollbars="y"
+        styles={{ scrollbar: { opacity: 1 } }}
+        viewportProps={{ tabIndex: 0, "aria-label": "Verbrauch" }}
+      >
         <div className="p-4">
           <UsagePanel
             period={period}
@@ -192,7 +198,7 @@ function LongPreview() {
             }}
           />
         </div>
-      </ScrollArea>
+      </ScrollArea.Autosize>
     </NarrowFrame>
   );
 }

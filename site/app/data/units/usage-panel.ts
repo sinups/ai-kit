@@ -201,6 +201,6 @@ export const heights: UnitHeights = {
   "UsagePanel/narrow": "800px",
   "UsagePanel/levels": "560px",
   "UsagePanel/states": "calc(420px + clamp(0px, calc((768px - 100vw) * 1000), 356px))",
-  "UsagePanel/long": "720px",
+  "UsagePanel/long": "940px",
   "UsagePanel/plain": "792px",
 };

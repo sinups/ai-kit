@@ -3,7 +3,11 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { waitFor, within } from '@testing-library/react';
 import { CONFIG_WARNINGS, DISCOVERED_SERVERS, IMPORT_CANDIDATES } from './discovery-fixtures';
 import { McpConfigWarnings } from './McpConfigWarnings';
-import { McpDiscoveredServers } from './McpDiscoveredServers';
+import {
+  DEFAULT_MCP_DISCOVERED_SERVERS_LABELS,
+  getMcpDiscoveredServersTitle,
+  McpDiscoveredServers,
+} from './McpDiscoveredServers';
 import { McpImportDialog } from './McpImportDialog';
 
 describe('mcp/McpDiscoveredServers', () => {
@@ -117,6 +121,25 @@ describe('mcp/McpDiscoveredServers', () => {
       />
     );
     expect(screen.getByRole('group', { name: 'Neue Server: 3' })).toBeInTheDocument();
+  });
+
+  it('keeps the exported default title a string template and picks the singular only when it fits', () => {
+    expect(typeof DEFAULT_MCP_DISCOVERED_SERVERS_LABELS.title).toBe('string');
+    expect(getMcpDiscoveredServersTitle(1)).toBe('Found 1 new MCP server in this project');
+    expect(getMcpDiscoveredServersTitle(2)).toBe('Found 2 new MCP servers in this project');
+    expect(getMcpDiscoveredServersTitle(1, { title: 'Neue Server: {count}' })).toBe(
+      'Neue Server: 1'
+    );
+    expect(
+      getMcpDiscoveredServersTitle(1, {
+        title: '{count} neue Server',
+        titleOne: '{count} neuer Server',
+      })
+    ).toBe('1 neuer Server');
+    expect(getMcpDiscoveredServersTitle(4, { titleOne: '{count} neuer Server' })).toBe(
+      'Found 4 new MCP servers in this project'
+    );
+    expect(getMcpDiscoveredServersTitle(1, { title: (count) => `n=${count}` })).toBe('n=1');
   });
 
   it('renders nothing without servers', () => {

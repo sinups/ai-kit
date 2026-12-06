@@ -134,7 +134,7 @@ export const guides: UnitGuides = {
       "`shortcut` is only drawn: register the same keys with `useHotkeys` from `@mantine/hooks` so the command also runs while the palette is closed",
       "Every time the palette opens the query is empty and the first enabled command is highlighted",
       "The `hotkey` also fires while focus is in an input or a textarea (not in a contenteditable editor), so use a modifier combination such as `mod+K`, never a bare key like `/`",
-      "Rendered inside a panel instead of a portal (`modalProps={{ withinPortal: false }}`), the dialog is still as tall as the viewport allows: set `maxHeight` so the list fits the panel",
+      "To render it inside a panel instead of a portal, three things are needed together. 1) The panel is the containing block of the fixed modal: `position: relative`, `overflow: hidden` and `transform: translateZ(0)`, otherwise the dialog is placed against the viewport. 2) `modalProps={{ withinPortal: false, withOverlay: false, lockScroll: false, yOffset: 16, styles: { content: { \"--modal-content-max-height\": \"100%\" } } }}`: without that variable Mantine caps the dialog at `100dvh` minus the offsets, not at the panel. 3) `maxHeight` only caps the list, so set it to the panel height minus `2 * yOffset` minus the search field and the rule above the list (about 56px in both looks) and minus `footer` if you pass one; prefer a value on a row boundary so the last visible row is not cut in half",
     ],
   },
 };
@@ -154,7 +154,7 @@ export const heights: UnitHeights = {
   "command-palette": "540px",
   "CommandPalette/basic": "200px",
   "CommandPalette/recent": "540px",
-  "CommandPalette/query": "410px",
+  "CommandPalette/query": "560px",
   "CommandPalette/empty": "250px",
   "CommandPalette/long": "500px",
   "CommandPalette/narrow": "600px",

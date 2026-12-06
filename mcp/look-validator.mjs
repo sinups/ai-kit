@@ -2366,7 +2366,7 @@ var AGENT_TREE_COMPONENT_TOKENS = {
   "agent-tree-node-areas": {
     component: "AgentTree",
     kind: "other",
-    description: "Places of the parts inside a node, as grid-template-areas: fold, icon, name, owner, status, task, line, error, time"
+    description: "Places of the parts inside a node, as grid-template-areas: fold, icon, name, owner, status, task, line, meter, error, time"
   },
   "agent-tree-node-gap": {
     component: "AgentTree",
@@ -2582,6 +2582,41 @@ var AGENT_TREE_COMPONENT_TOKENS = {
     component: "AgentTree",
     kind: "other",
     description: "Text before the last activity, a quoted string"
+  },
+  "agent-tree-meter-color": {
+    component: "AgentTree",
+    kind: "color",
+    description: "Fill of the token meter of a node whose owner has no color; with tokenLimit the meter shows tokens against the limit"
+  },
+  "agent-tree-meter-full-color": {
+    component: "AgentTree",
+    kind: "color",
+    description: "Fill of the token meter and color of its numbers once a node reaches its token limit"
+  },
+  "agent-tree-meter-gap": {
+    component: "AgentTree",
+    kind: "length",
+    description: "Space between the token meter bar and its numbers, such as 44k / 200k"
+  },
+  "agent-tree-meter-bar-max-width": {
+    component: "AgentTree",
+    kind: "length",
+    description: "Widest the bar of the token meter grows; none lets it fill the card, a length keeps it short in a wide row"
+  },
+  "agent-tree-meter-offset": {
+    component: "AgentTree",
+    kind: "length",
+    description: "Space above the token meter of a node"
+  },
+  "agent-tree-meter-font-size": {
+    component: "AgentTree",
+    kind: "length",
+    description: "Font size of the numbers of the token meter"
+  },
+  "agent-tree-meter-duration": {
+    component: "AgentTree",
+    kind: "duration",
+    description: "How long the token meter takes to fill to a new value; 0ms under reduced motion"
   }
 };
 

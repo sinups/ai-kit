@@ -157,20 +157,52 @@ export function Example() {
       {
         type: "code",
         title: "Code",
-        content: `import { AgentEditor } from "@sinups/ai-kit";
+        content: `"use client";
 
-export function Example() {
+import { ScrollArea } from "@mantine/core";
+import {
+  AgentEditor,
+  type AgentDefinition,
+  type AgentDraft,
+  type ModelOption,
+  type ToolCatalogItem,
+} from "@sinups/ai-kit";
+
+type AgentEditorPaneProps = {
+  agent?: AgentDefinition;
+  catalog: ToolCatalogItem[];
+  models: ModelOption[];
+  skills: string[];
+  otherAgentNames: string[];
+  save: (draft: AgentDraft) => Promise<void>;
+  close: () => void;
+  setDirty: (dirty: boolean) => void;
+};
+
+export function AgentEditorPane({
+  agent,
+  catalog,
+  models,
+  skills,
+  otherAgentNames,
+  save,
+  close,
+  setDirty,
+}: AgentEditorPaneProps) {
   return (
-    <AgentEditor
-      agent={agent}
-      catalog={catalog}
-      models={models}
-      skills={skills}
-      existingNames={otherAgentNames}
-      onSave={(draft) => api.updateAgent(agent.id, draft)}
-      onCancel={closeEditor}
-      onDirtyChange={setDirty}
-    />
+    <ScrollArea h="100%" offsetScrollbars="y">
+      <AgentEditor
+        key={agent?.id ?? "new"}
+        agent={agent}
+        catalog={catalog}
+        models={models}
+        skills={skills}
+        existingNames={otherAgentNames}
+        onSave={save}
+        onCancel={close}
+        onDirtyChange={setDirty}
+      />
+    </ScrollArea>
   );
 }`,
       },
@@ -178,27 +210,94 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Edit or create a subagent in one form: identity (display name, name, when to use), instructions (system prompt), tools and disallowed tools with `ToolSelector`, and model and appearance (model, max turns, skills, color). Fields are validated, names must be unique among `existingNames`, and a rejected `onSave` is shown in an alert. Cancel with unsaved changes asks for confirmation; `onDirtyChange` lets the host guard its own navigation. Omit `agent` to create one.",
+          "Edit or create a subagent in one form: identity (display name, name, when to use), instructions (system prompt), tools and disallowed tools with `ToolSelector`, and model and appearance (model, max turns, skills, color). Fields are validated, names must be unique among `existingNames`, and a rejected `onSave` is shown in an alert. Cancel with unsaved changes asks for confirmation; `onDirtyChange` lets the host guard its own navigation. Omit `agent` to create one. The form has no inner scroll and its Save and Cancel row is at the end of the form, so in a pane or a drawer of fixed height wrap it in a `ScrollArea` (as in the code above) – the docs examples do the same, with the scrollbar kept visible.",
+      },
+      {
+        type: "code",
+        title: "Data model",
+        content: `// agent – what you pass in to edit; omit it to create
+interface AgentDefinition {
+  id: string;                     // stable id – use it as the React key of the editor
+  name: string;                   // slug used to invoke the agent: /^[a-z][a-z0-9-]{1,63}$/, e.g. "code-reviewer"
+  displayName?: string;           // human name; name is shown when omitted
+  description: string;            // when to use the agent – at least 20 characters to save
+  systemPrompt: string;           // Markdown, required to save
+  model?: string | "inherit";     // a ModelOption id, or "inherit" (the default) for the session model
+  tools: string[] | "all";        // tool names from catalog, or every tool; [] does not save
+  disallowedTools?: string[];     // removed from tools, useful with "all"; may not overlap a tools list
+  skills?: string[];
+  color?: MantineColor;           // avatar color, e.g. "blue"
+  icon?: string;                  // emoji or short text in the avatar
+  source: "builtin" | "user" | "project" | "plugin";
+  readOnly?: boolean;             // shows a notice and disables the whole form
+  maxTurns?: number;              // whole number ≥ 1
+  updatedAt?: string;             // ISO date
+}
+
+// what onSave receives – the editable part, normalized (no undefined arrays)
+interface AgentDraft {
+  name: string;
+  displayName: string;            // "" when empty
+  description: string;
+  systemPrompt: string;
+  model: string | "inherit";
+  tools: string[] | "all";
+  disallowedTools: string[];
+  skills: string[];
+  color?: MantineColor;
+  icon?: string;
+  maxTurns?: number;
+}
+
+// models – the options of the Model select, after "Inherit from the session"
+type ModelOption = {
+  id: string;                     // stored in draft.model
+  name: string;                   // shown in the select
+  version?: string;               // appended to the name: "Llama 3.3" + "70B"
+  description?: string;           // the rest is used by ModelPicker, not by this form
+  icon?: React.ReactNode;
+  speed?: number;
+  quality?: number;
+  cost?: number;
+};
+
+// catalog – the tools ToolSelector offers
+interface ToolCatalogItem {
+  name: string;                   // value stored in tools, e.g. "Read" or "mcp__git__create_issue"
+  title?: string;
+  description?: string;
+  group: string;                  // section, e.g. "Built-in" or "MCP: git"
+  readOnly?: boolean;             // read-only badge
+  destructive?: boolean;          // destructive badge
+}
+
+// helpers exported next to the editor
+declare function createAgentDraft(agent?: Partial<AgentDefinition>): AgentDraft;
+declare function validateAgentDraft(draft: AgentDraft, options?: { existingNames?: readonly string[] }): Partial<Record<keyof AgentDraft, string>>;`,
       },
       {
         type: "example",
         title: "Edit an agent",
         previewId: "AgentEditor/edit",
-        code: `<AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />`,
+        code: `<ScrollArea h={590} offsetScrollbars="y">
+  <AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />
+</ScrollArea>`,
       },
       {
         type: "example",
         title: "New agent",
         previewId: "AgentEditor/create",
-        code: `<AgentEditor catalog={catalog} models={models} skills={skills} existingNames={names} onSave={create} onCancel={close} />`,
+        code: `<ScrollArea h={590} offsetScrollbars="y">
+  <AgentEditor catalog={catalog} models={models} skills={skills} existingNames={names} onSave={create} onCancel={close} />
+</ScrollArea>`,
       },
       {
         type: "example",
         title: "Narrow",
         previewId: "AgentEditor/narrow",
-        code: `<div style={{ width: 360 }}>
-  <AgentEditor agent={testRunner} catalog={catalog} models={models} onSave={save} />
-</div>`,
+        code: `<ScrollArea w={360} h={590} offsetScrollbars="y">
+  <AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />
+</ScrollArea>`,
       },
     ],
   },

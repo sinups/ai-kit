@@ -390,3 +390,74 @@ describe('tasks/AgentTree meta position and activity icons', () => {
     expect(renderActivityIcons).not.toHaveBeenCalled();
   });
 });
+
+describe('tasks/AgentTree token meter', () => {
+  const crew: BackgroundTask[] = [
+    {
+      id: 'lead',
+      kind: 'agent',
+      title: 'Lead',
+      status: 'running',
+      owner: { name: 'Opus', color: 'blue' },
+      tokens: 44_000,
+      toolUses: 3,
+      children: [
+        { id: 'coder', kind: 'agent', title: 'Coder', status: 'queued', tokens: 12_000 },
+        { id: 'linter', kind: 'agent', title: 'Linter', status: 'queued', tokens: 40_000 },
+        { id: 'docs', kind: 'agent', title: 'Docs', status: 'queued' },
+      ],
+    },
+  ];
+
+  function meterOf(id: string) {
+    return row(id).querySelector('[role=progressbar]');
+  }
+
+  it('shows tokens against the limit instead of the token count', () => {
+    render(<AgentTree tasks={crew} tokenLimit={200_000} />);
+
+    expect(row('lead').textContent).toContain('44k / 200k');
+    expect(row('lead').textContent).not.toContain('44k tokens');
+    expect(row('lead').textContent).toContain('3 tool uses');
+    expect(meterOf('lead')).toHaveAttribute('aria-valuenow', '22');
+  });
+
+  it('takes the limit of each node from a function and skips nodes without one', () => {
+    render(
+      <AgentTree
+        tasks={crew}
+        tokenLimit={(task) =>
+          task.id === 'linter' ? 32_000 : task.id === 'coder' ? undefined : 200_000
+        }
+      />
+    );
+
+    expect(meterOf('coder')).toBeNull();
+    expect(row('coder').textContent).toContain('12k tokens');
+    expect(meterOf('docs')).toBeNull();
+    expect(meterOf('linter')).toHaveAttribute('aria-valuenow', '100');
+    expect(row('linter').querySelector('[data-full]')).not.toBeNull();
+    expect(row('lead').querySelector('[data-full]')).toBeNull();
+  });
+
+  it('ignores a limit of zero or less', () => {
+    render(<AgentTree tasks={crew} tokenLimit={0} />);
+
+    expect(meterOf('lead')).toBeNull();
+    expect(row('lead').textContent).toContain('44k tokens');
+  });
+
+  it('describes a node with its meter and keeps no meter without tokenLimit', () => {
+    const { unmount } = render(<AgentTree tasks={crew} tokenLimit={200_000} />);
+    const described = item('lead').getAttribute('aria-describedby') ?? '';
+    const meter = described
+      .split(' ')
+      .map((id) => document.getElementById(id))
+      .find((element) => element?.textContent?.includes('44k / 200k'));
+    expect(meter?.textContent).toContain('tokens');
+    unmount();
+
+    render(<AgentTree tasks={crew} />);
+    expect(screen.queryAllByRole('progressbar', { hidden: true })).toHaveLength(0);
+  });
+});

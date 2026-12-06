@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type Ref } from "react";
 import { Group, SegmentedControl, Stack, Switch, Text } from "@mantine/core";
 import { IconBulb, IconSparkles, IconWorld } from "@tabler/icons-react";
 import { InputBar, ModelBadge, ModelPicker, type ModelOption } from "@sinups/ai-kit";
-import { NarrowFrame, noop } from "@/app/components/previews/frames";
+import { NarrowFrame, noop, useOpenWhenSeen } from "@/app/components/previews/frames";
 
 const PLAIN_MODELS: ModelOption[] = [
   { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
@@ -135,9 +135,22 @@ function modelFooter(model: ModelOption): ReactNode {
   );
 }
 
-function Stage({ children, height }: { children: ReactNode; height: number }) {
+function Stage({
+  children,
+  height,
+  stageRef,
+}: {
+  children: ReactNode;
+  height: number;
+  stageRef?: Ref<HTMLDivElement>;
+}) {
   return (
-    <div className="flex w-full items-start justify-center pt-2" style={{ height }}>
+    <div
+      ref={stageRef}
+      data-preview-open
+      className="flex w-full items-start justify-center pt-2"
+      style={{ height }}
+    >
       {children}
     </div>
   );
@@ -185,7 +198,13 @@ function SettingSwitch({
   );
 }
 
-function RichPicker() {
+function RichPicker({
+  open,
+  onOpenChange,
+}: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const [model, setModel] = useState("qwen-2.5-coder-32b");
   const [thinking, setThinking] = useState(false);
   const [search, setSearch] = useState(true);
@@ -197,6 +216,8 @@ function RichPicker() {
       value={model}
       onChange={setModel}
       side="bottom"
+      open={open}
+      onOpenChange={onOpenChange}
       footer={modelFooter}
       settings={
         <Stack gap={0}>
@@ -240,23 +261,45 @@ function RichPicker() {
 }
 
 function RichPreview() {
+  const { ref, open, onOpenChange } = useOpenWhenSeen();
   return (
-    <Stage height={410}>
-      <RichPicker />
+    <Stage height={410} stageRef={ref}>
+      <RichPicker open={open} onOpenChange={onOpenChange} />
+    </Stage>
+  );
+}
+
+function ManyPreview() {
+  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  return (
+    <Stage height={450} stageRef={ref}>
+      <ModelPicker
+        models={MANY_MODELS}
+        defaultValue="mistral-small-24b"
+        side="bottom"
+        open={open}
+        onOpenChange={onOpenChange}
+        footer={modelFooter}
+      />
     </Stage>
   );
 }
 
 function ComposerPreview() {
+  const { ref, open, onOpenChange } = useOpenWhenSeen();
   return (
-    <div className="flex h-[480px] w-[440px] max-w-[calc(100vw-6rem)] flex-col">
+    <div ref={ref} className="flex h-[480px] w-[440px] max-w-[calc(100vw-6rem)] flex-col">
       <InputBar
         contentWidth="100%"
         placeholder="Ask anything..."
         status="ready"
         onSend={noop}
         onStop={noop}
-        leftActions={<RichPicker />}
+        leftActions={
+          <span data-preview-open className="contents">
+            <RichPicker open={open} onOpenChange={onOpenChange} />
+          </span>
+        }
       />
     </div>
   );
@@ -283,26 +326,21 @@ export function renderModelPickerPreview(previewId: string): ReactNode | undefin
               onSend={noop}
               status="ready"
               onStop={noop}
-              leftActions={<ModelPicker models={PLAIN_MODELS} defaultValue="llama-3.3-70b" />}
+              leftActions={
+                <span data-preview-open className="contents">
+                  <ModelPicker models={PLAIN_MODELS} defaultValue="llama-3.3-70b" />
+                </span>
+              }
             />
           </div>
         </div>
       );
     case "ModelPicker/many":
-      return (
-        <Stage height={450}>
-          <ModelPicker
-            models={MANY_MODELS}
-            defaultValue="mistral-small-24b"
-            side="bottom"
-            footer={modelFooter}
-          />
-        </Stage>
-      );
+      return <ManyPreview />;
     case "ModelPicker/long":
       return (
         <NarrowFrame height={240} className="w-[260px] p-3">
-          <Group wrap="nowrap" gap="xs">
+          <Group wrap="nowrap" gap="xs" data-preview-open>
             <ModelPicker models={LONG_MODELS} defaultValue="long" side="bottom" />
             <Text size="xs" c="dimmed" className="shrink-0">
               260px

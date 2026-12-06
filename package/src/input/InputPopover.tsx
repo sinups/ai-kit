@@ -35,6 +35,8 @@ type TriggerProps = {
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
 };
 
+const VIEWPORT_GUTTER = 16;
+
 const ITEM_SELECTOR = '[data-popover-item]:not(:disabled, [aria-disabled="true"])';
 
 function hasModifier(event: React.KeyboardEvent<HTMLElement>): boolean {
@@ -133,6 +135,7 @@ export function InputPopover({
       onChange={setOpened}
       position={toPosition(side, align)}
       offset={sideOffset}
+      middlewares={{ shift: { padding: VIEWPORT_GUTTER } }}
       withinPortal
       returnFocus
       trapFocus

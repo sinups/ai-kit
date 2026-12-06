@@ -2,9 +2,11 @@ import React, { memo, useCallback, useId, useMemo, useState } from 'react';
 import {
   ActionIcon,
   Box,
+  Progress,
   Text,
   Tree,
   useTree,
+  VisuallyHidden,
   type RenderTreeNodePayload,
   type TreeNodeData,
 } from '@mantine/core';
@@ -74,6 +76,8 @@ export interface AgentTreeProps {
   renderIcon?: (task: BackgroundTask) => React.ReactNode;
   /** Extra text at the end of the summary next to `title`, for example the total cost */
   summaryMeta?: React.ReactNode;
+  /** Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` filled in `owner.color` instead of the token count. A number applies to every node, a function returns the limit of one node or `undefined` for none */
+  tokenLimit?: number | ((task: BackgroundTask) => number | undefined);
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -138,6 +142,30 @@ function indexTree(tasks: BackgroundTask[]): Map<string, TreeEntry> {
   return entries;
 }
 
+interface TokenMeter {
+  used: number;
+  limit: number;
+  percent: number;
+  full: boolean;
+}
+
+function getTokenMeter(
+  tokens: number | undefined,
+  limit: number | undefined
+): TokenMeter | undefined {
+  if (
+    tokens === undefined ||
+    limit === undefined ||
+    !Number.isFinite(tokens) ||
+    !Number.isFinite(limit) ||
+    limit <= 0
+  ) {
+    return undefined;
+  }
+  const used = Math.max(0, tokens);
+  return { used, limit, percent: Math.min(100, (used / limit) * 100), full: used >= limit };
+}
+
 function syncTreeItem(
   label: HTMLElement | null,
   expanded: boolean | undefined,
@@ -182,6 +210,7 @@ export const AgentTree = memo(function AgentTree({
   renderActivityIcons,
   renderIcon,
   summaryMeta,
+  tokenLimit,
   className,
   style,
 }: AgentTreeProps) {
@@ -297,8 +326,13 @@ export const AgentTree = memo(function AgentTree({
     const nameId = `${baseId}-name-${entry.index}`;
     const detailsId = `${baseId}-details-${entry.index}`;
     const started = toTimestamp(task.startedAt) !== undefined;
+    const meter = getTokenMeter(
+      task.tokens,
+      typeof tokenLimit === 'function' ? tokenLimit(task) : tokenLimit
+    );
+    const meterId = `${baseId}-meter-${entry.index}`;
     const counts = [
-      task.tokens !== undefined ? `${formatTokens(task.tokens)} ${labels.tokens}` : '',
+      task.tokens !== undefined && !meter ? `${formatTokens(task.tokens)} ${labels.tokens}` : '',
       task.toolUses !== undefined ? `${task.toolUses} ${labels.toolUses}` : '',
     ].filter(Boolean);
     const meta = renderMeta?.(task);
@@ -318,7 +352,7 @@ export const AgentTree = memo(function AgentTree({
             hasChildren ? expanded : undefined,
             entry.level,
             nameId,
-            error ? `${detailsId} ${errorId}` : detailsId
+            [detailsId, meter && meterId, error && errorId].filter(Boolean).join(' ')
           )
         }
         className={cx(elementProps.className, classes.node)}
@@ -423,6 +457,21 @@ export const AgentTree = memo(function AgentTree({
             </Text>
           )}
         </Box>
+        {meter && (
+          <Box id={meterId} className={classes.meter} data-full={meter.full || undefined}>
+            <Progress
+              value={meter.percent}
+              color={task.owner?.color ?? 'var(--ae-agent-tree-meter-color, var(--ae-accent))'}
+              aria-hidden
+              className={classes.meterBar}
+              classNames={{ section: classes.meterFill }}
+            />
+            <span className={classes.meterText}>
+              {formatTokens(meter.used)} / {formatTokens(meter.limit)}
+              <VisuallyHidden> {labels.tokens}</VisuallyHidden>
+            </span>
+          </Box>
+        )}
         {error && (
           <Text id={errorId} size="xs" className={classes.error}>
             {error}

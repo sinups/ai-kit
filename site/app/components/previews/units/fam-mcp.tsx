@@ -139,8 +139,16 @@ function OpenFrame({ narrow, children }: { narrow: boolean; children: ReactNode 
   );
 }
 
-function DiscoveredPreview({ narrow = false, failing = false }) {
-  const [pending, setPending] = useState(DISCOVERED);
+function DiscoveredPreview({
+  narrow = false,
+  failing = false,
+  servers = DISCOVERED,
+}: {
+  narrow?: boolean;
+  failing?: boolean;
+  servers?: McpDiscoveredServer[];
+}) {
+  const [pending, setPending] = useState(servers);
   const [result, setResult] = useState<string | null>(null);
   return (
     <OpenFrame narrow={narrow}>
@@ -159,7 +167,7 @@ function DiscoveredPreview({ narrow = false, failing = false }) {
         }}
       />
       {pending.length === 0 && (
-        <Button variant="default" size="xs" onClick={() => setPending(DISCOVERED)}>
+        <Button variant="default" size="xs" onClick={() => setPending(servers)}>
           Show again
         </Button>
       )}
@@ -222,6 +230,8 @@ export function renderFamMcpPreview(previewId: string): ReactNode | undefined {
       return <DiscoveredPreview narrow />;
     case "McpDiscoveredServers/error":
       return <DiscoveredPreview narrow failing />;
+    case "McpDiscoveredServers/one":
+      return <DiscoveredPreview narrow servers={DISCOVERED.slice(2)} />;
     case "McpConfigWarnings":
     case "McpConfigWarnings/wide":
       return <ConfigWarningsPreview />;

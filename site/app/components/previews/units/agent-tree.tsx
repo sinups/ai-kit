@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Box, Group, ThemeIcon } from "@mantine/core";
+import { Box, Group, ThemeIcon, type MantineColor } from "@mantine/core";
 import {
   IconAsterisk,
   IconBrandFigma,
@@ -9,6 +9,9 @@ import {
   IconBrandNotion,
   IconBrandOpenai,
   IconBrandSlack,
+  IconBrandVercel,
+  IconFolder,
+  IconGridDots,
   IconSparkle,
 } from "@tabler/icons-react";
 import { AgentTree, buildTaskTree, type BackgroundTask } from "@sinups/ai-kit";
@@ -287,6 +290,116 @@ function Crew() {
   );
 }
 
+type CheckoutTool = "github" | "notion" | "vercel" | "slack";
+
+const CHECKOUT_TOOL_ICONS: Record<CheckoutTool, ReactNode> = {
+  github: <IconBrandGithub size={12} />,
+  notion: <IconBrandNotion size={12} />,
+  vercel: <IconBrandVercel size={12} />,
+  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
+};
+
+const CHECKOUT_TOOLS: Record<string, CheckoutTool[]> = {
+  lead: ["slack", "github"],
+  researcher: ["slack", "notion"],
+  coder: ["github", "vercel"],
+  reviewer: ["github"],
+};
+
+const CHECKOUT_LIMITS: Record<string, number> = {
+  lead: 200_000,
+  researcher: 200_000,
+  "web-search": 64_000,
+  coder: 200_000,
+  linter: 32_000,
+  "test-runner": 64_000,
+  reviewer: 200_000,
+  "docs-writer": 128_000,
+};
+
+function createCheckout(): BackgroundTask[] {
+  const agent = (
+    id: string,
+    title: string,
+    color: MantineColor,
+    tokens: number,
+    extra: Partial<BackgroundTask> = {},
+  ): BackgroundTask => ({
+    id,
+    kind: "agent",
+    title,
+    status: "queued",
+    owner: { name: "", color },
+    tokens,
+    ...extra,
+  });
+  const model = (name: string, color: MantineColor) => ({ owner: { name, color } });
+  return [
+    agent("lead", "Lead", "blue", 44_000, {
+      ...model("Claude Opus", "blue"),
+      status: "running",
+      lastActivity: "Delegating",
+      children: [
+        agent("researcher", "Researcher", "violet", 32_000, {
+          ...model("Claude Sonnet", "violet"),
+          status: "running",
+          lastActivity: "Reading the bug report",
+          children: [agent("web-search", "Web search", "violet", 1_000)],
+        }),
+        agent("coder", "Coder", "cyan", 12_000, {
+          ...model("Claude Sonnet", "cyan"),
+          lastActivity: "Waiting for work",
+          children: [
+            agent("linter", "Linter", "cyan", 960),
+            agent("test-runner", "Test runner", "cyan", 3_000),
+          ],
+        }),
+        agent("reviewer", "Reviewer", "teal", 6_000, {
+          ...model("Claude Opus", "teal"),
+          lastActivity: "Waiting for work",
+          children: [agent("docs-writer", "Docs writer", "teal", 6_000)],
+        }),
+      ],
+    }),
+  ];
+}
+
+function CheckoutCrew() {
+  const tasks = useTasks(createCheckout);
+  return (
+    <Box w="100%" maw={880} mx="auto" px="md" py="xl">
+      <AgentTree
+        title={
+          <Group gap={8} wrap="nowrap">
+            <IconFolder size={14} aria-hidden />
+            Fix the checkout crash
+          </Group>
+        }
+        tasks={tasks}
+        labels={{
+          summaryTotal: "agents",
+          pillRunning: "working",
+          statusRunning: "Working",
+          statusQueued: "Idle",
+        }}
+        tokenLimit={(task) => CHECKOUT_LIMITS[task.id]}
+        renderIcon={(task) => (
+          <ThemeIcon variant="light" color={task.owner?.color} size="sm" aria-hidden>
+            <IconGridDots size={14} />
+          </ThemeIcon>
+        )}
+        renderActivityIcons={(task) =>
+          CHECKOUT_TOOLS[task.id]?.map((tool) => (
+            <span key={tool} aria-hidden>
+              {CHECKOUT_TOOL_ICONS[tool]}
+            </span>
+          ))
+        }
+      />
+    </Box>
+  );
+}
+
 function useTasks(create: (now: number) => BackgroundTask[]) {
   return useState(() => create(Date.now()))[0];
 }
@@ -383,6 +496,12 @@ function Wide() {
 export function renderAgentTreePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "AgentTree":
+    case "AgentTree/meters":
+      return (
+        <ClientOnly>
+          <CheckoutCrew />
+        </ClientOnly>
+      );
     case "AgentTree/crew":
       return (
         <ClientOnly>

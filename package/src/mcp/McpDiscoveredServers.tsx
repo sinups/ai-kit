@@ -22,8 +22,10 @@ import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
 
 export type McpDiscoveredServersLabels = {
-  /** `{count}` is replaced with the number of servers; a function gets the count, for plural forms */
-  title: string | ((count: number) => string);
+  /** Title for two or more servers; `{count}` is replaced with the number of servers */
+  title: string;
+  /** Title for a single server; used when `title` is not overridden or when this key is set too */
+  titleOne: string;
   description: string;
   selectAll: string;
   approve: string;
@@ -36,10 +38,8 @@ export type McpDiscoveredServersLabels = {
 };
 
 export const DEFAULT_MCP_DISCOVERED_SERVERS_LABELS: McpDiscoveredServersLabels = {
-  title: (count) =>
-    count === 1
-      ? 'Found 1 new MCP server in this project'
-      : `Found ${count} new MCP servers in this project`,
+  title: 'Found {count} new MCP servers in this project',
+  titleOne: 'Found {count} new MCP server in this project',
   description: 'Project servers can run commands on your machine. Approve only the ones you trust.',
   selectAll: 'Select all',
   approve: 'Approve selected',
@@ -50,6 +50,27 @@ export const DEFAULT_MCP_DISCOVERED_SERVERS_LABELS: McpDiscoveredServersLabels =
   transports: MCP_TRANSPORT_LABELS,
 };
 
+export type McpDiscoveredServersLabelOverrides = Partial<
+  Omit<McpDiscoveredServersLabels, 'title'>
+> & {
+  title?: string | ((count: number) => string);
+};
+
+export function getMcpDiscoveredServersTitle(
+  count: number,
+  overrides: McpDiscoveredServersLabelOverrides = {}
+): string {
+  const { title, titleOne } = overrides;
+  if (typeof title === 'function') {
+    return title(count);
+  }
+  const useOne = count === 1 && (titleOne !== undefined || title === undefined);
+  const template = useOne
+    ? (titleOne ?? DEFAULT_MCP_DISCOVERED_SERVERS_LABELS.titleOne)
+    : (title ?? DEFAULT_MCP_DISCOVERED_SERVERS_LABELS.title);
+  return fillTemplate(template, { count });
+}
+
 export interface McpDiscoveredServersProps {
   /** Servers found in project configuration that the user has not approved or rejected yet; nothing renders when empty */
   servers: McpDiscoveredServer[];
@@ -59,8 +80,8 @@ export interface McpDiscoveredServersProps {
   onReject?: (servers: McpDiscoveredServer[]) => void | Promise<void>;
   /** Ids selected initially, all servers by default; servers added to the list later start selected */
   defaultSelectedIds?: string[];
-  /** Button and message overrides */
-  labels?: Partial<McpDiscoveredServersLabels>;
+  /** Button and message overrides; `title` may also be a function of the server count for plural forms */
+  labels?: McpDiscoveredServersLabelOverrides;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -90,10 +111,7 @@ export const McpDiscoveredServers = memo(function McpDiscoveredServers({
   const selectedServers = servers.filter((server) => !deselected.has(server.id));
   const selectedIds = selectedServers.map((server) => server.id);
   const pending = action.isPending('approve') || action.isPending('reject');
-  const title =
-    typeof labels.title === 'function'
-      ? labels.title(servers.length)
-      : fillTemplate(labels.title, { count: servers.length });
+  const title = getMcpDiscoveredServersTitle(servers.length, labelsOverride);
 
   if (servers.length === 0) {
     return null;
