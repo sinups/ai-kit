@@ -65,7 +65,7 @@ const PENDING_NAMES = new Set([
   'StatusPanel',
   'AgentDetail',
 ]);
-const PENDING_FILES = new Set(['fam-tools.ts', 'diff-view.ts', 'fam-messages.ts']);
+const PENDING_FILES = new Set(['fam-messages.ts']);
 
 function unitEntries(file: string): Array<{ name: string; description: string }> {
   const source = readFileSync(join(UNITS_DIR, file), 'utf8');

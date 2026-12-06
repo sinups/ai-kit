@@ -140,7 +140,7 @@ export const changelog: UnitChangelog = {
     {
       name: "EditTool",
       description:
-        "The diff inside the card no longer draws the Modern well. The expand chevron is shown on keyboard focus and on touch screens, and fades on the kit curve",
+        "Fix: the diff inside the card no longer draws the Modern well. The expand chevron is shown on keyboard focus and on touch screens, and fades on the kit curve",
     },
   ],
   components: ["DiffView", "EditTool"],
