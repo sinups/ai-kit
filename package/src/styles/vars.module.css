@@ -310,7 +310,7 @@
   --ae-tool-bg: var(--mantine-color-dark-6);
   --ae-tool-border: var(--mantine-color-dark-5);
   --ae-tool-color: var(--mantine-color-text);
-  --ae-tool-color-muted: #a3a3a3;
+  --ae-tool-color-muted: #a5a5a5;
   --ae-code-bg: var(--mantine-color-dark-6);
   --ae-code-block-bg: var(--mantine-color-dark-6);
   --ae-code-header-bg: color-mix(
