@@ -222,6 +222,13 @@ export const INPUT_BAR_TOKEN_FILES: AeComponentTokenFiles = {
       'model-picker-trigger-height',
       'model-picker-font-size',
       'model-picker-line-height',
+      'effort-selector-trigger-text-display',
+      'effort-selector-trigger-height',
+      'effort-selector-trigger-font-size',
+      'effort-selector-trigger-line-height',
+      'mic-button-size',
+      'model-picker-radius',
+      'effort-selector-trigger-radius',
     ],
   },
 };

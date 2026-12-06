@@ -37,7 +37,7 @@ export function Example({ recorder }: { recorder: YourRecorder }) {
         type: 'usage',
         title: 'Usage',
         content:
-          'Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it is 28px, like the other composer buttons, with the 8px field radius of the send button; the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above. The kit has no recording group with separate cancel and confirm buttons around a live waveform: `MicButton` is a single toggle, so discard or accept the recording in your own composer actions.',
+          'Microphone button for the composer toolbar. It never touches the microphone: you record, and you move `state` through `idle`, `requesting`, `listening`, `processing`, `error` and `unsupported`. `onToggle` is called on click, Enter or Space in `idle`, `requesting`, `listening` and `error`; `processing` and `unsupported` ignore it and keep focus (`aria-disabled`, not `disabled`). `disabled` turns the button off in any state. While `listening`, `level` from 0 to 1 scales a ring around the button through a CSS variable, so only the button re-renders; a missing or broken level counts as silence. The button keeps one accessible name, `labels.dictation`, reports listening through `aria-pressed` and waiting through `aria-busy`; in `requesting`, `processing`, `error` and `unsupported` the state, or the `error` text, is also its accessible description, and a tooltip names the state for pointer users. In the Default look the button is round and the ring is a gray halo. In the Modern look it is 28px on its own and takes the toolbar button size inside the `InputBar` toolbar (32px, like attach and send), with the 8px field radius of the send button; the listening button is filled with ink, the level ring is a soft tint of the accent that grows at most a fifth past the button, icons use the thin Modern stroke, and the ring follows the level in 120ms on the kit curve. Put `VoiceLevel` next to it when people should see the level as bars, as in the preview above. The kit has no recording group with separate cancel and confirm buttons around a live waveform: `MicButton` is a single toggle, so discard or accept the recording in your own composer actions.',
       },
       {
         type: 'example',
@@ -242,6 +242,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: 'MicButton',
+      description:
+        'Modern look: inside the InputBar toolbar the button is 32px like the attach and send buttons next to it (it was 28px); on its own it stays 28px',
+    },
     {
       name: 'MicButton',
       description:

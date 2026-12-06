@@ -552,6 +552,7 @@
 @media (max-width: 36em) {
   .toolbar {
     --ae-model-picker-trigger-text-display: none;
+    --ae-effort-selector-trigger-text-display: none;
   }
 }
 
@@ -781,6 +782,12 @@
     --ae-model-picker-trigger-height: var(--ae-control-height-md);
     --ae-model-picker-font-size: rem(15px);
     --ae-model-picker-line-height: rem(22px);
+    --ae-effort-selector-trigger-height: var(--ae-model-picker-trigger-height);
+    --ae-effort-selector-trigger-font-size: var(--ae-model-picker-font-size);
+    --ae-effort-selector-trigger-line-height: var(--ae-model-picker-line-height);
+    --ae-mic-button-size: var(--ae-input-control-size, var(--ae-control-height-md));
+    --ae-model-picker-radius: var(--ae-field-radius, rem(8px));
+    --ae-effort-selector-trigger-radius: var(--ae-model-picker-radius);
   }
 
   @media (max-width: 36em) {

@@ -13,10 +13,13 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import {
+  ContextUsage,
+  EffortSelector,
   InputBar,
   MicButton,
   ModeSelector,
   ModelPicker,
+  type EffortLevelValue,
   type MicState,
   type ModeOption,
   type ModelOption,
@@ -100,6 +103,37 @@ const COMPOSER_MODELS: ModelOption[] = [
   { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
 ];
 
+function FullToolbarPreview() {
+  const [mic, setMic] = useState<MicState>("idle");
+  const [effort, setEffort] = useState<EffortLevelValue>("medium");
+  return (
+    <div className="flex h-full w-full flex-col justify-center [--composer-width:560px] [.ae-look-modern_&]:[--composer-width:680px]">
+      <InputBar
+        contentWidth="var(--composer-width)"
+        placeholder="Ask, / for commands, @ to mention"
+        status="ready"
+        onSend={noop}
+        onStop={noop}
+        onAttach={noop}
+        leftActions={<ModeSelector modes={APPROVAL_MODES} defaultValue="ask" />}
+        rightActions={
+          <>
+            <Group gap={4} wrap="nowrap" visibleFrom="xs">
+              <ContextUsage used={128_000} total={200_000} />
+              <EffortSelector variant="inline" value={effort} onChange={setEffort} />
+            </Group>
+            <ModelPicker models={COMPOSER_MODELS} defaultValue="auto" />
+            <MicButton
+              state={mic}
+              onToggle={() => setMic((state) => (state === "listening" ? "idle" : "listening"))}
+            />
+          </>
+        }
+      />
+    </div>
+  );
+}
+
 function ComposerPreview() {
   const [mic, setMic] = useState<MicState>("idle");
   return (
@@ -165,6 +199,8 @@ export function renderInputBarPreview(previewId: string): ReactNode | undefined 
     case "InputBar":
     case "InputBar/composer":
       return <ComposerPreview />;
+    case "InputBar/full-toolbar":
+      return <FullToolbarPreview />;
     case "InputBar/running":
       return (
         <Bottom>

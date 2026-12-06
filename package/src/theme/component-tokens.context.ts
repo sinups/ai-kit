@@ -9,6 +9,11 @@ export const CONTEXT_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Width of the details of the context ring when they show a breakdown',
   },
+  'context-usage-trigger-radius': {
+    component: 'ContextUsage',
+    kind: 'length',
+    description: 'Corner radius of the context ring button, a circle by default',
+  },
   'context-usage-warning-color': {
     component: 'ContextUsage',
     kind: 'color',

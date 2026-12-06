@@ -9,7 +9,7 @@
   gap: rem(4px);
   width: var(--ae-control-height-md);
   height: var(--ae-control-height-md);
-  border-radius: 50%;
+  border-radius: var(--ae-context-usage-trigger-radius, 50%);
   transition: background-color 150ms var(--ae-ease);
 
   @media (pointer: coarse) {
@@ -164,4 +164,5 @@
   --ae-context-usage-details-width: rem(400px);
   --ae-context-usage-warning-color: var(--ae-warning);
   --ae-context-usage-danger-color: var(--ae-danger);
+  --ae-context-usage-trigger-radius: var(--ae-field-radius);
 }

@@ -363,7 +363,7 @@ export const guides: UnitGuides = {
       "With `prefers-reduced-motion` the details appear at once and the spinner stands still",
     ],
     responsive: [
-      "The ring is 28px in the Default look and 32px in the Modern look; on a touch screen the target is at least 40px",
+      "The ring is 28px in the Default look and 32px in the Modern look; in the Modern look its hover area has the 8px field radius of the attach and send buttons next to it; on a touch screen the target is at least 40px",
       "Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either. Near the edge of the screen the details move in so 16px stay free on that side",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -439,6 +439,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "ContextUsage",
+      description:
+        "Modern look: the ring button has the 8px field radius of the attach, mic and send buttons in the composer toolbar instead of a circle, so its hover area matches theirs. New token `--ae-context-usage-trigger-radius`",
+    },
     {
       name: "ContextUsage",
       description:

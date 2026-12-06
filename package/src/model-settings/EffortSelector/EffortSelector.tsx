@@ -14,6 +14,7 @@ import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
 import { IconBrain, IconCheck, IconChevronDown } from '@tabler/icons-react';
 import { DEFAULT_EFFORT_LEVELS, findEffortLevel } from '../effort';
 import type { EffortLevel, EffortLevelValue } from '../types';
+import { cx } from '../../utils/cx';
 import classes from './EffortSelector.module.css';
 
 export interface EffortSelectorLabels {
@@ -59,6 +60,7 @@ export interface EffortSelectorProps {
 const MENU_ITEM_CLASS_NAMES = { itemIndicator: classes.menuIndicator };
 const MENU_CLASS_NAMES = { dropdown: classes.menuDropdown };
 const SEGMENTS_CLASS_NAMES = { control: classes.segment };
+const INLINE_TRIGGER_CLASS_NAMES = { label: classes.inlineLabel };
 
 function overflowOf(element: HTMLElement) {
   return Math.max(0, element.scrollWidth - element.clientWidth - 1);
@@ -145,12 +147,12 @@ export const EffortSelector = memo(function EffortSelector({
             size="compact-xs"
             variant="subtle"
             color="gray"
-            fw={500}
             leftSection={<IconBrain size={14} />}
-            rightSection={<IconChevronDown size={12} />}
+            rightSection={<IconChevronDown size={12} className={classes.inlineChevron} />}
             aria-label={`${labels.label}: ${active?.label ?? value}`}
             disabled={disabled}
-            className={className}
+            className={cx(classes.inlineTrigger, className)}
+            classNames={INLINE_TRIGGER_CLASS_NAMES}
             style={style}
           >
             {active?.label ?? value}
@@ -216,7 +218,7 @@ export const EffortSelector = memo(function EffortSelector({
   };
 
   return (
-    <Stack ref={ref} gap="xs" className={className} style={style}>
+    <Stack ref={ref} className={cx(classes.root, className)} style={style}>
       <Box>
         <Input.Label
           id={labelId}

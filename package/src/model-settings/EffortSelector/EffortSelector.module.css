@@ -1,3 +1,7 @@
+.root.root {
+  gap: var(--ae-effort-selector-section-gap, var(--ae-space-md));
+}
+
 .measured[data-measuring] {
   visibility: hidden;
 }
@@ -30,9 +34,37 @@
   display: none;
 }
 
+:global(.ae-kit) .inlineTrigger.inlineTrigger {
+  height: var(--ae-effort-selector-trigger-height, var(--button-height));
+  padding-inline: var(--ae-effort-selector-trigger-padding-x, calc(var(--button-padding-x) / 1.5));
+  border-radius: var(
+    --ae-effort-selector-trigger-radius,
+    var(--button-radius, var(--mantine-radius-default))
+  );
+  font-size: var(--ae-effort-selector-trigger-font-size, var(--button-fz));
+  font-weight: var(--ae-effort-selector-trigger-font-weight, 500);
+  line-height: var(--ae-effort-selector-trigger-line-height, var(--ae-line-height-xs));
+}
+
+.inlineLabel {
+  display: var(--ae-effort-selector-trigger-text-display, flex);
+}
+
+.inlineChevron {
+  width: var(--ae-effort-selector-chevron-size, rem(12px));
+  height: var(--ae-effort-selector-chevron-size, rem(12px));
+}
+
 :global(.ae-look-modern) {
   --ae-effort-selector-control-width: fit-content;
   --ae-effort-selector-segment-flex: 0 0 auto;
   --ae-effort-selector-menu-width: max-content;
   --ae-effort-selector-description-line-height: var(--ae-line-height-xs);
+  --ae-effort-selector-trigger-height: var(--ae-control-height-sm);
+  --ae-effort-selector-trigger-padding-x: rem(6px);
+  --ae-effort-selector-trigger-radius: var(--ae-control-radius);
+  --ae-effort-selector-trigger-font-size: var(--ae-font-size-sm);
+  --ae-effort-selector-trigger-font-weight: 400;
+  --ae-effort-selector-trigger-line-height: var(--ae-line-height-sm);
+  --ae-effort-selector-chevron-size: rem(14px);
 }
