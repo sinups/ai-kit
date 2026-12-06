@@ -790,12 +790,12 @@
 :global(.ae-look-modern) {
   --ae-research-progress-radius: var(--ae-tool-radius);
   --ae-research-progress-bg: var(--ae-tool-bg);
-  --ae-research-progress-head-height: rem(42px);
-  --ae-research-progress-head-padding: rem(14px) rem(14px) 0 rem(16px);
+  --ae-research-progress-head-height: rem(44px);
+  --ae-research-progress-head-padding: rem(8px) rem(14px) rem(8px) rem(16px);
   --ae-research-progress-inline: rem(14px);
   --ae-research-progress-model-bg: var(--ae-chip-bg);
   --ae-research-progress-model-radius: var(--ae-control-radius);
-  --ae-research-progress-body-padding: rem(12px) rem(14px) rem(14px);
+  --ae-research-progress-body-padding: rem(6px) rem(14px) rem(14px);
   --ae-research-progress-column-gap: rem(36px);
   --ae-research-progress-source-height: rem(36px);
   --ae-research-progress-source-gap: rem(10px);

@@ -59,7 +59,7 @@
   height: var(--ae-notice-bar-action-height, rem(24px));
   padding: var(--ae-notice-bar-action-padding, 0 rem(8px));
   border-radius: var(--ae-notice-bar-action-radius, var(--mantine-radius-sm));
-  font-size: var(--ae-font-size-xs);
+  font-size: var(--ae-notice-bar-action-font-size, var(--ae-font-size-xs));
   font-weight: 500;
   color: var(--ae-fg);
   transition:
@@ -70,6 +70,16 @@
 
   @mixin hover {
     background-color: var(--ae-bg-secondary);
+  }
+
+  &:not([data-primary], [data-muted]) {
+    background-color: var(--ae-notice-bar-secondary-bg, transparent);
+    box-shadow: var(--ae-notice-bar-secondary-shadow, none);
+
+    @mixin hover {
+      background-color: var(--ae-notice-bar-secondary-hover-bg, var(--ae-bg-secondary));
+      box-shadow: var(--ae-notice-bar-secondary-hover-shadow, none);
+    }
   }
 
   &[data-primary] {
@@ -170,11 +180,16 @@
   --ae-notice-bar-action-height: var(--ae-control-height-sm);
   --ae-notice-bar-action-padding: 0 rem(10px);
   --ae-notice-bar-action-radius: var(--ae-control-radius);
-  --ae-notice-bar-primary-bg: var(--ae-control-surface-bg);
-  --ae-notice-bar-primary-hover-bg: var(--ae-control-surface-bg);
-  --ae-notice-bar-primary-color: var(--ae-fg);
-  --ae-notice-bar-primary-shadow: var(--ae-control-surface-shadow);
-  --ae-notice-bar-primary-hover-shadow: var(--ae-control-surface-shadow-hover);
+  --ae-notice-bar-action-font-size: var(--ae-font-size-sm);
+  --ae-notice-bar-primary-bg: var(--ae-primary);
+  --ae-notice-bar-primary-hover-bg: var(--ae-primary-hover);
+  --ae-notice-bar-primary-color: var(--ae-primary-contrast);
+  --ae-notice-bar-primary-shadow: none;
+  --ae-notice-bar-primary-hover-shadow: none;
+  --ae-notice-bar-secondary-bg: var(--ae-control-surface-bg);
+  --ae-notice-bar-secondary-hover-bg: var(--ae-control-surface-bg);
+  --ae-notice-bar-secondary-shadow: var(--ae-control-surface-shadow);
+  --ae-notice-bar-secondary-hover-shadow: var(--ae-control-surface-shadow-hover);
   --ae-notice-bar-close-size: var(--ae-control-height-sm);
   --ae-notice-bar-close-radius: var(--ae-control-radius);
   --ae-notice-bar-close-transition-property: background-color, color;

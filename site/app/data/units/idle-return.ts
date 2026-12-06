@@ -7,7 +7,7 @@ import type {
 
 const NOTICE_MOTION = [
   "The notice comes in once when it mounts, with the kit appear: 150ms and 2px up in the Default look, 380ms with a soft blur in Modern, on the kit curve",
-  "Buttons change their background over 150ms on hover; pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once",
+  "Buttons change their background over 150ms on hover (in the Modern look a raised button deepens its ring shadow instead); pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once",
   "With reduced motion the notice appears at once and buttons do not scale; colors still change",
 ];
 
@@ -64,7 +64,7 @@ export function Example({
           "**Focus.** The prompt does not hide itself. When you unmount it after a choice or a dismiss, move focus to the place the person works next, usually the composer, so it does not fall to the page body.\n\n" +
           "**Text.** `tokens` adds the size of the chat; without it, or when it is zero or not a number, the message leaves the size out. `awayMs` is shown by `formatAwayDuration(ms, units?)`: `45m`, `3h`, `2d`, rounded down, and under a minute (or a bad value) is `1m`; `labels.awayUnits` (`{ minutes, hours, days }`) replaces the suffixes, for example `{ hours: ' ч' }`.\n\n" +
           "**Labels.** `labels.title` (`{duration}` is replaced), `labels.message` (`{tokens}` is replaced), `labels.messageWithoutTokens`, `labels.continue`, `labels.newChat`, `labels.dontAskAgain`, `labels.close` for the close button and `labels.awayUnits` for the suffixes of the duration.\n\n" +
-          "**Looks.** In the Default look it is a tinted bar with the text on one line and a filled Continue. In the Modern look it is a card on the surface with a ring shadow: the title 13/20 and the message on its own line, 28px buttons, Continue raised on the surface rather than filled, and buttons that wrap under the text stay at the right edge.",
+          "**Looks.** In the Default look it is a tinted bar with the text on one line and a filled Continue. In the Modern look it is a card on the surface with a ring shadow: the title 13/20 and the message on its own line, 28px buttons in 13px text like the buttons of the agent cards – Continue (`kind: 'primary'`) filled with the ink, an ordinary button raised on the surface with a ring shadow, the quiet one (`kind: 'muted'`) as muted text – and buttons that wrap under the text stay at the right edge.",
       },
       {
         type: "example",
@@ -211,6 +211,11 @@ const SHARED_CHANGES =
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "NoticeBar",
+      description:
+        "Modern: notice buttons follow the agent cards and InvalidSettingsNotice – 13px text, the primary button (Continue, View usage) filled with the ink instead of raised, an ordinary button (New chat with this message, Set a limit, Try again) raised on the surface with a ring shadow, the muted one stays text. New tokens `--ae-notice-bar-action-font-size` and `--ae-notice-bar-secondary-bg`, `-secondary-hover-bg`, `-secondary-shadow`, `-secondary-hover-shadow`. Applies to IdleReturnPrompt, SpendThresholdNotice and ToolUnavailableNotice. Default unchanged",
+    },
     {
       name: "IdleReturnPrompt",
       description: `${SHARED_CHANGES}. New \`onDismiss\` adds a close button and \`labels.close\` names it; a promise returned from \`onContinue\`, \`onNewChat\` or \`onDontAskAgain\` keeps its button busy. \`tokens={0}\` or a value that is not a number leaves the size out of the message, and \`formatAwayDuration\` returns \`1m\` for a value that is not a number instead of \`NaNm\`. New \`labels.awayUnits\` translates the suffixes of the duration; a promise action pressed twice before the next render runs once`,

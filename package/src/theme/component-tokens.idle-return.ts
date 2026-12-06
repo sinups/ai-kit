@@ -77,6 +77,31 @@ export const IDLE_RETURN_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Corner radius of a notice bar button',
   },
+  'notice-bar-action-font-size': {
+    component: 'NoticeBar',
+    kind: 'length',
+    description: 'Text size of the notice bar buttons',
+  },
+  'notice-bar-secondary-bg': {
+    component: 'NoticeBar',
+    kind: 'color',
+    description: 'Fill of an ordinary notice bar button, such as New chat with this message',
+  },
+  'notice-bar-secondary-hover-bg': {
+    component: 'NoticeBar',
+    kind: 'color',
+    description: 'Fill of an ordinary notice bar button under the pointer',
+  },
+  'notice-bar-secondary-shadow': {
+    component: 'NoticeBar',
+    kind: 'shadow',
+    description: 'Shadow ring of an ordinary notice bar button',
+  },
+  'notice-bar-secondary-hover-shadow': {
+    component: 'NoticeBar',
+    kind: 'shadow',
+    description: 'Shadow ring of an ordinary notice bar button under the pointer',
+  },
   'notice-bar-primary-bg': {
     component: 'NoticeBar',
     kind: 'color',

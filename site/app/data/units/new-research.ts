@@ -186,6 +186,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ResearchProgress",
       description:
+        "Modern: the header is 44px high with the agent row centred, like the headers of RecommendationCard, DecisionInbox and AgentCommentThread (was 42px with no bottom padding); the columns start 6px below it. Default unchanged",
+    },
+    {
+      name: "ResearchProgress",
+      description:
         "Modern: the card takes the panel radius of the other agent cards (`--ae-tool-radius`, 10px instead of 14px), report sections the well radius (`--ae-field-radius`), source rows the row radius (`--ae-row-radius`), and the header and footer start at the 16px inset the other cards use. Default fix: the card was the only agent card painted on the page background (`--ae-bg`); it now uses the card surface `--ae-tool-bg` like RecommendationCard, DecisionInbox and the rest, which also recolours the ring around cite tiles and the wire ports to match",
     },
     {
