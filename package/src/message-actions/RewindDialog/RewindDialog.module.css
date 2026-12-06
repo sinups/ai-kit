@@ -20,10 +20,28 @@
 
   display: var(--ae-rewind-dialog-close-display, inline-flex);
 
+  border-radius: var(--ae-rewind-dialog-close-radius, var(--cb-radius));
   color: var(
     --ae-rewind-dialog-close-color,
     light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))
   );
+  transition: var(--ae-rewind-dialog-close-transition, none);
+
+  @media (hover: hover) {
+    &:where(:not(:disabled, [data-disabled])):hover {
+      background-color: var(
+        --ae-rewind-dialog-close-hover-bg,
+        light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6))
+      );
+      color: var(
+        --ae-rewind-dialog-close-hover-color,
+        var(
+          --ae-rewind-dialog-close-color,
+          light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))
+        )
+      );
+    }
+  }
 }
 
 .content .body {
@@ -35,11 +53,20 @@
 
 :global(.ae-look-modern) {
   --ae-rewind-dialog-header-min-height: 0;
-  --ae-rewind-dialog-header-padding: rem(16px) rem(14px) 0 rem(20px);
+  --ae-rewind-dialog-header-padding: rem(13px) rem(12px) 0 rem(20px);
   --ae-rewind-dialog-title-font-size: rem(15px);
   --ae-rewind-dialog-title-line-height: rem(22px);
-  --ae-rewind-dialog-close-icon-size: rem(16px);
-  --ae-rewind-dialog-close-color: var(--ae-fg-muted);
-  --ae-rewind-dialog-close-display: none;
-  --ae-rewind-dialog-body-padding: rem(4px) rem(20px) rem(16px);
+  --ae-rewind-dialog-close-icon-size: rem(15px);
+  --ae-rewind-dialog-close-radius: var(--ae-control-radius);
+  --ae-rewind-dialog-close-color: var(--ae-fg-subtle);
+  --ae-rewind-dialog-close-hover-bg: var(--ae-hover);
+  --ae-rewind-dialog-close-hover-color: var(--ae-fg);
+  --ae-rewind-dialog-close-transition: background-color 150ms ease, color 150ms ease;
+  --ae-rewind-dialog-body-padding: rem(1px) rem(20px) rem(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header .close {
+    transition: none;
+  }
 }

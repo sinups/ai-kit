@@ -360,6 +360,27 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the close button of the rewind dialog',
   },
+  'rewind-dialog-close-radius': {
+    component: 'RewindDialog',
+    kind: 'length',
+    description: 'Corner radius of the close button of the rewind dialog',
+  },
+  'rewind-dialog-close-hover-bg': {
+    component: 'RewindDialog',
+    kind: 'color',
+    description: 'Background of the close button of the rewind dialog under the pointer',
+  },
+  'rewind-dialog-close-hover-color': {
+    component: 'RewindDialog',
+    kind: 'color',
+    description: 'Color of the close button of the rewind dialog under the pointer',
+  },
+  'rewind-dialog-close-transition': {
+    component: 'RewindDialog',
+    kind: 'other',
+    description:
+      'Color and background transition of the close button of the rewind dialog, none by default',
+  },
   'rewind-dialog-close-display': {
     component: 'RewindDialog',
     kind: 'other',
