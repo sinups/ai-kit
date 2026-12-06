@@ -319,6 +319,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "EntityList",
+      description:
+        "New props: `scrollable` makes the list fill its flex parent and scroll its body under a fixed toolbar, and `classNames` (`toolbar`, `body`) styles those two parts; off by default, existing lists are unchanged",
+    },
+    {
       name: "EmptyState",
       description:
         "Modern look: a filled button in the actions of an empty state is drawn as a secondary button – default border, background and text, the raised control shadow and the quiet weight – in McpServerList, SkillCatalog, AgentList, HooksPanel, MemoryPanel and EntityList. New tokens `--ae-empty-action-border`, `--ae-empty-action-bg`, `--ae-empty-action-color`, `--ae-empty-action-hover-bg`, `--ae-empty-action-shadow`, `--ae-empty-action-shadow-hover` and `--ae-empty-action-font-weight`. Light, default and disabled buttons and the Default look are unchanged. New export `EntityListCreateButton`, the create button of a settings list",

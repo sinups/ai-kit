@@ -153,7 +153,7 @@ export function AgentInbox({
         type: "usage",
         title: "Usage",
         content:
-          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 300px per lane in Default and 220px in Modern (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout=\"rows\"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`. `renderIcon` replaces the kind icon of a task with your own (one sparkle for every agent, the logo of its tool); it takes the status color in front of the title in Modern and sits on the gray tile in Default; `null` shows no icon. In Modern a board lane header starts with a star mark and ends with a gray count (`--ae-task-list-lane-mark-display`).",
+          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 300px per lane in Default and 220px in Modern (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout=\"rows\"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`. `renderIcon` replaces the kind icon of a task with your own (one sparkle for every agent, the logo of its tool); it takes the status color in front of the title in Modern and sits on the gray tile in Default; `null` shows no icon. In Modern a board lane header starts with a star mark and ends with a gray count; a look turns the star on or off with the token `task-list-lane-mark-display` (`inline-block` or `none`, the CSS variable `--ae-task-list-lane-mark-display`).",
       },
       {
         type: "example",
@@ -330,7 +330,7 @@ export const guides: UnitGuides = {
       "A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers",
       "Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice",
       "Translate with `labels` (`BackgroundTaskLabels`) and `outputLabels` (`ShellOutputLabels`, the log labels that take a number); `BackgroundTasksDrawer` passes both through",
-      "`renderIcon` works as in `TaskList` and also draws the icon on the header of the opened task; when it returns `null` the list shows no icon and the detail keeps the kind tile",
+      "`renderIcon` works as in `TaskList` and also draws the icon on the header of the opened task; when it returns `null` the list shows no icon but the header of the detail still shows the kind tile, because the header is laid out around a tile; `false` and `''` work like `undefined` there",
     ],
   },
   TaskList: {
@@ -398,7 +398,12 @@ export const changelog: UnitChangelog = {
     {
       name: "TaskList",
       description:
-        "Board, Default (defect fix): lanes now need 300px before they sit side by side, so a 760px board shows two lanes and the third under them instead of three lanes that cut titles to a few letters (`Migrate us…`); Modern keeps 220px. Modern board: the star before a lane header is no longer read aloud, and a look switches it with `--ae-task-list-lane-mark-display` (`inline-block` or `none`) instead of `--ae-task-list-lane-mark`, whose quoted value no look could pass. `renderIcon` returning `null` shows no icon instead of an empty gray tile. Docs: the breadcrumb of the main example stays on one line at 360",
+        "Fix: `renderIcon` returning `false` or `''` keeps the kind icon on the tile again (TaskKindIcon, TaskDetail `icon`); the Modern lane star keeps showing in browsers without alt text for `content`. Docs: look token named `task-list-lane-mark-display`, smaller Default board preview",
+    },
+    {
+      name: "TaskList",
+      description:
+        "Board, Default (defect fix): lanes now need 300px before they sit side by side, so a 760px board shows two lanes and the third under them instead of three lanes that cut titles to a few letters (`Migrate us…`); Modern keeps 220px. Modern board: the star before a lane header is no longer read aloud, and a look switches it with the token `task-list-lane-mark-display` (`inline-block` or `none`; in a look config the name goes without the `--ae-` prefix: `tokens.variables['task-list-lane-mark-display']`) instead of `--ae-task-list-lane-mark`, whose quoted value no look could pass. `renderIcon` returning `null` shows no icon instead of an empty gray tile. Docs: the breadcrumb of the main example stays on one line at 360",
     },
     {
       name: "BackgroundTasksPanel",
@@ -451,11 +456,11 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "task-list": {
-    default: "clamp(520px, calc((640px - 100vw) * 100), 560px)",
+    default: "clamp(440px, calc((640px - 100vw) * 100), 560px)",
     modern: "clamp(736px, calc((640px - 100vw) * 100), 900px)",
   },
   "TaskList/board": {
-    default: "clamp(520px, calc((640px - 100vw) * 100), 560px)",
+    default: "clamp(440px, calc((640px - 100vw) * 100), 560px)",
     modern: "clamp(736px, calc((640px - 100vw) * 100), 900px)",
   },
   "TaskList/rows": "400px",

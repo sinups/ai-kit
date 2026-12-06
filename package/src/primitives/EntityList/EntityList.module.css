@@ -3,6 +3,25 @@
   min-width: 0;
 }
 
+.root[data-scrollable] {
+  flex: 1;
+  min-height: 0;
+
+  & > [data-part='toolbar'] {
+    flex-shrink: 0;
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
 .root .list {
   gap: var(--ae-entity-list-gap, var(--stack-gap));
 }

@@ -97,9 +97,15 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
         code: `const [rating, setRating] = useState<MessageFeedbackValue | null>("down");
 const [speaking, setSpeaking] = useState(false);
 const toggleSpeech = () => {
-  if (speaking) speechSynthesis.cancel();
-  else speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
-  setSpeaking(!speaking);
+  if (speaking) {
+    speechSynthesis.cancel();
+    setSpeaking(false);
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(answer);
+  utterance.onend = () => setSpeaking(false);
+  speechSynthesis.speak(utterance);
+  setSpeaking(true);
 };
 
 <Paper withBorder radius="lg" p="sm" data-message-actions-host>
@@ -314,6 +320,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "MessageActions",
+      description:
+        "Docs: the Read aloud snippet resets its button when speech ends on its own",
+    },
     {
       name: "MessageActions",
       description:

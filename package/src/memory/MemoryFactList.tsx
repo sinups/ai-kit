@@ -342,6 +342,8 @@ export function MemoryFactList({
       )}
       <EntityList<MemoryFact>
         className={classes.factsList}
+        classNames={{ toolbar: classes.factsToolbar, body: classes.factsBody }}
+        scrollable
         items={shown}
         getId={(fact) => fact.id}
         loading={loading}

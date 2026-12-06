@@ -132,7 +132,7 @@
     --agent-fleet-name-color: var(--ae-fg-muted);
   }
 
-  &[data-dimmed]:not([data-inactive]):focus-visible {
+  &[data-dimmed]:focus-visible {
     --agent-fleet-quiet: 1;
     --agent-fleet-name-color: var(--ae-fg);
   }
@@ -150,7 +150,7 @@
       box-shadow: var(--ae-agent-fleet-card-hover-shadow, var(--ae-card-shadow));
     }
 
-    &[data-dimmed]:not([data-inactive]):hover {
+    &[data-dimmed]:hover {
       --agent-fleet-quiet: 1;
       --agent-fleet-name-color: var(--ae-fg);
     }

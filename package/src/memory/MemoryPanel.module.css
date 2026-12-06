@@ -22,23 +22,15 @@
 }
 
 .factsList {
-  flex: 1;
-  min-height: 0;
   padding-block-start: var(--mantine-spacing-sm);
 }
 
-.factsList > [data-part='toolbar'] {
-  flex-shrink: 0;
+.factsToolbar {
   padding-inline: var(--mantine-spacing-sm);
 }
 
-.factsList > :not([data-part]) {
-  flex: 1;
-  min-height: 0;
+.factsBody {
   padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 .factText {

@@ -144,6 +144,10 @@ export interface EntityListProps<T> {
   ariaLabel?: string;
   /** Overrides of the default English labels */
   labels?: Partial<EntityListLabels>;
+  /** The list fills the height of its flex parent and scrolls under a fixed toolbar, `false` by default */
+  scrollable?: boolean;
+  /** Class names added to inner parts: `toolbar` (search, toolbar and filter), `body` (the scroll region of a `scrollable` list) */
+  classNames?: Partial<Record<'toolbar' | 'body', string>>;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -174,11 +178,14 @@ function EntityListInner<T>({
   toolbar,
   ariaLabel,
   labels: labelsProp,
+  scrollable = false,
+  classNames,
   className,
   style,
 }: EntityListProps<T>) {
   const labels = { ...DEFAULT_ENTITY_LIST_LABELS, ...labelsProp };
-  const controlsHidden = hideControlsWhenEmpty && !loading && !error && items.length === 0 && !searchProp?.value.trim();
+  const controlsHidden =
+    hideControlsWhenEmpty && !loading && !error && items.length === 0 && !searchProp?.value.trim();
   const search = controlsHidden ? undefined : searchProp;
   const filters = controlsHidden ? undefined : filtersProp;
   const baseId = useId();
@@ -327,7 +334,7 @@ function EntityListInner<T>({
 
   const header =
     search || toolbar || filterControl ? (
-      <Stack gap="xs" data-part="toolbar">
+      <Stack gap="xs" data-part="toolbar" className={classNames?.toolbar}>
         {(search || toolbar) && (
           <Group gap="xs" wrap="nowrap">
             {search && (
@@ -508,9 +515,21 @@ function EntityListInner<T>({
   }
 
   return (
-    <Stack ref={mergedRootRef} gap="sm" className={cx(classes.root, className)} style={style}>
+    <Stack
+      ref={mergedRootRef}
+      gap="sm"
+      className={cx(classes.root, className)}
+      style={style}
+      data-scrollable={scrollable || undefined}
+    >
       {header}
-      {body}
+      {scrollable ? (
+        <Box data-part="body" className={cx(classes.body, classNames?.body)}>
+          {body}
+        </Box>
+      ) : (
+        body
+      )}
       <VisuallyHidden role="status" data-part="announcer">
         {announcement}
       </VisuallyHidden>

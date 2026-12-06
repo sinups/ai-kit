@@ -119,6 +119,19 @@ export function Example() {
       },
       {
         type: "example",
+        title: "Pills with a dangerous mode selected",
+        previewId: "PermissionModeSelector/pills-danger",
+        code: `<PermissionModeSelector
+  variant="pills"
+  value="bypass"
+  onChange={setMode}
+  modes={["default", "acceptEdits", "bypass"]}
+  withLabel={false}
+  label="Autonomy"
+/>`,
+      },
+      {
+        type: "example",
         title: "Dangerous mode",
         previewId: "PermissionModeSelector/bypass",
         code: `<PermissionModeSelector value="bypass" onChange={setMode} />`,
@@ -246,7 +259,7 @@ export const guides: UnitGuides = {
       "The segmented control and the pills are one radio group labelled by `label` through `aria-labelledby`; with `withLabel={false}` the label stays in the page for screen readers only",
       "The select uses the label as its name, visible or hidden",
       "The description of the selected mode is an `aria-live=\"polite\"` region, so a change is announced, also when `withDescription={false}` hides it",
-      "A dangerous mode adds a warning `Alert` in words, not only a red control; in `pills` the selected pill turns light red with red text",
+      "A dangerous mode adds a red warning `Alert` in words under the control; in `pills` the selected pill also turns light red with red text, while `segmented` and `select` keep their usual neutral look",
       "In forced colors the selected pill keeps an outline from the system highlight color",
     ],
     keyboard: [
@@ -273,7 +286,7 @@ export const guides: UnitGuides = {
       "`variant=\"pills\"` is never picked by `auto`; use it with two or three short labels. Map your autonomy levels onto modes through `modes` and `labels.modes` (for example Always ask → `default`, If risky → `acceptEdits`, Full auto → `bypass`) and set `dangerous: false` on a mode when your card explains the risk itself",
       "For a dial without a visible field label pass `withLabel={false}` and a meaningful `label` (`Autonomy`): it still names the radio group",
       "`withDescription={false}` only hides the line: the description is still announced when the mode changes. When you rename a mode in `labels.modes`, also pass its `description` in your words, or a screen reader hears the built-in text of the mode (\"Skip all permission prompts…\" for a Full auto pill)",
-      "A `dangerous` mode keeps its color in every variant: a red segment in `segmented`, a light red raised pill with a red edge and red text in `pills`, plus the warning in words. `dangerous: false` turns off both",
+      "A selected `dangerous` mode always shows the red warning `Alert` under the control. Only `pills` also colors the control itself (a light red raised pill with a red edge and red text); in `segmented` and `select` the selected mode looks like any other. `dangerous: false` turns off both",
     ],
   },
   HookWizard: {
@@ -289,6 +302,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "PermissionModeSelector",
+      description:
+        "Docs: the notes no longer claim a red segment in `segmented` – only `pills` colors a dangerous mode, and the warning Alert always carries the danger; new example of pills with a dangerous mode selected",
+    },
     {
       name: "PermissionRulesPanel",
       description:
@@ -348,5 +366,6 @@ export const heights: UnitHeights = {
   "HooksPanel/narrow": "1160px",
   "PermissionModeSelector/bypass": "320px",
   "PermissionModeSelector/pills": "260px",
+  "PermissionModeSelector/pills-danger": "260px",
   "permission-mode-selector": "620px",
 };

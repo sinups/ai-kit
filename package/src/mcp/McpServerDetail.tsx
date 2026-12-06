@@ -196,7 +196,7 @@ export const DEFAULT_MCP_SERVER_DETAIL_LABELS: McpServerDetailLabels = {
   settingsRequired: 'Required',
   settingsInvalidUrl: 'Enter an address such as example.com',
   settingsSaveFailed: 'Could not save the settings',
-  settingsSecretStored: 'Saved. Paste a new one to replace it',
+  settingsSecretStored: 'Saved. Paste to replace',
   showSecret: 'Show',
   hideSecret: 'Hide',
   status: MCP_STATUS_LABELS,

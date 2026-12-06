@@ -68,7 +68,7 @@ export function Composer({
         </>
       }
       footer={
-        <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+        <Group justify="space-between" gap={0} wrap="nowrap" w="100%" miw={0}>
           <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
             <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
           </Button>
@@ -119,11 +119,17 @@ export function Composer({
     </>
   }
   footer={
-    <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+    <Group justify="space-between" gap={0} wrap="nowrap" w="100%" miw={0}>
       <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
         <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
       </Button>
-      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={<AppIcons />}>
+      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={
+        <Group gap={4} wrap="nowrap" aria-hidden visibleFrom="xs">
+          <IconBrandGmail size={14} />
+          <IconBrandSlack size={14} />
+          <IconBrandNotion size={14} />
+        </Group>
+      }>
         <Text span inherit truncate="end" miw={0}>Connect apps</Text>
       </Button>
     </Group>
@@ -386,7 +392,7 @@ export const guides: UnitGuides = {
       "The text grows from one to five rows and then scrolls; in the Modern look it starts at two rows and scrolls after four",
       "Modern sizes, like the affectUI chat composer: 15px text on 24px lines (`--ae-input-text-font-size`, `--ae-input-text-line-height`), 16px around the text, 32px attach and send buttons and 15px pickers in the toolbar; a folded `collapsible` line keeps 20px lines (`--ae-input-collapsed-line-height`). For a centered start screen 680px is the width of their composer",
       "On touch screens the toolbar stays one row: the attach and send buttons keep their size and answer in a 40 px area around them, pickers shrink and cut their labels before anything wraps",
-      "Below 36em in the Modern look the pickers in the toolbar show only their picture and the chevron – the model tile, the mode icon – and the name stays in the accessible label; a mode without an icon keeps its name",
+      "Below 36em, in both looks, the pickers in the toolbar show only their picture and the chevron – the model tile, the mode icon – and the name stays in the accessible label; a mode without an icon keeps its name",
       "The queue grows to four messages and then scrolls inside its tray",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -446,7 +452,7 @@ export const changelog: UnitChangelog = {
     {
       name: "InputBar",
       description:
-        "New `footer` prop: a tray under the field for the working folder or connected apps. In the Modern look the composer takes the density of a chat composer: 13/20 text that starts at two lines and scrolls after four, 14 px around the text and before the toolbar, 28 px attach and send buttons with 8 px corners (the folded line keeps a round button), an accent caret, a field that keeps its resting edge while focused, a round Stop, and queued messages on one tray with the field – a row per message with an icon, the text and a Next mark, four rows before the list scrolls. In both looks: the queue stops growing after four messages and scrolls; the focus ring of Send follows its shape; the focus outline set through `--ae-input-focus-outline` is drawn instead of being cut off; removing a queued message moves focus to the next one or back to the field; an empty Send is `aria-disabled`; `disabled` also turns off the attach button; the field gets `labels.message`, and completions point at the highlighted item through `aria-activedescendant`; queued messages are a list with a live count (`labels.queuedCount`); a closed info bar is out of the Tab order; on touch screens the toolbar stays one row and small buttons answer in a 40 px area instead of growing to 44 px; the empty Send is visible in dark; the info bar and the context row move on `--ae-ease` with their old durations, and with reduced motion nothing in the composer moves. The button of a folded line is named `Wait for uploads to finish` and is `aria-disabled` while files upload, like the full Send; every prop of the composer is described in the API table. Later, closer to the affectUI chat composer in the Modern look: 15px text and placeholder on 24px lines in a two-line area (48px) with 16px around it, an 18px gap before the toolbar, 32px attach and send buttons and 15px ModeSelector and ModelPicker triggers inside the toolbar; the folded `collapsible` line keeps its 20px line; new tokens `--ae-input-text-font-size` and `--ae-input-collapsed-line-height`; the main example is 680px wide in Modern. Default is unchanged",
+        "New `footer` prop: a tray under the field for the working folder or connected apps. In the Modern look the composer takes the density of a chat composer: 13/20 text that starts at two lines and scrolls after four, 14 px around the text and before the toolbar, 28 px attach and send buttons with 8 px corners (the folded line keeps a round button), an accent caret, a field that keeps its resting edge while focused, a round Stop, and queued messages on one tray with the field – a row per message with an icon, the text and a Next mark, four rows before the list scrolls. In both looks: the queue stops growing after four messages and scrolls; the focus ring of Send follows its shape; the focus outline set through `--ae-input-focus-outline` is drawn instead of being cut off; removing a queued message moves focus to the next one or back to the field; an empty Send is `aria-disabled`; `disabled` also turns off the attach button; the field gets `labels.message`, and completions point at the highlighted item through `aria-activedescendant`; queued messages are a list with a live count (`labels.queuedCount`); a closed info bar is out of the Tab order; on touch screens the toolbar stays one row and small buttons answer in a 40 px area instead of growing to 44 px; the empty Send is visible in dark; the info bar and the context row move on `--ae-ease` with their old durations, and with reduced motion nothing in the composer moves. The button of a folded line is named `Wait for uploads to finish` and is `aria-disabled` while files upload, like the full Send; every prop of the composer is described in the API table. Later, closer to the affectUI chat composer in the Modern look: 15px text and placeholder on 24px lines in a two-line area (48px) with 16px around it, an 18px gap before the toolbar, 32px attach and send buttons and 15px ModeSelector and ModelPicker triggers inside the toolbar; the folded `collapsible` line keeps its 20px line; new tokens `--ae-input-text-font-size` and `--ae-input-collapsed-line-height`; the main example is 680px wide in Modern. Default is unchanged, with one defect fix: on screens narrower than 36em a ModeSelector or ModelPicker trigger with an icon in the toolbar shows only its icon and chevron, as in Modern, because the mode name was cut to `Re…` at 360 px; the name stays in the accessible name of the button and in the open list, and wider screens are unchanged",
     },
     {
       name: "SendButton",

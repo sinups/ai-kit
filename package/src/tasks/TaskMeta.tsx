@@ -40,7 +40,7 @@ export const TaskKindIcon = memo(function TaskKindIcon({
   const KindIcon = KIND_ICONS[kind] ?? IconTerminal2;
   return (
     <ThemeIcon variant="light" color="gray" size={size} aria-hidden>
-      {icon ?? <KindIcon size={ICON_SIZE[size]} />}
+      {icon || <KindIcon size={ICON_SIZE[size]} />}
     </ThemeIcon>
   );
 });

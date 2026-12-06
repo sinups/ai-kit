@@ -44,6 +44,26 @@ describe('primitives/EntityList', () => {
     Element.prototype.scrollIntoView = jest.fn();
   });
 
+  it('wraps the body in a scroll region under the toolbar when scrollable', () => {
+    const { container } = renderList({
+      scrollable: true,
+      search: { value: '', onChange: () => {} },
+      classNames: { toolbar: 'hostToolbar', body: 'hostBody' },
+    });
+    const root = container.querySelector('[data-scrollable]')!;
+    const toolbar = root.querySelector(':scope > [data-part="toolbar"]');
+    const body = root.querySelector(':scope > [data-part="body"]');
+    expect(toolbar).toHaveClass('hostToolbar');
+    expect(body).toHaveClass('hostBody');
+    expect(body).toContainElement(screen.getByRole('listbox', { name: 'Servers' }));
+  });
+
+  it('keeps the body unwrapped by default', () => {
+    const { container } = renderList();
+    expect(container.querySelector('[data-scrollable]')).toBeNull();
+    expect(container.querySelector('[data-part="body"]')).toBeNull();
+  });
+
   it('renders options and marks the selected one', () => {
     renderList({ selectedId: 'files' });
     const options = screen.getAllByRole('option');
@@ -382,7 +402,12 @@ describe('primitives/EntityList', () => {
   });
 
   describe('hideControlsWhenEmpty', () => {
-    const controls = (items: Server[], query = '', hide = true, state: { loading?: boolean; error?: string } = {}) => {
+    const controls = (
+      items: Server[],
+      query = '',
+      hide = true,
+      state: { loading?: boolean; error?: string } = {}
+    ) => {
       const filters = {
         value: 'all',
         onChange: () => {},

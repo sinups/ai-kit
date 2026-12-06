@@ -549,6 +549,12 @@
   }
 }
 
+@media (max-width: 36em) {
+  .toolbar {
+    --ae-model-picker-trigger-text-display: none;
+  }
+}
+
 .sendWrap {
   display: flex;
   flex-shrink: 0;

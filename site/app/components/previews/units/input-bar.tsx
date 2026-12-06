@@ -122,7 +122,7 @@ function ComposerPreview() {
           </>
         }
         footer={
-          <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+          <Group justify="space-between" gap={0} wrap="nowrap" w="100%" miw={0}>
             <Button
               variant="subtle"
               color="gray"
@@ -142,7 +142,7 @@ function ComposerPreview() {
               c="inherit"
               fw={400}
               rightSection={
-                <Group gap={4} wrap="nowrap" aria-hidden>
+                <Group gap={4} wrap="nowrap" aria-hidden visibleFrom="xs">
                   <IconBrandGmail size={14} />
                   <IconBrandSlack size={14} />
                   <IconBrandNotion size={14} />

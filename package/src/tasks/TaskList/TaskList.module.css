@@ -47,6 +47,7 @@
   justify-content: var(--ae-task-list-lane-label-justify, flex-start);
 
   &::before {
+    content: '\2726';
     content: '\2726' / '';
     display: var(--ae-task-list-lane-mark-display, none);
     margin-inline-end: var(--ae-task-list-lane-edge-margin, 0);

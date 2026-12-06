@@ -741,6 +741,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "ToolCallCard",
+      description:
+        "Docs: the turn preview is 560px tall in Default and 600px in Modern instead of 680px, without an empty band",
+    },
+    {
       name: "ElicitationForm",
       description:
         "Modern look rebuilt on the affectUI approval card: one card on the card shadow without a border, no grey bars, a 56px header with the icon on a 32px tile and a 15px server name aligned with the body, 13px option labels, 14px padding around the fields and a 44px footer (52px on touch screens) with 28px buttons. In both looks a failed submit moves focus to the first invalid field instead of leaving it on Submit. In both looks the decision line is a `role=\"status\"` region and takes focus after Submit, Decline, Cancel or Open link, so focus no longer drops to the page; a field no longer validates again on the blur that the answer causes; the header icons are hidden from screen readers",
@@ -806,8 +811,8 @@ export const heights: UnitHeights = {
   "ToolRenderer/built-in": "580px",
   "ToolRenderer/timing": "200px",
   "BashTool/long": "280px",
-  "tool-call-card": "680px",
-  "ToolCallCard/turn": "680px",
+  "tool-call-card": { default: "560px", modern: "600px" },
+  "ToolCallCard/turn": { default: "560px", modern: "600px" },
   "ToolCallCard/live": "490px",
   "SearchTool/grep": "240px",
 };

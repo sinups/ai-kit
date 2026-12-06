@@ -232,6 +232,11 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentFleet",
       description:
+        "Fix: a dimmed card that is also inactive returns to the full name color on hover and focus again, as before the last round",
+    },
+    {
+      name: "AgentFleet",
+      description:
         "Modern: the cards that are not open no longer fade as a whole to half, which dropped their text below 4.5:1. Their tile, status sign and ring fade to 60% and the name and cost turn `--ae-fg-muted`, the same dim as an inactive node of `AgentTree`; a queued or cancelled lead keeps 60% instead of 25% while another is open. Token `--ae-agent-fleet-dim-card-opacity` is removed. Both looks: hover and focus no longer give a queued or cancelled lead the full-strength name of a running one (defect fix). Docs: the main example in Default no longer leaves an empty band above the fleet at 360",
     },
     {

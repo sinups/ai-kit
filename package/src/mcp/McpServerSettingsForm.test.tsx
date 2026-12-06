@@ -141,7 +141,7 @@ describe('mcp/McpServerDetail settings', () => {
     render(<Host onSave={onSave} sections={stored} initial={{ apiKey: '', sync: false }} />);
     expect(screen.getByLabelText(/API key/, { selector: 'input' })).toHaveAttribute(
       'placeholder',
-      'Saved. Paste a new one to replace it'
+      'Saved. Paste to replace'
     );
     await userEvent.click(screen.getByRole('switch', { name: 'Sync orders' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));

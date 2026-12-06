@@ -249,6 +249,24 @@ function AutonomyDialPreview() {
   );
 }
 
+function DangerPillsPreview() {
+  const [mode, setMode] = useState<PermissionMode>("bypass");
+  return (
+    <div className="flex w-full justify-center">
+      <Paper variant="card" p="md" w={440} maw="100%">
+        <PermissionModeSelector
+          variant="pills"
+          value={mode}
+          onChange={setMode}
+          modes={["default", "acceptEdits", "bypass"]}
+          label="Autonomy"
+          withLabel={false}
+        />
+      </Paper>
+    </div>
+  );
+}
+
 function ModeSelectorPreview({ initial }: { initial: PermissionMode }) {
   const [mode, setMode] = useState<PermissionMode>(initial);
   return (
@@ -270,6 +288,8 @@ export function renderFamPermissionsPreview(previewId: string): ReactNode | unde
       return <AgentAutonomyPreview />;
     case "PermissionModeSelector/pills":
       return <AutonomyDialPreview />;
+    case "PermissionModeSelector/pills-danger":
+      return <DangerPillsPreview />;
     case "PermissionModeSelector/bypass":
       return <ModeSelectorPreview initial="bypass" />;
     default:

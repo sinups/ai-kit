@@ -387,6 +387,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "MemoryPanel",
+      description:
+        "Refactor: the facts list scrolls under its pinned search through the new EntityList `scrollable` and `classNames` instead of styling EntityList's inner markup; looks the same in both looks",
+    },
+    {
       name: 'CommandsHelp',
       description:
         'Modern look on the affectUI command menu: uppercase group labels, commands as plain monospace text, 12px descriptions, the shortcut in its own column and hidden on touch screens, tab counts without brackets. Clearing the search now returns focus to the search field',
