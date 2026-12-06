@@ -12842,22 +12842,22 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
   "agent-list-meta-column-display": {
     component: "AgentList",
     kind: "other",
-    description: "Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line"
+    description: "Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line; `inline` by default and `none` on lists up to 24rem wide"
   },
   "agent-list-meta-inline-display": {
     component: "AgentList",
     kind: "other",
-    description: "Display of the model name at the start of the second line of an agent row, before a `\xB7` and the description; `none` by default"
+    description: "Display of the model name at the start of the second line of an agent row, before a `\xB7` and the description; `none` by default and `inline-block` on lists up to 24rem wide"
   },
   "agent-list-meta-inline-max-width": {
     component: "AgentList",
     kind: "length",
-    description: "Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists"
+    description: "Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and `50%` on lists up to 24rem wide"
   },
   "agent-list-model-line-display": {
     component: "AgentList",
     kind: "other",
-    description: "Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column"
+    description: "Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column, and `block` on lists up to 24rem wide"
   },
   "agent-list-second-line-display": {
     component: "AgentList",
@@ -16863,7 +16863,7 @@ var FILE_ATTACHMENT_COMPONENT_TOKENS = {
   "file-attachment-action-hit-shift": {
     component: "FileAttachment",
     kind: "other",
-    description: "Shift of the 40px touch area of the remove button from its centre, as two translate values; the default moves it up and out of the chip so it does not cover the retry button"
+    description: "Shift of the 40px touch area of the remove button from its centre, as two translate values; the default moves it up and keeps its right edge on the button, so it neither covers the retry button nor widens the scrollable area of the container"
   }
 };
 

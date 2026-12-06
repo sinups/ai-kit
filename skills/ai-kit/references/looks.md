@@ -2832,10 +2832,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-detail-rule-display` | other | AgentDetail | no |  | Display of the hairlines between the detail sections (header, when to use, configuration, system prompt), `none` hides them |
 | `agent-detail-title-font-size` | length | AgentDetail | no |  | Font size of the agent name in the detail header |
 | `agent-detail-title-line-height` | length | AgentDetail | no |  | Line height of the agent name in the detail header |
-| `agent-list-meta-column-display` | other | AgentList | no |  | Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line |
-| `agent-list-meta-inline-display` | other | AgentList | no |  | Display of the model name at the start of the second line of an agent row, before a `·` and the description; `none` by default |
-| `agent-list-meta-inline-max-width` | length | AgentList | no |  | Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists |
-| `agent-list-model-line-display` | other | AgentList | no |  | Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column |
+| `agent-list-meta-column-display` | other | AgentList | no |  | Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line; `inline` by default and `none` on lists up to 24rem wide |
+| `agent-list-meta-inline-display` | other | AgentList | no |  | Display of the model name at the start of the second line of an agent row, before a `·` and the description; `none` by default and `inline-block` on lists up to 24rem wide |
+| `agent-list-meta-inline-max-width` | length | AgentList | no |  | Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and `50%` on lists up to 24rem wide |
+| `agent-list-model-line-display` | other | AgentList | no |  | Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column, and `block` on lists up to 24rem wide |
 | `agent-list-second-line-display` | other | AgentList | no |  | Display of the second line of an agent row, `block` lets it end with an ellipsis on one line |
 | `agent-list-second-line-white-space` | other | AgentList | no |  | White space of the second line of an agent row, `nowrap` keeps the row at two lines |
 | `skill-card-bg` | color | SkillCatalog | no |  | Background of a skill card in the grid variant |
@@ -3622,7 +3622,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `file-attachment-icon-box-shadow` | shadow | FileAttachment | no |  | Ring and shadow of the plate behind the file type icon |
 | `file-attachment-icon-size` | length | FileAttachment | no |  | Size of the file type icon in a chip |
 | `file-attachment-done-duration` | duration | FileAttachment | no |  | How long the check mark takes to pop in after an upload finishes, 0s shows it at once |
-| `file-attachment-action-hit-shift` | other | FileAttachment | no |  | Shift of the 40px touch area of the remove button from its centre, as two translate values; the default moves it up and out of the chip so it does not cover the retry button |
+| `file-attachment-action-hit-shift` | other | FileAttachment | no |  | Shift of the 40px touch area of the remove button from its centre, as two translate values; the default moves it up and keeps its right edge on the button, so it neither covers the retry button nor widens the scrollable area of the container |
 | `confirm-dialog-align` | other | ConfirmDialog | no |  | Vertical place of the confirm dialog in the window: `flex-start` near the top, `center`, or `flex-end` as a bottom sheet |
 | `confirm-dialog-inset-block` | length | ConfirmDialog | no |  | Space kept above and below the confirm dialog inside the window |
 | `confirm-dialog-inset-inline` | length | ConfirmDialog | no |  | Space kept left and right of the confirm dialog inside the window |
