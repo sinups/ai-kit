@@ -780,6 +780,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-message-route-display` | other | AgentMessage | no |  | Box of the sender and the recipient: flex keeps them together, contents hands them to the header grid |
 | `agent-message-to-display` | other | AgentMessage | no |  | Box of the arrow and the recipient: contents keeps them in the row after the sender, inline-flex makes a chip of them |
 | `agent-message-to-padding` | length | AgentMessage | no |  | Padding inside the recipient chip |
+| `agent-message-quoted-padding` | length | AgentMessage | no |  | Padding inside the recipient chip when it also quotes the message being answered (`quote`) |
+| `agent-message-quote-color` | color | AgentMessage | no |  | Text color of the quoted message under the recipient (`quote`) |
 | `agent-message-to-radius` | length | AgentMessage | no |  | Corner radius of the recipient chip |
 | `agent-message-to-bg` | color | AgentMessage | no |  | Background of the recipient chip |
 | `agent-message-name-padding` | length | AgentMessage | no |  | Padding at the sides of the name of the sender and of the recipient |
@@ -902,6 +904,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-approval-outcome-display` | other | ToolApprovalCard | no |  | Display of the one-line outcome shown after the answer; none keeps the whole card instead |
 | `tool-approval-decided-rows` | other | ToolApprovalCard | no |  | Height of the request after the answer, as a grid track: 1fr keeps it open, 0fr folds it away |
 | `tool-approval-decided-visibility` | other | ToolApprovalCard | no |  | Visibility of the request after the answer; hidden takes the folded request out of the tab order |
+| `tool-approval-title-color` | color | ToolApprovalCard | no |  | Text color of a heading passed in `title`, in place of the sentence |
+| `tool-approval-title-font-weight` | number | ToolApprovalCard | no |  | Font weight of a heading passed in `title` |
+| `tool-approval-subtitle-font-size` | length | ToolApprovalCard | no |  | Font size of the muted line under the heading (`subtitle`) |
+| `tool-approval-subtitle-line-height` | length | ToolApprovalCard | no |  | Line height of the muted line under the heading (`subtitle`) |
 | `question-tool-radius` | length | QuestionTool | no |  | Corner radius of the question card |
 | `question-tool-shadow` | shadow | QuestionTool | no |  | Shadow that lifts the question card off the page |
 | `question-tool-body-bg` | color | QuestionTool | no |  | Background of the steps, the review and the answers under the header of the question card |
@@ -976,6 +982,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `question-nav-icon-size` | length | QuestionPrompt | no |  | Size of the arrows in the previous and next buttons of the header |
 | `question-nav-icon-rotate` | other | QuestionPrompt | no |  | Turn of the arrows in the header pager: none for up and down, -90deg for left and right |
 | `question-state-transition` | other | QuestionPrompt | no |  | Color transition of option rows, keys and pager buttons on hover and selection |
+| `question-tile-min-width` | length | QuestionPrompt | no |  | Narrowest width of a picture tile before the grid of the tiles layout drops a column |
+| `question-tiles-gap` | length | QuestionPrompt | no |  | Space between the picture tiles of the tiles layout |
+| `question-tile-padding` | length | QuestionPrompt | no |  | Padding of a picture tile around its picture and its label |
+| `question-tile-hover-border-color` | color | QuestionPrompt | no |  | Border of the picture of a tile under the pointer |
+| `question-tile-aspect-ratio` | other | QuestionPrompt | no |  | Aspect ratio of the picture of a tile, 3 / 2 by default |
+| `question-tile-media-radius` | length | QuestionPrompt | no |  | Corner radius of the picture of a tile |
+| `question-tile-media-bg` | color | QuestionPrompt | no |  | Background behind the picture of a tile, seen around a picture that does not fill it |
 | `todo-tool-gap` | length | TodoTool | no |  | Space between the rows of the to-do list, and between the list, its header and the Show all row |
 | `todo-tool-padding` | length | TodoTool | no |  | Padding between the edge of the to-do list and its content |
 | `todo-tool-border-width` | length | TodoTool | no |  | Width of the outline around the to-do list |
@@ -1192,6 +1205,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `thinking-tool-line-bottom` | length | ThinkingTool | no |  | Offset from the bottom of a step to the end of the timeline, negative to reach the next dot |
 | `thinking-tool-line-color` | color | ThinkingTool | no |  | Color of the timeline between reasoning steps |
 | `thinking-tool-finished-display` | other | ThinkingTool | no |  | Display of the finished line with a check under the last step, none hides it |
+| `thinking-tool-source-mark-size` | length | ThinkingTool | no |  | Size of the search icon in front of the Searched step |
+| `thinking-tool-source-height` | length | ThinkingTool | no |  | Height of a source chip of the Searched step on a mouse screen |
+| `thinking-tool-source-bg` | color | ThinkingTool | no |  | Background of a source chip of the Searched step |
+| `thinking-tool-source-gap` | length | ThinkingTool | no |  | Space between the source chips of the Searched step |
 | `model-picker-trigger-height` | length | ModelPicker | no |  | Height of the toolbar button of the model and mode pickers and of the model badge |
 | `model-picker-trigger-gap` | length | ModelPicker | no |  | Space between the tile, the name and the chevron of the model button |
 | `model-picker-trigger-padding` | length | ModelPicker | no |  | Padding inside the toolbar button of the model and mode pickers |

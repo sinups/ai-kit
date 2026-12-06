@@ -102,7 +102,9 @@ The form for one question the agent asks the user. `kind` is `single` (lettered 
 - Tab: Moves through the options, the text fields and the Skip and Send buttons
 - Enter / Space: Picks or toggles the focused option, or presses the focused button
 - A / B / C: With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer. Only the first 26 options get a letter; later ones are numbered and have no shortcut
+- 1 / 2 / 3: With focus on a numbered option (`layout: 'tiles'` or `optionKeys: 'numbers'`): picks the option with that number; with `submitOnSelect` the answer is sent at once. Only the first 9 options get a number key
 - ↑ / ↓: Move focus between the lettered options and the custom answer
+- ← / →: In the tiles layout: move focus between the tiles and the custom answer
 - Home / End: Move focus to the first or the last lettered option
 - Enter: In the custom answer: sends the answer when it is valid
 - mod / Enter: In the free-text answer and in the notes field: sends the answer; Enter alone adds a line

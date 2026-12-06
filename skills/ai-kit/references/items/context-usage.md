@@ -44,12 +44,18 @@ const initial: ContextBreakdownGroup[] = [
   { id: "conversation", label: "Conversation", tokens: 108_600 },
 ];
 
-export function Composer({ onSend, onStop }: { onSend: (text: string) => void; onStop: () => void }) {
+export function Composer({
+  onSend,
+  onStop,
+}: {
+  onSend: (text: string) => void;
+  onStop: () => void;
+}) {
   const [groups, setGroups] = useState(initial);
   return (
     <InputBar
       status="ready"
-      onSend={onSend}
+      onSend={(message) => onSend(message.content)}
       onStop={onStop}
       rightActions={
         <ContextUsage
@@ -227,4 +233,6 @@ const [used, setUsed] = useState(176_000);
 - Do not render a second compact button next to the ring; the details already have one
 - Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`
 - Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them
+- In controlled mode the host may close the details itself (`opened={false}` after an action) or decline an open: the next click on the ring asks to open again with `onOpenChange(true)`, and only a click opens them with a focus trap
+- `InputBar` `onSend` receives `{ role: "user", content }`, not a string: pass `(message) => onSend(message.content)` when your handler takes text
 - Pass `formatTokens` once to change how counts read (for example `175.6K`); it reaches the breakdown too, so do not format numbers inside `labels`

@@ -32,7 +32,7 @@ export function Answer({ text, streaming }: { text: string; streaming: boolean }
 
 ### Notes
 
-Renders the text of an answer: headings, paragraphs, ordered, unordered and task lists, tables, quotes, links, inline code and fenced code. Raw HTML in the text is not rendered. Fenced code is drawn by `CodeBlock` with a copy button; `controls={{ code: false }}` hides the button and `wrapLines` wraps long lines instead of scrolling them. Code is highlighted only when you pass `highlighter`, the same function `CodeBlock` takes. A GitHub alert such as `> [!TIP]` renders as a quote with a bold title. `textContrast="high"` gives body text the full text color in the Default look, where it is softened to 80%; the Modern look already uses the full color.
+Renders the text of an answer: headings, paragraphs, ordered, unordered and task lists, tables, quotes, links, inline code and fenced code. Raw HTML in the text is not rendered. Fenced code is drawn by `CodeBlock` with a copy button; `controls={{ code: false }}` hides the button and `wrapLines` wraps long lines instead of scrolling them. Code is highlighted only when you pass `highlighter`, the same function `CodeBlock` takes. A GitHub alert such as `> [!TIP]` renders as a quote with a bold title. `textContrast="high"` gives body text the full text color in the Default look, where it is softened to 80%; the Modern look already uses the full color. The main example shows the answer inside a chat turn – the question, the agent name, a steering divider and a failure under the answer; in a product `MessageList` draws that turn around `Markdown`, so the answer itself stays plain text blocks.
 
 ### Streaming
 

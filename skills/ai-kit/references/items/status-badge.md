@@ -24,14 +24,32 @@ StatusBadge shows one status vocabulary for servers, agents, tasks and tools: id
 ### Usage
 
 ```tsx
+import { Badge, Box, Group, Text } from "@mantine/core";
+import { IconClock } from "@tabler/icons-react";
 import { StatusBadge } from "@sinups/ai-kit";
 
-export function Example() {
+export function RunRow() {
+  return (
+    <Group justify="space-between" wrap="nowrap" gap="sm">
+      <Box miw={0} flex={1}>
+        <Text size="sm" fw={500} truncate>Sync invoices to billing</Text>
+        <Text size="xs" c="dimmed" truncate>Started 2 min ago</Text>
+      </Box>
+      <Box maw="45%" flex="none">
+        <StatusBadge status="running" size="xs" />
+      </Box>
+    </Group>
+  );
+}
+
+export function Examples() {
   return (
     <>
-      <StatusBadge status="success" label="Connected" />
+      <StatusBadge status="success" label="Done" />
+      <StatusBadge status="needs-auth" label="Needs you" />
+      <StatusBadge status="pending" label="Scheduled" icon={<IconClock />} />
       <StatusBadge status="running" variant="dot" label="Connecting" />
-      <StatusBadge status="needs-auth" />
+      <Badge size="xs" circle>6</Badge>
     </>
   );
 }
@@ -39,7 +57,7 @@ export function Example() {
 
 ### Notes
 
-Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws a dot with a halo for `running`, a still dot for `pending`, `warning` and `needs-auth`, only the word for `success` and `error`, and keeps the icon for `idle` and `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and, when the label is cut with an ellipsis, puts it into `title` on hover so it can still be read; a `title` you pass always wins.
+Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws a dot with a halo for `running`, a still dot for `pending`, `warning` and `needs-auth`, only the word for `success` and `error`, and keeps the icon for `idle` and `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. `icon` draws your own sign in both looks in place of the loader, the dot and the halo – a clock for `Scheduled` (with `pending`) or a pause for `Paused` (with `disabled`); the badge sizes the svg. In a list row use `size="xs"`: 18px high with 11px text in the Modern look, the size of a row badge; `sm`, the default, is 20px with 12px text for headers. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and, when the label is cut with an ellipsis, puts it into `title` on hover so it can still be read; a `title` you pass always wins. A count (`99+`) or a kind (`Beta`) next to it is a Mantine `Badge`, not a status.
 
 ### Examples
 
@@ -67,9 +85,11 @@ export function Example() {
     <Text size="xs" c="dimmed" truncate>Started 2 min ago</Text>
   </Box>
   <Box maw="45%" flex="none">
-    <StatusBadge status="running" label="Running" />
+    <StatusBadge status="running" label="Running" size="xs" />
   </Box>
 </Group>
+<StatusBadge status="pending" label="Scheduled" icon={<IconClock />} size="xs" />
+<StatusBadge status="disabled" label="Paused" icon={<IconPlayerPause />} size="xs" />
 ```
 
 #### Dense rows with the dot variant
@@ -108,6 +128,7 @@ export function Example() {
 | withIcon | `boolean` | `true` | Shows the sign of the status: an icon, a dot or a loader for `pending` and `running`, `true` by default |
 | signShape | `'dot' \| 'icon'` | `'dot'` | Sign of the `dot` variant: `dot` a colored dot, `icon` the status icon in the same color; `pending` and `running` keep their loader, `dot` by default |
 | staticSign | `boolean` | `false` | Draws a still dot instead of the loader for `pending` and `running`, `false` by default |
+| icon | `React.ReactNode` |  | Icon drawn in place of the sign in both looks, for example a clock for a scheduled run or a pause for a paused one; it replaces the loader, the dot and the halo and is sized to the badge |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 | ref | `React.Ref<HTMLDivElement>` |  | Ref of the root element |
@@ -128,18 +149,21 @@ export function Example() {
 - With `prefers-reduced-motion` the halo is removed and the loader stops; the dot and the word stay
 - A change of status switches at once, without a transition
 - Keep one live badge per row and do not put a spinner next to it
+- An `icon` never moves: it replaces the loader and the halo
 - `withIcon={false}` removes the sign and with it the movement
 
 ### Responsive behavior
 
 - Both variants cut a long label with an ellipsis when the parent limits their width; give the badge a wrapper with `max-width` and the name next to it `min-width: 0`
-- The height of the badge comes from the theme: 20px in the default look and 18px in Modern, at any `size`; `size` changes the icon of the badge and the text and dot of the `dot` variant
+- The height of the badge comes from the theme: 20px in the default look at any `size`; in Modern `sm` is 20px with 12px text and `xs` is 18px with 11px text and a 4px radius. `size` also changes the icon of the badge and the text and dot of the `dot` variant
 - Digits are tabular, so a label with a count does not change width when the count does
 - Colors follow the tokens of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Map your own states to the shared `status` values instead of passing colors
+- A state outside the vocabulary keeps the nearest status for its color and gets its own sign through `icon`: `status="pending" label="Scheduled" icon={<IconClock />}`, `status="disabled" label="Paused" icon={<IconPlayerPause />}`; the icon is decorative, the label carries the meaning
+- At the end of a list row pass `size="xs"`; keep `sm` for headers
 - Use `label` to translate or rename a status; the color and the sign stay
 - In the `dot` variant `signShape="icon"` draws the status icon (a triangle for `warning`) in place of the dot, in both looks; `pending` and `running` keep their loader
 - `staticSign` draws a still dot instead of the loader for `pending` and `running`; use it when something else next to the badge already moves, such as a sweeping progress bar

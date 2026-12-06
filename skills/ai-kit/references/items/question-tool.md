@@ -11,6 +11,7 @@ QuestionTool lets the agent ask a clarifying question with suggested answer chip
 - The agent asks the person one or more questions with options, free text or both, inside the transcript
 - Several questions in a row with a review step before the answers are sent (`input.review`)
 - A choice where the agent has a suggestion: mark that option with `recommended` and say why in its `description`
+- A visual decision (layouts, empty states, styles): `layout: 'tiles'` with a picture per option, `needsAttention` and `context` so it reads as waiting on the person
 
 ### When not to use
 
@@ -53,9 +54,42 @@ export function Example() {
 
 ### Notes
 
-Renders the questions of an "ask the user" tool call and folds into the list of answers once every question is answered. The card moves through the questions by itself; pass `input.questionIndex` with `onPreviousQuestion` and `onNextQuestion` only when the host must own the position. Fields of `part.input`: `questions`, `onSubmitAnswer(answer)` for each question, `review` with `onSubmitAnswers(answers)` for a step that lists the answers before they are sent, `showProgress` for numbered steps, `allowSkip`, `submitLabel`, `nextLabel`, `skipLabel`, `reviewTitle`, `reviewSubmitLabel`, `reviewEditLabel`, `stepsLabel`. Fields of one question: `kind` (`single`, `multi` or `text`), `title`, `description`, `options`, `control` (`button` for lettered rows, `checkbox` for boxes), `allowCustom` with `customLabel` and `customPlaceholder`, `minSelections`, `maxSelections`, `placeholder`, `allowNotes` with `notesPlaceholder`. Fields of one option: `id`, `label`, `description`, `recommended`, `preview` (`{ kind: "markdown" | "code", content, language? }`). An answer is `{ kind, selectedIds?, text?, notes? }`; a skipped question is `{ kind: "skip" }`. For a reloaded transcript put the answers into `part.output.answers`, keyed by the 1-based question number, or one answer into `part.output.answer`. Every string comes from `labels`.
+Renders the questions of an "ask the user" tool call and folds into the list of answers once every question is answered. The card moves through the questions by itself; pass `input.questionIndex` with `onPreviousQuestion` and `onNextQuestion` only when the host must own the position. Fields of `part.input`: `questions`, `onSubmitAnswer(answer)` for each question, `review` with `onSubmitAnswers(answers)` for a step that lists the answers before they are sent, `showProgress` for numbered steps, `allowSkip`, `submitLabel`, `nextLabel`, `skipLabel`, `reviewTitle`, `reviewSubmitLabel`, `reviewEditLabel`, `stepsLabel`. Fields of one question: `kind` (`single`, `multi` or `text`), `title`, `description`, `options`, `control` (`button` for lettered rows, `checkbox` for boxes), `allowCustom` with `customLabel` and `customPlaceholder`, `minSelections`, `maxSelections`, `placeholder`, `allowNotes` with `notesPlaceholder`. Fields of one option: `id`, `label`, `description`, `recommended`, `preview` (`{ kind: "markdown" | "code", content, language? }`). An answer is `{ kind, selectedIds?, text?, notes? }`; a skipped question is `{ kind: "skip" }`. Props of the card besides `part`: `needsAttention` swaps the `Question` caption for an amber `Needs you` badge, `context` adds quiet text after it (the project or screen the question is about), `onLater` adds a `Later` button; all three show only while the question is open. Question fields for a picture choice: `layout: "tiles"` draws the options as picture tiles in a grid (`image` with `imageAlt`, or `media` as any React node), numbered 1–9; `optionKeys` (`letters` or `numbers`) overrides the keys; `submitOnSelect` sends a `single` answer as soon as a tile or row is picked. For a reloaded transcript put the answers into `part.output.answers`, keyed by the 1-based question number, or one answer into `part.output.answer`. Every string comes from `labels`.
 
 ### Examples
+
+#### Picture choice that needs you, in the chat
+
+```tsx
+<QuestionTool
+  needsAttention
+  context="Client dashboard"
+  onLater={() => setLater(true)}
+  part={{
+    type: "tool-Question",
+    toolCallId: "question-0",
+    input: {
+      questions: [
+        {
+          kind: "single",
+          title: "Which empty state for the dashboard?",
+          layout: "tiles",
+          submitOnSelect: true,
+          allowCustom: true,
+          customPlaceholder: "Something else…",
+          options: [
+            { id: "illustration", label: "Illustration", image: "/empty/illustration.png" },
+            { id: "checklist", label: "Setup checklist", image: "/empty/checklist.png", recommended: true },
+            { id: "sample", label: "Sample data", image: "/empty/sample.png" },
+          ],
+        },
+        { kind: "single", title: "Where should the empty state link to?", options: [{ id: "docs", label: "Getting started guide" }, { id: "import", label: "Import data" }] },
+      ],
+      onSubmitAnswer: (answer) => sendToolResult(answer),
+    },
+  }}
+/>
+```
 
 #### One choice, with a recommended option and a custom answer
 
@@ -268,6 +302,9 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 | --- | --- | --- | --- |
 | part (required) | `QuestionToolPart` |  | The question tool part, for example `tool-Question`: `input.questions` to ask and, once answered, `output.answer` or `output.answers` |
 | chatStatus | `string` |  | Accepted for symmetry with the other tool cards; it changes nothing |
+| context | `React.ReactNode` |  | Quiet text in the header after the caption that names what the question is about, for example the project |
+| needsAttention | `boolean` |  | Shows the amber `Needs you` badge in the header instead of the `Question` caption while the question is open |
+| onLater | `() => void` |  | Shows a `Later` button in the header while the question is open; the host hides or snoozes the card |
 | labels | `Partial<QuestionToolLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -277,7 +314,9 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 - Tab: Moves through the options, the text fields and the Skip and Send buttons
 - Enter / Space: Picks or toggles the focused option, or presses the focused button
 - A / B / C: With focus on a lettered option: picks the option with that letter and moves focus to it; the letter after the last option moves focus to the custom answer. Only the first 26 options get a letter; later ones are numbered and have no shortcut
+- 1 / 2 / 3: With focus on a numbered option (`layout: 'tiles'` or `optionKeys: 'numbers'`): picks the option with that number; with `submitOnSelect` the answer is sent at once. Only the first 9 options get a number key
 - ↑ / ↓: Move focus between the lettered options and the custom answer
+- ← / →: In the tiles layout: move focus between the tiles and the custom answer
 - Home / End: Move focus to the first or the last lettered option
 - Enter: In the custom answer: sends the answer when it is valid
 - mod / Enter: In the free-text answer and in the notes field: sends the answer; Enter alone adds a line
@@ -290,6 +329,8 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 - The folded card is a group named `labels.summary` that lists each question with its answer
 - The custom answer is named by `customLabel` or `labels.customAnswer`, the free-text answer by the question, the notes field by its placeholder
 - The free-text fields show a focus ring in the color of `--ae-focus`; in the Modern look the row with the custom answer draws it
+- Tiles are buttons named by their label with `aria-pressed` and `aria-keyshortcuts` (`1`–`9`); an `image` has an empty `alt` unless `imageAlt` is given, because the label already names the option
+- `Needs you` and the context are plain text in the header; `Later` is a button named by `labels.header.later`
 - Step buttons have `aria-label` (`Question 2, answered`) and `aria-current="step"`; the primary button stays disabled until the answer is valid
 - On a touch screen the options, the fields and the buttons are at least 40px high and the header arrows have a 40px hit area
 - In forced colors the chosen key uses `Highlight` and the custom answer keeps an outline
@@ -305,13 +346,14 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 
 - States: a question waiting for an answer, a chosen option, the review step, and the folded list of answers. Without `questions` the card renders nothing
 - When the prompt is at least 640px wide, option previews sit beside the options; narrower, they open under the chosen option
+- Tiles fill a grid of columns at least 140px wide (`--ae-question-tile-min-width`): three in a 600px card, one at 360px; the custom answer spans the whole row under them
 - Long questions and option labels wrap. In the Modern look the description of an option takes its own line and is cut with an ellipsis; in the Default look it continues the label and wraps
 - In the Modern look the header has no line, the question is 14px medium, option keys are filled 22px tiles and the folded card lists each question above its answer; in the Default look the folded card is one line (`1: … • 2: …`)
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- Questions come from `part.input.questions` as `{ kind: 'single' | 'multi' | 'text', title, description?, options?, control?, allowCustom?, allowNotes?, minSelections?, maxSelections? }[]`; an option is `{ id, label, description?, recommended?, preview? }`
+- Questions come from `part.input.questions` as `{ kind: 'single' | 'multi' | 'text', title, description?, options?, control?, layout?, optionKeys?, submitOnSelect?, allowCustom?, allowNotes?, minSelections?, maxSelections? }[]`; an option is `{ id, label, description?, recommended?, preview?, image?, imageAlt?, media? }`
 - Answers leave through `part.input.onSubmitAnswer` (each question) or `onSubmitAnswers` (after `review`) – attach these callbacks when rendering and send the answer back as the tool result
 - Do not pass `questionIndex`, `onPreviousQuestion` and `onNextQuestion` unless the host must own the position: the card moves through the questions by itself
 - For a reloaded transcript put every answer in `part.output.answers` (keyed by the 1-based question number) so the card shows each question with its answer; `part.output.answer` holds a single answer
@@ -319,4 +361,6 @@ Renders the questions of an "ask the user" tool call and folds into the list of 
 - Keep a choice to a handful of options; past 26 the keys turn into numbers without a letter shortcut, so a long list belongs in a `text` question or a picker of your own
 - Use `control: 'checkbox'` when people expect boxes; the lettered rows are the default and are the ones with letter shortcuts
 - `chatStatus` is accepted for symmetry with the other tool cards and changes nothing; there is no sending or error state, so show a failed tool result with `ErrorMessage` under the card
-- Translate with `labels`: `pending`, `skipped`, `answered`, `summary`, `announceAnswer`, `steps`, `step`, `reviewTitle`, `reviewSubmit`, `reviewEdit`, `header` and `prompt`
+- For a visual choice use `layout: 'tiles'` and give every option an `image` (a URL) or `media` (a React node); without either the tile shows an empty frame. Add `submitOnSelect` when one click should answer; the custom answer still needs Send
+- Pass `needsAttention` while the agent is blocked on the answer, `context` with the name of what it is working on, and `onLater` only if the host can put the question away and bring it back
+- Translate with `labels`: `pending`, `skipped`, `answered`, `summary`, `announceAnswer`, `steps`, `step`, `reviewTitle`, `reviewSubmit`, `reviewEdit`, `header` (`caption`, `previous`, `next`, `position`, `needsYou`, `later`) and `prompt`

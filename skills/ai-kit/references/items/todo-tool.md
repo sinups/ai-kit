@@ -27,9 +27,9 @@ TodoTool displays the agent's running checklist with in-progress, completed, and
 ### Usage
 
 ```tsx
-import { TodoTool, type ToolPart } from "@sinups/ai-kit";
+import { TodoTool, type ChatStatus, type ToolPart } from "@sinups/ai-kit";
 
-export function Example({ part, status }: { part: ToolPart; status: string }) {
+export function Example({ part, status }: { part: ToolPart; status: ChatStatus }) {
   return (
     <TodoTool
       part={part}
@@ -75,8 +75,14 @@ Render a `tool-TodoWrite` part as the agent's checklist, or a run of steps the h
 
 ```tsx
 import type { ReactNode } from "react";
-import { IconBrandGithub, IconBrandVercel, IconBug, IconSparkles } from "@tabler/icons-react";
-import { TodoTool, type TodoItem } from "@sinups/ai-kit";
+import {
+  IconBrandGithub,
+  IconBrandNotion,
+  IconBrandVercel,
+  IconBug,
+  IconSparkles,
+} from "@tabler/icons-react";
+import { TodoTool, type ChatStatus, type TodoItem } from "@sinups/ai-kit";
 
 const todos: TodoItem[] = [
   { id: "read", content: "Read the bug report", status: "completed", durationMs: 8000 },
@@ -101,14 +107,17 @@ const icons: Record<string, ReactNode> = {
   read: <IconBug />,
   repro: <IconBrandVercel />,
   patch: <IconBrandGithub />,
+  note: <IconBrandNotion />,
   pr: <IconBrandGithub />,
 };
 
-export function Example({ status }: { status: string }) {
+const agent = { name: "Claude Code", icon: <IconSparkles size={12} /> };
+
+export function Example({ status }: { status: ChatStatus }) {
   return (
     <TodoTool
       title="Fix the checkout crash"
-      agent={{ name: "Claude Code", icon: <IconSparkles size={12} /> }}
+      agent={agent}
       renderIcon={(todo) => (todo.id ? icons[todo.id] : null)}
       chatStatus={status}
       part={{ type: "tool-TodoWrite", toolCallId: "todo-1", state: "input-available", input: { todos } }}
@@ -120,19 +129,37 @@ export function Example({ status }: { status: string }) {
 #### Execution plan: descriptions and timings
 
 ```tsx
-import { TodoTool, type TodoItem } from "@sinups/ai-kit";
+import type { ReactNode } from "react";
+import {
+  IconChartBar,
+  IconFileText,
+  IconMail,
+  IconPresentation,
+  IconSparkles,
+} from "@tabler/icons-react";
+import { TodoTool, type ChatStatus, type TodoItem } from "@sinups/ai-kit";
 
 const steps: TodoItem[] = [
   { id: "revenue", content: "Pull Q3 revenue and ARR", description: "Monthly revenue, ARR and net retention · stripe.query", status: "completed", durationMs: 1300 },
   { id: "launches", content: "Summarize product launches", description: "Shipped projects and adoption · linear.search", status: "in_progress", activeForm: "Searching", durationMs: 4200 },
   { id: "memo", content: "Draft the board memo", description: "One page, wins, risks and asks · docs.write", status: "pending" },
+  { id: "slides", content: "Build the KPI slides", description: "Six charts in the board template · slides.create", status: "pending" },
   { id: "send", content: "Send the draft to Maya for review", description: "gmail.draft", status: "pending", needsApproval: true },
 ];
 
-export function Example({ status }: { status: string }) {
+const icons: Record<string, ReactNode> = {
+  revenue: <IconChartBar />,
+  launches: <IconSparkles />,
+  memo: <IconFileText />,
+  slides: <IconPresentation />,
+  send: <IconMail />,
+};
+
+export function Example({ status }: { status: ChatStatus }) {
   return (
     <TodoTool
       title="Prepare the Q3 board update"
+      renderIcon={(todo) => (todo.id ? icons[todo.id] : null)}
       chatStatus={status}
       part={{ type: "tool-TodoWrite", toolCallId: "plan-run", state: "input-available", input: { todos: steps } }}
     />
@@ -326,4 +353,7 @@ const [expanded, setExpanded] = useState(false);
 - Update `durationMs` of the running todo from your own clock if you want it to tick; the component only formats it (`formatToolDuration`: tenths under 10s)
 - Pass `substeps` for the todo in progress and drop them once it is done, or the finished part of the list grows long; `substeps[].status` defaults to `completed`
 - Set `needsApproval` while the approval request is open and clear it when it is answered; a completed todo ignores it
-- `renderIcon` returns a 16px icon (svg or img); return `null` for todos without one. Keep the function stable (`useCallback`) – a new function re-renders every row
+- `renderIcon` returns a 16px icon (svg or img); return `null` for todos without one. Return elements that do not change between renders – look them up in a module-level record (`icons[todo.id]`) instead of creating `<IconX />` inside the function, or every row re-renders on each update
+- Pass `labels` as a stable object (a module constant or `useMemo`); an inline `labels={{ … }}` re-renders every row on each render of the parent
+- Durations are formatted with the `durationUnits` of `ChatLabelsProvider`, the same units GenericTool and McpTool use, so translate them once there
+- `chatStatus` takes the `ChatStatus` of `useChat()`: `submitted`, `streaming`, `ready` or `error`

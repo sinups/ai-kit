@@ -2617,6 +2617,16 @@ var AGENT_MESSAGE_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding inside the recipient chip"
   },
+  "agent-message-quoted-padding": {
+    component: "AgentMessage",
+    kind: "length",
+    description: "Padding inside the recipient chip when it also quotes the message being answered (`quote`)"
+  },
+  "agent-message-quote-color": {
+    component: "AgentMessage",
+    kind: "color",
+    description: "Text color of the quoted message under the recipient (`quote`)"
+  },
   "agent-message-to-radius": {
     component: "AgentMessage",
     kind: "length",
@@ -3238,6 +3248,26 @@ var TOOL_APPROVAL_COMPONENT_TOKENS = {
     component: "ToolApprovalCard",
     kind: "other",
     description: "Visibility of the request after the answer; hidden takes the folded request out of the tab order"
+  },
+  "tool-approval-title-color": {
+    component: "ToolApprovalCard",
+    kind: "color",
+    description: "Text color of a heading passed in `title`, in place of the sentence"
+  },
+  "tool-approval-title-font-weight": {
+    component: "ToolApprovalCard",
+    kind: "number",
+    description: "Font weight of a heading passed in `title`"
+  },
+  "tool-approval-subtitle-font-size": {
+    component: "ToolApprovalCard",
+    kind: "length",
+    description: "Font size of the muted line under the heading (`subtitle`)"
+  },
+  "tool-approval-subtitle-line-height": {
+    component: "ToolApprovalCard",
+    kind: "length",
+    description: "Line height of the muted line under the heading (`subtitle`)"
   }
 };
 
@@ -3612,6 +3642,41 @@ var QUESTION_COMPONENT_TOKENS = {
     component: "QuestionPrompt",
     kind: "other",
     description: "Color transition of option rows, keys and pager buttons on hover and selection"
+  },
+  "question-tile-min-width": {
+    component: "QuestionPrompt",
+    kind: "length",
+    description: "Narrowest width of a picture tile before the grid of the tiles layout drops a column"
+  },
+  "question-tiles-gap": {
+    component: "QuestionPrompt",
+    kind: "length",
+    description: "Space between the picture tiles of the tiles layout"
+  },
+  "question-tile-padding": {
+    component: "QuestionPrompt",
+    kind: "length",
+    description: "Padding of a picture tile around its picture and its label"
+  },
+  "question-tile-hover-border-color": {
+    component: "QuestionPrompt",
+    kind: "color",
+    description: "Border of the picture of a tile under the pointer"
+  },
+  "question-tile-aspect-ratio": {
+    component: "QuestionPrompt",
+    kind: "other",
+    description: "Aspect ratio of the picture of a tile, 3 / 2 by default"
+  },
+  "question-tile-media-radius": {
+    component: "QuestionPrompt",
+    kind: "length",
+    description: "Corner radius of the picture of a tile"
+  },
+  "question-tile-media-bg": {
+    component: "QuestionPrompt",
+    kind: "color",
+    description: "Background behind the picture of a tile, seen around a picture that does not fill it"
   }
 };
 
@@ -4712,6 +4777,26 @@ var THINKING_COMPONENT_TOKENS = {
     component: "ThinkingTool",
     kind: "other",
     description: "Display of the finished line with a check under the last step, none hides it"
+  },
+  "thinking-tool-source-mark-size": {
+    component: "ThinkingTool",
+    kind: "length",
+    description: "Size of the search icon in front of the Searched step"
+  },
+  "thinking-tool-source-height": {
+    component: "ThinkingTool",
+    kind: "length",
+    description: "Height of a source chip of the Searched step on a mouse screen"
+  },
+  "thinking-tool-source-bg": {
+    component: "ThinkingTool",
+    kind: "color",
+    description: "Background of a source chip of the Searched step"
+  },
+  "thinking-tool-source-gap": {
+    component: "ThinkingTool",
+    kind: "length",
+    description: "Space between the source chips of the Searched step"
   }
 };
 

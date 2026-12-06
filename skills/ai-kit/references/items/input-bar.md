@@ -23,7 +23,7 @@ InputBar is the agent composer: multiline input, file attachments, suggestions, 
 
 ```tsx
 import { useState } from "react";
-import { Button, Group } from "@mantine/core";
+import { Button, Group, Text } from "@mantine/core";
 import {
   IconBrandGmail,
   IconBrandNotion,
@@ -85,7 +85,7 @@ export function Composer({
       footer={
         <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
           <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
-            Work in a folder
+            <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
           </Button>
           <Button
             variant="subtle"
@@ -101,7 +101,7 @@ export function Composer({
               </Group>
             }
           >
-            Connect apps
+            <Text span inherit truncate="end" miw={0}>Connect apps</Text>
           </Button>
         </Group>
       }
@@ -136,10 +136,10 @@ Collect prompts and attachments in the composer. Supports controlled mode (value
   footer={
     <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
       <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
-        Work in a folder
+        <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
       </Button>
       <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={<AppIcons />}>
-        Connect apps
+        <Text span inherit truncate="end" miw={0}>Connect apps</Text>
       </Button>
     </Group>
   }
@@ -358,32 +358,41 @@ const questions = [
 #### Toolbar actions (model + mode)
 
 ```tsx
-import { InputBar } from "@sinups/ai-kit";
-import { ModelPicker } from "@sinups/ai-kit";
-import { ModeSelector } from "@sinups/ai-kit";
-import { IconPointer, IconBulb } from "@tabler/icons-react";
+import { IconBulb, IconPointer } from "@tabler/icons-react";
+import {
+  InputBar,
+  ModeSelector,
+  ModelPicker,
+  type InputBarProps,
+  type ModeOption,
+  type ModelOption,
+} from "@sinups/ai-kit";
 
-const models = [
+const models: ModelOption[] = [
   { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
   { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
 ];
 
-const modes = [
+const modes: ModeOption[] = [
   { id: "agent", label: "Agent", icon: IconPointer },
   { id: "plan", label: "Plan", icon: IconBulb },
 ];
 
-<InputBar
-  onSend={handleSend}
-  status="ready"
-  onStop={handleStop}
-  leftActions={
-    <>
-      <ModeSelector modes={modes} defaultValue="agent" />
-      <ModelPicker models={models} defaultValue="llama-3.3-70b" />
-    </>
-  }
-/>
+export function Composer({ onSend, onStop }: Pick<InputBarProps, "onSend" | "onStop">) {
+  return (
+    <InputBar
+      onSend={onSend}
+      status="ready"
+      onStop={onStop}
+      leftActions={
+        <>
+          <ModeSelector modes={modes} defaultValue="agent" />
+          <ModelPicker models={models} defaultValue="llama-3.3-70b" />
+        </>
+      }
+    />
+  );
+}
 ```
 
 #### Commands and mentions

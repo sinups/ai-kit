@@ -82,8 +82,6 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
         { value: "ignored", label: "Didn't follow instructions" },
         { value: "other", label: "Other" },
       ]}
-      defaultFeedbackOpen
-      defaultFeedbackReason="too-long"
       actions={<MessageActionButton label="Read aloud" icon={<IconVolume size={16} stroke={1.5} />} onClick={() => speak(text)} />}
     />
   );
@@ -256,7 +254,7 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 | feedback | `MessageFeedbackValue \| null` |  | Controlled rating of the shown version; uncontrolled, each version keeps its own rating and a new one starts without |
 | feedbackReasons | `FeedbackReason[]` |  | Reasons offered after a thumbs down |
 | defaultFeedbackOpen | `boolean` | `false` | Starts with the thumbs down picked and the feedback row open, for a demo or a restored draft; nothing is reported until Send or close, `false` by default |
-| defaultFeedbackReason | `string` |  | Reason picked in the feedback row when it first opens, a `value` of `feedbackReasons` |
+| defaultFeedbackReason | `string` |  | Reason picked in the row that `defaultFeedbackOpen` opens, a `value` of `feedbackReasons`; ignored without `defaultFeedbackOpen` or when no reason has that value |
 | versions | `number` | `1` | Number of versions of an assistant message, rounded down; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` |
 | version | `number` |  | Controlled version, 0-based and capped at the newest; uncontrolled, the switcher jumps to each new version |
 | onVersionChange | `(version: number) => void` |  | Called with the version picked in the switcher |

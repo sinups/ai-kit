@@ -56,9 +56,22 @@ export function Example() {
 
 ### Notes
 
-Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status, and `needsAttention` to mark the tasks that wait for a person. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.
+Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text after the time (its cost), and `needsAttention` to mark the tasks that wait for a person. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.
 
 ### Examples
+
+#### A crew of agents with models and cost
+
+```tsx
+<AgentTree
+  title={<Group gap={8}><IconSparkles size={14} />Agents</Group>}
+  tasks={crew}
+  labels={{ summaryTotal: "agents" }}
+  summaryMeta="$0.90"
+  renderMeta={(task) => formatCost(costById[task.id])}
+  renderIcon={(task) => <ModelLogo model={task.owner?.name} />}
+/>
+```
 
 #### Agent with subagents
 
@@ -134,6 +147,8 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 | title | `React.ReactNode` |  | Heading above the tree; with it the totals by status are shown next to it |
 | labels | `Partial<BackgroundTaskLabels & AgentTreeLabels>` |  | Overrides of the default English labels |
 | renderMeta | `(task: BackgroundTask) => React.ReactNode` |  | Extra text after the time and counts of a node, for example its cost |
+| renderIcon | `(task: BackgroundTask) => React.ReactNode` |  | Icon of a node instead of the icon of its kind, for example the logo of its model; return `undefined` to keep the kind icon |
+| summaryMeta | `React.ReactNode` |  | Extra text at the end of the summary next to `title`, for example the total cost |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -182,3 +197,5 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 - `onSelect` gets the full `BackgroundTask`; keep `selectedId` in sync to highlight it. Open `TaskDetail` for the selected task to show its output and actions: the tree has no Stop or Retry
 - Update `tasks` from real task events; do not animate statuses with timers
 - `renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing
+- For a crew of agents on different models put the model in `owner.name`, draw its logo with `renderIcon(task)` (a 22px node, return `undefined` to keep the kind icon), pass the cost of each node through `renderMeta` and the total through `summaryMeta`; set `labels.summaryTotal` to `agents` when every node is an agent
+- Pass a node as `title` for a heading with an icon; `summaryMeta` shows only together with `title`

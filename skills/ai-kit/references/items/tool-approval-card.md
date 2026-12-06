@@ -8,6 +8,7 @@ Ask before a call starts, in one card: a sentence names the tool and the server 
 
 ### When to use
 
+- An action under the assistant's message in a chat, with a title, a muted subtitle, a risk badge, the details and Deny / Approve with an Always allow checkbox
 - Asking whether a tool may run before the call starts – one sentence naming the tool and the server, then the arguments
 - MCP tools, where the server name and icon matter for trust
 - Hosts that answer with Decline, Allow once or Always allow and want a keyboard shortcut for each
@@ -43,7 +44,7 @@ export function Example() {
 
 ### Notes
 
-Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. `Allow once` is the main button; `Always allow` appears only with `onAlwaysAllow`. `params` takes the raw input of the call: nested objects unfold into `Params limit`-style lines, `schema` gives them the order and the titles of the tool, and a string is quoted only when it would read as a number or a flag. Pass ready lines (`{ path, label, value }`) when the host formats them itself. Arguments taller than 360px scroll inside the card. `defaultExpanded={false}` folds the card to the sentence and the buttons, `children` adds anything under the arguments (the rule that caused the prompt, a warning), and `risk` puts a `low`, `medium` or `high` badge in the header. `title` replaces the sentence with a heading of the host (a string also names the card), `meta` adds a muted line above it, and `description` puts text above the arguments. An answer callback may return a promise: the pressed button shows a spinner until it settles, and a rejection gives the buttons back. `decision` marks the answer when the host owns it. After the answer the Modern look folds the card into one line with the outcome and the Default look keeps the whole card with the chosen button marked; `resolved="row"` or `resolved="card"` picks one for both looks. Every word is in `labels`, including the sentence, the outcomes and the risk names. Use `ToolApprovalFooter` where the call already has a card of its own and only the answer is missing.
+Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. `Allow once` is the main button; `Always allow` appears only with `onAlwaysAllow`. `params` takes the raw input of the call: nested objects unfold into `Params limit`-style lines, `schema` gives them the order and the titles of the tool, and a string is quoted only when it would read as a number or a flag. Pass ready lines (`{ path, label, value }`) when the host formats them itself. Arguments taller than 360px scroll inside the card. `defaultExpanded={false}` folds the card to the sentence and the buttons, `children` adds anything under the arguments (the rule that caused the prompt, a warning), and `risk` puts a `low`, `medium` or `high` badge in the header. `title` replaces the sentence with a heading of the host (a string also names the card), `meta` adds a muted line above it, `subtitle` a muted line under it, and `description` puts text or any node (for example an avatar stack of recipients) above the arguments. `alwaysAllowControl="checkbox"` offers `Always allow` as a checkbox (`labels.alwaysAllowCheckbox`) next to Decline and the main button instead of a third button: with the box ticked the main button and Mod+Enter call `onAlwaysAllow`; Decline then has no background. In a chat give the card a width of its own, about 420px, under the assistant's message. An answer callback may return a promise: the pressed button shows a spinner until it settles, and a rejection gives the buttons back. `decision` marks the answer when the host owns it. After the answer the Modern look folds the card into one line with the outcome and the Default look keeps the whole card with the chosen button marked; `resolved="row"` or `resolved="card"` picks one for both looks. Every word is in `labels`, including the sentence, the outcomes and the risk names. Use `ToolApprovalFooter` where the call already has a card of its own and only the answer is missing.
 
 ### Examples
 
@@ -182,6 +183,8 @@ Ask before a call starts, in one card: a sentence names the tool and the server 
 | resolved | `'card' \| 'row'` |  | What stays after the answer: `card` keeps the whole request with the chosen button marked, `row` folds it into one line with the outcome. The look decides by default: `card` in Default, `row` in Modern |
 | title | `React.ReactNode` |  | Heading shown instead of the sentence, for example what the call will do. A string also names the card for assistive tech |
 | meta | `React.ReactNode` |  | Line above the heading, for example the agent and the time of the request |
+| subtitle | `React.ReactNode` |  | Muted line under the heading, for example what the call acts on |
+| alwaysAllowControl | `'button' \| 'checkbox'` | `'button'` | How `Always allow` is offered when `onAlwaysAllow` is set: `button` is a third button, `checkbox` a checkbox next to the answers that makes the main button call `onAlwaysAllow`, `button` by default |
 | description | `React.ReactNode` |  | Text shown above the arguments, for example why the agent needs the call |
 | labels | `Partial<ToolApprovalCardLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
@@ -193,7 +196,8 @@ Ask before a call starts, in one card: a sentence names the tool and the server 
 - Mod / Enter: Allows once
 - Shift / Mod / Enter: Always allows, when `onAlwaysAllow` is set
 - Enter / Space: On a button: gives that answer. On the chevron: opens or closes the arguments
-- Tab: Chevron, Decline, Always allow, Allow once
+- Tab: Chevron, Decline, Always allow, Allow once; with `alwaysAllowControl="checkbox"`: chevron, the checkbox, Decline, the main button
+- Space: On the Always allow checkbox: ticks or clears it; Mod+Enter then follows it
 
 ### Accessibility
 
@@ -230,3 +234,6 @@ Ask before a call starts, in one card: a sentence names the tool and the server 
 - Several pending cards may be on screen: shortcuts answer the focused card, otherwise the last pending one. Set `shortcuts={false}` on cards that must be answered by pointer only
 - `resolved` is for hosts that need the same settled form in both looks; leave it unset to follow the look
 - Take `risk` from the host's own policy, not from the model's opinion of its call
+- For a named action (send, delete, pay) pass `title` with what will happen and `subtitle` with what it acts on; keep the plain sentence for raw MCP tool calls
+- `alwaysAllowControl="checkbox"` needs `onAlwaysAllow`; without it no checkbox is drawn. Rename the buttons with `labels.decline` and `labels.allowOnce` (for example Deny and Approve) – the outcome still says which answer was given
+- `params` also takes ready lines `{ path, label, value }` with string values; put rich content such as an avatar stack in `description` or `children`
