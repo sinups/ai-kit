@@ -64,6 +64,62 @@ export function RenewalReview() {
 }
 ```
 
+### Data model
+
+```tsx
+type DraftReviewPhase = "draft" | "sending" | "sent" | "discarded";
+
+interface DraftRecipient {
+  id: string;
+  name: string;          // "Jonas Weber"
+  address?: string;      // email, channel or handle
+  avatarUrl?: string;    // initials of name without one
+}
+
+interface DraftTone {
+  id: string;
+  label: string;         // "Friendly"
+  body: string | ((recipient?: DraftRecipient) => string);
+}
+
+interface DraftAttachment { name: string; size?: number; href?: string }
+interface DraftReviewLink { label: string; href: string }
+interface DraftReviewBadge { label: string; tone?: "neutral" | "info" | "success" | "warning" | "danger" }
+
+interface DraftReviewResult {  // what onSend gets
+  body: string;
+  recipient?: DraftRecipient;
+  toneId?: string;             // undefined once edited by hand
+  attachment?: DraftAttachment; // undefined when removed
+  edited: boolean;
+}
+
+interface DraftReviewCardLabels {
+  title: string;                          // "Draft for review" – name without a title
+  to: string;                             // "To"
+  recipient: string;                      // name of the recipient list
+  tone: string;                           // name of the tone switch
+  edit: string;                           // "Edit text"
+  bodyLabel: string;                      // "Draft text" – name of the field
+  removeAttachment: (name: string) => string; // "Remove Renewal-quote.pdf"
+  attach: (name: string) => string;       // "Attach Renewal-quote.pdf"
+  send: string;                           // "Send"
+  sending: string;                        // "Sending"
+  discard: string;                        // "Discard"
+  undo: string;                           // "Undo"
+  ready: string;                          // "Ready for review"
+  sent: string;                           // "Sent"
+  discarded: string;                      // "Discarded"
+  sentTo: (name?: string) => string;      // "Sent to Lena Hart" – the name is bold
+  discardedReceipt: string;               // "Draft discarded"
+  restored: string;                       // announced after Undo
+  sendShortcut: string;                   // "to send" after ⌘ Enter
+  empty: string;                          // "The draft is empty"
+  actionError: string;                    // when a callback rejects without a message
+  loading: string;                        // announced while loading
+}
+```
+
 ### Notes
 
 Use DraftReviewCard when an agent has written something that goes out to people – an email, a chat reply, a ticket comment – and a person approves it first. The header says what the draft is about: `title` (SUB-1182, it also names the card), `subtitle` (the account), `value` on the right ($8,900) and a `badge` – `{ label, tone }` with a status tone: neutral, info, success, warning or danger. Pass who it can go to in `recipients` (`DraftRecipient`: `id`, `name`, optional `address` and `avatarUrl`); the first is picked, more than one turns the To button into a menu with initials, and `recipientId` / `defaultRecipientId` / `onRecipientChange(id, recipient)` control it. Pass the text in `tones` (`DraftTone`: `id`, `label`, `body` – a string or a function of the picked recipient, so the greeting follows the recipient) and the card shows a tone switch; picking a tone replaces the text, `toneId` / `defaultToneId` / `onToneChange(id)` control it. Without tones give the text in `defaultBody`, or control it with `body` and `onBodyChange`. The text is edited in place: a click on it or the pencil turns it into a field at the same spot, Esc leaves; an edit by hand clears the picked tone (`onToneChange(null)`). `link` (`{ label, href }`) is added after the text and is not editable. `attachment` (`{ name, size?, href? }`) shows with a remove button and comes back with Attach; `attached` / `defaultAttached` / `onAttachedChange` control it. The footer shows `author` (the agent) and the status – Ready for review, Sent, Discarded – and Discard and Send. Send calls `onSend(result)` with `{ body, recipient, toneId, attachment, edited }`: return a promise and the card shows Sending until it settles; a rejection keeps the draft and writes the error in the footer. After Send or Discard (`onDiscard`) the draft folds into a one-line receipt – Sent to **Lena Hart** or Draft discarded – with Undo (`onUndo(phase)`; hide it with `withUndo={false}`). The phase is uncontrolled (`defaultPhase`) or controlled (`phase` – draft, sending, sent, discarded – with `onPhaseChange`); `onPhaseChange` reports `sending` when Send starts, then `sent`, or `draft` again when the send fails, so a host that mirrors it into `phase` follows the whole send. ⌘ Enter or Ctrl Enter sends from anywhere in the card (`withShortcut={false}` turns it and the hint off). `loading` shows placeholders while the agent writes, `error` with `onRetry` replaces the text with the error, an empty text disables Send; `editable={false}` locks the text, `disabled` every control, `withCard={false}` drops the surface inside a host card and `labels` change every word.

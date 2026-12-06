@@ -70,6 +70,92 @@ export function AgentEditorPane({
 }
 ```
 
+### Data model
+
+```tsx
+// agent – what you pass in to edit; omit it to create
+interface AgentDefinition {
+  id: string;                     // stable id – use it as the React key of the editor
+  name: string;                   // slug: AGENT_NAME_PATTERN /^[a-z][a-z0-9-]{1,63}$/, e.g. "code-reviewer"; required, not one of existingNames
+                                  // (the agent's own name is ignored); locked for an existing agent unless allowRename
+  displayName?: string;           // human name; name is shown when omitted
+  description: string;            // when to use the agent – at least AGENT_DESCRIPTION_MIN_LENGTH (20) characters after trimming
+  systemPrompt: string;           // Markdown; must not be blank
+  model?: string | "inherit";     // a ModelOption id, or "inherit" (the default) for the session model;
+                                  // an id missing from models is kept and shown as the id
+  tools: string[] | "all";        // tool names from catalog, or every tool; [] is an error on tools
+  disallowedTools?: string[];     // removed from tools, useful with "all"; with a tools list, a name in both is an error on disallowedTools
+  skills?: string[];
+  color?: MantineColor;           // avatar color, e.g. "blue"
+  icon?: string;                  // emoji or short text in the avatar
+  source: "builtin" | "user" | "project" | "plugin";
+  readOnly?: boolean;             // shows a notice, disables the whole form and Save
+  maxTurns?: number;              // whole number ≥ 1; empty means no limit
+  updatedAt?: string;             // ISO date
+}
+
+// what onSave receives – the editable part, normalized by createAgentDraft
+interface AgentDraft {
+  name: string;
+  displayName: string;            // "" when empty
+  description: string;            // as typed, not trimmed
+  systemPrompt: string;
+  model: string | "inherit";      // "inherit" when the agent had none
+  tools: string[] | "all";
+  disallowedTools: string[];      // [] when the agent had none
+  skills: string[];               // [] when the agent had none
+  color?: MantineColor;
+  icon?: string;
+  maxTurns?: number;
+}
+
+type AgentDraftErrors = Partial<Record<keyof AgentDraft, string>>;  // one message per field, {} when valid
+
+// models – the options of the Model select, after "Inherit from the session"
+type ModelOption = {
+  id: string;                     // stored in draft.model
+  name: string;                   // shown in the select
+  version?: string;               // appended to the name: "Llama 3.3" + "70B"
+  description?: string;           // description, icon, speed, quality and cost are read by ModelPicker,
+  icon?: React.ReactNode;         // not by this form
+  speed?: number;                 // 1 (slowest) to 5
+  quality?: number;               // 1 to 5
+  cost?: number;                  // 1 (cheapest) to 5
+};
+
+// catalog – the tools ToolSelector offers
+interface ToolCatalogItem {
+  name: string;                   // value stored in tools, e.g. "Read" or "mcp__git__create_issue"
+  title?: string;
+  description?: string;
+  group: string;                  // section, e.g. "Built-in" or "MCP: git"
+  readOnly?: boolean;             // read-only badge
+  destructive?: boolean;          // destructive badge
+}
+
+// helpers exported next to the editor – the same rules the editor applies
+declare const AGENT_NAME_PATTERN: RegExp;           // /^[a-z][a-z0-9-]{1,63}$/
+declare const AGENT_DESCRIPTION_MIN_LENGTH: number; // 20
+declare function createAgentDraft(agent?: Partial<AgentDefinition>): AgentDraft;
+declare function validateAgentDraft(
+  draft: AgentDraft,
+  options?: { existingNames?: readonly string[]; messages?: Partial<AgentValidationMessages> },
+): AgentDraftErrors;
+declare function validateAgentName(name: string, existingNames?: readonly string[], messages?: Partial<AgentValidationMessages>): string | null;
+
+// messages – labels.validation of the editor; {min} and {tools} are filled in
+interface AgentValidationMessages {
+  nameRequired: string;           // "Enter a name"
+  nameFormat: string;             // "Use 2-64 lowercase letters, digits and hyphens, starting with a letter, …"
+  nameTaken: string;              // "An agent with this name already exists"
+  descriptionTooShort: string;    // "Describe when to use the agent in at least {min} characters"
+  systemPromptRequired: string;   // "Write the system prompt"
+  toolsRequired: string;          // "Select at least one tool"
+  toolsConflict: string;          // "Allowed and disallowed at the same time: {tools}"
+  maxTurns: string;               // "Enter a whole number greater than 0"
+}
+```
+
 ### Notes
 
 Edit or create a subagent in one form: identity (display name, name, when to use), instructions (system prompt), tools and disallowed tools with `ToolSelector`, and model and appearance (model, max turns, skills, color). Fields are validated, names must be unique among `existingNames`, and a rejected `onSave` is shown in an alert. Cancel with unsaved changes asks for confirmation; `onDirtyChange` lets the host guard its own navigation. Omit `agent` to create one. The form has no inner scroll and its Save and Cancel row is at the end of the form, so in a pane or a drawer of fixed height wrap it in a `ScrollArea` (as in the code above) – the docs examples do the same, with the scrollbar kept visible.
@@ -79,7 +165,7 @@ Edit or create a subagent in one form: identity (display name, name, when to use
 #### Edit an agent
 
 ```tsx
-<ScrollArea h={590} offsetScrollbars="y">
+<ScrollArea h={640} offsetScrollbars="y">
   <AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />
 </ScrollArea>
 ```
@@ -87,7 +173,7 @@ Edit or create a subagent in one form: identity (display name, name, when to use
 #### New agent
 
 ```tsx
-<ScrollArea h={590} offsetScrollbars="y">
+<ScrollArea h={640} offsetScrollbars="y">
   <AgentEditor catalog={catalog} models={models} skills={skills} existingNames={names} onSave={create} onCancel={close} />
 </ScrollArea>
 ```
@@ -95,7 +181,7 @@ Edit or create a subagent in one form: identity (display name, name, when to use
 #### Narrow
 
 ```tsx
-<ScrollArea w={360} h={590} offsetScrollbars="y">
+<ScrollArea w={360} h={640} offsetScrollbars="y">
   <AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />
 </ScrollArea>
 ```
@@ -151,4 +237,5 @@ Edit or create a subagent in one form: identity (display name, name, when to use
 - The full form is tall – identity, instructions, tools, model and appearance – and Save is at its end; in a fixed-height pane or a drawer put it in a `ScrollArea`, as the code and the examples do
 - `agent` is an `AgentDefinition` (`id`, `name` slug, `description` of 20+ characters, `systemPrompt`, `tools: string[] | "all"`, `source`, optional `model`, `disallowedTools`, `skills`, `color`, `icon`, `maxTurns`, `readOnly`); `onSave` gets an `AgentDraft` – the same fields without `id`, `source`, `readOnly` and `updatedAt`, with arrays and strings always present
 - `models` are `ModelOption` objects (`id`, `name`, optional `version`); the select stores `id` in `draft.model` and always offers `inherit` first; a model id the agent has that is not in `models` is kept and shown as its id
-- Build a draft for your own form or the server with `createAgentDraft(agent)` and check it with `validateAgentDraft(draft, { existingNames })` – the same rules the editor uses
+- Build a draft for your own form or the server with `createAgentDraft(agent)` and check it with `validateAgentDraft(draft, { existingNames, messages })` – the same rules the editor uses. It returns `{}` when valid, otherwise one message per field: `name` is required, matches `AGENT_NAME_PATTERN` (`/^[a-z][a-z0-9-]{1,63}$/`, 2–64 lowercase letters, digits and hyphens starting with a letter) and is not in `existingNames`; `description` has at least `AGENT_DESCRIPTION_MIN_LENGTH` (20) characters after trimming; `systemPrompt` is not blank; `tools` is not `[]`; when `tools` is a list, a name that is also in `disallowedTools` is an error on `disallowedTools`; `maxTurns`, when set, is a whole number of 1 or more. `onSave` gets the draft as typed, without trimming
+- Translate the validation messages through `labels.validation` (`AgentValidationMessages`: `nameRequired`, `nameFormat`, `nameTaken`, `descriptionTooShort` with `{min}`, `systemPromptRequired`, `toolsRequired`, `toolsConflict` with `{tools}`, `maxTurns`); errors show only after the first Save

@@ -7,6 +7,7 @@ import {
   Tree,
   useTree,
   VisuallyHidden,
+  type MantineColor,
   type RenderTreeNodePayload,
   type TreeNodeData,
 } from '@mantine/core';
@@ -76,7 +77,7 @@ export interface AgentTreeProps {
   renderIcon?: (task: BackgroundTask) => React.ReactNode;
   /** Extra text at the end of the summary next to `title`, for example the total cost */
   summaryMeta?: React.ReactNode;
-  /** Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` filled in `owner.color` instead of the token count. A number applies to every node, a function returns the limit of one node or `undefined` for none */
+  /** Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` instead of the token count, filled in `owner.color`, or the `owner.color` of the nearest parent that has one, or the accent. A number applies to every node, a function returns the limit of one node or `undefined` for none */
   tokenLimit?: number | ((task: BackgroundTask) => number | undefined);
   /** Class name added to the root element */
   className?: string;
@@ -91,6 +92,7 @@ interface TreeEntry {
   descendants: number;
   failedBelow: boolean;
   level: number;
+  meterColor: MantineColor | undefined;
 }
 
 type NodeStatus = BackgroundTaskStatus | 'attention';
@@ -121,7 +123,12 @@ function toTreeData(tasks: BackgroundTask[]): TreeNodeData[] {
 
 function indexTree(tasks: BackgroundTask[]): Map<string, TreeEntry> {
   const entries = new Map<string, TreeEntry>();
-  const visit = (task: BackgroundTask, parentId: string | undefined, level: number): TreeEntry => {
+  const visit = (
+    task: BackgroundTask,
+    parentId: string | undefined,
+    level: number,
+    parentColor: MantineColor | undefined
+  ): TreeEntry => {
     const entry: TreeEntry = {
       task,
       parentId,
@@ -129,16 +136,17 @@ function indexTree(tasks: BackgroundTask[]): Map<string, TreeEntry> {
       descendants: 0,
       failedBelow: false,
       level,
+      meterColor: task.owner?.color ?? parentColor,
     };
     entries.set(task.id, entry);
     for (const child of task.children ?? []) {
-      const nested = visit(child, task.id, level + 1);
+      const nested = visit(child, task.id, level + 1, entry.meterColor);
       entry.descendants += nested.descendants + 1;
       entry.failedBelow ||= nested.failedBelow || child.status === 'failed';
     }
     return entry;
   };
-  tasks.forEach((task) => visit(task, undefined, 1));
+  tasks.forEach((task) => visit(task, undefined, 1, undefined));
   return entries;
 }
 
@@ -164,6 +172,15 @@ function getTokenMeter(
   }
   const used = Math.max(0, tokens);
   return { used, limit, percent: Math.min(100, (used / limit) * 100), full: used >= limit };
+}
+
+function isIdleTask(task: BackgroundTask): boolean {
+  return (
+    task.status === 'queued' &&
+    ((task.tokens ?? 0) > 0 ||
+      (task.toolUses ?? 0) > 0 ||
+      toTimestamp(task.startedAt) !== undefined)
+  );
 }
 
 function syncTreeItem(
@@ -358,7 +375,9 @@ export const AgentTree = memo(function AgentTree({
         className={cx(elementProps.className, classes.node)}
         data-selected={selected || undefined}
         data-status={status}
-        data-inactive={status === 'queued' || status === 'cancelled' || undefined}
+        data-inactive={
+          (status === 'queued' && !isIdleTask(task)) || status === 'cancelled' || undefined
+        }
         data-open={(hasChildren && expanded) || undefined}
         data-enter={(entry.parentId !== undefined && entry.parentId === openedId) || undefined}
         onClick={(event: React.MouseEvent) => {
@@ -461,7 +480,7 @@ export const AgentTree = memo(function AgentTree({
           <Box id={meterId} className={classes.meter} data-full={meter.full || undefined}>
             <Progress
               value={meter.percent}
-              color={task.owner?.color ?? 'var(--ae-agent-tree-meter-color, var(--ae-accent))'}
+              color={entry.meterColor ?? 'var(--ae-agent-tree-meter-color, var(--ae-accent))'}
               aria-hidden
               className={classes.meterBar}
               classNames={{ section: classes.meterFill }}

@@ -83,6 +83,55 @@ export function Relay() {
 }
 ```
 
+### HandoffAgent and Handoff
+
+```tsx
+type HandoffAgentStatus = "idle" | "working" | "blocked" | "done" | "failed";
+
+interface HandoffAgentTask {
+  title: string;              // what the task is
+  icon?: React.ReactNode;     // logo of the app or tool the task comes from, 14px
+  note?: string;              // what the agent does with it now: "Reading sources"
+}
+
+interface HandoffAgent {
+  id: string;                 // from / to of a handoff point at it
+  name: string;               // role in the relay: "Researcher"
+  model?: string;             // "Opus 5.5"
+  cost?: number;              // money spent so far, shown through formatCost
+  status?: HandoffAgentStatus; // "idle" by default; "working" adds a live sign
+  description?: string;       // one or two short sentences, two lines at most
+  icon?: React.ReactNode;     // logo or face on a tile; first letter of name by default
+  task?: HandoffAgentTask;    // the task the agent holds now
+  queue?: HandoffAgentTask[]; // waiting tasks; the first is shown as Up next when there is no task
+}
+
+type HandoffContextKind = "file" | "source" | "fact" | "decision" | "note";
+
+interface HandoffContextItem {
+  id: string;
+  label: string;              // "refund-policy.md", "Tone: warm"
+  kind?: HandoffContextKind;  // picks the glyph, "note" by default
+  lost?: boolean;             // did not reach the next agent: crossed out, counted as dropped
+  reason?: string;            // why it was dropped, shown when the lost item is opened
+}
+
+type HandoffStatus = "running" | "done" | "warning" | "failed";
+
+interface Handoff {
+  id: string;
+  from: string;               // id of the agent that handed the task on
+  to: string;                 // id of the agent that received it
+  title: string;              // the task
+  icon?: React.ReactNode;     // logo of the app or tool, a corner arrow by default
+  items: HandoffContextItem[]; // everything that went along, lost items included
+  status?: HandoffStatus;     // "done" by default
+  note?: string;              // replaces the default word of the status
+}
+
+// A handoff lands in the column after its `from` agent; one whose `from` is unknown or the last agent is not shown.
+```
+
 ### Notes
 
 Use HandoffTrail for a task that travels from agent to agent like a relay – research, then writing, then review – when people need to see what each agent passed on and what got lost on the way. Pass the `agents` in relay order: each `HandoffAgent` is a card with its role (`name`), `model`, the money it has spent (`cost`, formatted by `formatCost`, US dollars by default), a status word (`status`: `idle`, `working`, `blocked`, `done`, `failed`), a short `description`, its logo on a tile (`icon`, the first letter of the name by default) and a box at the bottom: the `task` it holds now with an optional `note` (`Reading sources`), or else the first task of its `queue` as Up next with `+N` for the rest, or else Ready for a task. Between every two neighbouring agents sits a column of the `handoffs` from the first to the second, newest first: each `Handoff` is a card with the task `title`, the context that went along (its kept `items` joined in one line), a status sign with a word – a dot, a triangle for `warning` – (`status`: `running` – With Writer, `done` – Received, `warning` – Needs a look, `failed` – Failed; `note` replaces the word, for example `Looks good` or `2 claims unchecked`) and the number of dropped items in red. A card opens on click, Enter or Space and lists every item with its kind glyph (`file`, `source`, `fact`, `decision`, `note`); a `lost` item is crossed out on a red tint and opens to its `reason`, and with `onRestore` it offers Add back. Open cards are uncontrolled by default (`defaultExpandedIds`) or controlled through `expandedIds` with `onExpandedChange`. From 620px of its own width the agents stand in a row with lines from each agent to the columns on both sides; narrower, everything stacks: an agent, its outgoing column, the next agent. `loading`, an empty list of agents and `error` with `onRetry` have their own states; every text goes through `labels`.

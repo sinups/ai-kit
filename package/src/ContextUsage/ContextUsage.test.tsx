@@ -15,6 +15,24 @@ describe('ContextUsage/ContextUsage', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
+  it('leaves the focus on the page when the host opens the details through opened', async () => {
+    render(
+      <>
+        <input aria-label="Message" autoFocus />
+        <ContextUsage
+          used={1000}
+          total={200_000}
+          breakdown={[{ id: 'system', label: 'System prompt', tokens: 1000 }]}
+          onRemoveItem={() => {}}
+          opened
+        />
+      </>
+    );
+    expect(await screen.findByText('System prompt')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveFocus();
+  });
+
   it('follows a controlled open state and reports the requested changes', async () => {
     const onOpenChange = jest.fn();
     const { rerender } = render(

@@ -167,12 +167,16 @@ export function Example({ disableServers }: { disableServers: () => void }) {
         type: 'example',
         title: 'Inside ContextUsage',
         previewId: 'ContextBreakdown/in-context-usage',
-        code: `<ContextUsage
+        code: `const [opened, setOpened] = useState(false);
+
+<ContextUsage
   used={120_500}
   total={200_000}
   breakdown={groups}
   suggestions={suggestions}
   withLabel
+  opened={opened}
+  onOpenChange={setOpened}
 />`,
       },
     ],

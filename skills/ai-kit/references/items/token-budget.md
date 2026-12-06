@@ -56,6 +56,27 @@ export function ResearchAgentTokens() {
 }
 ```
 
+### TokenBudgetRun and TokenBudgetModel
+
+```tsx
+interface TokenBudgetRun {
+  id: string;        // stable id; keeps the bar in place as new runs come in; used by activeRun
+  tokens: number;    // tokens the run took; negative or NaN leaves the run out
+  model?: string;    // id of one of models; unknown or missing is drawn in gray
+  label?: string;    // name in the tip; labels.run(id) = "Run <id>" by default
+}
+
+type TokenBudgetModel = Pick<ModelOption, "id" | "name"> & {
+  color?: string;    // any CSS color; by default the color of its position (1–5, then again)
+};
+
+// runs: oldest first, the latest last. Append new runs at the end as they finish.
+// limit: tokens per run; 0, a negative number or NaN draws no limit and counts nothing as over.
+layoutTokenBudget(runs, { limit, models, maxRuns, labels }) // the same numbers for your own views:
+// { bars, average, overCount, limit, ceiling, limitHeight, legend, moreModels }
+// bar: { id, run, label, tokens, modelId, modelName, tone, color, height, cut, over, overBy, clipped }
+```
+
 ### Notes
 
 Use TokenBudget as a dashboard tile that says how many tokens an agent's runs take against a per-run limit and which model burned them. The average tokens per run of the runs shown sits on top in large type, next to a Limit pill and a count in words: `1 over budget`, or `Within budget` when no run went over. Under it every run is one bar in its model's color, oldest on the left and the latest on the right; the part of a bar above `limit` is drawn in the warning color, a line marks the limit and its number sits on the axis. The scale follows the usual runs, not one outlier: it leaves room above the 90th percentile and the limit, so the limit sits at about 80% of the height, and a run past the top is cut off with a small break. A run is `{ id, tokens, model?, label? }`: `tokens` is a plain count, a negative or broken count leaves the run out, `model` is the id of one of `models`, and `label` names the run in the tip (`Run <id>` by default). A model is `{ id, name, color? }` – a `ModelOption` from the model picker fits as it is; colors go by the order of `models` (five colors, then they repeat) and `color` sets one. Without `models` the list is built from `run.model` in order of appearance. A run without a known model is gray. The legend shows up to four models; with more, the first three and `+n more`. It stays one line: keys that do not fit the width move into the same `+n more` count instead of squeezing or vanishing. Only the latest `maxRuns` runs are shown (40 by default) – keep a recent stretch of 20–40 runs, not a whole history. Pointing at the chart, tapping it or walking it with the arrow keys picks a run: the other bars step back and a tip shows the run, its model, its tokens and how far it went over. The picked run is uncontrolled by default and controlled with `activeRun` and `onActiveRunChange`, so a runs table next to the tile can highlight the same run. `onRunClick` opens the picked run on a click, a second tap, Enter or Space. `onOpen` adds an Open button to the header. `formatTokens` formats every count (`184k`, `1.2M` by default) – with `labels` it turns the tile into credits or any other unit. `loading`, `error` with `onRetry` and no runs have their own states; every text goes through `labels`.

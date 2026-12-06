@@ -746,8 +746,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-tree-node-hover-shadow` | shadow | AgentTree | no |  | Shadow of a node of the agent tree under the pointer |
 | `agent-tree-node-selected-bg` | color | AgentTree | no |  | Background of the selected node of the agent tree |
 | `agent-tree-node-selected-shadow` | shadow | AgentTree | no |  | Shadow of the selected node of the agent tree, used to draw a ring |
-| `agent-tree-inactive-color` | color | AgentTree | no |  | Color of the name of a queued or cancelled node |
-| `agent-tree-inactive-icon-opacity` | number | AgentTree | no |  | Opacity of the kind icon of a queued or cancelled node |
+| `agent-tree-inactive-color` | color | AgentTree | no |  | Color of the name of a node that has not started (queued without tokens, tool uses or a start time) or was cancelled |
+| `agent-tree-inactive-icon-opacity` | number | AgentTree | no |  | Opacity of the icon of a node that has not started (queued without tokens, tool uses or a start time) or was cancelled |
 | `agent-tree-fold-align` | other | AgentTree | no |  | Vertical place of the expand button in its grid cell, as align-self |
 | `agent-tree-fold-width` | length | AgentTree | no |  | Width of the expand button of a node; auto lets it grow with the number of children |
 | `agent-tree-fold-height` | length | AgentTree | no |  | Height of the expand button of a node |
@@ -774,13 +774,14 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-tree-task-line-height` | length | AgentTree | no |  | Line height of the last activity of a node |
 | `agent-tree-task-white-space` | other | AgentTree | no |  | Wrapping of the last activity: nowrap or normal |
 | `agent-tree-task-prefix` | other | AgentTree | no |  | Text before the last activity, a quoted string |
-| `agent-tree-meter-color` | color | AgentTree | no |  | Fill of the token meter of a node whose owner has no color; with tokenLimit the meter shows tokens against the limit |
-| `agent-tree-meter-full-color` | color | AgentTree | no |  | Fill of the token meter and color of its numbers once a node reaches its token limit |
+| `agent-tree-meter-color` | color | AgentTree | no |  | Fill of the token meter of a node when neither its owner nor a parent owner has a color; the meter shows with tokenLimit |
+| `agent-tree-meter-full-color` | color | AgentTree | no |  | Fill of the token meter once a node reaches its token limit; its numbers mix this color with the text color |
+| `agent-tree-meter-full-ink` | other | AgentTree | no |  | Share of the full meter color in the numbers of a token meter at its limit, the rest is the text color, as a percentage |
 | `agent-tree-meter-gap` | length | AgentTree | no |  | Space between the token meter bar and its numbers, such as 44k / 200k |
 | `agent-tree-meter-bar-max-width` | length | AgentTree | no |  | Widest the bar of the token meter grows; none lets it fill the card, a length keeps it short in a wide row |
 | `agent-tree-meter-offset` | length | AgentTree | no |  | Space above the token meter of a node |
 | `agent-tree-meter-font-size` | length | AgentTree | no |  | Font size of the numbers of the token meter |
-| `agent-tree-meter-duration` | duration | AgentTree | no |  | How long the token meter takes to fill to a new value; 0ms under reduced motion |
+| `agent-tree-meter-duration` | duration | AgentTree | no |  | How long the token meter takes to slide to a new value, 0ms for a jump; under reduced motion it always jumps |
 | `agent-message-width` | other | AgentMessage | no |  | Width of a message on its own surface (`withSurface`): auto spans the row, fit-content makes a bubble as wide as its text |
 | `agent-message-max-width` | length | AgentMessage | no |  | Largest width of a message between agents |
 | `agent-message-padding` | length | AgentMessage | no |  | Padding inside a message on its own surface (`withSurface`) |

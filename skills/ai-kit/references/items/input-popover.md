@@ -84,9 +84,10 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 | open | `boolean` |  | Controlled opened state |
 | defaultOpen | `boolean` |  | Initial opened state in uncontrolled mode |
 | onOpenChange | `(open: boolean) => void` |  | Called with the next opened state; in controlled mode the host updates `open` here |
-| side | `PopoverSide` | `'top'` | Side of the trigger the dropdown is placed on, `'top'` by default |
-| align | `PopoverAlign` | `'start'` | Alignment along the chosen side, `'start'` by default |
+| side | `PopoverSide` | `'top'` | Side of the trigger the dropdown is placed on: `'top'`, `'bottom'`, `'left'` or `'right'`; `'top'` by default |
+| align | `PopoverAlign` | `'start'` | Alignment along the chosen side: `'start'`, `'center'` or `'end'`; `'start'` by default |
 | sideOffset | `number` | `8` | Distance between the trigger and the panel in px, `8` by default |
+| trapFocus | `boolean` | `true` | Moves focus into the open panel and keeps Tab inside it, `true` by default; pass `false` when the page opens the panel on its own, so the page keeps the focus |
 | className | `string` |  | Class name applied to the dropdown |
 | style | `React.CSSProperties` |  | Inline styles applied to the dropdown |
 
@@ -100,7 +101,7 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 
 ### Accessibility
 
-- Built on Mantine `Popover` with `trapFocus` and `returnFocus`: focus moves into the panel when it opens, to the element with `data-autofocus` or the first control, and goes back to the trigger on close
+- Built on Mantine `Popover` with `trapFocus` and `returnFocus`: focus moves into the panel when it opens, to the element with `data-autofocus` or the first control, and goes back to the trigger on close. `trapFocus={false}` leaves the focus where it is, for a panel the page opens on its own
 - The panel is a `dialog` labelled by its trigger
 - Pass a real button as `trigger`; a non-element trigger is wrapped in a `span` that can't be focused
 
@@ -110,11 +111,12 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 
 ### Responsive behavior
 
-- At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger, and near the edge of the screen it moves in so 16 px stay free on that side
+- At least 180 px wide and never wider than the viewport minus 32 px; `side` (`'top'`, `'bottom'`, `'left'`, `'right'`), `align` (`'start'`, `'center'`, `'end'`) and `sideOffset` place it around the trigger. Near the left or right edge of the screen it moves in so 16 px stay free; near the top or bottom edge, which matters for `side` `'left'` or `'right'`, it keeps Mantine's 5 px
 - Rendered in a portal, with colors, radius and density of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
 - Control it with `open` and `onOpenChange` and close it yourself after a pick
+- Pass `trapFocus={false}` only while the page, not the person, holds the panel open; otherwise the page loses its focus and keyboard shortcuts to the panel
 - Put `data-popover-item` on every row of a list inside it to get arrow keys, Home and End; put `data-autofocus` on the row that should take focus first
 - The trigger's own `onClick` and `onKeyDown` still run; the popover adds its toggle after them

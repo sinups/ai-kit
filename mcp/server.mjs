@@ -139,7 +139,7 @@ const TOOLS = [
     name: 'get_component',
     title: 'Get component docs',
     description:
-      'Returns the docs of one component: import line, install command, usage code, notes, examples, every prop with its type and default, when to use it, keyboard, accessibility and motion notes, a ready task prompt, and links to light and dark screenshots of its preview. Use the props listed here and no others.',
+      'Returns the docs of one component: import line, install command, usage code, every code block with its title (the data model among them), notes, examples, every prop with its type and default, when to use it, keyboard, accessibility and motion notes, a ready task prompt, and links to light and dark screenshots of its preview. Use the props listed here and no others.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -162,6 +162,7 @@ const TOOLS = [
         import: { type: 'string' },
         install: { type: 'string' },
         usage: { type: 'string' },
+        codeBlocks: { type: 'array', items: { type: 'object' } },
         notes: { type: 'array', items: { type: 'object' } },
         examples: { type: 'array', items: { type: 'object' } },
         props: { type: 'array', items: { type: 'object' } },

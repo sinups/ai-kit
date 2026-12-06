@@ -74,7 +74,6 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   "background-tasks-panel": "680px",
   "task-list": "640px",
   "task-detail": "640px",
-  "agent-tree": "360px",
   "task-status-pill": "200px",
   "diff-review": "720px",
   "chat-launcher": "660px",
@@ -312,9 +311,11 @@ export default async function ComponentPage({
   const blocks = component
     ? (component.blocks ?? buildComponentBlocks(component.name))
     : [];
-  const codeBlock = blocks.find(
+  const codeBlocks = blocks.filter(
     (block): block is ComponentTextBlock => block.type === "code",
   );
+  const codeBlock = codeBlocks[0];
+  const extraCodeBlocks = codeBlocks.slice(1);
   const usageBlock = blocks.find(
     (block): block is ComponentTextBlock => block.type === "usage",
   );
@@ -570,6 +571,15 @@ export default async function ComponentPage({
               content={block.content}
               className={PROSE_CLASS}
             />
+          </DocSection>
+        ))}
+        {extraCodeBlocks.map((block) => (
+          <DocSection
+            key={block.title}
+            id={`code-${componentIdFromName(block.title)}`}
+            title={block.title}
+          >
+            <DocCodeBlock code={block.content} language="tsx" />
           </DocSection>
         ))}
         {guide?.keyboard && (

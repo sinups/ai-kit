@@ -45,6 +45,30 @@ export function AgentWeek() {
 }
 ```
 
+### TimeSplitPart
+
+```tsx
+type TimeSplitKind = "working" | "tools" | "waiting" | "idle";
+
+interface TimeSplitPart {
+  id: string;            // stable id; used by livePart, activePart and as the key
+  ms: number;            // time in this part in milliseconds; negative or NaN counts as nothing
+  kind?: TimeSplitKind;  // gives the default label: Working, Tool calls, Waiting on you, Idle
+  label?: string;        // name of the part; wins over kind; the id when neither is set
+  color?: string;        // any CSS color; by default the color of the kind, or of the position (1–4)
+}
+
+// The merged rest past the three largest parts has the id TIME_SPLIT_OTHER_ID ("__other");
+// activePart set to the id of a merged part selects Other.
+// The same split, for your own views; percents of the slices add up to 100:
+declare function layoutTimeSplit(
+  parts: TimeSplitPart[],
+  ticks?: number,
+  labels?: TimeSplitLabels,
+): { total: number; ticks: number; slices: TimeSplitSlice[] };
+// TimeSplitSlice: { id, partIds, label, ms, ratio, percent, ticks, start, tone, color? }
+```
+
 ### Notes
 
 Use TimeSplit as a dashboard tile that says where an agent's time went over a day, a week or a run. The total sits on top in large type; under it a thin strip is split into the `parts` in the order you pass them, and under the strip every part shows its time and its share of the total. A part is `{ id, ms, kind?, label?, color? }`: `ms` is the time in milliseconds, `kind` (`working`, `tools`, `waiting`, `idle`) gives the default name from `labels` (`Working`, `Tool calls`, `Waiting on you`, `Idle`), `label` names any other part, and `color` overrides the part's color. When every part shown has its own `kind`, the color follows the kind (Working first, Tool calls second, Waiting on you third, Idle fourth), so the same kind keeps its color across tiles and orders; otherwise parts are colored by position. Shares are whole percents that always add up to 100; a part too small to round to 1% reads `<1%`. Past four parts the three largest stay in their places and the rest join one `Other (n)` part at the end. The strip has `ticks` ticks (60, between 12 and 160) and every part with time gets at least one. With `live` the agent is at work right now: the last tick of `livePart` (the first part by default) shimmers and the part is read as at work now. Every part is a toggle button. Pointing at a part with the mouse or focusing it with Tab previews it: it stays bright while the other parts, ticks and legend entries step back. A click, a tap, Enter or Space selects the part and keeps it highlighted after the pointer or the focus leaves; pressing it again or Escape clears it. The selection is uncontrolled by default and controlled with `activePart` and `onActivePartChange` (called only when the selection changes, never on hover), so a dashboard can filter another view by the selected part. `onOpen` adds an Open button to the header. `formatDuration` formats every time (by default `45h 10m`, and days past 100 hours: `4d 12h`). `loading`, `error` with `onRetry` and an empty or all-zero `parts` have their own states; every text goes through `labels`.

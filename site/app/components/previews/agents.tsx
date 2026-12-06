@@ -233,7 +233,7 @@ function AgentDetailPreview({ readOnly = false }: { readOnly?: boolean }) {
   );
 }
 
-const EDITOR_FRAME_HEIGHT = 590;
+const EDITOR_FRAME_HEIGHT = 640;
 
 function AgentEditorPreview({ create = false, narrow = false }: { create?: boolean; narrow?: boolean }) {
   const [saved, setSaved] = useState<AgentDraft | null>(null);

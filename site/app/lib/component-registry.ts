@@ -45,6 +45,7 @@ export type RegistryItem = RegistryIndexItem & {
   install: string;
   peerDependencies: Record<string, string>;
   usage?: string;
+  codeBlocks: Array<{ title: string; code: string }>;
   notes: Array<{ title: string; text: string }>;
   examples: Array<{ title: string; code: string }>;
   props: RegistryProp[];
@@ -144,6 +145,9 @@ export async function getRegistryItem(slug: string): Promise<RegistryItem | null
     install: INSTALL_COMMAND,
     peerDependencies: Object.fromEntries(PEER_DEPENDENCIES.map((peer) => [peer.name, peer.range])),
     usage: code && code.type === "code" ? code.content : undefined,
+    codeBlocks: blocks.flatMap((block) =>
+      block.type === "code" ? [{ title: block.title, code: block.content }] : [],
+    ),
     notes: blocks.flatMap((block) =>
       block.type === "usage" ? [{ title: block.title, text: block.content.trim() }] : [],
     ),

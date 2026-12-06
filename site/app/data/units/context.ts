@@ -76,7 +76,9 @@ export function Composer({
         type: "example",
         title: "Open over the composer",
         previewId: "ContextUsage/window",
-        code: `<InputBar
+        code: `const [opened, setOpened] = useState(false);
+
+<InputBar
   status="ready"
   onSend={send}
   onStop={stop}
@@ -92,7 +94,8 @@ export function Composer({
       action={{ label: "New chat", onClick: startNewChat }}
       formatTokens={(tokens) => \`\${Number((tokens / 1000).toFixed(1))}K\`}
       withLabel
-      defaultOpened
+      opened={opened}
+      onOpenChange={setOpened}
     />
   }
 />`,
@@ -112,7 +115,9 @@ export function Composer({
         type: "example",
         title: "With a breakdown",
         previewId: "ContextUsage/breakdown",
-        code: `<ContextUsage
+        code: `const [opened, setOpened] = useState(false);
+
+<ContextUsage
   used={117_900}
   total={200_000}
   breakdown={groups}
@@ -120,6 +125,8 @@ export function Composer({
   title="Context window"
   model="sonnet-4"
   withLabel
+  opened={opened}
+  onOpenChange={setOpened}
 />`,
       },
       {
@@ -367,7 +374,7 @@ export const guides: UnitGuides = {
       "`onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears",
       "Do not render a second compact button next to the ring; the details already have one",
       "Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`",
-      "Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them",
+      "Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them. Details opened through `opened` or `defaultOpened` do not take the focus either; only a click on the ring moves focus into them",
       "The details pick their side when they open and keep it while open: opened while the ring is off screen, for example with `defaultOpened` far down a long page, they can stay below the ring although there is room above. Open them when the ring is on screen",
       "In controlled mode the host may close the details itself (`opened={false}` after an action) or decline an open: the next click on the ring asks to open again with `onOpenChange(true)`, and only a click opens them with a focus trap",
       "`InputBar` `onSend` receives `{ role: \"user\", content }`, not a string: pass `(message) => onSend(message.content)` when your handler takes text",
@@ -465,8 +472,8 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "context-usage": "640px",
-  "ContextUsage/window": "640px",
+  "context-usage": "560px",
+  "ContextUsage/window": "560px",
   "context-breakdown": "600px",
   "ContextUsage/levels": "260px",
   "ContextUsage/breakdown": "640px",

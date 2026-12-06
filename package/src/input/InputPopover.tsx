@@ -18,12 +18,14 @@ export interface InputPopoverProps {
   defaultOpen?: boolean;
   /** Called with the next opened state; in controlled mode the host updates `open` here */
   onOpenChange?: (open: boolean) => void;
-  /** Side of the trigger the dropdown is placed on, `'top'` by default */
+  /** Side of the trigger the dropdown is placed on: `'top'`, `'bottom'`, `'left'` or `'right'`; `'top'` by default */
   side?: PopoverSide;
-  /** Alignment along the chosen side, `'start'` by default */
+  /** Alignment along the chosen side: `'start'`, `'center'` or `'end'`; `'start'` by default */
   align?: PopoverAlign;
   /** Distance between the trigger and the panel in px, `8` by default */
   sideOffset?: number;
+  /** Moves focus into the open panel and keeps Tab inside it, `true` by default; pass `false` when the page opens the panel on its own, so the page keeps the focus */
+  trapFocus?: boolean;
   /** Class name applied to the dropdown */
   className?: string;
   /** Inline styles applied to the dropdown */
@@ -35,7 +37,7 @@ type TriggerProps = {
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
 };
 
-const VIEWPORT_GUTTER = 16;
+const VIEWPORT_GUTTER = { left: 16, right: 16, top: 5, bottom: 5 };
 
 const ITEM_SELECTOR = '[data-popover-item]:not(:disabled, [aria-disabled="true"])';
 
@@ -89,6 +91,7 @@ export function InputPopover({
   side = 'top',
   align = 'start',
   sideOffset = 8,
+  trapFocus = true,
   className,
   style,
 }: InputPopoverProps) {
@@ -138,7 +141,7 @@ export function InputPopover({
       middlewares={{ shift: { padding: VIEWPORT_GUTTER } }}
       withinPortal
       returnFocus
-      trapFocus
+      trapFocus={trapFocus}
       shadow="lg"
       classNames={{ dropdown: cx(classes.dropdown, className) }}
       styles={{ dropdown: style }}

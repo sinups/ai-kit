@@ -58,6 +58,29 @@ export function SavedPrompts({ onSend }: { onSend: (text: string) => void }) {
 }
 ```
 
+### Data model
+
+```tsx
+import type { MantineColor } from "@mantine/core";
+
+interface PromptVariable {
+  description?: string;
+  default?: string;
+  placeholder?: string;
+}
+
+interface PromptTemplate {
+  id: string;
+  title: string;
+  category?: string;
+  tone?: MantineColor;
+  body: string;
+  variables?: Record<string, PromptVariable>;
+}
+
+type PromptValues = Record<string, Record<string, string>>;
+```
+
 ### Notes
 
 Use PromptLibrary where people reuse the same prompts with a few words changed. The left column lists the saved `templates` with their `category` as a tag and a search over title, category and text; the right column shows the chosen template as a sentence. Every `{name}` in `body` is a small text field right inside the sentence that grows with what is typed; `variables` gives a field its `description` (read by screen readers and shown in the footer while the field has focus), a `default` value and a `placeholder`. The same name used twice is one field. The head says how many variables are filled ("1 of 4 filled"), the Preview below shows the finished prompt with the typed words in bold and the missing ones still in braces, and the footer gives a token estimate, Copy and Use prompt. Use calls `onUse` with the prompt, the template and its values once every variable is filled; before that it stays focusable and moves focus to the first empty field. Enter in a field jumps to the next empty one and uses the prompt when none is left. The chosen template is controlled with `value` and `onChange` or uncontrolled with `defaultValue`; the typed values are kept per template (`values`, `defaultValues`, `onValuesChange`), so switching back and forth keeps them. `countTokens` replaces the estimate of about four characters per token, `searchable={false}` hides the search, and `loading`, `error` with `onRetry` and an empty `templates` list have their own states. `labels` change every text.

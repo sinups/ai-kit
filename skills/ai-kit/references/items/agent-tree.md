@@ -23,50 +23,19 @@ AgentTree shows an agent and its subagents as a collapsible tree with status, la
 ### Usage
 
 ```tsx
-import { useState } from "react";
+import type { ReactNode } from "react";
+import { Group, ThemeIcon, type MantineColor } from "@mantine/core";
+import {
+  IconBrandGithub,
+  IconBrandNotion,
+  IconBrandSlack,
+  IconBrandVercel,
+  IconFolder,
+  IconGridDots,
+} from "@tabler/icons-react";
 import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
 
-const reviewAgent: BackgroundTask = {
-  id: "review-agent",
-  kind: "agent", // "shell" | "agent" | "remote" | "workflow"
-  title: "Review pull request #482",
-  status: "running", // "queued" | "running" | "completed" | "failed" | "cancelled"
-  owner: { name: "reviewer" },
-  startedAt: Date.now() - 252_000,
-  tokens: 48_230,
-  toolUses: 37,
-  lastActivity: "Reading src/billing/invoice.ts",
-  children: [
-    { id: "tests", kind: "shell", title: "yarn jest src/billing", status: "failed", error: "2 tests failed" },
-  ],
-};
-
-export function Example() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  return (
-    <AgentTree
-      title="Agents"
-      tasks={[reviewAgent]}
-      selectedId={selectedId}
-      onSelect={(task) => setSelectedId(task.id)}
-    />
-  );
-}
-```
-
-### Notes
-
-Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text next to the time (its cost; `metaPosition="start"` puts it first, as in `$0.15 · 25s`), `renderActivityIcons` for small logos of the apps or sources in front of the last activity, and `needsAttention` to mark the tasks that wait for a person, and `tokenLimit` (a number, or a function that returns the limit of one node) to turn the token count of a node into a meter `44k / 200k` filled in `owner.color`; the meter turns red when a node reaches its limit. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.
-
-### Examples
-
-#### Fix the checkout crash: a crew with token meters
-
-```tsx
-import { Group, ThemeIcon } from "@mantine/core";
-import { IconFolder, IconGridDots } from "@tabler/icons-react";
-import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
-
+// Subagents have no owner: their meters take the owner.color of the nearest parent
 const crew: BackgroundTask[] = [
   {
     id: "lead",
@@ -85,36 +54,232 @@ const crew: BackgroundTask[] = [
         owner: { name: "Claude Sonnet", color: "violet" },
         tokens: 32_000,
         lastActivity: "Reading the bug report",
+        children: [{ id: "web-search", kind: "agent", title: "Web search", status: "queued", tokens: 1_000 }],
       },
       {
         id: "coder",
         kind: "agent",
         title: "Coder",
-        status: "queued",
+        status: "queued", // shown as Idle through labels; it spent tokens, so it is not dimmed
         owner: { name: "Claude Sonnet", color: "cyan" },
         tokens: 12_000,
         lastActivity: "Waiting for work",
         children: [
           { id: "linter", kind: "agent", title: "Linter", status: "queued", tokens: 960 },
+          { id: "test-runner", kind: "agent", title: "Test runner", status: "queued", tokens: 3_000 },
         ],
+      },
+      {
+        id: "reviewer",
+        kind: "agent",
+        title: "Reviewer",
+        status: "queued",
+        owner: { name: "Claude Opus", color: "teal" },
+        tokens: 6_000,
+        lastActivity: "Waiting for work",
+        children: [{ id: "docs-writer", kind: "agent", title: "Docs writer", status: "queued", tokens: 6_000 }],
       },
     ],
   },
 ];
 
-const limits: Record<string, number> = { linter: 32_000 };
+const limits: Record<string, number> = {
+  lead: 200_000,
+  researcher: 200_000,
+  "web-search": 64_000,
+  coder: 200_000,
+  linter: 32_000,
+  "test-runner": 64_000,
+  reviewer: 200_000,
+  "docs-writer": 128_000,
+};
 
-<AgentTree
-  title={<Group gap={8} wrap="nowrap"><IconFolder size={14} aria-hidden />Fix the checkout crash</Group>}
-  tasks={crew}
-  labels={{ summaryTotal: "agents", pillRunning: "working", statusRunning: "Working", statusQueued: "Idle" }}
-  tokenLimit={(task) => limits[task.id] ?? 200_000}
-  renderIcon={(task) => (
-    <ThemeIcon variant="light" color={task.owner?.color} size="sm" aria-hidden>
-      <IconGridDots size={14} />
-    </ThemeIcon>
-  )}
-/>
+const teams: Record<string, MantineColor> = {
+  lead: "blue",
+  researcher: "violet",
+  "web-search": "violet",
+  coder: "cyan",
+  linter: "cyan",
+  "test-runner": "cyan",
+  reviewer: "teal",
+  "docs-writer": "teal",
+};
+
+const toolIcons: Record<string, ReactNode> = {
+  github: <IconBrandGithub size={12} />,
+  notion: <IconBrandNotion size={12} />,
+  vercel: <IconBrandVercel size={12} />,
+  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
+};
+
+const tools: Record<string, string[]> = {
+  lead: ["slack", "github"],
+  researcher: ["slack", "notion"],
+  coder: ["github", "vercel"],
+  reviewer: ["github"],
+};
+
+export function CheckoutCrew() {
+  return (
+    <AgentTree
+      title={
+        <Group gap={8} wrap="nowrap">
+          <IconFolder size={14} aria-hidden />
+          Fix the checkout crash
+        </Group>
+      }
+      tasks={crew}
+      labels={{ summaryTotal: "agents", pillRunning: "working", statusRunning: "Working", statusQueued: "Idle" }}
+      tokenLimit={(task) => limits[task.id]}
+      renderIcon={(task) => (
+        <ThemeIcon variant="light" color={teams[task.id]} size="sm" aria-hidden>
+          <IconGridDots size={14} />
+        </ThemeIcon>
+      )}
+      renderActivityIcons={(task) =>
+        tools[task.id]?.map((tool) => (
+          <span key={tool} aria-hidden>
+            {toolIcons[tool]}
+          </span>
+        ))
+      }
+    />
+  );
+}
+```
+
+### Notes
+
+Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text next to the time (its cost; `metaPosition="start"` puts it first, as in `$0.15 · 25s`), `renderActivityIcons` for small logos of the apps or sources in front of the last activity, and `needsAttention` to mark the tasks that wait for a person, and `tokenLimit` (a number, or a function that returns the limit of one node) to turn the token count of a node into a meter `44k / 200k` filled in `owner.color` (a subagent without one takes the color of its nearest parent); the meter turns red when a node reaches its limit. A `queued` node that has not started is dimmed in the Modern look; a `queued` node that already has `tokens`, `toolUses` or `startedAt` is an idle agent and keeps its full color. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.
+
+### Examples
+
+#### Fix the checkout crash: a crew with token meters
+
+```tsx
+import type { ReactNode } from "react";
+import { Group, ThemeIcon, type MantineColor } from "@mantine/core";
+import {
+  IconBrandGithub,
+  IconBrandNotion,
+  IconBrandSlack,
+  IconBrandVercel,
+  IconFolder,
+  IconGridDots,
+} from "@tabler/icons-react";
+import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
+
+// Subagents have no owner: their meters take the owner.color of the nearest parent
+const crew: BackgroundTask[] = [
+  {
+    id: "lead",
+    kind: "agent",
+    title: "Lead",
+    status: "running",
+    owner: { name: "Claude Opus", color: "blue" },
+    tokens: 44_000,
+    lastActivity: "Delegating",
+    children: [
+      {
+        id: "researcher",
+        kind: "agent",
+        title: "Researcher",
+        status: "running",
+        owner: { name: "Claude Sonnet", color: "violet" },
+        tokens: 32_000,
+        lastActivity: "Reading the bug report",
+        children: [{ id: "web-search", kind: "agent", title: "Web search", status: "queued", tokens: 1_000 }],
+      },
+      {
+        id: "coder",
+        kind: "agent",
+        title: "Coder",
+        status: "queued", // shown as Idle through labels; it spent tokens, so it is not dimmed
+        owner: { name: "Claude Sonnet", color: "cyan" },
+        tokens: 12_000,
+        lastActivity: "Waiting for work",
+        children: [
+          { id: "linter", kind: "agent", title: "Linter", status: "queued", tokens: 960 },
+          { id: "test-runner", kind: "agent", title: "Test runner", status: "queued", tokens: 3_000 },
+        ],
+      },
+      {
+        id: "reviewer",
+        kind: "agent",
+        title: "Reviewer",
+        status: "queued",
+        owner: { name: "Claude Opus", color: "teal" },
+        tokens: 6_000,
+        lastActivity: "Waiting for work",
+        children: [{ id: "docs-writer", kind: "agent", title: "Docs writer", status: "queued", tokens: 6_000 }],
+      },
+    ],
+  },
+];
+
+const limits: Record<string, number> = {
+  lead: 200_000,
+  researcher: 200_000,
+  "web-search": 64_000,
+  coder: 200_000,
+  linter: 32_000,
+  "test-runner": 64_000,
+  reviewer: 200_000,
+  "docs-writer": 128_000,
+};
+
+const teams: Record<string, MantineColor> = {
+  lead: "blue",
+  researcher: "violet",
+  "web-search": "violet",
+  coder: "cyan",
+  linter: "cyan",
+  "test-runner": "cyan",
+  reviewer: "teal",
+  "docs-writer": "teal",
+};
+
+const toolIcons: Record<string, ReactNode> = {
+  github: <IconBrandGithub size={12} />,
+  notion: <IconBrandNotion size={12} />,
+  vercel: <IconBrandVercel size={12} />,
+  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
+};
+
+const tools: Record<string, string[]> = {
+  lead: ["slack", "github"],
+  researcher: ["slack", "notion"],
+  coder: ["github", "vercel"],
+  reviewer: ["github"],
+};
+
+export function CheckoutCrew() {
+  return (
+    <AgentTree
+      title={
+        <Group gap={8} wrap="nowrap">
+          <IconFolder size={14} aria-hidden />
+          Fix the checkout crash
+        </Group>
+      }
+      tasks={crew}
+      labels={{ summaryTotal: "agents", pillRunning: "working", statusRunning: "Working", statusQueued: "Idle" }}
+      tokenLimit={(task) => limits[task.id]}
+      renderIcon={(task) => (
+        <ThemeIcon variant="light" color={teams[task.id]} size="sm" aria-hidden>
+          <IconGridDots size={14} />
+        </ThemeIcon>
+      )}
+      renderActivityIcons={(task) =>
+        tools[task.id]?.map((tool) => (
+          <span key={tool} aria-hidden>
+            {toolIcons[tool]}
+          </span>
+        ))
+      }
+    />
+  );
+}
 ```
 
 #### A crew of agents with models and cost
@@ -154,7 +319,45 @@ const formatCost = (value: number) => (value < 0.01 ? "<$0.01" : `$${value.toFix
 #### Agent with subagents
 
 ```tsx
-<AgentTree title="Agents" tasks={[reviewAgent]} selectedId={selectedId} onSelect={select} />
+import { useState } from "react";
+import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
+
+const reviewAgent: BackgroundTask = {
+  id: "review-agent",
+  kind: "agent", // "shell" | "agent" | "remote" | "workflow"
+  title: "Review pull request #482",
+  status: "running", // "queued" | "running" | "completed" | "failed" | "cancelled"
+  owner: { name: "reviewer" },
+  startedAt: Date.now() - 252_000,
+  tokens: 48_230,
+  toolUses: 37,
+  lastActivity: "Reading src/billing/invoice.ts",
+  children: [
+    {
+      id: "tests-agent",
+      kind: "agent",
+      title: "Run affected tests",
+      status: "running",
+      owner: { name: "tests" },
+      startedAt: Date.now() - 180_000,
+      lastActivity: "yarn jest src/billing --coverage",
+      children: [{ id: "tests-shell", kind: "shell", title: "yarn jest src/billing", status: "running" }],
+    },
+    { id: "security-agent", kind: "agent", title: "Security scan", status: "completed", owner: { name: "security" } },
+  ],
+};
+
+export function ReviewTree() {
+  const [selectedId, setSelectedId] = useState<string | null>("tests-agent");
+  return (
+    <AgentTree
+      title="Agents"
+      tasks={[reviewAgent]}
+      selectedId={selectedId}
+      onSelect={(task) => setSelectedId(task.id)}
+    />
+  );
+}
 ```
 
 #### Failed, waiting, queued and cancelled
@@ -208,6 +411,7 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 #### In a wide panel
 
 ```tsx
+// reviewAgent from "Agent with subagents"; a wide container keeps every node on one row
 <AgentTree title="Agents" tasks={[reviewAgent]} />
 ```
 
@@ -229,7 +433,7 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 | renderActivityIcons | `(task: BackgroundTask) => React.ReactNode` |  | Small icons in front of the last activity of a node, for example the logos of the apps or sources the agent works with; return `null` for none |
 | renderIcon | `(task: BackgroundTask) => React.ReactNode` |  | Icon of a node instead of the icon of its kind, for example the logo of its model; return `undefined` to keep the kind icon |
 | summaryMeta | `React.ReactNode` |  | Extra text at the end of the summary next to `title`, for example the total cost |
-| tokenLimit | `number \| ((task: BackgroundTask) => number \| undefined)` |  | Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` filled in `owner.color` instead of the token count. A number applies to every node, a function returns the limit of one node or `undefined` for none |
+| tokenLimit | `number \| ((task: BackgroundTask) => number \| undefined)` |  | Token limit of a node, for example the size of the context window of its model; a node with `tokens` then shows a meter `44k / 200k` instead of the token count, filled in `owner.color`, or the `owner.color` of the nearest parent that has one, or the accent. A number applies to every node, a function returns the limit of one node or `undefined` for none |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -281,8 +485,8 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 - Update `tasks` from real task events; do not animate statuses with timers
 - `renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing. Pass `metaPosition="start"` to put it before the time (`$0.15 · 25s`): then the meta is in the strong color and the time is muted, and a task that has not started shows only the meta
 - `renderActivityIcons(task)` draws small icons inline in front of `lastActivity` – the logos of the apps, tools or sources the agent works with. Use 12px icons, wrap each in a `span` with a `key` and `aria-hidden` when the text already names the source; return `null` or an empty array for none. It is not called for a task without `lastActivity`
-- A task that has not started yet is `status: "queued"` without `startedAt`: its status reads `Queued`, and in the Modern look its name turns muted and its icon dims (tokens `--ae-agent-tree-inactive-color` and `--ae-agent-tree-inactive-icon-opacity`); the card itself is not faded, so its task stays readable. Do not mark it `running` to make the totals look busier
+- A task that has not started yet is `status: "queued"` without `startedAt`, `tokens` or `toolUses`: its status reads `Queued`, and in the Modern look its name turns muted and its icon dims (tokens `--ae-agent-tree-inactive-color` and `--ae-agent-tree-inactive-icon-opacity`); the card itself is not faded, so its task stays readable. Do not mark it `running` to make the totals look busier
 - For a crew of agents on different models put the model in `owner.name`, draw its logo with `renderIcon(task)` (a 22px node, return `undefined` to keep the kind icon), pass the cost of each node through `renderMeta` and the total through `summaryMeta`; set `labels.summaryTotal` to `agents` when every node is an agent
 - Pass a node as `title` for a heading with an icon; `summaryMeta` shows only together with `title`
-- For a crew where every agent has a context window, pass `tokens` on each node and `tokenLimit` – a number for one limit, or `(task) => limits[task.id]` for a limit per model; return `undefined` for a node without a meter. A node with a meter shows `44k / 200k` instead of `44k tokens`; a node without `tokens` shows no meter. The fill takes `owner.color` (a Mantine color such as `violet`), otherwise the accent; at or over the limit it is red. The bar is hidden from screen readers, the numbers with the word `labels.tokens` describe the node
-- To read like a crew rather than a task list, rename the statuses through `labels`: `statusRunning: "Working"`, `statusQueued: "Idle"`, `pillRunning: "working"`, `summaryTotal: "agents"`. An idle agent is `status: "queued"` without `startedAt`, so it shows no elapsed time
+- For a crew where every agent has a context window, pass `tokens` on each node and `tokenLimit` – a number for one limit, or `(task) => limits[task.id]` for a limit per model; return `undefined` for a node without a meter. A node with a meter shows `44k / 200k` instead of `44k tokens`; a node without `tokens` shows no meter. The fill takes `owner.color` (a Mantine color such as `violet`), otherwise the `owner.color` of the nearest parent, otherwise the accent – so subagents need no owner to match their agent; at or over the limit the bar is red and so are its numbers (`--ae-agent-tree-meter-full-color`, mixed with the text color by `--ae-agent-tree-meter-full-ink`). The bar is hidden from screen readers, the numbers with the word `labels.tokens` describe the node
+- To read like a crew rather than a task list, rename the statuses through `labels`: `statusRunning: "Working"`, `statusQueued: "Idle"`, `pillRunning: "working"`, `summaryTotal: "agents"`. An idle agent is `status: "queued"` without `startedAt`, so it shows no elapsed time. Give it the `tokens` (or `toolUses`) it already spent: a queued node with work behind it is not dimmed, so an idle agent does not look as if it never ran. There is no separate idle status, so the totals count idle agents with the queued ones (only running, waiting and failed are shown)

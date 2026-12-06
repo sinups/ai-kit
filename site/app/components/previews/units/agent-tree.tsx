@@ -290,21 +290,52 @@ function Crew() {
   );
 }
 
-type CheckoutTool = "github" | "notion" | "vercel" | "slack";
-
-const CHECKOUT_TOOL_ICONS: Record<CheckoutTool, ReactNode> = {
-  github: <IconBrandGithub size={12} />,
-  notion: <IconBrandNotion size={12} />,
-  vercel: <IconBrandVercel size={12} />,
-  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
-};
-
-const CHECKOUT_TOOLS: Record<string, CheckoutTool[]> = {
-  lead: ["slack", "github"],
-  researcher: ["slack", "notion"],
-  coder: ["github", "vercel"],
-  reviewer: ["github"],
-};
+const CHECKOUT_CREW: BackgroundTask[] = [
+  {
+    id: "lead",
+    kind: "agent",
+    title: "Lead",
+    status: "running",
+    owner: { name: "Claude Opus", color: "blue" },
+    tokens: 44_000,
+    lastActivity: "Delegating",
+    children: [
+      {
+        id: "researcher",
+        kind: "agent",
+        title: "Researcher",
+        status: "running",
+        owner: { name: "Claude Sonnet", color: "violet" },
+        tokens: 32_000,
+        lastActivity: "Reading the bug report",
+        children: [{ id: "web-search", kind: "agent", title: "Web search", status: "queued", tokens: 1_000 }],
+      },
+      {
+        id: "coder",
+        kind: "agent",
+        title: "Coder",
+        status: "queued",
+        owner: { name: "Claude Sonnet", color: "cyan" },
+        tokens: 12_000,
+        lastActivity: "Waiting for work",
+        children: [
+          { id: "linter", kind: "agent", title: "Linter", status: "queued", tokens: 960 },
+          { id: "test-runner", kind: "agent", title: "Test runner", status: "queued", tokens: 3_000 },
+        ],
+      },
+      {
+        id: "reviewer",
+        kind: "agent",
+        title: "Reviewer",
+        status: "queued",
+        owner: { name: "Claude Opus", color: "teal" },
+        tokens: 6_000,
+        lastActivity: "Waiting for work",
+        children: [{ id: "docs-writer", kind: "agent", title: "Docs writer", status: "queued", tokens: 6_000 }],
+      },
+    ],
+  },
+];
 
 const CHECKOUT_LIMITS: Record<string, number> = {
   lead: 200_000,
@@ -317,55 +348,32 @@ const CHECKOUT_LIMITS: Record<string, number> = {
   "docs-writer": 128_000,
 };
 
-function createCheckout(): BackgroundTask[] {
-  const agent = (
-    id: string,
-    title: string,
-    color: MantineColor,
-    tokens: number,
-    extra: Partial<BackgroundTask> = {},
-  ): BackgroundTask => ({
-    id,
-    kind: "agent",
-    title,
-    status: "queued",
-    owner: { name: "", color },
-    tokens,
-    ...extra,
-  });
-  const model = (name: string, color: MantineColor) => ({ owner: { name, color } });
-  return [
-    agent("lead", "Lead", "blue", 44_000, {
-      ...model("Claude Opus", "blue"),
-      status: "running",
-      lastActivity: "Delegating",
-      children: [
-        agent("researcher", "Researcher", "violet", 32_000, {
-          ...model("Claude Sonnet", "violet"),
-          status: "running",
-          lastActivity: "Reading the bug report",
-          children: [agent("web-search", "Web search", "violet", 1_000)],
-        }),
-        agent("coder", "Coder", "cyan", 12_000, {
-          ...model("Claude Sonnet", "cyan"),
-          lastActivity: "Waiting for work",
-          children: [
-            agent("linter", "Linter", "cyan", 960),
-            agent("test-runner", "Test runner", "cyan", 3_000),
-          ],
-        }),
-        agent("reviewer", "Reviewer", "teal", 6_000, {
-          ...model("Claude Opus", "teal"),
-          lastActivity: "Waiting for work",
-          children: [agent("docs-writer", "Docs writer", "teal", 6_000)],
-        }),
-      ],
-    }),
-  ];
-}
+const CHECKOUT_TEAMS: Record<string, MantineColor> = {
+  lead: "blue",
+  researcher: "violet",
+  "web-search": "violet",
+  coder: "cyan",
+  linter: "cyan",
+  "test-runner": "cyan",
+  reviewer: "teal",
+  "docs-writer": "teal",
+};
+
+const TOOL_ICONS: Record<string, ReactNode> = {
+  github: <IconBrandGithub size={12} />,
+  notion: <IconBrandNotion size={12} />,
+  vercel: <IconBrandVercel size={12} />,
+  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
+};
+
+const CHECKOUT_TOOLS: Record<string, string[]> = {
+  lead: ["slack", "github"],
+  researcher: ["slack", "notion"],
+  coder: ["github", "vercel"],
+  reviewer: ["github"],
+};
 
 function CheckoutCrew() {
-  const tasks = useTasks(createCheckout);
   return (
     <Box w="100%" maw={880} mx="auto" px="md" py="xl">
       <AgentTree
@@ -375,23 +383,18 @@ function CheckoutCrew() {
             Fix the checkout crash
           </Group>
         }
-        tasks={tasks}
-        labels={{
-          summaryTotal: "agents",
-          pillRunning: "working",
-          statusRunning: "Working",
-          statusQueued: "Idle",
-        }}
+        tasks={CHECKOUT_CREW}
+        labels={{ summaryTotal: "agents", pillRunning: "working", statusRunning: "Working", statusQueued: "Idle" }}
         tokenLimit={(task) => CHECKOUT_LIMITS[task.id]}
         renderIcon={(task) => (
-          <ThemeIcon variant="light" color={task.owner?.color} size="sm" aria-hidden>
+          <ThemeIcon variant="light" color={CHECKOUT_TEAMS[task.id]} size="sm" aria-hidden>
             <IconGridDots size={14} />
           </ThemeIcon>
         )}
         renderActivityIcons={(task) =>
           CHECKOUT_TOOLS[task.id]?.map((tool) => (
             <span key={tool} aria-hidden>
-              {CHECKOUT_TOOL_ICONS[tool]}
+              {TOOL_ICONS[tool]}
             </span>
           ))
         }

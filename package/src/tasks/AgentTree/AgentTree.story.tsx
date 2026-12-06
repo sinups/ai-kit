@@ -348,7 +348,6 @@ function MetersTree() {
   const agent = (
     id: string,
     title: string,
-    color: string,
     tokens: number,
     extra: Partial<BackgroundTask> = {}
   ): BackgroundTask => ({
@@ -356,34 +355,30 @@ function MetersTree() {
     kind: 'agent',
     title,
     status: 'queued',
-    owner: { name: '', color },
     tokens,
     ...extra,
   });
   const tasks: BackgroundTask[] = [
-    agent('lead', 'Lead', 'blue', 44_000, {
+    agent('lead', 'Lead', 44_000, {
       owner: { name: 'Claude Opus', color: 'blue' },
       status: 'running',
       lastActivity: 'Delegating',
       children: [
-        agent('researcher', 'Researcher', 'violet', 32_000, {
+        agent('researcher', 'Researcher', 32_000, {
           owner: { name: 'Claude Sonnet', color: 'violet' },
           status: 'running',
           lastActivity: 'Reading the bug report',
-          children: [agent('web-search', 'Web search', 'violet', 1_000)],
+          children: [agent('web-search', 'Web search', 1_000)],
         }),
-        agent('coder', 'Coder', 'cyan', 12_000, {
+        agent('coder', 'Coder', 12_000, {
           owner: { name: 'Claude Sonnet', color: 'cyan' },
           lastActivity: 'Waiting for work',
-          children: [
-            agent('linter', 'Linter', 'cyan', 960),
-            agent('test-runner', 'Test runner', 'cyan', 64_000),
-          ],
+          children: [agent('linter', 'Linter', 960), agent('test-runner', 'Test runner', 64_000)],
         }),
-        agent('reviewer', 'Reviewer', 'teal', 6_000, {
+        agent('reviewer', 'Reviewer', 6_000, {
           owner: { name: 'Claude Opus', color: 'teal' },
           lastActivity: 'Waiting for work',
-          children: [agent('docs-writer', 'Docs writer', 'teal', 6_000)],
+          children: [agent('docs-writer', 'Docs writer', 6_000)],
         }),
       ],
     }),

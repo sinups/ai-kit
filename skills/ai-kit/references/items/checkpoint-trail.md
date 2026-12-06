@@ -59,6 +59,27 @@ export function RunCheckpoints() {
 }
 ```
 
+### Checkpoint
+
+```tsx
+type CheckpointStatus = "running" | "done" | "failed" | "stopped";
+
+interface Checkpoint {
+  id: string;                 // stable id; from checkpointsFromRewindPoints it is the user message id
+  title: string;              // what the agent had done when it saved the checkpoint
+  parentId?: string | null;   // checkpoint this one follows: the one before it by default, null starts a new root;
+                              // a checkpoint whose parent already has a later one opens a new attempt
+  status?: CheckpointStatus;  // "done" by default; "running" shimmers, "failed" adds a badge, "stopped" marks a step a rewind interrupted
+  icon?: React.ReactNode;     // logo of the tool or app the step used on a small tile; the tile sizes it, a colour set on it is kept; a commit mark by default
+  at?: number;                // milliseconds since the start of the run, shown through formatTime
+  files?: number;             // number of files the step changed
+  cost?: number;              // money spent on the step; the header shows the total through formatCost
+}
+
+// untitled: title of a user message without text, labels.untitled ("Message without text") by default
+declare function checkpointsFromRewindPoints(points: RewindPoint[], untitled?: string): Checkpoint[];
+```
+
 ### Notes
 
 Use CheckpointTrail to keep the saved states of an agent run in view: every `Checkpoint` is a row on a rail with a dot, its source on a small tile (`icon`, for example the logo of the tool the step used), its `title`, the number of changed `files` and the time since the start of the run (`at`, formatted by `formatTime` as `1:05`). The header names the trail (`title`, `Checkpoints` by default), the `task` of the run and a polite summary: the number of checkpoints, of attempts once there are two, and the total `cost` (through `formatCost`, dollars by default). Pass the checkpoints in the order they were saved; each one follows the checkpoint before it unless `parentId` names another, and `parentId: null` starts a new root. A checkpoint whose parent already has a later one opens a new attempt: it gets its own lane on the rail, an `Attempt 2` chip, and the attempt it left turns grey and fades back but stays readable. `head` is the checkpoint the agent stands on (the last one by default): its dot is larger and coloured, the way to it is drawn, everything off it is marked left behind. Statuses: `running` shimmers the title while the agent works toward it, `failed` adds a Failed badge, `stopped` marks a step a rewind interrupted. With `onRewind` the trail becomes interactive: pointing at a row, focusing it or tapping it on a touch screen swaps its files and time for Rewind, and Enter does the same from the keyboard; by default the head and the step in progress offer no Rewind, `canRewind` decides otherwise. Rewind only reports the checkpoint – confirm it in `RewindDialog` (or your own dialog) and then add the next checkpoint with the picked one as `parentId`. A trail of a conversation comes straight from `checkpointsFromRewindPoints(buildRewindPoints(messages), labels.untitled)`. Past `maxRows` (14) the list scrolls inside the card and keeps the head in view. `loading`, an empty list and `error` with `onRetry` have their own states; every text goes through `labels`.

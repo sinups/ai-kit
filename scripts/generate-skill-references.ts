@@ -86,7 +86,8 @@ async function main() {
       const doc = docByName.get(name)!;
       const slug: string = docs.componentIdFromName(name);
       const blocks: Block[] = doc.blocks ?? docs.buildComponentBlocks(name);
-      const code = blocks.find((block): block is TextBlock => block.type === 'code');
+      const codeBlocks = blocks.filter((block): block is TextBlock => block.type === 'code');
+      const [code, ...extraCode] = codeBlocks;
       const usage = blocks.filter((block): block is TextBlock => block.type === 'usage');
       const examples = blocks.filter((block): block is ExampleBlock => block.type === 'example');
       const firstSentence = leadSentence(usage[0]?.content ?? '');
@@ -114,6 +115,9 @@ async function main() {
       }
       if (code) {
         lines.push('', '### Usage', '', fence(code.content));
+      }
+      for (const block of extraCode) {
+        lines.push('', `### ${block.title}`, '', fence(block.content));
       }
       for (const block of usage) {
         lines.push(

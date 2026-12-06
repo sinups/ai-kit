@@ -114,15 +114,34 @@ function fitToRows(frame: HTMLElement, budget: number): number {
   return Math.floor(Math.max(...fitting));
 }
 
-function useRowAlignedHeight(frameRef: RefObject<HTMLDivElement | null>, budget: number) {
-  const [fitted, setFitted] = useState(budget);
+function useRowAlignedHeight(
+  frameRef: RefObject<HTMLDivElement | null>,
+  budget: number,
+  frameHeight: number,
+  filled: boolean,
+) {
+  const [fitted, setFitted] = useState({ list: budget, frame: frameHeight });
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) {
       return undefined;
     }
     let list: Element | null = null;
-    const fit = () => setFitted(fitToRows(frame, budget));
+    const update = (next: { list: number; frame: number }) =>
+      setFitted((current) =>
+        current.list === next.list && current.frame === next.frame ? current : next,
+      );
+    const fit = () => {
+      if (!filled) {
+        update({ list: fitToRows(frame, budget), frame: frameHeight });
+        return;
+      }
+      const offset = list
+        ? Math.ceil(list.getBoundingClientRect().top - frame.getBoundingClientRect().top)
+        : 0;
+      const rows = fitToRows(frame, frameHeight - offset);
+      update({ list: budget, frame: list ? offset + rows : frameHeight });
+    };
     const resize = new ResizeObserver(fit);
     const follow = () => {
       const next = frame.querySelector('[role="listbox"]');
@@ -144,7 +163,7 @@ function useRowAlignedHeight(frameRef: RefObject<HTMLDivElement | null>, budget:
       mutations.disconnect();
       resize.disconnect();
     };
-  }, [frameRef, budget]);
+  }, [frameRef, budget, frameHeight, filled]);
   return fitted;
 }
 
@@ -166,13 +185,15 @@ function InlinePalette({
   narrow?: boolean;
 }) {
   const frameRef = useTypedQuery(query);
-  const rowAlignedHeight = useRowAlignedHeight(
-    frameRef,
-    maxHeight ?? height - 2 * INLINE_Y_OFFSET - SEARCH_FIELD_HEIGHT,
-  );
-  const [last, setLast] = useState<string | null>(null);
   const narrowViewport = useMediaQuery("(max-width: 36em)") ?? false;
   const filled = fullScreen ?? narrowViewport;
+  const fitted = useRowAlignedHeight(
+    frameRef,
+    maxHeight ?? height - 2 * INLINE_Y_OFFSET - SEARCH_FIELD_HEIGHT,
+    height,
+    filled,
+  );
+  const [last, setLast] = useState<string | null>(null);
   return (
     <Stack gap="xs" className="w-full">
       <div
@@ -182,14 +203,14 @@ function InlinePalette({
             ? "relative mx-auto w-[360px] max-w-full overflow-hidden rounded-lg border border-border [transform:translateZ(0)]"
             : "relative w-full overflow-hidden [transform:translateZ(0)]"
         }
-        style={{ height }}
+        style={{ height: fitted.frame }}
       >
         <CommandPalette
           opened
           onClose={noop}
           commands={commands}
           recentIds={recentIds}
-          maxHeight={rowAlignedHeight}
+          maxHeight={fitted.list}
           onSelect={(command) => setLast(command.label)}
           modalProps={{
             ...inlineModal,

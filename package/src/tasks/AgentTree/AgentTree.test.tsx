@@ -460,4 +460,46 @@ describe('tasks/AgentTree token meter', () => {
     render(<AgentTree tasks={crew} />);
     expect(screen.queryAllByRole('progressbar', { hidden: true })).toHaveLength(0);
   });
+  it('fills the meter of a node without an owner color in the color of its nearest parent', () => {
+    const nested: BackgroundTask[] = [
+      {
+        ...crew[0],
+        children: [
+          {
+            id: 'reviewer',
+            kind: 'agent',
+            title: 'Reviewer',
+            status: 'queued',
+            owner: { name: 'Sonnet', color: 'teal' },
+            tokens: 6_000,
+            children: [
+              {
+                id: 'writer',
+                kind: 'agent',
+                title: 'Docs writer',
+                status: 'queued',
+                tokens: 6_000,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    render(<AgentTree tasks={nested} tokenLimit={128_000} />);
+    const fill = (id: string) =>
+      row(id).querySelector('[role=progressbar]')?.getAttribute('style') ?? '';
+
+    expect(fill('writer')).toContain('teal');
+    expect(fill('reviewer')).toContain('teal');
+    expect(fill('lead')).toContain('blue');
+  });
+
+  it('keeps an idle agent that already worked active and dims only one that never started', () => {
+    render(<AgentTree tasks={crew} tokenLimit={200_000} />);
+
+    expect(row('coder')).not.toHaveAttribute('data-inactive');
+    expect(row('linter')).not.toHaveAttribute('data-inactive');
+    expect(row('docs')).toHaveAttribute('data-inactive');
+    expect(within(row('coder')).getAllByText('Queued').length).toBeGreaterThan(0);
+  });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Group } from "@mantine/core";
 import { cn } from "@/lib/utils";
 
@@ -95,15 +95,20 @@ export function ClientOnly({ children }: { children: ReactNode }) {
 
 const VISIBILITY_STEPS = Array.from({ length: 21 }, (_, step) => step / 20);
 
+type SeenState = "waiting" | "shown" | "visitor";
+
 export function useOpenWhenSeen(): {
   ref: (element: HTMLDivElement | null) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  trapFocus: boolean;
 } {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState<SeenState>("waiting");
+  const lastTarget = useRef<EventTarget | null>(null);
   useEffect(() => {
-    if (!element) {
+    if (!element || seen !== "waiting") {
       return undefined;
     }
     const observer = new IntersectionObserver(
@@ -111,6 +116,7 @@ export function useOpenWhenSeen(): {
         const room = Math.min(entry.boundingClientRect.height, window.innerHeight);
         if (entry.isIntersecting && entry.intersectionRect.height >= room * 0.9) {
           setOpen(true);
+          setSeen("shown");
           observer.disconnect();
         }
       },
@@ -118,6 +124,36 @@ export function useOpenWhenSeen(): {
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [element]);
-  return { ref: setElement, open, onOpenChange: setOpen };
+  }, [element, seen]);
+  useEffect(() => {
+    if (seen !== "shown") {
+      return undefined;
+    }
+    const remember = (event: Event) => {
+      lastTarget.current = event.target;
+    };
+    document.addEventListener("pointerdown", remember, true);
+    document.addEventListener("keydown", remember, true);
+    return () => {
+      document.removeEventListener("pointerdown", remember, true);
+      document.removeEventListener("keydown", remember, true);
+    };
+  }, [seen]);
+  const onOpenChange = useCallback(
+    (next: boolean) => {
+      if (seen === "shown" && !next) {
+        const target = lastTarget.current;
+        const fromPreview =
+          target instanceof Element &&
+          (element?.contains(target) || target.closest('[role="dialog"]') !== null);
+        if (!fromPreview) {
+          return;
+        }
+      }
+      setSeen("visitor");
+      setOpen(next);
+    },
+    [element, seen],
+  );
+  return { ref: setElement, open, onOpenChange, trapFocus: seen !== "shown" };
 }

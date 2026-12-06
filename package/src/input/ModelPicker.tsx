@@ -52,11 +52,11 @@ export interface ModelPickerProps {
   onChange?: (modelId: string) => void;
   /** Label shown on the trigger when `models` is empty, `labels.placeholder` by default */
   placeholder?: string;
-  /** Overrides of the default English labels */
+  /** Overrides of the default English labels, `DEFAULT_MODEL_PICKER_LABELS`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated` */
   labels?: Partial<ModelPickerLabels>;
-  /** Side of the button the menu opens on, `'top'` by default */
+  /** Side of the button the menu opens on: `'top'`, `'bottom'`, `'left'` or `'right'`; `'top'` by default */
   side?: PopoverSide;
-  /** Alignment of the menu along that side, `'start'` by default */
+  /** Alignment of the menu along that side: `'start'`, `'center'` or `'end'`; `'start'` by default */
   align?: PopoverAlign;
   /** Distance between the button and the list in px, `8` by default */
   sideOffset?: number;
@@ -66,6 +66,8 @@ export interface ModelPickerProps {
   defaultOpen?: boolean;
   /** Called when the menu opens or closes */
   onOpenChange?: (open: boolean) => void;
+  /** Moves focus to the selected model when the menu opens and keeps Tab inside the menu, `true` by default; pass `false` while the page, not the person, holds the menu open */
+  trapFocus?: boolean;
   /** Controls that travel with the model, such as a thinking switch, shown under the list */
   settings?: React.ReactNode;
   /** Line under the menu for the model under the pointer or the keyboard focus, the active model otherwise; for latency and price */
@@ -174,6 +176,7 @@ export const ModelPicker = memo(function ModelPicker({
   open,
   defaultOpen,
   onOpenChange,
+  trapFocus = true,
   settings,
   footer,
   className,
@@ -229,6 +232,7 @@ export const ModelPicker = memo(function ModelPicker({
       side={side}
       align={align}
       sideOffset={sideOffset}
+      trapFocus={trapFocus}
       className={cx(classes.menu, rich && classes.menuRich)}
       trigger={
         <UnstyledButton

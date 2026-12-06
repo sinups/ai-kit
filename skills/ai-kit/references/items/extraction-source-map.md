@@ -62,6 +62,60 @@ export function InvoiceExtraction() {
 }
 ```
 
+### Data model
+
+```tsx
+type ExtractionValue = string | number | boolean | null;
+
+interface ExtractionSourceDocument {
+  title?: string;        // "Invoice INV-20418 – November retainer"
+  meta?: string;         // "billing@northwind.example · Nov 30"
+  text: string;          // plain text the quotes and spans point into
+}
+
+interface ExtractionSourceIdentity {  // header of a card
+  name: string;          // "Gmail", "Field extractor"
+  description?: string;  // "Input", "Typed output"
+  icon?: ReactNode;      // on the tile left of the name
+}
+
+interface ExtractionField {
+  id: string;
+  key: string;                    // "due_date"
+  type?: string;                  // "date"
+  value?: ExtractionValue;        // leave out when nothing was found
+  quote?: string;                 // exact words from input.text
+  occurrence?: number;            // which match of quote, 0 the first
+  span?: { start: number; end: number }; // offsets into text, wins over quote
+  from?: { name: string; icon?: ReactNode; detail?: string }; // looked up elsewhere
+  correctedValue?: ExtractionValue; // a person fixed the value
+  pending?: boolean;              // still being read
+}
+
+type ExtractionFieldEvidence = "input" | "lookup" | "missing" | "pending";
+type ExtractionSourceMapStatus = "reading" | "done";
+
+interface ExtractionSourceMapLabels {
+  title: string;              // "Source map" – name of the whole map
+  input: string;              // "Input" – input card without source
+  output: string;             // "Extracted fields" – output card without extractor
+  outputDescription: string;  // "Typed output"
+  text: string;               // "Input text" – name of the scrollable text
+  fields: string;             // "Fields" – name of the list
+  fromInput: string;          // "Input" – chip of a found value
+  notInInput: string;         // "Not in input"
+  reading: string;            // "Reading…"
+  summary: (found: number, total: number) => string;                 // "5/7 from input"
+  announce: (found: number, total: number, title?: string) => string; // "Invoice …: 5 of 7 fields found in the input"
+  fieldLabel: (field: ExtractionField, evidence: ExtractionFieldEvidence, value: string) => string;
+  corrected: (value: string) => string; // "corrected to 2026-12-15"
+  emptyText: string;          // "The input is empty"
+  emptyTitle: string;         // "No fields"
+  emptyDescription: string;   // "Nothing was extracted from this input yet"
+  loading: string;            // "Reading the input"
+}
+```
+
 ### Notes
 
 Use ExtractionSourceMap when an agent has pulled typed fields out of a text – an email, a chat message, a contract page, a ticket – and people need to see where every value stands. Pass the text in `input` (`{ title?, meta?, text }`; `text` is plain text and keeps its line breaks) and the fields in `fields`, in reading order. Each `ExtractionField` has a stable `id`, the output `key` (`due_date`), an optional `type` (`date`, `number`, `string`, `boolean`) and the `value` (string, number, boolean or null). Tie a field to its words with `quote` – the exact words from the text; the first match wins, `occurrence` picks a later one (0 is the first) and, when no exact match exists, a case-insensitive one is used – or with `span` (`{ start, end }` character offsets into `text`, end exclusive), which wins over `quote` and suits extractors that return offsets. A found field marks its words in the text and its key in one of five colours, draws a line from the words to the row while the cards sit side by side, and shows an Input chip. A field whose value the agent looked up in another system gets `from` (`{ name, icon?, detail? }`): a dashed chip with the system name, and `detail` (the call and what came back) on hover and in the accessible name. A field with neither evidence nor `from` says Not in input – leave its `value` out instead of guessing; a value given without evidence still shows, dimmed, next to Not in input. `correctedValue` marks a value a person fixed: the old value is struck through and the right one stands beside it. `pending: true` keeps a placeholder bar while the field is read; set `status="reading"` while the extractor runs (the header shows Reading…) and `status="done"` when it finishes – the header then counts the fields found in the input (`5/7 from input`) and the count is announced once. Pointing at a row with a mouse or reaching it with the keyboard lights its words and its line and dims the rest; pointing at marked words lights their row; `onHighlightedFieldChange(id, field)` reports the lit field so a viewer beside the map can follow. A click, a tap, Enter or Space on a row – or a click or a tap on its marked words – pins a field: it keeps a bar in its colour, its words and its line stay lit while other fields are pointed at; `selectedFieldId` / `defaultSelectedFieldId` / `onSelectedFieldChange(id, field)` control it, Esc unpins. The rows are one Tab stop – arrows, Home and End move between them. A long text scrolls inside its card and a focused or pinned field scrolls its words into view. `source` and `extractor` (`{ name, description?, icon? }`) name the two cards; `withConnectors={false}` drops the lines; `loading`, `error` with `onRetry`, an empty `fields` and an empty `text` have their own states; `labels` change every word.

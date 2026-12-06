@@ -2446,12 +2446,12 @@ var AGENT_TREE_COMPONENT_TOKENS = {
   "agent-tree-inactive-color": {
     component: "AgentTree",
     kind: "color",
-    description: "Color of the name of a queued or cancelled node"
+    description: "Color of the name of a node that has not started (queued without tokens, tool uses or a start time) or was cancelled"
   },
   "agent-tree-inactive-icon-opacity": {
     component: "AgentTree",
     kind: "number",
-    description: "Opacity of the kind icon of a queued or cancelled node"
+    description: "Opacity of the icon of a node that has not started (queued without tokens, tool uses or a start time) or was cancelled"
   },
   "agent-tree-fold-align": {
     component: "AgentTree",
@@ -2586,12 +2586,17 @@ var AGENT_TREE_COMPONENT_TOKENS = {
   "agent-tree-meter-color": {
     component: "AgentTree",
     kind: "color",
-    description: "Fill of the token meter of a node whose owner has no color; with tokenLimit the meter shows tokens against the limit"
+    description: "Fill of the token meter of a node when neither its owner nor a parent owner has a color; the meter shows with tokenLimit"
   },
   "agent-tree-meter-full-color": {
     component: "AgentTree",
     kind: "color",
-    description: "Fill of the token meter and color of its numbers once a node reaches its token limit"
+    description: "Fill of the token meter once a node reaches its token limit; its numbers mix this color with the text color"
+  },
+  "agent-tree-meter-full-ink": {
+    component: "AgentTree",
+    kind: "other",
+    description: "Share of the full meter color in the numbers of a token meter at its limit, the rest is the text color, as a percentage"
   },
   "agent-tree-meter-gap": {
     component: "AgentTree",
@@ -2616,7 +2621,7 @@ var AGENT_TREE_COMPONENT_TOKENS = {
   "agent-tree-meter-duration": {
     component: "AgentTree",
     kind: "duration",
-    description: "How long the token meter takes to fill to a new value; 0ms under reduced motion"
+    description: "How long the token meter takes to slide to a new value, 0ms for a jump; under reduced motion it always jumps"
   }
 };
 

@@ -35,6 +35,7 @@ export function Composer({
   stop: () => void;
 }) {
   const [model, setModel] = useState("qwen-2.5-coder-32b");
+  const [open, setOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [search, setSearch] = useState(true);
   return (
@@ -49,6 +50,8 @@ export function Composer({
           value={model}
           onChange={setModel}
           side="bottom"
+          open={open}
+          onOpenChange={setOpen}
           footer={(option) => prices[option.id] ?? "Latency and price depend on the routed model"}
           settings={
             <Stack gap={0}>
@@ -66,13 +69,15 @@ export function Composer({
         type: "usage",
         title: "Usage",
         content:
-          "A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side`, `align` and `sideOffset` place the menu; it opens above the button by default because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. `labels` replaces every English string. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.",
+          "A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side` (`'top'`, `'bottom'`, `'left'` or `'right'`), `align` (`'start'`, `'center'` or `'end'`) and `sideOffset` in px place the menu; it opens above the button, aligned to its start, because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. Opening moves the focus to the selected model and keeps Tab inside the menu; `trapFocus={false}` leaves the focus where it is, for a menu the page holds open without the person asking. `labels` replaces every English string: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost` and `unrated`, with the defaults in `DEFAULT_MODEL_PICKER_LABELS`. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.",
       },
       {
         type: "example",
         title: "In a composer, opening below",
         previewId: "ModelPicker/composer",
-        code: `<InputBar
+        code: `const [open, setOpen] = useState(false);
+
+<InputBar
   contentWidth="100%"
   placeholder="Ask anything..."
   status={status}
@@ -84,6 +89,8 @@ export function Composer({
       value={model}
       onChange={setModel}
       side="bottom"
+      open={open}
+      onOpenChange={setOpen}
       footer={modelFooter}
       settings={settings}
     />
@@ -94,7 +101,8 @@ export function Composer({
         type: "example",
         title: "Descriptions, ratings, settings and a footer",
         previewId: "ModelPicker/basic",
-        code: `const facts: Record<string, { latency: string; price: string }> = {
+        code: `const [open, setOpen] = useState(false);
+const facts: Record<string, { latency: string; price: string }> = {
   "llama-3.3-70b": { latency: "1.8s", price: "$0.88" },
   "qwen-2.5-coder-32b": { latency: "0.9s", price: "$0.40" },
   "mistral-small-24b": { latency: "0.4s", price: "$0.10" },
@@ -110,6 +118,8 @@ export function Composer({
   value={model}
   onChange={setModel}
   side="bottom"
+  open={open}
+  onOpenChange={setOpen}
   footer={(model) =>
     facts[model.id] ? (
       <>
@@ -170,10 +180,14 @@ export function Composer({
         type: "example",
         title: "Ten models: the list scrolls",
         previewId: "ModelPicker/many",
-        code: `<ModelPicker
+        code: `const [open, setOpen] = useState(false);
+
+<ModelPicker
   models={tenModels}
   defaultValue="mistral-small-24b"
   side="bottom"
+  open={open}
+  onOpenChange={setOpen}
   footer={(model) => prices[model.id]}
 />`,
       },
@@ -281,7 +295,7 @@ export const guides: UnitGuides = {
       "Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`",
       "`className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens",
       "There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker",
-      "Opening the menu, also through `open` or `defaultOpen`, moves the focus into it; do not render it open on page load just to show it. Open it after a person acts, or when the button is on screen",
+      "Opening the menu, also through `open` or `defaultOpen`, moves the focus into it and keeps Tab inside. When the page opens it without the person asking, for example to show it once the button scrolls into view, pass `trapFocus={false}` so the page keeps its focus and shortcuts; set it back to `true` (the default) once the person opens the menu themselves",
       "The menu picks its side when it opens and keeps it while open: opened while the button is off screen, it may stay above the button although there is room below. Open it when the button is visible",
     ],
   },
@@ -338,16 +352,17 @@ export const guides: UnitGuides = {
       { keys: ["Escape"], action: "Closes the panel without closing a modal around it" },
     ],
     accessibility: [
-      "Built on Mantine `Popover` with `trapFocus` and `returnFocus`: focus moves into the panel when it opens, to the element with `data-autofocus` or the first control, and goes back to the trigger on close",
+      "Built on Mantine `Popover` with `trapFocus` and `returnFocus`: focus moves into the panel when it opens, to the element with `data-autofocus` or the first control, and goes back to the trigger on close. `trapFocus={false}` leaves the focus where it is, for a panel the page opens on its own",
       "The panel is a `dialog` labelled by its trigger",
       "Pass a real button as `trigger`; a non-element trigger is wrapped in a `span` that can't be focused",
     ],
     responsive: [
-      "At least 180 px wide and never wider than the viewport minus 32 px; `side`, `align` and `sideOffset` place it around the trigger, and near the edge of the screen it moves in so 16 px stay free on that side",
+      "At least 180 px wide and never wider than the viewport minus 32 px; `side` (`'top'`, `'bottom'`, `'left'`, `'right'`), `align` (`'start'`, `'center'`, `'end'`) and `sideOffset` place it around the trigger. Near the left or right edge of the screen it moves in so 16 px stay free; near the top or bottom edge, which matters for `side` `'left'` or `'right'`, it keeps Mantine's 5 px",
       "Rendered in a portal, with colors, radius and density of the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
       "Control it with `open` and `onOpenChange` and close it yourself after a pick",
+      "Pass `trapFocus={false}` only while the page, not the person, holds the panel open; otherwise the page loses its focus and keyboard shortcuts to the panel",
       "Put `data-popover-item` on every row of a list inside it to get arrow keys, Home and End; put `data-autofocus` on the row that should take focus first",
       "The trigger's own `onClick` and `onKeyDown` still run; the popover adds its toggle after them",
     ],
@@ -374,7 +389,12 @@ export const changelog: UnitChangelog = {
     {
       name: "InputPopover",
       description:
-        "Fix: near the edge of the screen the panel now keeps 16px free, the gutter its maximum width leaves; before it stopped 5px from the edge, so at 360px a 320px ModelPicker or ModeSelector menu ran 11px past the page padding. Placement elsewhere is unchanged",
+        "Fix: near the left or right edge of the screen the panel now keeps 16px free, the gutter its maximum width leaves; before it stopped 5px from the edge, so at 360px a 320px ModelPicker or ModeSelector menu ran 11px past the page padding. Above and below, as with side left or right, it keeps Mantine's 5px. Placement elsewhere is unchanged",
+    },
+    {
+      name: "InputPopover",
+      description:
+        "New optional prop trapFocus, true by default: false opens the panel without moving the focus into it, for a panel the page opens on its own. ModelPicker passes the same prop on",
     },
   ],
   components: [],

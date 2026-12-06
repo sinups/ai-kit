@@ -201,9 +201,11 @@ function SettingSwitch({
 function RichPicker({
   open,
   onOpenChange,
+  trapFocus,
 }: {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  trapFocus?: boolean;
 }) {
   const [model, setModel] = useState("qwen-2.5-coder-32b");
   const [thinking, setThinking] = useState(false);
@@ -218,6 +220,7 @@ function RichPicker({
       side="bottom"
       open={open}
       onOpenChange={onOpenChange}
+      trapFocus={trapFocus}
       footer={modelFooter}
       settings={
         <Stack gap={0}>
@@ -261,16 +264,16 @@ function RichPicker({
 }
 
 function RichPreview() {
-  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  const { ref, open, onOpenChange, trapFocus } = useOpenWhenSeen();
   return (
     <Stage height={410} stageRef={ref}>
-      <RichPicker open={open} onOpenChange={onOpenChange} />
+      <RichPicker open={open} onOpenChange={onOpenChange} trapFocus={trapFocus} />
     </Stage>
   );
 }
 
 function ManyPreview() {
-  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  const { ref, open, onOpenChange, trapFocus } = useOpenWhenSeen();
   return (
     <Stage height={450} stageRef={ref}>
       <ModelPicker
@@ -279,6 +282,7 @@ function ManyPreview() {
         side="bottom"
         open={open}
         onOpenChange={onOpenChange}
+        trapFocus={trapFocus}
         footer={modelFooter}
       />
     </Stage>
@@ -286,7 +290,7 @@ function ManyPreview() {
 }
 
 function ComposerPreview() {
-  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  const { ref, open, onOpenChange, trapFocus } = useOpenWhenSeen();
   return (
     <div ref={ref} className="flex h-[480px] w-[440px] max-w-[calc(100vw-6rem)] flex-col">
       <InputBar
@@ -297,7 +301,7 @@ function ComposerPreview() {
         onStop={noop}
         leftActions={
           <span data-preview-open className="contents">
-            <RichPicker open={open} onOpenChange={onOpenChange} />
+            <RichPicker open={open} onOpenChange={onOpenChange} trapFocus={trapFocus} />
           </span>
         }
       />

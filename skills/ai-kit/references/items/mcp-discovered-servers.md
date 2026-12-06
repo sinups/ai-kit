@@ -37,6 +37,36 @@ export function Example({
 }
 ```
 
+### Data model
+
+```tsx
+type McpTransport = "stdio" | "http" | "sse";
+
+interface McpDiscoveredServer {
+  id: string;          // stable id in the list; defaultSelectedIds and React keys use it
+  name: string;        // server name as written in the configuration
+  transport: McpTransport;
+  command?: string;    // stdio: the executable, for example "npx"
+  args?: string[];     // stdio: its arguments – the row shows command and args joined by spaces
+  url?: string;        // http and sse: the endpoint – the row shows it instead of the command
+  env?: { key: string; value: string }[];      // passed through, not shown
+  headers?: { key: string; value: string }[];  // passed through, not shown
+  source: string;      // file the server was found in, for example ".mcp.json" – second line of the row
+}
+
+interface McpDiscoveredServersProps {
+  servers: McpDiscoveredServer[];                                   // undecided servers; [] renders nothing
+  onApprove: (servers: McpDiscoveredServer[]) => void | Promise<void>; // the selected ones
+  onReject?: (servers: McpDiscoveredServer[]) => void | Promise<void>; // every listed one; no Reject button without it
+  defaultSelectedIds?: string[];                                    // all selected when omitted
+  labels?: Partial<Omit<McpDiscoveredServersLabels, "title">> & {
+    title?: string | ((count: number) => string);                   // see Labels
+  };
+  className?: string;
+  style?: React.CSSProperties;
+}
+```
+
 ### Notes
 
 Ask the user to approve MCP servers that a project configuration adds, before any of them runs. Pass only servers the user has not decided on yet; with an empty list nothing renders, so remove servers from the list once the decision is saved. All servers are selected by default (`defaultSelectedIds` changes that); a row or its checkbox toggles it, Select all turns indeterminate for a partial selection, and the "N selected" count is announced politely. `onApprove` receives the selected servers; `onReject` receives every listed server and the Reject button appears only when it is set. Both buttons show a loader while the promise is pending and lock the other one, and a rejection is shown in a dismissible alert with the error message (or `labels.error` when the rejection has none). The title counts the servers: `labels.title` for two or more, `labels.titleOne` for one ("Found 1 new MCP server in this project"). It is a standalone block in a page or a chat, so it draws its own card: a bordered card in Default; in Modern a raised card without a border, a 15px title, hairlines under the header and above a 44px footer that holds the count, a ringed surface Reject button and the ink Approve button. When the footer is too narrow the buttons drop to their own line. Works in a 360px widget and on a settings page.

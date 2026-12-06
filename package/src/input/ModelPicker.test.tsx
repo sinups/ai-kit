@@ -147,6 +147,25 @@ describe("input/ModelPicker", () => {
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   });
 
+  it("opened by the page with trapFocus off leaves the focus where it was", async () => {
+    render(
+      <>
+        <input aria-label="Search the docs" autoFocus />
+        <ModelPicker models={models} defaultValue="qwen-2.5-coder-32b" open trapFocus={false} />
+      </>,
+    );
+    await screen.findByRole("listbox");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(screen.getByRole("textbox", { name: "Search the docs" })).toHaveFocus();
+  });
+
+  it("opened by the page with the default trapFocus moves the focus to the selected model", async () => {
+    render(<ModelPicker models={models} defaultValue="qwen-2.5-coder-32b" open />);
+
+    await waitFor(() => expect(screen.getByRole("option", { name: /Qwen/ })).toHaveFocus());
+  });
+
   it("falls back to the first model for an unknown value", () => {
     render(<ModelPicker models={models} value="gone" />);
     expect(screen.getByRole("button", { name: "Select model: DeepSeek V3" })).toBeInTheDocument();

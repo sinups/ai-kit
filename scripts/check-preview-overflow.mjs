@@ -11,7 +11,14 @@ text and controls pressed against the edge of a panel without padding.
 --open  also opens the picker or popover marked in a preview with data-preview-open (the marked
         element, or the first control inside it with aria-haspopup or aria-expanded) and reports
         the open dropdown when it leaves the panel. A dropdown already open on load is measured
-        as it is.`;
+        as it is.
+
+Inside the panel an element is measured against the nearest box that clips it. A box with
+overflow hidden or clip that cuts a text or a control is reported. A box that scrolls (overflow
+auto or scroll) is taken as intended scrolling and is not checked: a list whose last row ends
+mid-row is not reported, so look at long lists yourself. Ellipsis and line clamps are not
+reported either, nor text that is faded out, moved by a transform or shows less than a third of
+itself: that is a label waiting off stage (a loading button, a rolling counter). A page that answers with an error is reported as its HTTP status.`;
 
 const args = process.argv.slice(2);
 if (args.includes('--help')) {
@@ -101,22 +108,71 @@ function inspectPanels(only) {
       if (style.visibility === 'hidden' || style.position === 'fixed') {
         return;
       }
+      const owned =
+        [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) ||
+        ['INPUT', 'BUTTON', 'LABEL', 'SVG', 'IMG'].includes(element.tagName.toUpperCase());
+      let clip = null;
       for (
         let parent = element.parentElement;
-        parent && parent !== scroller;
+        parent && parent !== scroller && !clip;
         parent = parent.parentElement
       ) {
         const parentStyle = getComputedStyle(parent);
         if (parentStyle.overflowX !== 'visible' || parentStyle.overflowY !== 'visible') {
+          clip = parent;
+        }
+      }
+      if (clip) {
+        let moving = false;
+        for (let node = element; node && node !== clip; node = node.parentElement) {
+          const nodeStyle = getComputedStyle(node);
+          moving ||= nodeStyle.opacity === '0' || nodeStyle.transform !== 'none';
+        }
+        const clipStyle = getComputedStyle(clip);
+        const scrolls = /auto|scroll/.test(`${clipStyle.overflowX} ${clipStyle.overflowY}`);
+        const truncates =
+          clipStyle.textOverflow === 'ellipsis' ||
+          (clipStyle.webkitLineClamp && clipStyle.webkitLineClamp !== 'none');
+        const area = clip.getBoundingClientRect();
+        const crosses =
+          rect.left < area.right &&
+          rect.right > area.left &&
+          rect.top < area.bottom &&
+          rect.bottom > area.top;
+        const shown =
+          Math.min(rect.bottom, area.bottom) - Math.max(rect.top, area.top) >= rect.height / 3 &&
+          Math.min(rect.right, area.right) - Math.max(rect.left, area.left) >= rect.width / 3;
+        if (
+          !owned ||
+          scrolls ||
+          truncates ||
+          moving ||
+          !shown ||
+          area.width < 2 ||
+          area.height < 2 ||
+          !crosses
+        ) {
           return;
         }
+        const inner = {
+          left: area.left - rect.left,
+          right: rect.right - area.right,
+          top: area.top - rect.top,
+          bottom: rect.bottom - area.bottom,
+        };
+        const [side, cut] = Object.entries(inner).sort((a, b) => b[1] - a[1])[0];
+        if (cut > 1 && (!worst || cut > worst.cut)) {
+          worst = {
+            cut,
+            side: 'inner',
+            text: `cut ${Math.round(cut)}px ${side} by a box that clips its content at “${nameOf(element)}”`,
+          };
+        }
+        return;
       }
       const gapLeft = rect.left - box.left;
       const gapTop = rect.top - box.top;
       const narrow = rect.width < box.width * 0.9;
-      const owned =
-        [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) ||
-        ['INPUT', 'BUTTON', 'LABEL', 'SVG', 'IMG'].includes(element.tagName.toUpperCase());
       if (
         owned &&
         narrow &&
@@ -198,10 +254,27 @@ async function inspectOpenDropdowns() {
   return lines;
 }
 
+async function httpStatusOf(url) {
+  const response = await page.request.get(url);
+  return response.status();
+}
+
+const httpLine = (status) =>
+  `HTTP ${status}: ${status === 404 ? 'no such page, check the slug' : 'the site answered with an error'}`;
+
 async function inspectPage(slug) {
-  const response = await page.goto(`${base}/docs/${slug}/`);
+  const url = `${base}/docs/${slug}/`;
+  let response;
+  try {
+    response = await page.goto(url);
+  } catch (error) {
+    if (!error.message.includes('ERR_HTTP_RESPONSE_CODE_FAILURE')) {
+      throw error;
+    }
+    return [httpLine(await httpStatusOf(url))];
+  }
   if (!response || !response.ok()) {
-    return [`HTTP ${response?.status() ?? 'no response'}`];
+    return [response ? httpLine(response.status()) : 'HTTP no response: is the site running?'];
   }
   await page.waitForTimeout(1200);
   const found = await page.evaluate(inspectPanels, null);

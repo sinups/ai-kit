@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { Group, Paper, Stack } from "@mantine/core";
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Box, Group, Paper, Stack } from "@mantine/core";
 import { IconArrowsMinimize, IconSparkles } from "@tabler/icons-react";
 import {
   ContextBreakdown,
@@ -203,23 +203,77 @@ function WindowPreview({ expanded = false }: { expanded?: boolean }) {
   );
 }
 
+const DETAILS_OFFSET = 6;
+const WINDOW_STAGE_HEIGHT = 470;
+const BREAKDOWN_STAGE_HEIGHT = 550;
+const WINDOW_DETAILS_ROOM = 310;
+const BREAKDOWN_DETAILS_ROOM = 505;
+
+function useRoomForDetails(stage: HTMLElement | null, open: boolean, initialRoom: number): number {
+  const [room, setRoom] = useState(initialRoom);
+  useEffect(() => {
+    if (!stage || !open) {
+      return undefined;
+    }
+    let observer: ResizeObserver | undefined;
+    let frame = 0;
+    const measure = () => {
+      const trigger = stage.querySelector<HTMLElement>('[aria-haspopup="dialog"][aria-expanded="true"]');
+      const details = trigger && document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+      const content = stage.lastElementChild;
+      if (!trigger || !details || !content) {
+        frame = window.requestAnimationFrame(measure);
+        return;
+      }
+      const fit = () => {
+        const lift = trigger.getBoundingClientRect().top - content.getBoundingClientRect().top;
+        setRoom(Math.max(0, Math.ceil(details.offsetHeight + DETAILS_OFFSET - lift)));
+      };
+      observer = new ResizeObserver(fit);
+      observer.observe(details);
+      fit();
+    };
+    measure();
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [stage, open]);
+  return room;
+}
+
+function useCenteredDetails(initialRoom: number) {
+  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      ref(element);
+      setStage(element);
+    },
+    [ref],
+  );
+  const room = useRoomForDetails(stage, open, initialRoom);
+  return { attach, open, onOpenChange, room };
+}
+
 function RingWindowPreview() {
   const { groups, removeItem, reset } = useWindowGroups();
   const used = groups.reduce((sum, group) => sum + getGroupTokens(group), 0);
-  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  const { attach, open, onOpenChange, room } = useCenteredDetails(WINDOW_DETAILS_ROOM);
   return (
     <ClientOnly>
       <Stack
-        ref={ref}
+        ref={attach}
         data-preview-open
-        justify="flex-end"
+        justify="center"
+        gap={0}
         w="100%"
         maw={560}
         mx="auto"
         px="md"
-        pb="md"
-        h={550}
+        h={WINDOW_STAGE_HEIGHT}
       >
+        <Box h={room} />
         <InputBar
           status="ready"
           onSend={noop}
@@ -306,9 +360,18 @@ function RingLevelsPreview() {
 }
 
 function RingBreakdownPreview() {
-  const { ref, open, onOpenChange } = useOpenWhenSeen();
+  const { attach, open, onOpenChange, room } = useCenteredDetails(BREAKDOWN_DETAILS_ROOM);
   return (
-    <Stack ref={ref} data-preview-open justify="flex-end" align="center" className="w-full" h={580}>
+    <Stack
+      ref={attach}
+      data-preview-open
+      justify="center"
+      align="center"
+      gap={0}
+      className="w-full"
+      h={BREAKDOWN_STAGE_HEIGHT}
+    >
+      <Box h={room} />
       <ContextUsage
         used={USED}
         total={200_000}

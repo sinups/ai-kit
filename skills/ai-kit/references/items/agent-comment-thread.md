@@ -51,6 +51,56 @@ export function SelectionComment({ initial, ask }: { initial: ThreadMessage[]; a
 }
 ```
 
+### Data model
+
+```tsx
+type CommentDate = number | Date | string;   // ms, Date or ISO text
+
+interface CommentAuthor {
+  id?: string;           // stable id, used to tell your own comments from others
+  name: string;          // shown and used for @mentions
+  displayName?: string;  // shown instead of name
+  avatar?: string;       // image of a person, 20px round; initials without one
+  agent?: boolean;       // an assistant: AgentAvatar before the name
+  color?: MantineColor;  // colour of the agent mark
+  icon?: string;         // emoji or short text of the agent mark
+}
+
+interface CommentReport {          // what the assistant did
+  status: "running" | "success" | "error";
+  label: string;                   // "Edit completed"
+  details?: string[];              // lines shown when the status line is opened
+}
+
+interface ThreadMessage {
+  id: string;
+  author: CommentAuthor;
+  createdAt?: CommentDate;
+  text?: string;          // "/edit Rename …" → command chip; "@Atlas" → mention
+  markdown?: boolean;     // render text with Markdown
+  report?: CommentReport;
+  pending?: boolean;      // the assistant is answering: shows "Thinking…"
+}
+
+interface AgentCommentThreadLabels {
+  title: string;                                   // "Comment"
+  count: (count: number) => string;                // "2 messages"
+  placeholder: (assistant?: string) => string;     // "Reply, or ask @Atlas…"
+  thinking: string;                                // "Thinking…"
+  showDetails: (label: string) => string;          // "Show details: Edit completed"
+  emptyTitle: string;                              // "No messages yet"
+  emptyDescription: string;
+  announceMessage: (name: string, agent: boolean) => string; // "Atlas replied"
+  announceThinking: (name: string) => string;      // "Atlas is thinking"
+  field: string;                                   // "Reply" – name of the field
+  send: string;                                    // "Send reply"
+  sendFailed: string;                              // line when onReply rejects
+  close: string;                                   // "Close comment"
+  loading: string;                                 // "Loading the thread"
+  retry: string;                                   // "Retry" – button of the load error
+}
+```
+
 ### Notes
 
 Use AgentCommentThread for one conversation pinned to a place – a selected sentence, a table cell, a line of code – where people write and an assistant answers. Pass the messages in the order they were written in `messages`; each `ThreadMessage` has a stable `id`, an `author` (`CommentAuthor`: `name`, optional `avatar` for people, `agent: true` with `color`/`icon` for the assistant) and `createdAt`. `text` is plain text: a leading `/command` shows as a `CommandChip` and `@Name` as a mention; set `markdown: true` to render an assistant answer with `Markdown`. What the assistant did goes into `report` (`{ status: 'running' | 'success' | 'error', label, details? }`): one status line with a `StatusMark`, and when `details` are given the line is a button that folds them open (`openReportIds` / `defaultOpenReportIds` / `onOpenReportIdsChange`). While the assistant is still answering, add its message with `pending: true` – the line reads Thinking… – and replace it with the answer when it arrives; the arrival is announced. `onReply(text)` shows the reply field (Enter sends, Shift+Enter breaks the line) and receives the trimmed text; the component never adds messages itself, so append them in your state. If `onReply` returns a promise that rejects, the text goes back into the field with a short error line. The draft can be controlled with `draft` / `onDraftChange`. `assistant` puts its name into the placeholder (`Reply, or ask @Atlas…`); `composer` replaces the built-in field, for example with `InputBar` and its `completions` for @mention suggestions. `onClose` shows a close button. `loading`, `error` with `onRetry` and an empty `messages` have their own states. Times are compact and relative to `now` (`3min ago`, `2h ago`; now by default) and can be formatted with `formatTime`; `titleOrder` sets the heading level of the title (h3 by default); `labels` change every word; `withSurface={false}` drops the card inside a popover that already has one.

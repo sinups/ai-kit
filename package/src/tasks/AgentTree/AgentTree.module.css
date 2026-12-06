@@ -336,6 +336,10 @@
 
 .countItem {
   display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
   white-space: nowrap;
 
   &:not(:first-child)::before,
@@ -435,7 +439,12 @@
   white-space: nowrap;
 
   .meter[data-full] & {
-    color: color-mix(in srgb, var(--ae-danger) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
+    color: color-mix(
+      in srgb,
+      var(--ae-agent-tree-meter-full-color, var(--ae-danger))
+        var(--ae-agent-tree-meter-full-ink, 60%),
+      var(--ae-fg)
+    );
   }
 }
 
@@ -515,6 +524,7 @@
   --ae-agent-tree-task-line-height: rem(16px);
   --ae-agent-tree-task-white-space: normal;
   --ae-agent-tree-task-prefix: '';
+  --ae-agent-tree-meter-full-ink: 80%;
   --ae-agent-tree-meter-offset: rem(10px);
   --ae-agent-tree-meter-bar-max-width: none;
 }

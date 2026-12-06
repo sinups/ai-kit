@@ -218,47 +218,51 @@ export function AgentEditorPane({
         content: `// agent – what you pass in to edit; omit it to create
 interface AgentDefinition {
   id: string;                     // stable id – use it as the React key of the editor
-  name: string;                   // slug used to invoke the agent: /^[a-z][a-z0-9-]{1,63}$/, e.g. "code-reviewer"
+  name: string;                   // slug: AGENT_NAME_PATTERN /^[a-z][a-z0-9-]{1,63}$/, e.g. "code-reviewer"; required, not one of existingNames
+                                  // (the agent's own name is ignored); locked for an existing agent unless allowRename
   displayName?: string;           // human name; name is shown when omitted
-  description: string;            // when to use the agent – at least 20 characters to save
-  systemPrompt: string;           // Markdown, required to save
-  model?: string | "inherit";     // a ModelOption id, or "inherit" (the default) for the session model
-  tools: string[] | "all";        // tool names from catalog, or every tool; [] does not save
-  disallowedTools?: string[];     // removed from tools, useful with "all"; may not overlap a tools list
+  description: string;            // when to use the agent – at least AGENT_DESCRIPTION_MIN_LENGTH (20) characters after trimming
+  systemPrompt: string;           // Markdown; must not be blank
+  model?: string | "inherit";     // a ModelOption id, or "inherit" (the default) for the session model;
+                                  // an id missing from models is kept and shown as the id
+  tools: string[] | "all";        // tool names from catalog, or every tool; [] is an error on tools
+  disallowedTools?: string[];     // removed from tools, useful with "all"; with a tools list, a name in both is an error on disallowedTools
   skills?: string[];
   color?: MantineColor;           // avatar color, e.g. "blue"
   icon?: string;                  // emoji or short text in the avatar
   source: "builtin" | "user" | "project" | "plugin";
-  readOnly?: boolean;             // shows a notice and disables the whole form
-  maxTurns?: number;              // whole number ≥ 1
+  readOnly?: boolean;             // shows a notice, disables the whole form and Save
+  maxTurns?: number;              // whole number ≥ 1; empty means no limit
   updatedAt?: string;             // ISO date
 }
 
-// what onSave receives – the editable part, normalized (no undefined arrays)
+// what onSave receives – the editable part, normalized by createAgentDraft
 interface AgentDraft {
   name: string;
   displayName: string;            // "" when empty
-  description: string;
+  description: string;            // as typed, not trimmed
   systemPrompt: string;
-  model: string | "inherit";
+  model: string | "inherit";      // "inherit" when the agent had none
   tools: string[] | "all";
-  disallowedTools: string[];
-  skills: string[];
+  disallowedTools: string[];      // [] when the agent had none
+  skills: string[];               // [] when the agent had none
   color?: MantineColor;
   icon?: string;
   maxTurns?: number;
 }
+
+type AgentDraftErrors = Partial<Record<keyof AgentDraft, string>>;  // one message per field, {} when valid
 
 // models – the options of the Model select, after "Inherit from the session"
 type ModelOption = {
   id: string;                     // stored in draft.model
   name: string;                   // shown in the select
   version?: string;               // appended to the name: "Llama 3.3" + "70B"
-  description?: string;           // the rest is used by ModelPicker, not by this form
-  icon?: React.ReactNode;
-  speed?: number;
-  quality?: number;
-  cost?: number;
+  description?: string;           // description, icon, speed, quality and cost are read by ModelPicker,
+  icon?: React.ReactNode;         // not by this form
+  speed?: number;                 // 1 (slowest) to 5
+  quality?: number;               // 1 to 5
+  cost?: number;                  // 1 (cheapest) to 5
 };
 
 // catalog – the tools ToolSelector offers
@@ -271,15 +275,33 @@ interface ToolCatalogItem {
   destructive?: boolean;          // destructive badge
 }
 
-// helpers exported next to the editor
+// helpers exported next to the editor – the same rules the editor applies
+declare const AGENT_NAME_PATTERN: RegExp;           // /^[a-z][a-z0-9-]{1,63}$/
+declare const AGENT_DESCRIPTION_MIN_LENGTH: number; // 20
 declare function createAgentDraft(agent?: Partial<AgentDefinition>): AgentDraft;
-declare function validateAgentDraft(draft: AgentDraft, options?: { existingNames?: readonly string[] }): Partial<Record<keyof AgentDraft, string>>;`,
+declare function validateAgentDraft(
+  draft: AgentDraft,
+  options?: { existingNames?: readonly string[]; messages?: Partial<AgentValidationMessages> },
+): AgentDraftErrors;
+declare function validateAgentName(name: string, existingNames?: readonly string[], messages?: Partial<AgentValidationMessages>): string | null;
+
+// messages – labels.validation of the editor; {min} and {tools} are filled in
+interface AgentValidationMessages {
+  nameRequired: string;           // "Enter a name"
+  nameFormat: string;             // "Use 2-64 lowercase letters, digits and hyphens, starting with a letter, …"
+  nameTaken: string;              // "An agent with this name already exists"
+  descriptionTooShort: string;    // "Describe when to use the agent in at least {min} characters"
+  systemPromptRequired: string;   // "Write the system prompt"
+  toolsRequired: string;          // "Select at least one tool"
+  toolsConflict: string;          // "Allowed and disallowed at the same time: {tools}"
+  maxTurns: string;               // "Enter a whole number greater than 0"
+}`,
       },
       {
         type: "example",
         title: "Edit an agent",
         previewId: "AgentEditor/edit",
-        code: `<ScrollArea h={590} offsetScrollbars="y">
+        code: `<ScrollArea h={640} offsetScrollbars="y">
   <AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />
 </ScrollArea>`,
       },
@@ -287,7 +309,7 @@ declare function validateAgentDraft(draft: AgentDraft, options?: { existingNames
         type: "example",
         title: "New agent",
         previewId: "AgentEditor/create",
-        code: `<ScrollArea h={590} offsetScrollbars="y">
+        code: `<ScrollArea h={640} offsetScrollbars="y">
   <AgentEditor catalog={catalog} models={models} skills={skills} existingNames={names} onSave={create} onCancel={close} />
 </ScrollArea>`,
       },
@@ -295,7 +317,7 @@ declare function validateAgentDraft(draft: AgentDraft, options?: { existingNames
         type: "example",
         title: "Narrow",
         previewId: "AgentEditor/narrow",
-        code: `<ScrollArea w={360} h={590} offsetScrollbars="y">
+        code: `<ScrollArea w={360} h={640} offsetScrollbars="y">
   <AgentEditor agent={testRunner} catalog={catalog} models={models} skills={skills} existingNames={names} onSave={save} onCancel={close} />
 </ScrollArea>`,
       },

@@ -51,6 +51,7 @@ export function Composer({
   stop: () => void;
 }) {
   const [model, setModel] = useState("qwen-2.5-coder-32b");
+  const [open, setOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [search, setSearch] = useState(true);
   return (
@@ -65,6 +66,8 @@ export function Composer({
           value={model}
           onChange={setModel}
           side="bottom"
+          open={open}
+          onOpenChange={setOpen}
           footer={(option) => prices[option.id] ?? "Latency and price depend on the routed model"}
           settings={
             <Stack gap={0}>
@@ -81,13 +84,15 @@ export function Composer({
 
 ### Notes
 
-A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side`, `align` and `sideOffset` place the menu; it opens above the button by default because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. `labels` replaces every English string. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.
+A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side` (`'top'`, `'bottom'`, `'left'` or `'right'`), `align` (`'start'`, `'center'` or `'end'`) and `sideOffset` in px place the menu; it opens above the button, aligned to its start, because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. Opening moves the focus to the selected model and keeps Tab inside the menu; `trapFocus={false}` leaves the focus where it is, for a menu the page holds open without the person asking. `labels` replaces every English string: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost` and `unrated`, with the defaults in `DEFAULT_MODEL_PICKER_LABELS`. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.
 
 ### Examples
 
 #### In a composer, opening below
 
 ```tsx
+const [open, setOpen] = useState(false);
+
 <InputBar
   contentWidth="100%"
   placeholder="Ask anything..."
@@ -100,6 +105,8 @@ A toolbar button that names the active model and opens a menu of models. A model
       value={model}
       onChange={setModel}
       side="bottom"
+      open={open}
+      onOpenChange={setOpen}
       footer={modelFooter}
       settings={settings}
     />
@@ -110,6 +117,7 @@ A toolbar button that names the active model and opens a menu of models. A model
 #### Descriptions, ratings, settings and a footer
 
 ```tsx
+const [open, setOpen] = useState(false);
 const facts: Record<string, { latency: string; price: string }> = {
   "llama-3.3-70b": { latency: "1.8s", price: "$0.88" },
   "qwen-2.5-coder-32b": { latency: "0.9s", price: "$0.40" },
@@ -126,6 +134,8 @@ const facts: Record<string, { latency: string; price: string }> = {
   value={model}
   onChange={setModel}
   side="bottom"
+  open={open}
+  onOpenChange={setOpen}
   footer={(model) =>
     facts[model.id] ? (
       <>
@@ -186,10 +196,14 @@ const facts: Record<string, { latency: string; price: string }> = {
 #### Ten models: the list scrolls
 
 ```tsx
+const [open, setOpen] = useState(false);
+
 <ModelPicker
   models={tenModels}
   defaultValue="mistral-small-24b"
   side="bottom"
+  open={open}
+  onOpenChange={setOpen}
   footer={(model) => prices[model.id]}
 />
 ```
@@ -236,13 +250,14 @@ const facts: Record<string, { latency: string; price: string }> = {
 | defaultValue | `string` |  | Initial selected model id in uncontrolled mode |
 | onChange | `(modelId: string) => void` |  | Called with the id of the model the person picked |
 | placeholder | `string` |  | Label shown on the trigger when `models` is empty, `labels.placeholder` by default |
-| labels | `Partial<ModelPickerLabels>` |  | Overrides of the default English labels |
-| side | `PopoverSide` | `"top"` | Side of the button the menu opens on, `'top'` by default |
-| align | `PopoverAlign` | `"start"` | Alignment of the menu along that side, `'start'` by default |
+| labels | `Partial<ModelPickerLabels>` |  | Overrides of the default English labels, `DEFAULT_MODEL_PICKER_LABELS`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated` |
+| side | `PopoverSide` | `"top"` | Side of the button the menu opens on: `'top'`, `'bottom'`, `'left'` or `'right'`; `'top'` by default |
+| align | `PopoverAlign` | `"start"` | Alignment of the menu along that side: `'start'`, `'center'` or `'end'`; `'start'` by default |
 | sideOffset | `number` |  | Distance between the button and the list in px, `8` by default |
 | open | `boolean` |  | Controlled opened state of the menu |
 | defaultOpen | `boolean` |  | Initial opened state of the menu in uncontrolled mode, `false` by default |
 | onOpenChange | `(open: boolean) => void` |  | Called when the menu opens or closes |
+| trapFocus | `boolean` | `true` | Moves focus to the selected model when the menu opens and keeps Tab inside the menu, `true` by default; pass `false` while the page, not the person, holds the menu open |
 | settings | `React.ReactNode` |  | Controls that travel with the model, such as a thinking switch, shown under the list |
 | footer | `(model: ModelOption) => React.ReactNode` |  | Line under the menu for the model under the pointer or the keyboard focus, the active model otherwise; for latency and price |
 | className | `string` |  | Class name added to the trigger button |
@@ -294,5 +309,5 @@ const facts: Record<string, { latency: string; price: string }> = {
 - Translate with `labels`: `trigger`, `placeholder`, `list`, `empty`, `model`, `speed`, `quality`, `cost`, `unrated`; the English defaults are `DEFAULT_MODEL_PICKER_LABELS`
 - `className` and `style` go to the trigger button, not to the menu; the menu follows the theme and the `--ae-model-picker-*` tokens
 - There is no `disabled` prop: while the agent runs and the model must not change, render `ModelBadge` with the same `models` and `value` instead of the picker
-- Opening the menu, also through `open` or `defaultOpen`, moves the focus into it; do not render it open on page load just to show it. Open it after a person acts, or when the button is on screen
+- Opening the menu, also through `open` or `defaultOpen`, moves the focus into it and keeps Tab inside. When the page opens it without the person asking, for example to show it once the button scrolls into view, pass `trapFocus={false}` so the page keeps its focus and shortcuts; set it back to `true` (the default) once the person opens the menu themselves
 - The menu picks its side when it opens and keeps it while open: opened while the button is off screen, it may stay above the button although there is room below. Open it when the button is visible

@@ -48,6 +48,45 @@ export function ResearchAgentTile() {
 }
 ```
 
+### Data model
+
+```tsx
+interface ToolActivityChartTool {
+  id: string;       // key in ToolActivityChartDay.counts
+  name: string;     // tooltip and screen readers
+  color?: string;   // any CSS color; by default the row's place in eight colors
+}
+
+interface ToolActivityChartDay {
+  label: string;                   // under the column: "26", "Mon"; unique unless id is set
+  counts: Record<string, number>;  // calls per tool id; missing, negative or NaN counts as 0
+  id?: string;                     // stable key, label by default; used by activeCell
+  title?: string;                  // full name in the tooltip: "Tue, Nov 26"; labels.day(label) by default
+}
+
+type ToolActivityChartCell = { toolId: string; day: string }; // day = day.id ?? day.label
+
+// From a flat list of calls, e.g. ToolPart.toolName plus your own timestamps
+declare function toolActivityChartFromCalls(
+  calls: { toolName: string; at: Date | number | string; count?: number }[],
+  // options.tools: every id must equal a toolName in calls, or that row stays at zero
+  options?: { days?: number; now?: Date | number; tools?: ToolActivityChartTool[];
+              formatLabel?: (date: Date) => string; formatTitle?: (date: Date) => string },
+): { tools: ToolActivityChartTool[]; days: ToolActivityChartDay[] };
+
+// The same sums the tile shows, for your own views
+declare function layoutToolActivityChart(
+  tools: ToolActivityChartTool[],
+  days: ToolActivityChartDay[],
+): {
+  total: number;                  // calls over every day and tool
+  today: number;                  // calls on the last day
+  dayIds: string[];               // day ids in column order
+  peak: Record<string, number>;   // busiest day of every tool, by tool id
+  dots: { toolId: string; day: string; column: number; row: number; count: number; strength: number }[];
+};
+```
+
 ### Notes
 
 Use ToolActivityChart as a dashboard tile that says which tools an agent reached for, day by day, and how busy it was. It is a field of dots: one row per tool in `tools`, one column per day in `days` (oldest first, the last one is today). Each dot takes its tool's color and is as strong as that day's calls against the same tool's busiest day, so a quiet tool still reads; a day without calls is a grey dot. On the left sit today's calls in a Today chip, the total over all days and tools, and a line with the number of days and tools. A tool is `{ id, name, color? }`; eight colors repeat after the eighth tool, and `color` fixes one tool's color. A day is `{ label, counts, id?, title? }`: `label` is the short text under the column (`26`, `Mon`), `counts` maps tool ids to calls, `title` names the day in the tooltip and for screen readers (`Tue, Nov 26`, by default `Day 26`), and `id` keys the day when labels repeat (weekdays over three weeks). About four day labels show, always including today. `toolActivityChartFromCalls(calls, { days, now, tools })` builds `tools` and `days` from a flat list of `{ toolName, at, count? }`: it counts calls per local day for the last `days` days (14), drops calls outside that window, orders tools by their calls unless you pass `tools`, and labels days by the day of the month. Calls are counted under their `toolName`, so when you pass `tools` every `id` must be exactly a `toolName` from the calls (`{ id: 'web_search', name: 'Web search' }`); an id that matches no toolName stays at zero. Pointing at a dot with the mouse previews it: it grows, the dots of its day and its tool stay, the rest fade, its day label shows and a tooltip gives tool, day and calls; when the field is under 200px wide there is no tooltip, the left column shows the tool, its calls and the day instead. A click or a tap picks the dot under it (the whole field is the target, which keeps it usable on touch), a second click lets go; with the keyboard the field is one tab stop where the arrow keys walk days and tools, Home and End jump to the first and the last day and Escape lets go. The picked dot is uncontrolled by default and controlled with `activeCell` and `onActiveCellChange` (`{ toolId, day }`, where `day` is the day's `id` or `label`), called on click, tap and keys but never on hover, so a dashboard can filter a call log by the picked tool and day. `onOpen` adds Open to the header. `formatValue` formats every number (`1,794`, from ten thousand `12.4k`), `labels.unit` names what a count is (`call` / `calls`; with `run` / `runs` and a matching `labels.summary` the rows can be triggers or channels instead of tools). `loading`, `error` with `onRetry` and an empty or all-zero field have their own states; every text goes through `labels`. Not to be confused with `ToolActivity`, the elapsed time at the end of a single tool row.

@@ -67,6 +67,34 @@ export function SyncMode() {
 }
 ```
 
+### RecommendationOption
+
+```tsx
+type RecommendationSignal = 0 | 1 | 2 | 3; // none, weak, medium, strong
+
+interface RecommendationOption {
+  id: string;                  // passed back through value, acceptedId and the callbacks
+  label: string;               // "Incremental sync"
+  reason?: React.ReactNode;    // shown while this option is picked
+  signal?: RecommendationSignal;
+  acceptLabel?: string;        // "Accept incremental sync" by default
+}
+
+interface RecommendationCardLabels {
+  title: string;                          // "Smart recommendation"
+  alternatives: string;                   // "Alternatives"
+  accept: (label: string) => string;      // "Accept incremental sync"
+  accepted: (label: string) => string;    // "Incremental sync accepted"
+  undone: (label: string) => string;      // announced after Undo
+  undo: string;                           // "Undo"
+  recommended: string;                    // tag in the list
+  alternative: string;                    // tag next to the title
+  signal: [string, string, string, string]; // words for 0–3
+  loading: string;                       // read to screen readers while loading
+  empty: string;                          // "Nothing to recommend right now"
+}
+```
+
 ### Notes
 
 Use RecommendationCard when the app or an agent has one best next step and wants the person to take it with one click – with a way out. Pass the choices in `options`: the first is the recommendation (or name it with `recommendedId`), the rest are alternatives. Each `RecommendationOption` has an `id`, a short `label` (Incremental sync), a `reason` shown in the body while it is picked (a string or React nodes – wrap the label in `<strong>` to bold it) and a `signal` from 0 to 3 – how sure the app is – drawn as three bars with the word next to them (No, Weak, Medium, Strong signal; left out, no signal is shown). The footer has Alternatives, a menu of every option with the Recommended tag and its signal, and the accept button, `Accept incremental sync` by default (`acceptLabel` on an option or `labels.accept` change it). Picking an alternative swaps the reason, signal and accept text and puts an Alternative tag next to the title; `onChange(id, option)` reports it, and the pick is uncontrolled (`defaultValue`) or controlled (`value`). Accept calls `onAccept(option)` and turns the actions into a status – `Full refresh accepted` – with Undo (`onUndo(option)`); hide Undo with `withUndo={false}`. The accepted option is uncontrolled (`defaultAcceptedId`) or controlled (`acceptedId`: set it in `onAccept` once the change is saved, and back to `null` in `onUndo`); while the save runs pass `accepting` to put a loader on the button. The header folds the reason away (`open`, `defaultOpen` – `true` – and `onOpenChange`). `title` (Smart recommendation) and `icon` (a sparkle) name the card; `loading` shows placeholders, an empty `options` list says there is nothing to recommend, and `error` with `onRetry` shows the error with Retry in the body. `disabled` locks the actions, `withCard={false}` drops the card surface inside a host card, and `labels` change every word.
