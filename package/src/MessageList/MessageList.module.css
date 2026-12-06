@@ -16,6 +16,7 @@
 .content {
   margin-inline: auto;
   padding: rem(24px) var(--ae-column-inset, rem(16px));
+  padding-block-end: var(--ae-message-list-end-space, rem(36px));
   max-width: var(--ae-max-width);
   width: 100%;
 
@@ -64,6 +65,13 @@
 
 /* A question nobody answered keeps no room for its hidden actions: two questions in a row met a
    double strip of empty space between the bubbles. */
+.group[data-without-toolbar]:not([data-unanswered]) {
+  padding-block-end: var(
+    --ae-message-list-prompt-room,
+    var(--ae-message-list-toolbar-height, rem(28px))
+  );
+}
+
 .group[data-unanswered] {
   & .toolbar,
   & [data-part='message-actions'] {
@@ -158,7 +166,7 @@
   pointer-events: none;
 
   &[data-size='sm'] {
-    height: rem(28px);
+    height: var(--ae-message-list-toolbar-height, rem(28px));
   }
 
   &[data-size='lg'] {
@@ -321,6 +329,24 @@
 
 .root[data-top-fade] {
   mask-image: linear-gradient(to bottom, transparent 0, black var(--ae-top-fade-size, rem(24px)));
+}
+
+.root[data-bottom-fade] {
+  mask-image: linear-gradient(
+    to top,
+    transparent 0,
+    black var(--ae-message-list-end-fade-size, rem(24px))
+  );
+}
+
+.root[data-top-fade][data-bottom-fade] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black var(--ae-top-fade-size, rem(24px)),
+    black calc(100% - var(--ae-message-list-end-fade-size, rem(24px))),
+    transparent 100%
+  );
 }
 
 .turn[data-send-scroll] {

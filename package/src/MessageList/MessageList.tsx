@@ -1084,6 +1084,7 @@ export const MessageList = memo(function MessageList({
         onKeyDown={withSearch ? handleKeyDown : undefined}
         tabIndex={withSearch ? -1 : undefined}
         data-top-fade={topFade && isScrolled ? true : undefined}
+        data-bottom-fade={contentBelow || undefined}
         className={cx(classes.root, className)}
         data-stack-from-bottom={stackFromBottom || undefined}
         style={getContentWidthStyle(contentWidth, style)}
@@ -1235,6 +1236,7 @@ export const MessageList = memo(function MessageList({
                           className={cx(classes.group, appearClass(`user:${userMsg.id}`))}
                           data-turn-prompt
                           data-unanswered={unanswered || undefined}
+                          data-without-toolbar={!showUserToolbar || undefined}
                         >
                           <CustomUserMessage
                             message={userMsg}

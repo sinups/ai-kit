@@ -58,4 +58,20 @@ describe('MessageList breathing space', () => {
     );
     expect(container.querySelector('[data-stack-from-bottom]')).toBeInTheDocument();
   });
+
+  it('keeps the toolbar room under a question when the copy toolbar is off', () => {
+    const { container, rerender } = render(
+      <MessageList messages={conversation} status="ready" showCopyToolbar={false} />
+    );
+    expect(container.querySelector('[data-turn-prompt]')).toHaveAttribute('data-without-toolbar');
+
+    rerender(
+      <MantineProvider env="test">
+        <MessageList messages={conversation} status="ready" />
+      </MantineProvider>
+    );
+    expect(container.querySelector('[data-turn-prompt]')).not.toHaveAttribute(
+      'data-without-toolbar'
+    );
+  });
 });

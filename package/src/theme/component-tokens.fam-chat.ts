@@ -1,6 +1,28 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
 export const FAM_CHAT_COMPONENT_TOKENS = {
+  'message-list-prompt-room': {
+    component: 'MessageList',
+    kind: 'length',
+    description:
+      'Space under a question that has no toolbar row, so its answer starts as far from the bubble as under a question with one; follows the toolbar height by default',
+  },
+  'message-list-toolbar-height': {
+    component: 'MessageList',
+    kind: 'length',
+    description: 'Height of the copy and timestamp row under a question',
+  },
+  'message-list-end-space': {
+    component: 'MessageList',
+    kind: 'length',
+    description: 'Space after the last message, between the transcript and the composer',
+  },
+  'message-list-end-fade-size': {
+    component: 'MessageList',
+    kind: 'length',
+    description:
+      'Height of the fade at the bottom edge of the transcript while there is more content below it',
+  },
   'chat-welcome-action-hover-bg': {
     component: 'ChatWelcome',
     kind: 'color',
@@ -164,6 +186,10 @@ export const FAM_CHAT_COMPONENT_TOKENS = {
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const FAM_CHAT_TOKEN_FILES: AeComponentTokenFiles = {
+  MessageList: {
+    prefix: 'message-list-',
+    files: ['MessageList/MessageList.module.css', 'MessageList/MessageList.tsx'],
+  },
   ChatWelcome: {
     prefix: 'chat-welcome-',
     files: ['AgentChat/ChatWelcome.module.css', 'AgentChat/ChatWelcome.tsx'],

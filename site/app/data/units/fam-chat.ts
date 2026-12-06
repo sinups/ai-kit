@@ -682,6 +682,11 @@ export const changelog: UnitChangelog = {
         'Fix: In both looks the copy button under a message is reachable with Tab (it had `tabIndex={-1}`), the toolbar shows while focus is inside it, the press scale runs on the kit curve instead of `ease-out`, and with `prefers-reduced-motion` the button and its icons no longer scale',
     },
     {
+      name: 'MessageList',
+      description:
+        'Fix, in both looks: the feed keeps one rhythm from the first question to the composer. A question without a toolbar under it (`showCopyToolbar={false}` and no timestamp) keeps the room the toolbar takes, so its answer starts 36px under the bubble instead of 8px, as in a chat with the toolbar; a question nobody answered still keeps none. The last message ends 36px above the composer instead of 24px, and while more of the transcript is below, its bottom edge fades out over 24px instead of cutting lines at the composer. New tokens: `--ae-message-list-toolbar-height`, `--ae-message-list-prompt-room` (follows the toolbar height), `--ae-message-list-end-space`, `--ae-message-list-end-fade-size`',
+    },
+    {
       name: 'StarterCategories',
       description:
         'Modern look: In the Modern look categories are quiet 28px pills without a ring, 13px labels, muted icons, a flat 6% tint when picked, a 3% hover on the kit curve. In Windows high contrast the picked category gets a highlight outline. In both looks the first category is picked when `categories` arrive after the first render, or when the list is replaced by one without the picked id, instead of none, and an uncontrolled `onChange` is called with it',
