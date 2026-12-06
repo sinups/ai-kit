@@ -180,7 +180,7 @@ function PastedTextPreview() {
     { id: 2, text: PASTED_LOG.split("\n").slice(0, 64).join("\n"), lines: 64 },
   ]);
   return (
-    <Group gap="xs" pt="xs" pr="lg" className="w-full max-w-xl">
+    <Group gap="xs" pt="xs" className="w-full max-w-xl">
       {pastes.map((paste) => (
         <PastedTextAttachment
           key={paste.id}

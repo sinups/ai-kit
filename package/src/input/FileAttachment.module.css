@@ -295,7 +295,7 @@
   }
 
   .remove::before {
-    transform: translate(var(--ae-file-attachment-action-hit-shift, -20%, -80%));
+    transform: translate(var(--ae-file-attachment-action-hit-shift, -80%, -85%));
   }
 }
 

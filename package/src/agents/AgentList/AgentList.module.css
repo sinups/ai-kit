@@ -40,19 +40,19 @@
 @container ae-agent-list (max-width: 24rem) {
   .inlineMeta,
   .separator {
-    display: inline-block;
+    display: var(--ae-agent-list-meta-inline-display, inline-block);
   }
 
   .inlineMeta {
-    max-width: 50%;
+    max-width: var(--ae-agent-list-meta-inline-max-width, 50%);
   }
 
   .modelLine {
-    display: block;
+    display: var(--ae-agent-list-model-line-display, block);
   }
 
   .columnMeta {
-    display: none;
+    display: var(--ae-agent-list-meta-column-display, none);
   }
 }
 

@@ -203,7 +203,7 @@ export const FILE_ATTACHMENT_COMPONENT_TOKENS = {
     component: 'FileAttachment',
     kind: 'other',
     description:
-      'Shift of the 40px touch area of the remove button from its centre, as two translate values; the default moves it up and out of the chip so it does not cover the retry button',
+      'Shift of the 40px touch area of the remove button from its centre, as two translate values; the default moves it up and keeps its right edge on the button, so it neither covers the retry button nor widens the scrollable area of the container',
   },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
