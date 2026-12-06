@@ -5,9 +5,9 @@ import { Button } from "@mantine/core";
 import { HookWizard, HooksPanel, type HookConfig } from "@sinups/ai-kit";
 import { NarrowFrame, ResultBlock, WideFrame, wait } from "./frames";
 
-const TOOLS = ["Bash", "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "WebFetch", "Task"];
+export const HOOK_TOOLS = ["Bash", "Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "WebFetch", "Task"];
 
-const HOOKS: HookConfig[] = [
+export const HOOKS: HookConfig[] = [
   {
     id: "format-on-write",
     event: "PostToolUse",
@@ -50,7 +50,7 @@ function HooksPanelPreview({ narrow = false }: { narrow?: boolean }) {
     <div className="p-3">
       <HooksPanel
         hooks={hooks}
-        knownTools={TOOLS}
+        knownTools={HOOK_TOOLS}
         onSave={async (hook, mode) => {
           await wait(400);
           setHooks((prev) => (mode === "edit" ? prev.map((item) => (item.id === hook.id ? hook : item)) : [...prev, hook]));
@@ -76,7 +76,7 @@ function HookWizardPreview({ initialHook }: { initialHook?: HookConfig }) {
         opened={opened}
         onClose={() => setOpened(false)}
         initialHook={initialHook}
-        knownTools={TOOLS}
+        knownTools={HOOK_TOOLS}
         onSubmit={async (hook) => {
           await wait(400);
           setResult(hook);

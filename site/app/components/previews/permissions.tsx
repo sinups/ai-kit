@@ -14,9 +14,9 @@ import {
 } from "@sinups/ai-kit";
 import { NarrowFrame, ResultBlock, WideFrame, wait } from "./frames";
 
-const TOOLS = ["Bash", "Read", "Edit", "Write", "Glob", "Grep", "WebFetch", "mcp__git__create_issue"];
+export const TOOLS = ["Bash", "Read", "Edit", "Write", "Glob", "Grep", "WebFetch", "mcp__git__create_issue"];
 
-const RULES: PermissionRule[] = [
+export const RULES: PermissionRule[] = [
   { id: "allow-test", behavior: "allow", toolName: "Bash", specifier: "npm run test:*", scope: "project", source: ".agent/settings.json" },
   { id: "allow-read-src", behavior: "allow", toolName: "Read", specifier: "src/**", scope: "local", source: ".agent/settings.local.json" },
   { id: "allow-git", behavior: "allow", toolName: "mcp__git", scope: "user", source: "~/.agent/settings.json" },
@@ -25,12 +25,12 @@ const RULES: PermissionRule[] = [
   { id: "deny-rm", behavior: "deny", toolName: "Bash", specifier: "rm -rf *", scope: "user", source: "~/.agent/settings.json" },
 ];
 
-const DENIALS: PermissionDenial[] = [
+export const DENIALS: PermissionDenial[] = [
   { id: "denial-build", toolName: "Bash", input: "npm run build -- --mode production", reason: "No rule allows this command", at: "2026-09-17T09:42:00Z" },
   { id: "denial-fetch", toolName: "WebFetch", input: "https://registry.npmjs.org/@mantine/core", reason: "Rejected by the user", at: "2026-09-17T09:31:00Z" },
 ];
 
-const DIRECTORIES: WorkspaceDirectory[] = [
+export const DIRECTORIES: WorkspaceDirectory[] = [
   { path: "/Users/me/projects/api", scope: "project" },
   { path: "/opt/company/templates", scope: "policy" },
 ];

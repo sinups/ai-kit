@@ -33,6 +33,7 @@ import {
 import { usePendingActions } from '../hooks/use-pending-actions';
 import { ConfirmDialog } from '../primitives/ConfirmDialog/ConfirmDialog';
 import { EntityList } from '../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../primitives/EntityList/EntityListCreateButton';
 import { EntityListItem, type EntityListItemAction } from '../primitives/EntityList/EntityListItem';
 import { cx } from '../utils/cx';
 import { getErrorMessage } from '../utils/error-message';
@@ -425,14 +426,14 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
       }}
       toolbar={
         onSaveRule && (
-          <Button
+          <EntityListCreateButton
             size="xs"
-            leftSection={<IconPlus size={14} />}
+            variant="filled"
             onClick={() => openWizard({ behavior })}
             className={classes.noShrink}
           >
             {labels.addRule}
-          </Button>
+          </EntityListCreateButton>
         )
       }
       empty={{

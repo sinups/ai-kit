@@ -238,17 +238,20 @@ export const FAM_SETTINGS_COMPONENT_TOKENS = {
   'memory-panel-create-bg': {
     component: 'MemoryPanel',
     kind: 'color',
-    description: 'Background of the New file button above the memory list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-bg` for the New file button; set the shared token instead',
   },
   'memory-panel-create-color': {
     component: 'MemoryPanel',
     kind: 'color',
-    description: 'Text color of the New file button above the memory list',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-color` for the New file button; set the shared token instead',
   },
   'memory-panel-create-hover-bg': {
     component: 'MemoryPanel',
     kind: 'color',
-    description: 'Background of the New file button under the pointer',
+    description:
+      'Deprecated alias of `--ae-entity-list-create-hover-bg` for the New file button; set the shared token instead',
   },
   'output-style-picker-card-padding': {
     component: 'OutputStylePicker',
@@ -573,7 +576,11 @@ export const FAM_SETTINGS_TOKEN_FILES: AeComponentTokenFiles = {
       'markdown-heading-font-weight',
     ],
   },
-  MemoryPanel: { prefix: 'memory-panel-', files: ['memory/MemoryPanel.module.css'] },
+  MemoryPanel: {
+    prefix: 'memory-panel-',
+    files: ['memory/MemoryPanel.module.css'],
+    shared: ['entity-list-create-bg', 'entity-list-create-color', 'entity-list-create-hover-bg'],
+  },
   OutputStylePicker: {
     prefix: 'output-style-picker-',
     files: ['model-settings/OutputStylePicker/OutputStylePicker.module.css'],

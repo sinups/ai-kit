@@ -317,7 +317,7 @@ export const guides: UnitGuides = {
     responsive: [
       "List and detail sit side by side from 720 px of the panel's width (`breakpoint`); below that they stack with a Back button",
       'Give the panel a height through `style` or its container – both panes scroll inside it',
-      'In the Modern look New file is a quiet text button and the detail pane uses the Modern `MemoryFileDetail` header',
+      'In the Modern look New file is the raised create button of the other settings lists (New agent, Add server) and the detail pane uses the Modern `MemoryFileDetail` header',
       'In a card about 440 px wide the panel stays in one pane: the list, then the file with a Back button',
       'In facts mode the panel is one column at any width: the category tabs and the search stay pinned above the list, the list scrolls inside the given height, and New memory, the editor and the Undo strip stay pinned under it; a sentence wraps up to three lines, and the category tabs stay on one line, scroll sideways when they do not fit and fade at the edge that has more tabs behind it',
       KIT_THEME,
@@ -386,6 +386,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "MemoryPanel",
+      description:
+        "Modern look: New file is the shared create button (`EntityListCreateButton`), raised like New agent and Add server, instead of a quiet text button; `--ae-memory-panel-create-*` are now deprecated aliases of `--ae-entity-list-create-*`. Default is unchanged",
+    },
+    {
+      name: "ModelSettingsPanel",
+      description:
+        "Modern look: the Usage section is flat like the other sections – UsagePanel no longer draws its own card inside the settings pane (`withSurface` is `false` there unless `usage` sets it). Default is unchanged",
+    },
     {
       name: "OutputStylePicker",
       description:

@@ -68,7 +68,7 @@ export function Example() {
       },
       {
         type: "example",
-        title: "Whole settings area: agents, skills and MCP servers",
+        title: "Whole settings area: agents, skills, MCP, permissions, hooks, memory and usage",
         previewId: "SettingsModal/area",
         code: `const LIST_WIDTH = 300;
 
@@ -77,6 +77,10 @@ const sections: SettingsNavItem[] = [
   { id: "agents", label: "Agents", group: "Agent", fill: true },
   { id: "skills", label: "Skills", group: "Agent", fill: true },
   { id: "mcp", label: "MCP servers", group: "Integrations", fill: true },
+  { id: "permissions", label: "Permissions", group: "Agent" },
+  { id: "hooks", label: "Hooks", group: "Agent" },
+  { id: "memory", label: "Memory", group: "Agent", fill: true },
+  { id: "usage", label: "Usage", group: "Account" },
 ];
 
 <SettingsModal opened={opened} onClose={close} sections={sections} activeId={activeId} onActiveIdChange={setActiveId}>
@@ -98,6 +102,15 @@ const sections: SettingsNavItem[] = [
   )}
   {activeId === "skills" && <SkillsSettingsPanel listWidth={LIST_WIDTH} skills={skills} onToggle={toggleSkill} />}
   {activeId === "mcp" && <McpSettingsPanel listWidth={LIST_WIDTH} servers={servers} onAdd={addServer} />}
+  {activeId === "permissions" && (
+    <Stack gap="lg">
+      <PermissionModeSelector value={mode} onChange={setMode} />
+      <PermissionRulesPanel rules={rules} denials={denials} directories={directories} onSaveRule={saveRule} onDeleteRule={deleteRule} />
+    </Stack>
+  )}
+  {activeId === "hooks" && <HooksPanel hooks={hooks} onSave={saveHook} onDelete={deleteHook} onToggle={toggleHook} />}
+  {activeId === "memory" && <MemoryPanel files={files} onSave={saveFile} onCreate={createFile} style={{ height: "100%" }} />}
+  {activeId === "usage" && <UsagePanel withSurface={false} period={period} onPeriodChange={setPeriod} summary={summary} limits={limits} models={usage} daily={daily} />}
 </SettingsModal>`,
       },
     ],
@@ -210,7 +223,7 @@ export const guides: UnitGuides = {
     ],
     notesForAi: [
       "Takes every `SettingsLayout` prop plus `opened`, `onClose`, `size`, `fullScreenQuery` and `closeLabel`",
-      "For the whole settings area put `AgentsSettingsPanel`, `SkillsSettingsPanel` and `McpSettingsPanel` in sections with `fill: true`: each brings its own list and detail, draws no card and fills the modal body; give them one `listWidth` so the divider stays in place between sections. Below 720px of panel width, and full screen on a phone, each shows one pane with a back button",
+      "For the whole settings area put `AgentsSettingsPanel`, `SkillsSettingsPanel` and `McpSettingsPanel` in sections with `fill: true`: each brings its own list and detail, draws no card and fills the modal body; give them one `listWidth` so the divider stays in place between sections. Below 720px of panel width, and full screen on a phone, each shows one pane with a back button. `MemoryPanel` is a list and detail too and takes `fill: true`; `PermissionModeSelector` with `PermissionRulesPanel`, `HooksPanel` and `UsagePanel` go in ordinary sections and scroll with the body – pass `withSurface={false}` to `UsagePanel` so it does not draw a card inside the modal. In the Modern look every list here adds items with the same raised create button (New agent, Add server, Add rule, Add hook, New file)",
       "Do not nest `ModelSettingsPanel` in a section: it is a `SettingsLayout` with its own navigation; put `EffortSelector`, `OutputStylePicker`, `UsagePanel` or `StatusPanel` into plain sections instead",
       "Keep `activeId` outside the modal if the last opened section should survive closing it",
     ],

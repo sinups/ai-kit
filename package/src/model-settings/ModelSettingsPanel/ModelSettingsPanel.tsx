@@ -186,7 +186,7 @@ export const ModelSettingsPanel = memo(function ModelSettingsPanel({
       </SettingsSection>
     );
   } else if (active === 'usage' && usage) {
-    content = <UsagePanel {...usage} />;
+    content = <UsagePanel withSurface={false} {...usage} />;
   } else if (active === 'status' && status) {
     content = <StatusPanel {...status} />;
   }

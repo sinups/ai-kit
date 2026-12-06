@@ -303,6 +303,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "PermissionRulesPanel",
+      description:
+        "Modern look: Add rule is the shared create button (`EntityListCreateButton`), raised like Add hook, New agent and Add server, instead of the ink primary button. Default keeps the filled button",
+    },
+    {
       name: "HookWizard",
       description:
         "Fix in both looks: the selected radio of a choice card follows the kit primary color like a plain `Radio`, through the kit theme. In Modern it is the ink dot (it was the raw Mantine blue); in Default dark it is the darker dark-scheme blue; Default light is unchanged",

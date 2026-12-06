@@ -3,30 +3,50 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Badge, Box, Button, Group, MantineThemeProvider, SegmentedControl, Select, Stack, Switch, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { IconBrain, IconPlugConnected, IconRobot, IconSettings, IconShieldLock, IconSparkles } from "@tabler/icons-react";
+import {
+  IconBrain,
+  IconChartBar,
+  IconPlugConnected,
+  IconRobot,
+  IconSettings,
+  IconShieldLock,
+  IconSparkles,
+  IconWebhook,
+} from "@tabler/icons-react";
 import {
   AgentChat,
   AgentsSettingsPanel,
   BackgroundTasksPanel,
   ChatInspectorLayout,
+  HooksPanel,
   DiffReview,
   KeyValueEditor,
   McpSettingsPanel,
+  MemoryPanel,
+  PermissionModeSelector,
+  PermissionRulesPanel,
   SettingRow,
   SettingsModal,
   SettingsSection,
   SkillsSettingsPanel,
+  UsagePanel,
   ValidationErrorsList,
   headerKeyValidator,
   type FileDecision,
   type AgentDefinition,
   type KeyValuePair,
+  type PermissionMode,
+  type UsagePeriod,
   type SettingsNavItem,
   type SettingsValidationError,
 } from "@sinups/ai-kit";
 import { AGENTS, CATALOG, MODELS } from "@/app/components/previews/agents";
 import { DIFF_FIXTURES } from "@/app/components/previews/diff";
+import { HOOKS, HOOK_TOOLS } from "@/app/components/previews/hooks";
 import { MCP_SERVERS } from "@/app/components/previews/mcp";
+import { DENIALS, DIRECTORIES, RULES, TOOLS } from "@/app/components/previews/permissions";
+import { MODEL_USAGE, createDailyUsage, createLimits } from "@/app/components/previews/settings";
+import { MEMORY_FILES, NOW } from "@/app/components/previews/units/fam-settings";
 import { SKILLS } from "@/app/components/previews/units/fam-agents";
 import { ResultBlock, WideFrame, noop } from "@/app/components/previews/frames";
 import { SESSION_MESSAGES } from "@/app/components/previews/sessions";
@@ -177,6 +197,10 @@ const AREA_SECTIONS: SettingsNavItem[] = [
     group: "Integrations",
     fill: true,
   },
+  { id: "permissions", label: "Permissions", icon: <IconShieldLock size={16} />, group: "Agent" },
+  { id: "hooks", label: "Hooks", icon: <IconWebhook size={16} />, group: "Agent" },
+  { id: "memory", label: "Memory", icon: <IconBrain size={16} />, group: "Agent", fill: true },
+  { id: "usage", label: "Usage", icon: <IconChartBar size={16} />, group: "Account" },
 ];
 
 function SettingsAreaPreview() {
@@ -184,6 +208,11 @@ function SettingsAreaPreview() {
   const [activeId, setActiveId] = useState("agents");
   const [agents, setAgents] = useState(AGENTS);
   const [skills, setSkills] = useState(SKILLS);
+  const [mode, setMode] = useState<PermissionMode>("acceptEdits");
+  const [hooks, setHooks] = useState(HOOKS);
+  const [period, setPeriod] = useState<UsagePeriod>("week");
+  const [limits] = useState(createLimits);
+  const [daily] = useState(createDailyUsage);
   return (
     <Stack align="center" className="w-full">
       <Button onClick={() => setOpened(true)}>Open settings</Button>
@@ -226,6 +255,44 @@ function SettingsAreaPreview() {
           />
         )}
         {activeId === "mcp" && <McpSettingsPanel listWidth={AREA_LIST_WIDTH} servers={MCP_SERVERS} onAdd={noop} />}
+        {activeId === "permissions" && (
+          <Stack gap="lg">
+            <PermissionModeSelector value={mode} onChange={setMode} />
+            <PermissionRulesPanel
+              rules={RULES}
+              denials={DENIALS}
+              directories={DIRECTORIES}
+              knownTools={TOOLS}
+              onSaveRule={noop}
+              onDeleteRule={noop}
+            />
+          </Stack>
+        )}
+        {activeId === "hooks" && (
+          <HooksPanel
+            hooks={hooks}
+            knownTools={HOOK_TOOLS}
+            onSave={noop}
+            onDelete={noop}
+            onToggle={(hook, enabled) =>
+              setHooks((current) => current.map((item) => (item.id === hook.id ? { ...item, enabled } : item)))
+            }
+          />
+        )}
+        {activeId === "memory" && (
+          <MemoryPanel files={MEMORY_FILES} now={NOW} onSave={noop} onCreate={noop} style={{ height: "100%" }} />
+        )}
+        {activeId === "usage" && (
+          <UsagePanel
+            withSurface={false}
+            period={period}
+            onPeriodChange={setPeriod}
+            summary={{ tokens: 6_200_000, cost: 67.54, requests: 1_284 }}
+            limits={limits}
+            models={MODEL_USAGE}
+            daily={daily}
+          />
+        )}
       </SettingsModal>
     </Stack>
   );

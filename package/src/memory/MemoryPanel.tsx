@@ -10,6 +10,7 @@ import {
 } from '@tabler/icons-react';
 import { ConfirmDialog } from '../primitives/ConfirmDialog/ConfirmDialog';
 import { EntityList } from '../primitives/EntityList/EntityList';
+import { EntityListCreateButton } from '../primitives/EntityList/EntityListCreateButton';
 import { EntityListItem, type EntityListItemAction } from '../primitives/EntityList/EntityListItem';
 import { MasterDetail } from '../primitives/MasterDetail/MasterDetail';
 import {
@@ -344,15 +345,13 @@ export const MemoryPanel = memo(function MemoryPanel({
             }}
             toolbar={
               onCreate && files.length > 0 ? (
-                <Button
+                <EntityListCreateButton
                   size="sm"
-                  variant="light"
-                  leftSection={<IconPlus size={14} />}
                   onClick={onCreate}
                   className={panelClasses.create}
                 >
                   {text.create}
-                </Button>
+                </EntityListCreateButton>
               ) : undefined
             }
             renderItem={(file, { selected: isSelected }) => (

@@ -29,7 +29,7 @@ import {
 } from '@sinups/ai-kit';
 import { NarrowFrame, WideFrame, noop, wait } from '@/app/components/previews/frames';
 
-const NOW = Date.parse('2026-09-17T12:00:00Z');
+export const NOW = Date.parse('2026-09-17T12:00:00Z');
 
 const COMMANDS: CommandHelpItem[] = [
   { name: 'init', description: 'Create an AGENTS.md with project instructions' },
@@ -160,7 +160,7 @@ function StatusPanelStates() {
   );
 }
 
-const MEMORY_FILES: MemoryFile[] = [
+export const MEMORY_FILES: MemoryFile[] = [
   {
     id: 'user',
     scope: 'user',
