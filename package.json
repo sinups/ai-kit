@@ -31,6 +31,7 @@
     "skill:references": "tsx --tsconfig site/tsconfig.json scripts/generate-skill-references.ts",
     "check:skill": "tsx --tsconfig site/tsconfig.json scripts/generate-skill-references.ts --check",
     "check:motion": "node scripts/check-motion.mjs --all",
+    "kit:watch": "node scripts/watch-kit.mjs",
     "tokens:freeze": "tsx --tsconfig site/tsconfig.json scripts/freeze-tokens.ts",
     "test": "npm run syncpack && npm run format:test && npm run typecheck && npm run lint && npm run site:lint && npm run check:examples && npm run check:skill && npm run check:motion && npm run check:mcp && npm run jest && npm run test:mcp",
     "dev": "yarn workspace ai-kit-site dev",
