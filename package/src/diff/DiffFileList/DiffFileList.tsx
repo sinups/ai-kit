@@ -501,11 +501,18 @@ export const DiffFileList = memo(function DiffFileList({
       </Group>
       {hasData && (
         <Group gap="xs" wrap="nowrap" justify="space-between" className={classes.toolbar}>
-          <Group gap={6} wrap="nowrap" miw={0}>
-            <Text size="xs" c="dimmed" truncate>
+          <Group
+            gap={6}
+            wrap="wrap"
+            justify="flex-end"
+            miw={0}
+            flex={1}
+            className={classes.toolbarSummary}
+          >
+            <DiffStats additions={summary.additions} deletions={summary.deletions} />
+            <Text size="xs" c="dimmed">
               {labels.filesChanged(summary.files)}
             </Text>
-            <DiffStats additions={summary.additions} deletions={summary.deletions} />
           </Group>
           {statusOptions.length > 1 && (
             <Select
