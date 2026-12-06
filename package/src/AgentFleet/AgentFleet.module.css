@@ -216,6 +216,8 @@
 .root .card .status:is([data-status='running'], [data-status='pending']) {
   --ae-status-badge-glyph-display: none;
   --ae-status-badge-dot-display: inline-block;
+  --ae-status-badge-badge-dot-display: inline-block;
+  --ae-status-badge-mark-display: none;
 }
 
 .root .card .status *,

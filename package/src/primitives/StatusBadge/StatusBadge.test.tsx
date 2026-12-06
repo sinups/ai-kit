@@ -227,6 +227,17 @@ describe('primitives/StatusBadge', () => {
     expect(screen.getByText('Idle')).toBeInTheDocument();
   });
 
+  it('puts the status mark of the Modern look only into a badge that draws its own sign', () => {
+    const marks = (node: React.ReactElement) =>
+      render(node).container.querySelectorAll('[data-status] [data-status]').length;
+    expect(marks(<StatusBadge status="running" />)).toBe(1);
+    expect(marks(<StatusBadge status="success" />)).toBe(1);
+    expect(marks(<StatusBadge status="running" withIcon={false} />)).toBe(0);
+    expect(marks(<StatusBadge status="running" icon={<svg />} />)).toBe(0);
+    expect(marks(<StatusBadge status="running" staticSign />)).toBe(0);
+    expect(marks(<StatusBadge status="running" variant="dot" />)).toBe(0);
+  });
+
   it('draws the status icon instead of the dot with signShape="icon"', () => {
     const { container, unmount } = render(<StatusBadge status="warning" variant="dot" />);
     expect(container.querySelector('svg')).not.toBeInTheDocument();

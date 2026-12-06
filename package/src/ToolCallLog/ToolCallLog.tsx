@@ -482,8 +482,19 @@ export const ToolCallLog = memo(function ToolCallLog({
       <div className={classes.overview} aria-hidden>
         <div className={classes.strip}>
           {ticks.map((at) => (
-            <span key={at} className={classes.tick} style={{ insetInlineStart: percent(at, span) }}>
-              <span className={classes.tickLabel}>{formatTick(at, labels.units)}</span>
+            <span
+              key={at}
+              className={classes.tick}
+              style={
+                {
+                  insetInlineStart: percent(at, span),
+                  '--_tick-room': Math.max(0, 1 - at / span),
+                } as React.CSSProperties
+              }
+            >
+              <span className={classes.tickLabel}>
+                <span>{formatTick(at, labels.units)}</span>
+              </span>
             </span>
           ))}
           {calls.map((call) => (

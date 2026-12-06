@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react';
 import { Badge, Box, Group, Loader, Text, rem, type MantineSize } from '@mantine/core';
 import { cx } from '../../utils/cx';
+import { StatusMark, type StatusMarkStatus } from '../StatusMark/StatusMark';
 import { getStatusMeta, type AgentUiStatus, type StatusMeta } from './status-meta';
 import classes from './StatusBadge.module.css';
 
@@ -33,6 +34,17 @@ export interface StatusBadgeProps extends Omit<
 }
 
 const ICON_SIZE: Record<MantineSize, number> = { xs: 10, sm: 12, md: 14, lg: 16, xl: 18 };
+
+const MARK_STATUS: Record<AgentUiStatus, StatusMarkStatus> = {
+  idle: 'queued',
+  pending: 'queued',
+  running: 'running',
+  success: 'success',
+  warning: 'waiting',
+  error: 'error',
+  disabled: 'cancelled',
+  'needs-auth': 'waiting',
+};
 
 function CustomGlyph({ icon, size }: { icon: React.ReactNode; size: number }) {
   return (
@@ -176,6 +188,12 @@ export const StatusBadge = memo(function StatusBadge({
               />
             )}
             <StatusGlyph meta={meta} size={meta.loading ? iconSize - 2 : iconSize} />
+            <StatusMark
+              status={MARK_STATUS[status]}
+              size={12}
+              className={classes.mark}
+              aria-hidden
+            />
           </>
         ) : undefined
       }

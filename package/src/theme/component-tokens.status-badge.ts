@@ -26,6 +26,30 @@ export const STATUS_BADGE_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Space between the sign of the status and the label inside the badge',
   },
+  'status-badge-badge-dot-display': {
+    component: 'StatusBadge',
+    kind: 'other',
+    description:
+      'Display of the dot of the badge variant, falls back to status-badge-dot-display; Modern hides it and draws the status mark instead',
+  },
+  'status-badge-badge-glyph-display': {
+    component: 'StatusBadge',
+    kind: 'other',
+    description:
+      'Display of the icon or loader of the badge variant, falls back to status-badge-glyph-display; Modern hides it and draws the status mark instead',
+  },
+  'status-badge-mark-display': {
+    component: 'StatusBadge',
+    kind: 'other',
+    description:
+      'Display of the status mark (ring while running, check when done, clock while waiting) in the badge variant, none by default and inline-flex in Modern like the pills of AgentTree',
+  },
+  'status-badge-unsigned-padding': {
+    component: 'StatusBadge',
+    kind: 'length',
+    description:
+      'Start padding of a badge whose status has no sign in the look, such as success and error in Modern before the mark; the badge padding by default',
+  },
   'status-badge-glyph-display': {
     component: 'StatusBadge',
     kind: 'other',
@@ -173,6 +197,17 @@ export const STATUS_BADGE_TOKEN_FILES: AeComponentTokenFiles = {
   StatusBadge: {
     prefix: 'status-badge-',
     files: ['primitives/StatusBadge/StatusBadge.module.css'],
+    shared: [
+      'status-mark-gap',
+      'status-mark-running-color',
+      'status-mark-success-fill',
+      'status-mark-success-color',
+      'status-mark-success-check-scale',
+      'status-mark-success-check-width',
+      'status-mark-success-pop-duration',
+      'status-mark-error-fill',
+      'status-mark-error-sign-color',
+    ],
   },
   StatusMark: {
     prefix: 'status-mark-',

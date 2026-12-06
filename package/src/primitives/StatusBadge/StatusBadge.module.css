@@ -6,7 +6,7 @@
   }
 
   &[data-sign='none'] {
-    padding-inline-start: var(--badge-padding-x);
+    padding-inline-start: var(--ae-status-badge-unsigned-padding, var(--badge-padding-x));
   }
 
   &[data-tone='success'] {
@@ -33,6 +33,21 @@
 
   & .section {
     margin-inline-end: 0;
+  }
+
+  & .dot:not([data-keep]) {
+    display: var(--ae-status-badge-badge-dot-display, var(--ae-status-badge-dot-display, none));
+  }
+
+  & .glyph:not([data-custom]) {
+    display: var(
+      --ae-status-badge-badge-glyph-display,
+      var(--ae-status-badge-glyph-display, inline-flex)
+    );
+  }
+
+  & .glyph[data-keep]:not([data-custom]) {
+    display: var(--ae-status-badge-badge-glyph-display, inline-flex);
   }
 
   &[data-size='xs'] .glyph > svg {
@@ -87,6 +102,22 @@
     opacity: 0;
     animation: status-badge-halo 1.8s var(--ae-ease) infinite;
   }
+}
+
+.mark {
+  --ae-status-mark-gap: 0;
+  --ae-status-mark-running-color: currentColor;
+  --ae-status-mark-success-fill: transparent;
+  --ae-status-mark-success-color: currentColor;
+  --ae-status-mark-success-check-scale: 1;
+  --ae-status-mark-success-check-width: 2;
+  --ae-status-mark-success-pop-duration: 0s;
+  --ae-status-mark-error-fill: transparent;
+  --ae-status-mark-error-sign-color: currentColor;
+
+  display: var(--ae-status-badge-mark-display, none);
+  flex: none;
+  margin-inline-end: var(--ae-status-badge-gap, calc(var(--mantine-spacing-xs) / 2));
 }
 
 .dotRoot {
@@ -203,6 +234,10 @@
   --ae-status-badge-sign-success: var(--ae-success);
   --ae-status-badge-sign-warning: var(--ae-warning-mark, var(--ae-warning));
   --ae-status-badge-sign-danger: var(--ae-danger);
+  --ae-status-badge-badge-dot-display: none;
+  --ae-status-badge-badge-glyph-display: none;
+  --ae-status-badge-mark-display: inline-flex;
+  --ae-status-badge-unsigned-padding: rem(4px);
 }
 
 @keyframes status-badge-halo {

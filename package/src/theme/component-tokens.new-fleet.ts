@@ -170,6 +170,8 @@ export const NEW_FLEET_TOKEN_FILES: AeComponentTokenFiles = {
       'task-status-pill-loader-display',
       'status-badge-glyph-display',
       'status-badge-dot-display',
+      'status-badge-badge-dot-display',
+      'status-badge-mark-display',
     ],
   },
 };

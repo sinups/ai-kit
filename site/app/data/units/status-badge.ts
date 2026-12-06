@@ -41,7 +41,7 @@ export function Examples() {
         type: "usage",
         title: "Usage",
         content:
-          'Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws a dot with a halo for `running`, a still dot for `pending`, `warning` and `needs-auth`, only the word for `success` and `error`, and keeps the icon for `idle` and `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. `icon` draws your own sign in both looks in place of the loader, the dot and the halo – a clock for `Scheduled` (with `pending`) or a pause for `Paused` (with `disabled`); the badge sizes the svg. In a list row use `size=\"xs\"`: 18px high with 11px text in the Modern look, the size of a row badge; `sm`, the default, is 20px with 12px text for headers. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and, when the label is cut with an ellipsis, puts it into `title` on hover so it can still be read; a `title` you pass always wins. A count (`99+`) or a kind (`Beta`) next to it is a Mantine `Badge`, not a status.',
+          'Show the state of a server, agent, task or tool with one shared vocabulary: `idle`, `pending`, `running`, `success`, `warning`, `error`, `disabled` and `needs-auth`. Each status has a color, a sign and a default label. Map your domain status to it (for example `getMcpAgentUiStatus`) and override the text with `label`. The default look draws an icon for every status and a loader for `pending` and `running`. The Modern look draws the StatusMark sign in the badge, like the pills of AgentTree: a ring for `running`, a check for `success`, a clock for `warning` and `needs-auth`, an exclamation in a circle for `error`, a dashed circle for `idle` and `pending` and a circle with a minus for `disabled`. `variant="dot"` is a dot and muted text without a background, for dense rows. `icon` draws your own sign in both looks in place of the loader, the dot and the halo – a clock for `Scheduled` (with `pending`) or a pause for `Paused` (with `disabled`); the badge sizes the svg. In a list row use `size=\"xs\"`: 18px high with 11px text in the Modern look, the size of a row badge; `sm`, the default, is 20px with 12px text for headers. The badge is not interactive: it takes `className`, `style`, `ref` and any attribute of a `div`, and, when the label is cut with an ellipsis, puts it into `title` on hover so it can still be read; a `title` you pass always wins. A count (`99+`) or a kind (`Beta`) next to it is a Mantine `Badge`, not a status.',
       },
       {
         type: "example",
@@ -233,7 +233,7 @@ export const guides: UnitGuides = {
     ],
     motion: [
       "Default look: `pending` and `running` show a spinning Mantine `Loader`",
-      "Modern look: `running` shows a dot with a halo that grows from 1 to 2.6 and fades from 50% to nothing, once in 1.8s on `--ae-ease`, without end; `pending` is a still dot",
+      "Modern look: in the `dot` variant `running` shows a dot with a halo that grows from 1 to 2.6 and fades from 50% to nothing, once in 1.8s on `--ae-ease`, without end, and `pending` is a still dot; the `badge` variant turns the StatusMark ring for `running` and stops it with reduced motion",
       "With `prefers-reduced-motion` the halo is removed and the loader stops; the dot and the word stay",
       "A change of status switches at once, without a transition",
       "Keep one live badge per row and do not put a spinner next to it",
@@ -341,6 +341,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "StatusBadge",
+      description:
+        "Modern look: the `badge` variant draws the StatusMark sign like the pills of AgentTree – a ring for running, a check for success, a clock for warning and needs-auth, an exclamation mark in a circle for error, a dashed circle for idle and pending, a circle with a minus for disabled – in place of the dot and the bare word; a custom `icon` and `withIcon={false}` are kept. Default unchanged (tokens `--ae-status-badge-badge-dot-display`, `-badge-glyph-display`, `-mark-display`, `-unsigned-padding`)",
+    },
     {
       name: "StatusBadge",
       description:

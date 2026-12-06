@@ -95,6 +95,7 @@
 
 .strip {
   position: relative;
+  container-type: inline-size;
   height: var(--ae-tool-call-log-strip-height, rem(44px));
   overflow: hidden;
   border-radius: var(--ae-tool-call-log-strip-radius, var(--ae-row-radius));
@@ -113,11 +114,23 @@
   position: absolute;
   inset-block-start: rem(2px);
   inset-inline-start: var(--ae-space-2xs);
+  width: max(0px, calc(var(--_tick-room, 1) * 100cqi - var(--ae-space-2xs) * 2));
+  height: var(--ae-line-height-xs);
+  overflow: hidden;
   font-size: var(--ae-font-size-xxs);
   line-height: var(--ae-line-height-xs);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   color: var(--ae-fg-muted);
+
+  &::before {
+    display: inline-block;
+    content: '';
+  }
+
+  & > span {
+    display: inline-block;
+    white-space: nowrap;
+  }
 }
 
 .line,
