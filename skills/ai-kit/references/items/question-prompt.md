@@ -80,18 +80,18 @@ The form for one question the agent asks the user. `kind` is `single` (lettered 
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| questions (required) | `QuestionConfig[]` |  |  |
+| questions (required) | `QuestionConfig[]` |  | Questions of the session; only the one at `questionIndex` is shown |
 | questionIndex | `number` | `1` | 1-based index of the active question, `1` by default |
-| totalQuestions | `number` |  |  |
-| onPreviousQuestion | `() => void` |  |  |
-| onNextQuestion | `() => void` |  |  |
+| totalQuestions | `number` |  | Number of questions in the session; decides Next or Submit and the navigation, `questions.length` by default |
+| onPreviousQuestion | `() => void` |  | Shows the Previous button when there is more than one question; the host moves `questionIndex` back |
+| onNextQuestion | `() => void` |  | Shows the Next button when there is more than one question; the host moves `questionIndex` forward without answering |
 | initialAnswer | `QuestionAnswer` |  | Answer used to pre-fill the form when revisiting a question. Read only on mount: hosts remount the prompt (via `key`) when the active question changes. |
 | submitLabel | `string` |  | Label for the primary action on the LAST question, `labels.submit` by default |
 | nextLabel | `string` |  | Label for the primary action when there are more questions ahead, `labels.next` by default. The host (for example QuestionTool) is expected to advance to the next question after `onSubmit` fires. |
 | skipLabel | `string` |  | `labels.skip` by default |
 | allowSkip | `boolean` | `true` | Whether the skip button is shown, `true` by default |
 | labels | `Partial<QuestionPromptLabels>` |  | Overrides of the default English labels |
-| onSubmit (required) | `(answer: QuestionAnswer) => void` |  |  |
+| onSubmit (required) | `(answer: QuestionAnswer) => void` |  | Called with the answer of the active question |
 | onSkip | `() => void` |  | Called when the skip button is pressed. When provided, `onSubmit` is NOT called for the skip. When omitted, skipping is reported as `onSubmit({ kind: 'skip' })`. |
 | autoFocus | `boolean` | `false` | Moves focus to the chosen option, or to the first answer control, when the prompt mounts. Set it for the question that replaces an answered one, so focus does not fall back to the page. |
 | className | `string` |  | Class name added to the root element |

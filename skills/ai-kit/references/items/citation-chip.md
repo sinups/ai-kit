@@ -65,8 +65,8 @@ Caching cuts time to first token by up to{" "}
 | onActiveChange | `(active: boolean) => void` |  | Called when the chip is pointed at, focused or its preview opens, and when that ends |
 | onSourceClick | `(source: Source) => void` |  | Called when a source in the preview is chosen; without it a source with an `http(s)` url opens in a new tab |
 | withPreview | `boolean` | `true` | Shows the sources in a preview on hover, focus and click. Default `true` |
-| labels | `Partial<SourcesLabels>` |  |  |
-| className | `string` |  |  |
+| labels | `Partial<SourcesLabels>` |  | Overrides of `DEFAULT_SOURCES_LABELS`, merged key by key |
+| className | `string` |  | Class name added to the root element |
 
 ### Keyboard
 

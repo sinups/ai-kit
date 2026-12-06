@@ -106,6 +106,10 @@ One line for a tool call that has no card of its own: an optional `icon` compone
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
+### Keyboard
+
+- Tab: Skips the row: it is a status line without controls; controls passed in `trailingContent` keep their own focus
+
 ### Accessibility
 
 - The row is plain text with no interactive parts

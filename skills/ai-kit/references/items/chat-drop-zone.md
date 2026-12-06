@@ -88,6 +88,10 @@ In Default the overlay is a translucent page-colored layer with a dashed outline
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
+### Keyboard
+
+- Tab: Passes through: the zone takes no focus and the overlay is `aria-hidden`, so keyboard users attach with `AttachmentButton`
+
 ### Accessibility
 
 - While files are dragged over it, `labels.drop` is announced through a polite live region

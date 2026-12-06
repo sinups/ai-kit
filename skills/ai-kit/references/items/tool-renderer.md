@@ -83,6 +83,11 @@ Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output
 | labels | `Partial<ToolCallStateLabels>` |  | Overrides of the default English labels of the derived states |
 | onRenderError | `(error: unknown, part: ToolPart) => void` |  | Called when a card throws and degrades to the generic row |
 
+### Keyboard
+
+- Tab: Moves through the controls of the card it picked – the row toggle, Show all, copy and the approval buttons; a plain one-line row takes no focus
+- Enter / Space: Opens or closes an expandable row and presses the focused button
+
 ### Accessibility
 
 - Adds no markup of its own – roles, labels and keyboard behavior come from the card it picks

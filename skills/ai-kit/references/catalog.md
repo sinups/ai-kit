@@ -87,7 +87,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | FindingsFeed | `findings-feed` | Use FindingsFeed when several agents check one thing in parallel – a security review, a code audit, a test run, a data check – and people want to follow along without reading every step. |
 | ElicitationForm | `elicitation-form` | ElicitationForm answers MCP elicitation requests: it builds a validated Mantine form from the server's JSON Schema or asks the user to open a link. |
 | ShellOutput | `shell-output` | Terminal output as a log: ANSI colors and styles, clickable links, pretty-printed JSON (when the whole output is a JSON object or array and has no ANSI codes), a copy button that strips ANSI codes, and a meta line with exit code (green for 0, red otherwise), duration, timeout and size. |
-| DiffView | `diff-view` | A unified line diff of two strings. |
+| DiffView | `diff-view` | A unified line diff of two strings for one file edit, with line numbers, a mark of the kind of every line and optional highlight of the changed words. |
 | ActionRow | `action-row` | A row for scripted timelines rather than live tool parts. |
 | ToolRowBase | `tool-row-base` | The single-line row most tool cards are built on: a 12px icon, a label that shimmers while `isAnimating` (`shimmerLabel`) and settles to `completeLabel`, a muted truncated `detail`, and optional `trailingContent` such as elapsed time. |
 | FileExtIcon | `file-ext-icon` | Small language icons for file names: TypeScript (`ts`, `tsx`), JavaScript (`js`, `jsx`, `mjs`, `cjs`) and JSON (`json`, `jsonc`). |

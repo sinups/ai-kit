@@ -60,7 +60,7 @@ Pinned commands for the `leftActions` slot of the composer. One command is activ
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| commands (required) | `CommandToggle[]` |  |  |
+| commands (required) | `CommandToggle[]` |  | Commands to show, in order |
 | value | `string \| null` |  | Id of the active command, `null` when none is active; controlled |
 | defaultValue | `string \| null` |  | Command active initially when uncontrolled, none by default |
 | onChange | `(id: string \| null) => void` |  | Called with the picked command, or with `null` when the active one is clicked again |

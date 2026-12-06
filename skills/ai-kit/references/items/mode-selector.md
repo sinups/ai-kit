@@ -62,16 +62,16 @@ Standalone mode selector: agent mode, plan mode, or any custom set. Bring your o
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| modes (required) | `ModeOption[]` |  |  |
+| modes (required) | `ModeOption[]` |  | Modes to choose from; with one mode the selector renders a static label |
 | value | `string` |  | Controlled selected mode id |
 | defaultValue | `string` |  | Initial selected mode id in uncontrolled mode |
-| onChange | `(modeId: string) => void` |  |  |
+| onChange | `(modeId: string) => void` |  | Called with the id of the picked mode |
 | shortcuts | `boolean` | `false` | Shows the digits `1`…`N` next to the modes and picks a mode by its digit while the menu is open, `false` by default |
 | labels | `Partial<ModeSelectorLabels>` |  | Overrides of the default English labels |
 | trigger | `'label' \| 'icon'` | `'label'` | Shape of the button: `label` shows the icon and the name of the mode, `icon` only the icon of the mode, the size of the neighbouring icon buttons. `label` by default; a mode without an icon keeps its name either way. |
 | sideOffset | `number` |  | Distance between the button and the panel in px, `8` by default |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 

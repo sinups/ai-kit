@@ -72,8 +72,8 @@ A fullscreen image viewer rendered into `document.body`. It traps focus, locks p
 | images (required) | `LightboxImage[]` |  | Full set of images for gallery navigation |
 | initialIndex | `number` | `0` | Index in `images` to start on, `0` by default |
 | labels | `Partial<ImageLightboxLabels>` |  | Overrides of the default English labels |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| className | `string` |  | Class name added to the overlay |
+| style | `React.CSSProperties` |  | Inline style of the overlay |
 
 ### Keyboard
 

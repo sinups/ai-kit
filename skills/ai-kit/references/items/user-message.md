@@ -71,8 +71,8 @@ const message: ChatMessage = {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| message (required) | `ChatMessage` |  |  |
-| className | `string` |  |  |
+| message (required) | `ChatMessage` |  | Message of role `user`; its `text`, `image` and `file` parts are shown |
+| className | `string` |  | Class name added to the root element |
 | enableImagePreview | `boolean` | `true` | Opens an attached image in a fullscreen lightbox on click, plain thumbnails when `false`; `true` by default |
 | commands | `SlashCommandInfo[]` |  | Known slash commands. Text that starts with one of them, for example `/review src/auth`, is shown as a command chip with its arguments; unknown `/…` text such as a file path stays plain. |
 | longMessageThreshold | `LongTextThreshold \| boolean` | `false` | Shows the head and tail of a text longer than the threshold with a button that expands it; `true` uses `{ chars: 2000, lines: 30 }`, `false` by default |

@@ -62,6 +62,10 @@ A row for scripted timelines rather than live tool parts. While `state` is `anim
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
+### Keyboard
+
+- Tab: Skips the row: it is a status line without controls
+
 ### Accessibility
 
 - Plain text with no interactive parts; the finished row shows `step.toolName`

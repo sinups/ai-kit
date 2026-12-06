@@ -61,6 +61,10 @@ Bars that follow a sound level you pass in, for the microphone (`source="user"`)
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
+### Keyboard
+
+- Tab: Skips the bars: they are `aria-hidden` and take no focus; put the label and the control next to them
+
 ### Accessibility
 
 - Decorative and `aria-hidden` – the component that owns it must announce the state

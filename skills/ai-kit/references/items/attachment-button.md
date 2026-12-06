@@ -54,12 +54,12 @@ Render the round plus attachment trigger used by InputBar. Use onClick to open y
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| onClick | `() => void` |  |  |
+| onClick | `() => void` |  | Called on click; open the file picker here |
 | icon | `AttachmentButtonIcon \| React.ReactNode` | `'plus'` | Icon to render inside the button. - `'plus'` (default): a `+` glyph, matches the generic "add something" affordance. - `'paperclip'`: a paperclip glyph, matches the more literal "attach file" affordance. - Any ReactNode fully overrides the icon; built-in sizing and color apply only to presets. |
 | labels | `Partial<AttachmentButtonLabels>` |  | Overrides of the default English labels |
 | disabled | `boolean` |  | Turns the button off, for example while the composer is disabled |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 

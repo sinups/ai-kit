@@ -75,7 +75,7 @@ The single-line row most tool cards are built on: a 12px icon, a label that shim
 | icon | `React.ReactNode` |  | Icon rendered before the label, 12x12 box |
 | shimmerLabel | `string` |  | Label shown with shimmer while `isAnimating` is true |
 | completeLabel (required) | `string` |  | Label shown when the tool has completed |
-| isAnimating (required) | `boolean` |  |  |
+| isAnimating (required) | `boolean` |  | Whether the tool is still running: shows `shimmerLabel` with a shimmer instead of `completeLabel` |
 | detail | `string` |  | Muted, truncated text after the label |
 | detailLines | `number` | `1` | Lines the detail may wrap to before the ellipsis, `1` by default |
 | trailingContent | `React.ReactNode` |  | Content rendered at the end of the row, for example elapsed time |
@@ -83,9 +83,9 @@ The single-line row most tool cards are built on: a 12px icon, a label that shim
 | expandable | `boolean` | `false` | Whether the row can be expanded to reveal `children` |
 | expanded | `boolean` |  | Controlled expanded state |
 | defaultOpen | `boolean` | `false` | Initial expanded state in uncontrolled mode |
-| onToggleExpand | `() => void` |  |  |
+| onToggleExpand | `() => void` |  | Called when the row is toggled; in controlled mode the host flips `expanded` here |
 | announcement | `string` |  | Text a screen reader announces politely when it changes, such as the finished label; an empty string stays silent |
-| children | `React.ReactNode` |  |  |
+| children | `React.ReactNode` |  | Body revealed when an expandable row is open |
 
 ### Keyboard
 

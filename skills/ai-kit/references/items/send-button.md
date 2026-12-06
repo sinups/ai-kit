@@ -58,8 +58,12 @@ Render the send/stop control. Use state=idle | typing | streaming.
 | --- | --- | --- | --- |
 | state (required) | `'idle' \| 'typing' \| 'streaming'` |  | `idle` when there is nothing to send, `typing` when input is non-empty, `streaming` while a response is in flight |
 | solid | `boolean` | `false` | Keeps the filled look while idle, for a line where this is the only control |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
+
+### Keyboard
+
+- Enter / Space: Handled by the button you wrap it in; the indicator itself takes no focus
 
 ### Accessibility
 

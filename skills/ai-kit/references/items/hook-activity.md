@@ -109,8 +109,8 @@ useEffect(() => {
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 | event (required) | `string` |  | Hook event name, for example `PreToolUse` |
-| status (required) | `HookActivityStatus` |  |  |
-| hooks | `HookRun[]` | `[]` |  |
+| status (required) | `HookActivityStatus` |  | `running`, `done`, `blocked` or `error`; `blocked` and `error` open the details |
+| hooks | `HookRun[]` | `[]` | Hooks that ran, with their time and error |
 | reason | `string` |  | Why the hooks blocked the action or failed |
 
 ### Keyboard

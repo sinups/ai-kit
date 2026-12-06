@@ -89,7 +89,7 @@ Starter questions grouped by category for an empty chat. The category row is a g
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| categories (required) | `StarterCategory[]` |  |  |
+| categories (required) | `StarterCategory[]` |  | Categories shown as tabs, each with its own list of starter prompts |
 | value | `string \| null` |  | Id of the picked category, `null` when none is; controlled |
 | defaultValue | `string \| null` |  | Category picked initially when uncontrolled, the first one by default |
 | onChange | `(id: string \| null) => void` |  | Called with the picked category, or with `null` when the picked one is clicked again |

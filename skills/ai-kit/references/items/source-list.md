@@ -105,9 +105,9 @@ import { getMessageSources, SourceList } from "@sinups/ai-kit";
 | loading | `boolean` | `false` | Shows placeholder cards while the sources arrive |
 | loadingCount | `number` | `3` | Number of placeholder cards while loading. Default `3` |
 | error | `React.ReactNode` |  | Message shown instead of the sources when they could not be loaded |
-| labels | `Partial<SourcesLabels>` |  |  |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| labels | `Partial<SourcesLabels>` |  | Overrides of `DEFAULT_SOURCES_LABELS`, merged key by key |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline style of the root element |
 
 ### Keyboard
 

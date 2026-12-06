@@ -78,7 +78,7 @@ Make a short label read as live: the text is drawn in the muted color and a ligh
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| children (required) | `React.ReactNode` |  |  |
+| children (required) | `React.ReactNode` |  | Text that carries the shimmer, usually a short status such as `Thinking` |
 | as | `React.ElementType` | `'span'` | Element to render, `'span'` by default |
 | duration | `number` | `2` | Duration of one shimmer sweep in seconds, `2` by default |
 | delay | `number` | `0` | Delay before the animation starts in seconds, `0` by default |

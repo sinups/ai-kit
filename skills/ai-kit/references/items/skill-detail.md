@@ -58,7 +58,7 @@ Show one skill: status, description, source, version, author, path, update date 
 | onEdit | `(skill: Skill) => void` |  | Opens the editor, the Edit button is shown only when set |
 | onToggle | `(skill: Skill, enabled: boolean) => Promise<void> \| void` |  | Enables or disables the skill, the button shows a loader until the returned promise settles |
 | actions | `React.ReactNode` |  | Extra buttons rendered after Edit and Enable |
-| locale | `string` |  | Locale used to format the update date, the browser locale by default |
+| locale | `string` | `'en'` | BCP 47 locale of the update date and the usage count, `en` by default so server and client render the same text |
 | labels | `Partial<SkillDetailLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -86,5 +86,5 @@ Show one skill: status, description, source, version, author, path, update date 
 ### Notes for AI
 
 - Buttons appear only with their handlers: `onEdit`, `onToggle`; add your own through `actions`
-- `updatedAt` accepts a `Date`, ISO string or timestamp; set `locale` when rendering on the server, it defaults to the browser locale
+- `updatedAt` accepts a `Date`, ISO string or timestamp; dates and the usage count are formatted in `locale`, `en` by default so server and client render the same text — pass the user locale for other languages
 - `content` is rendered as Markdown; an empty `allowedTools` means the skill asks before every tool

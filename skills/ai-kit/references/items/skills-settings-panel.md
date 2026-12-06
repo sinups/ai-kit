@@ -89,7 +89,7 @@ Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside
 | selectedId | `string \| null` |  | Selected skill id, uncontrolled when omitted |
 | defaultSelectedId | `string \| null` | `null` | Initially selected skill id when uncontrolled |
 | onSelectedIdChange | `(id: string \| null) => void` |  | Called when the selected skill changes |
-| locale | `string` |  | BCP 47 locale of the dates in the detail, the browser locale by default |
+| locale | `string` |  | BCP 47 locale of the dates in the detail, `en` by default |
 | catalogVariant | `'list' \| 'grid'` | `'list'` | Catalog layout, `list` by default |
 | breakpoint | `number` |  | Component width in px from which catalog and detail sit side by side, `720` by default |
 | listWidth | `number` | `340` | Catalog pane width in px when wide, `340` by default |

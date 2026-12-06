@@ -252,6 +252,7 @@ const [mode, setMode] = useState<ScheduledRunsMode>("manual");
 - Under 640px of container the stack moves on top (three and a half cards tall, so the cut card shows there is more, scrolls inside) and the week scrolls sideways; day columns keep at least 132px
 - Every session keeps its height for `capacity` cards, so the board does not jump when cards move
 - Long titles and descriptions end with …, the full text is in the title tooltip and in the details
+- Card stats sit on one line before the share: a stat that does not fit whole drops out instead of being cut, the share always stays; every stat is in the details
 - Touch: cards are 60–64px tall, Move and Move here are full buttons, agent toggles get a 40px target; drag is mouse only
 
 ### Notes for AI

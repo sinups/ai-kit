@@ -290,14 +290,14 @@ const labels: Partial<AgentChatLabels> = {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| messages (required) | `ChatMessage[]` |  |  |
-| onSend (required) | `(message: { role: 'user'; content: string }) => void` |  |  |
-| status (required) | `ChatStatus` |  |  |
-| onStop (required) | `() => void` |  |  |
-| error | `Error` |  |  |
-| classNames | `Partial<ChatClassNames>` |  |  |
-| slots | `Partial<ChatSlots>` |  |  |
-| toolRenderers | `Record<string, React.ComponentType<CustomToolRendererProps>>` |  |  |
+| messages (required) | `ChatMessage[]` |  | Transcript in order, oldest first; ids must be stable across renders |
+| onSend (required) | `(message: { role: 'user'; content: string }) => void` |  | Called with the composer text when the user sends |
+| status (required) | `ChatStatus` |  | State of the current turn; `submitted` and `streaming` keep the last assistant turn live |
+| onStop (required) | `() => void` |  | Called by the Stop button while a turn runs |
+| error | `Error` |  | Shown as an error card under the transcript |
+| classNames | `Partial<ChatClassNames>` |  | Class names of the chat parts; see `ChatClassNames` |
+| slots | `Partial<ChatSlots>` |  | Components that replace parts of the chat; see `ChatSlots` |
+| toolRenderers | `Record<string, React.ComponentType<CustomToolRendererProps>>` |  | Renderers of tool parts keyed by part type, for example `{ "tool-Deploy": DeployCard }` |
 | partRenderers | `PartRenderers` |  | Renderers of parts keyed by `part.type`, `text` and `reasoning` included; see `PartRenderers` |
 | draft | `string` |  | Controlled composer text; the chat keeps its own draft when omitted |
 | onDraftChange | `(draft: string) => void` |  | Called on every composer change, including clearing after send |

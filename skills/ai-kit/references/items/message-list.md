@@ -180,12 +180,12 @@ const messages: ChatMessage[] = [
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| messages (required) | `ChatMessage[]` |  |  |
-| status (required) | `ChatStatus` |  |  |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| messages (required) | `ChatMessage[]` |  | Transcript in order, oldest first; ids must be stable across renders |
+| status (required) | `ChatStatus` |  | State of the current turn; `submitted` and `streaming` keep the last assistant turn live |
+| className | `string` |  | Class name added to the scroll root |
+| style | `React.CSSProperties` |  | Inline style of the scroll root |
 | contentWidth | `ContentWidth` |  | Max width of the message column: a number in px or any CSS width, `420px` by default. Pass `'100%'` for a full-width chat |
-| showCopyToolbar | `boolean` | `true` |  |
+| showCopyToolbar | `boolean` | `true` | Shows the copy toolbar under finished text turns, `true` by default |
 | suppressQuestionTool | `boolean` | `false` | Hides every `tool-Question` part. Prefer `suppressQuestionToolCallId`. |
 | suppressQuestionToolCallId | `string` |  | Hides only the `tool-Question` part with this `toolCallId` (e.g. the one shown in the input bar) |
 | initialScrollBehavior | `'bottom' \| 'top'` | `'bottom'` | Where to position the scroll container on initial mount. - "bottom" (default): classic chat behavior, pinned to the latest message. - "top": start from the top of the conversation, useful for static demos or read-only transcripts where the user should read top-to-bottom. |
@@ -193,9 +193,9 @@ const messages: ChatMessage[] = [
 | collapseToolRuns | `boolean \| CollapseToolRunsOptions` |  | Collapses runs of consecutive read and search tool calls in an assistant message into one summary row, for example `Read 3 files, searched 2 patterns`, `false` by default. Does not apply to the rows presentation, where every call keeps its own row. |
 | messageActions | `MessageListActions` |  | Turns on message actions: edit and rewind for user messages, retry, feedback and branch for assistant turns. Each action appears only when its callback is set; without this prop the plain copy toolbar is rendered. |
 | commands | `SlashCommandInfo[]` |  | Known slash commands; a user message that starts with one of them is shown as a command chip |
-| slots | `{ UserMessage?: React.ComponentType<{ message: ChatMessage; className?: string; enableImagePreview?: boolean; commands?: SlashCommandInfo[]; longMessageThreshold?: LongTextThreshold \| boolean; }>; ToolRenderer?: React.ComponentType<ToolRendererSlotProps>; }` |  |  |
-| classNames | `{ userMessage?: string; }` |  |  |
-| toolRenderers | `Record<string, React.ComponentType<CustomToolRendererProps>>` |  |  |
+| slots | `{ UserMessage?: React.ComponentType<{ message: ChatMessage; className?: string; enableImagePreview?: boolean; commands?: SlashCommandInfo[]; longMessageThreshold?: LongTextThreshold \| boolean; }>; ToolRenderer?: React.ComponentType<ToolRendererSlotProps>; }` |  | Replaces the user message or the tool renderer with your component |
+| classNames | `{ userMessage?: string; }` |  | Class names added to inner parts |
+| toolRenderers | `Record<string, React.ComponentType<CustomToolRendererProps>>` |  | Renderers of tool parts keyed by part type, for example `{ "tool-Deploy": DeployCard }`; see `CustomToolRendererProps` |
 | partRenderers | `PartRenderers` |  | Renderers of part types the list does not know, keyed by `part.type`; parts without one stay hidden. `text` replaces the Markdown of an answer, and `reasoning`, hidden by default, shows through its renderer; planning, the working row and copying still read the `text` parts. |
 | sendScroll | `SendScroll` | `'bottom'` | Where the list scrolls when the user sends, `bottom` by default; `prompt-top` puts the question at the top and grows the answer under it; `prompt-top-hold` also keeps the list still while the answer grows, until the user scrolls to the bottom or presses the new messages button |
 | streamingCaret | `boolean` | `false` | Shows a caret after the growing text while streaming, `false` by default |

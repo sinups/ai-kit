@@ -120,12 +120,12 @@ const [value, setValue] = useState("");
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| items (required) | `SuggestionItem[]` |  |  |
-| onSelect (required) | `(item: SuggestionItem) => void` |  |  |
-| disabled | `boolean` |  |  |
-| className | `string` |  |  |
+| items (required) | `SuggestionItem[]` |  | Chips to show, in order; an empty list renders nothing |
+| onSelect (required) | `(item: SuggestionItem) => void` |  | Called with the clicked chip; insert `item.value ?? item.label` into the composer |
+| disabled | `boolean` |  | Turns every chip off, for example while a response streams |
+| className | `string` |  | Class name added to the root element |
 | itemClassName | `string` |  | Class name applied to every suggestion chip |
-| style | `React.CSSProperties` |  |  |
+| style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 

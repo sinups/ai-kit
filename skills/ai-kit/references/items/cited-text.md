@@ -59,7 +59,7 @@ export function CachingAnswer() {
         <Text size="xs" c="var(--ae-fg-muted)" truncate aria-live="polite">
           {source
             ? `${source.site} · ${source.title}`
-            : `${backed} of ${segments.length} sentences backed by ${sources.length} sources`}
+            : `${backed} of ${segments.length} sentences cited`}
         </Text>
         <Button size="xs" variant="default" flex="none" onClick={followUp}>
           Follow up
@@ -165,9 +165,9 @@ const [active, setActive] = useState<string | null>(null);
 | defaultActiveSourceId | `string \| null` | `null` | Id of the source lit at first, for an uncontrolled component |
 | onActiveSourceChange | `(id: string \| null) => void` |  | Called with the id of the source that is pointed at or focused, and with `null` when that ends |
 | onSourceClick | `(source: Source) => void` |  | Called when a source is chosen in a card or a preview; without it a source with an `http(s)` url opens in a new tab |
-| labels | `Partial<SourcesLabels>` |  |  |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| labels | `Partial<SourcesLabels>` |  | Overrides of `DEFAULT_SOURCES_LABELS`, merged key by key |
+| className | `string` |  | Class name added to the root element |
+| style | `React.CSSProperties` |  | Inline style of the root element |
 
 ### Keyboard
 
@@ -199,7 +199,7 @@ const [active, setActive] = useState<string | null>(null);
 - Ids in `cite` that are not in `sources` are skipped, so a hallucinated citation never shows a broken marker
 - Numbers come from the order of `sources`: reorder sources to renumber, never edit the text
 - Use `sourcesPosition="top"` with `display="name"` and `sourcesLayout="row"` for a chat answer, the defaults for a research answer
-- The answer-level caption that names the pointed source ("Tokenwise · Prompt caching, explained") and the summary at rest ("3 of 3 sentences backed by 3 sources") is not part of CitedText; read `onActiveSourceChange` and render it in your footer, as the main example does
+- The answer-level caption that names the pointed source ("Tokenwise · Prompt caching, explained") and the summary at rest ("3 of 4 sentences cited") is not part of CitedText; read `onActiveSourceChange` and render it in your footer, as the main example does
 - For a chat answer card, compose: a `Paper withBorder` (440px for a cited answer, 640px for an answer with a question), the question as `Text`, CitedText with `heading` for the Answer label, `NavLink` rows for related follow-ups, and a footer with `Divider`, `MessageActions` and a caption. The kit has no Markdown renderer with citations, no related-questions component and no answer footer component yet
 - Use `item: true` with `lead` for claims that read as a list of findings; keep `cite` on each item so every bullet keeps its own sources
 - A click on a marker pins the same preview as hover. There is no inline quote card with the highlighted passage and Open / Copy quote actions yet; to offer them, handle `onSourceClick` and show the source in your own panel

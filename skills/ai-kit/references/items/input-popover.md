@@ -83,12 +83,12 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 | children (required) | `React.ReactNode` |  | Dropdown content; rows marked with `data-popover-item` are walked with the arrow keys, Home and End |
 | open | `boolean` |  | Controlled opened state |
 | defaultOpen | `boolean` |  | Initial opened state in uncontrolled mode |
-| onOpenChange | `(open: boolean) => void` |  |  |
+| onOpenChange | `(open: boolean) => void` |  | Called with the next opened state; in controlled mode the host updates `open` here |
 | side | `PopoverSide` | `'top'` | Side of the trigger the dropdown is placed on, `'top'` by default |
 | align | `PopoverAlign` | `'start'` | Alignment along the chosen side, `'start'` by default |
 | sideOffset | `number` | `8` | Distance between the trigger and the panel in px, `8` by default |
 | className | `string` |  | Class name applied to the dropdown |
-| style | `React.CSSProperties` |  |  |
+| style | `React.CSSProperties` |  | Inline styles applied to the dropdown |
 
 ### Keyboard
 

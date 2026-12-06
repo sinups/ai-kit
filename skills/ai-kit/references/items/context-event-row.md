@@ -85,7 +85,7 @@ Record something the agent pulled into its context: a file it read, a directory 
 | labels | `Partial<ContextEventLabels>` |  | Verbs per kind, for example `{ file: 'Opened' }` |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
-| kind (required) | `ContextEventKind` |  |  |
+| kind (required) | `ContextEventKind` |  | What was pulled in: file, directory, memory, skill or diagnostics; picks the icon and the verb |
 | label (required) | `string` |  | Object of the event, for example a file path or a skill name |
 | detail | `string` |  | Extra detail after the label, for example `120 lines` |
 | items | `string[]` |  | Entries shown when the row is expanded, for example files of a directory |

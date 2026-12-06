@@ -55,10 +55,14 @@ Small language icons for file names: TypeScript (`ts`, `tsx`), JavaScript (`js`,
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| filename (required) | `string` |  |  |
-| size | `number \| string` | `10` |  |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| filename (required) | `string` |  | File name or path; only the text after the last dot is read |
+| size | `number \| string` | `10` | Width and height of the icon, a number in px or a CSS length, `10` by default |
+| className | `string` |  | Class name added to the svg |
+| style | `React.CSSProperties` |  | Inline styles added to the svg |
+
+### Keyboard
+
+- Tab: Skips the icon: it is `aria-hidden` and takes no focus; the file name next to it carries the meaning
 
 ### Accessibility
 

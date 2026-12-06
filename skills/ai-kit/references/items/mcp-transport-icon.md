@@ -41,11 +41,23 @@ Icon for an MCP transport: a terminal for `stdio`, a globe for `http` and a broa
 #### Transports
 
 ```tsx
-<>
-  <McpTransportIcon transport="stdio" />
-  <McpTransportIcon transport="http" />
-  <McpTransportIcon transport="sse" />
-</>
+<Stack gap="sm">
+  <Group gap="sm" wrap="nowrap">
+    <McpTransportIcon transport="stdio" />
+    <Text size="sm" fw={500}>stdio</Text>
+    <Text size="sm" c="dimmed" ff="monospace" truncate>npx -y @modelcontextprotocol/server-filesystem</Text>
+  </Group>
+  <Group gap="sm" wrap="nowrap">
+    <McpTransportIcon transport="http" />
+    <Text size="sm" fw={500}>HTTP</Text>
+    <Text size="sm" c="dimmed" ff="monospace" truncate>https://git.example.com/mcp/</Text>
+  </Group>
+  <Group gap="sm" wrap="nowrap">
+    <McpTransportIcon transport="sse" />
+    <Text size="sm" fw={500}>SSE</Text>
+    <Text size="sm" c="dimmed" ff="monospace" truncate>https://events.example.com/sse</Text>
+  </Group>
+</Stack>
 ```
 
 ### Props

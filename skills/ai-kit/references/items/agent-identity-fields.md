@@ -100,9 +100,9 @@ The field groups that AgentEditor and AgentCreateWizard are built from, exported
 | autoName (required) | `boolean` |  | Keeps `name` in sync with `displayName` until the name is edited |
 | onNameEdited (required) | `() => void` |  | Called when the name is edited by hand |
 | nameDisabled | `boolean` |  | Locks the name, for example when editing an existing agent |
-| draft (required) | `AgentDraft` |  |  |
-| errors (required) | `AgentDraftErrors` |  |  |
-| onChange (required) | `AgentDraftPatchHandler` |  |  |
+| draft (required) | `AgentDraft` |  | Current agent draft, owned by the host (start from `createAgentDraft()` or `createAgentDraft(agent)`) |
+| errors (required) | `AgentDraftErrors` |  | Field errors from `validateAgentDraft(draft)`, keyed by field name |
+| onChange (required) | `AgentDraftPatchHandler` |  | Receives a partial draft; merge it into the host state: `setDraft((d) => ({ ...d, ...patch }))` |
 | labels | `Partial<AgentFieldLabels>` |  | Overrides of the default English labels |
 
 ### Accessibility
