@@ -576,7 +576,7 @@
     --ae-tool-color-muted: rgb(0, 0, 0, 0.61);
     --ae-code-header-bg: rgb(0, 0, 0, 0.015);
     --ae-code-comment: rgb(0, 0, 0, 0.61);
-    --ae-user-message-bg: rgb(0, 0, 0, 0.04);
+    --ae-user-message-bg: rgb(0, 0, 0, 0.03);
     --ae-icon-idle: rgb(0, 0, 0, 0.45);
     --ae-focus: rgb(0, 96, 226, 0.7);
     --ae-danger: rgb(182, 42, 8);
@@ -659,7 +659,7 @@
     --ae-tool-color-muted: rgb(255, 255, 255, 0.62);
     --ae-code-header-bg: rgb(255, 255, 255, 0.03);
     --ae-code-comment: rgb(255, 255, 255, 0.62);
-    --ae-user-message-bg: rgb(255, 255, 255, 0.06);
+    --ae-user-message-bg: rgb(255, 255, 255, 0.04);
     --ae-icon-idle: rgb(255, 255, 255, 0.46);
     --ae-focus: rgb(77, 141, 255, 0.8);
     --ae-danger: rgb(255, 138, 122);

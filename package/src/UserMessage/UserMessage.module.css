@@ -45,7 +45,7 @@
   background-color: var(--ae-user-message-bg);
   box-shadow: var(--ae-user-message-bubble-shadow, none);
   color: var(--ae-user-message-text);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms var(--ae-ease);
 }
 
 .text {
@@ -67,7 +67,7 @@
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
   color: var(--ae-fg-muted);
-  transition: color 150ms ease;
+  transition: color 150ms var(--ae-ease);
 
   @mixin hover {
     color: var(--ae-fg);

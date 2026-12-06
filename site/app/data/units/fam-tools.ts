@@ -746,6 +746,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "ToolCallCard",
+      description:
+        "Default change: a finished call and a finished ToolCallGroup write their time with `formatToolDuration`, like the tool rows – `1.5s` instead of `1s` under ten seconds, `400ms` and `12s` as before; the running timer still counts whole seconds",
+    },
+    {
       name: "SearchTool",
       description: "Modern look: the finished time sits after the check (`1.5s`), like GenericTool and McpTool; new optional `duration` prop on `SearchGroupRich`. Default unchanged",
     },

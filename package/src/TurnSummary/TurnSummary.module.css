@@ -65,12 +65,12 @@
 
 :global(.ae-look-modern) {
   --ae-turn-summary-color: var(--ae-fg-muted);
-  --ae-turn-summary-font-size: var(--ae-font-size-sm);
-  --ae-turn-summary-line-height: var(--ae-line-height-sm);
+  --ae-turn-summary-font-size: var(--ae-font-size-xs);
+  --ae-turn-summary-line-height: var(--ae-line-height-xs);
   --ae-turn-summary-numeric: tabular-nums;
   --ae-turn-summary-value-weight: 500;
   --ae-turn-summary-value-color: var(--ae-fg);
-  --ae-turn-summary-icon-size: rem(14px);
+  --ae-turn-summary-icon-size: rem(12px);
   --ae-turn-summary-icon-color: var(--ae-icon-idle);
   --ae-turn-summary-running-color: var(--ae-accent);
   --ae-turn-summary-loader-display: none;

@@ -3,6 +3,7 @@ import { MantineProvider } from '@mantine/core';
 import { hydrateRoot } from 'react-dom/client';
 import type { renderToString as RenderToString } from 'react-dom/server';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { GenericTool } from './GenericTool';
 import { ToolCallCard, ToolCallGroup } from './ToolCallCard';
 
 const { renderToString } = jest.requireActual('react-dom/server.node') as {
@@ -14,6 +15,27 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 describe('ToolCallCard', () => {
+  it.each([
+    [400, '400ms'],
+    [1_000, '1s'],
+    [1_500, '1.5s'],
+    [9_940, '9.9s'],
+    [9_960, '10s'],
+    [12_400, '12s'],
+    [65_000, '1m 5s'],
+  ])('writes %p ms as %p, the same as a tool row', (ms, text) => {
+    const { container, unmount } = render(
+      <GenericTool title="Searched" isPending={false} lookStatusMark duration={ms} />,
+      { wrapper }
+    );
+    expect(container.querySelector('.duration')).toHaveTextContent(new RegExp(`^${text}$`));
+    unmount();
+    render(<ToolCallCard name="search_web" status="success" duration={ms} />, { wrapper });
+    expect(screen.getByRole('button', { name: /search_web/ })).toHaveTextContent(
+      new RegExp(`search_web${text}$`)
+    );
+  });
+
   it('shows the name, summary and duration and opens to the arguments and result', () => {
     render(
       <ToolCallCard
@@ -29,7 +51,7 @@ describe('ToolCallCard', () => {
     const header = screen.getByRole('button', { name: /search_web/ });
     expect(header).toHaveAttribute('aria-expanded', 'false');
     expect(header).toHaveTextContent('Searched for CRM pricing');
-    expect(header).toHaveTextContent('2s');
+    expect(header).toHaveTextContent('2.4s');
 
     fireEvent.click(header);
     expect(header).toHaveAttribute('aria-expanded', 'true');
@@ -183,7 +205,13 @@ describe('ToolCallCard', () => {
   it('shows the error once, as one row, and moves focus to the header on retry', () => {
     const onRetry = jest.fn();
     render(
-      <ToolCallCard name="fetch_page" status="error" error="Timed out" defaultOpen onRetry={onRetry} />,
+      <ToolCallCard
+        name="fetch_page"
+        status="error"
+        error="Timed out"
+        defaultOpen
+        onRetry={onRetry}
+      />,
       { wrapper }
     );
     expect(screen.queryByText('The tool call failed')).not.toBeInTheDocument();
@@ -256,7 +284,7 @@ describe('ToolCallGroup', () => {
       </ToolCallGroup>,
       { wrapper }
     );
-    expect(screen.getByRole('button', { name: /Used 2 tools/ })).toHaveTextContent('3s');
+    expect(screen.getByRole('button', { name: /Used 2 tools/ })).toHaveTextContent('3.4s');
   });
 
   it('keeps the group time from the first start when an earlier call finishes', () => {
@@ -297,7 +325,7 @@ describe('ToolCallGroup', () => {
         jest.advanceTimersByTime(2400);
       });
       rerender(<ToolCallCard name="search_web" status="success" />);
-      expect(screen.getByRole('button', { name: /search_web/ })).toHaveTextContent('2s');
+      expect(screen.getByRole('button', { name: /search_web/ })).toHaveTextContent('2.4s');
     } finally {
       jest.useRealTimers();
     }
@@ -323,11 +351,11 @@ describe('ToolCallGroup', () => {
       });
       expect(header).toHaveTextContent('3s');
       rerender(card('success'));
-      expect(header).toHaveTextContent('3s');
+      expect(header).toHaveTextContent('3.2s');
       act(() => {
         jest.advanceTimersByTime(5000);
       });
-      expect(header).toHaveTextContent('3s');
+      expect(header).toHaveTextContent('3.2s');
     } finally {
       jest.useRealTimers();
     }

@@ -33,6 +33,25 @@ export function Example() {
       },
       {
         type: "example",
+        title: "In a conversation with the other message parts",
+        previewId: "EditMessageComposer/conversation",
+        code: `<Stack gap="lg" maw={560} data-message-actions-host>
+  <Stack gap={6} align="flex-end">
+    <UserMessage message={question} />
+    <PastedTextAttachment paste={paste} />
+  </Stack>
+  <Stack gap="xs">
+    <Text size="sm">{answer}</Text>
+    <MediaPart messageId="a1" index={0} part={chartPart} />
+    <TurnSummary durationMs={14_200} tokens={3_400} />
+    <MessageActions messageRole="assistant" text={answer} visibility="always" onRetry={retry} feedback={rating} onFeedback={rate} />
+  </Stack>
+  <EditMessageComposer defaultValue={draft} onSubmit={resend} onCancel={cancel} />
+  <ErrorMessage title="Rate limit reached" message="The model is busy. Your message is kept and will be sent again." variant="warning" onRetry={retry} />
+</Stack>`,
+      },
+      {
+        type: "example",
         title: "Failed save, no hint",
         previewId: "EditMessageComposer/states",
         code: `<EditMessageComposer defaultValue={text} onSubmit={resendThatFails} onCancel={cancel} />
@@ -374,6 +393,21 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "UserMessage",
+      description:
+        "Modern change: the bubble fill is 3% in light and 4% in dark (was 4% and 6%), the same quiet fill as `--ae-muted` and the affectUI user bubble. Fix: its hover and Show more color fades run on `--ae-ease`; Default unchanged",
+    },
+    {
+      name: "MediaPart",
+      description:
+        "Fix: the hover fill of a file chip fades on `--ae-ease` instead of `ease-out`; looks the same",
+    },
+    {
+      name: "EditMessageComposer",
+      description:
+        "Docs: new example \"In a conversation with the other message parts\": UserMessage, PastedTextAttachment, an answer with MediaPart, TurnSummary and MessageActions, the editor and ErrorMessage together, to judge the family as one",
+    },
+    {
       name: "ToolResultNotice",
       description: "Modern look: the notice is a 44px card with a 16px icon and a down chevron, like the tool cards around it, and the rejected hand uses `--ae-warning-mark`. Default unchanged",
     },
@@ -444,6 +478,7 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "EditMessageComposer/states": "470px",
+  "EditMessageComposer/conversation": "820px",
   "media-part": "720px",
   "MediaPart/shared-images": "720px",
   "MediaPart/players": "620px",

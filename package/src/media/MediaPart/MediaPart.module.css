@@ -41,7 +41,7 @@ a.file,
 button.file {
   display: block;
   border-radius: calc(var(--ae-input-radius) - var(--ae-context-padding));
-  transition: background-color 150ms ease-out;
+  transition: background-color 150ms var(--ae-ease);
 
   @mixin hover {
     background-color: var(--ae-media-part-file-hover-bg, alpha(var(--ae-fg), 0.06));

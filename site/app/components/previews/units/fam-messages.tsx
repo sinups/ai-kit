@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Paper, Stack, Text } from "@mantine/core";
 import {
   ArtifactPanel,
   CommandChip,
   EditMessageComposer,
+  ErrorMessage,
   FeedbackForm,
   Markdown,
+  MediaPart,
   MemoryNotice,
+  MessageActions,
+  PastedTextAttachment,
   ToolResultNotice,
+  TurnSummary,
   UserMessage,
   type ChatMessage,
+  type MessageFeedbackValue,
 } from "@sinups/ai-kit";
 import { NarrowFrame, noop, wait } from "@/app/components/previews/frames";
 
@@ -215,12 +221,98 @@ function ArtifactPanelOnHost() {
   );
 }
 
+
+const CONVERSATION_QUESTION: ChatMessage = {
+  id: "c-u1",
+  role: "user",
+  parts: [{ type: "text", text: "Which plan grew fastest last quarter? The export is attached." }],
+};
+
+const CONVERSATION_PASTE = {
+  id: 1,
+  lines: 42,
+  text: "plan,month,signups\nFree,Jul,1204\nPro,Jul,318\nTeam,Jul,96",
+};
+
+const CONVERSATION_ANSWER =
+  "Team grew fastest: signups rose from 96 in July to 171 in September, up 78%. Pro grew 31% and Free 12%.";
+
+const CONVERSATION_CHART = `data:image/svg+xml;base64,${btoa(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140"><rect width="320" height="140" fill="whitesmoke"/><rect x="40" y="80" width="56" height="40" fill="silver"/><rect x="132" y="56" width="56" height="64" fill="gray"/><rect x="224" y="24" width="56" height="96" fill="dimgray"/></svg>',
+)}`;
+
+function ConversationPreview() {
+  const [rating, setRating] = useState<MessageFeedbackValue | null>(null);
+  const [editing, setEditing] = useState(true);
+  return (
+    <Stack gap="lg" className="mx-auto w-[560px] max-w-full px-4 py-6" data-message-actions-host>
+      <Stack gap={6} align="flex-end">
+        <UserMessage message={CONVERSATION_QUESTION} />
+        <PastedTextAttachment paste={CONVERSATION_PASTE} />
+      </Stack>
+      <Stack gap="xs">
+        <Text size="sm">{CONVERSATION_ANSWER}</Text>
+        <MediaPart
+          messageId="c-a1"
+          index={0}
+          part={{
+            type: "file",
+            mediaType: "image/svg+xml",
+            url: CONVERSATION_CHART,
+            filename: "signups-by-plan.svg",
+          }}
+        />
+        <TurnSummary durationMs={14_200} tokens={3_400} />
+        <MessageActions
+          messageRole="assistant"
+          text={CONVERSATION_ANSWER}
+          visibility="always"
+          onRetry={() => wait(1200)}
+          feedback={rating}
+          onFeedback={async (value) => {
+            await wait(300);
+            setRating(value);
+          }}
+        />
+      </Stack>
+      {editing ? (
+        <Box className="ml-auto w-full max-w-[420px]">
+          <EditMessageComposer
+            defaultValue="And which plan lost the most users?"
+            onSubmit={async () => {
+              await wait(800);
+              setEditing(false);
+            }}
+            onCancel={() => setEditing(false)}
+          />
+        </Box>
+      ) : (
+        <UserMessage
+          message={{
+            id: "c-u2",
+            role: "user",
+            parts: [{ type: "text", text: "And which plan lost the most users?" }],
+          }}
+        />
+      )}
+      <ErrorMessage
+        title="Rate limit reached"
+        message="The model is busy. Your message is kept and will be sent again."
+        variant="warning"
+        onRetry={noop}
+      />
+    </Stack>
+  );
+}
+
 export function renderFamMessagesPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "ArtifactPanel":
       return <ArtifactPanelOnHost />;
     case "CommandChip/in-message":
       return <CommandChipInMessage />;
+    case "EditMessageComposer/conversation":
+      return <ConversationPreview />;
     case "EditMessageComposer/states":
       return <EditComposerStates />;
     case "FeedbackForm/states":

@@ -27,6 +27,7 @@ import {
   type DurationUnits,
 } from '../utils/format-elapsed';
 import type { SyntaxHighlighter } from '../utils/highlighter';
+import { formatToolDuration } from './tool-timing';
 import classes from './ToolCallCard.module.css';
 
 export type ToolCallStatus = 'running' | 'success' | 'error';
@@ -226,7 +227,11 @@ function ToolStatus({
   const group = useContext(ToolCallGroupContext);
   const running = status === 'running';
   const time =
-    ms === undefined ? null : running ? formatRunningTime(ms, units) : formatDuration(ms, units);
+    ms === undefined
+      ? null
+      : running
+        ? formatRunningTime(ms, units)
+        : formatToolDuration(ms, units);
   return (
     <span className={classes.status} key={status} data-status={status}>
       <StatusMark status={status} still={group?.running === true} />
@@ -332,7 +337,11 @@ export function ToolCallCard({
   const argsValue = useMemo(() => (args === undefined ? null : readValue(args)), [args]);
   const resultValue = useMemo(() => (result === undefined ? null : readValue(result)), [result]);
 
-  const renderValue = (title: string, copy: string, { text, json }: ReturnType<typeof readValue>) => {
+  const renderValue = (
+    title: string,
+    copy: string,
+    { text, json }: ReturnType<typeof readValue>
+  ) => {
     return (
       <CodeBlock
         code={text}
@@ -512,7 +521,11 @@ export function ToolCallGroup({
   const measured = useStopwatch(running, since);
   const ms = running ? measured : (duration ?? getRunDuration(calls) ?? measured);
   const time =
-    ms === undefined ? null : running ? formatRunningTime(ms, units) : formatDuration(ms, units);
+    ms === undefined
+      ? null
+      : running
+        ? formatRunningTime(ms, units)
+        : formatToolDuration(ms, units);
   const context = useMemo(() => ({ running }), [running]);
   const title = running ? labels.running : (label ?? labels.used(calls.length));
   const icons = calls.slice(-3);
@@ -575,7 +588,9 @@ export function ToolCallGroup({
       >
         <div className={classes.disclosureContent}>
           <div className={classes.list}>
-            <ToolCallGroupContext.Provider value={context}>{children}</ToolCallGroupContext.Provider>
+            <ToolCallGroupContext.Provider value={context}>
+              {children}
+            </ToolCallGroupContext.Provider>
           </div>
         </div>
       </div>
