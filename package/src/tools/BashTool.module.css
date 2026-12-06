@@ -63,6 +63,23 @@
   flex: none;
 }
 
+.trail {
+  display: var(--ae-bash-tool-trail-display, contents);
+  flex: none;
+  align-items: center;
+  gap: var(--ae-bash-tool-header-gap, rem(6px));
+}
+
+.header .duration {
+  display: var(--ae-bash-tool-duration-display, none);
+  margin-inline-start: var(--ae-bash-tool-duration-offset, 0);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .body {
   margin: var(--ae-bash-tool-body-margin, 0);
   border-top: var(--ae-bash-tool-body-border-top, rem(1px) solid var(--ae-border));
@@ -130,6 +147,9 @@
   --ae-bash-tool-title-color: var(--ae-fg);
   --ae-bash-tool-title-weight: 500;
   --ae-bash-tool-status-mark-display: inline-flex;
+  --ae-bash-tool-trail-display: inline-flex;
+  --ae-bash-tool-duration-display: inline;
+  --ae-bash-tool-duration-offset: rem(-4px);
 
   &
     .shimmer:where(

@@ -417,6 +417,77 @@ export const FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: 'shadow',
     description: 'Inset ring of the quoted feedback of a rejected tool call',
   },
+  'tool-result-notice-icon-size': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description:
+      'Size of the variant icon of a tool result notice, 12px by default and 16px in Modern like the other tool rows',
+  },
+  'tool-result-notice-gap': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description:
+      'Space between the icon, label and detail of a tool result notice, 8px by default and 10px in Modern',
+  },
+  'tool-result-notice-min-height': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description:
+      'Minimum height of the row of a tool result notice, auto by default and 44px in Modern like the other tool cards',
+  },
+  'tool-result-notice-padding-inline': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description:
+      'Inline padding of the row of a tool result notice, 0 by default and 14px in Modern',
+  },
+  'tool-result-notice-row-grow': {
+    component: 'ToolResultNotice',
+    kind: 'number',
+    description:
+      'Flex grow of the row of a tool result notice, 1 in Modern so the chevron sits at the end of the card',
+  },
+  'tool-result-notice-content-grow': {
+    component: 'ToolResultNotice',
+    kind: 'number',
+    description:
+      'Flex grow of the label and detail of a tool result notice, 1 in Modern so the chevron is pushed to the end of the card',
+  },
+  'tool-result-notice-chevron-rotate': {
+    component: 'ToolResultNotice',
+    kind: 'other',
+    description:
+      'Base rotation of the chevron of a tool result notice, 90deg in Modern so it points down like the other tool cards',
+  },
+  'tool-result-notice-chevron-open-rotate': {
+    component: 'ToolResultNotice',
+    kind: 'other',
+    description:
+      'Extra rotation of the chevron of an open tool result notice, 180deg in Modern so it points up',
+  },
+  'tool-result-notice-bg': {
+    component: 'ToolResultNotice',
+    kind: 'color',
+    description:
+      'Background of a tool result notice, transparent by default and the tool surface in Modern',
+  },
+  'tool-result-notice-shadow': {
+    component: 'ToolResultNotice',
+    kind: 'shadow',
+    description: 'Shadow of a tool result notice, none by default and the card shadow in Modern',
+  },
+  'tool-result-notice-open-padding-bottom': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description:
+      'Space under the details of an open tool result notice, 0 by default and 12px in Modern',
+  },
+  'tool-result-notice-details-padding-inline': {
+    component: 'ToolResultNotice',
+    kind: 'length',
+    description:
+      'Inline padding of the details of a tool result notice, 20px at the start by default; in Modern it lines them up with the label inside the card',
+  },
   'memory-notice-icon-color': {
     component: 'MemoryNotice',
     kind: 'color',
@@ -518,6 +589,16 @@ export const FAM_MESSAGES_TOKEN_FILES: AeComponentTokenFiles = {
   ToolResultNotice: {
     prefix: 'tool-result-notice-',
     files: ['message-actions/ToolResultNotice/ToolResultNotice.module.css'],
+    shared: [
+      'tool-row-base-icon-size',
+      'tool-row-base-gap',
+      'tool-row-base-min-height',
+      'tool-row-base-padding-inline',
+      'tool-row-base-row-grow',
+      'tool-row-base-content-grow',
+      'tool-row-base-chevron-rotate',
+      'tool-row-base-chevron-open-rotate',
+    ],
   },
   MemoryNotice: {
     prefix: 'memory-notice-',

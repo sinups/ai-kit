@@ -129,6 +129,10 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "EditTool",
+      description: "Modern look: the header ends with a status mark (spinner, check or error) and the finished time, like the other tool cards; new optional `isError` and `duration` props on `EditToolDiffCard`. Default unchanged",
+    },
+    {
       name: "DiffView",
       description:
         "Modern look: a standalone diff sits in a light well with rounded corners and a hairline edge, every changed line shows a `+` or `−` column instead of the bar, line numbers are muted, and the `+`/`−` column takes the diff text color. Changed lines and words take the shared diff tints (`--ae-diff-added-bg`, `--ae-diff-removed-bg`, `--ae-diff-added-highlight`, `--ae-diff-removed-highlight`), the same values as DiffFileView and SuggestionDiff, so a review screen shows one green and one red; in Modern dark the lines were nearly invisible before. Both looks: lines keep their background, bar and number while the code scrolls sideways; added and removed lines are read out with hidden text from the new `labels` prop; a diff that scrolls sideways is a named, focusable group with the kit focus ring; the `+`/`−` appears under forced colors; `wordHighlight` pairs lines by similarity, so an inserted line no longer shifts the pairs; two empty texts show `No changes` and two equal texts announce it",

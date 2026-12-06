@@ -309,4 +309,35 @@ describe('tools/BashTool', () => {
     );
     expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'error');
   });
+
+  it('shows the error text of a failed call that returned no output', () => {
+    render(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-error',
+          state: 'output-error',
+          input: { command: 'yarn build' },
+          errorText: 'Command failed: permission denied',
+        }}
+      />
+    );
+    expect(screen.getByText('Command failed: permission denied')).toBeInTheDocument();
+  });
+
+  it('prints the finished time of a successful command after the mark', () => {
+    render(
+      <BashTool
+        part={{
+          type: 'tool-Bash',
+          toolCallId: 'b-time',
+          state: 'output-available',
+          input: { command: 'yarn tsc' },
+          output: { stdout: 'ok', exitCode: 0 },
+          durationMs: 4200,
+        }}
+      />
+    );
+    expect(screen.getByText('4.2s')).toBeInTheDocument();
+  });
 });

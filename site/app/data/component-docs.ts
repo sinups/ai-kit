@@ -1165,6 +1165,7 @@ export function Example() {
           '  type: "tool-Edit",\n' +
           '  toolCallId: "edit-1",\n' +
           '  state: "output-available",\n' +
+          '  durationMs: 300,\n' +
           '  input: { file_path: "/app/page.tsx" },\n' +
           '  output: {\n' +
           '    old_content: "export const metadata = { title: \'Old\' };\\n\\nexport default function Page() {\\n  return <div>Old content</div>;\\n}\\n",\n' +

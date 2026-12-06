@@ -8,6 +8,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import { ToolRowBase } from '../../ToolRowBase/ToolRowBase';
+import { cx } from '../../utils/cx';
 import type { ToolResultNoticeVariant } from '../types';
 import classes from './ToolResultNotice.module.css';
 
@@ -28,7 +29,7 @@ export const DEFAULT_TOOL_RESULT_NOTICE_LABELS: ToolResultNoticeLabels = {
 };
 
 const VARIANT_ICON: Record<ToolResultNoticeVariant, { icon: Icon; color?: string }> = {
-  rejected: { icon: IconHandStop, color: 'var(--ae-warning)' },
+  rejected: { icon: IconHandStop, color: 'var(--ae-warning-mark, var(--ae-warning))' },
   cancelled: { icon: IconPlayerStop },
   error: { icon: IconAlertTriangle, color: 'var(--ae-danger)' },
   interrupted: { icon: IconPlugOff },
@@ -84,7 +85,7 @@ export const ToolResultNotice = memo(function ToolResultNotice({
       isAnimating={false}
       expandable={expandable}
       defaultOpen={defaultExpanded}
-      className={className}
+      className={cx(classes.root, className)}
       style={style}
       data-variant={variant}
     >

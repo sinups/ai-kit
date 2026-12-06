@@ -3,6 +3,7 @@ import { Box, UnstyledButton } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import { FileExtIcon } from '../icons/FileExtIcon';
+import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { TextShimmer } from '../TextShimmer/TextShimmer';
 import type { ToolPart } from '../types';
 import type { SyntaxHighlighter } from '../utils/highlighter';
@@ -10,8 +11,9 @@ import type { StepState, ToolCallStep } from '../types/timeline';
 import { useChatLabels } from '../labels/chat-labels';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
-import { getPartInput, getPartOutput } from '../utils/format-tool';
+import { getPartInput, getPartOutput, getToolStatus } from '../utils/format-tool';
 import { DiffView } from './DiffView';
+import { formatToolDuration, getToolPartDuration } from './tool-timing';
 import { ToolApprovalFooter, type ToolApproval } from './ToolApprovalFooter';
 import { noopComplete, useToolStep } from './use-tool-step';
 import classes from './EditTool.module.css';
@@ -64,6 +66,10 @@ export interface EditToolDiffCardProps {
   highlighter?: SyntaxHighlighter;
   /** When set, renders `ToolApprovalFooter` with approve/reject buttons under the card */
   approval?: ToolApproval;
+  /** Whether the edit failed; a look that shows the status mark (Modern) then draws an error instead of a check, Default shows nothing for it */
+  isError?: boolean;
+  /** Time the finished edit took in ms, see `getToolPartDuration`; a look that shows the status mark (Modern) prints it after the check, Default shows nothing for it */
+  duration?: number;
   /** Overrides of the default English labels */
   labels?: Partial<EditToolLabels>;
   /** Class name added to the root element */
@@ -84,12 +90,15 @@ export function EditToolDiffCard({
   wrapLines = false,
   highlighter,
   approval,
+  isError = false,
+  duration,
   labels: labelsProp,
   className,
   style,
 }: EditToolDiffCardProps) {
   useToolComplete(state === 'animating', step.duration, onComplete);
   const contextLabels = useChatLabels('editTool');
+  const units = useChatLabels('durationUnits');
   const labels = { ...DEFAULT_EDIT_TOOL_LABELS, ...contextLabels, ...labelsProp };
   const isPending = state === 'animating';
   const fileName = step.filePath?.split('/').pop() ?? step.toolDetail;
@@ -128,12 +137,17 @@ export function EditToolDiffCard({
   }, [input, output, step.diffLines]);
 
   const collapsed = isCollapsible && !isExpanded;
+  const markStatus = isPending ? 'running' : isError ? 'error' : 'success';
+  const finishedTime =
+    markStatus === 'success' && duration !== undefined ? formatToolDuration(duration, units) : '';
 
   return (
     <Box className={cx(classes.card, className)} style={style}>
       <div className={classes.header} data-bordered={!isPending || !!diffContents || undefined}>
         <div className={classes.headerContent}>
-          {hasFileName && <FileExtIcon filename={fileName} size={12} className={classes.fileIcon} />}
+          {hasFileName && (
+            <FileExtIcon filename={fileName} size={12} className={classes.fileIcon} />
+          )}
           {isPending && !hasFileName ? (
             <TextShimmer as="span" duration={1.2} className={classes.shimmer}>
               {labels.generating}
@@ -148,21 +162,25 @@ export function EditToolDiffCard({
             </span>
           )}
         </div>
-        {step.diffStats && !isPending && (
-          <span className={classes.stats}>
-            {step.diffStats.split(' ').map((token) => (
-              <span
-                key={token}
-                className={classes.stat}
-                data-kind={
-                  token.startsWith('+') ? 'added' : token.startsWith('-') ? 'removed' : undefined
-                }
-              >
-                {token}
-              </span>
-            ))}
-          </span>
-        )}
+        <span className={classes.trail}>
+          {step.diffStats && !isPending && (
+            <span className={classes.stats}>
+              {step.diffStats.split(' ').map((token) => (
+                <span
+                  key={token}
+                  className={classes.stat}
+                  data-kind={
+                    token.startsWith('+') ? 'added' : token.startsWith('-') ? 'removed' : undefined
+                  }
+                >
+                  {token}
+                </span>
+              ))}
+            </span>
+          )}
+          <StatusMark status={markStatus} className={classes.statusMark} />
+          {finishedTime && <span className={classes.duration}>{finishedTime}</span>}
+        </span>
       </div>
       {diffContents ? (
         <div className={classes.diffWrap}>
@@ -243,6 +261,8 @@ export const EditTool = memo(function EditTool({
     () => (isStreaming ? { ...step, diffLines: undefined } : step),
     [isStreaming, step]
   );
+  const { isError, isSuccess } = getToolStatus(part);
+  const duration = isSuccess ? getToolPartDuration(part) : undefined;
 
   return (
     <EditToolDiffCard
@@ -256,6 +276,8 @@ export const EditTool = memo(function EditTool({
       wrapLines={wrapLines}
       highlighter={highlighter}
       approval={approval}
+      isError={isError}
+      duration={duration}
       labels={labels}
       className={className}
       style={style}

@@ -13,6 +13,7 @@ import { fillTemplate } from '../utils/fill-template';
 import { getPartInput } from '../utils/format-tool';
 import { stripAnsi } from '../utils/ansi';
 import { getBashRunInfo, type BashRunInfo } from './bash-output';
+import { formatToolDuration, getToolPartDuration } from './tool-timing';
 import { ShellOutput, type ShellOutputLabels } from './ShellOutput';
 import { ToolApprovalFooter, type ToolApproval } from './ToolApprovalFooter';
 import { noopComplete, useToolStep } from './use-tool-step';
@@ -68,6 +69,8 @@ export interface BashToolTerminalCardProps {
   formatOutput?: boolean;
   /** Header text: `short` lists the programs of a pipeline (`ls, grep`), `full` shows the whole command on one line, `short` by default */
   commandSummary?: 'short' | 'full';
+  /** Time the finished command took in ms, `run.durationMs` by default; a look that shows the status mark (Modern) prints it after the check unless `withOutputMeta` already shows it, Default shows nothing for it */
+  duration?: number;
   /** Overrides of the default English labels */
   labels?: Partial<BashToolLabels>;
   /** Class name added to the root element */
@@ -119,12 +122,14 @@ export function BashToolTerminalCard({
   withOutputMeta = false,
   formatOutput = false,
   commandSummary = 'short',
+  duration,
   labels: labelsProp,
   className,
   style,
 }: BashToolTerminalCardProps) {
   useToolComplete(state === 'animating', step.duration, onComplete);
   const contextLabels = useChatLabels('bashTool');
+  const units = useChatLabels('durationUnits');
   const labels = { ...DEFAULT_BASH_TOOL_LABELS, ...contextLabels, ...labelsProp };
   const isPending = state === 'animating';
   const command = step.bashCommand ?? step.toolDetail;
@@ -138,6 +143,14 @@ export function BashToolTerminalCard({
       : (step.bashOutput ?? run?.output);
   const plainOutput = !rich && output ? stripAnsi(output) : undefined;
   const [outputRef, outputOverflow] = useClipped<HTMLDivElement>(plainOutput);
+  const markStatus = (run?.exitCode !== undefined ? run.exitCode !== 0 : step.bashSuccess === false)
+    ? 'error'
+    : 'success';
+  const finishedMs = duration ?? run?.durationMs;
+  const finishedTime =
+    !isPending && markStatus === 'success' && !withOutputMeta && finishedMs !== undefined
+      ? formatToolDuration(finishedMs, units)
+      : '';
 
   return (
     <Box className={cx(classes.card, className)} style={style}>
@@ -158,14 +171,10 @@ export function BashToolTerminalCard({
         {isPending ? (
           <IconThinSpinner size={12} className={classes.spinner} />
         ) : (
-          <StatusMark
-            status={
-              (run?.exitCode !== undefined ? run.exitCode !== 0 : step.bashSuccess === false)
-                ? 'error'
-                : 'success'
-            }
-            className={classes.statusMark}
-          />
+          <span className={classes.trail}>
+            <StatusMark status={markStatus} className={classes.statusMark} />
+            {finishedTime && <span className={classes.duration}>{finishedTime}</span>}
+          </span>
         )}
       </div>
       <div className={classes.body}>
@@ -246,7 +255,14 @@ export const BashTool = memo(function BashTool({
   const input = getPartInput(part);
   const approval = input.approval as ToolApproval | undefined;
   const { step, stepState } = useToolStep(part, 'Bash', 'bash');
-  const run = useMemo(() => getBashRunInfo(part), [part]);
+  const run = useMemo(() => {
+    const info = getBashRunInfo(part);
+    const errorText = typeof part.errorText === 'string' ? part.errorText.trim() : '';
+    return part.state === 'output-error' && !info.output && errorText
+      ? { ...info, output: errorText }
+      : info;
+  }, [part]);
+  const duration = part.state === 'output-available' ? getToolPartDuration(part) : undefined;
 
   return (
     <BashToolTerminalCard
@@ -258,6 +274,7 @@ export const BashTool = memo(function BashTool({
       withOutputMeta={withOutputMeta}
       formatOutput={formatOutput}
       commandSummary={commandSummary}
+      duration={duration}
       labels={labels}
       className={className}
       style={style}

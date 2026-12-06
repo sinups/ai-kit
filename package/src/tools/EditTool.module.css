@@ -48,6 +48,27 @@
   white-space: nowrap;
 }
 
+.trail {
+  display: var(--ae-edit-tool-trail-display, contents);
+  flex: none;
+  align-items: center;
+  gap: var(--ae-edit-tool-header-gap, rem(6px));
+}
+
+.header .statusMark {
+  display: var(--ae-edit-tool-status-mark-display, none);
+}
+
+.header .duration {
+  display: var(--ae-edit-tool-duration-display, none);
+  margin-inline-start: var(--ae-edit-tool-duration-offset, 0);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .stats {
   display: inline-flex;
   gap: rem(8px);
@@ -137,6 +158,10 @@
   --ae-edit-tool-icon-size: rem(16px);
   --ae-edit-tool-stats-font-size: var(--ae-font-size-xs);
   --ae-edit-tool-diff-bg: var(--ae-tool-bg);
+  --ae-edit-tool-trail-display: inline-flex;
+  --ae-edit-tool-status-mark-display: inline-flex;
+  --ae-edit-tool-duration-display: inline;
+  --ae-edit-tool-duration-offset: rem(-4px);
 
   &
     .shimmer:where(

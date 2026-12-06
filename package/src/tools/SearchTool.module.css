@@ -20,7 +20,23 @@
 
 .card .statusMark {
   display: var(--ae-search-tool-status-mark-display, none);
+}
+
+.trail {
+  display: var(--ae-search-tool-trail-display, contents);
+  align-items: center;
+  gap: var(--ae-tool-row-base-gap);
   margin-inline-start: auto;
+}
+
+.card .duration {
+  display: var(--ae-search-tool-duration-display, none);
+  margin-inline-start: var(--ae-search-tool-duration-offset, 0);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .panel {
@@ -133,6 +149,9 @@ span:has(> .lookIcon) {
   --ae-search-tool-icon-color: var(--ae-icon-idle);
   --ae-search-tool-look-icon-display: flex;
   --ae-search-tool-status-mark-display: inline-flex;
+  --ae-search-tool-trail-display: inline-flex;
+  --ae-search-tool-duration-display: inline;
+  --ae-search-tool-duration-offset: rem(-4px);
   --ae-search-tool-icon-size: rem(16px);
   --ae-search-tool-gap: rem(10px);
   --ae-search-tool-min-height: rem(44px);

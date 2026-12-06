@@ -101,6 +101,7 @@ export const TOOLS_GUIDES: Record<string, ComponentGuide> = {
       "The file comes from `part.input.file_path`; the diff from `part.output.old_content` / `content` when present, otherwise `input.old_string` / `new_string`, falling back to `output.structuredPatch`",
       "For `tool-Write` the whole `content` is shown as added lines",
       "Pass a `highlighter` for syntax colors – the language is taken from the file extension",
+      "Modern draws a status mark at the end of the header (spinner while the edit streams, check, or error for `output-error` and `output.success === false`) and, once done, the time from `part.durationMs` or `startedAt`/`finishedAt` after the check, as `1.5s` or `300ms`. Default shows neither",
     ],
   },
 

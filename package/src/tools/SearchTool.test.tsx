@@ -213,4 +213,20 @@ describe('tools/SearchTool', () => {
     );
     expect(screen.getByText('Searched for')).toBeInTheDocument();
   });
+
+  it('prints the finished time of a Grep search after the mark', () => {
+    render(
+      <SearchTool
+        part={{
+          type: 'tool-Grep',
+          toolCallId: 'g-time',
+          state: 'output-available',
+          input: { pattern: 'ToolRowBase' },
+          output: { numFiles: 2 },
+          durationMs: 1500,
+        }}
+      />
+    );
+    expect(screen.getByText('1.5s')).toBeInTheDocument();
+  });
 });

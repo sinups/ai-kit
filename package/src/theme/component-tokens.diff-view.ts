@@ -128,6 +128,30 @@ export const DIFF_VIEW_COMPONENT_TOKENS = {
     description:
       'Font weight of the finished title of a file edit card, 500 in Modern like the other tool cards',
   },
+  'edit-tool-trail-display': {
+    component: 'EditTool',
+    kind: 'other',
+    description:
+      'Display of the cluster of line counts, status mark and finished time in a file edit card header, contents by default and inline-flex in Modern',
+  },
+  'edit-tool-status-mark-display': {
+    component: 'EditTool',
+    kind: 'other',
+    description:
+      'Display of the status mark (spinner, check or error) in a file edit card header; none by default, inline-flex in Modern',
+  },
+  'edit-tool-duration-display': {
+    component: 'EditTool',
+    kind: 'other',
+    description:
+      'Display of the time a finished edit took, after the status mark; none by default, inline in Modern',
+  },
+  'edit-tool-duration-offset': {
+    component: 'EditTool',
+    kind: 'length',
+    description:
+      'Start margin of the finished time of a file edit card that brings it closer to the status mark than the header gap, 0 by default',
+  },
   'edit-tool-header-gap': {
     component: 'EditTool',
     kind: 'length',

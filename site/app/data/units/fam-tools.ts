@@ -315,6 +315,7 @@ export function Example() {
           '  state: "output-available",\n' +
           '  input: { command: "ls -la" },\n' +
           '  output: { stdout: "app\\nlib\\nREADME.md" },\n' +
+          '  durationMs: 1500,\n' +
           '};\n\n' +
           'export function Example() {\n' +
           '  return <BashTool part={part} />;\n' +
@@ -418,6 +419,7 @@ export function Example() {
           '  state: "output-available",\n' +
           '  input: { query: "best flights to Tokyo" },\n' +
           '  output: mockResults,\n' +
+          '  durationMs: 1500,\n' +
           '};\n\n' +
           'export function Example() {\n' +
           '  return <SearchTool part={part} />;\n' +
@@ -573,6 +575,7 @@ export const guides: UnitGuides = {
       "A repeated path in `files` or `output.filenames` is listed once",
       "The row `detail` of Grep and Glob is the pattern cut at 40 characters; the full pattern stays in the panel header, so do not rely on the row to show it",
       "Pass `isError` to `SearchGroupRich` for a failed search; `SearchTool` reads it from `part.state === 'output-error'`. Only a look with the status mark on (Modern) shows it",
+      "Modern prints the time a finished search took after the check, read from `part.durationMs` or `part.startedAt` / `part.finishedAt` (`1.5s`, `800ms`); pass `duration` in ms to `SearchGroupRich` yourself. Default shows no time",
     ],
   },
   BashTool: {
@@ -583,7 +586,7 @@ export const guides: UnitGuides = {
     responsive: [
       "The header is one line cut with an ellipsis; the command itself breaks anywhere so long paths never push the card wider",
       "Plain output is held at 80px (120px in Modern) and scrolls inside the card, with a fade at the bottom until it is scrolled to the end; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all",
-      "Modern: a 16px terminal icon before the title and the command in an inset well",
+      "Modern: a 16px terminal icon before the title, a status mark and the finished time at the end of the header, and the command in an inset well",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -591,6 +594,8 @@ export const guides: UnitGuides = {
       "Plain output drops ANSI colors; pass `formatOutput` to keep them and `withOutputMeta` to show the exit code, so a failure reads at a glance",
       "Set `commandSummary=\"full\"` when the program names alone (`ls, grep`) are not enough to tell calls apart",
       "Approval lives in `part.input.approval` with `onApprove` / `onReject` and a `reason` – it is host data, not something the model sends",
+      "A part in `output-error` without output shows its `errorText` as the output, in both looks",
+      "Modern prints the time a successful command took after the check: `output.durationMs`, otherwise `part.durationMs` or `startedAt`/`finishedAt`; with `withOutputMeta` the time stays in the output meta row only",
     ],
   },
   ToolRenderer: {
@@ -740,6 +745,14 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "SearchTool",
+      description: "Modern look: the finished time sits after the check (`1.5s`), like GenericTool and McpTool; new optional `duration` prop on `SearchGroupRich`. Default unchanged",
+    },
+    {
+      name: "BashTool",
+      description: "Fix, both looks: a part in `output-error` without output shows its `errorText` instead of an empty card. Modern look: the finished time sits after the check; new optional `duration` prop on `BashToolTerminalCard`",
+    },
     {
       name: "ToolCallCard",
       description:

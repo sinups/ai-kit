@@ -937,6 +937,7 @@ const bashToolPart = {
   state: "output-available",
   input: { command: "ls -la" },
   output: { stdout: "app\nlib\nREADME.md" },
+  durationMs: 1500,
 };
 
 const bashToolPendingPart = {
@@ -960,6 +961,7 @@ const editToolPart = {
   type: "tool-Edit",
   toolCallId: "edit-1",
   state: "output-available",
+  durationMs: 300,
   input: { file_path: "/app/page.tsx" },
   output: {
     old_content:
@@ -1099,6 +1101,7 @@ const searchToolPart = {
   state: "output-available",
   input: { query: "best flights to Tokyo" },
   output: searchResultsDefault,
+  durationMs: 1500,
 };
 
 const searchToolPendingPart = {

@@ -69,6 +69,22 @@ describe('tools/DiffView on very large inputs', () => {
     );
     expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument();
   });
+
+  it('prints the finished time of a successful edit and none for a failed one', () => {
+    const part = {
+      type: 'tool-Edit',
+      toolCallId: 'e-time',
+      input: { file_path: '/project/src/x.ts', old_string: 'a', new_string: 'b' },
+      durationMs: 1500,
+    };
+    const { unmount } = render(
+      <EditTool part={{ ...part, state: 'output-available', output: { success: true } }} />
+    );
+    expect(screen.getByText('1.5s')).toBeInTheDocument();
+    unmount();
+    render(<EditTool part={{ ...part, state: 'output-error', errorText: 'locked' }} />);
+    expect(screen.queryByText('1.5s')).not.toBeInTheDocument();
+  });
 });
 
 describe('tools/EditTool', () => {

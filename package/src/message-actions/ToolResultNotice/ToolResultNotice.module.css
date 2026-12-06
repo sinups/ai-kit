@@ -1,5 +1,24 @@
+.root {
+  --ae-tool-row-base-icon-size: var(--ae-tool-result-notice-icon-size, rem(12px));
+  --ae-tool-row-base-gap: var(--ae-tool-result-notice-gap, rem(8px));
+  --ae-tool-row-base-min-height: var(--ae-tool-result-notice-min-height, auto);
+  --ae-tool-row-base-padding-inline: var(--ae-tool-result-notice-padding-inline, 0);
+  --ae-tool-row-base-row-grow: var(--ae-tool-result-notice-row-grow, 0);
+  --ae-tool-row-base-content-grow: var(--ae-tool-result-notice-content-grow, 0);
+  --ae-tool-row-base-chevron-rotate: var(--ae-tool-result-notice-chevron-rotate, 0deg);
+  --ae-tool-row-base-chevron-open-rotate: var(--ae-tool-result-notice-chevron-open-rotate, 0deg);
+
+  border-radius: var(--ae-tool-radius);
+  background-color: var(--ae-tool-result-notice-bg, transparent);
+  box-shadow: var(--ae-tool-result-notice-shadow, none);
+
+  &[data-open] {
+    padding-bottom: var(--ae-tool-result-notice-open-padding-bottom, 0);
+  }
+}
+
 .details {
-  padding-inline-start: rem(20px);
+  padding-inline: var(--ae-tool-result-notice-details-padding-inline, rem(20px) 0);
 }
 
 .code {
@@ -34,4 +53,16 @@
   --ae-tool-result-notice-note-radius: var(--ae-field-radius);
   --ae-tool-result-notice-note-bg: var(--ae-bg-secondary);
   --ae-tool-result-notice-note-shadow: inset 0 0 0 0.5px var(--ae-chip-edge);
+  --ae-tool-result-notice-icon-size: rem(16px);
+  --ae-tool-result-notice-gap: rem(10px);
+  --ae-tool-result-notice-min-height: rem(44px);
+  --ae-tool-result-notice-padding-inline: rem(14px);
+  --ae-tool-result-notice-row-grow: 1;
+  --ae-tool-result-notice-content-grow: 1;
+  --ae-tool-result-notice-chevron-rotate: 90deg;
+  --ae-tool-result-notice-chevron-open-rotate: 180deg;
+  --ae-tool-result-notice-bg: var(--ae-tool-bg);
+  --ae-tool-result-notice-shadow: var(--ae-card-shadow);
+  --ae-tool-result-notice-open-padding-bottom: rem(12px);
+  --ae-tool-result-notice-details-padding-inline: rem(40px) rem(14px);
 }

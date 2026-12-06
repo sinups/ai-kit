@@ -416,6 +416,24 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     description:
       'Display of the status mark (check, or warning on a non-zero exit code) at the right edge of a finished command card header; none hides it, Modern sets inline-flex',
   },
+  'bash-tool-trail-display': {
+    component: 'BashTool',
+    kind: 'other',
+    description:
+      'Display of the cluster of status mark and finished time in a command card header, contents by default and inline-flex in Modern',
+  },
+  'bash-tool-duration-display': {
+    component: 'BashTool',
+    kind: 'other',
+    description:
+      'Display of the time a finished command took, after the status mark; none by default, inline in Modern',
+  },
+  'bash-tool-duration-offset': {
+    component: 'BashTool',
+    kind: 'length',
+    description:
+      'Start margin of the finished time of a command card that brings it closer to the status mark than the header gap, 0 by default',
+  },
   'bash-tool-header-gap': {
     component: 'BashTool',
     kind: 'length',
@@ -532,6 +550,24 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'other',
     description:
       'Display of the status mark at the end of a search row, none by default and inline-flex in Modern',
+  },
+  'search-tool-trail-display': {
+    component: 'SearchTool',
+    kind: 'other',
+    description:
+      'Display of the cluster of status mark and finished time at the end of a search row, contents by default and inline-flex in Modern',
+  },
+  'search-tool-duration-display': {
+    component: 'SearchTool',
+    kind: 'other',
+    description:
+      'Display of the time a finished search took, after the status mark; none by default, inline in Modern',
+  },
+  'search-tool-duration-offset': {
+    component: 'SearchTool',
+    kind: 'length',
+    description:
+      'Start margin of the finished time of a search row that brings it closer to the status mark than the row gap, 0 by default',
   },
   'search-tool-icon-size': {
     component: 'SearchTool',

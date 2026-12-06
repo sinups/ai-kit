@@ -11,6 +11,7 @@ import { formatCount } from '../utils/format-count';
 import { getPartOutput, getToolStatus } from '../utils/format-tool';
 import { useChatLabels } from '../labels/chat-labels';
 import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
+import { formatToolDuration, getToolPartDuration } from './tool-timing';
 import { noopComplete, useToolStep } from './use-tool-step';
 import classes from './SearchTool.module.css';
 
@@ -55,6 +56,8 @@ export interface SearchGroupRichProps {
   detail?: string;
   /** Whether the search failed, the look status mark (Modern) then shows an error instead of a check */
   isError?: boolean;
+  /** Time the finished search took in ms, see `getToolPartDuration`; a look that shows the status mark (Modern) prints it after the check, Default shows nothing for it */
+  duration?: number;
   /** Overrides of the default English labels */
   labels?: Partial<SearchToolLabels>;
   /** Class name added to the root element */
@@ -88,17 +91,22 @@ export function SearchGroupRich({
   icon,
   detail,
   isError = false,
+  duration,
   labels: labelsProp,
   className,
   style,
 }: SearchGroupRichProps) {
   const contextLabels = useChatLabels('searchTool');
+  const units = useChatLabels('durationUnits');
   const labels = { ...DEFAULT_SEARCH_TOOL_LABELS, ...contextLabels, ...labelsProp };
   const anyAnimating = toolSteps.some((s) => stepStates[s.id] === 'animating');
   const searchQuery = toolSteps.find((s) => s.searchQuery)?.searchQuery ?? labels.unknownQuery;
   const files = useMemo(() => [...new Set(filesProp ?? [])], [filesProp]);
   const totalResults = results.length;
   const hasExpandableContent = totalResults > 0 || files.length > 0;
+  const markStatus = anyAnimating ? 'running' : isError ? 'error' : 'success';
+  const finishedTime =
+    markStatus === 'success' && duration !== undefined ? formatToolDuration(duration, units) : '';
 
   return (
     <>
@@ -117,10 +125,10 @@ export function SearchGroupRich({
         icon={icon ?? <IconSearch className={classes.lookIcon} />}
         detail={detail}
         trailingContent={
-          <StatusMark
-            status={anyAnimating ? 'running' : isError ? 'error' : 'success'}
-            className={classes.statusMark}
-          />
+          <span className={classes.trail}>
+            <StatusMark status={markStatus} className={classes.statusMark} />
+            {finishedTime && <span className={classes.duration}>{finishedTime}</span>}
+          </span>
         }
         expandable={hasExpandableContent}
         defaultOpen={defaultOpen}
@@ -233,7 +241,8 @@ export const SearchTool = memo(function SearchTool({
     part.type === 'tool-Grep' || part.type === 'tool-Glob' ? toolRegistry[part.type] : undefined;
   const titleLabels = resolveToolTitleLabels(useChatLabels('toolTitles'));
   const RegistryIcon = registryMeta?.icon;
-  const { isError } = getToolStatus(part);
+  const { isError, isSuccess } = getToolStatus(part);
+  const duration = isSuccess ? getToolPartDuration(part) : undefined;
 
   return (
     <SearchGroupRich
@@ -246,6 +255,7 @@ export const SearchTool = memo(function SearchTool({
       icon={RegistryIcon ? <RegistryIcon className={classes.rowIcon} /> : undefined}
       detail={registryMeta?.subtitle?.(part, titleLabels) || undefined}
       isError={isError}
+      duration={duration}
       labels={labels}
       defaultOpen={defaultOpen}
       className={className}
