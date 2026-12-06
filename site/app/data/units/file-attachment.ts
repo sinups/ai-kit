@@ -248,6 +248,11 @@ export const changelog: UnitChangelog = {
       description:
         "Fix: The dialog has a name: the file name of the image on screen, or labels.imageAlt. The close button answers in a 40px area on touch screens",
     },
+    {
+      name: "FileAttachment",
+      description:
+        "Fix: on touch screens the 40px touch area of the remove button spans from 32px left to 8px right of the button center (it was 8px left to 32px right), so it stays over the chip instead of reaching past its right edge",
+    },
   ],
   components: [],
 };

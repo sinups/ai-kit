@@ -30,6 +30,10 @@ describe('changelog entry kinds', () => {
     ['Deprecated alias of `--ae-entity-list-create-bg`', ['deprecated']],
     ['The tooltip no longer covers the button', ['fix']],
     [
+      'New `locale` prop for the times of Recent denials. Default change: the times are written in `en` by default',
+      ['new', 'default'],
+    ],
+    [
       'Changes in both looks: the error is one row with Retry instead of a card. Docs: the main example is a running group',
       ['default', 'modern', 'docs'],
     ],

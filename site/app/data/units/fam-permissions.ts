@@ -347,6 +347,11 @@ export const changelog: UnitChangelog = {
       description:
         "Modern look: the description of the selected mode has a 16px line height, and the segments sit in a grey tray with the selected one raised in white (the kit `tray` segmented variant, no change in Default). New optional prop `breakpoint` – the width from which `variant=\"auto\"` shows the segments, 440 by default. New `variant=\"pills\"`: separate grey pills with the selected one raised, like the affectUI autonomy dial; new optional props `withLabel` and `withDescription` (both `true` by default). In `pills` a selected `dangerous` mode shows a light red pill with a red edge and red text (before, the raised pill covered the red and the mode looked like the others); new token `permission-mode-pill-danger-bg`. Default and the other variants are unchanged",
     },
+    {
+      name: "PermissionRulesPanel",
+      description:
+        "New `locale` prop for the times of Recent denials. Default change: the times are written in `en` by default instead of the browser locale, so the server render and the browser show the same text; pass the user's locale for local formats",
+    },
   ],
   components: [
     "PermissionRulesPanel",

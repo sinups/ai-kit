@@ -39,6 +39,7 @@ export function kindsOf(text: string): ChangeKind[] {
   if (!labelled) {
     for (const [kind, pattern] of GUESSES) if (pattern.test(text)) found.add(kind);
   }
+  if (/^New\b/.test(text)) found.add("new");
   if (/\bdeprecat/i.test(text)) found.add("deprecated");
   if (/\b(Default fix(es)?|defect fix(es)?)\b/i.test(text)) {
     found.add("fix");

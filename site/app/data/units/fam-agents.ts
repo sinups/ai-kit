@@ -238,6 +238,11 @@ export const changelog: UnitChangelog = {
       description:
         "Default change: Settings coherence: the row glyph sits on the look's tile – a 24 px surface in Modern like server and hook rows, a bare 16 px glyph in Default (was 18 px). New skill takes the raised control surface in Modern through `--ae-skill-catalog-create-*`; the empty state button is filled like the other empty states (was `light`). Search, source filter and New skill are hidden while `skills` is empty or loading, instead of showing `All sources (0)` and a second New skill",
     },
+    {
+      name: "SkillDetail",
+      description:
+        "Fix: `locale` is `en` by default instead of the browser locale, so the update date and the usage count read the same in the server render and in the browser; pass the user's locale for local formats. `SkillsSettingsPanel` passes its `locale` on",
+    },
   ],
   components: [
     "AgentAvatar",

@@ -143,6 +143,7 @@ export const guides: UnitGuides = {
       "On touch screens tree rows, the search and the filter are at least 40 px tall, and the summary and the filter wrap onto two lines instead of cutting the summary",
       "Below 20rem of width the badges of a list row move under its name; below 18rem the bars hide",
       "The file name keeps the room of a tree row: a row narrower than 21rem drops the bar when it has a decision, and below 18rem the bar goes and the decision badge becomes a check or a cross, so no badge is ever cut",
+      "When the toolbar is too narrow for `N files changed`, the count drops out whole and the added and removed totals stay; the status filter keeps its full label",
       "`compact` puts search, filter and view toggles in one row",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; Modern draws a thin guide under each open folder",
     ],
@@ -164,6 +165,16 @@ export const changelog: UnitChangelog = {
       name: "DiffFileList",
       description:
         "Both looks: nested folders of the tree are shifted by their level again (the shift was lost) and a file keeps an empty chevron box, so names of one level line up; tree rows declare `aria-level` and `aria-expanded`, take one tab stop on the selected file, select with Space, toggle folders with Enter and Space, jump with Home, End and typed letters; the focus ring of a tree row sits inside the row; the chevron turns on the kit curve (150 ms as before in Default) and a tree row fades its hover background over 150 ms; a file that arrives later rises into the tree too; long names show in full in a tooltip; a tree row hides its bar first and then turns the decision badge into a check or a cross when the name would be cut; tree rows are 40px tall on touch screens, where the summary and the status filter wrap instead of cutting the summary; the view switch is named, status letters are read as full words, “No matching files” is announced. Modern only: tree rows 28px with a 16px shift per level, 16px chevron box, 13/20 names in the main text color, a neutral selected background instead of the blue one, a 360 ms chevron turn, no bar in the tree, a 3% hover and a thin guide line under each open folder that darkens for the folder of the selected file. Tokens `--ae-diff-file-list-*`",
+    },
+    {
+      name: "DiffFileList",
+      description:
+        "Fix: in the `compact` header the `N files changed` count drops out whole when it does not fit beside the search and the status filter, instead of being cut mid-word with an ellipsis; the added and removed totals always stay (both looks)",
+    },
+    {
+      name: "DiffFileList",
+      description:
+        "Fix: in the regular toolbar the `N files changed` count drops out whole when it does not fit beside the status filter, instead of being cut mid-word, and the filter keeps its full label; the added and removed totals always stay (both looks)",
     },
   ],
   components: [],
