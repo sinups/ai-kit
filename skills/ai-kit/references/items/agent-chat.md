@@ -21,45 +21,86 @@ AgentChat is a drop-in React chat shell for LLM agents: streaming messages, tool
 ### Usage
 
 ```tsx
-import { AgentChat } from "@sinups/ai-kit";
-import { IconGitPullRequest, IconTestPipe } from "@tabler/icons-react";
+import { useState } from "react";
+import { Box, Paper, Stack } from "@mantine/core";
+import { IconSparkles } from "@tabler/icons-react";
+import {
+  AgentChat,
+  ChatHeader,
+  MicButton,
+  Suggestions,
+  type ChatMessage,
+  type ChatStatus,
+  type MicState,
+} from "@sinups/ai-kit";
 
-const messages = [
-  {
-    id: "msg-1",
-    role: "assistant",
-    parts: [{ type: "text", text: "Welcome to AI UI Kit." }],
-  },
+const starters = [
+  { id: "polish", label: "Polish my email", value: "Polish this email: " },
+  { id: "shorter", label: "Make it shorter", value: "Make this shorter: " },
+  { id: "tone", label: "Fix the tone", value: "Fix the tone of: " },
+  { id: "reply", label: "Draft a reply", value: "Draft a reply to: " },
 ];
 
-const welcomeActions = [
-  { id: "review", label: "Review my pull request", value: "Review the changes in my branch.", icon: <IconGitPullRequest /> },
-  { id: "tests", label: "Write tests for a file", value: "Write tests for ", icon: <IconTestPipe /> },
-];
-
-export function Example() {
+export function WritingAssistant({
+  messages,
+  status,
+  send,
+  stop,
+}: {
+  messages: ChatMessage[];
+  status: ChatStatus;
+  send: (message: { role: "user"; content: string }) => void;
+  stop: () => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const [mic, setMic] = useState<MicState>("idle");
   return (
-    <div className="h-[560px] border border-border rounded-lg overflow-hidden bg-background">
-      <AgentChat
-        messages={messages}
-        status="ready"
-        onSend={() => {}}
-        onStop={() => {}}
-        showCopyToolbar
-        emptyState={{
-          layout: "welcome",
-          title: "How can I help you today?",
-          actions: welcomeActions,
-        }}
-      />
-    </div>
+    <Paper withBorder radius="lg" w={380} maw="100%" h={420} className="overflow-hidden">
+      <Stack gap={0} h="100%">
+        <ChatHeader
+          title="Quill"
+          subtitle="Your writing companion."
+          titleOrder={3}
+          collapseSecondary={false}
+          leftSection={<IconSparkles size={16} aria-hidden />}
+        />
+        <Box flex={1} mih={0}>
+          <AgentChat
+            messages={messages}
+            status={status}
+            onSend={send}
+            onStop={stop}
+            draft={draft}
+            onDraftChange={setDraft}
+            contentWidth="100%"
+            emptyState={{
+              layout: "welcome",
+              title: "What should we write?",
+              content: (
+                <Suggestions items={starters} onSelect={(item) => setDraft(item.value ?? item.label)} />
+              ),
+            }}
+            inputBarProps={{
+              placeholder: "Ask anything...",
+              collapsible: true,
+              collapsedAction: (
+                <MicButton
+                  state={mic}
+                  onToggle={() => setMic((state) => (state === "listening" ? "idle" : "listening"))}
+                />
+              ),
+            }}
+          />
+        </Box>
+      </Stack>
+    </Paper>
   );
 }
 ```
 
 ### Notes
 
-Create a full chat surface with messages, status, and send/stop handlers. Add `attachments` to wire file/image context, `questionTool` to handle Question tool answers, and `showCopyToolbar` for text copy actions. The same component works as a narrow side widget and as a full-page chat: set `contentWidth` (for example `760` or `'100%'`) so the transcript and composer use the available width, and `collapseToolRuns` to keep long tool sequences compact. Use `emptyState` with `layout: 'welcome'` for an empty chat: avatar, greeting and starter actions placed in the free space above the composer, a little below the middle, and close to the composer in containers narrower than 600px. Suggestions always sit above the composer (`emptySuggestionsPosition='bottom'` is deprecated and behaves as `'top'`).
+Create a full chat surface with messages, status, and send/stop handlers. Add `attachments` to wire file/image context, `questionTool` to handle Question tool answers, and `showCopyToolbar` for text copy actions. The same component works as a narrow side widget and as a full-page chat: set `contentWidth` (for example `760` or `'100%'`) so the transcript and composer use the available width, and `collapseToolRuns` to keep long tool sequences compact. Use `emptyState` with `layout: 'welcome'` for an empty chat: avatar, greeting and starter actions placed in the free space above the composer, a little below the middle, and close to the composer in containers narrower than 600px. Suggestions always sit above the composer (`emptySuggestionsPosition='bottom'` is deprecated and behaves as `'top'`). For an assistant panel inside a page, as in the preview above, put `ChatHeader` and `AgentChat` in a `Paper` of a fixed height and give `AgentChat` the rest of the height: `emptyState.layout: 'welcome'` with `Suggestions` in `emptyState.content` shows the greeting and starter chips above the composer, `draft` and `onDraftChange` let a chip fill the composer, and `inputBarProps.collapsible` with a `MicButton` in `collapsedAction` keeps the composer one line until it is focused. `ChatHeader` hides its subtitle below 30rem, so pass `collapseSecondary={false}` in a narrow card.
 
 ### Tool approvals
 
@@ -82,6 +123,43 @@ Create a full chat surface with messages, status, and send/stop handlers. Add `a
 `workingRow` shows a quiet line at the end of the transcript while the agent works between tool calls, `true` by default; pass a node, for example an `AgentStatus` with your own label and token count, to replace it. `toolActivity` shows how long a running call has been going and the progress its MCP server reports, `true` by default. `evenSpacing` puts one gap between every two blocks (prompt, answer text, tool call) instead of the tighter gaps around the prompt, `false` by default and always on with `rowsPresentation`. `animateAppearance` fades a newly arrived message or part in over 150ms, `true` by default; the transcript already on screen at mount never animates, and `prefers-reduced-motion` turns it off. `frameBatched` types the streaming answer out evenly — whole words, once per animation frame, about 140 characters a second and faster while the buffer is full, so a provider that sends large bursts still reads as a steady stream — `true` by default; a finished stream, a hidden tab and reduced motion commit the rest right away. Words released in the last moments fade in over 100ms, which is why the growing tail is split into a few `<span>` elements while it streams; `prefers-reduced-motion` turns the fade off. `tailGranularity` reveals the streaming tail by character (`'char'`, the default) or by finished line (`'line'`).
 
 ### Examples
+
+#### Writing assistant card
+
+```tsx
+<Paper withBorder radius="lg" w={380} maw="100%" h={420} className="overflow-hidden">
+  <Stack gap={0} h="100%">
+    <ChatHeader
+      title="Quill"
+      subtitle="Your writing companion."
+      titleOrder={3}
+      collapseSecondary={false}
+      leftSection={<IconSparkles size={16} aria-hidden />}
+    />
+    <Box flex={1} mih={0}>
+      <AgentChat
+        messages={messages}
+        status={status}
+        onSend={send}
+        onStop={stop}
+        draft={draft}
+        onDraftChange={setDraft}
+        contentWidth="100%"
+        emptyState={{
+          layout: "welcome",
+          title: "What should we write?",
+          content: <Suggestions items={starters} onSelect={(item) => setDraft(item.value ?? item.label)} />,
+        }}
+        inputBarProps={{
+          placeholder: "Ask anything...",
+          collapsible: true,
+          collapsedAction: <MicButton state={mic} onToggle={toggleMic} />,
+        }}
+      />
+    </Box>
+  </Stack>
+</Paper>
+```
 
 #### Basic
 

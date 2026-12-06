@@ -22,24 +22,53 @@ ContextUsage is a compact ring showing how full the context window is, with a pe
 ### Usage
 
 ```tsx
-import { ContextUsage, InputBar } from "@sinups/ai-kit";
+import { useState } from "react";
+import {
+  ContextUsage,
+  InputBar,
+  getBreakdownTotal,
+  type ContextBreakdownGroup,
+} from "@sinups/ai-kit";
 
-export function Example() {
+const initial: ContextBreakdownGroup[] = [
+  { id: "system", label: "System prompt", tokens: 4_200 },
+  { id: "tools", label: "Tools", tokens: 12_800 },
+  {
+    id: "files",
+    label: "Files",
+    items: [
+      { id: "schema", label: "schema.prisma", tokens: 9_400 },
+      { id: "billing", label: "billing.ts", tokens: 21_300 },
+    ],
+  },
+  { id: "conversation", label: "Conversation", tokens: 108_600 },
+];
+
+export function Composer({ onSend, onStop }: { onSend: (text: string) => void; onStop: () => void }) {
+  const [groups, setGroups] = useState(initial);
   return (
     <InputBar
       status="ready"
-      onSend={send}
-      onStop={stop}
+      onSend={onSend}
+      onStop={onStop}
       rightActions={
         <ContextUsage
-          used={168_000}
+          used={getBreakdownTotal(groups)}
           total={200_000}
-          segments={[
-            { label: "System prompt", value: 4200 },
-            { label: "Tools", value: 18_600 },
-            { label: "Messages", value: 145_200 },
-          ]}
-          onCompact={compact}
+          breakdown={groups}
+          title="Context window"
+          model="claude-sonnet-4-5"
+          withLabel
+          onRemoveItem={(groupId, itemId) =>
+            setGroups((current) =>
+              current.map((group) =>
+                group.id === groupId
+                  ? { ...group, items: group.items?.filter((item) => item.id !== itemId) }
+                  : group,
+              ),
+            )
+          }
+          action={{ label: "New chat", onClick: () => setGroups(initial) }}
         />
       }
     />
@@ -49,9 +78,34 @@ export function Example() {
 
 ### Notes
 
-A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (360px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. Sized to sit in `InputBar` `rightActions`.
+A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (400px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. `defaultOpened` shows the details on the first render without moving focus into them; `opened` with `onOpenChange(opened)` makes them controlled, for example to open them from a warning elsewhere. `formatTokens(tokens)` writes every token count here and in the breakdown (`176k` and `1.2M` by default). Sized to sit in `InputBar` `rightActions`.
 
 ### Examples
+
+#### Open over the composer
+
+```tsx
+<InputBar
+  status="ready"
+  onSend={send}
+  onStop={stop}
+  rightActions={
+    <ContextUsage
+      used={used}
+      total={200_000}
+      breakdown={groups}
+      title="Context window"
+      model="claude-sonnet-4-5"
+      modelIcon={<IconSparkles size={12} />}
+      onRemoveItem={removeItem}
+      action={{ label: "New chat", onClick: startNewChat }}
+      formatTokens={(tokens) => `${Number((tokens / 1000).toFixed(1))}K`}
+      withLabel
+      defaultOpened
+    />
+  }
+/>
+```
 
 #### Usage levels
 
@@ -128,6 +182,10 @@ const [used, setUsed] = useState(176_000);
 | model | `React.ReactNode` |  | Model name shown as a tag next to the heading |
 | modelIcon | `React.ReactNode` |  | Icon before the model name |
 | ariaLabel | `string` | `'Context usage'` | Accessible label of the trigger, `Context usage` by default |
+| defaultOpened | `boolean` | `false` | Opens the details on the first render without moving focus into them, `false` by default |
+| opened | `boolean` |  | Whether the details are shown, makes them controlled |
+| onOpenChange | `(opened: boolean) => void` |  | Called with the next open state when the ring is pressed, pointed at or the details are dismissed |
+| formatTokens | `(tokens: number) => string` | `formatTokenCount` | Writes a token count, `176k` and `1.2M` by default; also used by the breakdown |
 | labels | `Partial<ContextUsageLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -157,7 +215,7 @@ const [used, setUsed] = useState(176_000);
 ### Responsive behavior
 
 - The ring is 28px in the Default look and 32px in the Modern look; on a touch screen the target is at least 40px
-- Details with a `breakdown` are 340px wide (360px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either
+- Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -168,3 +226,5 @@ const [used, setUsed] = useState(176_000);
 - `onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears
 - Do not render a second compact button next to the ring; the details already have one
 - Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`
+- Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them
+- Pass `formatTokens` once to change how counts read (for example `175.6K`); it reaches the breakdown too, so do not format numbers inside `labels`

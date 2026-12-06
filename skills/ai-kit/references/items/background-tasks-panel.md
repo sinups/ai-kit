@@ -13,6 +13,7 @@ BackgroundTasksPanel monitors agent background tasks with a grouped task list an
 
 ### When not to use
 
+- A board of lanes without a detail pane, like an agent inbox – use `TaskList` with `layout="board"`
 - A small indicator in a header or status bar – use `TaskStatusPill`
 - Only the tree of an agent and its sub-agents – use `AgentTree`
 - Tool calls of the current turn – use `ToolGroup` or `SubagentTool` in the transcript

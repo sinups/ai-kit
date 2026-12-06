@@ -23,18 +23,59 @@ ModelPicker is a standalone dropdown for switching between LLM models (Llama, Qw
 ### Usage
 
 ```tsx
-import { ModelPicker, type ModelOption } from "@sinups/ai-kit";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { Stack, Switch } from "@mantine/core";
+import { IconSparkles } from "@tabler/icons-react";
+import { InputBar, ModelPicker, type ChatStatus, type ModelOption } from "@sinups/ai-kit";
 
 const models: ModelOption[] = [
-  { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
-  { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
-  { id: "mistral-small-24b", name: "Mistral Small", version: "24B" },
+  { id: "llama-3.3-70b", name: "Llama 3.3", description: "Hardest problems", speed: 2, quality: 5, cost: 4 },
+  { id: "qwen-2.5-coder-32b", name: "Qwen Coder", description: "Everyday coding", speed: 4, quality: 4, cost: 2 },
+  { id: "mistral-small-24b", name: "Mistral Small", description: "Quick and light", speed: 5, quality: 3, cost: 1 },
+  { id: "auto", name: "Auto", description: "Picks per message", icon: <IconSparkles /> },
 ];
 
-export function Example() {
-  const [model, setModel] = useState("llama-3.3-70b");
-  return <ModelPicker models={models} value={model} onChange={setModel} />;
+const prices: Record<string, ReactNode> = {
+  "llama-3.3-70b": <><b>~1.8s</b> first token · <b>$0.88</b> / M tokens</>,
+  "qwen-2.5-coder-32b": <><b>~0.9s</b> first token · <b>$0.40</b> / M tokens</>,
+  "mistral-small-24b": <><b>~0.4s</b> first token · <b>$0.10</b> / M tokens</>,
+};
+
+export function Composer({
+  status,
+  send,
+  stop,
+}: {
+  status: ChatStatus;
+  send: (message: { role: "user"; content: string }) => void;
+  stop: () => void;
+}) {
+  const [model, setModel] = useState("qwen-2.5-coder-32b");
+  const [thinking, setThinking] = useState(false);
+  const [search, setSearch] = useState(true);
+  return (
+    <InputBar
+      placeholder="Ask anything..."
+      status={status}
+      onSend={send}
+      onStop={stop}
+      leftActions={
+        <ModelPicker
+          models={models}
+          value={model}
+          onChange={setModel}
+          side="bottom"
+          footer={(option) => prices[option.id] ?? "Latency and price depend on the routed model"}
+          settings={
+            <Stack gap={0}>
+              <Switch size="xs" labelPosition="left" label="Extended thinking" checked={thinking} onChange={(event) => setThinking(event.currentTarget.checked)} />
+              <Switch size="xs" labelPosition="left" label="Web search" checked={search} onChange={(event) => setSearch(event.currentTarget.checked)} />
+            </Stack>
+          }
+        />
+      }
+    />
+  );
 }
 ```
 
@@ -43,6 +84,28 @@ export function Example() {
 A toolbar button that names the active model and opens a menu of models. A model is `{ id, name, version? }`; that is enough for a one-line row. Add `description` for a second line, `icon` for a mark in front of the name, and `speed`, `quality` and `cost` from 1 to 5 for three rating bars with column names above the list; a model without ratings in a rated list shows `labels.unrated`. `settings` puts your own controls under the list, for options that travel with the model. `footer` is a function of the model that returns one line for the bottom of the menu; it follows the row under the pointer or the keyboard focus and falls back to the active model. Use `value` with `onChange` when the model lives in your state, or `defaultValue`. `side`, `align` and `sideOffset` place the menu; it opens above the button by default because the composer sits at the bottom. `open`, `defaultOpen` and `onOpenChange` control the menu. `labels` replaces every English string. Without a matching `value` the first model is shown; with an empty `models` the button shows `placeholder` and the menu says so. `ModelBadge` takes the same `models` and `value` and shows the active model as text, without a menu.
 
 ### Examples
+
+#### In a composer, opening below
+
+```tsx
+<InputBar
+  contentWidth="100%"
+  placeholder="Ask anything..."
+  status={status}
+  onSend={send}
+  onStop={stop}
+  leftActions={
+    <ModelPicker
+      models={models}
+      value={model}
+      onChange={setModel}
+      side="bottom"
+      footer={modelFooter}
+      settings={settings}
+    />
+  }
+/>
+```
 
 #### Descriptions, ratings, settings and a footer
 

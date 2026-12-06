@@ -616,6 +616,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-list-group-padding` | length | TaskList | no |  | Padding between the lane of a task group and its rows |
 | `task-list-group-label-padding` | length | TaskList | no |  | Padding around the header of a task group |
 | `task-list-group-count-display` | other | TaskList | no |  | Whether a task group header shows the number of its tasks, `none` hides it |
+| `task-list-group-count-bg` | color | TaskList | no |  | Fill of the number of tasks in a group header |
+| `task-list-group-count-color` | color | TaskList | no |  | Text color of the number of tasks in a group header |
+| `task-list-lane-min-width` | length | TaskList | no |  | Narrowest lane of the board layout before the lanes wrap under each other |
+| `task-list-lane-label-justify` | other | TaskList | no |  | Alignment of the group header inside a lane of the board layout, `center` centres it |
 | `task-list-title-font-weight` | number | TaskList | no |  | Weight of the title of a task row |
 | `task-list-tile-display` | other | TaskList | no |  | Whether a task row shows the kind icon on a tile to the left of the text, `none` hides it |
 | `task-list-kind-display` | other | TaskList | no |  | Whether the title of a task row starts with the kind icon in the color of the status, `none` hides it |
@@ -693,6 +697,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-status-pill-gap` | length | TaskStatusPill | no |  | Space between the parts, the separators and the chevron of the task status pill |
 | `task-status-pill-part-display` | other | TaskStatusPill | no |  | Display of one part, `inline-flex` sets its mark, count and word apart |
 | `task-status-pill-part-gap` | length | TaskStatusPill | no |  | Space between the mark, the count and the word of one part |
+| `task-status-pill-needs-you-color` | color | TaskStatusPill | no |  | Text color of the count of tasks waiting for the person in the task status pill |
+| `task-status-pill-needs-you-mark` | color | TaskStatusPill | no |  | Fill of the dot before the count of tasks waiting for the person |
 | `task-status-pill-failed-color` | color | TaskStatusPill | no |  | Color of the failed word and count, the muted text color leaves the warning to its dot |
 | `task-status-pill-count-color` | color | TaskStatusPill | no |  | Color of the number in each part of the task status pill |
 | `task-status-pill-count-font-weight` | number | TaskStatusPill | no |  | Font weight of the number in each part of the task status pill |
@@ -803,6 +809,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `usage-panel-title-line-height` | length | UsagePanel | no |  | Line height of the heading of the usage panel |
 | `usage-panel-title-color` | color | UsagePanel | no |  | Color of the heading of the usage panel |
 | `usage-panel-section-title-font-size` | length | UsagePanel | no |  | Font size of a block heading inside the usage panel |
+| `usage-panel-section-title-letter-spacing` | length | UsagePanel | no |  | Letter spacing of a block heading (By model, By day, Limits); the kit eyebrow spacing by default, `normal` in Modern |
+| `usage-panel-section-title-transform` | other | UsagePanel | no |  | Text transform of a block heading; the kit eyebrow transform by default, `none` in Modern so headings read in sentence case |
 | `usage-panel-summary-display` | other | UsagePanel | no |  | Layout of the totals of the usage panel: `grid` for tiles, `flex` for one line |
 | `usage-panel-summary-align` | other | UsagePanel | no |  | Vertical alignment of the totals of the usage panel |
 | `usage-panel-summary-gap` | length | UsagePanel | no |  | Space between the totals of the usage panel |
@@ -1017,6 +1025,30 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `todo-tool-note-color` | color | TodoTool | no |  | Text color of the note that says the to-do update was interrupted |
 | `todo-tool-toggle-inset` | length | TodoTool | no |  | Space before the summary of hidden to-dos and the Show all button |
 | `todo-tool-toggle-dot-display` | other | TodoTool | no |  | Whether the Show all row has a dot under the status marks, `none` hides it |
+| `todo-tool-agent-height` | length | TodoTool | no |  | Height of the agent chip in the header |
+| `todo-tool-agent-padding-inline` | length | TodoTool | no |  | Inline padding of the agent chip in the header, start and end |
+| `todo-tool-agent-radius` | length | TodoTool | no |  | Corner radius of the agent chip in the header |
+| `todo-tool-agent-bg` | color | TodoTool | no |  | Background of the agent chip in the header |
+| `todo-tool-agent-color` | color | TodoTool | no |  | Text color of the agent chip in the header |
+| `todo-tool-icon-size` | length | TodoTool | no |  | Size of the tile that holds the icon before a to-do |
+| `todo-tool-icon-offset` | length | TodoTool | no |  | Shift of the icon tile from the top of the to-do row |
+| `todo-tool-icon-bg` | color | TodoTool | no |  | Background of the tile behind the icon of a to-do |
+| `todo-tool-icon-shadow` | shadow | TodoTool | no |  | Shadow of the tile behind the icon of a to-do |
+| `todo-tool-icon-glyph-size` | length | TodoTool | no |  | Size of an svg or img icon inside its tile |
+| `todo-tool-approval-ring-color` | color | TodoTool | no |  | Color of the dashed ring of a to-do that waits for approval |
+| `todo-tool-approval-height` | length | TodoTool | no |  | Height of the Approval badge of a to-do |
+| `todo-tool-approval-radius` | length | TodoTool | no |  | Corner radius of the Approval badge of a to-do |
+| `todo-tool-approval-bg` | color | TodoTool | no |  | Background of the Approval badge of a to-do |
+| `todo-tool-approval-color` | color | TodoTool | no |  | Text color of the Approval badge of a to-do |
+| `todo-tool-description-color` | color | TodoTool | no |  | Text color of the second line under a to-do |
+| `todo-tool-duration-color` | color | TodoTool | no |  | Text color of the duration on the right of a to-do |
+| `todo-tool-substeps-margin-top` | length | TodoTool | no |  | Space between a to-do and the list of its sub-steps |
+| `todo-tool-substep-height` | length | TodoTool | no |  | Minimum height of a sub-step row |
+| `todo-tool-substep-gap` | length | TodoTool | no |  | Space between the dot of a sub-step and its text |
+| `todo-tool-substep-dot-color` | color | TodoTool | no |  | Color of the dot of a finished or pending sub-step |
+| `todo-tool-substep-active-color` | color | TodoTool | no |  | Color of the dot of the sub-step in progress |
+| `todo-tool-substep-color` | color | TodoTool | no |  | Text color of finished and pending sub-steps |
+| `todo-tool-substep-meta-font-size` | length | TodoTool | no |  | Font size of the fact on the right of a sub-step |
 | `input-collapsed-width` | length | InputBar | no |  | Width of the folded one-line composer, set by the collapsedWidth prop |
 | `input-tray-bg` | color | InputBar | no |  | Background of the tray that holds the queue or the info bar together with the field |
 | `input-tray-padding` | length | InputBar | no |  | Space between the edge of the queue tray and the field inside it |
@@ -1618,6 +1650,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `issue-stack-card-padding` | length | IssueStack | no |  | Padding of an issue card |
 | `issue-stack-card-radius` | length | IssueStack | no |  | Corner radius of an issue card, of its loading placeholder and of the focus ring of the stack; the strips of the cycle keep the tool radius |
 | `issue-stack-depth` | number | IssueStack | no |  | How many cards peek out behind the front one in the stack, up to 3 |
+| `issue-stack-diff-added-color` | color | IssueStack | no |  | Color of the added lines count in the foot of an issue card; the diff added color by default, the muted text color in Modern |
+| `issue-stack-diff-removed-color` | color | IssueStack | no |  | Color of the removed lines count in the foot of an issue card; the diff removed color by default, the muted text color in Modern |
 | `issue-stack-foot-gap` | length | IssueStack | no |  | Space between the text of an issue card and its line of priority, users and agent |
 | `issue-stack-front-shadow` | shadow | IssueStack | no |  | Shadow of the issue card in front; the cards behind keep the card shadow |
 | `issue-stack-gap` | length | IssueStack | no |  | Space between the stack and the Previous and Next buttons under it |
@@ -3370,6 +3404,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `context-breakdown-danger-color` | color | ContextBreakdown | no |  | Color of the percent tag and the footer text once usage reaches the danger level |
 | `context-breakdown-item-padding` | length | ContextBreakdown | no |  | Padding of an item inside a group of the context breakdown |
 | `context-breakdown-compact-padding` | length | ContextBreakdown | no |  | Padding of the compact context breakdown inside the details of the context ring |
+| `context-breakdown-tray-bleed` | length | ContextBreakdown | no |  | How far the footer rule reaches past the content on each side; set it to the padding of the card so the rule runs edge to edge |
+| `context-breakdown-compact-tray-bleed` | length | ContextBreakdown | no |  | How far the footer rule of the compact breakdown reaches past the content, to the edges of the details of the context ring |
 | `command-palette-width` | length | CommandPalette | no |  | Width of the command palette dialog outside full screen |
 | `command-palette-radius` | length | CommandPalette | no |  | Corner radius of the command palette dialog outside full screen |
 | `command-palette-search-section-width` | length | CommandPalette | no |  | Width of the area around the search icon of the command palette |

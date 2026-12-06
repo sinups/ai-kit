@@ -22,7 +22,9 @@ MessageActions adds copy, edit, retry, rewind, branch and feedback actions under
 ### Usage
 
 ```tsx
+import { IconVolume } from "@tabler/icons-react";
 import {
+  MessageActionButton,
   MessageActions,
   MessageList,
   type ChatMessage,
@@ -31,6 +33,8 @@ import {
   type MessageFeedbackValue,
   type MessageListActions,
 } from "@sinups/ai-kit";
+
+declare function speak(text: string): void;
 
 type ChatApi = {
   resend: (messageId: string, text: string) => Promise<void>;
@@ -69,8 +73,18 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
     <MessageActions
       messageRole="assistant"
       text={text}
+      visibility="always"
       onRetry={() => api.regenerate("a1")}
       onFeedback={(value, details) => api.sendFeedback("a1", value, details)}
+      feedbackReasons={[
+        { value: "inaccurate", label: "Not accurate" },
+        { value: "too-long", label: "Too long" },
+        { value: "ignored", label: "Didn't follow instructions" },
+        { value: "other", label: "Other" },
+      ]}
+      defaultFeedbackOpen
+      defaultFeedbackReason="too-long"
+      actions={<MessageActionButton label="Read aloud" icon={<IconVolume size={16} stroke={1.5} />} onClick={() => speak(text)} />}
     />
   );
 }
@@ -78,9 +92,46 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
 
 ### Notes
 
-Add a toolbar under chat messages: copy for every message, edit and rewind for user messages, retry, branch and thumbs up or down for assistant messages. Pass `messageActions` to `MessageList` to get it on every message: edit swaps the message for `EditMessageComposer`, and actions are off while the turn is streaming. A thumbs down unfolds a feedback row under the bar, inside the message: reasons as quiet buttons, Send on the same line, a text field only for Other. From two `versions` a `‹ 2 / 3 ›` switcher unfolds next to Retry. A promise returned from Retry, Rewind or Branch keeps its button busy, and a rejection shows its message as one line under the bar. With `visibility="hover"` (default) the toolbar lights up on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`; touch devices always see it. `actions` adds your buttons after the built-in ones, and `MessageActionButton` (`label`, `icon`, `onClick`, `active`, `expanded`, `controls`, `loading`, `busy`, `disabled`) gives them the same size, tooltip and `aria-pressed`; in `MessageList` pass them through `messageActions.actions(messageId, role)`.
+Add a toolbar under chat messages: copy for every message, edit and rewind for user messages, retry, branch and thumbs up or down for assistant messages. Pass `messageActions` to `MessageList` to get it on every message: edit swaps the message for `EditMessageComposer`, and actions are off while the turn is streaming. A thumbs down unfolds a feedback row under the bar, inside the message: reasons as quiet buttons, Send on the same line, a text field only for Other. From two `versions` a `‹ 2 / 3 ›` switcher unfolds next to Retry. A promise returned from Retry, Rewind or Branch keeps its button busy, and a rejection shows its message as one line under the bar. With `visibility="hover"` (default) the toolbar lights up on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`; touch devices always see it. `defaultFeedbackOpen` starts with the thumbs down picked and the row open, and `defaultFeedbackReason` picks a reason in it, for a demo or a restored draft: nothing is reported until Send or close. `actions` adds your buttons after the built-in ones, for example Read aloud, and `MessageActionButton` (`label`, `icon`, `onClick`, `active`, `expanded`, `controls`, `loading`, `busy`, `disabled`) gives them the same size, tooltip and `aria-pressed`; in `MessageList` pass them through `messageActions.actions(messageId, role)`.
 
 ### Examples
+
+#### Answer card with the feedback row open
+
+```tsx
+<Paper withBorder radius="lg" p="sm" data-message-actions-host>
+  <UserMessage message={question} />
+  <Group gap={6} mt="sm" wrap="nowrap">
+    <ColorSwatch color="var(--mantine-color-orange-6)" size={8} radius="xs" withShadow={false} />
+    <Text size="xs" c="dimmed">Sonnet 5.5</Text>
+  </Group>
+  <Text size="sm" mt={4}>{answer}</Text>
+  <Divider my="xs" mx="calc(var(--mantine-spacing-sm) * -1)" />
+  <MessageActions
+    messageRole="assistant"
+    text={answer}
+    visibility="always"
+    onRetry={retry}
+    onFeedback={sendFeedback}
+    feedbackReasons={[
+      { value: "inaccurate", label: "Not accurate" },
+      { value: "too-long", label: "Too long" },
+      { value: "ignored", label: "Didn't follow instructions" },
+      { value: "other", label: "Other" },
+    ]}
+    defaultFeedbackOpen
+    defaultFeedbackReason="too-long"
+    actions={
+      <MessageActionButton
+        label={speaking ? "Stop reading" : "Read aloud"}
+        active={speaking}
+        icon={<IconVolume size={16} stroke={1.5} />}
+        onClick={toggleSpeech}
+      />
+    }
+  />
+</Paper>
+```
 
 #### Toolbar
 
@@ -204,6 +255,8 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 | onFeedback | `(value: MessageFeedbackValue, details?: FeedbackDetails) => void \| Promise<void>` |  | Rates an assistant message, adds the thumbs up and thumbs down buttons |
 | feedback | `MessageFeedbackValue \| null` |  | Controlled rating of the shown version; uncontrolled, each version keeps its own rating and a new one starts without |
 | feedbackReasons | `FeedbackReason[]` |  | Reasons offered after a thumbs down |
+| defaultFeedbackOpen | `boolean` | `false` | Starts with the thumbs down picked and the feedback row open, for a demo or a restored draft; nothing is reported until Send or close, `false` by default |
+| defaultFeedbackReason | `string` |  | Reason picked in the feedback row when it first opens, a `value` of `feedbackReasons` |
 | versions | `number` | `1` | Number of versions of an assistant message, rounded down; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` |
 | version | `number` |  | Controlled version, 0-based and capped at the newest; uncontrolled, the switcher jumps to each new version |
 | onVersionChange | `(version: number) => void` |  | Called with the version picked in the switcher |
@@ -261,3 +314,5 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 - Pass `feedback` to control the rating of the shown version; uncontrolled, each version keeps its own rating and a new version starts without one
 - Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`. `versions` is rounded down and `version` is kept between 0 and the newest, so a stale index never shows `0 / 3`
 - With `visibility="hover"` put `data-message-actions-host` on the message element so hovering the message lights the toolbar
+- `defaultFeedbackOpen` and `defaultFeedbackReason` only set the first render and only for an answer with `onFeedback`; closing that row still sends a plain `onFeedback("down")`, so do not use them to show a past rating – pass `feedback` for that
+- There is no built-in Read aloud or model label: add Read aloud as a `MessageActionButton` in `actions` (with `active` while it speaks) and render the model name above the answer yourself

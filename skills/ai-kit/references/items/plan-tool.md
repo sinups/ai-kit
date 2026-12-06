@@ -15,7 +15,8 @@ PlanTool is the plan file card for tool-PlanWrite parts: title, collapsible Mark
 
 - A decision with a reason, edits or approval modes – use `PlanApproval`
 - A running checklist the agent updates as it works – use `TodoTool`
-- A plan made of steps that people reorder, run and retry one by one – the kit has no such component yet; show the steps with `TodoTool` and the tool calls with `ToolCallCard`
+- A plan shown as steps while it runs, with what each step does, timings and a step that waits for approval – use `TodoTool` with `description`, `durationMs` and `needsApproval`; show the tool calls with `ToolCallCard`
+- Steps that people reorder or retry one by one – the kit has no such component yet
 - Approving a single tool call – use `ToolApprovalCard`
 
 ### Usage

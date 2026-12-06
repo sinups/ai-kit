@@ -17,7 +17,8 @@ PlanApproval lets the user review an agent plan and approve it, approve with edi
 - Approving one tool call – use `ToolApprovalFooter` or `ToolApprovalCard`
 - Showing a plan in the transcript with a single Approve – use `PlanTool`
 - Tracking steps as they finish – use `TodoTool`
-- A plan made of steps that people reorder, run and retry one by one – the kit has no such component yet
+- Following the steps of an approved plan as they run – use `TodoTool` (`description`, `durationMs`, `substeps`, `needsApproval`)
+- Steps that people reorder or retry one by one – the kit has no such component yet
 
 ### Usage
 

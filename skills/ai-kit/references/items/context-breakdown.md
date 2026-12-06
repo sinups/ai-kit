@@ -22,7 +22,7 @@ Shows what fills the context window, group by group.
 ### Usage
 
 ```tsx
-import { useState } from "react";
+import React, { useState } from "react";
 import { Paper } from "@mantine/core";
 import { ContextBreakdown, type ContextBreakdownGroup } from "@sinups/ai-kit";
 
@@ -60,10 +60,17 @@ export function Example({ compact }: { compact: () => Promise<number> }) {
   );
 
   return (
-    <Paper variant="card" p="md" maw={360}>
+    <Paper
+      variant="card"
+      p="md"
+      pb={0}
+      maw={420}
+      style={{ "--ae-context-breakdown-tray-bleed": "var(--mantine-spacing-md)" } as React.CSSProperties}
+    >
       <ContextBreakdown
         title="Context window"
-        model="sonnet-4"
+        model="claude-sonnet-4-5"
+        action={{ label: "New chat", onClick: () => setGroups(initial) }}
         groups={withCompact}
         total={200_000}
         defaultExpanded={["files"]}
@@ -84,22 +91,30 @@ export function Example({ compact }: { compact: () => Promise<number> }) {
 
 ### Notes
 
-Shows what fills the context window, group by group. A group is `{ id, label, tokens?, items?, color?, action? }`; `tokens` defaults to the sum of `items`, and an item is `{ id, label, tokens, description? }`. A group with `items` expands to them, largest first. `used` defaults to the sum of the groups and `total` is the window size. In the Default look the summary is one line above a stacked bar, and every row has a percent column. In the Modern look the summary is a large number with a percent tag, the bar is a field of 216 cells, and the footer shows the free space; pointing at a group or focusing it lights its cells, dims the others and shows its share. `warnAt` (0.8) and `dangerAt` (0.95) color the percent tag and the footer text. `title`, `model` and `modelIcon` add a heading row. `onRemoveItem(groupId, itemId)` adds a remove button to every item. A group `action` is `{ label, icon?, onClick }` and puts a button in the row; when `onClick` returns a promise the button is busy until it settles, and the freed tokens are shown and announced. `action` is `{ label, onClick }` for the footer button. `suggestions` is a list of `{ id?, severity: "info" | "warning" | "critical", title, description?, savings?, action? }`, sorted critical first, then by `savings`. `expanded` with `onExpandedChange` controls the open groups; `defaultExpanded` sets them once. `variant="compact"` is the form used inside `ContextUsage`: it hides item and suggestion descriptions and bar tooltips. `labels` replaces every text: `summary`, `summaryTotal`, `free`, `share`, `working`, `saved`, `removeItem`, `empty`, `suggestions`, `savings`, `bar`. The component draws no surface of its own: put it in a `Paper variant="card"` or a page section. Pure helpers exported by the package: `getGroupTokens`, `getBreakdownTotal`, `sortBreakdownItems`, `sortSuggestions`, `getGroupShade`.
+Shows what fills the context window, group by group. A group is `{ id, label, tokens?, items?, color?, action? }`; `tokens` defaults to the sum of `items`, and an item is `{ id, label, tokens, description? }`. A group with `items` expands to them, largest first. `used` defaults to the sum of the groups and `total` is the window size. In the Default look the summary is one line above a stacked bar, and every row has a percent column. In the Modern look the summary is a large number with a percent tag, the bar is a field of 216 cells, and the footer shows the free space; pointing at a group or focusing it lights its cells, dims the others and shows its share. `warnAt` (0.8) and `dangerAt` (0.95) color the percent tag and the footer text. `title`, `model` and `modelIcon` add a heading row. `onRemoveItem(groupId, itemId)` adds a remove button to every item. A group `action` is `{ label, icon?, onClick }` and puts a button in the row; when `onClick` returns a promise the button is busy until it settles, and the freed tokens are shown and announced. `action` is `{ label, onClick }` for the footer button. `suggestions` is a list of `{ id?, severity: "info" | "warning" | "critical", title, description?, savings?, action? }`, sorted critical first, then by `savings`. `expanded` with `onExpandedChange` controls the open groups; `defaultExpanded` sets them once. `variant="compact"` is the form used inside `ContextUsage`: it hides item and suggestion descriptions and bar tooltips. `formatTokens(tokens)` writes every token count (`176k` and `1.2M` by default), for example `175.6K`. In a card, set `--ae-context-breakdown-tray-bleed` to the padding of the card and drop its bottom padding: the footer rule then runs edge to edge. `labels` replaces every text: `summary`, `summaryTotal`, `free`, `share`, `working`, `saved`, `removeItem`, `empty`, `suggestions`, `savings`, `bar`. The component draws no surface of its own: put it in a `Paper variant="card"` or a page section. Pure helpers exported by the package: `getGroupTokens`, `getBreakdownTotal`, `sortBreakdownItems`, `sortSuggestions`, `getGroupShade`.
 
 ### Examples
 
 #### Context window: remove a file, compact a group
 
 ```tsx
-<Paper variant="card" p="md" w={360}>
+<Paper
+  variant="card"
+  p="md"
+  pb={0}
+  w={420}
+  style={{ "--ae-context-breakdown-tray-bleed": "var(--mantine-spacing-md)" }}
+>
   <ContextBreakdown
     title="Context window"
-    model="sonnet-4"
+    model="claude-sonnet-4-5"
+    modelIcon={<IconSparkles size={12} />}
     groups={groups}
     total={200_000}
     defaultExpanded={["files"]}
     onRemoveItem={removeItem}
-    action={{ label: "Start over", onClick: reset }}
+    formatTokens={(tokens) => `${Number((tokens / 1000).toFixed(1))}K`}
+    action={{ label: "New chat", onClick: startNewChat }}
   />
 </Paper>
 ```
@@ -186,6 +201,7 @@ Shows what fills the context window, group by group. A group is `{ id, label, to
 | dangerAt | `number` | `0.95` | Ratio from which the usage reads as full, `0.95` by default |
 | onRemoveItem | `(groupId: string, itemId: string) => void` |  | Adds a remove button to every item of a group; remove the item from `groups` in the handler |
 | action | `ContextBreakdownAction` |  | Button in the footer, for example `New chat` |
+| formatTokens | `(tokens: number) => string` | `formatTokenCount` | Writes a token count, `176k` and `1.2M` by default |
 | labels | `Partial<ContextBreakdownLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -229,5 +245,7 @@ Shows what fills the context window, group by group. A group is `{ id, label, to
 - Catch errors inside `action.onClick`; a rejected promise only clears the busy state
 - Wrap it in `Paper variant="card"` for a standalone card; the component has no surface of its own
 - Use `expanded` and `onExpandedChange` to control open groups, or `defaultExpanded` to open some once
+- In a `Paper` card set `--ae-context-breakdown-tray-bleed` to the card padding and `pb={0}`, so the footer rule meets both edges; inside `ContextUsage` this is already done
+- `formatTokens` changes every count, including the ones in `labels` templates
 - Translate with `labels`; `summary` takes `{used}`, `{total}`, `{percent}`, `share` takes `{label}` and `{percent}`, `free`, `saved` and `savings` take `{tokens}`; `severity` is a full `{ info, warning, critical }` object
 - A suggestion is `{ id?, severity: 'info' | 'warning' | 'critical', title, description?, savings?, action?: { label, onClick } }`; suggestions are sorted critical first, then by `savings`

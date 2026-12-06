@@ -16,32 +16,64 @@ TaskList groups background tasks into running, queued and finished with live ela
 - List and detail together – use `BackgroundTasksPanel`
 - A tree of an agent and its sub-agents – use `AgentTree`
 - A one-line summary for a header – use `TaskStatusPill`
-- Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status
+- Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status, so the board has no Needs you lane
 
 ### Usage
 
 ```tsx
-import { TaskList } from "@sinups/ai-kit";
+import { useState } from "react";
+import { SegmentedControl, Stack } from "@mantine/core";
+import { TaskList, type BackgroundTask } from "@sinups/ai-kit";
 
-export function Example() {
+export function AgentInbox({
+  tasks,
+  stop,
+  retry,
+  remove,
+}: {
+  tasks: BackgroundTask[];
+  stop: (task: BackgroundTask) => Promise<void>;
+  retry: (task: BackgroundTask) => Promise<void>;
+  remove: (task: BackgroundTask) => void;
+}) {
+  const [layout, setLayout] = useState<"board" | "list">("board");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   return (
-    <TaskList
-      tasks={tasks}
-      selectedId={selectedId}
-      onSelect={(task) => setSelectedId(task.id)}
-      onStop={stop}
-      onRetryTask={retry}
-      onRemove={remove}
-    />
+    <Stack gap="sm">
+      <SegmentedControl
+        size="xs"
+        value={layout}
+        onChange={(value) => setLayout(value as "board" | "list")}
+        data={[
+          { value: "board", label: "Board" },
+          { value: "list", label: "List" },
+        ]}
+      />
+      <TaskList
+        tasks={tasks}
+        layout={layout}
+        selectedId={selectedId}
+        onSelect={(task) => setSelectedId(task.id)}
+        onStop={stop}
+        onRetryTask={retry}
+        onRemove={remove}
+      />
+    </Stack>
   );
 }
 ```
 
 ### Notes
 
-List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.
+List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout="board"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.
 
 ### Examples
+
+#### Board with a list toggle
+
+```tsx
+<TaskList tasks={tasks} layout={layout} withSearch={false} withKindFilter={false} onStop={stop} onRetryTask={retry} onRemove={remove} />
+```
 
 #### Tasks
 
@@ -124,6 +156,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 | searchAutofocus | `boolean` | `false` | Marks the search input with `data-autofocus` so an enclosing Drawer or Modal focuses it on open |
 | compact | `boolean` | `false` | One ghost toolbar row: search behind an icon and the kind filter without a border |
 | withKindFilter | `boolean` | `true` | Shows the kind filter when tasks have more than one kind, `true` by default |
+| layout | `'list' \| 'board'` | `'list'` | `board` lays the Running, Queued and Finished groups side by side as lanes that wrap under each other when narrow, `list` by default |
 | maxVisible | `number` |  | Shows at most this many tasks, running first, with a summary of the rest and a Show all button; ignored while searching |
 | recentWindowMs | `number` | `RECENT_COMPLETION_MS` | Tasks completed within this many ms are highlighted, `30000` by default; `0` turns it off |
 | announceChanges | `boolean` | `true` | Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default |
@@ -133,7 +166,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 
 ### Keyboard
 
-- Up / Down: Moves between tasks
+- Up / Down: Moves between tasks; in the board layout, from the last task of a lane to the first of the next
 - Home / End: Jumps to the first or last task
 - Enter / Space: Selects the focused task
 - Tab: From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order
@@ -157,6 +190,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 
 ### Responsive behavior
 
+- `layout="board"`: lanes sit side by side while each gets 220px and wrap into one column below that
 - Default: title and description take one line each, cut by width; elapsed time and progress stay at the end of the row
 - Modern: the description takes up to two lines, and the status line stays one line and shortens the status word and time when the row is narrow
 - From 480px of its own width the kind filter is a segmented control, below that a select
@@ -172,3 +206,4 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - `maxVisible` keeps running tasks first and adds a "Show all" button for the rest; it is ignored while searching
 - The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look
 - Do not pass a look: the same props render rows in Default and cards in Modern
+- For an inbox board pass `layout="board"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List

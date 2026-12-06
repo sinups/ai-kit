@@ -22,14 +22,89 @@ InputBar is the agent composer: multiline input, file attachments, suggestions, 
 ### Usage
 
 ```tsx
-import { InputBar } from "@sinups/ai-kit";
+import { useState } from "react";
+import { Button, Group } from "@mantine/core";
+import {
+  IconBrandGmail,
+  IconBrandNotion,
+  IconBrandSlack,
+  IconFolderFilled,
+  IconHandStop,
+  IconSparkles,
+} from "@tabler/icons-react";
+import {
+  InputBar,
+  MicButton,
+  ModeSelector,
+  ModelPicker,
+  type ChatStatus,
+  type MicState,
+  type ModeOption,
+  type ModelOption,
+} from "@sinups/ai-kit";
 
-export function Example() {
+const modes: ModeOption[] = [
+  { id: "ask", label: "Request approval", icon: IconHandStop, description: "Asks before every edit and command" },
+  { id: "edits", label: "Accept edits", description: "Edits files, asks before commands" },
+  { id: "auto", label: "Full access", description: "Runs without asking" },
+];
+
+const models: ModelOption[] = [
+  { id: "auto", name: "Auto", description: "Picks per message", icon: <IconSparkles /> },
+  { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
+  { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
+];
+
+export function Composer({
+  status,
+  send,
+  stop,
+  attach,
+}: {
+  status: ChatStatus;
+  send: (message: { role: "user"; content: string }) => void;
+  stop: () => void;
+  attach: () => void;
+}) {
+  const [mic, setMic] = useState<MicState>("idle");
   return (
     <InputBar
-      onSend={({ content }) => console.log(content)}
-      status="ready"
-      onStop={() => {}}
+      contentWidth={560}
+      placeholder="Start by typing..."
+      status={status}
+      onSend={send}
+      onStop={stop}
+      onAttach={attach}
+      leftActions={<ModeSelector modes={modes} defaultValue="ask" />}
+      rightActions={
+        <>
+          <ModelPicker models={models} defaultValue="auto" />
+          <MicButton state={mic} onToggle={() => setMic((state) => (state === "listening" ? "idle" : "listening"))} />
+        </>
+      }
+      footer={
+        <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+          <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
+            Work in a folder
+          </Button>
+          <Button
+            variant="subtle"
+            color="gray"
+            size="compact-sm"
+            c="inherit"
+            fw={400}
+            rightSection={
+              <Group gap={4} wrap="nowrap" aria-hidden>
+                <IconBrandGmail size={14} />
+                <IconBrandSlack size={14} />
+                <IconBrandNotion size={14} />
+              </Group>
+            }
+          >
+            Connect apps
+          </Button>
+        </Group>
+      }
     />
   );
 }
@@ -40,6 +115,36 @@ export function Example() {
 Collect prompts and attachments in the composer. Supports controlled mode (value/onChange), drag/paste handling, info bar, typing animation, multi-question navigation, and free-form toolbar slots (leftActions/rightActions) for composing model/mode pickers or any custom controls. `collapsible` turns the composer into one line while it is empty and not focused, and unfolds it on a click or a focus — a place to start a conversation that costs a single row on a landing page or next to a page of its own; `collapsedAction` replaces the button at the end of that line, `collapsedWidth` narrows it, and `onExpand` tells the host it opened. `glow` lights colour under the composer while the agent works — three soft bands that drift beneath the card, which turns translucent so they bleed through it; `glow="always"` keeps it burning, the colours are the `--ae-glow-1`…`--ae-glow-4` tokens, and `prefers-reduced-motion` stops the drift. The folded line is its own shape, not the usual composer: it takes `--ae-input-radius-collapsed` so it reads as a pill, keeps one filled button in the corner for both states, and springs open over `--ae-duration-unfold` with `--ae-ease-spring`. The folded line keeps the same field, so attachments, completions and history work the moment it unfolds. Messages typed while the agent answers go to `onQueue`; pass them back as `queuedMessages` and they stand above the field on one tray, the next one marked, four rows tall before the list scrolls. `disabled` turns off the field, the attach button and Send; Stop stays available. The field is named by its placeholder, or by `labels.message` when you set it. `footer` puts a tray under the field for the working folder, connected apps or any other context that belongs to the next message.
 
 ### Examples
+
+#### Composer with a mode, a model, a mic and a tray
+
+```tsx
+<InputBar
+  contentWidth={560}
+  placeholder="Start by typing..."
+  status={status}
+  onSend={send}
+  onStop={stop}
+  onAttach={attach}
+  leftActions={<ModeSelector modes={modes} defaultValue="ask" />}
+  rightActions={
+    <>
+      <ModelPicker models={models} defaultValue="auto" />
+      <MicButton state={mic} onToggle={toggleMic} />
+    </>
+  }
+  footer={
+    <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
+        Work in a folder
+      </Button>
+      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={<AppIcons />}>
+        Connect apps
+      </Button>
+    </Group>
+  }
+/>
+```
 
 #### Basic input
 
@@ -417,6 +522,7 @@ const completions: CompletionSource[] = [
 
 ### Notes for AI
 
+- A full composer is `InputBar` plus parts of the kit, not a new component: `ModeSelector` in `leftActions`, `ModelPicker` and `MicButton` in `rightActions`, the working folder and connected apps in `footer`. Set `contentWidth` to the width of your column (`420px` by default), for example `560` for a centered start screen or `'100%'` in a chat
 - Pass `status` from `useChat()` and wire `onStop`; `onSend` receives `{ role: 'user', content }` with collapsed pastes already expanded and the text trimmed; an empty or whitespace-only field is never sent, so staged attachments alone do not send – read them from your own state in `onSend`
 - In controlled mode pass both `value` and `onChange`: the composer clears itself by calling `onChange('')` after a send
 - The host owns uploads: give `attachedImages`/`attachedFiles` a `status` of `uploading`, `done` or `error`; Send stays off while one uploads unless `blockSendWhileUploading` is `false`

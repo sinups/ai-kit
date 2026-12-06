@@ -1781,6 +1781,26 @@ var TASKS_LIST_COMPONENT_TOKENS = {
     kind: "other",
     description: "Whether a task group header shows the number of its tasks, `none` hides it"
   },
+  "task-list-group-count-bg": {
+    component: "TaskList",
+    kind: "color",
+    description: "Fill of the number of tasks in a group header"
+  },
+  "task-list-group-count-color": {
+    component: "TaskList",
+    kind: "color",
+    description: "Text color of the number of tasks in a group header"
+  },
+  "task-list-lane-min-width": {
+    component: "TaskList",
+    kind: "length",
+    description: "Narrowest lane of the board layout before the lanes wrap under each other"
+  },
+  "task-list-lane-label-justify": {
+    component: "TaskList",
+    kind: "other",
+    description: "Alignment of the group header inside a lane of the board layout, `center` centres it"
+  },
   "task-list-title-font-weight": {
     component: "TaskList",
     kind: "number",
@@ -2173,6 +2193,16 @@ var TASK_STATUS_PILL_COMPONENT_TOKENS = {
     component: "TaskStatusPill",
     kind: "length",
     description: "Space between the mark, the count and the word of one part"
+  },
+  "task-status-pill-needs-you-color": {
+    component: "TaskStatusPill",
+    kind: "color",
+    description: "Text color of the count of tasks waiting for the person in the task status pill"
+  },
+  "task-status-pill-needs-you-mark": {
+    component: "TaskStatusPill",
+    kind: "color",
+    description: "Fill of the dot before the count of tasks waiting for the person"
   },
   "task-status-pill-failed-color": {
     component: "TaskStatusPill",
@@ -2739,6 +2769,16 @@ var USAGE_PANEL_COMPONENT_TOKENS = {
     component: "UsagePanel",
     kind: "length",
     description: "Font size of a block heading inside the usage panel"
+  },
+  "usage-panel-section-title-letter-spacing": {
+    component: "UsagePanel",
+    kind: "length",
+    description: "Letter spacing of a block heading (By model, By day, Limits); the kit eyebrow spacing by default, `normal` in Modern"
+  },
+  "usage-panel-section-title-transform": {
+    component: "UsagePanel",
+    kind: "other",
+    description: "Text transform of a block heading; the kit eyebrow transform by default, `none` in Modern so headings read in sentence case"
   },
   "usage-panel-summary-display": {
     component: "UsagePanel",
@@ -3821,6 +3861,126 @@ var TODO_TOOL_COMPONENT_TOKENS = {
     component: "TodoTool",
     kind: "other",
     description: "Whether the Show all row has a dot under the status marks, `none` hides it"
+  },
+  "todo-tool-agent-height": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Height of the agent chip in the header"
+  },
+  "todo-tool-agent-padding-inline": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Inline padding of the agent chip in the header, start and end"
+  },
+  "todo-tool-agent-radius": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Corner radius of the agent chip in the header"
+  },
+  "todo-tool-agent-bg": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Background of the agent chip in the header"
+  },
+  "todo-tool-agent-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Text color of the agent chip in the header"
+  },
+  "todo-tool-icon-size": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Size of the tile that holds the icon before a to-do"
+  },
+  "todo-tool-icon-offset": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Shift of the icon tile from the top of the to-do row"
+  },
+  "todo-tool-icon-bg": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Background of the tile behind the icon of a to-do"
+  },
+  "todo-tool-icon-shadow": {
+    component: "TodoTool",
+    kind: "shadow",
+    description: "Shadow of the tile behind the icon of a to-do"
+  },
+  "todo-tool-icon-glyph-size": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Size of an svg or img icon inside its tile"
+  },
+  "todo-tool-approval-ring-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Color of the dashed ring of a to-do that waits for approval"
+  },
+  "todo-tool-approval-height": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Height of the Approval badge of a to-do"
+  },
+  "todo-tool-approval-radius": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Corner radius of the Approval badge of a to-do"
+  },
+  "todo-tool-approval-bg": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Background of the Approval badge of a to-do"
+  },
+  "todo-tool-approval-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Text color of the Approval badge of a to-do"
+  },
+  "todo-tool-description-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Text color of the second line under a to-do"
+  },
+  "todo-tool-duration-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Text color of the duration on the right of a to-do"
+  },
+  "todo-tool-substeps-margin-top": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Space between a to-do and the list of its sub-steps"
+  },
+  "todo-tool-substep-height": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Minimum height of a sub-step row"
+  },
+  "todo-tool-substep-gap": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Space between the dot of a sub-step and its text"
+  },
+  "todo-tool-substep-dot-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Color of the dot of a finished or pending sub-step"
+  },
+  "todo-tool-substep-active-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Color of the dot of the sub-step in progress"
+  },
+  "todo-tool-substep-color": {
+    component: "TodoTool",
+    kind: "color",
+    description: "Text color of finished and pending sub-steps"
+  },
+  "todo-tool-substep-meta-font-size": {
+    component: "TodoTool",
+    kind: "length",
+    description: "Font size of the fact on the right of a sub-step"
   }
 };
 
@@ -6871,6 +7031,16 @@ var NEW_ISSUES_COMPONENT_TOKENS = {
     component: "IssueStack",
     kind: "number",
     description: "How many cards peek out behind the front one in the stack, up to 3"
+  },
+  "issue-stack-diff-added-color": {
+    component: "IssueStack",
+    kind: "color",
+    description: "Color of the added lines count in the foot of an issue card; the diff added color by default, the muted text color in Modern"
+  },
+  "issue-stack-diff-removed-color": {
+    component: "IssueStack",
+    kind: "color",
+    description: "Color of the removed lines count in the foot of an issue card; the diff removed color by default, the muted text color in Modern"
   },
   "issue-stack-foot-gap": {
     component: "IssueStack",
@@ -15586,6 +15756,14 @@ var CONTEXT_COMPONENT_TOKENS = {
   "context-breakdown-compact-padding": breakdown(
     "length",
     "Padding of the compact context breakdown inside the details of the context ring"
+  ),
+  "context-breakdown-tray-bleed": breakdown(
+    "length",
+    "How far the footer rule reaches past the content on each side; set it to the padding of the card so the rule runs edge to edge"
+  ),
+  "context-breakdown-compact-tray-bleed": breakdown(
+    "length",
+    "How far the footer rule of the compact breakdown reaches past the content, to the edges of the details of the context ring"
   )
 };
 
