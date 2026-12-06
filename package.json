@@ -27,6 +27,7 @@
     "test:mcp": "node --test mcp/server.test.mjs",
     "mcp:validator": "node scripts/build-mcp-validator.mjs",
     "check:mcp": "node scripts/build-mcp-validator.mjs --check",
+    "stand:shot": "node scripts/stand-shot.mjs",
     "check:examples": "tsx --tsconfig site/tsconfig.json scripts/check-example-sources",
     "skill:references": "tsx --tsconfig site/tsconfig.json scripts/generate-skill-references.ts",
     "check:skill": "tsx --tsconfig site/tsconfig.json scripts/generate-skill-references.ts --check",
