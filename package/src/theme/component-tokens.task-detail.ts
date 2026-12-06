@@ -62,6 +62,24 @@ export const TASK_DETAIL_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Color of the dot between the kind, time, tokens and tool uses of the stats line',
   },
+  'task-detail-compact-narrow-header-display': {
+    component: 'TaskDetail',
+    kind: 'other',
+    description:
+      'Display of the compact header when the card is narrower than 24rem: grid puts the cost under the status badge, flex keeps them on one row and cuts the subtitle (Modern)',
+  },
+  'task-detail-compact-narrow-meta-align': {
+    component: 'TaskDetail',
+    kind: 'other',
+    description:
+      'Vertical alignment of the cost in a compact header narrower than 24rem, start under the badge by default and center on one row in Modern',
+  },
+  'task-detail-compact-narrow-status-align': {
+    component: 'TaskDetail',
+    kind: 'other',
+    description:
+      'Vertical alignment of the status badge next to the cost in a compact header narrower than 24rem, end above the cost by default and center in Modern',
+  },
   'task-detail-separator-width': {
     component: 'TaskDetail',
     kind: 'length',

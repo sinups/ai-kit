@@ -1,15 +1,5 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Group,
-  Progress,
-  Stack,
-  Tabs,
-  Text,
-  Textarea,
-} from '@mantine/core';
+import { Alert, Badge, Button, Group, Progress, Stack, Tabs, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle, IconPlayerStop, IconRefresh, IconSend } from '@tabler/icons-react';
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import { ShellOutput, type ShellOutputLabels } from '../../tools/ShellOutput';
@@ -339,21 +329,27 @@ export const TaskDetail = memo(function TaskDetail({
     <div className={classes.stats}>
       <Group gap={0} wrap={compact ? 'nowrap' : 'wrap'} className={classes.statList}>
         <Text size="xs" c="dimmed" className={classes.stat}>
-          {getTaskKindLabel(task.kind, labels)}
+          <span>{getTaskKindLabel(task.kind, labels)}</span>
         </Text>
         {task.startedAt !== undefined && (
           <Text size="xs" c="dimmed" className={cx(classes.stat, classes.statTime)}>
-            <TaskElapsed task={task} />
+            <span>
+              <TaskElapsed task={task} />
+            </span>
           </Text>
         )}
         {task.tokens !== undefined && (
           <Text size="xs" c="dimmed" className={classes.stat}>
-            {formatTokens(task.tokens)} {labels.tokens}
+            <span>
+              {formatTokens(task.tokens)} {labels.tokens}
+            </span>
           </Text>
         )}
         {task.toolUses !== undefined && (
           <Text size="xs" c="dimmed" className={classes.stat}>
-            {task.toolUses} {labels.toolUses}
+            <span>
+              {task.toolUses} {labels.toolUses}
+            </span>
           </Text>
         )}
       </Group>

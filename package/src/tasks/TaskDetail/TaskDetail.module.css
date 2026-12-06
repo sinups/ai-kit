@@ -262,7 +262,7 @@
 
 @container task-detail (max-width: 24rem) {
   .root .compactHeader {
-    display: grid;
+    display: var(--ae-task-detail-compact-narrow-header-display, grid);
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     row-gap: rem(2px);
@@ -281,14 +281,14 @@
     grid-row: 2;
     grid-column: 3;
     justify-self: end;
-    align-self: start;
+    align-self: var(--ae-task-detail-compact-narrow-meta-align, start);
     line-height: var(--mantine-line-height-xs);
   }
 
   .compactHeader > .meta + .compactStatus {
     grid-row: 1;
     justify-self: end;
-    align-self: end;
+    align-self: var(--ae-task-detail-compact-narrow-status-align, end);
   }
 
   .compactHeader > .toggle {
@@ -507,6 +507,9 @@
   --ae-task-detail-tile-size: rem(26px);
   --ae-task-detail-tile-radius: rem(7px);
   --ae-task-detail-tile-bg: var(--ae-tool-bg);
+  --ae-task-detail-compact-narrow-header-display: flex;
+  --ae-task-detail-compact-narrow-meta-align: center;
+  --ae-task-detail-compact-narrow-status-align: center;
   --ae-task-detail-separator-width: rem(14px);
   --ae-task-detail-separator-content: '·';
   --ae-task-detail-separator-align: center;

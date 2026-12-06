@@ -208,7 +208,7 @@ export const guides: UnitGuides = {
       "The current step line of the compact card shows `lastActivity`, or the title of the running step when it is missing; its timer is the elapsed time of the running step",
       "`icon` is any node (a model logo, a Tabler icon) and is drawn on the kind tile in both variants",
       "`getStepIcon(step)` returns the icon of a step's tool; return `undefined` for a step to keep its kind icon and `null` to leave its 16px slot empty, so a partial map such as `STEP_ICONS[step.id]` is safe",
-      "`meta` is any inline node (text, a `Badge`, a `Tooltip` around a number) set in 12px tabular figures before the status badge; keep it short, under 384px it moves under the badge",
+      "`meta` is any inline node (text, a `Badge`, a `Tooltip` around a number) set in 12px tabular figures before the status badge; keep it short, under 384px it moves under the badge in Default; Modern keeps it beside the badge on one row and cuts the subtitle instead",
       "The kit has no paused status: for Pause put your own `Button size=\"xs\" variant=\"light\" color=\"gray\"` in `extraActions` and keep the task `running` or `queued`",
       "`expanded`, `defaultExpanded` (`true` by default, so the body is open) and `onExpandedChange` control the fold of the compact card; `meta`, `subtitle`, `getStepIcon`, `maxSteps`, `onOpenLog` and `extraActions` do nothing in `full`",
       "Translate `openLog`, `stepPosition` and `stepPositionName` through `labels` (`TaskDetailLabels`), the last two are functions of the position and the total",
@@ -218,6 +218,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "TaskDetail",
+      description:
+        "Modern look: a compact card narrower than 24rem keeps the cost and the status badge on one row (`$0.016 [Running]`) and cuts the subtitle, like the affectUI agent monitor; Default keeps the cost under the badge. Tokens `--ae-task-detail-compact-narrow-header-display`, `--ae-task-detail-compact-narrow-meta-align`, `--ae-task-detail-compact-narrow-status-align`",
+    },
+    {
+      name: "TaskDetail",
+      description:
+        "Refactor: each stat in the header (kind, time, tokens, tool uses) keeps its text in its own span, so the separator hidden before the first stat of a line is no longer read as clipped text by the preview checks; nothing changes on screen in either look",
+    },
     {
       name: "TaskDetail",
       description:
