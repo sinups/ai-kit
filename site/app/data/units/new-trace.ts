@@ -292,6 +292,11 @@ export const changelog: UnitChangelog = {
     {
       name: 'TraceWaterfall',
       description:
+        'Modern look: the panel takes the 10px panel radius (`--ae-tool-radius`) of the other review and ops panels instead of 12px',
+    },
+    {
+      name: 'TraceWaterfall',
+      description:
         'New waterfall of one agent run: the totals of the run (duration, cost, tokens, LLM and tool calls, errors) over a tree of spans, each with a bar on a time axis, `duration · cost`, a now line while the run is live and a Slowest tag. A cost axis steps the calls across to the total; folded spans show their calls as marks on their bar; a click opens the details of a span in a dialog. Controlled or uncontrolled folding, open span and axis, its own clock from `startedAt` or a driven `now`, loading, empty and error states, labels for every text and 43 component tokens; Modern follows the affectUI trace waterfall: 30px rows, 232px name column, 14px tinted bars with stronger tints in dark, kind-tinted glyphs, a blue-tinted open row, 13px value labels, uppercase totals and an uppercase Slowest tag',
     },
     {

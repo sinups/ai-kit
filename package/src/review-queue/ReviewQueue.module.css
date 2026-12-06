@@ -771,9 +771,9 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-review-queue-radius: calc(var(--ae-tool-radius) + rem(2px));
-  --ae-review-queue-head-min-height: rem(48px);
-  --ae-review-queue-head-padding: rem(10px) rem(12px) rem(10px) rem(16px);
+  --ae-review-queue-radius: var(--ae-tool-radius);
+  --ae-review-queue-head-min-height: rem(44px);
+  --ae-review-queue-head-padding: rem(8px) rem(12px) rem(8px) rem(16px);
   --ae-review-queue-head-gap: rem(12px);
   --ae-review-queue-track-width: rem(80px);
   --ae-review-queue-track-height: rem(6px);

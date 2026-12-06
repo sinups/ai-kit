@@ -1381,7 +1381,7 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-trace-waterfall-radius: rem(12px);
+  --ae-trace-waterfall-radius: var(--ae-tool-radius);
   --ae-trace-waterfall-header-height: rem(44px);
   --ae-trace-waterfall-header-padding: rem(2px) rem(14px) rem(2px) var(--ae-space-lg);
   --ae-trace-waterfall-header-font-size: var(--ae-font-size-sm);

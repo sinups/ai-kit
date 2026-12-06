@@ -206,6 +206,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: 'ReviewQueue',
+      description:
+        'Modern look: the panel takes the 10px panel radius (`--ae-tool-radius`) and the 44px header of the other review and ops panels – FindingsFeed, DecisionInbox, TraceWaterfall – instead of 12px and 48px',
+    },
+    {
       name: "ReviewQueue",
       description:
         "New: a review workspace – the queue of what agents want to do sorted by risk beside the item to decide now, with flagged spans, Approve, Edit, Reject and Skip on single keys, and Undo of the last decision",
