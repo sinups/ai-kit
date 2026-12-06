@@ -15,3 +15,76 @@
   --ae-memory-panel-create-color: var(--ae-fg-muted);
   --ae-memory-panel-create-hover-bg: var(--ae-hover);
 }
+
+.facts {
+  min-width: 0;
+  min-height: 0;
+}
+
+.factsScroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.factsList {
+  padding: var(--mantine-spacing-sm);
+}
+
+.factText {
+  font-weight: var(--ae-memory-panel-fact-font-weight, 400);
+}
+
+.fact[data-paused] .factText {
+  opacity: var(--ae-memory-panel-fact-paused-opacity, 0.55);
+}
+
+.pausedBadge {
+  text-transform: none;
+}
+
+.factsAlert {
+  margin: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+.factEditor {
+  padding: var(--mantine-spacing-sm);
+  border-top: rem(1px) solid var(--ae-border);
+}
+
+.factAdd.factAdd {
+  height: auto;
+  min-height: var(--ae-memory-panel-fact-add-height, rem(40px));
+  border-top: rem(1px) solid var(--ae-border);
+  border-radius: 0;
+  color: var(--ae-memory-panel-fact-add-color, var(--ae-fg-muted));
+}
+
+.factUndoRegion:empty {
+  display: none;
+}
+
+.factUndo {
+  padding: var(--ae-space-xs) var(--mantine-spacing-xs) var(--ae-space-xs) var(--mantine-spacing-sm);
+  border-top: rem(1px) solid var(--ae-border);
+}
+
+.factUndoText {
+  flex: 1;
+  min-width: 0;
+}
+
+.factFilters {
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm) 0;
+}
+
+.factFilterLabel {
+  display: inline-flex;
+  gap: var(--ae-space-xs);
+  align-items: baseline;
+}
+
+.factFilterCount {
+  color: var(--ae-fg-muted);
+  font-variant-numeric: tabular-nums;
+}

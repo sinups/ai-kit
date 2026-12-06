@@ -366,6 +366,29 @@ export const PLAN_COMPONENT_TOKENS = {
     kind: "length",
     description: "Font size of the run status in the footer of the step view",
   },
+  "plan-tool-estimate-gap": {
+    component: "PlanTool",
+    kind: "length",
+    description:
+      "Space between the clock and the time estimate on the right of a plan header, in PlanTool and PlanApproval",
+  },
+  "plan-tool-estimate-font-size": {
+    component: "PlanTool",
+    kind: "length",
+    description:
+      "Font size of the time estimate on the right of a plan header, in PlanTool and PlanApproval",
+  },
+  "plan-tool-estimate-color": {
+    component: "PlanTool",
+    kind: "color",
+    description:
+      "Color of the time estimate and its clock on the right of a plan header, in PlanTool and PlanApproval",
+  },
+  "plan-tool-estimate-icon-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Size of the clock before the time estimate of a plan",
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const PLAN_TOKEN_FILES: AeComponentTokenFiles = {

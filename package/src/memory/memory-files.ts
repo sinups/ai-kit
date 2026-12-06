@@ -1,4 +1,4 @@
-import type { MemoryFile, MemoryScope } from './types';
+import type { MemoryFact, MemoryFile, MemoryScope } from './types';
 
 export const MEMORY_SCOPE_ORDER: MemoryScope[] = ['user', 'project', 'local', 'agent'];
 
@@ -62,4 +62,50 @@ export function formatMemoryUpdatedAt(
     }
   }
   return format.format(0, 'minute');
+}
+
+export function getMemoryFactCategories(facts: MemoryFact[], fallback: string): string[] {
+  if (!facts.some((fact) => fact.category)) {
+    return [];
+  }
+  const seen: string[] = [];
+  for (const fact of facts) {
+    const category = fact.category || fallback;
+    if (!seen.includes(category)) {
+      seen.push(category);
+    }
+  }
+  return seen;
+}
+
+export function matchesMemoryFactQuery(fact: MemoryFact, query: string): boolean {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const haystack = `${fact.text}\n${fact.source ?? ''}\n${fact.category ?? ''}`.toLowerCase();
+  return tokens.every((token) => haystack.includes(token));
+}
+
+export function formatMemoryFactDate(
+  createdAt: string | undefined,
+  now: number,
+  locale?: string
+): string | null {
+  if (!createdAt) {
+    return null;
+  }
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  }).format(date);
+}
+
+export function formatMemoryFactMeta(fact: MemoryFact, now: number, locale?: string): string {
+  return [fact.source, formatMemoryFactDate(fact.createdAt, now, locale)]
+    .filter(Boolean)
+    .join(' · ');
 }

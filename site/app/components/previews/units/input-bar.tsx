@@ -103,9 +103,9 @@ const COMPOSER_MODELS: ModelOption[] = [
 function ComposerPreview() {
   const [mic, setMic] = useState<MicState>("idle");
   return (
-    <div className="flex h-full w-full flex-col justify-center">
+    <div className="flex h-full w-full flex-col justify-center [--composer-width:560px] [.ae-look-modern_&]:[--composer-width:680px]">
       <InputBar
-        contentWidth={560}
+        contentWidth="var(--composer-width)"
         placeholder="Start by typing..."
         status="ready"
         onSend={noop}

@@ -14,3 +14,18 @@ export interface MemoryFile {
   /** Name of the agent the memory belongs to, for `agent` files */
   agentName?: string;
 }
+
+export interface MemoryFact {
+  /** Stable fact id */
+  id: string;
+  /** The remembered sentence, for example `Prefers TypeScript examples` */
+  text: string;
+  /** Where the fact came from, shown before the date, for example `From chat` or `You added` */
+  source?: string;
+  /** When the fact was remembered, as an ISO string */
+  createdAt?: string;
+  /** Group heading and filter tab, for example `Preferences`; facts without one go under `labels.otherCategory` when others have one */
+  category?: string;
+  /** The agent keeps the fact but does not use it; the row fades and shows a Paused badge */
+  paused?: boolean;
+}

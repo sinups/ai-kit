@@ -102,11 +102,13 @@ function RunPreview({ narrow = false }: { narrow?: boolean }) {
   const run = useRun(RUN);
   return (
     <Frame narrow={narrow}>
-      <PreviewControls>
-        <Button size="xs" variant="default" onClick={run.reset}>
-          Reset
-        </Button>
-      </PreviewControls>
+      {narrow && (
+        <PreviewControls>
+          <Button size="xs" variant="default" onClick={run.reset}>
+            Reset
+          </Button>
+        </PreviewControls>
+      )}
       <ApprovalQueue
         items={run.items}
         task="Launch the new pricing page"

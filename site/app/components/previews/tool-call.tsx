@@ -3,7 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { Button, Group, Stack } from "@mantine/core";
 import { IconFileText, IconRefresh, IconSearch, IconWorld } from "@tabler/icons-react";
-import { ToolCallCard, ToolCallGroup, type ToolCallStatus } from "@sinups/ai-kit";
+import {
+  ToolCallCard,
+  ToolCallGroup,
+  UserMessage,
+  type ChatMessage,
+  type ToolCallStatus,
+} from "@sinups/ai-kit";
 import { previewHighlighter } from "../landing/preview-highlighter";
 
 const SEARCH_ARGS = { query: "CRM pricing 2026", limit: 5, region: "eu" };
@@ -110,6 +116,56 @@ function LiveCards() {
   );
 }
 
+const CRM_QUESTION: ChatMessage = {
+  id: "crm-question",
+  role: "user",
+  parts: [{ type: "text", text: "Compare CRM pricing for our 10-person team and check open deals." }],
+};
+
+function TurnPreview() {
+  const search = useScriptedCall("success", 1500);
+  const fetchPage = useScriptedCall("error", 1200);
+  return (
+    <Stack gap="md" className="w-full max-w-[460px] px-4 py-6 max-sm:px-3">
+      <UserMessage message={CRM_QUESTION} />
+      <ToolCallGroup defaultOpen>
+        <ToolCallCard
+          highlighter={previewHighlighter}
+          name="search_web"
+          icon={<IconSearch size={14} />}
+          summary={
+            search.call.status === "running"
+              ? "Searching the web for “CRM pricing 10 seats”"
+              : "Searched the web for “CRM pricing 10 seats”"
+          }
+          status={search.call.status}
+          startedAt={search.call.startedAt}
+          duration={search.call.duration}
+          args={{ query: "CRM pricing 10 seats", limit: 5 }}
+          result={search.call.status === "success" ? SEARCH_RESULT : undefined}
+        />
+        <ToolCallCard
+          highlighter={previewHighlighter}
+          name="fetch_page"
+          icon={<IconFileText size={14} />}
+          summary="Reading hubspot.com/pricing"
+          status={fetchPage.call.status}
+          startedAt={fetchPage.call.startedAt}
+          duration={fetchPage.call.duration}
+          args={{ url: "https://www.hubspot.com/pricing/sales", timeout_ms: 8000 }}
+          result={
+            fetchPage.call.status === "success"
+              ? "Starter $20 · Professional $100 · Enterprise $150 per seat and month"
+              : undefined
+          }
+          error="Request timed out after 8s – hubspot.com didn't respond."
+          onRetry={fetchPage.retry}
+        />
+      </ToolCallGroup>
+    </Stack>
+  );
+}
+
 function StatesPreview() {
   const [startedAt] = useState(() => Date.now() - 4200);
   return (
@@ -211,6 +267,8 @@ function GroupCalls() {
 export function renderToolCallPreview(previewId: string): React.ReactNode | undefined {
   switch (previewId) {
     case "ToolCallCard":
+    case "ToolCallCard/turn":
+      return <TurnPreview />;
     case "ToolCallCard/live":
       return <LivePreview />;
     case "ToolCallCard/states":

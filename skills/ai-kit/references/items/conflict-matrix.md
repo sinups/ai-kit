@@ -72,6 +72,20 @@ Use ConflictMatrix when several coding agents work on their own branches of one 
 
 ### Examples
 
+#### A run as it happens
+
+```tsx
+// agents and files grow from the agents' events; Run again only restarts this demo
+<ConflictMatrix
+  agents={agents}
+  files={files.filter((file) => file.edits.length > 0)}
+  resolutions={resolutions}
+  onResolve={(_path, _agentId, next) => setResolutions(next)}
+  onMerge={merge}
+  merging={merging}
+/>
+```
+
 #### Settle both conflicts and merge
 
 ```tsx

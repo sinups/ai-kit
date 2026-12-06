@@ -1,6 +1,6 @@
 import React from 'react';
 import { Code, VisuallyHidden } from '@mantine/core';
-import { IconCheck, IconMinus, IconX } from '@tabler/icons-react';
+import { IconCheck, IconClock, IconMinus, IconX } from '@tabler/icons-react';
 import { useAnimationTime } from '../hooks/use-animation-clock';
 import { Spinner } from '../Spinner/Spinner';
 import { cx } from '../utils/cx';
@@ -36,6 +36,8 @@ export interface PlanStepsLabels {
   runDone: (time: string) => string;
   /** Footer after a step failed, `Failed · 3 of 5` by default */
   runFailed: (position: number, total: number) => string;
+  /** Read before `plan.estimate` in the header, `Estimated time` by default */
+  estimate: string;
 }
 
 export const DEFAULT_PLAN_STEPS_LABELS: PlanStepsLabels = {
@@ -49,7 +51,26 @@ export const DEFAULT_PLAN_STEPS_LABELS: PlanStepsLabels = {
   runRunning: (position, total) => `Running · ${position} of ${total}`,
   runDone: (time) => (time ? `Done in ${time}` : 'Done'),
   runFailed: (position, total) => `Failed · ${position} of ${total}`,
+  estimate: 'Estimated time',
 };
+
+export function PlanEstimate({
+  value,
+  label,
+  className,
+}: {
+  value: string;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <span className={cx(classes.estimate, className)}>
+      <IconClock size={14} className={classes.estimateIcon} aria-hidden />
+      <VisuallyHidden>{`${label}: `}</VisuallyHidden>
+      {value}
+    </span>
+  );
+}
 
 const STATUS_LABEL: Record<PlanStepStatus, keyof PlanStepsLabels> = {
   pending: 'stepPending',

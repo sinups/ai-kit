@@ -116,6 +116,23 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
     description:
       'Alignment of the group header inside a lane of the board layout, `center` centres it',
   },
+  'task-list-lane-mark': {
+    component: 'TaskList',
+    kind: 'other',
+    description:
+      "Text drawn before the header of a lane of the board layout, a CSS string such as `'\\2726'` for a four-pointed star; `none` draws nothing",
+  },
+  'task-list-lane-mark-color': {
+    component: 'TaskList',
+    kind: 'color',
+    description: 'Color of the mark before the header of a lane of the board layout',
+  },
+  'task-list-lane-edge-margin': {
+    component: 'TaskList',
+    kind: 'other',
+    description:
+      'Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark`',
+  },
   'task-list-title-font-weight': {
     component: 'TaskList',
     kind: 'number',

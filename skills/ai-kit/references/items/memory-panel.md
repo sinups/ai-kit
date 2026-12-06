@@ -11,6 +11,7 @@ Let the user read and edit the instruction files the agent loads as memory.
 - A screen for the agent's memory files by scope – user, project, local and agent – with a Markdown preview
 - Letting people edit memory in place – pass `onSave`
 - Opening a file from a "Saved to memory" notice – control `selectedId`
+- A memory card of remembered facts, as in a chat assistant, where people add, correct, pause and forget sentences – pass `facts`
 
 ### When not to use
 
@@ -61,7 +62,7 @@ export function Example({
 
 ### Notes
 
-Let the user read and edit the instruction files the agent loads as memory. Files are grouped by scope in a fixed order: User, Project, Local and Agent (agent files show the agent name). The list is searchable by path, agent name and content. Selecting a file opens MemoryFileDetail with the rendered Markdown. From `breakpoint` (720px of panel width by default) the list and the file sit side by side, with a placeholder when nothing is selected; below it the file replaces the list and a back button returns. The panel fills its container, so give it a height. Edit appears only with `onSave`; a rejected save keeps the editor open with the message, and leaving a file with unsaved edits asks for confirmation. `onOpenLocation` and `onCreate` add Open location and New file actions. States: `loading` shows skeleton rows, `error` shows an alert with Retry (`onRetry`), an empty `files` list shows an empty state. `selectedId` can be controlled, for example to open the file named in a Saved to memory notice. Helpers: `sortMemoryFiles`, `matchesMemoryQuery`, `getMemoryFileName`, `formatMemoryUpdatedAt`.
+Let the user read and edit the instruction files the agent loads as memory. Files are grouped by scope in a fixed order: User, Project, Local and Agent (agent files show the agent name). The list is searchable by path, agent name and content. Selecting a file opens MemoryFileDetail with the rendered Markdown. From `breakpoint` (720px of panel width by default) the list and the file sit side by side, with a placeholder when nothing is selected; below it the file replaces the list and a back button returns. The panel fills its container, so give it a height. Edit appears only with `onSave`; a rejected save keeps the editor open with the message, and leaving a file with unsaved edits asks for confirmation. `onOpenLocation` and `onCreate` add Open location and New file actions. States: `loading` shows skeleton rows, `error` shows an alert with Retry (`onRetry`), an empty `files` list shows an empty state. `selectedId` can be controlled, for example to open the file named in a Saved to memory notice. Helpers: `sortMemoryFiles`, `matchesMemoryQuery`, `getMemoryFileName`, `formatMemoryUpdatedAt`. Facts mode: pass `facts` (an array of `MemoryFact`: `id`, `text`, optional `source`, `createdAt`, `category`, `paused`) instead of `files` and the panel lists remembered sentences, one per row, with "source · date" under each (`From chat · Sep 28`; the year shows only for other years). Facts are grouped under their `category` and, with two or more categories, filtered by tabs with counts (All, Preferences, Work…); a fact without a category goes under `labels.facts.otherCategory` when others have one. A paused fact fades and shows a Paused badge. Every callback adds one capability and returns an optional promise: `onAddFact(text)` shows a New memory row that opens an inline editor; `onEditFact(fact, text)` makes rows open the same editor with the sentence; `onForgetFact(fact)` adds Forget to the row menu; `onRestoreFact(fact)` adds a "Forgot … Undo" strip after a forget; `onPauseFact(fact, paused)` adds Pause and Resume. The host owns `facts`: add, change, remove or restore the fact when the promise resolves. A rejection keeps the editor open and shows the message. `loading`, `error` with `onRetry` and an empty `facts` work as in files mode. Labels of this mode are in `labels.facts` (defaults in `DEFAULT_MEMORY_PANEL_FACTS_LABELS`). Helpers: `formatMemoryFactMeta`, `formatMemoryFactDate`, `getMemoryFactCategories`, `matchesMemoryFactQuery`.
 
 ### Examples
 
@@ -101,6 +102,71 @@ Let the user read and edit the instruction files the agent loads as memory. File
   />
   <MemoryPanel files={[]} onCreate={createFile} style={{ height: 300 }} />
 </>
+```
+
+#### Facts: remembered sentences to add, edit, pause and forget
+
+```tsx
+import { useState } from 'react';
+import { Badge, Divider, Group, Paper, Stack, Switch, Text } from '@mantine/core';
+import { MemoryPanel, type MemoryFact } from '@sinups/ai-kit';
+
+export function MemoryFacts({
+  initialFacts,
+  remember,
+  update,
+  forget,
+  restore,
+}: {
+  initialFacts: MemoryFact[];
+  remember: (text: string) => Promise<MemoryFact>;
+  update: (fact: MemoryFact, text: string) => Promise<void>;
+  forget: (fact: MemoryFact) => Promise<void>;
+  restore: (fact: MemoryFact) => Promise<void>;
+}) {
+  const [facts, setFacts] = useState(initialFacts);
+  const [enabled, setEnabled] = useState(true);
+  return (
+    <Paper variant="card" w={400} maw="100%">
+      <Group justify="space-between" wrap="nowrap" p="md" pb="xs">
+        <Group gap={8}>
+          <Text component="h2" fw={500}>Memory</Text>
+          <Badge variant="light" color="gray" size="sm" circle>{facts.length}</Badge>
+        </Group>
+        <Switch
+          label="Use memory"
+          labelPosition="left"
+          checked={enabled}
+          onChange={(event) => setEnabled(event.currentTarget.checked)}
+        />
+      </Group>
+      <Divider />
+      <MemoryPanel
+        facts={facts}
+        style={{ height: 420 }}
+        onAddFact={async (text) => {
+          const fact = await remember(text);
+          setFacts((items) => [...items, fact]);
+        }}
+        onEditFact={async (fact, text) => {
+          await update(fact, text);
+          setFacts((items) => items.map((item) => (item.id === fact.id ? { ...item, text } : item)));
+        }}
+        onForgetFact={async (fact) => {
+          await forget(fact);
+          setFacts((items) => items.filter((item) => item.id !== fact.id));
+        }}
+        onRestoreFact={async (fact) => {
+          await restore(fact);
+          setFacts((items) => [...items, fact]);
+        }}
+        onPauseFact={(fact, paused) =>
+          setFacts((items) => items.map((item) => (item.id === fact.id ? { ...item, paused } : item)))
+        }
+      />
+    </Paper>
+  );
+}
 ```
 
 #### Memory card: a switch, scope tabs and a count
@@ -174,7 +240,13 @@ export function MemoryCard({
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| files (required) | `MemoryFile[]` |  | Memory files of all scopes |
+| files | `MemoryFile[]` | `NO_FILES` | Memory files of all scopes, `[]` by default; ignored when `facts` is set |
+| facts | `MemoryFact[]` |  | Switches the panel to facts mode: remembered sentences with source and date, grouped and filtered by `category` |
+| onAddFact | `(text: string) => void \| Promise<void>` |  | Facts mode: shows a New memory row; called with the trimmed text, a rejection keeps the editor open with the message |
+| onEditFact | `(fact: MemoryFact, text: string) => void \| Promise<void>` |  | Facts mode: makes rows open an inline editor and adds Edit to the row menu |
+| onForgetFact | `(fact: MemoryFact) => void \| Promise<void>` |  | Facts mode: adds Forget to the row menu; remove the fact from `facts` when it resolves |
+| onRestoreFact | `(fact: MemoryFact) => void \| Promise<void>` |  | Facts mode: shows a "Forgot … Undo" strip after Forget; put the fact back into `facts` |
+| onPauseFact | `(fact: MemoryFact, paused: boolean) => void \| Promise<void>` |  | Facts mode: adds Pause and Resume to the row menu; set `paused` on the fact |
 | loading | `boolean` |  | Shows skeleton rows in the list |
 | error | `React.ReactNode` |  | Error message shown instead of the list |
 | onRetry | `() => void` |  | Called by the retry button of the error alert |
@@ -193,10 +265,11 @@ export function MemoryCard({
 
 ### Keyboard
 
-- Up / Down: Moves between files
-- Home / End: Jumps to the first or last file
-- Enter / Space: Opens the focused file
-- Esc: Closes the discard-changes confirmation
+- Up / Down: Moves between files or facts
+- Home / End: Jumps to the first or last row
+- Enter / Space: Opens the focused file; in facts mode with `onEditFact`, opens the fact in the editor
+- Ctrl / Enter: In the facts editor: saves (also ⌘ Enter)
+- Esc: Closes the facts editor without saving, or the discard-changes confirmation
 
 ### Accessibility
 
@@ -204,10 +277,12 @@ export function MemoryCard({
 - Each row's actions button names the file, such as "File actions: ~/.agent/AGENTS.md"
 - Leaving the editor with unsaved changes asks for confirmation in a dialog
 - Edit moves focus into the editor; Save and Cancel return it to Edit
+- In facts mode the category tabs are a radio group named by `labels.facts.filter` (`Category`), each tab reads its name and count; the facts are a `listbox` labelled by `labels.facts.list` (`Memories`); each row menu is named by the fact, such as "Memory actions: Likes short answers"; the editor is a `Textarea` named `Memory` that takes focus when it opens, and closing it returns focus to New memory
+- A paused fact shows a Paused badge in words, not only a faded row; the "Forgot … Undo" strip is a polite live region
 
 ### Motion
 
-- No motion of its own; the confirmation and menus use Mantine transitions, which switch instantly with `prefers-reduced-motion`
+- No motion of its own; the confirmation, menus and the category tabs use Mantine and kit transitions, which switch instantly with `prefers-reduced-motion`
 
 ### Responsive behavior
 
@@ -215,10 +290,16 @@ export function MemoryCard({
 - Give the panel a height through `style` or its container – both panes scroll inside it
 - In the Modern look New file is a quiet text button and the detail pane uses the Modern `MemoryFileDetail` header
 - In a card about 440 px wide the panel stays in one pane: the list, then the file with a Back button
+- In facts mode the panel is one column at any width: the list scrolls inside the given height, and New memory, the editor and the Undo strip stay pinned under it; a sentence wraps up to three lines, and the category tabs stay on one line and scroll sideways when they do not fit
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
+- `facts` switches the panel to facts mode and `files` is then ignored. `MemoryFact` is `id`, `text`, optional `source` (the words before the date, such as `From chat` or `You added`), `createdAt` (ISO), `category` and `paused`
+- Facts mode does not change `facts` itself: update your array when `onAddFact`, `onEditFact`, `onForgetFact`, `onRestoreFact` or `onPauseFact` resolves. A new fact from `onAddFact` needs its own `id` from your store
+- Undo appears only with `onRestoreFact`; it puts back the last forgotten fact and the strip disappears on the next add, edit or forget
+- Pass `now` so the year is hidden for dates of the current year in tests and screenshots
+- In a memory card like affectUI, put a header with a count `Badge` and a "Use memory" `Switch` above the panel inside `Paper variant="card"` about 400 px wide and give the panel a height
 - `files` is an array of `MemoryFile` (`id`, `scope`, `path`, `content`, optional `updatedAt`, `agentName`); one file holds many remembered facts as Markdown
 - Edit appears only with `onSave`; a rejected promise keeps the editor open with the message
 - New file and Open location appear only with `onCreate` and `onOpenLocation`

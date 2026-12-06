@@ -663,6 +663,14 @@ export type {
   McpServerDetailProps,
   McpServerDetailTab,
 } from './mcp/McpServerDetail';
+export {
+  DEFAULT_MCP_URL_PREFIX,
+  getChangedMcpSettings,
+  normalizeMcpSettings,
+  stripMcpUrlPrefix,
+  validateMcpSettings,
+} from './mcp/mcp-settings';
+export type { McpServerSettingError } from './mcp/mcp-settings';
 export { DEFAULT_MCP_SERVER_LIST_LABELS, McpServerList } from './mcp/McpServerList';
 export type { McpServerListLabels, McpServerListProps } from './mcp/McpServerList';
 export {
@@ -720,7 +728,17 @@ export type {
   McpServerCapabilities,
   McpServerDraft,
   McpServerScope,
+  McpServerSecretSettingField,
+  McpServerSelectSettingField,
+  McpServerSettingField,
+  McpServerSettings,
+  McpServerSettingsSection,
+  McpServerSettingValue,
+  McpServerSettingValues,
   McpServerStatus,
+  McpServerSwitchSettingField,
+  McpServerTextSettingField,
+  McpServerUrlSettingField,
   McpToolAnnotations,
   McpToolDefinition,
   McpTransport,
@@ -741,6 +759,7 @@ export {
 export type {
   PermissionModeSelectorLabels,
   PermissionModeSelectorProps,
+  PermissionModeSelectorVariant,
 } from './permissions/PermissionModeSelector';
 export { PermissionRuleInput } from './permissions/PermissionRuleInput';
 export type { PermissionRuleInputProps } from './permissions/PermissionRuleInput';
@@ -1886,17 +1905,29 @@ export { resolveImportNames, validateImportNames, groupConfigWarnings } from './
 export type { McpImportNameLabels, McpConfigWarningGroup } from './mcp/mcp-import';
 export { DEFAULT_MEMORY_FILE_DETAIL_LABELS, MemoryFileDetail } from './memory/MemoryFileDetail';
 export type { MemoryFileDetailLabels, MemoryFileDetailProps } from './memory/MemoryFileDetail';
-export { DEFAULT_MEMORY_PANEL_LABELS, MemoryPanel } from './memory/MemoryPanel';
-export type { MemoryPanelLabels, MemoryPanelProps } from './memory/MemoryPanel';
+export {
+  DEFAULT_MEMORY_PANEL_FACTS_LABELS,
+  DEFAULT_MEMORY_PANEL_LABELS,
+  MemoryPanel,
+} from './memory/MemoryPanel';
+export type {
+  MemoryPanelFactsLabels,
+  MemoryPanelLabels,
+  MemoryPanelProps,
+} from './memory/MemoryPanel';
 export {
   MEMORY_SCOPE_LABELS,
   MEMORY_SCOPE_ORDER,
+  formatMemoryFactDate,
+  formatMemoryFactMeta,
   formatMemoryUpdatedAt,
+  getMemoryFactCategories,
   getMemoryFileName,
+  matchesMemoryFactQuery,
   matchesMemoryQuery,
   sortMemoryFiles,
 } from './memory/memory-files';
-export type { MemoryFile, MemoryScope } from './memory/types';
+export type { MemoryFact, MemoryFile, MemoryScope } from './memory/types';
 export { SettingsModal } from './primitives/SettingsLayout/SettingsModal';
 export type { SettingsModalProps } from './primitives/SettingsLayout/SettingsModal';
 export {

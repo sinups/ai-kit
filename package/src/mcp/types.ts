@@ -149,3 +149,82 @@ export interface McpConfigWarning {
   message: string;
   serverName?: string;
 }
+
+/** Value of one settings field: text for `secret`, `text`, `url` and `select`, a boolean for `switch` */
+export type McpServerSettingValue = string | boolean;
+
+/** Settings values keyed by field `id` */
+export type McpServerSettingValues = Record<string, McpServerSettingValue>;
+
+interface McpServerSettingFieldBase {
+  /** Key of the value in `McpServerSettingValues` */
+  id: string;
+  /** Field label */
+  label: string;
+  /** Help text under the field */
+  description?: string;
+  /** Saving is blocked while the field is empty; ignored by `switch` */
+  required?: boolean;
+  /** Shows the field read-only */
+  disabled?: boolean;
+}
+
+export interface McpServerSecretSettingField extends McpServerSettingFieldBase {
+  /** Masked input with a show and hide button, for API keys and tokens; the value is saved as typed */
+  type: 'secret';
+  placeholder?: string;
+}
+
+export interface McpServerTextSettingField extends McpServerSettingFieldBase {
+  /** One-line text input; the value is saved trimmed */
+  type: 'text';
+  placeholder?: string;
+}
+
+export interface McpServerUrlSettingField extends McpServerSettingFieldBase {
+  /** Address input with a fixed scheme in front and a check mark once the address is valid; the value is saved without the scheme */
+  type: 'url';
+  placeholder?: string;
+  /** Scheme shown in front of the input, `https://` by default */
+  prefix?: string;
+}
+
+export interface McpServerSelectSettingField extends McpServerSettingFieldBase {
+  /** Dropdown of fixed options, for example a time zone or a region */
+  type: 'select';
+  options: { value: string; label: string }[];
+  placeholder?: string;
+  /** Lets the person type to filter options, for long lists */
+  searchable?: boolean;
+}
+
+export interface McpServerSwitchSettingField extends McpServerSettingFieldBase {
+  /** On and off option with its label on the left and the switch on the right */
+  type: 'switch';
+}
+
+export type McpServerSettingField =
+  | McpServerSecretSettingField
+  | McpServerTextSettingField
+  | McpServerUrlSettingField
+  | McpServerSelectSettingField
+  | McpServerSwitchSettingField;
+
+export interface McpServerSettingsSection {
+  /** Stable section id */
+  id: string;
+  /** Section heading; leave it out for a section of one field, whose label then reads as the heading */
+  title?: string;
+  /** Help text under the heading */
+  description?: string;
+  fields: McpServerSettingField[];
+}
+
+export interface McpServerSettings {
+  /** Sections of the form, separated by dividers, in order */
+  sections: McpServerSettingsSection[];
+  /** Saved values keyed by field id; the form edits a draft over them and resets after a save */
+  values: McpServerSettingValues;
+  /** Saves the whole normalized form; a rejection keeps the draft and shows the message */
+  onSave: (values: McpServerSettingValues) => void | Promise<void>;
+}

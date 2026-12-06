@@ -1,6 +1,17 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
 export const FAM_MCP_COMPONENT_TOKENS = {
+  'mcp-server-detail-settings-divider-inset': {
+    component: 'McpServerDetail',
+    kind: 'length',
+    description:
+      'Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card',
+  },
+  'mcp-server-detail-settings-section-padding-block': {
+    component: 'McpServerDetail',
+    kind: 'length',
+    description: 'Space above and below the fields of each section of the `settings` form',
+  },
   'mcp-server-detail-tile-display': {
     component: 'McpServerDetail',
     kind: 'other',

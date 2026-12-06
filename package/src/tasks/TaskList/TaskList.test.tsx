@@ -24,6 +24,26 @@ describe('tasks/TaskList', () => {
     expect(firstQueued).toHaveFocus();
   });
 
+  it('draws renderIcon in place of the kind icon and keeps the kind icon when it returns undefined', () => {
+    const tasks = createTaskFixtures(NOW);
+    const { container } = render(
+      <TaskList
+        tasks={tasks}
+        renderIcon={(task) =>
+          task.id === tasks[0].id ? <svg data-testid={`mark-${task.id}`} /> : undefined
+        }
+      />
+    );
+    const marks = screen.getAllByTestId(`mark-${tasks[0].id}`);
+    expect(marks).toHaveLength(2);
+    expect(marks.some((mark) => mark.closest('[data-part="kind"]'))).toBe(true);
+    const kindSlots = container.querySelectorAll('[data-part="kind"]');
+    expect(kindSlots.length).toBeGreaterThan(1);
+    expect(
+      Array.from(kindSlots).filter((slot) => slot.querySelector('[data-testid]') === null)
+    ).toHaveLength(kindSlots.length - 1);
+  });
+
   it('lays out as a list by default', () => {
     const { container } = render(<TaskList tasks={createTaskFixtures(NOW)} />);
     expect(container.querySelector('[data-layout="list"]')).not.toBeNull();

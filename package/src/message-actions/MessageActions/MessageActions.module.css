@@ -64,6 +64,40 @@
   }
 }
 
+.solidCopy {
+  display: inline-grid;
+  place-items: center;
+
+  & > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms var(--ae-ease),
+      transform 300ms var(--ae-ease),
+      filter 300ms var(--ae-ease);
+  }
+}
+
+.solidCheck {
+  color: var(--ae-copy-state-copied-color, currentColor);
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(rem(2px));
+}
+
+.solidCopy[data-copied] {
+  & .solidCopyIcon {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: blur(rem(2px));
+  }
+
+  & .solidCheck {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
 .versions {
   display: grid;
   grid-template-columns: 0fr;
@@ -450,7 +484,8 @@
   .fold[data-open],
   .other,
   .other[data-open],
-  .panel .row .reason {
+  .panel .row .reason,
+  .solidCopy > * {
     transition: none;
   }
 

@@ -56,11 +56,13 @@ import {
   McpToolAnnotationBadges,
   type McpToolAnnotationLabels,
 } from './McpToolAnnotationBadges';
+import { McpServerSettingsForm } from './McpServerSettingsForm';
 import { MCP_TRANSPORT_LABELS, McpTransportIcon } from './McpTransportIcon';
 import type {
   McpServer,
   McpServerAction,
   McpServerScope,
+  McpServerSettings,
   McpServerStatus,
   McpToolDefinition,
   McpTransport,
@@ -121,6 +123,22 @@ export type McpServerDetailLabels = {
   hideValue: string;
   /** Prefix of prompt arguments */
   promptArguments: string;
+  /** Save button of the `settings` form */
+  settingsSave: string;
+  /** Button that drops unsaved edits of the `settings` form */
+  settingsDiscard: string;
+  /** Announced after the `settings` form was saved */
+  settingsSaved: string;
+  /** Error under an empty required settings field */
+  settingsRequired: string;
+  /** Error under a `url` settings field that is not a valid address */
+  settingsInvalidUrl: string;
+  /** Shown when `settings.onSave` rejects without a message */
+  settingsSaveFailed: string;
+  /** Accessible label prefix of the button that shows a `secret` field, `Show` by default */
+  showSecret: string;
+  /** Accessible label prefix of the button that hides a `secret` field, `Hide` by default */
+  hideSecret: string;
   status: Record<McpServerStatus, string>;
   scopes: Record<McpServerScope, string>;
   transports: Record<McpTransport, string>;
@@ -169,6 +187,14 @@ export const DEFAULT_MCP_SERVER_DETAIL_LABELS: McpServerDetailLabels = {
   showValue: 'Show value',
   hideValue: 'Hide value',
   promptArguments: 'Arguments',
+  settingsSave: 'Save',
+  settingsDiscard: 'Discard changes',
+  settingsSaved: 'Saved',
+  settingsRequired: 'Required',
+  settingsInvalidUrl: 'Enter an address such as example.com',
+  settingsSaveFailed: 'Could not save the settings',
+  showSecret: 'Show',
+  hideSecret: 'Hide',
   status: MCP_STATUS_LABELS,
   scopes: MCP_SCOPE_LABELS,
   transports: MCP_TRANSPORT_LABELS,
@@ -202,6 +228,8 @@ export interface McpServerDetailProps {
   onEdit?: (server: McpServer) => void;
   /** Renders the "Remove" button in the configuration tab, the removal is confirmed in a dialog */
   onRemove?: McpServerAction;
+  /** Shows a settings form (sections of secret, text, url, select and switch fields with Save) in place of the tabs */
+  settings?: McpServerSettings;
   /** Button, tab and field overrides */
   labels?: Partial<McpServerDetailLabels>;
   /** Class name added to the root element */
@@ -351,6 +379,7 @@ function McpServerDetailView({
   enabledSwitch = false,
   onEdit,
   onRemove,
+  settings,
   labels: labelsOverride,
   className,
   style,
@@ -572,228 +601,244 @@ function McpServerDetailView({
         </Alert>
       )}
 
-      <Tabs
-        value={activeTab}
-        onChange={setTab}
-        keepMounted={false}
-        classNames={{ list: classes.tabsList, tab: classes.tab }}
-      >
-        <Tabs.List>
-          <Tabs.Tab
-            value="tools"
-            leftSection={isCompact ? undefined : <IconTool size={14} />}
-            rightSection={count(server.tools ? tools.length : getMcpToolCount(server))}
-          >
-            {labels.tools}
-          </Tabs.Tab>
-          <Tabs.Tab
-            value="resources"
-            leftSection={isCompact ? undefined : <IconFileText size={14} />}
-            rightSection={count(server.resources?.length)}
-          >
-            {labels.resources}
-          </Tabs.Tab>
-          <Tabs.Tab
-            value="prompts"
-            leftSection={isCompact ? undefined : <IconMessage size={14} />}
-            rightSection={count(server.prompts?.length)}
-          >
-            {labels.prompts}
-          </Tabs.Tab>
-          <Tabs.Tab value="configuration">{labels.configuration}</Tabs.Tab>
-        </Tabs.List>
+      {settings ? (
+        <McpServerSettingsForm
+          settings={settings}
+          labels={{
+            save: labels.settingsSave,
+            discard: labels.settingsDiscard,
+            saved: labels.settingsSaved,
+            required: labels.settingsRequired,
+            invalidUrl: labels.settingsInvalidUrl,
+            saveFailed: labels.settingsSaveFailed,
+            showSecret: labels.showSecret,
+            hideSecret: labels.hideSecret,
+          }}
+        />
+      ) : (
+        <Tabs
+          value={activeTab}
+          onChange={setTab}
+          keepMounted={false}
+          classNames={{ list: classes.tabsList, tab: classes.tab }}
+        >
+          <Tabs.List>
+            <Tabs.Tab
+              value="tools"
+              leftSection={isCompact ? undefined : <IconTool size={14} />}
+              rightSection={count(server.tools ? tools.length : getMcpToolCount(server))}
+            >
+              {labels.tools}
+            </Tabs.Tab>
+            <Tabs.Tab
+              value="resources"
+              leftSection={isCompact ? undefined : <IconFileText size={14} />}
+              rightSection={count(server.resources?.length)}
+            >
+              {labels.resources}
+            </Tabs.Tab>
+            <Tabs.Tab
+              value="prompts"
+              leftSection={isCompact ? undefined : <IconMessage size={14} />}
+              rightSection={count(server.prompts?.length)}
+            >
+              {labels.prompts}
+            </Tabs.Tab>
+            <Tabs.Tab value="configuration">{labels.configuration}</Tabs.Tab>
+          </Tabs.List>
 
-        <Tabs.Panel value="tools" pt="md">
-          {loading || toolsPending ? (
-            <ListSkeleton />
-          ) : tools.length === 0 ? (
-            notLoaded(labels.noTools)
-          ) : (
-            <EntityList<McpToolDefinition>
-              items={tools}
-              getId={(tool) => tool.name}
-              onSelect={onSelectTool}
-              ariaLabel={labels.tools}
-              search={
-                tools.length > 5
-                  ? {
-                      value: toolQuery,
-                      onChange: setToolQuery,
-                      placeholder: labels.searchTools,
-                      filter: matchesMcpToolQuery,
+          <Tabs.Panel value="tools" pt="md">
+            {loading || toolsPending ? (
+              <ListSkeleton />
+            ) : tools.length === 0 ? (
+              notLoaded(labels.noTools)
+            ) : (
+              <EntityList<McpToolDefinition>
+                items={tools}
+                getId={(tool) => tool.name}
+                onSelect={onSelectTool}
+                ariaLabel={labels.tools}
+                search={
+                  tools.length > 5
+                    ? {
+                        value: toolQuery,
+                        onChange: setToolQuery,
+                        placeholder: labels.searchTools,
+                        filter: matchesMcpToolQuery,
+                      }
+                    : undefined
+                }
+                renderItem={(tool) => (
+                  <ToolRow
+                    tool={tool}
+                    labels={labels}
+                    expandable={expandableTools}
+                    expanded={openSchemas.has(tool.name)}
+                    onToggle={() => toggleSchema(tool.name)}
+                  />
+                )}
+              />
+            )}
+          </Tabs.Panel>
+
+          <Tabs.Panel value="resources" pt="md">
+            {loading ? (
+              <ListSkeleton />
+            ) : resources.length === 0 ? (
+              notLoaded(labels.noResources)
+            ) : (
+              <Stack gap={4}>
+                {resources.map((resource) => (
+                  <EntityListItem
+                    key={resource.uri}
+                    title={resource.name}
+                    description={resource.description ?? resource.uri}
+                    icon={<IconFileText size={16} className={classes.rowIcon} />}
+                    meta={resource.mimeType}
+                  />
+                ))}
+              </Stack>
+            )}
+          </Tabs.Panel>
+
+          <Tabs.Panel value="prompts" pt="md">
+            {loading ? (
+              <ListSkeleton />
+            ) : prompts.length === 0 ? (
+              notLoaded(labels.noPrompts)
+            ) : (
+              <Stack gap={4}>
+                {prompts.map((prompt) => (
+                  <EntityListItem
+                    key={prompt.name}
+                    title={prompt.name}
+                    icon={<IconMessage size={16} className={classes.rowIcon} />}
+                    descriptionLines={3}
+                    description={
+                      <>
+                        {prompt.description}
+                        {prompt.arguments && prompt.arguments.length > 0 && (
+                          <>
+                            {prompt.description && <br />}
+                            {labels.promptArguments}: {formatMcpPromptArguments(prompt.arguments)}
+                          </>
+                        )}
+                      </>
                     }
-                  : undefined
-              }
-              renderItem={(tool) => (
-                <ToolRow
-                  tool={tool}
-                  labels={labels}
-                  expandable={expandableTools}
-                  expanded={openSchemas.has(tool.name)}
-                  onToggle={() => toggleSchema(tool.name)}
-                />
-              )}
-            />
-          )}
-        </Tabs.Panel>
+                  />
+                ))}
+              </Stack>
+            )}
+          </Tabs.Panel>
 
-        <Tabs.Panel value="resources" pt="md">
-          {loading ? (
-            <ListSkeleton />
-          ) : resources.length === 0 ? (
-            notLoaded(labels.noResources)
-          ) : (
-            <Stack gap={4}>
-              {resources.map((resource) => (
-                <EntityListItem
-                  key={resource.uri}
-                  title={resource.name}
-                  description={resource.description ?? resource.uri}
-                  icon={<IconFileText size={16} className={classes.rowIcon} />}
-                  meta={resource.mimeType}
-                />
-              ))}
-            </Stack>
-          )}
-        </Tabs.Panel>
-
-        <Tabs.Panel value="prompts" pt="md">
-          {loading ? (
-            <ListSkeleton />
-          ) : prompts.length === 0 ? (
-            notLoaded(labels.noPrompts)
-          ) : (
-            <Stack gap={4}>
-              {prompts.map((prompt) => (
-                <EntityListItem
-                  key={prompt.name}
-                  title={prompt.name}
-                  icon={<IconMessage size={16} className={classes.rowIcon} />}
-                  descriptionLines={3}
-                  description={
-                    <>
-                      {prompt.description}
-                      {prompt.arguments && prompt.arguments.length > 0 && (
-                        <>
-                          {prompt.description && <br />}
-                          {labels.promptArguments}: {formatMcpPromptArguments(prompt.arguments)}
-                        </>
-                      )}
-                    </>
-                  }
-                />
-              ))}
-            </Stack>
-          )}
-        </Tabs.Panel>
-
-        <Tabs.Panel value="configuration" pt="md">
-          <Stack gap="md">
-            <DataList size="sm" withDivider orientation={isCompact ? 'vertical' : 'horizontal'}>
-              <DataList.Item>
-                <DataList.ItemLabel>{labels.transport}</DataList.ItemLabel>
-                <DataList.ItemValue>{labels.transports[server.transport]}</DataList.ItemValue>
-              </DataList.Item>
-              {server.scope && (
+          <Tabs.Panel value="configuration" pt="md">
+            <Stack gap="md">
+              <DataList size="sm" withDivider orientation={isCompact ? 'vertical' : 'horizontal'}>
                 <DataList.Item>
-                  <DataList.ItemLabel>{labels.scope}</DataList.ItemLabel>
-                  <DataList.ItemValue>{labels.scopes[server.scope]}</DataList.ItemValue>
+                  <DataList.ItemLabel>{labels.transport}</DataList.ItemLabel>
+                  <DataList.ItemValue>{labels.transports[server.transport]}</DataList.ItemValue>
                 </DataList.Item>
-              )}
-              {server.transport === 'stdio' ? (
-                <>
+                {server.scope && (
                   <DataList.Item>
-                    <DataList.ItemLabel>{labels.command}</DataList.ItemLabel>
-                    <DataList.ItemValue>
-                      <Code className={classes.breakAll}>{server.command}</Code>
-                    </DataList.ItemValue>
+                    <DataList.ItemLabel>{labels.scope}</DataList.ItemLabel>
+                    <DataList.ItemValue>{labels.scopes[server.scope]}</DataList.ItemValue>
                   </DataList.Item>
-                  {server.args && server.args.length > 0 && (
+                )}
+                {server.transport === 'stdio' ? (
+                  <>
                     <DataList.Item>
-                      <DataList.ItemLabel>{labels.arguments}</DataList.ItemLabel>
+                      <DataList.ItemLabel>{labels.command}</DataList.ItemLabel>
                       <DataList.ItemValue>
-                        <Group gap={4} wrap="wrap">
-                          {server.args.map((arg, index) => (
-                            <Code key={`${index}-${arg}`} className={classes.breakAll}>
-                              {arg}
-                            </Code>
-                          ))}
-                        </Group>
+                        <Code className={classes.breakAll}>{server.command}</Code>
                       </DataList.ItemValue>
                     </DataList.Item>
+                    {server.args && server.args.length > 0 && (
+                      <DataList.Item>
+                        <DataList.ItemLabel>{labels.arguments}</DataList.ItemLabel>
+                        <DataList.ItemValue>
+                          <Group gap={4} wrap="wrap">
+                            {server.args.map((arg, index) => (
+                              <Code key={`${index}-${arg}`} className={classes.breakAll}>
+                                {arg}
+                              </Code>
+                            ))}
+                          </Group>
+                        </DataList.ItemValue>
+                      </DataList.Item>
+                    )}
+                  </>
+                ) : (
+                  <DataList.Item>
+                    <DataList.ItemLabel>{labels.url}</DataList.ItemLabel>
+                    <DataList.ItemValue>
+                      <Code className={classes.breakAll}>{server.url}</Code>
+                    </DataList.ItemValue>
+                  </DataList.Item>
+                )}
+                {pairs && pairs.length > 0 && (
+                  <DataList.Item>
+                    <DataList.ItemLabel>
+                      {server.transport === 'stdio' ? labels.environment : labels.headers}
+                    </DataList.ItemLabel>
+                    <DataList.ItemValue>
+                      <PairsValue pairs={pairs} labels={labels} />
+                    </DataList.ItemValue>
+                  </DataList.Item>
+                )}
+                {capabilities.length > 0 && (
+                  <DataList.Item>
+                    <DataList.ItemLabel>{labels.capabilities}</DataList.ItemLabel>
+                    <DataList.ItemValue>
+                      <Group gap={4} wrap="wrap">
+                        {capabilities.map((name) => (
+                          <Badge key={name} size="xs" variant="light" color="gray">
+                            {name}
+                          </Badge>
+                        ))}
+                      </Group>
+                    </DataList.ItemValue>
+                  </DataList.Item>
+                )}
+                {server.instructions && (
+                  <DataList.Item>
+                    <DataList.ItemLabel>{labels.instructions}</DataList.ItemLabel>
+                    <DataList.ItemValue>
+                      <Text size="sm" className={classes.preWrap}>
+                        {server.instructions}
+                      </Text>
+                    </DataList.ItemValue>
+                  </DataList.Item>
+                )}
+              </DataList>
+              {(onEdit || onRemove) && (
+                <Group gap="xs">
+                  {onEdit && (
+                    <Button
+                      size="xs"
+                      variant="default"
+                      leftSection={<IconEdit size={14} />}
+                      onClick={() => onEdit(server)}
+                    >
+                      {labels.edit}
+                    </Button>
                   )}
-                </>
-              ) : (
-                <DataList.Item>
-                  <DataList.ItemLabel>{labels.url}</DataList.ItemLabel>
-                  <DataList.ItemValue>
-                    <Code className={classes.breakAll}>{server.url}</Code>
-                  </DataList.ItemValue>
-                </DataList.Item>
+                  {onRemove && (
+                    <Button
+                      size="xs"
+                      variant="subtle"
+                      color="red"
+                      leftSection={<IconTrash size={14} />}
+                      onClick={() => setConfirmRemove(true)}
+                    >
+                      {labels.remove}
+                    </Button>
+                  )}
+                </Group>
               )}
-              {pairs && pairs.length > 0 && (
-                <DataList.Item>
-                  <DataList.ItemLabel>
-                    {server.transport === 'stdio' ? labels.environment : labels.headers}
-                  </DataList.ItemLabel>
-                  <DataList.ItemValue>
-                    <PairsValue pairs={pairs} labels={labels} />
-                  </DataList.ItemValue>
-                </DataList.Item>
-              )}
-              {capabilities.length > 0 && (
-                <DataList.Item>
-                  <DataList.ItemLabel>{labels.capabilities}</DataList.ItemLabel>
-                  <DataList.ItemValue>
-                    <Group gap={4} wrap="wrap">
-                      {capabilities.map((name) => (
-                        <Badge key={name} size="xs" variant="light" color="gray">
-                          {name}
-                        </Badge>
-                      ))}
-                    </Group>
-                  </DataList.ItemValue>
-                </DataList.Item>
-              )}
-              {server.instructions && (
-                <DataList.Item>
-                  <DataList.ItemLabel>{labels.instructions}</DataList.ItemLabel>
-                  <DataList.ItemValue>
-                    <Text size="sm" className={classes.preWrap}>
-                      {server.instructions}
-                    </Text>
-                  </DataList.ItemValue>
-                </DataList.Item>
-              )}
-            </DataList>
-            {(onEdit || onRemove) && (
-              <Group gap="xs">
-                {onEdit && (
-                  <Button
-                    size="xs"
-                    variant="default"
-                    leftSection={<IconEdit size={14} />}
-                    onClick={() => onEdit(server)}
-                  >
-                    {labels.edit}
-                  </Button>
-                )}
-                {onRemove && (
-                  <Button
-                    size="xs"
-                    variant="subtle"
-                    color="red"
-                    leftSection={<IconTrash size={14} />}
-                    onClick={() => setConfirmRemove(true)}
-                  >
-                    {labels.remove}
-                  </Button>
-                )}
-              </Group>
-            )}
-          </Stack>
-        </Tabs.Panel>
-      </Tabs>
+            </Stack>
+          </Tabs.Panel>
+        </Tabs>
+      )}
       {onRemove && (
         <ConfirmDialog
           opened={confirmRemove}
@@ -809,7 +854,7 @@ function McpServerDetailView({
   );
 }
 
-/** One MCP server: status and actions, its tools, resources and prompts, and its configuration */
+/** One MCP server: status and actions, then its tools, resources, prompts and configuration, or a settings form with `settings` */
 export const McpServerDetail = memo(function McpServerDetail(props: McpServerDetailProps) {
   return <McpServerDetailView key={props.server.id} {...props} />;
 });

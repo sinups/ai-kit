@@ -45,6 +45,18 @@
 
 .root[data-layout='board'] .list [role='group'] > :first-child {
   justify-content: var(--ae-task-list-lane-label-justify, flex-start);
+
+  &::before {
+    content: var(--ae-task-list-lane-mark, none);
+    margin-inline-end: var(--ae-task-list-lane-edge-margin, 0);
+    color: var(--ae-task-list-lane-mark-color, var(--ae-accent));
+    font-size: var(--ae-font-size-xs);
+    line-height: 1;
+  }
+
+  & > [data-part='group-count'] {
+    margin-inline-start: var(--ae-task-list-lane-edge-margin, 0);
+  }
 }
 
 .list .task.task {
@@ -407,9 +419,12 @@
   --ae-task-list-group-padding: rem(4px);
   --ae-task-list-group-label-padding: rem(10px) rem(8px) rem(6px);
   --ae-task-list-group-count-display: inline-grid;
-  --ae-task-list-group-count-bg: alpha(var(--ae-accent), 0.12);
-  --ae-task-list-group-count-color: var(--ae-accent-text);
+  --ae-task-list-group-count-bg: alpha(var(--ae-fg), 0.06);
+  --ae-task-list-group-count-color: var(--ae-fg-muted);
   --ae-task-list-lane-label-justify: center;
+  --ae-task-list-lane-mark: '\2726';
+  --ae-task-list-lane-mark-color: alpha(var(--ae-accent), 0.6);
+  --ae-task-list-lane-edge-margin: auto;
   --ae-task-list-title-font-weight: 500;
   --ae-task-list-tile-display: none;
   --ae-task-list-kind-display: inline-flex;

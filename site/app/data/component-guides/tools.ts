@@ -395,6 +395,7 @@ export const TOOLS_GUIDES: Record<string, ComponentGuide> = {
       "When you control `open`, handle `onOpenChange`: the card asks through it to open on failure",
       "Pass the same `highlighter` you give `CodeBlock` to color arguments and results; the card has no highlighting of its own",
       "Size the `icon` however you like – the card draws it at its own size",
+      "In a chat answer show the question first (`UserMessage`), then one `ToolCallGroup` for the calls of the turn with `defaultOpen`, then the answer; the group header sums them up (`Used 2 tools · 1 failed · 2.7s`), so do not add a summary line or a Run again button of your own",
     ],
   },
 

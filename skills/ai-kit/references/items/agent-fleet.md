@@ -213,14 +213,14 @@ const [openId, setOpenId] = useState<string | null>(null);
 - The open tree is a region and a tree named "Sub-agents of …"; every sub-agent is a treeitem with its name, status and activity
 - The counts in the header – agents, sub-agents and how many need you – are a polite live region; the task pill announces when tasks fail or all finish; the total cost is read with its name and not on every change
 - Status is never color alone: every card spells it out in a badge, and the phrase in its footer says what the ring shows
-- Cards that step back while another is open fade only their tile, the sign of their status and their ring; the status word, the name and every number keep a contrast of 4.5:1, and the card comes back to full strength under the pointer or focus
+- Default: cards that step back while another is open keep full strength. Modern: they fade as a whole to half, as in affectUI, so their text drops below 4.5:1 until the pointer or keyboard focus brings the card back; the open branch and the card in focus always read at full contrast. Set `--ae-agent-fleet-dim-card-opacity: 1` on the fleet when every card must keep full contrast
 - Focus shows a 2px ring in `--ae-focus`; in forced colors every card gets a border and the open one an outline
 
 ### Motion
 
 - The open tree rises in (260ms, 4px on `--ae-ease`) while its connector draws itself out of the card (420ms) and the dot on the card edge fades in
 - Beside the column the tree stands centered on its card as far as the column reaches; when it grows or another agent opens it glides to its new place (380ms)
-- In Modern the cards that are not open fade their tile, status sign and ring to half (320ms); hover or focus brings one forward again
+- In Modern the cards that are not open fade as a whole to half (320ms on `--ae-ease`), so the open branch stands out; hover or focus brings one forward again; a queued or cancelled lead keeps a half-faded tile, sign and ring
 - Nothing on a lead card loops: a running or pending lead shows a still dot in both looks instead of a loader, and the only endless movement in the fleet is the spinner of a running node in the open tree
 - Hover changes only the shadow or the fill (150ms); nothing moves or changes size
 - Reduced motion turns it off: the tree, the connector and the glide switch at once, only the color fades stay

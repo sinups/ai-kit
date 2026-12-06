@@ -36,4 +36,41 @@ describe('message-actions/MessageActionButton', () => {
     expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Share' })).toBeDisabled();
   });
+
+  it('keeps the outline icon alone without solidIcon and pairs it with the solid one when given', () => {
+    render(
+      <>
+        <MessageActionButton label="Pin" icon={<svg data-testid="pin-line" />} />
+        <MessageActionButton
+          label="Copy"
+          icon={<svg data-testid="copy-line" />}
+          solidIcon={<svg data-testid="copy-solid" />}
+        />
+      </>
+    );
+    const pin = screen.getByRole('button', { name: 'Pin' });
+    expect(pin.querySelectorAll('svg')).toHaveLength(1);
+    const line = screen.getByTestId('copy-line').parentElement!;
+    const solid = screen.getByTestId('copy-solid').parentElement!;
+    expect(line).not.toBe(solid);
+    expect(line.parentElement).toBe(solid.parentElement);
+    expect(screen.getByRole('button', { name: 'Copy' })).toContainElement(solid);
+  });
+
+  it('gives every built-in action a solid twin for the Modern look', () => {
+    render(
+      <MessageActions
+        messageRole="assistant"
+        text="Answer"
+        visibility="always"
+        onRetry={jest.fn()}
+        onFeedback={jest.fn()}
+        onBranch={jest.fn()}
+      />
+    );
+    for (const name of ['Copy', 'Retry', 'Good response', 'Bad response', 'Branch from here']) {
+      const button = screen.getByRole('button', { name });
+      expect(button.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
+    }
+  });
 });

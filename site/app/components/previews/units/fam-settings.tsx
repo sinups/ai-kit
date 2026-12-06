@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   Badge,
   Box,
@@ -304,6 +304,110 @@ function MemoryPanelCard() {
   );
 }
 
+type Fact = NonNullable<ComponentProps<typeof MemoryPanel>['facts']>[number];
+
+const FACTS: Fact[] = [
+  {
+    id: 'short-answers',
+    text: 'Likes short answers first, details only when asked',
+    source: 'You added',
+    createdAt: '2026-09-02T12:00:00Z',
+    category: 'Preferences',
+    paused: true,
+  },
+  {
+    id: 'inter',
+    text: 'Designs with Inter and a 4px spacing grid',
+    source: 'From Figma',
+    createdAt: '2026-09-07T12:00:00Z',
+    category: 'Preferences',
+  },
+  {
+    id: 'role',
+    text: 'Product designer and front-end developer at a small studio',
+    source: 'From chat',
+    createdAt: '2026-08-28T12:00:00Z',
+    category: 'Work',
+  },
+  {
+    id: 'stack',
+    text: 'Ships with React, Vite and Tailwind; deploys on Vercel',
+    source: 'From chat',
+    createdAt: '2026-09-03T12:00:00Z',
+    category: 'Work',
+  },
+  {
+    id: 'typescript',
+    text: 'Prefers TypeScript examples over plain JavaScript',
+    source: 'From chat',
+    createdAt: '2026-09-10T12:00:00Z',
+    category: 'Work',
+  },
+  {
+    id: 'lumen',
+    text: 'Lumen is a booking site for yoga studios, launching in spring',
+    source: 'From chat',
+    createdAt: '2026-09-12T12:00:00Z',
+    category: 'Projects',
+  },
+];
+
+function MemoryFactsCard() {
+  const [facts, setFacts] = useState(FACTS);
+  const [enabled, setEnabled] = useState(true);
+  const replace = (id: string, patch: Partial<Fact>) =>
+    setFacts((items) => items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  return (
+    <Paper variant="card" w={400} maw="100%" mx="auto" className="overflow-hidden">
+      <Group justify="space-between" wrap="nowrap" gap="sm" px="md" pt="md" pb="xs">
+        <Group gap={8} wrap="nowrap">
+          <Text component="h2" size="md" fw={500}>
+            Memory
+          </Text>
+          <Badge variant="light" color="gray" size="sm" circle>
+            {facts.length}
+          </Badge>
+        </Group>
+        <Switch
+          label="Use memory"
+          labelPosition="left"
+          checked={enabled}
+          onChange={(event) => setEnabled(event.currentTarget.checked)}
+        />
+      </Group>
+      <Box h={500}>
+        <MemoryPanel
+          files={[]}
+          facts={facts}
+          now={NOW}
+          style={{ height: '100%' }}
+          onAddFact={async (text) => {
+            await wait(400);
+            setFacts((items) => [
+              ...items,
+              { id: `fact-${items.length + 1}-${text.length}`, text, source: 'You added', createdAt: new Date(NOW).toISOString() },
+            ]);
+          }}
+          onEditFact={async (fact, text) => {
+            await wait(400);
+            replace(fact.id, { text });
+          }}
+          onForgetFact={(fact) => setFacts((items) => items.filter((item) => item.id !== fact.id))}
+          onRestoreFact={(fact) =>
+            setFacts((items) => {
+              const at = FACTS.findIndex((item) => item.id === fact.id);
+              const next = items.filter((item) => item.id !== fact.id);
+              next.splice(at < 0 ? next.length : Math.min(at, next.length), 0, fact);
+              return next;
+            })
+          }
+          onPauseFact={(fact, paused) => replace(fact.id, { paused })}
+        />
+      </Box>
+    </Paper>
+  );
+}
+
 export function renderFamSettingsPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case 'MemoryPanel':
@@ -311,6 +415,8 @@ export function renderFamSettingsPreview(previewId: string): ReactNode | undefin
       return <MemoryPanelCard />;
     case 'MemoryPanel/states':
       return <MemoryPanelStates />;
+    case 'MemoryPanel/facts':
+      return <MemoryFactsCard />;
     case 'CommandsHelp/states':
       return (
         <NarrowFrame>

@@ -32,7 +32,7 @@ const RELEASE_STEPS: PlanStep[] = [
   { id: "post", title: "Post the draft to #releases for review", tool: "slack.post" },
 ];
 
-const RELEASE_PLAN = { id: "release-notes", title: "Prepare the v2.4 release notes", steps: RELEASE_STEPS };
+const RELEASE_PLAN = { id: "release-notes", title: "Prepare the v2.4 release notes", estimate: "~2 min", steps: RELEASE_STEPS };
 
 const STEP_MS = [1300, 1100, 1700, 900, 1200];
 const REST_MS = 2600;

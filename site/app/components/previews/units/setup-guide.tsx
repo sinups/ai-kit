@@ -61,10 +61,12 @@ function GuidePreview({
   initialDone,
   defaultMinimized = false,
   defaultOpened,
+  withResult = true,
 }: {
   initialDone: string[];
   defaultMinimized?: boolean;
   defaultOpened?: string[];
+  withResult?: boolean;
 }) {
   const [done, setDone] = useState<string[]>(initialDone);
   const [closed, setClosed] = useState(false);
@@ -88,9 +90,11 @@ function GuidePreview({
           />
         </GuideFrame>
       )}
-      <div className={`w-full max-w-[420px] ${MODERN_WIDTH}`}>
-        <ResultBlock value={{ done, edits }} />
-      </div>
+      {withResult && (
+        <div className={`w-full max-w-[420px] ${MODERN_WIDTH}`}>
+          <ResultBlock value={{ done, edits }} />
+        </div>
+      )}
     </Stack>
   );
 }
@@ -133,6 +137,7 @@ function HostEventsPreview() {
 export function renderSetupGuidePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "SetupGuide":
+      return <GuidePreview initialDone={["mcp"]} withResult={false} />;
     case "SetupGuide/basic":
       return <GuidePreview initialDone={["mcp"]} />;
     case "SetupGuide/minimized":

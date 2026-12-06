@@ -48,6 +48,25 @@
   color: var(--ae-fg);
 }
 
+.glyph {
+  display: inline-grid;
+  place-items: center;
+
+  & > * {
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.line {
+  display: var(--ae-message-action-button-line-display, inline-flex);
+}
+
+.solid {
+  display: var(--ae-message-action-button-solid-display, none);
+}
+
 .arrow {
   display: var(--ae-message-action-button-tooltip-arrow-display, block);
 }
@@ -60,6 +79,8 @@
   --ae-message-action-button-pressed-bg: var(--ae-row-selected-bg);
   --ae-message-action-button-pressed-ring: inset 0 0 0 0.5px var(--ae-chip-edge);
   --ae-message-action-button-tooltip-arrow-display: none;
+  --ae-message-action-button-line-display: none;
+  --ae-message-action-button-solid-display: inline-flex;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -127,6 +127,50 @@
   padding-block-end: var(--ae-space-sm);
 }
 
+.settings {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settingsDivider {
+  margin-inline: var(--ae-mcp-server-detail-settings-divider-inset, 0);
+}
+
+.settingsSection {
+  padding-block: var(--ae-mcp-server-detail-settings-section-padding-block, var(--ae-space-md));
+}
+
+.settingsFooter {
+  padding-block-start: var(--ae-space-md);
+}
+
+.settingsStatus {
+  margin-inline-end: auto;
+}
+
+.settingDescription {
+  margin-block-start: var(--ae-space-xs);
+}
+
+.urlPrefixSection {
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.urlPrefix {
+  color: var(--ae-fg-muted);
+}
+
+.urlValid {
+  color: var(--ae-success);
+}
+
+.switchBody {
+  justify-content: space-between;
+  gap: var(--ae-space-md);
+}
+
 :global(.ae-look-modern) {
   --ae-mcp-server-detail-tile-display: inline-flex;
   --ae-mcp-server-detail-transport-glyph-display: none;

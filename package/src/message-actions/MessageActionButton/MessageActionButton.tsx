@@ -10,6 +10,8 @@ export interface MessageActionButtonProps {
   label: string;
   /** Icon of the button, 16px like the built-in actions */
   icon: React.ReactNode;
+  /** Solid icon drawn instead of `icon` where the look uses solid glyphs (Modern), 14px like the built-in actions; without it `icon` is drawn in every look */
+  solidIcon?: React.ReactNode;
   /** Called on click */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** Pressed state of a toggle such as a rating, reported as `aria-pressed` */
@@ -38,6 +40,7 @@ export interface MessageActionButtonProps {
 export function MessageActionButton({
   label,
   icon,
+  solidIcon,
   onClick,
   active,
   expanded,
@@ -76,7 +79,14 @@ export function MessageActionButton({
         className={cx(classes.root, className)}
         style={style}
       >
-        {icon}
+        {solidIcon === undefined || solidIcon === null ? (
+          icon
+        ) : (
+          <span className={classes.glyph}>
+            <span className={classes.line}>{icon}</span>
+            <span className={classes.solid}>{solidIcon}</span>
+          </span>
+        )}
       </ActionIcon>
     </Tooltip>
   );

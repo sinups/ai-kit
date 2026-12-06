@@ -263,4 +263,11 @@ describe('message-actions/PlanApproval step view', () => {
     expect(screen.getByText('Plan · 0 steps')).toBeInTheDocument();
     expect(screen.getByText('No plan details provided.')).toBeInTheDocument();
   });
+
+  it('shows the time estimate of the plan in the header', () => {
+    const { rerender } = render(<PlanApproval plan={plan} onApprove={() => {}} />);
+    expect(screen.queryByText(/Estimated time/)).not.toBeInTheDocument();
+    rerender(<PlanApproval plan={{ ...plan, estimate: '~2 min' }} onApprove={() => {}} />);
+    expect(screen.getByText('~2 min').textContent).toBe('Estimated time: ~2 min');
+  });
 });

@@ -9,6 +9,7 @@ import {
   UserMessage,
   type ChatMessage,
   type FeedbackReason,
+  type MessageFeedbackValue,
 } from "@sinups/ai-kit";
 import { ResultBlock, noop, wait } from "@/app/components/previews/frames";
 
@@ -290,6 +291,7 @@ const CARD_REASONS: FeedbackReason[] = [
 function AnswerCard() {
   const [log, push] = useLog();
   const [speaking, setSpeaking] = useState(false);
+  const [rating, setRating] = useState<MessageFeedbackValue | null>("down");
   return (
     <Stack gap="sm" className="mx-auto w-[400px] max-w-full">
       <Paper withBorder radius="lg" p="sm" data-message-actions-host>
@@ -305,7 +307,7 @@ function AnswerCard() {
             Sonnet 5.5
           </Text>
         </Group>
-        <Text size="sm" mt={4}>
+        <Text size="sm" mt={4} c="var(--ae-fg-muted)">
           {CARD_ANSWER}
         </Text>
         <Divider my="xs" mx="calc(var(--mantine-spacing-sm) * -1)" />
@@ -314,18 +316,19 @@ function AnswerCard() {
           text={CARD_ANSWER}
           visibility="always"
           onRetry={() => wait(1200)}
+          feedback={rating}
           onFeedback={async (value, details) => {
             await wait(500);
+            setRating(value);
             push(`feedback ${value}${details ? ` ${JSON.stringify(details)}` : ""}`);
           }}
           feedbackReasons={CARD_REASONS}
-          defaultFeedbackOpen
-          defaultFeedbackReason="too-long"
           actions={
             <MessageActionButton
               label={speaking ? "Stop reading" : "Read aloud"}
               active={speaking}
               icon={<IconVolume size={16} stroke={1.5} />}
+              solidIcon={<IconVolume size={14} stroke={2.25} />}
               onClick={() => setSpeaking((current) => !current)}
             />
           }

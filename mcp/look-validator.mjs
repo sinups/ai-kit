@@ -1801,6 +1801,21 @@ var TASKS_LIST_COMPONENT_TOKENS = {
     kind: "other",
     description: "Alignment of the group header inside a lane of the board layout, `center` centres it"
   },
+  "task-list-lane-mark": {
+    component: "TaskList",
+    kind: "other",
+    description: "Text drawn before the header of a lane of the board layout, a CSS string such as `'\\2726'` for a four-pointed star; `none` draws nothing"
+  },
+  "task-list-lane-mark-color": {
+    component: "TaskList",
+    kind: "color",
+    description: "Color of the mark before the header of a lane of the board layout"
+  },
+  "task-list-lane-edge-margin": {
+    component: "TaskList",
+    kind: "other",
+    description: "Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark`"
+  },
   "task-list-title-font-weight": {
     component: "TaskList",
     kind: "number",
@@ -4241,6 +4256,16 @@ var INPUT_BAR_COMPONENT_TOKENS = {
     kind: "length",
     description: "Padding around the text of the composer"
   },
+  "input-text-font-size": {
+    component: "InputBar",
+    kind: "length",
+    description: "Font size of the text and the placeholder of the composer"
+  },
+  "input-collapsed-line-height": {
+    component: "InputBar",
+    kind: "length",
+    description: "Line height of the text of a collapsed one-line composer, used to centre it on the send button"
+  },
   "input-text-line-height": {
     component: "InputBar",
     kind: "length",
@@ -4728,6 +4753,26 @@ var PLAN_COMPONENT_TOKENS = {
     component: "PlanTool",
     kind: "length",
     description: "Font size of the run status in the footer of the step view"
+  },
+  "plan-tool-estimate-gap": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Space between the clock and the time estimate on the right of a plan header, in PlanTool and PlanApproval"
+  },
+  "plan-tool-estimate-font-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Font size of the time estimate on the right of a plan header, in PlanTool and PlanApproval"
+  },
+  "plan-tool-estimate-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the time estimate and its clock on the right of a plan header, in PlanTool and PlanApproval"
+  },
+  "plan-tool-estimate-icon-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Size of the clock before the time estimate of a plan"
   }
 };
 
@@ -8648,10 +8693,20 @@ var NEW_FLEET_COMPONENT_TOKENS = {
     kind: "color",
     description: "Name and cost color of lead agents that are not open while one is"
   },
+  "agent-fleet-dim-card-opacity": {
+    component: "AgentFleet",
+    kind: "number",
+    description: "Opacity of the whole card of a lead agent that is not open while another one is; hover and keyboard focus bring it back to full strength. `1` in Default, `0.5` in Modern"
+  },
   "agent-fleet-dim-opacity": {
     component: "AgentFleet",
     kind: "number",
-    description: "Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength"
+    description: "Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength. Modern dims the whole card with `agent-fleet-dim-card-opacity` instead and keeps this at `1`"
+  },
+  "agent-fleet-inactive-opacity": {
+    component: "AgentFleet",
+    kind: "number",
+    description: "Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset"
   },
   "agent-fleet-foot-font-size": {
     component: "AgentFleet",
@@ -12153,6 +12208,26 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Line height of the memory file name"
   },
+  "memory-panel-fact-font-weight": {
+    component: "MemoryPanel",
+    kind: "number",
+    description: "Font weight of the remembered sentence in facts mode"
+  },
+  "memory-panel-fact-paused-opacity": {
+    component: "MemoryPanel",
+    kind: "number",
+    description: "Opacity of the sentence of a paused fact in facts mode"
+  },
+  "memory-panel-fact-add-height": {
+    component: "MemoryPanel",
+    kind: "length",
+    description: "Minimum height of the New memory row at the bottom of facts mode"
+  },
+  "memory-panel-fact-add-color": {
+    component: "MemoryPanel",
+    kind: "color",
+    description: "Text color of the New memory row at the bottom of facts mode"
+  },
   "memory-panel-create-bg": {
     component: "MemoryPanel",
     kind: "color",
@@ -12795,6 +12870,41 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: "length",
     description: "Line height of the description of the selected permission mode"
   },
+  "permission-mode-pill-gap": {
+    component: "PermissionModeSelector",
+    kind: "length",
+    description: 'Gap between the pills of `variant="pills"`'
+  },
+  "permission-mode-pill-bg": {
+    component: "PermissionModeSelector",
+    kind: "color",
+    description: 'Background of the pills of `variant="pills"` that are not selected'
+  },
+  "permission-mode-pill-shadow": {
+    component: "PermissionModeSelector",
+    kind: "shadow",
+    description: 'Shadow or hairline edge of the pills of `variant="pills"` that are not selected'
+  },
+  "permission-mode-pill-hover-bg": {
+    component: "PermissionModeSelector",
+    kind: "color",
+    description: 'Background of a pill of `variant="pills"` under the mouse pointer'
+  },
+  "permission-mode-pill-selected-bg": {
+    component: "PermissionModeSelector",
+    kind: "color",
+    description: 'Background of the selected pill of `variant="pills"`'
+  },
+  "permission-mode-pill-selected-shadow": {
+    component: "PermissionModeSelector",
+    kind: "shadow",
+    description: 'Shadow and hairline edge of the selected pill of `variant="pills"`'
+  },
+  "permission-mode-pill-radius": {
+    component: "PermissionModeSelector",
+    kind: "length",
+    description: 'Corner radius of the pills of `variant="pills"`'
+  },
   "hooks-panel-title-font-size": {
     component: "HooksPanel",
     kind: "length",
@@ -13024,6 +13134,16 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.fam-mcp.ts
 var FAM_MCP_COMPONENT_TOKENS = {
+  "mcp-server-detail-settings-divider-inset": {
+    component: "McpServerDetail",
+    kind: "length",
+    description: "Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card"
+  },
+  "mcp-server-detail-settings-section-padding-block": {
+    component: "McpServerDetail",
+    kind: "length",
+    description: "Space above and below the fields of each section of the `settings` form"
+  },
   "mcp-server-detail-tile-display": {
     component: "McpServerDetail",
     kind: "other",
@@ -15575,6 +15695,16 @@ var MESSAGE_ACTIONS_COMPONENT_TOKENS = {
     component: "MessageActionButton",
     kind: "other",
     description: "Display of the arrow of the tooltip of a message action button, none hides it"
+  },
+  "message-action-button-line-display": {
+    component: "MessageActionButton",
+    kind: "other",
+    description: "Display of the outline icon of a toolbar button that also has a solid one, `none` hides it; `inline-flex` in Default"
+  },
+  "message-action-button-solid-display": {
+    component: "MessageActionButton",
+    kind: "other",
+    description: "Display of the solid icon of a toolbar button, `inline-flex` shows it in place of the outline icon; `none` in Default, `inline-flex` in Modern"
   },
   "message-actions-step-width": {
     component: "MessageActions",

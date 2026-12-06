@@ -58,6 +58,20 @@ export function ParallelBranches({ onMerge }: { onMerge: (kept: ConflictResoluti
       },
       {
         type: "example",
+        title: "A run as it happens",
+        previewId: "ConflictMatrix/live",
+        code: `// agents and files grow from the agents' events; Run again only restarts this demo
+<ConflictMatrix
+  agents={agents}
+  files={files.filter((file) => file.edits.length > 0)}
+  resolutions={resolutions}
+  onResolve={(_path, _agentId, next) => setResolutions(next)}
+  onMerge={merge}
+  merging={merging}
+/>`,
+      },
+      {
+        type: "example",
         title: "Settle both conflicts and merge",
         previewId: "ConflictMatrix/settle",
         code: `<ConflictMatrix agents={doneAgents} files={files} onMerge={merge} merging={merging} />`,
@@ -198,6 +212,7 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "conflict-matrix": "max(600px, min(780px, calc((1000px - 100vw) * 100)))",
+  "ConflictMatrix/live": "max(640px, min(820px, calc((1000px - 100vw) * 100)))",
   "ConflictMatrix/settle": "max(600px, min(750px, calc((1000px - 100vw) * 100)))",
   "ConflictMatrix/controlled": "max(600px, min(770px, calc((1000px - 100vw) * 100)))",
   "ConflictMatrix/states": "max(700px, min(750px, calc((1000px - 100vw) * 100)))",

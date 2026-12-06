@@ -97,11 +97,24 @@ function useTypedQuery(query: string | undefined) {
   return frameRef;
 }
 
+function footerSpace(frame: HTMLElement): number {
+  const hint = frame.querySelector<HTMLElement>("[data-palette-hints]");
+  const footer = hint?.parentElement;
+  const rule = footer?.previousElementSibling;
+  if (!footer) {
+    return 0;
+  }
+  return Math.ceil(
+    footer.getBoundingClientRect().height + (rule ? rule.getBoundingClientRect().height : 0),
+  );
+}
+
 function fitToRows(frame: HTMLElement, budget: number): number {
   const list = frame.querySelector<HTMLElement>('[role="listbox"]');
   if (!list) {
     return budget;
   }
+  budget -= footerSpace(frame);
   const top = list.getBoundingClientRect().top;
   const padding = parseFloat(getComputedStyle(list).paddingBottom) || 0;
   const bottoms = [...list.querySelectorAll('[role="option"]')].map(
@@ -140,7 +153,7 @@ function useRowAlignedHeight(
         ? Math.ceil(list.getBoundingClientRect().top - frame.getBoundingClientRect().top)
         : 0;
       const rows = fitToRows(frame, frameHeight - offset);
-      update({ list: budget, frame: list ? offset + rows : frameHeight });
+      update({ list: budget, frame: list ? offset + rows + footerSpace(frame) : frameHeight });
     };
     const resize = new ResizeObserver(fit);
     const follow = () => {
@@ -167,6 +180,29 @@ function useRowAlignedHeight(
   return fitted;
 }
 
+function PaletteHints() {
+  return (
+    <Group data-palette-hints justify="space-between" wrap="nowrap" gap="sm">
+      <Group gap={6} wrap="nowrap" miw={0}>
+        <ShortcutHint keys={["up", "down"]} keysLabel="Up and Down arrows" />
+        <Text span inherit truncate="end">
+          to move
+        </Text>
+        <ShortcutHint keys="enter" />
+        <Text span inherit truncate="end">
+          to run
+        </Text>
+      </Group>
+      <Group gap={6} wrap="nowrap" className="shrink-0">
+        <ShortcutHint keys="mod+K" />
+        <Text span inherit>
+          to open
+        </Text>
+      </Group>
+    </Group>
+  );
+}
+
 function InlinePalette({
   height,
   query,
@@ -175,6 +211,7 @@ function InlinePalette({
   fullScreen,
   maxHeight,
   narrow = false,
+  footer,
 }: {
   height: number;
   query?: string;
@@ -183,9 +220,11 @@ function InlinePalette({
   fullScreen?: boolean;
   maxHeight?: number;
   narrow?: boolean;
+  footer?: ReactNode;
 }) {
   const frameRef = useTypedQuery(query);
   const narrowViewport = useMediaQuery("(max-width: 36em)") ?? false;
+  const touch = useMediaQuery("(hover: none)") ?? false;
   const filled = fullScreen ?? narrowViewport;
   const fitted = useRowAlignedHeight(
     frameRef,
@@ -212,6 +251,7 @@ function InlinePalette({
           recentIds={recentIds}
           maxHeight={fitted.list}
           onSelect={(command) => setLast(command.label)}
+          footer={touch ? undefined : footer}
           modalProps={{
             ...inlineModal,
             fullScreen: filled,
@@ -264,7 +304,7 @@ function HotkeyPalette() {
 export function renderCommandPalettePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "CommandPalette":
-      return <InlinePalette height={450} recentIds={["theme", "new-chat"]} />;
+      return <InlinePalette height={490} recentIds={["theme", "new-chat"]} footer={<PaletteHints />} />;
     case "CommandPalette/basic":
       return <HotkeyPalette />;
     case "CommandPalette/recent":
@@ -275,6 +315,8 @@ export function renderCommandPalettePreview(previewId: string): ReactNode | unde
       return <InlinePalette height={160} query="deploy to staging" />;
     case "CommandPalette/long":
       return <InlinePalette height={410} commands={LONG_COMMANDS} maxHeight={320} />;
+    case "CommandPalette/footer":
+      return <InlinePalette height={490} recentIds={["mcp"]} footer={<PaletteHints />} />;
     case "CommandPalette/narrow":
       return <InlinePalette height={510} narrow fullScreen recentIds={["theme"]} />;
     default:

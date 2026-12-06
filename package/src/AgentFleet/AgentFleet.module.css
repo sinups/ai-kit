@@ -107,11 +107,16 @@
   transition:
     background-color 150ms var(--ae-ease),
     border-color 150ms var(--ae-ease),
-    box-shadow 150ms var(--ae-ease);
+    box-shadow 150ms var(--ae-ease),
+    opacity 320ms var(--ae-ease);
 
   &:focus-visible {
     outline: rem(2px) solid var(--ae-focus);
     outline-offset: rem(2px);
+  }
+
+  &[data-dimmed]:not(:focus-visible) {
+    opacity: var(--ae-agent-fleet-dim-card-opacity, 1);
   }
 
   &[data-open] {
@@ -125,6 +130,10 @@
   }
 
   &[data-inactive] {
+    --agent-fleet-quiet: var(
+      --ae-agent-fleet-inactive-opacity,
+      var(--ae-agent-fleet-dim-opacity, 1)
+    );
     --agent-fleet-name-color: var(--ae-fg-muted);
   }
 
@@ -149,6 +158,7 @@
     &[data-dimmed]:hover {
       --agent-fleet-quiet: 1;
       --agent-fleet-name-color: var(--ae-fg);
+      opacity: 1;
     }
   }
 }
@@ -395,8 +405,10 @@
   --ae-agent-fleet-card-hover-bg: var(--ae-tool-bg);
   --ae-agent-fleet-card-hover-shadow: var(--ae-field-shadow-hover);
   --ae-agent-fleet-ring-track: color-mix(in srgb, var(--ae-fg) 12%, transparent);
-  --ae-agent-fleet-dim-opacity: 0.5;
-  --ae-agent-fleet-dim-name-color: var(--ae-fg-muted);
+  --ae-agent-fleet-dim-opacity: 1;
+  --ae-agent-fleet-dim-name-color: var(--ae-fg);
+  --ae-agent-fleet-dim-card-opacity: 0.5;
+  --ae-agent-fleet-inactive-opacity: 0.5;
   --ae-agent-fleet-name-line-height: rem(16px);
   --ae-agent-fleet-model-font-size: var(--ae-font-size-xxs);
   --ae-agent-fleet-model-line-height: rem(14px);

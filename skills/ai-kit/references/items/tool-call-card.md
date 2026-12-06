@@ -64,6 +64,45 @@ One tool call on one line: the tool name in mono, a short summary and the status
 
 ### Examples
 
+#### A turn: the question, then its tool calls in a group
+
+```tsx
+import { IconFileText, IconSearch } from "@tabler/icons-react";
+import { ToolCallCard, ToolCallGroup, UserMessage, type ChatMessage } from "@sinups/ai-kit";
+
+const question: ChatMessage = {
+  id: "q1",
+  role: "user",
+  parts: [{ type: "text", text: "Compare CRM pricing for our 10-person team and check open deals." }],
+};
+
+<>
+  <UserMessage message={question} />
+  <ToolCallGroup defaultOpen>
+    <ToolCallCard
+      name="search_web"
+      icon={<IconSearch size={14} />}
+      summary="Searched the web for “CRM pricing 10 seats”"
+      status="success"
+      duration={1500}
+      args={{ query: "CRM pricing 10 seats", limit: 5 }}
+      result={hits}
+    />
+    <ToolCallCard
+      name="fetch_page"
+      icon={<IconFileText size={14} />}
+      summary="Reading hubspot.com/pricing"
+      status={fetchCall.status}
+      startedAt={fetchCall.startedAt}
+      duration={fetchCall.duration}
+      args={{ url: "https://www.hubspot.com/pricing/sales", timeout_ms: 8000 }}
+      error="Request timed out after 8s – hubspot.com didn't respond."
+      onRetry={() => retryToolCall(fetchCall.id)}
+    />
+  </ToolCallGroup>
+</>
+```
+
 #### Live
 
 ```tsx
@@ -166,3 +205,4 @@ One tool call on one line: the tool name in mono, a short summary and the status
 - When you control `open`, handle `onOpenChange`: the card asks through it to open on failure
 - Pass the same `highlighter` you give `CodeBlock` to color arguments and results; the card has no highlighting of its own
 - Size the `icon` however you like – the card draws it at its own size
+- In a chat answer show the question first (`UserMessage`), then one `ToolCallGroup` for the calls of the turn with `defaultOpen`, then the answer; the group header sums them up (`Used 2 tools · 1 failed · 2.7s`), so do not add a summary line or a Run again button of your own

@@ -8,125 +8,82 @@ export const docs: UnitDocs = [
         type: "code",
         title: "Code",
         content: `import type { ReactNode } from "react";
-import { Group, ThemeIcon, type MantineColor } from "@mantine/core";
+import { Group, ThemeIcon } from "@mantine/core";
 import {
+  IconAsterisk,
   IconBrandGithub,
   IconBrandNotion,
+  IconBrandOpenai,
   IconBrandSlack,
-  IconBrandVercel,
-  IconFolder,
-  IconGridDots,
+  IconSparkle,
 } from "@tabler/icons-react";
 import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
 
-// Subagents have no owner: their meters take the owner.color of the nearest parent
-const crew: BackgroundTask[] = [
-  {
-    id: "lead",
-    kind: "agent",
-    title: "Lead",
-    status: "running",
-    owner: { name: "Claude Opus", color: "blue" },
-    tokens: 44_000,
-    lastActivity: "Delegating",
-    children: [
-      {
-        id: "researcher",
-        kind: "agent",
-        title: "Researcher",
-        status: "running",
-        owner: { name: "Claude Sonnet", color: "violet" },
-        tokens: 32_000,
-        lastActivity: "Reading the bug report",
-        children: [{ id: "web-search", kind: "agent", title: "Web search", status: "queued", tokens: 1_000 }],
-      },
-      {
-        id: "coder",
-        kind: "agent",
-        title: "Coder",
-        status: "queued", // shown as Idle through labels; it spent tokens, so it is not dimmed
-        owner: { name: "Claude Sonnet", color: "cyan" },
-        tokens: 12_000,
-        lastActivity: "Waiting for work",
-        children: [
-          { id: "linter", kind: "agent", title: "Linter", status: "queued", tokens: 960 },
-          { id: "test-runner", kind: "agent", title: "Test runner", status: "queued", tokens: 3_000 },
-        ],
-      },
-      {
-        id: "reviewer",
-        kind: "agent",
-        title: "Reviewer",
-        status: "queued",
-        owner: { name: "Claude Opus", color: "teal" },
-        tokens: 6_000,
-        lastActivity: "Waiting for work",
-        children: [{ id: "docs-writer", kind: "agent", title: "Docs writer", status: "queued", tokens: 6_000 }],
-      },
-    ],
-  },
-];
+// owner.name holds the model; startedAt comes from the real start of each agent
+function agent(id: string, title: string, model: string, startedAt: number | undefined, lastActivity: string, extra: Partial<BackgroundTask> = {}): BackgroundTask {
+  return { id, kind: "agent", title, status: "running", owner: { name: model }, startedAt, lastActivity, ...extra };
+}
 
-const limits: Record<string, number> = {
-  lead: 200_000,
-  researcher: 200_000,
-  "web-search": 64_000,
-  coder: 200_000,
-  linter: 32_000,
-  "test-runner": 64_000,
-  reviewer: 200_000,
-  "docs-writer": 128_000,
+export function createCrew(now: number): BackgroundTask[] {
+  return [
+    agent("orchestrator", "Orchestrator", "Opus 5.5", now - 31_000, "Launch the new pricing page by Friday", {
+      children: [
+        agent("researcher", "Researcher", "Sonnet 5.5", now - 25_000, "Compare the pricing of five competitors", {
+          children: [
+            agent("scraper", "Scraper", "Gemini 3.8 Flash", now - 17_000, "Read the pricing pages of Linear, Notion and three more"),
+            agent("analyst", "Analyst", "Sonnet 5.5", now - 11_000, "Summarize 120 G2 reviews that mention price"),
+          ],
+        }),
+        agent("writer", "Writer", "Sonnet 5.5", now - 20_000, "Write the copy for the three plans"),
+        agent("coder", "Coder", "GPT-6 Sol", now - 15_000, "Build the page and wire up checkout", {
+          children: [agent("tester", "Tester", "GPT-6 Mini", undefined, "Write and run the checkout tests", { status: "queued" })],
+        }),
+      ],
+    }),
+  ];
+}
+
+const costs: Record<string, number> = { orchestrator: 0.66, researcher: 0.15, scraper: 0.02, analyst: 0.03, writer: 0.07, coder: 0.1, tester: 0.004 };
+const totalCost = Object.values(costs).reduce((sum, value) => sum + value, 0);
+const formatCost = (value: number) => (value < 0.01 ? "<$0.01" : \`$\${value.toFixed(2)}\`);
+
+const modelLogos: Record<string, ReactNode> = {
+  "Opus 5.5": <IconAsterisk size={14} stroke={2.25} color="var(--mantine-color-orange-6)" />,
+  "Sonnet 5.5": <IconAsterisk size={14} stroke={2.25} color="var(--mantine-color-orange-6)" />,
+  "Gemini 3.8 Flash": <IconSparkle size={14} fill="var(--mantine-color-blue-6)" color="var(--mantine-color-blue-6)" />,
+  "GPT-6 Sol": <IconBrandOpenai size={14} />,
+  "GPT-6 Mini": <IconBrandOpenai size={14} />,
 };
 
-const teams: Record<string, MantineColor> = {
-  lead: "blue",
-  researcher: "violet",
-  "web-search": "violet",
-  coder: "cyan",
-  linter: "cyan",
-  "test-runner": "cyan",
-  reviewer: "teal",
-  "docs-writer": "teal",
+const sources: Record<string, ReactNode[]> = {
+  orchestrator: [<IconBrandSlack key="slack" size={12} aria-hidden />, <IconBrandNotion key="notion" size={12} aria-hidden />, <IconBrandGithub key="github" size={12} aria-hidden />],
+  researcher: [<IconBrandNotion key="notion" size={12} aria-hidden />, <IconBrandSlack key="slack" size={12} aria-hidden />],
+  coder: [<IconBrandGithub key="github" size={12} aria-hidden />],
 };
 
-const toolIcons: Record<string, ReactNode> = {
-  github: <IconBrandGithub size={12} />,
-  notion: <IconBrandNotion size={12} />,
-  vercel: <IconBrandVercel size={12} />,
-  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
-};
-
-const tools: Record<string, string[]> = {
-  lead: ["slack", "github"],
-  researcher: ["slack", "notion"],
-  coder: ["github", "vercel"],
-  reviewer: ["github"],
-};
-
-export function CheckoutCrew() {
+export function Agents({ tasks, waitingIds }: { tasks: BackgroundTask[]; waitingIds: Set<string> }) {
   return (
     <AgentTree
       title={
         <Group gap={8} wrap="nowrap">
-          <IconFolder size={14} aria-hidden />
-          Fix the checkout crash
+          <IconSparkle size={14} fill="var(--ae-accent)" color="var(--ae-accent)" aria-hidden />
+          Agents
         </Group>
       }
-      tasks={crew}
-      labels={{ summaryTotal: "agents", pillRunning: "working", statusRunning: "Working", statusQueued: "Idle" }}
-      tokenLimit={(task) => limits[task.id]}
-      renderIcon={(task) => (
-        <ThemeIcon variant="light" color={teams[task.id]} size="sm" aria-hidden>
-          <IconGridDots size={14} />
-        </ThemeIcon>
-      )}
-      renderActivityIcons={(task) =>
-        tools[task.id]?.map((tool) => (
-          <span key={tool} aria-hidden>
-            {toolIcons[tool]}
-          </span>
-        ))
+      tasks={tasks}
+      labels={{ summaryTotal: "agents" }}
+      needsAttention={(task) => waitingIds.has(task.id)}
+      summaryMeta={formatCost(totalCost)}
+      metaPosition="start"
+      renderMeta={(task) => (costs[task.id] === undefined ? null : formatCost(costs[task.id]))}
+      renderIcon={(task) =>
+        task.owner && modelLogos[task.owner.name] ? (
+          <ThemeIcon variant="default" size="sm" radius="xl" aria-hidden>
+            {modelLogos[task.owner.name]}
+          </ThemeIcon>
+        ) : undefined
       }
+      renderActivityIcons={(task) => sources[task.id] ?? null}
     />
   );
 }`,
@@ -320,6 +277,7 @@ const formatCost = (value: number) => (value < 0.01 ? "<$0.01" : \`$\${value.toF
     title={<Group gap={8}><IconSparkle size={14} fill="var(--ae-accent)" aria-hidden />Agents</Group>}
     tasks={crew}
     labels={{ summaryTotal: "agents" }}
+    needsAttention={(task) => waitingIds.has(task.id)}
     summaryMeta={formatCost(totalCost)}
     metaPosition="start"
     renderMeta={(task) => formatCost(costById[task.id])}
@@ -512,6 +470,11 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentTree",
       description:
+        "Docs: the main example is now the crew of agents of affectUI – a sparkle and Agents in the header, the totals with one agent that needs you and the total cost, model logos, source icons and `$0.26 · 39s` on every node; the checkout crew with token meters moved to its own example. The component is unchanged",
+    },
+    {
+      name: "AgentTree",
+      description:
         "A count in the meta line that does not fit (for example `12.4k tokens` in a narrow Modern card) now ends with an ellipsis instead of being cut mid-word. Default shows no counts, so it is unchanged",
     },
     {
@@ -544,15 +507,12 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-tree": {
-    default: "656px",
-    modern: "clamp(540px, calc((680px - 100vw) * 100), 936px)",
-  },
+  "agent-tree": "clamp(720px, calc(1320px - 50vw), 980px)",
   "AgentTree/meters": {
     default: "656px",
     modern: "clamp(540px, calc((680px - 100vw) * 100), 936px)",
   },
-  "AgentTree/crew": "clamp(640px, calc(1240px - 50vw), 960px)",
+  "AgentTree/crew": "clamp(720px, calc(1320px - 50vw), 980px)",
   "AgentTree/basic": "580px",
   "AgentTree/statuses": "760px",
   "AgentTree/collapsed": "200px",

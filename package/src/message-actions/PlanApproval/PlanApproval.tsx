@@ -15,9 +15,10 @@ import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
 import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { Spinner } from '../../Spinner/Spinner';
 import type { Plan, PlanView } from '../../tools/PlanTool';
-import { readPlanSteps } from '../../tools/plan-steps';
+import { readPlanEstimate, readPlanSteps } from '../../tools/plan-steps';
 import {
   DEFAULT_PLAN_STEPS_LABELS,
+  PlanEstimate,
   PlanStepList,
   type PlanStepsLabels,
 } from '../../tools/PlanSteps';
@@ -163,6 +164,7 @@ export const PlanApproval = memo(function PlanApproval({
   const isPending = actionPending();
   const summary = plan.summary?.trim() ?? '';
   const steps = readPlanSteps(plan.steps);
+  const estimate = readPlanEstimate(plan.estimate);
   const isStepView = view === 'steps' || (view === 'auto' && steps.length > 0);
   const note = mode === 'idle' ? '' : notes[mode];
   const trimmedNote = note.trim();
@@ -437,6 +439,7 @@ export const PlanApproval = memo(function PlanApproval({
           >
             {isStepView ? labels.stepCount(steps.length) : getPlanFileName(plan)}
           </Text>
+          {estimate && <PlanEstimate value={estimate} label={labels.estimate} />}
         </Group>
         <Text component="h3" id={titleId} className={classes.title}>
           {plan.title}

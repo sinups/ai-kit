@@ -50,7 +50,7 @@ export function Example({ startChat, openMcp }: { startChat: () => void; openMcp
 
 ### Notes
 
-Give power users one place to run commands. The palette fuzzy-matches label, keywords and description, marks the matched characters of the label, groups commands, shows `recentIds` first while the query is empty, and renders shortcuts with `ShortcutHint`. `hotkey` together with `onOpen` registers the global shortcut. Each command runs its own `onSelect`, and the palette's `onSelect` sees every choice, for example to update the recent list. In the Modern look a row is one line 36px high: icon, name, description in grey right after it, keys on the right. `modalProps` reaches the Mantine `Modal`, for example to force `fullScreen` or render it without a portal. `footer` adds a line under the results, after a rule, for key hints such as `↑↓ to move · ↵ to run`; without it nothing is rendered. A command is a `PaletteCommand`: `id` (unique, used by `recentIds`), `label`, and optional `description`, `group`, `icon`, `shortcut` (a string such as `mod+shift+P` or an array of keys, drawn with `ShortcutHint`), `keywords`, `disabled` and `onSelect`. The palette only draws `shortcut`; bind the key yourself, for example with `useHotkeys`. `labels` (`CommandPaletteLabels`, defaults in `DEFAULT_COMMAND_PALETTE_LABELS`) holds `recent`, `search`, `results`, `empty`, `title` and `close`; the search `placeholder` is a prop of its own. `useFuzzySearch` and `fuzzyFilter` are available for custom lists.
+Give power users one place to run commands. The palette fuzzy-matches label, keywords and description, marks the matched characters of the label, groups commands, shows `recentIds` first while the query is empty, and renders shortcuts with `ShortcutHint`. `hotkey` together with `onOpen` registers the global shortcut. Each command runs its own `onSelect`, and the palette's `onSelect` sees every choice, for example to update the recent list. In the Modern look a row is one line 36px high: icon, name, description in grey right after it, keys on the right. `modalProps` reaches the Mantine `Modal`, for example to force `fullScreen` or render it without a portal. `footer` adds a hint bar under the results, after a rule, in small muted text: put a `Group justify="space-between"` in it with `ShortcutHint` keys and words such as `↑↓ to move · ↵ to run` on the left and `⌘K to open` on the right; in the Modern look the keys inside the footer take the same separate key boxes as the shortcuts on the rows. Without `footer` nothing is rendered. A command is a `PaletteCommand`: `id` (unique, used by `recentIds`), `label`, and optional `description`, `group`, `icon`, `shortcut` (a string such as `mod+shift+P` or an array of keys, drawn with `ShortcutHint`), `keywords`, `disabled` and `onSelect`. The palette only draws `shortcut`; bind the key yourself, for example with `useHotkeys`. `labels` (`CommandPaletteLabels`, defaults in `DEFAULT_COMMAND_PALETTE_LABELS`) holds `recent`, `search`, `results`, `empty`, `title` and `close`; the search `placeholder` is a prop of its own. `useFuzzySearch` and `fuzzyFilter` are available for custom lists.
 
 ### Examples
 
@@ -69,6 +69,35 @@ Give power users one place to run commands. The palette fuzzy-matches label, key
   commands={commands}
   recentIds={recentIds}
   onSelect={(command) => setRecentIds((ids) => [command.id, ...ids.filter((id) => id !== command.id)].slice(0, 3))}
+/>
+```
+
+#### Footer with key hints
+
+```tsx
+import { Group, Text } from "@mantine/core";
+import { CommandPalette, ShortcutHint } from "@sinups/ai-kit";
+
+<CommandPalette
+  opened={opened}
+  onOpen={open}
+  onClose={close}
+  hotkey="mod+K"
+  commands={commands}
+  footer={
+    <Group justify="space-between" wrap="nowrap" gap="sm">
+      <Group gap={6} wrap="nowrap" miw={0}>
+        <ShortcutHint keys={["up", "down"]} keysLabel="Up and Down arrows" />
+        <Text span inherit truncate="end">to move</Text>
+        <ShortcutHint keys="enter" />
+        <Text span inherit truncate="end">to run</Text>
+      </Group>
+      <Group gap={6} wrap="nowrap">
+        <ShortcutHint keys="mod+K" />
+        <Text span inherit>to open</Text>
+      </Group>
+    </Group>
+  }
 />
 ```
 
@@ -154,5 +183,6 @@ Give power users one place to run commands. The palette fuzzy-matches label, key
 - Give every command a unique `id`; a repeated id in `recentIds` is listed once
 - `shortcut` is only drawn: register the same keys with `useHotkeys` from `@mantine/hooks` so the command also runs while the palette is closed
 - Every time the palette opens the query is empty and the first enabled command is highlighted
+- `footer` is a hint bar, not an action area: put only `ShortcutHint` keys and short words in it, and only hints for keys that work – the palette handles ↑ ↓, ↵ and Escape; Tab does not move between sections. On touch screens leave the footer out (`useMediaQuery("(hover: none)")`), the keys mean nothing there
 - The `hotkey` also fires while focus is in an input or a textarea (not in a contenteditable editor), so use a modifier combination such as `mod+K`, never a bare key like `/`
 - To render it inside a panel instead of a portal, three things are needed together. 1) The panel is the containing block of the fixed modal: `position: relative`, `overflow: hidden` and `transform: translateZ(0)`, otherwise the dialog is placed against the viewport. 2) `modalProps={{ withinPortal: false, withOverlay: false, lockScroll: false, yOffset: 16, styles: { content: { "--modal-content-max-height": "100%" } } }}`: without that variable Mantine caps the dialog at `100dvh` minus the offsets, not at the panel. 3) `maxHeight` only caps the list, so set it to the panel height minus `2 * yOffset` minus the search field and the rule above the list (about 56px in both looks) and minus `footer` if you pass one; prefer a value on a row boundary so the last visible row is not cut in half

@@ -110,15 +110,17 @@ function useRun() {
   return { checkpoints: run.checkpoints, head: run.head, rewind, restart, finished };
 }
 
-function LivePreview() {
+function LivePreview({ withControls = false }: { withControls?: boolean }) {
   const { checkpoints, head, rewind, restart, finished } = useRun();
   return (
     <Stack gap={0}>
-      <PreviewControls justify="flex-start">
-        <Button size="xs" variant="default" onClick={restart} disabled={!finished}>
-          Run again
-        </Button>
-      </PreviewControls>
+      {withControls && (
+        <PreviewControls justify="flex-start">
+          <Button size="xs" variant="default" onClick={restart} disabled={!finished}>
+            Run again
+          </Button>
+        </PreviewControls>
+      )}
       <div className="mx-auto w-full max-w-[480px] p-4 max-sm:p-3">
         <CheckpointTrail
           checkpoints={checkpoints}
@@ -244,6 +246,12 @@ export function renderNewCheckpointsPreview(previewId: string): ReactNode | unde
       return (
         <ClientOnly>
           <LivePreview />
+        </ClientOnly>
+      );
+    case "CheckpointTrail/live":
+      return (
+        <ClientOnly>
+          <LivePreview withControls />
         </ClientOnly>
       );
     case "CheckpointTrail/forked":

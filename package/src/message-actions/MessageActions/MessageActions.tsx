@@ -16,8 +16,10 @@ import {
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
+  IconCopyFilled,
   IconGitBranch,
   IconPencil,
+  IconPencilFilled,
   IconRefresh,
   IconThumbDown,
   IconThumbDownFilled,
@@ -137,6 +139,8 @@ export interface MessageActionsProps {
 
 const ICON_SIZE = 16;
 const ICON_STROKE = 1.5;
+const SOLID_SIZE = 14;
+const SOLID_STROKE = 2.25;
 const OTHER_REASON = 'other';
 const THANKS_MS = 1600;
 const FOLD_MS = 420;
@@ -465,6 +469,12 @@ export const MessageActions = memo(function MessageActions({
             announce(labels.copied);
           }}
           icon={<CopyStateIcon copied={copied} size={ICON_SIZE} />}
+          solidIcon={
+            <span className={classes.solidCopy} data-copied={copied || undefined} aria-hidden>
+              <IconCopyFilled size={SOLID_SIZE} className={classes.solidCopyIcon} />
+              <IconCheck size={SOLID_SIZE} stroke={SOLID_STROKE} className={classes.solidCheck} />
+            </span>
+          }
         />
       )}
     </CopyButton>
@@ -493,6 +503,16 @@ export const MessageActions = memo(function MessageActions({
               data-busy={retrying || undefined}
             >
               <IconRefresh size={ICON_SIZE} stroke={ICON_STROKE} />
+            </span>
+          }
+          solidIcon={
+            <span
+              key={spins}
+              className={classes.spin}
+              data-spin={spins > 0 || undefined}
+              data-busy={retrying || undefined}
+            >
+              <IconRefresh size={SOLID_SIZE} stroke={SOLID_STROKE} />
             </span>
           }
         />
@@ -567,6 +587,15 @@ export const MessageActions = memo(function MessageActions({
             )}
           </span>
         }
+        solidIcon={
+          <span
+            key={rating === 'up' ? 'on' : 'off'}
+            className={classes.thumb}
+            data-pop={(rating === 'up' && popped === 'up') || undefined}
+          >
+            <IconThumbUpFilled size={SOLID_SIZE} />
+          </span>
+        }
       />
       <MessageActionButton
         ref={badRef}
@@ -590,6 +619,15 @@ export const MessageActions = memo(function MessageActions({
             ) : (
               <IconThumbDown size={ICON_SIZE} stroke={ICON_STROKE} />
             )}
+          </span>
+        }
+        solidIcon={
+          <span
+            key={rating === 'down' ? 'on' : 'off'}
+            className={classes.thumb}
+            data-pop={(rating === 'down' && popped === 'down') || undefined}
+          >
+            <IconThumbDownFilled size={SOLID_SIZE} />
           </span>
         }
       />
@@ -628,6 +666,7 @@ export const MessageActions = memo(function MessageActions({
             loading={actionPending('rewind')}
             onClick={() => run('rewind', onRewind, { exclusive: true })}
             icon={<IconArrowBackUp size={ICON_SIZE} stroke={ICON_STROKE} />}
+            solidIcon={<IconArrowBackUp size={SOLID_SIZE} stroke={SOLID_STROKE} />}
           />
         )}
         {isUser && onEdit && (
@@ -637,6 +676,7 @@ export const MessageActions = memo(function MessageActions({
             disabled={locked}
             onClick={onEdit}
             icon={<IconPencil size={ICON_SIZE} stroke={ICON_STROKE} />}
+            solidIcon={<IconPencilFilled size={SOLID_SIZE} />}
           />
         )}
         {copy}
@@ -649,6 +689,7 @@ export const MessageActions = memo(function MessageActions({
             loading={actionPending('branch')}
             onClick={() => run('branch', onBranch, { exclusive: true })}
             icon={<IconGitBranch size={ICON_SIZE} stroke={ICON_STROKE} />}
+            solidIcon={<IconGitBranch size={SOLID_SIZE} stroke={SOLID_STROKE} />}
           />
         )}
         {actions}

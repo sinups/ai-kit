@@ -222,4 +222,29 @@ describe('tools/PlanTool step view', () => {
     );
     expect(screen.getByText('Fertig in 4s')).toHaveAttribute('role', 'status');
   });
+
+  it('shows the time estimate in the header of both views and names it for screen readers', () => {
+    const steps = [{ id: 'a', title: 'Move the toolbar' }];
+    const { rerender } = render(
+      <PlanTool part={{ ...part, input: { plan: { ...part.input.plan, estimate: '~2 min' } } }} />
+    );
+    expect(screen.getByText('~2 min')).toBeInTheDocument();
+    expect(screen.getByText('~2 min').textContent).toBe('Estimated time: ~2 min');
+    rerender(
+      <PlanTool
+        part={{ ...part, input: { plan: { ...part.input.plan, steps, estimate: '~2 min' } } }}
+        labels={{ estimate: 'Tiempo estimado' }}
+      />
+    );
+    expect(screen.getByText('~2 min').textContent).toBe('Tiempo estimado: ~2 min');
+  });
+
+  it('shows no estimate when the plan has none or a blank one', () => {
+    const { rerender } = render(<PlanTool part={part} />);
+    expect(screen.queryByText(/Estimated time/)).not.toBeInTheDocument();
+    rerender(
+      <PlanTool part={{ ...part, input: { plan: { ...part.input.plan, estimate: '  ' } } }} />
+    );
+    expect(screen.queryByText(/Estimated time/)).not.toBeInTheDocument();
+  });
 });

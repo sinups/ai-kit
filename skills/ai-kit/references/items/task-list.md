@@ -23,6 +23,7 @@ TaskList groups background tasks into running, queued and finished with live ela
 ```tsx
 import { useState } from "react";
 import { SegmentedControl, Stack } from "@mantine/core";
+import { IconSparkle } from "@tabler/icons-react";
 import { TaskList, type BackgroundTask } from "@sinups/ai-kit";
 
 export function AgentInbox({
@@ -42,8 +43,10 @@ export function AgentInbox({
     <Stack gap="sm">
       <SegmentedControl
         size="xs"
+        variant="tray"
         value={layout}
         onChange={(value) => setLayout(value as "board" | "list")}
+        aria-label="Layout"
         data={[
           { value: "board", label: "Board" },
           { value: "list", label: "List" },
@@ -52,6 +55,7 @@ export function AgentInbox({
       <TaskList
         tasks={tasks}
         layout={layout}
+        renderIcon={() => <IconSparkle size={16} fill="currentColor" />}
         selectedId={selectedId}
         onSelect={(task) => setSelectedId(task.id)}
         onStop={stop}
@@ -65,14 +69,40 @@ export function AgentInbox({
 
 ### Notes
 
-List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout="board"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout="rows"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.
+List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout="board"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout="rows"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`. `renderIcon` replaces the kind icon of a task with your own (one sparkle for every agent, the logo of its tool); it takes the status color in front of the title in Modern and sits on the gray tile in Default. In Modern a board lane header starts with a star mark and ends with a gray count (`--ae-task-list-lane-mark`).
 
 ### Examples
 
 #### Board with a list toggle
 
 ```tsx
-<TaskList tasks={tasks} layout={layout} withSearch={false} withKindFilter={false} onStop={stop} onRetryTask={retry} onRemove={remove} />
+<Group justify="space-between">
+  <Breadcrumbs separator="/">
+    <Anchor href="/agents" c="dimmed" size="sm">Agents</Anchor>
+    <Text size="sm">Agent inbox</Text>
+  </Breadcrumbs>
+  <SegmentedControl
+    size="xs"
+    variant="tray"
+    aria-label="Layout"
+    value={layout}
+    onChange={(value) => setLayout(value as "board" | "list")}
+    data={[
+      { value: "board", label: "Board" },
+      { value: "list", label: "List" },
+    ]}
+  />
+</Group>
+<TaskList
+  tasks={tasks}
+  layout={layout}
+  withSearch={false}
+  withKindFilter={false}
+  renderIcon={() => <IconSparkle size={16} fill="currentColor" />}
+  onStop={stop}
+  onRetryTask={retry}
+  onRemove={remove}
+/>
 ```
 
 #### Rows for a dropdown, with one that needs you
@@ -193,6 +223,7 @@ export function RunningNow({ waiting, openTask, stop, retry }: {
 | maxVisible | `number` |  | Shows at most this many tasks, running first, with a summary of the rest and a Show all button; ignored while searching |
 | recentWindowMs | `number` | `RECENT_COMPLETION_MS` | Tasks completed within this many ms are highlighted, `30000` by default; `0` turns it off |
 | announceChanges | `boolean` | `true` | Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default |
+| renderIcon | `(task: BackgroundTask) => React.ReactNode` |  | Icon of a task instead of the icon of its kind, for example a sparkle for every agent; it takes the status color in front of the title in the Modern look and sits on the gray tile in Default; return `undefined` to keep the kind icon |
 | labels | `Partial<BackgroundTaskLabels & TaskListLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -204,7 +235,7 @@ export function RunningNow({ waiting, openTask, stop, retry }: {
 - Enter / Space: Selects the focused task
 - Tab: From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order
 - Escape: Closes the actions menu and returns focus to its button; in the search field clears the query
-- Tab: `rows`: moves through each row and its Stop, Retry or Open button in reading order; Enter or Space presses the focused one
+- Tab / Shift+Tab: `rows`: moves through each row and its Stop, Retry or Open button in reading order; Enter or Space presses the focused one
 
 ### Accessibility
 
@@ -242,7 +273,9 @@ export function RunningNow({ waiting, openTask, stop, retry }: {
 - `maxVisible` keeps running tasks first and adds a "Show all" button for the rest; it is ignored while searching
 - The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look
 - Do not pass a look: the same props render rows in Default and cards in Modern
-- For an inbox board pass `layout="board"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List
+- For an inbox board pass `layout="board"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List, and draw the switch as `SegmentedControl variant="tray"` (a raised segment in a gray track in Modern)
+- `renderIcon` gets each task and returns a node: return `undefined` to keep the kind icon. Pass an icon that draws in `currentColor` (for a tabler icon `fill="currentColor"` for a solid shape), so it takes the status color in Modern; do not pass a colored image there
+- The Modern card reads `lastActivity`, or `description` when there is none, in two lines and cuts the rest; write a sentence there, not a log line, and put the counters in `toolUses` and `children`
 - For the popover under `TaskStatusPill` pass `layout="rows"` and `announceChanges={false}` (the pill already announces); the ids in `attentionIds` are the tasks you count in the pill's `needsYou`, and their Open button calls `onSelect`, so set it
 - `rows` show no menu: Remove is not offered there; translate the chip and the button with `labels.needsYou` and `labels.openTask` (`TaskListLabels`)
 - `attentionIds` are ids from `tasks` that wait on the person – derive them from your pending approvals or questions (`approvals.map((approval) => approval.taskId)`), not from a task status: a task has no waiting status

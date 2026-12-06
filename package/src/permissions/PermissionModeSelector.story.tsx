@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, within } from '@storybook/test';
+import { Group, Paper } from '@mantine/core';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../_stories/WidthFrame';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import { PermissionModeSelector, type PermissionModeSelectorProps } from './PermissionModeSelector';
 import type { PermissionMode } from './types';
 
@@ -76,3 +78,36 @@ export const BypassFlow = {
     await expect(canvas.getByText(/Skip all permission prompts/)).toBeInTheDocument();
   },
 };
+
+function Dial() {
+  return (
+    <Paper variant="card" p="md" w={440} maw="100%">
+      <Selector
+        initial="bypass"
+        variant="pills"
+        modes={['default', 'acceptEdits', 'bypass']}
+        label="Autonomy"
+        withLabel={false}
+        withDescription={false}
+        labels={{
+          modes: {
+            default: { label: 'Always ask' },
+            acceptEdits: { label: 'If risky' },
+            bypass: { label: 'Full auto', dangerous: false },
+          },
+        }}
+      />
+    </Paper>
+  );
+}
+
+export function Pills() {
+  return (
+    <Group p="md" align="flex-start" data-testid="pills-looks">
+      <Dial />
+      <AiKitProvider look="modern">
+        <Dial />
+      </AiKitProvider>
+    </Group>
+  );
+}

@@ -100,7 +100,7 @@ function useMerge() {
   return { merging, merged, merge, reset: () => setMerged(null) };
 }
 
-function LivePreview() {
+function LivePreview({ withControls = false }: { withControls?: boolean }) {
   const [step, setStep] = useState(0);
   const [resolutions, setResolutions] = useState<ConflictResolutions>({});
   const { merging, merged, merge, reset } = useMerge();
@@ -119,14 +119,16 @@ function LivePreview() {
 
   return (
     <Stack gap={0}>
-      <PreviewControls justify="flex-start">
-        <Button size="xs" variant="default" onClick={restart} disabled={step < LAST_STEP}>
-          Run again
-        </Button>
-        <Text size="xs" c="var(--ae-fg-muted)" aria-live="polite">
-          {merged ? `Merged ${Object.keys(merged).length} settled files into main` : ""}
-        </Text>
-      </PreviewControls>
+      {withControls && (
+        <PreviewControls justify="flex-start">
+          <Button size="xs" variant="default" onClick={restart} disabled={step < LAST_STEP}>
+            Run again
+          </Button>
+          <Text size="xs" c="var(--ae-fg-muted)" aria-live="polite">
+            {merged ? `Merged ${Object.keys(merged).length} settled files into main` : ""}
+          </Text>
+        </PreviewControls>
+      )}
       <div className="p-4 max-sm:p-3">
         <ConflictMatrix
           agents={agentsAt(step)}
@@ -241,6 +243,12 @@ export function renderNewConflictsPreview(previewId: string): ReactNode | undefi
       return (
         <ClientOnly>
           <LivePreview />
+        </ClientOnly>
+      );
+    case "ConflictMatrix/live":
+      return (
+        <ClientOnly>
+          <LivePreview withControls />
         </ClientOnly>
       );
     case "ConflictMatrix/settle":

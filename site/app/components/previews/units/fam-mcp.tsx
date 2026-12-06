@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import {
   McpConfigWarnings,
@@ -80,6 +80,117 @@ function DetailExpandablePreview() {
         onDisable={noop}
       />
     </WideFrame>
+  );
+}
+
+type DetailSettings = NonNullable<ComponentProps<typeof McpServerDetail>["settings"]>;
+
+const SHOP_SERVER: McpServer = {
+  id: "shop",
+  name: "Shop store",
+  transport: "http",
+  status: "connected",
+  scope: "user",
+  url: "https://mcp.lumen-studio.com/mcp",
+  version: "2.4.0",
+  toolCount: 128,
+};
+
+const SHOP_SECTIONS: DetailSettings["sections"] = [
+  {
+    id: "key",
+    fields: [
+      {
+        id: "apiKey",
+        type: "secret",
+        label: "API key",
+        placeholder: "Paste a new API key",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "site",
+    fields: [
+      {
+        id: "site",
+        type: "url",
+        label: "Site address",
+        description: "Your store's primary domain from Settings › Domains",
+      },
+    ],
+  },
+  {
+    id: "zone",
+    fields: [
+      {
+        id: "timeZone",
+        type: "select",
+        label: "Time zone",
+        searchable: true,
+        options: [
+          { value: "Europe/Berlin", label: "(GMT +01:00) Berlin" },
+          { value: "Europe/London", label: "(GMT +00:00) London" },
+          { value: "America/New_York", label: "(GMT -05:00) New York" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "options",
+    title: "Options",
+    fields: [
+      {
+        id: "syncOrders",
+        type: "switch",
+        label: "Sync orders",
+        description: "Let the agent read new orders",
+      },
+      { id: "writeProducts", type: "switch", label: "Edit products" },
+    ],
+  },
+];
+
+function DetailSettingsPreview() {
+  const [server, setServer] = useState<McpServer>(SHOP_SERVER);
+  const [values, setValues] = useState<DetailSettings["values"]>({
+    apiKey: "sk_live_51HxQ",
+    site: "lumen-studio.com",
+    timeZone: "Europe/Berlin",
+    syncOrders: true,
+    writeProducts: false,
+  });
+  return (
+    <Paper variant="card" p="md" w={560} maw="100%" mx="auto">
+      <McpServerDetail
+        server={server}
+        enabledSwitch
+        onEnable={async () => {
+          await wait(400);
+          setServer((current) => ({ ...current, status: "connected" }));
+        }}
+        onDisable={async () => {
+          await wait(400);
+          setServer((current) => ({ ...current, status: "disabled" }));
+        }}
+        settings={{
+          sections: SHOP_SECTIONS,
+          values,
+          onSave: async (next) => {
+            await wait(700);
+            if (String(next.apiKey).startsWith("bad")) {
+              throw new Error("The shop rejected this API key");
+            }
+            setValues(next);
+          },
+        }}
+        style={
+          {
+            "--ae-mcp-server-detail-settings-divider-inset": "calc(var(--mantine-spacing-md) * -1)",
+          } as CSSProperties
+        }
+      />
+    </Paper>
   );
 }
 
@@ -219,6 +330,8 @@ export function renderFamMcpPreview(previewId: string): ReactNode | undefined {
     case "McpServerDetail":
     case "McpServerDetail/card":
       return <DetailCardPreview />;
+    case "McpServerDetail/settings":
+      return <DetailSettingsPreview />;
     case "McpServerDetail/loading":
       return <DetailLoadingPreview />;
     case "McpServerDetail/expandable":

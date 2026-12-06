@@ -1,8 +1,14 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import { failFirstCall, prepareFlow } from '../_stories/flow-helpers';
-import type { McpServer, McpToolDefinition } from './types';
-import { Stack } from '@mantine/core';
+import type {
+  McpServer,
+  McpServerSettings,
+  McpServerSettingValues,
+  McpToolDefinition,
+} from './types';
+import { Group, Paper, Stack } from '@mantine/core';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../_stories/WidthFrame';
 import {
   FILESYSTEM_SERVER,
@@ -276,3 +282,109 @@ export const TabsFlow = {
     );
   },
 };
+
+const SHOP_SETTINGS: McpServerSettings['sections'] = [
+  {
+    id: 'key',
+    fields: [
+      {
+        id: 'apiKey',
+        type: 'secret',
+        label: 'API key',
+        placeholder: 'Paste a new API key',
+        required: true,
+      },
+    ],
+  },
+  {
+    id: 'site',
+    fields: [
+      {
+        id: 'site',
+        type: 'url',
+        label: 'Site address',
+        description: "Your store's primary domain from Settings › Domains",
+      },
+    ],
+  },
+  {
+    id: 'zone',
+    fields: [
+      {
+        id: 'timeZone',
+        type: 'select',
+        label: 'Time zone',
+        options: [
+          { value: 'Europe/Berlin', label: '(GMT +01:00) Berlin' },
+          { value: 'Europe/London', label: '(GMT +00:00) London' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'options',
+    title: 'Options',
+    fields: [
+      {
+        id: 'syncOrders',
+        type: 'switch',
+        label: 'Sync orders',
+        description: 'Let the agent read new orders',
+      },
+      { id: 'writeProducts', type: 'switch', label: 'Edit products' },
+    ],
+  },
+];
+
+const SHOP_SERVER: McpServer = {
+  id: 'shop',
+  name: 'Shop store',
+  transport: 'http',
+  status: 'connected',
+  scope: 'user',
+  url: 'https://mcp.lumen-studio.com/mcp',
+  version: '2.4.0',
+  toolCount: 128,
+};
+
+function SettingsCard() {
+  const [values, setValues] = React.useState<McpServerSettingValues>({
+    apiKey: 'sk_live_51HxQ',
+    site: 'lumen-studio.com',
+    timeZone: 'Europe/Berlin',
+    syncOrders: true,
+    writeProducts: false,
+  });
+  return (
+    <Paper variant="card" p="md" w={560} maw="100%">
+      <Demo
+        server={SHOP_SERVER}
+        enabledSwitch
+        settings={{
+          sections: SHOP_SETTINGS,
+          values,
+          onSave: async (next) => {
+            await wait(600);
+            setValues(next);
+          },
+        }}
+        style={
+          {
+            '--ae-mcp-server-detail-settings-divider-inset': 'calc(var(--mantine-spacing-md) * -1)',
+          } as React.CSSProperties
+        }
+      />
+    </Paper>
+  );
+}
+
+export function Settings() {
+  return (
+    <Group p="md" align="flex-start">
+      <SettingsCard />
+      <AiKitProvider look="modern">
+        <SettingsCard />
+      </AiKitProvider>
+    </Group>
+  );
+}

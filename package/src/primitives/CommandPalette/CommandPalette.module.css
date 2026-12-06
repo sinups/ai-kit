@@ -230,13 +230,15 @@
   --ae-command-palette-description-color: var(--ae-fg-muted);
   --ae-command-palette-description-min-width: rem(96px);
   --ae-command-palette-shortcut-touch-display: none;
+  --ae-command-palette-footer-padding: rem(10px) rem(12px);
+  --ae-command-palette-footer-line-height: var(--ae-line-height-xs);
   --ae-command-palette-mark-bg: light-dark(
     alpha(var(--ae-accent-text), 0.12),
     alpha(var(--ae-accent-text), 0.24)
   );
 
   &
-    .shortcut:where(
+    :is(.shortcut, .footer):where(
       :not(:global(.ae-look-modern .ae-look-default) *),
       :global(.ae-look-modern .ae-look-default .ae-look-modern)
         :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)

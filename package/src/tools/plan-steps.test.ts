@@ -3,6 +3,7 @@ import {
   formatPlanStepTime,
   getPlanRun,
   getPlanRunElapsed,
+  readPlanEstimate,
   readPlanSteps,
   type PlanStep,
 } from './plan-steps';
@@ -91,5 +92,12 @@ describe('tools/plan-steps', () => {
     expect(readPlanSteps([{ id: 'a', title: 'A' }, { title: 'no id' }, null, 'x'])).toEqual([
       { id: 'a', title: 'A' },
     ]);
+  });
+
+  it('reads a time estimate only from a non-empty string', () => {
+    expect(readPlanEstimate('  ~2 min ')).toBe('~2 min');
+    expect(readPlanEstimate('   ')).toBe('');
+    expect(readPlanEstimate(120000)).toBe('');
+    expect(readPlanEstimate(undefined)).toBe('');
   });
 });

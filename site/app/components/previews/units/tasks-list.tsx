@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Anchor, Breadcrumbs, Group, SegmentedControl, Stack, Text } from "@mantine/core";
-import { IconLayoutKanban, IconList } from "@tabler/icons-react";
+import { IconLayoutKanban, IconList, IconSparkle } from "@tabler/icons-react";
 import { BackgroundTasksPanel, TaskList, type BackgroundTask } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, PreviewControls, WideFrame, noop, wait } from "../frames";
 import { createTasks } from "../tasks";
@@ -123,20 +123,74 @@ function TaskListDemo({
   );
 }
 
+function createBoardTasks(now = Date.now()): BackgroundTask[] {
+  return [
+    {
+      id: "migrate",
+      kind: "agent",
+      title: "Migrate users table",
+      status: "running",
+      startedAt: now - 6 * MINUTE - 2_000,
+      toolUses: 14,
+      lastActivity: "Split users into accounts and profiles on Postgres 17. The dry run passed on staging.",
+      children: createTasks(now).slice(1, 3),
+    },
+    {
+      id: "review",
+      kind: "agent",
+      title: "Review PR #482",
+      status: "running",
+      startedAt: now - 3 * MINUTE - 46_000,
+      toolUses: 21,
+      lastActivity: "Billing webhooks: reading the diff and the test run, writing comments on the retries",
+    },
+    {
+      id: "release",
+      kind: "agent",
+      title: "Release notes v2.4",
+      status: "queued",
+      lastActivity: "Grouping 23 merged pull requests into features and fixes once the review is done",
+    },
+    {
+      id: "crm",
+      kind: "agent",
+      title: "Clean up CRM contacts",
+      status: "failed",
+      startedAt: now - 9 * MINUTE,
+      endedAt: now - 7 * MINUTE,
+      toolUses: 6,
+      lastActivity: "Matched 1,312 likely duplicates, then the merge hit the API rate limit at contact 940",
+    },
+    {
+      id: "digest",
+      kind: "agent",
+      title: "Weekly metrics digest",
+      status: "completed",
+      startedAt: now - 12 * MINUTE,
+      endedAt: now - 7 * MINUTE - 48_000,
+      toolUses: 8,
+      lastActivity: "Pulled numbers from three dashboards and posted the summary to #metrics",
+    },
+  ];
+}
+
+const sparkle = () => <IconSparkle size={16} fill="currentColor" aria-hidden />;
+
 function BoardDemo() {
-  const { tasks, stop, retry, remove } = useTasks(createTasks);
+  const { tasks, stop, retry, remove } = useTasks(createBoardTasks);
   const [layout, setLayout] = useState<"board" | "list">("board");
   return (
-    <Stack w="100%" maw={layout === "board" ? 820 : 520} mx="auto" p="md" gap="sm">
+    <Stack w="100%" maw={layout === "board" ? 760 : 520} mx="auto" px="md" pt="xl" pb="md" gap="sm">
       <Group justify="space-between" wrap="nowrap" gap="sm">
         <Breadcrumbs separator="/">
           <Anchor href="#" c="dimmed" size="sm" onClick={(event) => event.preventDefault()}>
             Agents
           </Anchor>
-          <Text size="sm">Background tasks</Text>
+          <Text size="sm">Agent inbox</Text>
         </Breadcrumbs>
         <SegmentedControl
           size="xs"
+          variant="tray"
           value={layout}
           onChange={(value) => setLayout(value as "board" | "list")}
           aria-label="Layout"
@@ -167,6 +221,7 @@ function BoardDemo() {
         layout={layout}
         withSearch={false}
         withKindFilter={false}
+        renderIcon={sparkle}
         onStop={stop}
         onRetryTask={retry}
         onRemove={remove}

@@ -620,6 +620,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-list-group-count-color` | color | TaskList | no |  | Text color of the number of tasks in a group header |
 | `task-list-lane-min-width` | length | TaskList | no |  | Narrowest lane of the board layout before the lanes wrap under each other |
 | `task-list-lane-label-justify` | other | TaskList | no |  | Alignment of the group header inside a lane of the board layout, `center` centres it |
+| `task-list-lane-mark` | other | TaskList | no |  | Text drawn before the header of a lane of the board layout, a CSS string such as `'\2726'` for a four-pointed star; `none` draws nothing |
+| `task-list-lane-mark-color` | color | TaskList | no |  | Color of the mark before the header of a lane of the board layout |
+| `task-list-lane-edge-margin` | other | TaskList | no |  | Margin that pushes the lane mark to the start and the task count to the end of a board lane header, `auto` keeps the label centred between them; set it only together with `task-list-lane-mark` |
 | `task-list-title-font-weight` | number | TaskList | no |  | Weight of the title of a task row |
 | `task-list-tile-display` | other | TaskList | no |  | Whether a task row shows the kind icon on a tile to the left of the text, `none` hides it |
 | `task-list-kind-display` | other | TaskList | no |  | Whether the title of a task row starts with the kind icon in the color of the status, `none` hides it |
@@ -1100,6 +1103,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `input-queue-remove-size` | length | InputBar | no |  | Size of the remove button of a queued message |
 | `input-queue-remove-radius` | length | InputBar | no |  | Corner radius of the remove button of a queued message |
 | `input-text-padding` | length | InputBar | no |  | Padding around the text of the composer |
+| `input-text-font-size` | length | InputBar | no |  | Font size of the text and the placeholder of the composer |
+| `input-collapsed-line-height` | length | InputBar | no |  | Line height of the text of a collapsed one-line composer, used to centre it on the send button |
 | `input-text-line-height` | length | InputBar | no |  | Line height of the text typed in the composer |
 | `input-text-min-height` | length | InputBar | no |  | Smallest height of the text area of the composer |
 | `input-text-max-height` | length | InputBar | no |  | Tallest the text area of the composer grows before it scrolls |
@@ -1196,6 +1201,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `plan-tool-step-rail-idle-color` | color | PlanTool | no |  | Color of the vertical line between steps while none has started; transparent hides it until the run begins |
 | `plan-tool-step-rail-done-color` | color | PlanTool | no |  | Color of the vertical line below a finished step |
 | `plan-tool-run-font-size` | length | PlanTool | no |  | Font size of the run status in the footer of the step view |
+| `plan-tool-estimate-gap` | length | PlanTool | no |  | Space between the clock and the time estimate on the right of a plan header, in PlanTool and PlanApproval |
+| `plan-tool-estimate-font-size` | length | PlanTool | no |  | Font size of the time estimate on the right of a plan header, in PlanTool and PlanApproval |
+| `plan-tool-estimate-color` | color | PlanTool | no |  | Color of the time estimate and its clock on the right of a plan header, in PlanTool and PlanApproval |
+| `plan-tool-estimate-icon-size` | length | PlanTool | no |  | Size of the clock before the time estimate of a plan |
 | `tool-row-base-detail-color` | color | ToolRowBase | no |  | Color of the detail text after the label of a tool row |
 | `tool-row-base-label-font-weight` | number | ToolRowBase | no |  | Font weight of the label of a tool row when no parent sets its own |
 | `tool-row-base-min-height` | length | ToolRowBase | no |  | Minimum height of the visible row that the focus ring follows |
@@ -1966,7 +1975,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-fleet-column-gap` | length | AgentFleet | no |  | Space between the column of lead agent cards and the open tree |
 | `agent-fleet-column-width` | length | AgentFleet | no |  | Width of the column of lead agent cards when the tree opens beside it |
 | `agent-fleet-dim-name-color` | color | AgentFleet | no |  | Name and cost color of lead agents that are not open while one is |
-| `agent-fleet-dim-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength |
+| `agent-fleet-dim-card-opacity` | number | AgentFleet | no |  | Opacity of the whole card of a lead agent that is not open while another one is; hover and keyboard focus bring it back to full strength. `1` in Default, `0.5` in Modern |
+| `agent-fleet-dim-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of lead agents that are not open while one is; the status word keeps full strength. Modern dims the whole card with `agent-fleet-dim-card-opacity` instead and keeps this at `1` |
+| `agent-fleet-inactive-opacity` | number | AgentFleet | no |  | Opacity of the tile, status sign and ring of a queued or cancelled lead agent; `agent-fleet-dim-opacity` when unset |
 | `agent-fleet-foot-font-size` | length | AgentFleet | no |  | Font size of the phrase, cost and time at the bottom of a lead agent card |
 | `agent-fleet-header-gap` | length | AgentFleet | no |  | Space between the header and the cards of an agent fleet |
 | `agent-fleet-link-display` | other | AgentFleet | no |  | Display of the connector from the open card to its sub-agents, none hides it |
@@ -2698,6 +2709,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `memory-file-detail-title-overflow` | other | MemoryFileDetail | no |  | Overflow of the file name, hidden to cut a long name with an ellipsis |
 | `memory-file-detail-title-white-space` | other | MemoryFileDetail | no |  | Wrapping of the file name, nowrap to keep it on one line |
 | `memory-file-detail-title-line-height` | length | MemoryFileDetail | no |  | Line height of the memory file name |
+| `memory-panel-fact-font-weight` | number | MemoryPanel | no |  | Font weight of the remembered sentence in facts mode |
+| `memory-panel-fact-paused-opacity` | number | MemoryPanel | no |  | Opacity of the sentence of a paused fact in facts mode |
+| `memory-panel-fact-add-height` | length | MemoryPanel | no |  | Minimum height of the New memory row at the bottom of facts mode |
+| `memory-panel-fact-add-color` | color | MemoryPanel | no |  | Text color of the New memory row at the bottom of facts mode |
 | `memory-panel-create-bg` | color | MemoryPanel | no |  | Background of the New file button above the memory list |
 | `memory-panel-create-color` | color | MemoryPanel | no |  | Text color of the New file button above the memory list |
 | `memory-panel-create-hover-bg` | color | MemoryPanel | no |  | Background of the New file button under the pointer |
@@ -2824,6 +2839,13 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `permission-rule-wizard-example-radius` | length | AddPermissionRuleWizard | no |  | Corner radius of the rule example buttons in the add permission rule wizard |
 | `permission-rule-input-warning-color` | color | PermissionRuleInput | no |  | Text color of the unknown tool and broad rule warning under the permission rule field |
 | `permission-mode-description-line-height` | length | PermissionModeSelector | no |  | Line height of the description of the selected permission mode |
+| `permission-mode-pill-gap` | length | PermissionModeSelector | no |  | Gap between the pills of `variant="pills"` |
+| `permission-mode-pill-bg` | color | PermissionModeSelector | no |  | Background of the pills of `variant="pills"` that are not selected |
+| `permission-mode-pill-shadow` | shadow | PermissionModeSelector | no |  | Shadow or hairline edge of the pills of `variant="pills"` that are not selected |
+| `permission-mode-pill-hover-bg` | color | PermissionModeSelector | no |  | Background of a pill of `variant="pills"` under the mouse pointer |
+| `permission-mode-pill-selected-bg` | color | PermissionModeSelector | no |  | Background of the selected pill of `variant="pills"` |
+| `permission-mode-pill-selected-shadow` | shadow | PermissionModeSelector | no |  | Shadow and hairline edge of the selected pill of `variant="pills"` |
+| `permission-mode-pill-radius` | length | PermissionModeSelector | no |  | Corner radius of the pills of `variant="pills"` |
 | `hooks-panel-title-font-size` | length | HooksPanel | no |  | Font size of the heading of the hooks panel |
 | `hooks-panel-title-line-height` | length | HooksPanel | no |  | Line height of the heading of the hooks panel |
 | `hooks-panel-title-color` | color | HooksPanel | no |  | Color of the heading of the hooks panel |
@@ -2869,6 +2891,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hook-wizard-code-bg` | color | HookWizard | no |  | Background behind the command or prompt in the review of the hook wizard |
 | `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of the icon of a switched-off hook row in the hooks panel |
 | `hooks-panel-disabled-color` | color | HooksPanel | no |  | Text colour of the matcher or title of a switched-off hook row in the hooks panel |
+| `mcp-server-detail-settings-divider-inset` | length | McpServerDetail | no |  | Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card |
+| `mcp-server-detail-settings-section-padding-block` | length | McpServerDetail | no |  | Space above and below the fields of each section of the `settings` form |
 | `mcp-server-detail-tile-display` | other | McpServerDetail | no |  | Display of the transport tile next to the server name, none to hide it |
 | `mcp-server-detail-tile-icon-size` | length | McpServerDetail | no |  | Size of the transport glyph on the tile next to the server name |
 | `mcp-server-detail-icon-color` | color | McpServerDetail | no |  | Color of the transport glyph on the tile next to the server name and of the tool, resource and prompt row icons |
@@ -3362,6 +3386,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `message-action-button-pressed-bg` | color | MessageActionButton | no |  | Background of a pressed message action button, such as a vote, or a busy one |
 | `message-action-button-pressed-ring` | shadow | MessageActionButton | no |  | Inset ring drawn around a pressed or busy message action button |
 | `message-action-button-tooltip-arrow-display` | other | MessageActionButton | no |  | Display of the arrow of the tooltip of a message action button, none hides it |
+| `message-action-button-line-display` | other | MessageActionButton | no |  | Display of the outline icon of a toolbar button that also has a solid one, `none` hides it; `inline-flex` in Default |
+| `message-action-button-solid-display` | other | MessageActionButton | no |  | Display of the solid icon of a toolbar button, `inline-flex` shows it in place of the outline icon; `none` in Default, `inline-flex` in Modern |
 | `message-actions-step-width` | length | MessageActions | no |  | Width of the previous and next version arrows under a mouse pointer |
 | `message-actions-step-icon-size` | length | MessageActions | no |  | Size of the chevron icon in the previous and next version arrows |
 | `message-actions-count-slash-color` | color | MessageActions | no |  | Color of the slash between the shown and the total version number |

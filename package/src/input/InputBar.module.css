@@ -428,15 +428,18 @@
   [data-collapsed] & {
     min-height: 0;
     --input-bar-line-button: var(--ae-input-control-size, var(--ae-control-height-md));
+    --input-bar-line-text: var(--ae-input-collapsed-line-height, var(--ae-line-height-sm));
 
-    padding-block: calc((var(--input-bar-line-button) + rem(16px) - var(--ae-line-height-sm)) / 2);
+    padding-block: calc(
+      (var(--input-bar-line-button) + rem(16px) - var(--input-bar-line-text)) / 2
+    );
     padding-inline-start: rem(18px);
   }
 }
 
 .typingText {
   width: 100%;
-  font-size: var(--ae-font-size-sm);
+  font-size: var(--ae-input-text-font-size, var(--ae-font-size-sm));
   line-height: 1.6;
   color: var(--ae-fg-muted);
 }
@@ -457,7 +460,7 @@
 
 .textareaWrapper {
   --input-height: auto;
-  --input-fz: var(--ae-font-size-sm);
+  --input-fz: var(--ae-input-text-font-size, var(--ae-font-size-sm));
   --input-line-height: var(--ae-input-text-line-height, rem(22px));
   --input-padding-y: 0;
   --input-bd: transparent;
@@ -476,7 +479,7 @@
   max-height: var(--ae-input-text-max-height, rem(120px));
   padding: 0;
   border: 0;
-  font-size: var(--ae-font-size-sm);
+  font-size: var(--ae-input-text-font-size, var(--ae-font-size-sm));
   line-height: var(--ae-input-text-line-height, rem(22px));
   color: var(--ae-fg);
   caret-color: var(--ae-input-caret-color, auto);
@@ -491,6 +494,7 @@
 
   [data-collapsed] & {
     min-height: 0;
+    line-height: var(--ae-input-collapsed-line-height, var(--ae-input-text-line-height, rem(22px)));
   }
 }
 
@@ -742,14 +746,16 @@
   --ae-input-queue-next-display: inline;
   --ae-input-queue-remove-size: var(--ae-control-height-xs);
   --ae-input-queue-remove-radius: var(--ae-control-radius);
-  --ae-input-text-padding: rem(14px) rem(14px) 0;
-  --ae-input-text-line-height: var(--ae-line-height-sm);
-  --ae-input-text-min-height: calc(2 * var(--ae-line-height-sm));
-  --ae-input-text-max-height: calc(4 * var(--ae-line-height-sm));
-  --ae-input-toolbar-padding: rem(14px) rem(10px) rem(10px);
+  --ae-input-text-padding: rem(16px) rem(16px) 0;
+  --ae-input-text-font-size: rem(15px);
+  --ae-input-text-line-height: rem(24px);
+  --ae-input-collapsed-line-height: var(--ae-line-height-sm);
+  --ae-input-text-min-height: calc(2 * rem(24px));
+  --ae-input-text-max-height: calc(4 * rem(24px));
+  --ae-input-toolbar-padding: rem(18px) rem(12px) rem(14px);
   --ae-input-toolbar-gap: rem(8px);
   --ae-input-caret-color: var(--ae-accent);
-  --ae-input-control-size: var(--ae-control-height-sm);
+  --ae-input-control-size: var(--ae-control-height-md);
   --ae-input-press-scale: 0.97;
   --ae-input-focus-ring: 0 0 0 0 transparent;
   --ae-input-footer-height: rem(36px);
@@ -760,6 +766,17 @@
   --ae-input-stop-in-duration: 220ms;
   --ae-input-send-radius: var(--ae-field-radius, rem(8px));
 
+  &
+    .toolbar:where(
+      :not(:global(.ae-look-modern .ae-look-default) *),
+      :global(.ae-look-modern .ae-look-default .ae-look-modern)
+        :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
+    ) {
+    --ae-model-picker-trigger-height: var(--ae-control-height-md);
+    --ae-model-picker-font-size: rem(15px);
+    --ae-model-picker-line-height: rem(22px);
+  }
+
   @media (max-width: 36em) {
     &
       .toolbar:where(
@@ -768,6 +785,8 @@
           :not(:global(.ae-look-modern .ae-look-default .ae-look-modern .ae-look-default) *)
       ) {
       --ae-model-picker-trigger-text-display: none;
+      --ae-model-picker-font-size: var(--ae-font-size-sm);
+      --ae-model-picker-line-height: var(--ae-line-height-sm);
     }
   }
 }

@@ -1,10 +1,14 @@
 import {
+  formatMemoryFactDate,
+  formatMemoryFactMeta,
   formatMemoryUpdatedAt,
+  getMemoryFactCategories,
+  matchesMemoryFactQuery,
   getMemoryFileName,
   matchesMemoryQuery,
   sortMemoryFiles,
 } from './memory-files';
-import type { MemoryFile } from './types';
+import type { MemoryFact, MemoryFile } from './types';
 
 const file = (patch: Partial<MemoryFile>): MemoryFile => ({
   id: patch.path ?? 'id',
@@ -73,5 +77,56 @@ describe('memory/formatMemoryUpdatedAt', () => {
   it('returns null for missing or invalid dates', () => {
     expect(formatMemoryUpdatedAt(undefined, now)).toBeNull();
     expect(formatMemoryUpdatedAt('not a date', now)).toBeNull();
+  });
+});
+
+describe('memory/facts helpers', () => {
+  const fact = (patch: Partial<MemoryFact>): MemoryFact => ({
+    id: 'f',
+    text: 'Likes tea',
+    ...patch,
+  });
+  const NOW = new Date('2026-12-06T12:00:00').getTime();
+
+  it('lists categories in order of appearance and only when some fact has one', () => {
+    expect(getMemoryFactCategories([fact({}), fact({})], 'Other')).toEqual([]);
+    expect(
+      getMemoryFactCategories(
+        [
+          fact({ category: 'Work' }),
+          fact({}),
+          fact({ category: 'Preferences' }),
+          fact({ category: 'Work' }),
+        ],
+        'Other'
+      )
+    ).toEqual(['Work', 'Other', 'Preferences']);
+  });
+
+  it('matches every word against text, source and category', () => {
+    const item = fact({ text: 'Ships with React and Vite', source: 'From chat', category: 'Work' });
+    expect(matchesMemoryFactQuery(item, 'react work')).toBe(true);
+    expect(matchesMemoryFactQuery(item, 'chat vite')).toBe(true);
+    expect(matchesMemoryFactQuery(item, 'react tailwind')).toBe(false);
+    expect(matchesMemoryFactQuery(item, '  ')).toBe(true);
+  });
+
+  it('formats the date without the year in the current year', () => {
+    expect(formatMemoryFactDate('2026-10-02T12:00:00', NOW, 'en')).toBe('Oct 2');
+    expect(formatMemoryFactDate('2025-10-02T12:00:00', NOW, 'en')).toBe('Oct 2, 2025');
+    expect(formatMemoryFactDate('nope', NOW, 'en')).toBeNull();
+    expect(formatMemoryFactDate(undefined, NOW, 'en')).toBeNull();
+  });
+
+  it('joins source and date with a middle dot and skips missing parts', () => {
+    expect(
+      formatMemoryFactMeta(
+        fact({ source: 'From chat', createdAt: '2026-09-28T12:00:00' }),
+        NOW,
+        'en'
+      )
+    ).toBe('From chat · Sep 28');
+    expect(formatMemoryFactMeta(fact({ source: 'You added' }), NOW, 'en')).toBe('You added');
+    expect(formatMemoryFactMeta(fact({}), NOW, 'en')).toBe('');
   });
 });

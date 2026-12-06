@@ -1,12 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
-import { Paper, Stack } from '@mantine/core';
+import { Group, Paper, Stack } from '@mantine/core';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import { prepareFlow } from '../_stories/flow-helpers';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../_stories/WidthFrame';
 import { MemoryNotice } from '../message-actions/MemoryNotice/MemoryNotice';
 import { MEMORY_FILES_FIXTURE, MEMORY_NOW } from './fixtures';
 import { MemoryPanel, type MemoryPanelProps } from './MemoryPanel';
-import type { MemoryFile } from './types';
+import type { MemoryFact, MemoryFile } from './types';
 
 export default { title: 'Settings/MemoryPanel' };
 
@@ -242,3 +243,83 @@ export const SaveErrorFlow = {
     await expect(canvas.queryByText('AGENTS.md is read-only')).not.toBeInTheDocument();
   },
 };
+
+const FACTS: MemoryFact[] = [
+  {
+    id: 'short',
+    text: 'Likes short answers first, details only when asked',
+    source: 'You added',
+    createdAt: '2026-09-02T12:00:00Z',
+    category: 'Preferences',
+    paused: true,
+  },
+  {
+    id: 'inter',
+    text: 'Designs with Inter and a 4px spacing grid',
+    source: 'From Figma',
+    createdAt: '2026-09-07T12:00:00Z',
+    category: 'Preferences',
+  },
+  {
+    id: 'role',
+    text: 'Product designer and front-end developer at a small studio',
+    source: 'From chat',
+    createdAt: '2026-08-28T12:00:00Z',
+    category: 'Work',
+  },
+  {
+    id: 'stack',
+    text: 'Ships with React, Vite and Tailwind; deploys on Vercel',
+    source: 'From chat',
+    createdAt: '2026-09-03T12:00:00Z',
+    category: 'Work',
+  },
+  {
+    id: 'lumen',
+    text: 'Lumen is a booking site for yoga studios',
+    source: 'From chat',
+    createdAt: '2025-12-12T12:00:00Z',
+    category: 'Projects',
+  },
+];
+
+function FactsCard() {
+  const [facts, setFacts] = useState(FACTS);
+  return (
+    <Paper variant="card" w={400} h={520} style={{ overflow: 'hidden' }}>
+      <MemoryPanel
+        facts={facts}
+        now={MEMORY_NOW}
+        style={{ height: '100%' }}
+        onAddFact={async (text) => {
+          await wait(300);
+          setFacts((items) => [...items, { id: `new-${items.length}`, text, source: 'You added' }]);
+        }}
+        onEditFact={async (fact, text) => {
+          await wait(300);
+          setFacts((items) =>
+            items.map((item) => (item.id === fact.id ? { ...item, text } : item))
+          );
+        }}
+        onForgetFact={(fact) => setFacts((items) => items.filter((item) => item.id !== fact.id))}
+        onRestoreFact={(fact) => setFacts((items) => [...items, fact])}
+        onPauseFact={(fact, paused) =>
+          setFacts((items) =>
+            items.map((item) => (item.id === fact.id ? { ...item, paused } : item))
+          )
+        }
+      />
+    </Paper>
+  );
+}
+
+export function Facts() {
+  return (
+    <Group p="md" align="flex-start">
+      <FactsCard />
+      <AiKitProvider look="modern">
+        <FactsCard />
+      </AiKitProvider>
+    </Group>
+  );
+}

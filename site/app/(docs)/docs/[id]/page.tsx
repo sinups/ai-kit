@@ -229,6 +229,8 @@ const FULLWIDTH_EXAMPLE_IDS = new Set<string>([
  * width (matches InputBar's max-w-an). Use for tool renderers and message
  * bubbles so they read as they would inline in a transcript.
  */
+const TOP_ALIGNED_PREVIEW_IDS = new Set<string>(["task-list"]);
+
 const CHAT_WIDTH_PREVIEW_IDS = new Set<string>([
   "bash-tool",
   "edit-tool",
@@ -691,6 +693,7 @@ function previewClassFor(id: string): string | undefined {
   if (CHAT_WIDTH_PREVIEW_IDS.has(id)) {
     return "[align-items:safe_center]! [&_[data-slot=preview]]:!max-w-an [&_[data-slot=preview]]:!mx-auto";
   }
+  if (TOP_ALIGNED_PREVIEW_IDS.has(id)) return "!items-start !p-4";
   if (PANEL_PREVIEW_IDS.has(id)) return "[align-items:safe_center]! !p-4";
   return undefined;
 }

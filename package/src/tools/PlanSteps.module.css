@@ -229,6 +229,25 @@
   }
 }
 
+.estimate {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--ae-plan-tool-estimate-gap, rem(4px));
+  margin-inline-start: auto;
+  font-size: var(--ae-plan-tool-estimate-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-plan-tool-estimate-color, var(--ae-tool-color-muted));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.estimateIcon {
+  flex-shrink: 0;
+  width: var(--ae-plan-tool-estimate-icon-size, rem(14px));
+  height: var(--ae-plan-tool-estimate-icon-size, rem(14px));
+}
+
 @keyframes plan-steps-in {
   from {
     opacity: 0;

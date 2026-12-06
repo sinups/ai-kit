@@ -267,7 +267,8 @@ function Crew() {
         }
         tasks={tasks}
         labels={{ summaryTotal: "agents" }}
-        summaryMeta={formatCost(COSTS.orchestrator)}
+        needsAttention={(task) => task.id === "writer"}
+        summaryMeta={formatCost(Object.values(COSTS).reduce((sum, value) => sum + value, 0))}
         metaPosition="start"
         renderMeta={(task) => (COSTS[task.id] !== undefined ? formatCost(COSTS[task.id]) : null)}
         renderActivityIcons={(task) =>
@@ -498,13 +499,13 @@ function Wide() {
 
 export function renderAgentTreePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
-    case "AgentTree":
     case "AgentTree/meters":
       return (
         <ClientOnly>
           <CheckoutCrew />
         </ClientOnly>
       );
+    case "AgentTree":
     case "AgentTree/crew":
       return (
         <ClientOnly>

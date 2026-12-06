@@ -78,7 +78,7 @@ Render the send/stop control. Use state=idle | typing | streaming.
 
 ### Responsive behavior
 
-- Round, at the control height of the kit; in the Modern look Send is a 28 px square with 8 px corners and Stop stays round
+- Round, at the control height of the kit; in the Modern look Send is a 32 px square with 8 px corners inside `InputBar` and Stop stays round
 - Colors follow the nearest `AiKitProvider` – `--ae-send-button-bg` and `--ae-send-button-color` – in light and dark
 
 ### Notes for AI

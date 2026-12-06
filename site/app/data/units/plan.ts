@@ -26,7 +26,7 @@ export function ReleasePlan({ liveSteps = steps, onApprove }: { liveSteps?: Plan
         type: "tool-PlanWrite",
         toolCallId: "plan-1",
         state: "output-available",
-        input: { plan: { id: "release-notes", title: "Prepare the v2.4 release notes", steps: liveSteps }, onApprove },
+        input: { plan: { id: "release-notes", title: "Prepare the v2.4 release notes", estimate: "~2 min", steps: liveSteps }, onApprove },
       }}
     />
   );
@@ -36,7 +36,7 @@ export function ReleasePlan({ liveSteps = steps, onApprove }: { liveSteps?: Plan
         type: "usage",
         title: "Usage",
         content:
-          "A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdown summary cut to a few lines and one Approve button. `part.input.plan` is a `Plan` – `{ id?, title, summary?, steps? }`; import the types `Plan`, `PlanStep`, `PlanStepStatus`, `PlanView` and `PlanToolLabels` from `@sinups/ai-kit` instead of deriving them. Without `steps` the plan is a document and a numbered list is Markdown inside `summary`. The header toggle and Read detailed plan both expand the summary; `defaultExpanded`, `expanded` and `onExpandedChange` control it from outside. Approve calls `part.input.onApprove` once and is replaced by an Approved mark; `part.input.approved` shows the mark from the start and `part.input.approveLabel` renames the button. While the tool is still running the header shows a spinner and Approve is hidden. A plan without a summary shows `labels.noSummary` and has nothing to expand. `labels` takes `approve`, `approved`, `expand`, `collapse`, `readMore`, `readLess`, `noSummary` and `writing`. There is no reject and no edits here: use `PlanApproval` for a decision with feedback. Step view: give the plan `steps` – `{ id, title, detail?, tool?, status?, durationMs?, startedAt? }[]` – and the card becomes a step tracker: a `Plan · N steps` eyebrow with a list icon, the title, and numbered steps joined by a vertical line, each with a grey `detail` and a monospace `tool` chip. `status` is `pending` (default, the number in a hairline ring), `running` (a spinner, `aria-current=\"step\"` and a live timer – the host must set `startedAt`, epoch ms, on the running step, otherwise no time is shown; `durationMs` replaces the timer when the agent reports it), `done` (a check on the accent and the line below turns to the accent), `failed` (a cross on the danger fill) or `skipped`. While every step is pending the footer keeps Approve; once any step has a status other than `pending` the footer shows the run instead – `Running · 2 of 5` with the elapsed time, `Failed · 4 of 5`, or `Done in 14s` – and Approve is gone even if nobody approved, so start a step only after approval. After Approve in the step view focus moves to the footer, and stays there when the run status replaces the Approved mark. `view` picks the layout: `auto` (default) shows steps when `plan.steps` has items, `document` keeps the file and the Markdown, `steps` forces the tracker. The step labels: strings `stepPending`, `stepRunning`, `stepDone`, `stepFailed`, `stepSkipped` and `took`, and functions `stepCount(count)` → `Plan · 5 steps`, `runRunning(position, total)` → `Running · 2 of 5`, `runDone(time)` → `Done in 14s` (`time` is `\"\"` when no step reported a time) and `runFailed(position, total)` → `Failed · 4 of 5`; `position` is 1-based.",
+          "A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdown summary cut to a few lines and one Approve button. `part.input.plan` is a `Plan` – `{ id?, title, summary?, steps?, estimate? }`; import the types `Plan`, `PlanStep`, `PlanStepStatus`, `PlanView` and `PlanToolLabels` from `@sinups/ai-kit` instead of deriving them. Without `steps` the plan is a document and a numbered list is Markdown inside `summary`. The header toggle and Read detailed plan both expand the summary; `defaultExpanded`, `expanded` and `onExpandedChange` control it from outside. Approve calls `part.input.onApprove` once and is replaced by an Approved mark; `part.input.approved` shows the mark from the start and `part.input.approveLabel` renames the button. While the tool is still running the header shows a spinner and Approve is hidden. A plan without a summary shows `labels.noSummary` and has nothing to expand. `plan.estimate` is an optional time estimate as you format it, such as `~2 min`: it sits on the right of the header with a clock, in both views, and screen readers hear it after `labels.estimate` (`Estimated time`); leave it out or empty and nothing is shown. `labels` takes `approve`, `approved`, `expand`, `collapse`, `readMore`, `readLess`, `noSummary` and `writing`. There is no reject and no edits here: use `PlanApproval` for a decision with feedback. Step view: give the plan `steps` – `{ id, title, detail?, tool?, status?, durationMs?, startedAt? }[]` – and the card becomes a step tracker: a `Plan · N steps` eyebrow with a list icon, the title, and numbered steps joined by a vertical line, each with a grey `detail` and a monospace `tool` chip. `status` is `pending` (default, the number in a hairline ring), `running` (a spinner, `aria-current=\"step\"` and a live timer – the host must set `startedAt`, epoch ms, on the running step, otherwise no time is shown; `durationMs` replaces the timer when the agent reports it), `done` (a check on the accent and the line below turns to the accent), `failed` (a cross on the danger fill) or `skipped`. While every step is pending the footer keeps Approve; once any step has a status other than `pending` the footer shows the run instead – `Running · 2 of 5` with the elapsed time, `Failed · 4 of 5`, or `Done in 14s` – and Approve is gone even if nobody approved, so start a step only after approval. After Approve in the step view focus moves to the footer, and stays there when the run status replaces the Approved mark. `view` picks the layout: `auto` (default) shows steps when `plan.steps` has items, `document` keeps the file and the Markdown, `steps` forces the tracker. The step labels: strings `stepPending`, `stepRunning`, `stepDone`, `stepFailed`, `stepSkipped` and `took`, and functions `stepCount(count)` → `Plan · 5 steps`, `runRunning(position, total)` → `Running · 2 of 5`, `runDone(time)` → `Done in 14s` (`time` is `\"\"` when no step reported a time) and `runFailed(position, total)` → `Failed · 4 of 5`; `position` is 1-based.",
       },
       {
         type: "code",
@@ -54,6 +54,13 @@ export function ReleasePlan({ liveSteps = steps, onApprove }: { liveSteps?: Plan
 //   durationMs?: number;     // time the step took; on the running step it replaces the live timer
 //   startedAt?: number;      // epoch ms when the running step started: required for the live timer
 // }
+// Plan = {
+//   id?: string;             // builds the file name, plan-<id>.md
+//   title: string;
+//   summary?: string;        // Markdown, the document view
+//   steps?: PlanStep[];      // the step view
+//   estimate?: string;       // time estimate as you format it, e.g. "~2 min"; a clock on the right of the header
+// }
 
 const steps: PlanStep[] = [
   { id: "collect", title: "Collect the merged pull requests", detail: "Everything since v2.3", tool: "github.search", status: "done", durationMs: 1300 },
@@ -61,7 +68,7 @@ const steps: PlanStep[] = [
   { id: "post", title: "Post the draft to #releases for review", tool: "slack.post" },
 ];
 
-const plan: Plan = { id: "release-notes", title: "Prepare the v2.4 release notes", steps };
+const plan: Plan = { id: "release-notes", title: "Prepare the v2.4 release notes", estimate: "~2 min", steps };
 const view: PlanView = "auto";`,
       },
       {
@@ -199,6 +206,7 @@ import { PlanApproval, type Plan, type PlanDecision } from "@sinups/ai-kit";
 const plan: Plan = {
   id: "release-notes",
   title: "Prepare the v2.4 release notes",
+  estimate: "~2 min",
   steps: [
     { id: "collect", title: "Collect the merged pull requests", detail: "Everything since v2.3", tool: "github.search" },
     { id: "group", title: "Group the changes by area", detail: "Features, fixes and breaking changes", tool: "notes.group" },
@@ -239,7 +247,7 @@ export function ReviewPlan({ agent }: { agent: Agent }) {
         type: "usage",
         title: "Usage",
         content:
-          'Review a plan before the agent starts working, for example after plan mode. `plan` is a `Plan` – `{ id?, title, summary?, steps? }`, the same type as in `PlanTool`, imported from `@sinups/ai-kit` together with `PlanStep`, `PlanView` and `PlanDecision`. With `steps` the card lists them (see below); without them `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback. Give the plan `steps` (`PlanStep[]`, the same as in `PlanTool`) and the card reviews them as a numbered list instead of the Markdown: a `Plan · N steps` eyebrow, the title, each step with its `detail` and `tool` chip on a vertical line; the actions stay the same and the list is never collapsed. `view` is `auto` (default, steps when `plan.steps` has items), `document` or `steps`.',
+          'Review a plan before the agent starts working, for example after plan mode. `plan` is a `Plan` – `{ id?, title, summary?, steps?, estimate? }`, the same type as in `PlanTool`, imported from `@sinups/ai-kit` together with `PlanStep`, `PlanView` and `PlanDecision`. With `steps` the card lists them (see below); without them `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback. Give the plan `steps` (`PlanStep[]`, the same as in `PlanTool`) and the card reviews them as a numbered list instead of the Markdown: a `Plan · N steps` eyebrow, the title, each step with its `detail` and `tool` chip on a vertical line; the actions stay the same and the list is never collapsed. `view` is `auto` (default, steps when `plan.steps` has items), `document` or `steps`. `plan.estimate` such as `~2 min` shows on the right of the header row with a clock, read as `labels.estimate` (`Estimated time`) by screen readers.',
       },
       {
         type: "example",
@@ -392,6 +400,7 @@ export const guides: UnitGuides = {
       "Set `part.input.approved` from your own state when the plan was already approved, for example after a reload; do not trust an `approved` field that arrives from the model",
       "Pass `chatStatus` from `useChat()`: without it a tool that never finished keeps its spinner and never shows Approve",
       "For a decision with feedback or edits render `PlanApproval` with the same `plan`; it shows the same step list",
+      "`plan.estimate` is a string you format, such as `~2 min` or `about 5 min`; the card never computes or counts it down. Take it from the agent's plan or your own heuristic, keep it short (it does not wrap) and leave it out rather than guessing",
     ],
   },
   PlanApproval: {
@@ -445,6 +454,7 @@ export const guides: UnitGuides = {
       "`decision` is `{ kind: \"approved\", mode? } | { kind: \"approved-with-edits\", edits, mode? } | { kind: \"rejected\", feedback }`; pass it to render a settled plan after a reload, pass `null` to keep the buttons while you own the state, leave it out to let the card keep the decision itself",
       "With `approveOptions`, the main button approves with the first option's `value`; the menu calls `onApprove` with the picked `value`",
       "`onApproveWithEdits` and `onReject` are optional: leave one out and its button is not rendered",
+      "`plan.estimate` (a short string such as `~2 min`) adds a clock and the time on the right of the header; it is not recalculated, update it yourself when the steps change",
     ],
   },
 };
@@ -454,12 +464,12 @@ export const changelog: UnitChangelog = {
     {
       name: "PlanTool",
       description:
-        "Step tracker: `plan.steps` turns the card into numbered steps with detail, tool chip, status, live timer and a vertical line that fills with the accent, and a footer with the run – Running · 2 of 5, Failed, Done in 14s; `view` picks the layout; it is the main preview in both looks, like the affectUI agent plan. In Modern the markers sit 20px in from the title and the line between them appears once a step starts; after Approve in the step view focus stays on the footer while the run status replaces the mark. Approving leaves an Approved mark in place of the button and moves focus to it; Approve is hidden while the plan is still being written; expanding keeps focus on the button and the summary opens with a 420ms transition; the title is a heading and wraps long words; a plan without a summary no longer offers to expand. New props defaultExpanded, expanded and onExpandedChange. In the Modern look the header is the file name over a 15px title and the footer is a constant 48px bar with 28px buttons",
+        "Step tracker: `plan.steps` turns the card into numbered steps with detail, tool chip, status, live timer and a vertical line that fills with the accent, and a footer with the run – Running · 2 of 5, Failed, Done in 14s; `view` picks the layout; it is the main preview in both looks, like the affectUI agent plan. In Modern the markers sit 20px in from the title and the line between them appears once a step starts; after Approve in the step view focus stays on the footer while the run status replaces the mark. Approving leaves an Approved mark in place of the button and moves focus to it; Approve is hidden while the plan is still being written; expanding keeps focus on the button and the summary opens with a 420ms transition; the title is a heading and wraps long words; a plan without a summary no longer offers to expand. New props defaultExpanded, expanded and onExpandedChange. In the Modern look the header is the file name over a 15px title and the footer is a constant 48px bar with 28px buttons. New optional `plan.estimate`: a time estimate such as `~2 min` with a clock on the right of the header; label `estimate`; tokens --ae-plan-tool-estimate-gap, -font-size, -color and -icon-size",
     },
     {
       name: "PlanApproval",
       description:
-        "Step view: `plan.steps` lists the steps numbered on a vertical line with a detail line and a tool chip under a `Plan · N steps` eyebrow; `view` picks the layout. Focus is kept through the whole flow: Back and Escape return it to the button that opened the field, a running action keeps it on the pressed button, a decision moves it to the final state. Escape keeps the typed text and Ctrl/Cmd+Enter sends it. The card uses the kit card radius and border, a long title wraps, the collapsed plan ends in a fade, the footer slides between its states and three actions stack in a narrow card. In the Modern look the card has a shadow instead of a border, a 15px title and 28px buttons",
+        "Step view: `plan.steps` lists the steps numbered on a vertical line with a detail line and a tool chip under a `Plan · N steps` eyebrow; `view` picks the layout. Focus is kept through the whole flow: Back and Escape return it to the button that opened the field, a running action keeps it on the pressed button, a decision moves it to the final state. Escape keeps the typed text and Ctrl/Cmd+Enter sends it. The card uses the kit card radius and border, a long title wraps, the collapsed plan ends in a fade, the footer slides between its states and three actions stack in a narrow card. In the Modern look the card has a shadow instead of a border, a 15px title and 28px buttons. New optional `plan.estimate` shown with a clock on the right of the header row, label `estimate`",
     },
   ],
   components: ["PlanTool", "PlanApproval"],

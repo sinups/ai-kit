@@ -36,6 +36,18 @@ export const MESSAGE_ACTIONS_COMPONENT_TOKENS = {
     kind: 'other',
     description: 'Display of the arrow of the tooltip of a message action button, none hides it',
   },
+  'message-action-button-line-display': {
+    component: 'MessageActionButton',
+    kind: 'other',
+    description:
+      'Display of the outline icon of a toolbar button that also has a solid one, `none` hides it; `inline-flex` in Default',
+  },
+  'message-action-button-solid-display': {
+    component: 'MessageActionButton',
+    kind: 'other',
+    description:
+      'Display of the solid icon of a toolbar button, `inline-flex` shows it in place of the outline icon; `none` in Default, `inline-flex` in Modern',
+  },
   'message-actions-step-width': {
     component: 'MessageActions',
     kind: 'length',

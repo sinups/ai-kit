@@ -199,6 +199,49 @@ function AgentAutonomyPreview() {
   );
 }
 
+const DIAL_LABELS = {
+  modes: {
+    default: { label: "Always ask" },
+    acceptEdits: { label: "If risky" },
+    bypass: { label: "Full auto", dangerous: false },
+  },
+};
+
+function AutonomyDialPreview() {
+  const [mode, setMode] = useState<PermissionMode>("bypass");
+  return (
+    <div className="flex w-full justify-center">
+      <Paper variant="card" p="md" w={440} maw="100%">
+        <Stack gap="md">
+          <Group gap="sm" wrap="nowrap" align="flex-start">
+            <ThemeIcon variant="transparent" size="sm" aria-hidden>
+              <IconSparkles size={16} />
+            </ThemeIcon>
+            <div className="min-w-0">
+              <Text size="sm" fw={500}>
+                Sales agent
+              </Text>
+              <Text size="xs" c="dimmed">
+                What it may do without asking you
+              </Text>
+            </div>
+          </Group>
+          <PermissionModeSelector
+            variant="pills"
+            value={mode}
+            onChange={setMode}
+            modes={["default", "acceptEdits", "bypass"]}
+            label="Autonomy"
+            withLabel={false}
+            withDescription={false}
+            labels={DIAL_LABELS}
+          />
+        </Stack>
+      </Paper>
+    </div>
+  );
+}
+
 function ModeSelectorPreview({ initial }: { initial: PermissionMode }) {
   const [mode, setMode] = useState<PermissionMode>(initial);
   return (
@@ -218,6 +261,8 @@ export function renderFamPermissionsPreview(previewId: string): ReactNode | unde
       return <HooksStatesPreview />;
     case "PermissionModeSelector":
       return <AgentAutonomyPreview />;
+    case "PermissionModeSelector/pills":
+      return <AutonomyDialPreview />;
     case "PermissionModeSelector/bypass":
       return <ModeSelectorPreview initial="bypass" />;
     default:

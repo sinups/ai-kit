@@ -214,6 +214,26 @@ export const FAM_SETTINGS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the memory file name',
   },
+  'memory-panel-fact-font-weight': {
+    component: 'MemoryPanel',
+    kind: 'number',
+    description: 'Font weight of the remembered sentence in facts mode',
+  },
+  'memory-panel-fact-paused-opacity': {
+    component: 'MemoryPanel',
+    kind: 'number',
+    description: 'Opacity of the sentence of a paused fact in facts mode',
+  },
+  'memory-panel-fact-add-height': {
+    component: 'MemoryPanel',
+    kind: 'length',
+    description: 'Minimum height of the New memory row at the bottom of facts mode',
+  },
+  'memory-panel-fact-add-color': {
+    component: 'MemoryPanel',
+    kind: 'color',
+    description: 'Text color of the New memory row at the bottom of facts mode',
+  },
   'memory-panel-create-bg': {
     component: 'MemoryPanel',
     kind: 'color',

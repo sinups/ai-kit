@@ -10,6 +10,42 @@
   line-height: var(--ae-permission-mode-description-line-height, var(--text-lh));
 }
 
+:global(.ae-kit) .pills.pills {
+  flex-wrap: wrap;
+  gap: var(--ae-permission-mode-pill-gap, rem(8px));
+  padding: 0;
+  overflow: visible;
+  background-color: transparent;
+}
+
+:global(.ae-kit) .pillIndicator.pillIndicator {
+  border-radius: var(--ae-permission-mode-pill-radius, var(--sc-radius));
+  background-color: var(--ae-permission-mode-pill-selected-bg, var(--ae-bg));
+  box-shadow: var(--ae-permission-mode-pill-selected-shadow, inset 0 0 0 rem(1px) var(--ae-border));
+}
+
+:global(.ae-kit) .pillControl.pillControl {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+:global(.ae-kit) .pillLabel.pillLabel {
+  border-radius: var(--ae-permission-mode-pill-radius, var(--sc-radius));
+  background-color: var(--ae-permission-mode-pill-bg, alpha(var(--ae-fg), 0.05));
+  box-shadow: var(--ae-permission-mode-pill-shadow, none);
+
+  &[data-active] {
+    background-color: transparent;
+  }
+
+  @media (hover: hover) {
+    &:hover:where(:not([data-active], [data-disabled], [data-read-only])) {
+      background-color: var(--ae-permission-mode-pill-hover-bg, alpha(var(--ae-fg), 0.08));
+    }
+  }
+}
+
 :global(.ae-look-modern) {
   --ae-permission-mode-description-line-height: var(--ae-line-height-xs);
+  --ae-permission-mode-pill-bg: var(--ae-chip-bg);
 }

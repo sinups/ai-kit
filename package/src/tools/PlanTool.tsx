@@ -15,9 +15,10 @@ import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
 import { areToolPropsEqual, getPartInput, getToolStatus } from '../utils/format-tool';
 import classes from './PlanTool.module.css';
-import { getPlanRun, readPlanSteps, type PlanStep } from './plan-steps';
+import { getPlanRun, readPlanEstimate, readPlanSteps, type PlanStep } from './plan-steps';
 import {
   DEFAULT_PLAN_STEPS_LABELS,
+  PlanEstimate,
   PlanRunStatus,
   PlanStepList,
   type PlanStepsLabels,
@@ -33,6 +34,8 @@ export type Plan = {
   summary?: string;
   /** Steps of the plan for the step view: numbered, with a detail line, a tool chip, a status and a time */
   steps?: PlanStep[];
+  /** Expected time of the whole plan as the host formats it, such as `~2 min`; shown with a clock on the right of the header */
+  estimate?: string;
 };
 
 export type PlanView = 'auto' | 'document' | 'steps';
@@ -164,6 +167,8 @@ export const PlanTool = memo(function PlanTool({
 
   const steps = readPlanSteps(plan.steps);
   const isStepView = view === 'steps' || (view === 'auto' && steps.length > 0);
+  const estimate = readPlanEstimate(plan.estimate);
+  const estimateMark = estimate ? <PlanEstimate value={estimate} label={labels.estimate} /> : null;
   const toggle = () => setIsExpanded(!isExpanded);
 
   const handleApprove = () => {
@@ -218,6 +223,7 @@ export const PlanTool = memo(function PlanTool({
             )}
             <span className={classes.fileName}>{labels.stepCount(steps.length)}</span>
           </div>
+          {estimateMark}
         </div>
         <div className={classes.body}>
           <div className={classes.content}>
@@ -266,6 +272,7 @@ export const PlanTool = memo(function PlanTool({
             {fileName}
           </span>
         </div>
+        {estimateMark}
         {hasSummary && (
           <ActionIcon
             size="xs"

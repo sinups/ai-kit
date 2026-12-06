@@ -93,6 +93,17 @@ export const INPUT_BAR_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding around the text of the composer',
   },
+  'input-text-font-size': {
+    component: 'InputBar',
+    kind: 'length',
+    description: 'Font size of the text and the placeholder of the composer',
+  },
+  'input-collapsed-line-height': {
+    component: 'InputBar',
+    kind: 'length',
+    description:
+      'Line height of the text of a collapsed one-line composer, used to centre it on the send button',
+  },
   'input-text-line-height': {
     component: 'InputBar',
     kind: 'length',
@@ -204,6 +215,13 @@ export const INPUT_BAR_TOKEN_FILES: AeComponentTokenFiles = {
       'input/SendButton.module.css',
       'input/AttachmentButton.module.css',
     ],
-    shared: ['ease-spring', 'unfold-ease', 'model-picker-trigger-text-display'],
+    shared: [
+      'ease-spring',
+      'unfold-ease',
+      'model-picker-trigger-text-display',
+      'model-picker-trigger-height',
+      'model-picker-font-size',
+      'model-picker-line-height',
+    ],
   },
 };

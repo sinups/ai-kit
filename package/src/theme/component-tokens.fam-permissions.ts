@@ -104,6 +104,41 @@ export const FAM_PERMISSIONS_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the description of the selected permission mode',
   },
+  'permission-mode-pill-gap': {
+    component: 'PermissionModeSelector',
+    kind: 'length',
+    description: 'Gap between the pills of `variant="pills"`',
+  },
+  'permission-mode-pill-bg': {
+    component: 'PermissionModeSelector',
+    kind: 'color',
+    description: 'Background of the pills of `variant="pills"` that are not selected',
+  },
+  'permission-mode-pill-shadow': {
+    component: 'PermissionModeSelector',
+    kind: 'shadow',
+    description: 'Shadow or hairline edge of the pills of `variant="pills"` that are not selected',
+  },
+  'permission-mode-pill-hover-bg': {
+    component: 'PermissionModeSelector',
+    kind: 'color',
+    description: 'Background of a pill of `variant="pills"` under the mouse pointer',
+  },
+  'permission-mode-pill-selected-bg': {
+    component: 'PermissionModeSelector',
+    kind: 'color',
+    description: 'Background of the selected pill of `variant="pills"`',
+  },
+  'permission-mode-pill-selected-shadow': {
+    component: 'PermissionModeSelector',
+    kind: 'shadow',
+    description: 'Shadow and hairline edge of the selected pill of `variant="pills"`',
+  },
+  'permission-mode-pill-radius': {
+    component: 'PermissionModeSelector',
+    kind: 'length',
+    description: 'Corner radius of the pills of `variant="pills"`',
+  },
   'hooks-panel-title-font-size': {
     component: 'HooksPanel',
     kind: 'length',

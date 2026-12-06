@@ -68,6 +68,19 @@ declare function checkpointsFromRewindPoints(points: RewindPoint[], untitled?: s
       },
       {
         type: "example",
+        title: "A run as it happens",
+        previewId: "CheckpointTrail/live",
+        code: `// a checkpoint is added when the agent saves one; Run again only restarts this demo
+<CheckpointTrail
+  checkpoints={checkpoints}
+  head={head}
+  task="Ship the pricing page"
+  maxRows={8}
+  onRewind={rewind}
+/>`,
+      },
+      {
+        type: "example",
         title: "After a rewind",
         previewId: "CheckpointTrail/forked",
         code: `<CheckpointTrail
@@ -217,6 +230,7 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "checkpoint-trail": "470px",
+  "CheckpointTrail/live": "510px",
   "CheckpointTrail/forked": "560px",
   "CheckpointTrail/conversation": "340px",
   "CheckpointTrail/read-only": "340px",

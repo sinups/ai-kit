@@ -67,4 +67,57 @@ describe('permissions/PermissionModeSelector', () => {
       screen.getByRole('radiogroup', { name: 'Permission mode' }).closest('[data-variant]')
     ).toHaveAttribute('data-variant', 'tray');
   });
+
+  it('shows the modes as pills that keep radio semantics and a hidden label', async () => {
+    const onChange = jest.fn();
+    render(
+      <PermissionModeSelector
+        variant="pills"
+        value="default"
+        onChange={onChange}
+        modes={['default', 'acceptEdits', 'bypass']}
+        withLabel={false}
+        withDescription={false}
+        labels={{
+          modes: {
+            default: { label: 'Always ask' },
+            acceptEdits: { label: 'If risky' },
+            bypass: { label: 'Full auto', dangerous: false },
+          },
+        }}
+      />
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Permission mode' });
+    expect(group.closest('[data-variant]')).toHaveAttribute('data-variant', 'pills');
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.queryByText('Permission mode', { selector: 'label' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Full auto' }));
+    expect(onChange).toHaveBeenCalledWith('bypass');
+    expect(screen.queryByText(/isolated environment/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the danger warning when the description is hidden', () => {
+    render(
+      <PermissionModeSelector
+        variant="pills"
+        value="bypass"
+        onChange={jest.fn()}
+        withDescription={false}
+      />
+    );
+    expect(screen.getByText(/isolated environment/)).toBeInTheDocument();
+  });
+
+  it('names the select by a hidden label', () => {
+    render(
+      <PermissionModeSelector
+        variant="select"
+        value="plan"
+        onChange={jest.fn()}
+        withLabel={false}
+      />
+    );
+    expect(screen.getByRole('combobox', { name: 'Permission mode' })).toHaveValue('Plan');
+  });
 });

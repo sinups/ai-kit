@@ -114,6 +114,11 @@ export function readPlanSteps(steps: unknown): PlanStep[] {
   );
 }
 
+/** Time estimate a plan carries, trimmed; empty when it is missing or not a string */
+export function readPlanEstimate(estimate: unknown): string {
+  return typeof estimate === 'string' ? estimate.trim() : '';
+}
+
 /** Elapsed time of the whole run in whole seconds: `4s`, `2m 5s`, `3m` */
 export function formatPlanRunTime(ms: number): string {
   if (!isTime(ms)) {

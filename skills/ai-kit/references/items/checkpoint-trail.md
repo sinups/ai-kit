@@ -86,6 +86,19 @@ Use CheckpointTrail to keep the saved states of an agent run in view: every `Che
 
 ### Examples
 
+#### A run as it happens
+
+```tsx
+// a checkpoint is added when the agent saves one; Run again only restarts this demo
+<CheckpointTrail
+  checkpoints={checkpoints}
+  head={head}
+  task="Ship the pricing page"
+  maxRows={8}
+  onRewind={rewind}
+/>
+```
+
 #### After a rewind
 
 ```tsx

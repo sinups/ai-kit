@@ -96,7 +96,7 @@ export const docs: UnitDocs = [
   ),
   withCode(revise(
     "McpServerDetail",
-    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. `enabledSwitch` replaces Enable and Disable with one switch on the right of the header, as in a settings card: it shows the new position while the promise runs, locks the other actions, and appears only when the handler for the next state is passed (`onDisable` for an enabled server, `onEnable` for a disabled one). While `status` is `connecting`, Reconnect, Authenticate and Enable are disabled; Disable stays available. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon (the transport badge then drops its own icon), the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.",
+    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. `enabledSwitch` replaces Enable and Disable with one switch on the right of the header, as in a settings card: it shows the new position while the promise runs, locks the other actions, and appears only when the handler for the next state is passed (`onDisable` for an enabled server, `onEnable` for a disabled one). While `status` is `connecting`, Reconnect, Authenticate and Enable are disabled; Disable stays available. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon (the transport badge then drops its own icon), the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`. Settings form: pass `settings` (`McpServerSettings`: `sections`, `values`, `onSave`) and the tabs give way to a form for the server's own options, such as an integration card with an API key, a site address, a time zone and option switches. Each section is separated by a divider and has an optional `title` and `description`; a section of one field needs no title, the field label reads as its heading. Field `type`s: `secret` (masked, with a show and hide button, saved as typed), `text` (saved trimmed), `url` (a fixed `prefix`, `https://` by default, in front of the input, a green check once the address is valid, the scheme dropped on paste and on save), `select` (`options`, optional `searchable`) and `switch` (label on the left, switch on the right). Every field takes `id`, `label`, optional `description`, `required`, `disabled` and `placeholder`. The form edits a draft over `values`: Save stays disabled until something changes, an empty `required` field or an invalid address blocks Save with an error under the field, Discard changes drops the draft, `onSave` gets every field normalized (switches as booleans, the rest as strings); while it runs the fields lock and Save shows a loader, a rejection keeps the draft and shows the message, a success clears the draft and announces Saved. Pass the saved values back in `values`.",
     [
       {
         type: "example",
@@ -112,6 +112,99 @@ export const docs: UnitDocs = [
     onReconnect={reconnect}
   />
 </Paper>`,
+      },
+      {
+        type: "example",
+        title: "Settings form: API key, site address, time zone and options",
+        previewId: "McpServerDetail/settings",
+        code: `import { useState } from "react";
+import { Paper } from "@mantine/core";
+import {
+  McpServerDetail,
+  type McpServer,
+  type McpServerSettingsSection,
+  type McpServerSettingValues,
+} from "@sinups/ai-kit";
+
+const SECTIONS: McpServerSettingsSection[] = [
+  {
+    id: "key",
+    fields: [{ id: "apiKey", type: "secret", label: "API key", placeholder: "Paste an API key", required: true }],
+  },
+  {
+    id: "site",
+    fields: [
+      {
+        id: "site",
+        type: "url",
+        label: "Site address",
+        description: "Your store's primary domain from Settings › Domains",
+      },
+    ],
+  },
+  {
+    id: "zone",
+    fields: [
+      {
+        id: "timeZone",
+        type: "select",
+        label: "Time zone",
+        searchable: true,
+        options: [
+          { value: "Europe/Berlin", label: "(GMT +01:00) Berlin" },
+          { value: "Europe/London", label: "(GMT +00:00) London" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "options",
+    title: "Options",
+    fields: [
+      { id: "syncOrders", type: "switch", label: "Sync orders", description: "Let the agent read new orders" },
+      { id: "writeProducts", type: "switch", label: "Edit products" },
+    ],
+  },
+];
+
+export function ShopSettings({
+  server,
+  enable,
+  disable,
+  saveSettings,
+}: {
+  server: McpServer;
+  enable: (server: McpServer) => Promise<void>;
+  disable: (server: McpServer) => Promise<void>;
+  saveSettings: (values: McpServerSettingValues) => Promise<void>;
+}) {
+  const [values, setValues] = useState<McpServerSettingValues>({
+    apiKey: "",
+    site: "lumen-studio.com",
+    timeZone: "Europe/Berlin",
+    syncOrders: true,
+    writeProducts: false,
+  });
+  return (
+    <Paper variant="card" p="md" w={560} maw="100%">
+      <McpServerDetail
+        server={server}
+        enabledSwitch
+        onEnable={enable}
+        onDisable={disable}
+        settings={{
+          sections: SECTIONS,
+          values,
+          onSave: async (next) => {
+            await saveSettings(next);
+            setValues(next);
+          },
+        }}
+        style={{ "--ae-mcp-server-detail-settings-divider-inset": "calc(var(--mantine-spacing-md) * -1)" } as React.CSSProperties}
+      />
+    </Paper>
+  );
+}`,
       },
       {
         type: "example",
@@ -238,12 +331,21 @@ export const guides: UnitGuides = {
       "Everything about one MCP server: status, actions, tools, resources, prompts and configuration",
       "A settings card for one connected server: put it on `Paper variant=\"card\"` about 560 px wide and pass `enabledSwitch`",
       "The detail pane next to `McpServerList` in your own MCP screen",
+      "An integration settings card (API key, site address, time zone, option switches) for one server: pass `settings`",
+    ],
+    whenNotToUse: [
+      "One tool's description and schemas – use `McpToolDetail`",
+      "A list of many servers – use `McpServerList` or `McpSettingsPanel`",
+      "Adding a server or editing its command, URL, env or headers – use `McpServerWizardModal`; `settings` is for options the server itself reads, not for how to launch it",
+      "A general settings page of the app – use `SettingsSection` and `SettingRow`",
     ],
     keyboard: [
       { keys: ["←", "→"], action: "On the tabs: switches between Tools, Resources, Prompts and Configuration" },
       { keys: ["↑", "↓", "Enter"], action: "In the tool list: moves between tools and opens one with `onSelectTool`" },
       { keys: ["Enter", "Space"], action: "On the schema chevron or a secret's eye button: toggles it" },
       { keys: ["Space"], action: "On the enable switch: enables or disables the server" },
+      { keys: ["Tab"], action: "In the settings form: moves through the fields, the show and hide button of a secret, then Discard changes and Save" },
+      { keys: ["Enter"], action: "In a text, secret or address field of the settings form: saves, like Save" },
     ],
     accessibility: [
       "The server name is an `h2` with a status badge that names the state",
@@ -253,6 +355,10 @@ export const guides: UnitGuides = {
       "The enable switch is a native checkbox with `role=\"switch\"` named by `labels.enabledSwitch` (`Server enabled`); the status word next to the name says the result",
       "While its own promise runs the switch keeps focus and sets `aria-busy`; further presses are ignored until it settles, and the other actions are locked",
       "On touch screens the enable switch answers taps across a 40 px high area",
+      "The settings form is a native `form`; each titled section is a `section` named by its heading (`h3`), fields are Mantine inputs with their labels, help text and errors linked by `aria-describedby`, and an invalid field sets `aria-invalid`",
+      "The show and hide button of a secret is focusable and named \"Show: API key\" or \"Hide: API key\" (`labels.showSecret`, `labels.hideSecret`)",
+      "The scheme in front of an address and its check mark are decorative; validity is said by the error text under the field",
+      "Saved is announced through a polite live region; a failed save shows an alert with the message",
     ],
     motion: [
       "The schema chevron turns over 360 ms on the kit easing in both looks (Default used 150 ms ease before); under `prefers-reduced-motion` it flips without turning",
@@ -276,6 +382,12 @@ export const guides: UnitGuides = {
       "Return promises from `onEnable` and `onDisable`: the switch shows the new position until the promise settles, then follows `server.status`. A rejection puts the switch back and shows the message. The switch is not disabled by its own pending action, so keyboard focus stays on it; it is disabled only while Authenticate or Reconnect runs",
       "Set `status: \"connecting\"` while you reconnect: Reconnect, Authenticate and Enable are disabled until you set the final status",
       "The detail draws no card of its own; for a standalone settings card wrap it in `Paper variant=\"card\" p=\"md\"` about 560 px wide",
+      "`settings` replaces the tabs: show tools in another view (or another `McpServerDetail` without `settings`) if the person needs both",
+      "Field values live in `settings.values` keyed by field `id`: strings for `secret`, `text`, `url` and `select`, booleans for `switch`. A missing value starts empty or off",
+      "Store `url` values without the scheme (`lumen-studio.com`); the form shows `prefix` in front and strips any scheme the person pastes",
+      "After `onSave` resolves, pass the saved values back in `values` – the form clears its draft and shows them. If you don't, the fields fall back to the old `values`",
+      "Never put a real secret into `values` you got from your server – pass an empty string and a `placeholder` such as \"Paste a new API key\"; send the key only when the person typed one",
+      "Inside a padded card set `--ae-mcp-server-detail-settings-divider-inset` to the negative padding on the detail (`style`) so the dividers reach the card edges",
     ],
   },
   McpToolDetail: {
@@ -360,7 +472,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerDetail",
       description:
-        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server. In both looks Reconnect, Authenticate and Enable are disabled while the server is `connecting`, as they already were in McpServerList. New optional prop `enabledSwitch` and label `enabledSwitch`: one switch instead of the Enable and Disable buttons; while its own promise runs it stays focusable with `aria-busy` and ignores further presses",
+        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server. In both looks Reconnect, Authenticate and Enable are disabled while the server is `connecting`, as they already were in McpServerList. New optional prop `enabledSwitch` and label `enabledSwitch`: one switch instead of the Enable and Disable buttons; while its own promise runs it stays focusable with `aria-busy` and ignores further presses. New optional prop `settings` (`McpServerSettings`): a settings form in place of the tabs with sections of secret, text, address, select and switch fields, validation and Save; new labels `settingsSave`, `settingsDiscard`, `settingsSaved`, `settingsRequired`, `settingsInvalidUrl`, `settingsSaveFailed`, `showSecret`, `hideSecret`. Without `settings` nothing changes",
     },
     {
       name: "McpToolDetail",
@@ -421,6 +533,7 @@ export const heights: UnitHeights = {
   "McpToolDetail/wide": "680px",
   "mcp-server-detail": "520px",
   "McpServerDetail/card": "520px",
+  "McpServerDetail/settings": "640px",
   "McpServerDetail/loading": "380px",
   "McpServerDetail/expandable": "620px",
 };

@@ -20,8 +20,9 @@ import {
   MEMORY_SCOPE_ORDER,
   sortMemoryFiles,
 } from './memory-files';
+import { MemoryFactList, type MemoryFactListLabels } from './MemoryFactList';
 import { MemoryFileDetail, type MemoryFileDetailLabels } from './MemoryFileDetail';
-import type { MemoryFile, MemoryScope } from './types';
+import type { MemoryFact, MemoryFile, MemoryScope } from './types';
 import classes from './Memory.module.css';
 import panelClasses from './MemoryPanel.module.css';
 
@@ -47,7 +48,37 @@ export interface MemoryPanelLabels {
   scopes: Record<MemoryScope, string>;
   /** Labels of the file view */
   detail: Partial<MemoryFileDetailLabels>;
+  /** Labels of the facts mode, used when `facts` is set */
+  facts: Partial<MemoryPanelFactsLabels>;
 }
+
+export type MemoryPanelFactsLabels = MemoryFactListLabels;
+
+export const DEFAULT_MEMORY_PANEL_FACTS_LABELS: MemoryPanelFactsLabels = {
+  list: 'Memories',
+  search: 'Search memories',
+  noResults: 'No memories match',
+  emptyTitle: 'Nothing remembered yet',
+  emptyDescription: 'Facts the agent learns from your chats appear here',
+  retry: 'Retry',
+  all: 'All',
+  filter: 'Category',
+  otherCategory: 'Other',
+  add: 'New memory',
+  editor: 'Memory',
+  placeholder: 'Something the agent should remember',
+  save: 'Save',
+  cancel: 'Cancel',
+  actions: 'Memory actions',
+  edit: 'Edit',
+  pause: 'Pause',
+  resume: 'Resume',
+  forget: 'Forget',
+  paused: 'Paused',
+  forgot: 'Forgot “{text}”',
+  undo: 'Undo',
+  failed: 'Could not update the memory',
+};
 
 export const DEFAULT_MEMORY_PANEL_LABELS: MemoryPanelLabels = {
   list: 'Memory files',
@@ -69,11 +100,24 @@ export const DEFAULT_MEMORY_PANEL_LABELS: MemoryPanelLabels = {
   keepEditing: 'Keep editing',
   scopes: MEMORY_SCOPE_LABELS,
   detail: {},
+  facts: DEFAULT_MEMORY_PANEL_FACTS_LABELS,
 };
 
 export interface MemoryPanelProps {
-  /** Memory files of all scopes */
-  files: MemoryFile[];
+  /** Memory files of all scopes, `[]` by default; ignored when `facts` is set */
+  files?: MemoryFile[];
+  /** Switches the panel to facts mode: remembered sentences with source and date, grouped and filtered by `category` */
+  facts?: MemoryFact[];
+  /** Facts mode: shows a New memory row; called with the trimmed text, a rejection keeps the editor open with the message */
+  onAddFact?: (text: string) => void | Promise<void>;
+  /** Facts mode: makes rows open an inline editor and adds Edit to the row menu */
+  onEditFact?: (fact: MemoryFact, text: string) => void | Promise<void>;
+  /** Facts mode: adds Forget to the row menu; remove the fact from `facts` when it resolves */
+  onForgetFact?: (fact: MemoryFact) => void | Promise<void>;
+  /** Facts mode: shows a "Forgot … Undo" strip after Forget; put the fact back into `facts` */
+  onRestoreFact?: (fact: MemoryFact) => void | Promise<void>;
+  /** Facts mode: adds Pause and Resume to the row menu; set `paused` on the fact */
+  onPauseFact?: (fact: MemoryFact, paused: boolean) => void | Promise<void>;
   /** Shows skeleton rows in the list */
   loading?: boolean;
   /** Error message shown instead of the list */
@@ -106,9 +150,17 @@ export interface MemoryPanelProps {
   style?: React.CSSProperties;
 }
 
-/** Memory files by scope with a Markdown preview and an inline editor, side by side when wide */
+const NO_FILES: MemoryFile[] = [];
+
+/** Memory files by scope with a Markdown preview and an inline editor, side by side when wide; with `facts`, a list of remembered sentences to add, edit, pause and forget */
 export const MemoryPanel = memo(function MemoryPanel({
-  files,
+  files = NO_FILES,
+  facts,
+  onAddFact,
+  onEditFact,
+  onForgetFact,
+  onRestoreFact,
+  onPauseFact,
   loading,
   error,
   onRetry,
@@ -185,6 +237,27 @@ export const MemoryPanel = memo(function MemoryPanel({
   ];
 
   const scopeGroup = (file: MemoryFile) => text.scopes[file.scope];
+
+  if (facts) {
+    return (
+      <MemoryFactList
+        facts={facts}
+        loading={loading}
+        error={error}
+        onRetry={onRetry}
+        onAdd={onAddFact}
+        onEdit={onEditFact}
+        onForget={onForgetFact}
+        onRestore={onRestoreFact}
+        onPause={onPauseFact}
+        now={currentTime}
+        locale={locale}
+        labels={{ ...DEFAULT_MEMORY_PANEL_FACTS_LABELS, ...labels?.facts }}
+        className={className}
+        style={style}
+      />
+    );
+  }
 
   return (
     <>
