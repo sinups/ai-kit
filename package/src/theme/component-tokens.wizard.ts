@@ -246,6 +246,42 @@ export const WIZARD_COMPONENT_TOKENS = {
     kind: 'shadow',
     description: 'Shadow of the frame of a wizard inside WizardModal',
   },
+  'wizard-modal-header-min-height': {
+    component: 'Wizard',
+    kind: 'length',
+    description: 'Minimum height of the title row of WizardModal',
+  },
+  'wizard-modal-header-padding': {
+    component: 'Wizard',
+    kind: 'length',
+    description:
+      'Padding of the title row of WizardModal, so the title starts on the edge of the steps below it',
+  },
+  'wizard-modal-title-font-size': {
+    component: 'Wizard',
+    kind: 'length',
+    description: 'Font size of the title of WizardModal',
+  },
+  'wizard-modal-title-line-height': {
+    component: 'Wizard',
+    kind: 'length',
+    description: 'Line height of the title of WizardModal',
+  },
+  'wizard-modal-title-letter-spacing': {
+    component: 'Wizard',
+    kind: 'length',
+    description: 'Letter spacing of the title of WizardModal',
+  },
+  'wizard-modal-body-padding-inline': {
+    component: 'Wizard',
+    kind: 'length',
+    description: 'Side padding of the body of WizardModal around the wizard',
+  },
+  'wizard-modal-body-padding-bottom': {
+    component: 'Wizard',
+    kind: 'length',
+    description: 'Bottom padding of the body of WizardModal under the wizard buttons',
+  },
   'wizard-progress-color': {
     component: 'Wizard',
     kind: 'color',

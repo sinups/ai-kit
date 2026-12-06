@@ -612,6 +612,13 @@
   --ae-wizard-modal-frame-border: 0;
   --ae-wizard-modal-frame-shadow: none;
   --ae-wizard-modal-frame-bg: transparent;
+  --ae-wizard-modal-header-min-height: 0;
+  --ae-wizard-modal-header-padding: rem(16px) rem(14px) 0 rem(20px);
+  --ae-wizard-modal-title-font-size: rem(15px);
+  --ae-wizard-modal-title-line-height: rem(22px);
+  --ae-wizard-modal-title-letter-spacing: -0.005em;
+  --ae-wizard-modal-body-padding-inline: 0;
+  --ae-wizard-modal-body-padding-bottom: 0;
   --ae-wizard-card-padding: rem(20px) rem(20px) 0;
   --ae-wizard-card-gap: rem(20px);
   --ae-wizard-card-border: 0;
@@ -719,6 +726,33 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+}
+
+.modalContent .modalHeader {
+  min-height: var(--ae-wizard-modal-header-min-height, rem(60px));
+  padding: var(
+    --ae-wizard-modal-header-padding,
+    var(--mb-padding, var(--mantine-spacing-md))
+      calc(var(--mb-padding, var(--mantine-spacing-md)) - rem(5px))
+      var(--mb-padding, var(--mantine-spacing-md)) var(--mb-padding, var(--mantine-spacing-md))
+  );
+}
+
+:global(.ae-kit) .modalHeader .modalTitle {
+  font-size: var(--ae-wizard-modal-title-font-size, var(--ae-font-size-sm));
+  line-height: var(--ae-wizard-modal-title-line-height, var(--ae-line-height-sm));
+  letter-spacing: var(--ae-wizard-modal-title-letter-spacing, normal);
+}
+
+.modalContent .modalBody {
+  padding-inline: var(
+    --ae-wizard-modal-body-padding-inline,
+    var(--mb-padding, var(--mantine-spacing-md))
+  );
+  padding-bottom: var(
+    --ae-wizard-modal-body-padding-bottom,
+    var(--mb-padding, var(--mantine-spacing-md))
+  );
 }
 
 @keyframes wizard-enter-forward {

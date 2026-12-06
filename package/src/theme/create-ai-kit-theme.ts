@@ -35,6 +35,7 @@ import {
   Progress,
   Radio,
   RadioCard,
+  RadioIndicator,
   rem,
   ScrollArea,
   SegmentedControl,
@@ -568,6 +569,17 @@ export function createAiKitTheme(overrides?: MantineThemeOverride): MantineTheme
             ? { '--radio-size': rem(16), '--radio-icon-size': rem(6) }
             : {}),
         })),
+      }),
+      RadioIndicator: RadioIndicator.extend({
+        vars: (_theme, props) => ({
+          indicator:
+            isAiKitThemed(props) && props.color === undefined
+              ? {
+                  '--radio-color': 'var(--mantine-primary-color-filled)',
+                  '--radio-icon-color': 'var(--mantine-primary-color-contrast)',
+                }
+              : {},
+        }),
       }),
       RadioCard: RadioCard.extend({
         classNames: bare({ card: classes.choiceCard }),

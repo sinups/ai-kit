@@ -63,6 +63,8 @@ function WizardModalInner<V>({
       classNames={{
         inner: OVERLAY_INNER_CLASS,
         content: classes.modalContent,
+        header: classes.modalHeader,
+        title: classes.modalTitle,
         body: classes.modalBody,
       }}
     >

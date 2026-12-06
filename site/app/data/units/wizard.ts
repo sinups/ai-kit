@@ -350,6 +350,16 @@ export const changelog: UnitChangelog = {
     {
       name: "Wizard",
       description:
+        "Modern look: the title of `WizardModal` is 15px on a 22px line like `ConfirmDialog`, and it starts on the left edge of the steps, 20px in. Before, the 13px title sat 12px from the edge while the steps and fields started 32px in, because the modal body added its own 12px around the wizard. The body padding is now 0 and the title row is 44px instead of 60px. Default is unchanged. New tokens: `--ae-wizard-modal-header-min-height`, `--ae-wizard-modal-header-padding`, `--ae-wizard-modal-title-font-size`, `--ae-wizard-modal-title-line-height`, `--ae-wizard-modal-title-letter-spacing`, `--ae-wizard-modal-body-padding-inline`, `--ae-wizard-modal-body-padding-bottom`",
+    },
+    {
+      name: "AgentCreateWizard",
+      description:
+        "Fix in both looks: the selected radio of a choice card follows the kit primary color like a plain `Radio`. In Modern it is the ink dot of the other kit radios (it was the raw Mantine blue, which ignored the look); in Default dark it takes the darker dark-scheme blue of a plain `Radio`, Default light is unchanged. The fix is in the kit theme, so every `Radio.Indicator` without its own `color` follows it",
+    },
+    {
+      name: "Wizard",
+      description:
         "Modern look rebuilt on the affectUI stepper: one card on the tool surface, step bars with a 10px uppercase counter and label, the current number in the text accent, 20px padding, a 15px medium heading, 20px between fields, a hairline above a 48px footer, raised Back, Cancel and Skip buttons, choice cards with a tinted highlight, an accent badge and a 14px radio, a review without a border on a raised surface with 12px labels and Edit buttons, a 36px check on a soft success tint on the success view, the compact counter under its bars, and a flat card inside `WizardModal`. Steps slide 24px in 360ms in Modern. In both looks: while `onComplete` runs the main button keeps its color and focus, shows a spinner with the submitting label and is `aria-disabled` instead of disabled; a quick validation no longer flashes a loading state, a slow one shows the spinner after 150ms with the label still visible; going back slides from the left to the end instead of restarting from the right; choice card content sits at the top of the card; the review step focuses its heading instead of the first Edit; completed steps are read as completed; Edit in `WizardReview` is a small button with a hover tint; on touch screens the steps are 40px tall and hover colors apply only to a mouse; step bars stay visible in forced colors. New label `completed` Edit buttons of WizardReview are named with their row, for example Edit: Workspace. New props `reviewHeading` and `reviewDescription` give the review step the same header as the others. A step with an `icon` no longer shows a dot after it. When the first field of a step opens its list on focus (marked with `data-opens-list-on-focus`), the step heading takes the focus instead of the field, so no option list opens over Back and Next; Tab reaches the field. The step header and the review rows carry `data-wizard-step-header`, `data-wizard-review-row` and `data-wizard-review-label`.",
     },
     {

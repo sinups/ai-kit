@@ -303,6 +303,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "HookWizard",
+      description:
+        "Fix in both looks: the selected radio of a choice card follows the kit primary color like a plain `Radio`, through the kit theme. In Modern it is the ink dot (it was the raw Mantine blue); in Default dark it is the darker dark-scheme blue; Default light is unchanged",
+    },
+    {
       name: "PermissionModeSelector",
       description:
         "Docs: the notes no longer claim a red segment in `segmented` – only `pills` colors a dangerous mode, and the warning Alert always carries the danger; new example of pills with a dangerous mode selected",

@@ -387,6 +387,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "OutputStylePicker",
+      description:
+        "Fix in both looks: the selected radio of a choice card follows the kit primary color like a plain `Radio`, through the kit theme. In Modern it is the ink dot (it was the raw Mantine blue); in Default dark it is the darker dark-scheme blue; Default light is unchanged",
+    },
+    {
       name: "MemoryPanel",
       description:
         "Refactor: the facts list scrolls under its pinned search through the new EntityList `scrollable` and `classNames` instead of styling EntityList's inner markup; looks the same in both looks",
