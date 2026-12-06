@@ -17,7 +17,7 @@ describe('tools/GenericTool', () => {
       />
     );
     const duration = container.querySelector('.duration');
-    expect(duration).toHaveTextContent('1s');
+    expect(duration).toHaveTextContent('1.5s');
     expect(duration?.previousElementSibling).toHaveClass('statusMark');
     expect(screen.getByTestId('activity').parentElement).toHaveClass('settledTrail');
   });
@@ -60,7 +60,7 @@ describe('tools/GenericTool', () => {
     );
     expect(
       Array.from(container.querySelectorAll('.duration')).map((node) => node.textContent)
-    ).toEqual(['2s', '700ms']);
+    ).toEqual(['2.5s', '700ms']);
   });
 
   it('renders the icon it is given in the leading column', () => {

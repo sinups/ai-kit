@@ -1,5 +1,5 @@
 import type { ToolPart } from '../types';
-import { getToolPartDuration, toTimestamp } from './tool-timing';
+import { formatToolDuration, getToolPartDuration, toTimestamp } from './tool-timing';
 import { getReportedStart } from './use-elapsed';
 
 function part(extra: Partial<ToolPart>): ToolPart {
@@ -41,5 +41,19 @@ describe('tools/tool timing', () => {
 
   it('reads a Date start for the running timer', () => {
     expect(getReportedStart(part({ startedAt: new Date(4_000) }))).toBe(4_000);
+  });
+});
+
+describe('formatToolDuration', () => {
+  it('shows tenths of a second under ten seconds', () => {
+    expect(formatToolDuration(1500)).toBe('1.5s');
+    expect(formatToolDuration(2000)).toBe('2s');
+    expect(formatToolDuration(9960)).toBe('10s');
+  });
+
+  it('falls back to formatDuration below a second and from ten seconds', () => {
+    expect(formatToolDuration(420)).toBe('420ms');
+    expect(formatToolDuration(12_400)).toBe('12s');
+    expect(formatToolDuration(Number.NaN)).toBe('');
   });
 });

@@ -8,7 +8,6 @@ import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
-import { formatDuration } from '../utils/format-elapsed';
 import { useChatLabels } from '../labels/chat-labels';
 import { areToolPropsEqual, getPartInput, getToolStatus } from '../utils/format-tool';
 import type { JsonSchema } from '../primitives/SchemaView/schema';
@@ -35,7 +34,7 @@ import {
   type ToolOutputLabels,
 } from '../rows/tool-output';
 import { ToolResultContent } from './ToolResultContent';
-import { getToolPartDuration } from './tool-timing';
+import { getToolPartDuration, formatToolDuration } from './tool-timing';
 import classes from './McpTool.module.css';
 
 export interface McpToolProps {
@@ -401,7 +400,7 @@ export const McpTool = memo(function McpTool({
           ? 'running'
           : 'success';
   const duration = markStatus === 'success' ? getToolPartDuration(part) : undefined;
-  const finishedTime = duration === undefined ? '' : formatDuration(duration, units);
+  const finishedTime = duration === undefined ? '' : formatToolDuration(duration, units);
 
   return (
     <Box className={cx(classes.root, classes.card, className)} style={style}>

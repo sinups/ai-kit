@@ -1,4 +1,6 @@
 import type { ToolPart } from '../types';
+import type { DurationUnits } from '../utils/format-elapsed';
+import { DEFAULT_DURATION_UNITS, formatDuration } from '../utils/format-elapsed';
 import { getReportedDuration } from './use-elapsed';
 
 /** Milliseconds since epoch of a number or a valid `Date`, `undefined` for anything else */
@@ -24,4 +26,16 @@ export function getToolPartDuration(part: ToolPart): number | undefined {
     return end - start;
   }
   return getReportedDuration(part);
+}
+
+/** Finished duration of a tool call: tenths of a second under 10s (`1.5s`), `formatDuration` otherwise */
+export function formatToolDuration(ms: number, units?: Partial<DurationUnits>): string {
+  if (!Number.isFinite(ms) || ms < 1000 || ms >= 10000) {
+    return formatDuration(ms, units);
+  }
+  const seconds = Math.round(ms / 100) / 10;
+  if (seconds >= 10) {
+    return formatDuration(10000, units);
+  }
+  return `${Number.isInteger(seconds) ? seconds : seconds.toFixed(1)}${units?.seconds ?? DEFAULT_DURATION_UNITS.seconds}`;
 }

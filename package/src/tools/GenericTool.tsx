@@ -6,7 +6,7 @@ import { StatusMark } from '../primitives/StatusMark/StatusMark';
 import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { StepState, ToolCallStep } from '../types/timeline';
 import { cx } from '../utils/cx';
-import { formatDuration } from '../utils/format-elapsed';
+import { formatToolDuration } from './tool-timing';
 import classes from './GenericTool.module.css';
 
 export interface GenericToolRowProps {
@@ -86,7 +86,7 @@ export const GenericTool = memo(function GenericTool({
   const status = isError ? 'error' : isPending ? 'running' : 'success';
   const units = useChatLabels('durationUnits');
   const finishedTime =
-    status === 'success' && duration !== undefined ? formatDuration(duration, units) : '';
+    status === 'success' && duration !== undefined ? formatToolDuration(duration, units) : '';
 
   return (
     <ToolRowBase

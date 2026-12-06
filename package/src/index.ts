@@ -345,7 +345,7 @@ export { formatDuration, formatElapsedTime, DEFAULT_DURATION_UNITS } from './uti
 export type { DurationUnits } from './utils/format-elapsed';
 export type { ToolActivityProps } from './tools/ToolActivity';
 export { getToolProgress, getToolProgressRatio, formatToolProgress } from './tools/tool-progress';
-export { getToolPartDuration } from './tools/tool-timing';
+export { formatToolDuration, getToolPartDuration } from './tools/tool-timing';
 export { ToolCardBoundary } from './tools/ToolCardBoundary';
 export type { ToolCardBoundaryProps, ToolCardBoundaryState } from './tools/ToolCardBoundary';
 export { DEFAULT_TOOL_TITLE_LABELS, parseMcpToolType, toolRegistry } from './tools/tool-registry';
