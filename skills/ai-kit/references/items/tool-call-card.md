@@ -48,7 +48,7 @@ export function ToolCalls({ calls }: { calls: Call[] }) {
 
 ### Notes
 
-One tool call on one line: the tool name in mono, a short summary and the status – a spinner with a timer that counts from `0s`, a check with the duration, or Failed. The header opens the card to the arguments and the result, each a `CodeBlock` with copy and Show more; pass `highlighter` to color the JSON. A call that fails opens on its own and shows the error once, as one row with Retry when `onRetry` is set. `ToolCallGroup` folds the calls of one turn into a single line – Used 3 tools · 2s – and reads the icon, status and duration of the `ToolCallCard` elements inside it. Unlike `McpTool`, it takes plain props rather than an AI SDK part, so it fits run logs and developer views.
+One tool call on one line: the tool name in mono, a short summary and the status – a spinner with a timer that counts whole seconds from `0s`, a check with the duration in the tool format (`formatToolDuration`: tenths under ten seconds, `1.5s`, as in the tool rows), or Failed. The header opens the card to the arguments and the result, each a `CodeBlock` with copy and Show more; pass `highlighter` to color the JSON. A call that fails opens on its own and shows the error once, as one row with Retry when `onRetry` is set. `ToolCallGroup` folds the calls of one turn into a single line – Used 3 tools · 2s – and reads the icon, status and duration of the `ToolCallCard` elements inside it. Unlike `McpTool`, it takes plain props rather than an AI SDK part, so it fits run logs and developer views.
 
 ### Status and opening
 

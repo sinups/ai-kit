@@ -35,6 +35,7 @@ const part = {
   state: "output-available",
   input: { query: "best flights to Tokyo" },
   output: mockResults,
+  durationMs: 1500,
 };
 
 export function Example() {
@@ -145,3 +146,4 @@ const altPart = {
 - A repeated path in `files` or `output.filenames` is listed once
 - The row `detail` of Grep and Glob is the pattern cut at 40 characters; the full pattern stays in the panel header, so do not rely on the row to show it
 - Pass `isError` to `SearchGroupRich` for a failed search; `SearchTool` reads it from `part.state === 'output-error'`. Only a look with the status mark on (Modern) shows it
+- Modern prints the time a finished search took after the check, read from `part.durationMs` or `part.startedAt` / `part.finishedAt` (`1.5s`, `800ms`); pass `duration` in ms to `SearchGroupRich` yourself. Default shows no time

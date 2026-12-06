@@ -53,7 +53,7 @@ export function Chat(props: ChatProps) {
 
 ### Notes
 
-Opens a document, code file, table or image the answer produced next to the chat. `ArtifactPanel` is a region with the title, `kind · vN`, your `actions` and a close button over the `children` you load by `artifact.id`; put it in the `inspector` of `ChatInspectorLayout`, which turns it into a drawer on narrow screens. The panel moves the focus to its title when an artifact opens; `useArtifactPanel` keeps the open artifact, gives `layoutProps` to the layout and returns the focus to the card or link on close when nothing else took it. `createArtifactPartRenderer({ onOpen })` renders `{ type: "artifact", id, title, kind, version, status }` parts as `ArtifactCard`, one button with `Writing…` in place of the kind while `status` is `streaming`. A link such as `[notes](artifact:notes)` reaches the panel through `MarkdownLinksProvider`.
+Opens a document, code file, table or image the answer produced next to the chat. `ArtifactPanel` is a region with the title, `kind · vN`, your `actions` and a close button over the `children` you load by `artifact.id`; put it in the `inspector` of `ChatInspectorLayout`, which turns it into a drawer on narrow screens. The panel moves the focus to its title when it opens or switches to another artifact after its first render, so a panel shown with the page leaves the focus alone; `autoFocus` also takes it on the first render; `useArtifactPanel` keeps the open artifact, gives `layoutProps` to the layout and returns the focus to the card or link on close when nothing else took it. `createArtifactPartRenderer({ onOpen })` renders `{ type: "artifact", id, title, kind, version, status }` parts as `ArtifactCard`, one button with `Writing…` in place of the kind while `status` is `streaming`. A link such as `[notes](artifact:notes)` reaches the panel through `MarkdownLinksProvider`.
 
 ### Props
 
@@ -64,6 +64,7 @@ Opens a document, code file, table or image the answer produced next to the chat
 | actions | `React.ReactNode` |  | Buttons in the header before close, for example copy or download |
 | onClose (required) | `() => void` |  | Called by the close button |
 | labels | `Partial<ArtifactPanelLabels>` |  | Overrides of the default English labels |
+| autoFocus | `boolean` | `false` | Moves the focus to the title when the panel first renders with an artifact, `false` by default; a panel that opens or switches to another artifact later always takes the focus |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -85,7 +86,7 @@ Opens a document, code file, table or image the answer produced next to the chat
 ### Responsive behavior
 
 - Title and `kind · vN` line truncate; the content scrolls inside the panel
-- In the Modern look the line under the header is a 0.5px divider and the title's focus ring takes the kit focus color
+- In the Modern look the line under the header is a 0.5px divider and the title's focus ring takes the kit focus color; in both looks the ring stays inside the title
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

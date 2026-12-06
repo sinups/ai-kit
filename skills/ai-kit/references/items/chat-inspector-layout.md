@@ -43,7 +43,7 @@ export function Example() {
 
 ### Notes
 
-The chat-with-an-inspector shape as a component: the chat area is `children`, the panel beside it is `inspector` or a list of `panels` rendered as tabs (`activePanelId`, `onActivePanelIdChange`). The pane is resizable and collapsible; `opened` and `onOpenedChange` drive the toggle in your header, and dragging the pane shut reports back through the same callback. Below `breakpoint` (900px of the layout width, or forced with `compact`) the inspector moves into a drawer — `drawerPosition` and `drawerSize` shape it. `defaultSize`, `minChatWidth` and `minInspectorWidth` control the split. The layout fills its parent, so give it a height — `style={{ height: '100dvh' }}` for a full-page chat — or the panes grow with the longest panel and the page scrolls instead of the transcript.
+The chat-with-an-inspector shape as a component: the chat area is `children`, the panel beside it is `inspector` or a list of `panels` rendered as tabs (`activePanelId`, `onActivePanelIdChange`). The pane is resizable and collapsible; `opened` and `onOpenedChange` drive the toggle in your header, and dragging the pane shut reports back through the same callback. Below `breakpoint` (900px of the layout width, or forced with `compact`) the inspector moves into a drawer — `drawerPosition` and `drawerSize` shape it, and `drawerProps` passes anything else to the Mantine `Drawer`, such as `withinPortal={false}` to keep it inside a framed preview or `zIndex` above your own overlays. `defaultSize`, `minChatWidth` and `minInspectorWidth` control the split. The layout fills its parent, so give it a height — `style={{ height: '100dvh' }}` for a full-page chat — or the panes grow with the longest panel and the page scrolls instead of the transcript.
 
 ### Examples
 
@@ -90,6 +90,7 @@ The chat-with-an-inspector shape as a component: the chat area is `children`, th
 | minInspectorWidth | `SplitterPaneSize` | `'360px'` | Minimum width of the inspector pane, `360px` by default |
 | drawerPosition | `'bottom' \| 'right'` | `'bottom'` | Edge the drawer slides in from in compact mode, `bottom` by default |
 | drawerSize | `string` | `'92%'` | Drawer size in compact mode, `92%` by default |
+| drawerProps | `Partial<Omit<DrawerProps, 'opened' \| 'onClose' \| 'children' \| 'classNames'>>` |  | Other props of the compact-mode `Drawer`, for example `withinPortal={false}` to keep it inside a framed preview or `zIndex` |
 | labels | `Partial<ChatInspectorLayoutLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |

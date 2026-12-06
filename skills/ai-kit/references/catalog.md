@@ -27,7 +27,7 @@ using one. Everything imports from `@sinups/ai-kit`.
 | CodeBlock | `code-block` | A code block with a header (the `title`, or the language), a copy button, optional line numbers, marked lines and collapsing. |
 | ImageLightbox | `image-lightbox` | A fullscreen image viewer rendered into `document.body`. |
 | MediaPart | `media-part` | A picture reaches the transcript from both sides, and both sides work without you: `UserMessage` draws the `file` parts of a question as thumbnails in the bubble, and the list draws the ones that come with an answer the same way — an image that opens fullscreen, anything else a file chip. |
-| SourceList | `source-list` | SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. |
+| SourceList | `source-list` | SourceList shows the sources an answer came from: numbered source cards with the favicon, the site and a two-line title. |
 | CitationChip | `citation-chip` | CitationChip is the inline mark after a claim. |
 | CitedText | `cited-text` | CitedText renders a finished answer where every claim is tied to its sources. |
 | ArtifactPanel | `artifact-panel` | Opens a document, code file, table or image the answer produced next to the chat. |

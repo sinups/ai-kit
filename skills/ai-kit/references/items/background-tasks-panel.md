@@ -179,4 +179,4 @@ Monitor background work of an agent session: shell commands, subagents, remote j
 - A task needs `id`, `kind` (`shell`, `agent`, `remote`, `workflow`), `title` and `status` (`queued`, `running`, `completed`, `failed`, `cancelled`); set `startedAt` and `endedAt` from real events, not timers
 - Set `announceChanges={false}` when a `TaskStatusPill` with `onOpen` for the same tasks is on screen, so the counts are not read twice
 - Translate with `labels` (`BackgroundTaskLabels`) and `outputLabels` (`ShellOutputLabels`, the log labels that take a number); `BackgroundTasksDrawer` passes both through
-- `renderIcon` works as in `TaskList` and also draws the icon on the header of the opened task; when it returns `null` the list shows no icon and the detail keeps the kind tile
+- `renderIcon` works as in `TaskList` and also draws the icon on the header of the opened task; when it returns `null` the list shows no icon but the header of the detail still shows the kind tile, because the header is laid out around a tile; `false` and `''` work like `undefined` there

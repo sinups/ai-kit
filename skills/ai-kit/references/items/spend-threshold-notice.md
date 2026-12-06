@@ -91,7 +91,7 @@ Tell the user that spending in the session passed a threshold: `You've spent $20
 ### Motion
 
 - The notice comes in once when it mounts, with the kit appear: 150ms and 2px up in the Default look, 380ms with a soft blur in Modern, on the kit curve
-- Buttons change their background over 150ms on hover; pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once
+- Buttons change their background over 150ms on hover (in the Modern look a raised button deepens its ring shadow instead); pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once
 - With reduced motion the notice appears at once and buttons do not scale; colors still change
 
 ### Responsive behavior

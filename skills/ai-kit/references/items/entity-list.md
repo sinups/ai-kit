@@ -291,6 +291,8 @@ Render any collection of entities (servers, agents, skills, sessions) with the f
 | toolbar | `React.ReactNode` |  | Content rendered to the right of the search input, for example an add button |
 | ariaLabel | `string` |  | Accessible label of the list |
 | labels | `Partial<EntityListLabels>` |  | Overrides of the default English labels |
+| scrollable | `boolean` |  | The list fills the height of its flex parent and scrolls under a fixed toolbar, `false` by default |
+| classNames | `Partial<Record<'toolbar' \| 'body', string>>` |  | Class names added to inner parts: `toolbar` (search, toolbar and filter), `body` (the scroll region of a `scrollable` list) |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 

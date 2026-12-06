@@ -167,6 +167,7 @@ onFileWritten((change) => setChanges((current) => [...current, change]));
 - On touch screens tree rows, the search and the filter are at least 40 px tall, and the summary and the filter wrap onto two lines instead of cutting the summary
 - Below 20rem of width the badges of a list row move under its name; below 18rem the bars hide
 - The file name keeps the room of a tree row: a row narrower than 21rem drops the bar when it has a decision, and below 18rem the bar goes and the decision badge becomes a check or a cross, so no badge is ever cut
+- When the toolbar is too narrow for `N files changed`, the count drops out whole and the added and removed totals stay; the status filter keeps its full label
 - `compact` puts search, filter and view toggles in one row
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark; Modern draws a thin guide under each open folder
 

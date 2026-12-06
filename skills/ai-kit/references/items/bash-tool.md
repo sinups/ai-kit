@@ -29,6 +29,7 @@ const part = {
   state: "output-available",
   input: { command: "ls -la" },
   output: { stdout: "app\nlib\nREADME.md" },
+  durationMs: 1500,
 };
 
 export function Example() {
@@ -144,7 +145,7 @@ const approvalPart = {
 
 - The header is one line cut with an ellipsis; the command itself breaks anywhere so long paths never push the card wider
 - Plain output is held at 80px (120px in Modern) and scrolls inside the card, with a fade at the bottom until it is scrolled to the end; with `formatOutput` the output wraps and keeps the last `maxOutputLines` visible until Show all
-- Modern: a 16px terminal icon before the title and the command in an inset well
+- Modern: a 16px terminal icon before the title, a status mark and the finished time at the end of the header, and the command in an inset well
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -153,3 +154,5 @@ const approvalPart = {
 - Plain output drops ANSI colors; pass `formatOutput` to keep them and `withOutputMeta` to show the exit code, so a failure reads at a glance
 - Set `commandSummary="full"` when the program names alone (`ls, grep`) are not enough to tell calls apart
 - Approval lives in `part.input.approval` with `onApprove` / `onReject` and a `reason` – it is host data, not something the model sends
+- A part in `output-error` without output shows its `errorText` as the output, in both looks
+- Modern prints the time a successful command took after the check: `output.durationMs`, otherwise `part.durationMs` or `startedAt`/`finishedAt`; with `withOutputMeta` the time stays in the output meta row only

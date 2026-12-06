@@ -138,3 +138,4 @@ A ring that turns while work is going on right now: a pale full circle and a qua
 - Show it from the real pending state of the request or the task, not from a timer
 - Keep the width of a button fixed (`miw`) so the text does not jump when the spinner appears
 - Pass `label` only when there is no visible text that names the work
+- The kit has one ring for work in progress: this `Spinner`, 800ms a turn, standing still with reduced motion. `StatusMark` running is this ring. The agent turn has its own signs (`AgentStatus` rays, `SpiralLoader`), and in the Default look `StatusBadge` and `TaskStatusPill` still draw the Mantine `Loader`. Do not add a second spinner in a row that already has one

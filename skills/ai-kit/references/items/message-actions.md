@@ -107,9 +107,15 @@ Add a toolbar under chat messages: copy for every message, edit and rewind for u
 const [rating, setRating] = useState<MessageFeedbackValue | null>("down");
 const [speaking, setSpeaking] = useState(false);
 const toggleSpeech = () => {
-  if (speaking) speechSynthesis.cancel();
-  else speechSynthesis.speak(new SpeechSynthesisUtterance(answer));
-  setSpeaking(!speaking);
+  if (speaking) {
+    speechSynthesis.cancel();
+    setSpeaking(false);
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(answer);
+  utterance.onend = () => setSpeaking(false);
+  speechSynthesis.speak(utterance);
+  setSpeaking(true);
 };
 
 <Paper withBorder radius="lg" p="sm" data-message-actions-host>

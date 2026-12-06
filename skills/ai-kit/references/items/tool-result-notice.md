@@ -89,7 +89,7 @@ Leave a compact trace of a tool call that did not complete: rejected by the user
 
 ### Responsive behavior
 
-- One row; the tool name and detail are clamped
+- One row; the tool name and detail are clamped. In the Modern look the row is a 44px card on the tool surface with a 16px icon and a chevron pointing down at the end, like the tool call cards next to it; the details open inside the card, lined up with the label
 - Error output sits in a code block inside the details
 - In the Modern look the quoted feedback of a rejected call is a 3% well with a hairline ring and 8px corners instead of a 2px warning bar
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark

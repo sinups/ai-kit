@@ -244,11 +244,27 @@ const actions = [
 #### Approving an MCP call
 
 ```tsx
+const messages: ChatMessage[] = [
+  {
+    id: "a1",
+    role: "assistant",
+    parts: [
+      {
+        type: "tool-mcp__tracker__create_issue",
+        toolCallId: "call-create-issue",
+        state: "input-available",
+        input: { title: "Double charge on April renewal" },
+      },
+    ],
+  },
+];
+
 const [approvals, setApprovals] = useState<ToolApprovals>({
   "call-create-issue": {
     isPending: true,
     reason: "Creates an issue in the tracker workspace",
     requestedBy: { name: "triage agent", color: "blue" },
+    labels: { approve: "Allow", reject: "Deny" },
     approveOptions: [
       { value: "once", label: "Allow once" },
       { value: "session", label: "Allow for this session" },
@@ -361,6 +377,28 @@ const labels: Partial<AgentChatLabels> = {
   onStop={handleStop}
   contentWidth={760}
   collapseToolRuns
+  alignComposer
+  topFade
+/>
+```
+
+#### Failed answer and retry
+
+```tsx
+const [error, setError] = useState<Error>();
+
+<AgentChat
+  messages={messages}
+  status={status}
+  onSend={send}
+  onStop={stop}
+  error={error}
+  onRetry={() => {
+    setError(undefined);
+    regenerate();
+  }}
+  contentWidth={720}
+  alignComposer
 />
 ```
 
@@ -401,8 +439,8 @@ const labels: Partial<AgentChatLabels> = {
 | contentWidth | `number \| string` |  | Max width of the message column and composer: a number in px or any CSS width, `420px` by default. Pass `'100%'` or `960` for a full-page chat |
 | initialScrollBehavior | `'bottom' \| 'top'` |  | Where to position the scroll container on initial mount, `'bottom'` by default |
 | enableImagePreview | `boolean` |  | Opens an attached image in a fullscreen lightbox on click, `true` by default |
-| suggestions | `InputSuggestions` |  |  |
-| emptyStatePosition | `'default' \| 'center'` | `'default'` |  |
+| suggestions | `InputSuggestions` |  | Suggestion pills above the composer; an array of items, or `{ items, className, itemClassName }` |
+| emptyStatePosition | `'default' \| 'center'` | `'default'` | `center` puts an empty chat and its composer in the middle of the surface when `emptyState` is omitted, `'default'` by default |
 | emptyState | `AgentChatEmptyState` |  | Greeting of an empty chat; `layout` is `welcome` by default, `center` needs `layout: 'center'` or `emptyStatePosition="center"` |
 | emptyStateWidth | `number \| string` |  | Width of the centered empty state and its composer: a number in px or any CSS width; `600px` with `emptyState`, the message column width otherwise |
 | hideSuggestionsWhenNotEmpty | `boolean` | `false` | Shows composer suggestions only while the chat has no messages |
@@ -422,11 +460,11 @@ const labels: Partial<AgentChatLabels> = {
 | toolArgs | `ToolArgsFormatters` |  | Argument formatters by part type, keyed as `toolOutputs`; `null` keeps the kit summary |
 | evenSpacing | `boolean` |  | One vertical gap between every two blocks of the transcript — prompt, answer text, tool call — instead of the tighter gaps around the prompt, `false` by default. Always on in `rows`. |
 | locale | `string` |  | Locale of numbers and dates in tool arguments and results, the locale of the runtime by default |
-| emptySuggestionsPlacement | `'input' \| 'empty' \| 'both'` | `'input'` |  |
+| emptySuggestionsPlacement | `'input' \| 'empty' \| 'both'` | `'input'` | Where `suggestions` show while the chat is empty: above the composer (`input`), inside a centered empty state (`empty`) or both, `'input'` by default |
 | emptySuggestionsPosition | `'top' \| 'bottom'` |  | Deprecated. Suggestions are always rendered above the composer; `bottom` is treated as `top`. |
-| questionTool | `{ submitLabel?: string; skipLabel?: string; allowSkip?: boolean; onAnswer?: (payload: { toolCallId?: string; question: QuestionConfig; answer: QuestionAnswer; }) => void; }` |  |  |
-| className | `string` |  |  |
-| style | `React.CSSProperties` |  |  |
+| questionTool | `{ submitLabel?: string; skipLabel?: string; allowSkip?: boolean; onAnswer?: (payload: { toolCallId?: string; question: QuestionConfig; answer: QuestionAnswer; }) => void; }` |  | Question bar above the composer for the last unanswered `tool-Question` part: button labels, `allowSkip`, and `onAnswer` with the call id, the question and the answer (`{ kind: 'skip' }` when skipped) |
+| className | `string` |  | Class name of the root element |
+| style | `React.CSSProperties` |  | Inline style of the root element |
 
 ### Keyboard
 
@@ -453,7 +491,8 @@ const labels: Partial<AgentChatLabels> = {
 
 - Fills its container; `contentWidth` sets the transcript and composer column, for example `760` or `'100%'`
 - The welcome layout lifts the greeting less in containers narrower than 600px, keeping it close to the composer
-- `alignComposer` keeps the composer aligned with the transcript when a scrollbar takes width
+- `alignComposer` puts the composer edges on the text edges of the transcript at any width and follows its scrollbar; without it the composer keeps its own 12px inset, 4px off the messages in a narrow container. Full-page chats, side panels and widgets set it
+- `error` renders an error card with `labels.errorTitle` under the last message; with `onRetry` the card gets a retry button, and the composer stays usable
 - Welcome starter actions are 36px tall, 40px on touch screens in both looks
 - In the Modern look the welcome avatar is one flat 42px rounded tile with a 4% fill, as in the empty state; starter actions use the control radius, a 3% hover and 16px muted icons, the focus ring takes the kit focus color and a text badge is an accent tint
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark

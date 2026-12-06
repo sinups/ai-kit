@@ -63,7 +63,7 @@ Ask a user who comes back to a long conversation whether to continue it or start
 
 **Labels.** `labels.title` (`{duration}` is replaced), `labels.message` (`{tokens}` is replaced), `labels.messageWithoutTokens`, `labels.continue`, `labels.newChat`, `labels.dontAskAgain`, `labels.close` for the close button and `labels.awayUnits` for the suffixes of the duration.
 
-**Looks.** In the Default look it is a tinted bar with the text on one line and a filled Continue. In the Modern look it is a card on the surface with a ring shadow: the title 13/20 and the message on its own line, 28px buttons, Continue raised on the surface rather than filled, and buttons that wrap under the text stay at the right edge.
+**Looks.** In the Default look it is a tinted bar with the text on one line and a filled Continue. In the Modern look it is a card on the surface with a ring shadow: the title 13/20 and the message on its own line, 28px buttons in 13px text like the buttons of the agent cards – Continue (`kind: 'primary'`) filled with the ink, an ordinary button raised on the surface with a ring shadow, the quiet one (`kind: 'muted'`) as muted text – and buttons that wrap under the text stay at the right edge.
 
 ### Examples
 
@@ -149,7 +149,7 @@ Ask a user who comes back to a long conversation whether to continue it or start
 ### Motion
 
 - The notice comes in once when it mounts, with the kit appear: 150ms and 2px up in the Default look, 380ms with a soft blur in Modern, on the kit curve
-- Buttons change their background over 150ms on hover; pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once
+- Buttons change their background over 150ms on hover (in the Modern look a raised button deepens its ring shadow instead); pressing a button scales it to 97% for 120ms. In the Modern look the close button also fades its background and color over 150ms; in the Default look it changes at once
 - With reduced motion the notice appears at once and buttons do not scale; colors still change
 
 ### Responsive behavior

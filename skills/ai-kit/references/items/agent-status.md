@@ -201,3 +201,4 @@ const phases = ["Thinking", "Searching the web", "Reading sources", "Writing res
 - Use `variant="pill"` under the user's question and the plain line at the end of a transcript; pass `withMeta` only when the pill must tick
 - Use `size="sm"` for a status inside a message bubble or next to a button
 - Pass it as `workingRow` of `AgentChat` to replace the default working line
+- The rays and the check are `--ae-accent`, the same color as every running sign of the kit; the stalled icon is `--ae-warning-mark` (the warning color when the look does not set it). Elapsed time is printed by `formatElapsedTime`: `7s`, `1m 12s`, nothing under a second

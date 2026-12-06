@@ -41,7 +41,7 @@ export function SkillsSettings({ skills }: { skills: Skill[] }) {
 
 ### Notes
 
-Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside `SkillDetail` from 720px of width, one pane with a back button below. New skill, Edit and Duplicate open `SkillEditor`; only user and project skills are editable by default (`isEditable`); removal is confirmed in a dialog. Selection can be controlled with `selectedId`, `getRowProps` reaches the rows of the catalog and `labels.masterDetail` covers the back button and the empty detail. Give the panel a height.
+Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside `SkillDetail` from 720px of width, one pane with a back button below. New skill, Edit and Duplicate open `SkillEditor`; only user and project skills are editable by default (`isEditable`); removal is confirmed in a dialog. Selection can be controlled with `selectedId`, `getRowProps` reaches the rows of the catalog and `labels.masterDetail` covers the back button and the empty detail. Give the panel a height. A skill is a `Skill`: `id`, `name` (a lowercase slug such as `pdf-forms`), `description`, `source` (`builtin`, `user`, `project`, `plugin` or `remote`) and `enabled`, plus optional `version`, `author`, `tags`, `path`, `content` (the Markdown instructions), `allowedTools`, `updatedAt` and `usageCount`.
 
 ### Examples
 
@@ -128,3 +128,5 @@ Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside
 - Use `catalogVariant="grid"` for cards instead of rows
 - `selectedId` with `onSelectedIdChange` controls the selection; `defaultSelectedId` opens a skill on the first render without controlling it
 - Pass `locale` so the Updated date in the detail matches the rest of the product and the server render
+- Nothing selected on a wide screen shows a "Select a skill" placeholder; rename it with `labels.emptyTitle` and `labels.emptyDescription`, or with `labels.masterDetail`, which also covers the back button
+- In a settings modal with `AgentsSettingsPanel` and `McpSettingsPanel` pass the same `listWidth` to all three so the divider stays in place between sections, and put the panel in a `SettingsNavItem` with `fill: true`

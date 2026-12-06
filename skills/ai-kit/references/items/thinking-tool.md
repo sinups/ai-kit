@@ -192,7 +192,7 @@ const [open, setOpen] = useState(true);
 - A three-by-three mark in the accent color twinkles in a diagonal wave (1.2s on `--ae-ease`) while the model thinks, then settles cell by cell in 420ms
 - The label shimmers while the model thinks and the elapsed time ticks every second; the newest step's mark stands still, so only one thing loops
 - Each new step fades up 4px in 380ms; in the modern look the timeline line also draws down to it in 420ms
-- The panel unfolds in 380ms and the chevron turns in 360ms; on hover the chevron darkens in 160ms, and in the modern look it appears only on hover or focus, while the label dims slightly
+- The panel unfolds in 380ms and the chevron turns in 360ms; on hover the chevron darkens in 160ms, and in the modern look the label dims slightly
 - In the modern look the finished check pops in and draws itself once the thought completes
 - With `prefers-reduced-motion` nothing moves: the mark stands at 60%, steps and lines appear at once, the shimmer becomes plain text; the elapsed time keeps counting
 

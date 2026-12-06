@@ -44,6 +44,25 @@ Edit a sent user message in place. Enter resends the trimmed text, Shift+Enter a
 <EditMessageComposer defaultValue={text} onSubmit={resend} onCancel={cancel} />
 ```
 
+#### In a conversation with the other message parts
+
+```tsx
+<Stack gap="lg" maw={560} data-message-actions-host>
+  <Stack gap={6} align="flex-end">
+    <UserMessage message={question} />
+    <PastedTextAttachment paste={paste} />
+  </Stack>
+  <Stack gap="xs">
+    <Text size="sm">{answer}</Text>
+    <MediaPart messageId="a1" index={0} part={chartPart} />
+    <TurnSummary durationMs={14_200} tokens={3_400} />
+    <MessageActions messageRole="assistant" text={answer} visibility="always" onRetry={retry} feedback={rating} onFeedback={rate} />
+  </Stack>
+  <EditMessageComposer defaultValue={draft} onSubmit={resend} onCancel={cancel} />
+  <ErrorMessage title="Rate limit reached" message="The model is busy. Your message is kept and will be sent again." variant="warning" onRetry={retry} />
+</Stack>
+```
+
 #### Failed save, no hint
 
 ```tsx

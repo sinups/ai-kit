@@ -78,6 +78,7 @@ List subagent definitions with avatar, description and model, grouped by source 
 | loading | `boolean` |  | Shows skeleton rows |
 | error | `React.ReactNode` |  | Error message shown instead of the list |
 | onRetry | `() => void` |  | Called by the retry button of the error alert |
+| getRowProps | `(agent: AgentDefinition) => EntityRowProps` |  | Attributes added to every row, for example the `data-cy` handles of the host |
 | labels | `Partial<AgentListLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -102,7 +103,7 @@ List subagent definitions with avatar, description and model, grouped by source 
 
 ### Responsive behavior
 
-- The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line, at most half of it, so the name keeps its width
+- The title stays on one line with an ellipsis; the description is clamped to two lines and the model sits in a right column. When the list is 24rem wide or less (a 360 px screen, the list column of AgentsSettingsPanel) the right column goes and the model opens the second line whole, with the description wrapping after it, so the name keeps its width
 - The source filter is a segmented control when the list is at least 480 px wide, a select otherwise
 - In Modern a row is two even lines, 44 px: the name, then the model, a `·` and the description cut by an ellipsis (`--ae-agent-list-*`); the model takes at most half of that line so the description stays readable at 360 px, and the right column only holds the actions menu. An agent without a description shows the model alone on the second line
 - New agent above the list is a secondary button, as Add server in `McpServerList` and New skill in `SkillCatalog`: the `light` variant in Default, the raised control surface in Modern. The look sets it through the shared `--ae-entity-list-create-*` tokens; `--ae-agent-list-create-*` still work as deprecated aliases that win over them
@@ -115,3 +116,4 @@ List subagent definitions with avatar, description and model, grouped by source 
 - Search and the source filter keep their own state; pass `agents` unfiltered
 - Pass `models` so rows show readable model names instead of ids; `inherit` shows `labels.inheritModel`
 - Turn off grouping with `groupBySource={false}` – each row then gets a source badge
+- `getRowProps(agent)` adds attributes to every row, for example `data-cy` handles; `AgentsSettingsPanel` passes its own `getRowProps` on

@@ -132,10 +132,10 @@ import {
   type McpServerSettingValues,
 } from "@sinups/ai-kit";
 
-const SECTIONS: McpServerSettingsSection[] = [
+const sectionsFor = (keySaved: boolean): McpServerSettingsSection[] => [
   {
     id: "key",
-    fields: [{ id: "apiKey", type: "secret", label: "API key", placeholder: "Paste an API key", required: true, stored: true }],
+    fields: [{ id: "apiKey", type: "secret", label: "API key", placeholder: "Paste an API key", required: true, stored: keySaved }],
   },
   {
     id: "site",
@@ -175,15 +175,18 @@ const SECTIONS: McpServerSettingsSection[] = [
 
 export function ShopSettings({
   server,
+  apiKeySaved,
   enable,
   disable,
   saveSettings,
 }: {
   server: McpServer;
+  apiKeySaved: boolean;
   enable: (server: McpServer) => Promise<void>;
   disable: (server: McpServer) => Promise<void>;
   saveSettings: (values: McpServerSettingValues) => Promise<void>;
 }) {
+  const [keySaved, setKeySaved] = useState(apiKeySaved);
   const [values, setValues] = useState<McpServerSettingValues>({
     apiKey: "",
     site: "lumen-studio.com",
@@ -199,10 +202,11 @@ export function ShopSettings({
         onEnable={enable}
         onDisable={disable}
         settings={{
-          sections: SECTIONS,
+          sections: sectionsFor(keySaved),
           values,
           onSave: async (next) => {
             await saveSettings(next);
+            if (next.apiKey) setKeySaved(true);
             setValues({ ...next, apiKey: "" });
           },
         }}
@@ -298,7 +302,7 @@ export function ShopSettings({
 - The detail draws no card of its own; for a standalone settings card wrap it in `Paper variant="card" p="md"` about 560 px wide
 - `settings` replaces the tabs: show tools in another view (or another `McpServerDetail` without `settings`) if the person needs both
 - Field values live in `settings.values` keyed by field `id`: strings for `secret`, `text`, `url` and `select`, booleans for `switch`. A missing value starts empty or off
-- Store `url` values without `prefix` (`lumen-studio.com`); the form shows `prefix` in front and drops it when the person types or pastes it. An address typed with another `http://` or `https://` scheme keeps it (`http://localhost:3000/mcp` reaches `onSave` as typed), so check the scheme on your side if you require https
+- Store `url` values without `prefix` (`lumen-studio.com`); the form shows `prefix` in front and drops it when the person types or pastes it. An address typed with another `http://` or `https://` scheme keeps it (`http://localhost:3000/mcp` reaches `onSave` as typed), so check the scheme on your side if you require https. To build the full address: `getMcpUrlScheme(value) ? value : prefix + value` (`getMcpUrlScheme` and `DEFAULT_MCP_URL_PREFIX` are exported)
 - After `onSave` resolves, pass the saved values back in `values` – the form clears its draft and shows them. If you don't, the fields fall back to the old `values`
-- Never put a real secret into `values` you got from your server: pass `''` and mark the field `stored: true` once a secret is saved. An empty stored field passes `required` and `onSave` gets `''` for it – keep the old secret then and send a new one only when the value is not empty. Leave `stored` off before the first key is saved, so `required` asks for one
+- Never put a real secret into `values` you got from your server: pass `''` and mark the field `stored: true` once a secret is saved. An empty stored field passes `required` and `onSave` gets `''` for it – keep the old secret then and send a new one only when the value is not empty. Leave `stored` off before the first key is saved, so `required` asks for one; the settings example derives it from an `apiKeySaved` flag your server returns and sets it after a save with a non-empty key
 - Inside a padded card pass the card padding as `settingsDividerInset` (`"md"` for `Paper p="md"`) so the dividers reach the card edges; the token `--ae-mcp-server-detail-settings-divider-inset` is for looks

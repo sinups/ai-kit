@@ -58,7 +58,7 @@ export function Example({ branches }: { branches: string[] }) {
 
 ### Notes
 
-A thin wrapper over Mantine Popover with the dropdown look of the composer pickers (ModelPicker, ModeSelector). Use it for your own toolbar controls in InputBar `leftActions` or `rightActions` so they match. The trigger element's own `onClick` still runs and then toggles the dropdown; a non-element trigger is wrapped in a span. It works controlled (`open` and `onOpenChange`) or uncontrolled (`defaultOpen`). `side` and `align` map to Mantine positions (`top` and `start` by default, so it opens above the composer), `sideOffset` sets the gap. The dropdown renders in a portal, so it is not clipped by a narrow widget.
+A thin wrapper over Mantine Popover with the dropdown look of the composer pickers (ModelPicker, ModeSelector). Use it for your own toolbar controls in InputBar `leftActions` or `rightActions` so they match. The trigger element's own `onClick` still runs and then toggles the dropdown; a non-element trigger is wrapped in a span. It works controlled (`open` and `onOpenChange`) or uncontrolled (`defaultOpen`). `disabled` keeps the dropdown closed: clicks and arrow keys on the trigger do nothing; turn the trigger itself off too. `side` and `align` map to Mantine positions (`top` and `start` by default, so it opens above the composer), `sideOffset` sets the gap. The dropdown renders in a portal, so it is not clipped by a narrow widget.
 
 ### Examples
 
@@ -87,6 +87,7 @@ A thin wrapper over Mantine Popover with the dropdown look of the composer picke
 | side | `PopoverSide` | `'top'` | Side of the trigger the dropdown is placed on: `'top'`, `'bottom'`, `'left'` or `'right'`; `'top'` by default |
 | align | `PopoverAlign` | `'start'` | Alignment along the chosen side: `'start'`, `'center'` or `'end'`; `'start'` by default |
 | sideOffset | `number` | `8` | Distance between the trigger and the panel in px, `8` by default |
+| disabled | `boolean` | `false` | Keeps the panel closed: clicks and arrow keys on the trigger do nothing, `false` by default |
 | trapFocus | `boolean` | `true` | Moves focus into the open panel and keeps Tab inside it, `true` by default; pass `false` when the page opens the panel on its own, so the page keeps the focus |
 | className | `string` |  | Class name applied to the dropdown |
 | style | `React.CSSProperties` |  | Inline styles applied to the dropdown |

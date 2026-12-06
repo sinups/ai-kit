@@ -114,8 +114,7 @@ Ask the user to confirm a tool call. approveOptions adds a menu next to the appr
 
 ### Responsive behavior
 
-- The reason and matched rule are cut with an ellipsis so the buttons always stay on the row
-- The requester badge takes at most 45% of the width
+- The requester badge, the reason and the matched rule wrap instead of being cut; when they and the buttons do not fit on one row (below about 240px for the text), the buttons move to a second row at the end
 - On touch screens the buttons are 40px high
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 

@@ -45,7 +45,7 @@ export function AgentsSettings({ agents, catalog }: { agents: AgentDefinition[];
 
 ### Notes
 
-Drop in a complete subagent settings screen built on `MasterDetail`: `AgentList` beside `AgentDetail` from 720px of width, one pane with back navigation below. New agents are created in `AgentCreateWizard` (with Generate with AI when `onGenerate` is set); Edit and Duplicate open `AgentEditor` in the detail pane, leaving it with unsaved changes asks for confirmation; Delete is confirmed in a dialog. Resolve `onCreate` with the created agent to select it. The panel fills its parent height.
+Drop in a complete subagent settings screen built on `MasterDetail`: `AgentList` beside `AgentDetail` from 720px of width, one pane with back navigation below. New agents are created in `AgentCreateWizard` (with Generate with AI when `onGenerate` is set); Edit and Duplicate open `AgentEditor` in the detail pane, leaving it with unsaved changes asks for confirmation; Delete is confirmed in a dialog. Resolve `onCreate` with the created agent to select it. States: `loading` shows skeleton rows, `error` replaces the list with an alert and Retry (`onRetry`), no agents shows the empty list with New agent, and nothing selected on a wide screen shows a "Select an agent" placeholder (`labels.emptyTitle`, `labels.emptyDescription`, or `labels.masterDetail` for the back button and the placeholder together). Selection is uncontrolled (`defaultSelectedId`) or controlled with `selectedId` and `onSelectedIdChange`. `listWidth` (320 by default) and `breakpoint` set the panes; give `AgentsSettingsPanel`, `SkillsSettingsPanel` and `McpSettingsPanel` the same `listWidth` when they share one settings modal, so the divider stays in place between sections. The panel draws no card of its own and fills its parent height: in `SettingsLayout` or `SettingsModal` put it in a section with `fill: true`.
 
 ### Examples
 
@@ -96,6 +96,8 @@ Drop in a complete subagent settings screen built on `MasterDetail`: `AgentList`
 | defaultSelectedId | `string \| null` | `null` | Initially selected agent id when uncontrolled |
 | onSelectedIdChange | `(id: string \| null) => void` |  | Called when the selected agent changes |
 | breakpoint | `number` |  | Component width in px from which list and detail sit side by side, `720` by default |
+| listWidth | `number` |  | Width of the agent list in px when wide, `320` by default |
+| getRowProps | `AgentListProps['getRowProps']` |  | Attributes added to every row of the agent list, for example `data-cy` handles |
 | labels | `Partial<AgentsSettingsPanelLabels>` |  | Overrides of the default English labels of the panel and its parts |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |

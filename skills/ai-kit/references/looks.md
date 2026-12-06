@@ -10,7 +10,7 @@ A look is a named set of values for the kit: settings, a Mantine theme override 
 | --- | --- | --- |
 | `name` (required) | `string` | The value of the `look` setting that selects this look: lowercase letters, digits and dashes, starting with a letter, at most 40 characters. Not `default` or `modern`. |
 | `extends` | `AiKitLook` | The built-in look this one starts from. `default` when omitted. The look stores only what differs from it. |
-| `accent` | `AiKitAccent` | The accent used unless the provider gets its own `accent`. Ignored when `theme.primaryColor` is set. |
+| `accent` | `AiKitAccent` | The accent used unless the provider gets its own `accent`. Ignored when `theme.primaryColor` is set. In a look that extends `modern` an accent recolors the filled primary actions too, not only the checked marks and step bars: Send, filled buttons and Allow take the accent instead of the near-black ink. To keep the ink with another accent, leave `accent` unset and point the `accent` token at the color in `tokens.light` and `tokens.dark`. |
 | `radius` | `AiKitRadius` | The radius used unless the provider gets its own `radius`. |
 | `density` | `AiKitDensity` | The density used unless the provider gets its own `density`. |
 | `colors` | `Record<string, string[] \| { light: string; dark: string }>` | Theme colors added by the look, in the Mantine formats: ten shades from lightest to darkest (`theme.colors`), or a pair of existing color names, one per color scheme (`virtualColor`). At most 24 colors. |
@@ -214,6 +214,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `control-radius` | length | radius | no |  | Corner radius of buttons, inputs and other controls |
 | `danger` | color | status | yes |  | Error text, icons and markers: failed tools, validation errors and destructive actions |
 | `danger-fill` | color | status | no |  | Fill of a filled destructive button, under white text |
+| `detail-pad` | length | spacing | no |  | Padding of a settings detail or editor pane: AgentDetail, AgentEditor, SkillDetail, SkillEditor and the detail of McpSettingsPanel in Modern |
 | `diff-added-bg` | color | diff | yes |  | Background of an added line in a diff |
 | `diff-added-border` | color | diff | yes |  | Gutter stripe of an added line in the inline diff of EditTool |
 | `diff-added-highlight` | color | diff | yes |  | Highlight of the changed words inside an added line |
@@ -400,6 +401,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `nav-link-min-height` | length | size | no |  | Least height of a NavLink row; unset by default, where the content sets it, and the medium control height in the Modern style |
 | `nav-link-padding` | other | spacing | no |  | Padding of a NavLink row, such as a settings navigation item; 6px 8px when unset |
 | `switch-checked-bg` | color | action | no |  | Track of a Switch that is on; unset by default, where it is the primary color, and the accent in the Modern style |
+| `switch-checked-thumb-bg` | color | surface | no |  | Thumb of a Switch that is on; unset by default, where it follows the thumb color; lets a look give the on state its own thumb, such as a dark thumb on a light ink track |
 | `switch-height` | length | size | no |  | Track height of a Switch of the default size; unset by default, where Mantine sets it |
 | `switch-height-xs` | length | size | no |  | Track height of a compact Switch of size xs; unset by default, where Mantine sets it |
 | `switch-radius-xs` | length | radius | no |  | Corner radius of the track of a compact Switch; unset by default, where the track is a pill |
@@ -538,6 +540,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `status-badge-dot-label-danger` | color | StatusBadge | no |  | Color of the label next to the dot of a failed status |
 | `status-badge-sign-padding` | length | StatusBadge | no |  | Padding of the badge on the side where the sign of the status stands |
 | `status-badge-gap` | length | StatusBadge | no |  | Space between the sign of the status and the label inside the badge |
+| `status-badge-badge-dot-display` | other | StatusBadge | no |  | Display of the dot of the badge variant, falls back to status-badge-dot-display; Modern hides it and draws the status mark instead |
+| `status-badge-badge-glyph-display` | other | StatusBadge | no |  | Display of the icon or loader of the badge variant, falls back to status-badge-glyph-display; Modern hides it and draws the status mark instead |
+| `status-badge-mark-display` | other | StatusBadge | no |  | Display of the status mark (ring while running, check when done, clock while waiting) in the badge variant, none by default and inline-flex in Modern like the pills of AgentTree |
+| `status-badge-unsigned-padding` | length | StatusBadge | no |  | Start padding of a badge whose status has no sign in the look, such as success and error in Modern before the mark; the badge padding by default |
 | `status-badge-glyph-display` | other | StatusBadge | no |  | Display of the icon or loader of a status that a look shows as a dot or a bare word |
 | `status-badge-dot-display` | other | StatusBadge | no |  | Display of the dot that replaces the icon or loader of a status |
 | `status-badge-dot-size` | length | StatusBadge | no |  | Diameter of the status dot at sizes xs and sm |
@@ -669,6 +675,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-detail-title-line-height` | length | TaskDetail | no |  | Line height of the task title |
 | `task-detail-title-color` | color | TaskDetail | no |  | Color of the task title |
 | `task-detail-separator-color` | color | TaskDetail | no |  | Color of the dot between the kind, time, tokens and tool uses of the stats line |
+| `task-detail-compact-narrow-header-display` | other | TaskDetail | no |  | Display of the compact header when the card is narrower than 24rem: grid puts the cost under the status badge, flex keeps them on one row and cuts the subtitle (Modern) |
+| `task-detail-compact-narrow-meta-align` | other | TaskDetail | no |  | Vertical alignment of the cost in a compact header narrower than 24rem, start under the badge by default and center on one row in Modern |
+| `task-detail-compact-narrow-status-align` | other | TaskDetail | no |  | Vertical alignment of the status badge next to the cost in a compact header narrower than 24rem, end above the cost by default and center in Modern |
 | `task-detail-separator-width` | length | TaskDetail | no |  | Width of the dot between the items of the stats line |
 | `task-detail-separator-content` | other | TaskDetail | no |  | Text of the separator between the items of the stats line, a quoted string |
 | `task-detail-separator-align` | other | TaskDetail | no |  | Alignment of the separator text inside its width, `end` keeps it next to the item |
@@ -1145,6 +1154,15 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `effort-selector-menu-width` | other | EffortSelector | no |  | Width of the inline menu, `260px` by default; `max-content` keeps each level description on one line, capped by the viewport |
 | `effort-selector-description-gap` | length | EffortSelector | no |  | Space between the levels and the description of the selected level |
 | `effort-selector-description-line-height` | length | EffortSelector | no |  | Line height of the description of the selected level |
+| `effort-selector-section-gap` | length | EffortSelector | no |  | Space between the levels with their description and the Extended thinking switch, `--ae-space-md` by default |
+| `effort-selector-trigger-height` | length | EffortSelector | no |  | Height of the inline effort button in a composer toolbar |
+| `effort-selector-trigger-padding-x` | length | EffortSelector | no |  | Inline padding of the inline effort button |
+| `effort-selector-trigger-radius` | length | EffortSelector | no |  | Corner radius of the inline effort button |
+| `effort-selector-trigger-font-size` | length | EffortSelector | no |  | Text size of the inline effort button |
+| `effort-selector-trigger-font-weight` | other | EffortSelector | no |  | Text weight of the inline effort button, `500` by default |
+| `effort-selector-trigger-line-height` | length | EffortSelector | no |  | Line height of the inline effort button |
+| `effort-selector-trigger-text-display` | other | EffortSelector | no |  | Display of the level name in the inline effort button; `none` leaves the icon and the chevron, as InputBar does below 36em |
+| `effort-selector-chevron-size` | length | EffortSelector | no |  | Width and height of the chevron of the inline effort button |
 | `plan-tool-action-font-size` | length | PlanTool | no |  | Font size of the buttons in the footer of a plan card |
 | `plan-tool-action-height` | length | PlanTool | no |  | Height of the buttons and of the approved mark in the footer of a plan card |
 | `plan-tool-action-padding-x` | length | PlanTool | no |  | Horizontal padding inside the buttons of a plan card, without their border |
@@ -1300,6 +1318,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `markdown-text-color` | color | Markdown | no |  | Color of paragraphs and list items in rendered Markdown |
 | `markdown-line-height` | other | Markdown | no |  | Line height of a paragraph in rendered Markdown, a number or a length |
 | `markdown-block-gap` | length | Markdown | no |  | Space under a paragraph, a list and a quote in rendered Markdown |
+| `markdown-th-bg` | color | Markdown | no |  | Background of the header row of a table |
+| `markdown-th-color` | color | Markdown | no |  | Text color of the header row of a table |
+| `markdown-th-font-size` | length | Markdown | no |  | Font size of the header row of a table |
+| `markdown-th-line-height` | length | Markdown | no |  | Line height of the header row of a table |
+| `markdown-cell-padding` | other | Markdown | no |  | Padding of a table cell, header cells included |
+| `markdown-cell-line-height` | length | Markdown | no |  | Line height of a table body cell |
 | `markdown-h1-font-size` | length | Markdown | no |  | Font size of a first-level heading in rendered Markdown |
 | `markdown-h2-font-size` | length | Markdown | no |  | Font size of a second-level heading in rendered Markdown |
 | `markdown-h3-font-size` | length | Markdown | no |  | Font size of a third-level heading in rendered Markdown |
@@ -1362,6 +1386,15 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-modal-frame-bg` | color | Wizard | no |  | Background of the frame of a wizard inside WizardModal |
 | `wizard-modal-frame-border` | other | Wizard | no |  | Border of the frame of a wizard inside WizardModal |
 | `wizard-modal-frame-shadow` | shadow | Wizard | no |  | Shadow of the frame of a wizard inside WizardModal |
+| `wizard-modal-header-min-height` | length | Wizard | no |  | Minimum height of the title row of WizardModal |
+| `wizard-modal-header-padding` | length | Wizard | no |  | Padding of the title row of WizardModal, so the title starts on the edge of the steps below it |
+| `wizard-modal-title-font-size` | length | Wizard | no |  | Font size of the title of WizardModal |
+| `wizard-modal-title-line-height` | length | Wizard | no |  | Line height of the title of WizardModal |
+| `wizard-modal-title-letter-spacing` | length | Wizard | no |  | Letter spacing of the title of WizardModal |
+| `wizard-modal-body-padding-inline` | length | Wizard | no |  | Side padding of the body of WizardModal around the wizard |
+| `wizard-modal-body-padding-bottom` | length | Wizard | no |  | Bottom padding of the body of WizardModal under the wizard buttons |
+| `wizard-modal-footer-padding` | length | Wizard | no |  | Padding of the button row of a wizard inside WizardModal, so the last button ends on the right edge of the fields |
+| `wizard-modal-scroll-gutter` | length | Wizard | no |  | Room for the scrollbar of the step content inside WizardModal, taken from the card padding so the fields keep the right edge of the steps |
 | `wizard-progress-color` | color | Wizard | no |  | Color of the reached part of the step bars of a wizard |
 | `wizard-progress-track-color` | color | Wizard | no |  | Color of the part of the step bars of a wizard that is not reached yet |
 | `wizard-review-bg` | color | Wizard | no |  | Background of the summary of answers on the review step of a wizard |
@@ -2310,6 +2343,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `voice-session-legend-gap-narrow` | length | VoiceSession | no |  | Row and column gap of the latency legend of a voice session narrower than 380px |
 | `voice-session-legend-icon-gap` | length | VoiceSession | no |  | Gap between the stage icon and its name in the latency legend of a voice session |
 | `voice-session-pause-font-size` | length | VoiceSession | no |  | Font size of the pause label between the voices on the lanes of a voice session |
+| `voice-session-wave-opacity` | number | VoiceSession | no |  | Opacity of the bars of both voice waves on the lanes of a voice session |
 | `voice-session-pause-color` | color | VoiceSession | no |  | Text color of a finished pause label on the lanes of a voice session |
 | `voice-session-stat-color` | color | VoiceSession | no |  | Text color of the call time, turns and P50 chips in the footer of a voice session |
 | `voice-session-legend-offset` | length | VoiceSession | no |  | Extra space above the latency legend of a voice session |
@@ -2728,9 +2762,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `memory-panel-fact-paused-color` | color | MemoryPanel | no |  | Text color of the sentence of a paused fact in facts mode; keep it at 4.5:1 or more against the panel |
 | `memory-panel-fact-add-height` | length | MemoryPanel | no |  | Minimum height of the New memory row at the bottom of facts mode |
 | `memory-panel-fact-add-color` | color | MemoryPanel | no |  | Text color of the New memory row at the bottom of facts mode |
-| `memory-panel-create-bg` | color | MemoryPanel | no |  | Background of the New file button above the memory list |
-| `memory-panel-create-color` | color | MemoryPanel | no |  | Text color of the New file button above the memory list |
-| `memory-panel-create-hover-bg` | color | MemoryPanel | no |  | Background of the New file button under the pointer |
+| `memory-panel-create-bg` | color | MemoryPanel | no |  | Deprecated alias of `--ae-entity-list-create-bg` for the New file button; set the shared token instead |
+| `memory-panel-create-color` | color | MemoryPanel | no |  | Deprecated alias of `--ae-entity-list-create-color` for the New file button; set the shared token instead |
+| `memory-panel-create-hover-bg` | color | MemoryPanel | no |  | Deprecated alias of `--ae-entity-list-create-hover-bg` for the New file button; set the shared token instead |
 | `output-style-picker-card-padding` | length | OutputStylePicker | no |  | Padding of an output style card |
 | `output-style-picker-example-bg` | color | OutputStylePicker | no |  | Background of the sample answer on an output style card |
 | `output-style-picker-example-color` | color | OutputStylePicker | no |  | Text color of the sample answer on an output style card |
@@ -2997,7 +3031,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-detail-title-line-height` | length | AgentDetail | no |  | Line height of the agent name in the detail header |
 | `agent-list-meta-column-display` | other | AgentList | no |  | Display of the model name in the right column of an agent row, `none` hides it when the model moves into the second line; `inline` by default and `none` on lists up to 24rem wide |
 | `agent-list-meta-inline-display` | other | AgentList | no |  | Display of the model name at the start of the second line of an agent row, before a `·` and the description; `none` by default and `inline-block` on lists up to 24rem wide |
-| `agent-list-meta-inline-max-width` | length | AgentList | no |  | Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and `50%` on lists up to 24rem wide |
+| `agent-list-meta-inline-max-width` | length | AgentList | no |  | Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and the full line on lists up to 24rem wide, where the description wraps under it |
 | `agent-list-model-line-display` | other | AgentList | no |  | Display of the model name as the whole second line of an agent row without a description; `none` by default, where the model stays in the right column, and `block` on lists up to 24rem wide |
 | `agent-list-second-line-display` | other | AgentList | no |  | Display of the second line of an agent row, `block` lets it end with an ellipsis on one line |
 | `agent-list-second-line-white-space` | other | AgentList | no |  | White space of the second line of an agent row, `nowrap` keeps the row at two lines |
@@ -3046,6 +3080,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `settings-layout-section-gap` | length | SettingsLayout | no |  | Extra space above a settings section that follows another section, so its heading starts a new group |
 | `settings-layout-modal-title-font-size` | length | SettingsLayout | no |  | Font size of the settings modal title |
 | `settings-layout-modal-title-line-height` | length | SettingsLayout | no |  | Line height of the settings modal title |
+| `settings-layout-narrow-fill-inset-x` | length | SettingsLayout | no |  | Inline inset of a fill section in the narrow layout, so a panel list with its own padding starts on the edge of the title and the section picker |
+| `settings-layout-modal-header-padding-x` | length | SettingsLayout | no |  | Space before the settings modal title, so the title lines up with the navigation and the content below |
 | `settings-layout-modal-rule-width` | length | SettingsLayout | no |  | Width of the line between the settings modal header and the layout |
 | `settings-layout-modal-rule-color` | color | SettingsLayout | no |  | Color of the line between the settings modal header and the layout |
 | `chat-inspector-layout-rule-width` | length | ChatInspectorLayout | no |  | Width of the line under the inspector tabs |
@@ -3209,6 +3245,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `mcp-tool-row-shadow` | shadow | McpTool | no |  | Shadow of an MCP row, none by default and the card shadow in Modern |
 | `mcp-tool-row-interrupted-display` | other | McpTool | no |  | Display of an interrupted MCP row, inline by default and flex in Modern so its icon lines up |
 | `bash-tool-status-mark-display` | other | BashTool | no |  | Display of the status mark (check, or warning on a non-zero exit code) at the right edge of a finished command card header; none hides it, Modern sets inline-flex |
+| `bash-tool-trail-display` | other | BashTool | no |  | Display of the cluster of status mark and finished time in a command card header, contents by default and inline-flex in Modern |
+| `bash-tool-duration-display` | other | BashTool | no |  | Display of the time a finished command took, after the status mark; none by default, inline in Modern |
+| `bash-tool-duration-offset` | length | BashTool | no |  | Start margin of the finished time of a command card that brings it closer to the status mark than the header gap, 0 by default |
 | `bash-tool-header-gap` | length | BashTool | no |  | Gap between the terminal icon and the title in the command card header |
 | `bash-tool-icon-display` | other | BashTool | no |  | Display of the terminal icon before the title, none by default |
 | `bash-tool-icon-size` | length | BashTool | no |  | Size of the terminal icon before the title |
@@ -3232,6 +3271,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `search-tool-list-bg` | color | SearchTool | no |  | Background of the list of results |
 | `search-tool-icon-color` | color | SearchTool | no |  | Color of the Grep or Glob icon before the row label |
 | `search-tool-status-mark-display` | other | SearchTool | no |  | Display of the status mark at the end of a search row, none by default and inline-flex in Modern |
+| `search-tool-trail-display` | other | SearchTool | no |  | Display of the cluster of status mark and finished time at the end of a search row, contents by default and inline-flex in Modern |
+| `search-tool-duration-display` | other | SearchTool | no |  | Display of the time a finished search took, after the status mark; none by default, inline in Modern |
+| `search-tool-duration-offset` | length | SearchTool | no |  | Start margin of the finished time of a search row that brings it closer to the status mark than the row gap, 0 by default |
 | `search-tool-icon-size` | length | SearchTool | no |  | Side of the leading icon of a search row |
 | `search-tool-gap` | length | SearchTool | no |  | Gap between the icon, label and detail of a search row |
 | `search-tool-min-height` | length | SearchTool | no |  | Minimum height of a search row, 44px in Modern where the row is a card |
@@ -3361,6 +3403,18 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `tool-result-notice-note-radius` | length | ToolResultNotice | no |  | Corner radius of the quoted feedback of a rejected tool call |
 | `tool-result-notice-note-bg` | color | ToolResultNotice | no |  | Background of the quoted feedback of a rejected tool call |
 | `tool-result-notice-note-shadow` | shadow | ToolResultNotice | no |  | Inset ring of the quoted feedback of a rejected tool call |
+| `tool-result-notice-icon-size` | length | ToolResultNotice | no |  | Size of the variant icon of a tool result notice, 12px by default and 16px in Modern like the other tool rows |
+| `tool-result-notice-gap` | length | ToolResultNotice | no |  | Space between the icon, label and detail of a tool result notice, 8px by default and 10px in Modern |
+| `tool-result-notice-min-height` | length | ToolResultNotice | no |  | Minimum height of the row of a tool result notice, auto by default and 44px in Modern like the other tool cards |
+| `tool-result-notice-padding-inline` | length | ToolResultNotice | no |  | Inline padding of the row of a tool result notice, 0 by default and 14px in Modern |
+| `tool-result-notice-row-grow` | number | ToolResultNotice | no |  | Flex grow of the row of a tool result notice, 1 in Modern so the chevron sits at the end of the card |
+| `tool-result-notice-content-grow` | number | ToolResultNotice | no |  | Flex grow of the label and detail of a tool result notice, 1 in Modern so the chevron is pushed to the end of the card |
+| `tool-result-notice-chevron-rotate` | other | ToolResultNotice | no |  | Base rotation of the chevron of a tool result notice, 90deg in Modern so it points down like the other tool cards |
+| `tool-result-notice-chevron-open-rotate` | other | ToolResultNotice | no |  | Extra rotation of the chevron of an open tool result notice, 180deg in Modern so it points up |
+| `tool-result-notice-bg` | color | ToolResultNotice | no |  | Background of a tool result notice, transparent by default and the tool surface in Modern |
+| `tool-result-notice-shadow` | shadow | ToolResultNotice | no |  | Shadow of a tool result notice, none by default and the card shadow in Modern |
+| `tool-result-notice-open-padding-bottom` | length | ToolResultNotice | no |  | Space under the details of an open tool result notice, 0 by default and 12px in Modern |
+| `tool-result-notice-details-padding-inline` | length | ToolResultNotice | no |  | Inline padding of the details of a tool result notice, 20px at the start by default; in Modern it lines them up with the label inside the card |
 | `memory-notice-icon-color` | color | MemoryNotice | no |  | Color of the bookmark icon of a memory notice |
 | `memory-notice-title-color` | color | MemoryNotice | no |  | Text color of the title of a memory notice |
 | `memory-notice-chevron-transition` | other | MemoryNotice | no |  | Turn of the chevron of a memory notice when it opens or closes |
@@ -3376,6 +3430,10 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `artifact-panel-header-rule-width` | length | ArtifactPanel | no |  | Width of the line under the header of the artifact panel |
 | `artifact-panel-header-rule-color` | color | ArtifactPanel | no |  | Color of the line under the header of the artifact panel |
 | `artifact-panel-focus-color` | color | ArtifactPanel | no |  | Focus ring color of the title of the artifact panel |
+| `message-list-prompt-room` | length | MessageList | no |  | Space under a question that has no toolbar row, so its answer starts as far from the bubble as under a question with one; follows the toolbar height by default |
+| `message-list-toolbar-height` | length | MessageList | no |  | Height of the copy and timestamp row under a question |
+| `message-list-end-space` | length | MessageList | no |  | Space after the last message, between the transcript and the composer |
+| `message-list-end-fade-size` | length | MessageList | no |  | Height of the fade at the bottom edge of the transcript while there is more content below it |
 | `chat-welcome-action-hover-bg` | color | ChatWelcome | no |  | Background of a starter action of the chat welcome screen under the pointer |
 | `chat-welcome-action-radius` | length | ChatWelcome | no |  | Corner radius of a starter action of the chat welcome screen |
 | `chat-welcome-avatar-bg` | color | ChatWelcome | no |  | Background of the avatar circle of the chat welcome screen |
@@ -3512,6 +3570,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `setup-guide-group-unfold-duration` | duration | SetupGuide | no |  | Time a group of a setup guide takes to unfold and fold |
 | `setup-guide-chevron-duration` | duration | SetupGuide | no |  | Time the chevron of a group of a setup guide takes to turn |
 | `context-usage-details-width` | length | ContextUsage | no |  | Width of the details of the context ring when they show a breakdown |
+| `context-usage-trigger-radius` | length | ContextUsage | no |  | Corner radius of the context ring button, a circle by default |
 | `context-usage-warning-color` | color | ContextUsage | no |  | Color of the ring, its percent and the compact button once usage reaches the warning level |
 | `context-usage-danger-color` | color | ContextUsage | no |  | Color of the ring, its percent and the compact button once usage reaches the danger level |
 | `context-breakdown-summary-display` | other | ContextBreakdown | no |  | Display of the one-line summary of the context breakdown, none hides it |
@@ -3765,14 +3824,23 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-view-sign-width` | length | DiffView | no |  | Width of the plus and minus column after the line number |
 | `diff-view-number-start` | length | DiffView | no |  | Space between the colored bar and the line number |
 | `diff-view-number-end` | length | DiffView | no |  | Space between the line number column and the code |
+| `diff-view-line-height` | length | DiffView | no |  | Height of one diff line |
 | `diff-view-mark-radius` | length | DiffView | no |  | Corner radius of a highlighted changed word |
 | `edit-tool-card-bg` | color | EditTool | no |  | Background of the card |
 | `edit-tool-diff-bg` | color | EditTool | no |  | Background under the diff |
+| `edit-tool-header-border` | other | EditTool | no |  | Line under the header of a file edit card when the diff is open; none in Modern, where the diff is an inset well |
+| `edit-tool-diff-margin` | other | EditTool | no |  | Space around the diff inside the card; with a radius and an edge the diff becomes an inset well |
+| `edit-tool-diff-radius` | length | EditTool | no |  | Corner radius of the diff inside the card |
+| `edit-tool-diff-border` | other | EditTool | no |  | Edge of the diff inside the card; a border, not a shadow, so tinted diff rows do not cover it |
 | `edit-tool-header-height` | length | EditTool | no |  | Height of the header of a file edit card; auto lets it grow from its minimum height |
 | `edit-tool-header-shadow` | shadow | EditTool | no |  | Shadow of the header of a file edit card, used to draw the line under it |
 | `edit-tool-stats-font-size` | length | EditTool | no |  | Font size of the added and removed line counts |
 | `edit-tool-title-color` | color | EditTool | no |  | Color of the file name in the header of a file edit card |
 | `edit-tool-title-weight` | number | EditTool | no |  | Font weight of the finished title of a file edit card, 500 in Modern like the other tool cards |
+| `edit-tool-trail-display` | other | EditTool | no |  | Display of the cluster of line counts, status mark and finished time in a file edit card header, contents by default and inline-flex in Modern |
+| `edit-tool-status-mark-display` | other | EditTool | no |  | Display of the status mark (spinner, check or error) in a file edit card header; none by default, inline-flex in Modern |
+| `edit-tool-duration-display` | other | EditTool | no |  | Display of the time a finished edit took, after the status mark; none by default, inline in Modern |
+| `edit-tool-duration-offset` | length | EditTool | no |  | Start margin of the finished time of a file edit card that brings it closer to the status mark than the header gap, 0 by default |
 | `edit-tool-header-gap` | length | EditTool | no |  | Space between the file icon and the title of a file edit card, 10px in Modern so titles share one column |
 | `edit-tool-icon-size` | length | EditTool | no |  | Size of the file type icon in the header of a file edit card, 16px in Modern |
 | `file-attachment-max-width` | length | FileAttachment | no |  | Widest a file chip grows before the name is cut |
@@ -3884,6 +3952,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `notice-bar-action-height` | length | NoticeBar | no |  | Height of a notice bar button and of its row |
 | `notice-bar-action-padding` | length | NoticeBar | no |  | Inner padding of a notice bar button |
 | `notice-bar-action-radius` | length | NoticeBar | no |  | Corner radius of a notice bar button |
+| `notice-bar-action-font-size` | length | NoticeBar | no |  | Text size of the notice bar buttons |
+| `notice-bar-secondary-bg` | color | NoticeBar | no |  | Fill of an ordinary notice bar button, such as New chat with this message |
+| `notice-bar-secondary-hover-bg` | color | NoticeBar | no |  | Fill of an ordinary notice bar button under the pointer |
+| `notice-bar-secondary-shadow` | shadow | NoticeBar | no |  | Shadow ring of an ordinary notice bar button |
+| `notice-bar-secondary-hover-shadow` | shadow | NoticeBar | no |  | Shadow ring of an ordinary notice bar button under the pointer |
 | `notice-bar-primary-bg` | color | NoticeBar | no |  | Fill of the main button of a notice bar, such as Continue |
 | `notice-bar-primary-hover-bg` | color | NoticeBar | no |  | Fill of the main notice bar button under the pointer |
 | `notice-bar-primary-color` | color | NoticeBar | no |  | Text color of the main notice bar button |

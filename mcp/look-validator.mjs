@@ -1339,6 +1339,26 @@ var STATUS_BADGE_COMPONENT_TOKENS = {
     kind: "length",
     description: "Space between the sign of the status and the label inside the badge"
   },
+  "status-badge-badge-dot-display": {
+    component: "StatusBadge",
+    kind: "other",
+    description: "Display of the dot of the badge variant, falls back to status-badge-dot-display; Modern hides it and draws the status mark instead"
+  },
+  "status-badge-badge-glyph-display": {
+    component: "StatusBadge",
+    kind: "other",
+    description: "Display of the icon or loader of the badge variant, falls back to status-badge-glyph-display; Modern hides it and draws the status mark instead"
+  },
+  "status-badge-mark-display": {
+    component: "StatusBadge",
+    kind: "other",
+    description: "Display of the status mark (ring while running, check when done, clock while waiting) in the badge variant, none by default and inline-flex in Modern like the pills of AgentTree"
+  },
+  "status-badge-unsigned-padding": {
+    component: "StatusBadge",
+    kind: "length",
+    description: "Start padding of a badge whose status has no sign in the look, such as success and error in Modern before the mark; the badge padding by default"
+  },
   "status-badge-glyph-display": {
     component: "StatusBadge",
     kind: "other",
@@ -2009,6 +2029,21 @@ var TASK_DETAIL_COMPONENT_TOKENS = {
     component: "TaskDetail",
     kind: "color",
     description: "Color of the dot between the kind, time, tokens and tool uses of the stats line"
+  },
+  "task-detail-compact-narrow-header-display": {
+    component: "TaskDetail",
+    kind: "other",
+    description: "Display of the compact header when the card is narrower than 24rem: grid puts the cost under the status badge, flex keeps them on one row and cuts the subtitle (Modern)"
+  },
+  "task-detail-compact-narrow-meta-align": {
+    component: "TaskDetail",
+    kind: "other",
+    description: "Vertical alignment of the cost in a compact header narrower than 24rem, start under the badge by default and center on one row in Modern"
+  },
+  "task-detail-compact-narrow-status-align": {
+    component: "TaskDetail",
+    kind: "other",
+    description: "Vertical alignment of the status badge next to the cost in a compact header narrower than 24rem, end above the cost by default and center in Modern"
   },
   "task-detail-separator-width": {
     component: "TaskDetail",
@@ -4429,6 +4464,51 @@ var EFFORT_SELECTOR_COMPONENT_TOKENS = {
     component: "EffortSelector",
     kind: "length",
     description: "Line height of the description of the selected level"
+  },
+  "effort-selector-section-gap": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Space between the levels with their description and the Extended thinking switch, `--ae-space-md` by default"
+  },
+  "effort-selector-trigger-height": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Height of the inline effort button in a composer toolbar"
+  },
+  "effort-selector-trigger-padding-x": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Inline padding of the inline effort button"
+  },
+  "effort-selector-trigger-radius": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Corner radius of the inline effort button"
+  },
+  "effort-selector-trigger-font-size": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Text size of the inline effort button"
+  },
+  "effort-selector-trigger-font-weight": {
+    component: "EffortSelector",
+    kind: "other",
+    description: "Text weight of the inline effort button, `500` by default"
+  },
+  "effort-selector-trigger-line-height": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Line height of the inline effort button"
+  },
+  "effort-selector-trigger-text-display": {
+    component: "EffortSelector",
+    kind: "other",
+    description: "Display of the level name in the inline effort button; `none` leaves the icon and the chevron, as InputBar does below 36em"
+  },
+  "effort-selector-chevron-size": {
+    component: "EffortSelector",
+    kind: "length",
+    description: "Width and height of the chevron of the inline effort button"
   }
 };
 
@@ -5221,6 +5301,36 @@ var MARKDOWN_COMPONENT_TOKENS = {
     kind: "length",
     description: "Space under a paragraph, a list and a quote in rendered Markdown"
   },
+  "markdown-th-bg": {
+    component: "Markdown",
+    kind: "color",
+    description: "Background of the header row of a table"
+  },
+  "markdown-th-color": {
+    component: "Markdown",
+    kind: "color",
+    description: "Text color of the header row of a table"
+  },
+  "markdown-th-font-size": {
+    component: "Markdown",
+    kind: "length",
+    description: "Font size of the header row of a table"
+  },
+  "markdown-th-line-height": {
+    component: "Markdown",
+    kind: "length",
+    description: "Line height of the header row of a table"
+  },
+  "markdown-cell-padding": {
+    component: "Markdown",
+    kind: "other",
+    description: "Padding of a table cell, header cells included"
+  },
+  "markdown-cell-line-height": {
+    component: "Markdown",
+    kind: "length",
+    description: "Line height of a table body cell"
+  },
   "markdown-h1-font-size": {
     component: "Markdown",
     kind: "length",
@@ -5534,6 +5644,51 @@ var WIZARD_COMPONENT_TOKENS = {
     component: "Wizard",
     kind: "shadow",
     description: "Shadow of the frame of a wizard inside WizardModal"
+  },
+  "wizard-modal-header-min-height": {
+    component: "Wizard",
+    kind: "length",
+    description: "Minimum height of the title row of WizardModal"
+  },
+  "wizard-modal-header-padding": {
+    component: "Wizard",
+    kind: "length",
+    description: "Padding of the title row of WizardModal, so the title starts on the edge of the steps below it"
+  },
+  "wizard-modal-title-font-size": {
+    component: "Wizard",
+    kind: "length",
+    description: "Font size of the title of WizardModal"
+  },
+  "wizard-modal-title-line-height": {
+    component: "Wizard",
+    kind: "length",
+    description: "Line height of the title of WizardModal"
+  },
+  "wizard-modal-title-letter-spacing": {
+    component: "Wizard",
+    kind: "length",
+    description: "Letter spacing of the title of WizardModal"
+  },
+  "wizard-modal-body-padding-inline": {
+    component: "Wizard",
+    kind: "length",
+    description: "Side padding of the body of WizardModal around the wizard"
+  },
+  "wizard-modal-body-padding-bottom": {
+    component: "Wizard",
+    kind: "length",
+    description: "Bottom padding of the body of WizardModal under the wizard buttons"
+  },
+  "wizard-modal-footer-padding": {
+    component: "Wizard",
+    kind: "length",
+    description: "Padding of the button row of a wizard inside WizardModal, so the last button ends on the right edge of the fields"
+  },
+  "wizard-modal-scroll-gutter": {
+    component: "Wizard",
+    kind: "length",
+    description: "Room for the scrollbar of the step content inside WizardModal, taken from the card padding so the fields keep the right edge of the steps"
   },
   "wizard-progress-color": {
     component: "Wizard",
@@ -10209,6 +10364,11 @@ var NEW_VOICE_SESSION_COMPONENT_TOKENS = {
     kind: "length",
     description: "Font size of the pause label between the voices on the lanes of a voice session"
   },
+  "voice-session-wave-opacity": {
+    component: "VoiceSession",
+    kind: "number",
+    description: "Opacity of the bars of both voice waves on the lanes of a voice session"
+  },
   "voice-session-pause-color": {
     component: "VoiceSession",
     kind: "color",
@@ -12266,17 +12426,17 @@ var FAM_SETTINGS_COMPONENT_TOKENS = {
   "memory-panel-create-bg": {
     component: "MemoryPanel",
     kind: "color",
-    description: "Background of the New file button above the memory list"
+    description: "Deprecated alias of `--ae-entity-list-create-bg` for the New file button; set the shared token instead"
   },
   "memory-panel-create-color": {
     component: "MemoryPanel",
     kind: "color",
-    description: "Text color of the New file button above the memory list"
+    description: "Deprecated alias of `--ae-entity-list-create-color` for the New file button; set the shared token instead"
   },
   "memory-panel-create-hover-bg": {
     component: "MemoryPanel",
     kind: "color",
-    description: "Background of the New file button under the pointer"
+    description: "Deprecated alias of `--ae-entity-list-create-hover-bg` for the New file button; set the shared token instead"
   },
   "output-style-picker-card-padding": {
     component: "OutputStylePicker",
@@ -13631,7 +13791,7 @@ var FAM_AGENTS_COMPONENT_TOKENS = {
   "agent-list-meta-inline-max-width": {
     component: "AgentList",
     kind: "length",
-    description: "Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and `50%` on lists up to 24rem wide"
+    description: "Widest the model name may grow at the start of the second line before it ends with an ellipsis, so the description keeps room on narrow lists; `none` by default and the full line on lists up to 24rem wide, where the description wraps under it"
   },
   "agent-list-model-line-display": {
     component: "AgentList",
@@ -13876,6 +14036,16 @@ var FAM_PRIMITIVES_COMPONENT_TOKENS = {
     component: "SettingsLayout",
     kind: "length",
     description: "Line height of the settings modal title"
+  },
+  "settings-layout-narrow-fill-inset-x": {
+    component: "SettingsLayout",
+    kind: "length",
+    description: "Inline inset of a fill section in the narrow layout, so a panel list with its own padding starts on the edge of the title and the section picker"
+  },
+  "settings-layout-modal-header-padding-x": {
+    component: "SettingsLayout",
+    kind: "length",
+    description: "Space before the settings modal title, so the title lines up with the navigation and the content below"
   },
   "settings-layout-modal-rule-width": {
     component: "SettingsLayout",
@@ -14672,6 +14842,21 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     kind: "other",
     description: "Display of the status mark (check, or warning on a non-zero exit code) at the right edge of a finished command card header; none hides it, Modern sets inline-flex"
   },
+  "bash-tool-trail-display": {
+    component: "BashTool",
+    kind: "other",
+    description: "Display of the cluster of status mark and finished time in a command card header, contents by default and inline-flex in Modern"
+  },
+  "bash-tool-duration-display": {
+    component: "BashTool",
+    kind: "other",
+    description: "Display of the time a finished command took, after the status mark; none by default, inline in Modern"
+  },
+  "bash-tool-duration-offset": {
+    component: "BashTool",
+    kind: "length",
+    description: "Start margin of the finished time of a command card that brings it closer to the status mark than the header gap, 0 by default"
+  },
   "bash-tool-header-gap": {
     component: "BashTool",
     kind: "length",
@@ -14786,6 +14971,21 @@ var FAM_TOOLS_COMPONENT_TOKENS = {
     component: "SearchTool",
     kind: "other",
     description: "Display of the status mark at the end of a search row, none by default and inline-flex in Modern"
+  },
+  "search-tool-trail-display": {
+    component: "SearchTool",
+    kind: "other",
+    description: "Display of the cluster of status mark and finished time at the end of a search row, contents by default and inline-flex in Modern"
+  },
+  "search-tool-duration-display": {
+    component: "SearchTool",
+    kind: "other",
+    description: "Display of the time a finished search took, after the status mark; none by default, inline in Modern"
+  },
+  "search-tool-duration-offset": {
+    component: "SearchTool",
+    kind: "length",
+    description: "Start margin of the finished time of a search row that brings it closer to the status mark than the row gap, 0 by default"
   },
   "search-tool-icon-size": {
     component: "SearchTool",
@@ -15519,6 +15719,66 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
     kind: "shadow",
     description: "Inset ring of the quoted feedback of a rejected tool call"
   },
+  "tool-result-notice-icon-size": {
+    component: "ToolResultNotice",
+    kind: "length",
+    description: "Size of the variant icon of a tool result notice, 12px by default and 16px in Modern like the other tool rows"
+  },
+  "tool-result-notice-gap": {
+    component: "ToolResultNotice",
+    kind: "length",
+    description: "Space between the icon, label and detail of a tool result notice, 8px by default and 10px in Modern"
+  },
+  "tool-result-notice-min-height": {
+    component: "ToolResultNotice",
+    kind: "length",
+    description: "Minimum height of the row of a tool result notice, auto by default and 44px in Modern like the other tool cards"
+  },
+  "tool-result-notice-padding-inline": {
+    component: "ToolResultNotice",
+    kind: "length",
+    description: "Inline padding of the row of a tool result notice, 0 by default and 14px in Modern"
+  },
+  "tool-result-notice-row-grow": {
+    component: "ToolResultNotice",
+    kind: "number",
+    description: "Flex grow of the row of a tool result notice, 1 in Modern so the chevron sits at the end of the card"
+  },
+  "tool-result-notice-content-grow": {
+    component: "ToolResultNotice",
+    kind: "number",
+    description: "Flex grow of the label and detail of a tool result notice, 1 in Modern so the chevron is pushed to the end of the card"
+  },
+  "tool-result-notice-chevron-rotate": {
+    component: "ToolResultNotice",
+    kind: "other",
+    description: "Base rotation of the chevron of a tool result notice, 90deg in Modern so it points down like the other tool cards"
+  },
+  "tool-result-notice-chevron-open-rotate": {
+    component: "ToolResultNotice",
+    kind: "other",
+    description: "Extra rotation of the chevron of an open tool result notice, 180deg in Modern so it points up"
+  },
+  "tool-result-notice-bg": {
+    component: "ToolResultNotice",
+    kind: "color",
+    description: "Background of a tool result notice, transparent by default and the tool surface in Modern"
+  },
+  "tool-result-notice-shadow": {
+    component: "ToolResultNotice",
+    kind: "shadow",
+    description: "Shadow of a tool result notice, none by default and the card shadow in Modern"
+  },
+  "tool-result-notice-open-padding-bottom": {
+    component: "ToolResultNotice",
+    kind: "length",
+    description: "Space under the details of an open tool result notice, 0 by default and 12px in Modern"
+  },
+  "tool-result-notice-details-padding-inline": {
+    component: "ToolResultNotice",
+    kind: "length",
+    description: "Inline padding of the details of a tool result notice, 20px at the start by default; in Modern it lines them up with the label inside the card"
+  },
   "memory-notice-icon-color": {
     component: "MemoryNotice",
     kind: "color",
@@ -15598,6 +15858,26 @@ var FAM_MESSAGES_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.fam-chat.ts
 var FAM_CHAT_COMPONENT_TOKENS = {
+  "message-list-prompt-room": {
+    component: "MessageList",
+    kind: "length",
+    description: "Space under a question that has no toolbar row, so its answer starts as far from the bubble as under a question with one; follows the toolbar height by default"
+  },
+  "message-list-toolbar-height": {
+    component: "MessageList",
+    kind: "length",
+    description: "Height of the copy and timestamp row under a question"
+  },
+  "message-list-end-space": {
+    component: "MessageList",
+    kind: "length",
+    description: "Space after the last message, between the transcript and the composer"
+  },
+  "message-list-end-fade-size": {
+    component: "MessageList",
+    kind: "length",
+    description: "Height of the fade at the bottom edge of the transcript while there is more content below it"
+  },
   "chat-welcome-action-hover-bg": {
     component: "ChatWelcome",
     kind: "color",
@@ -16294,6 +16574,11 @@ var CONTEXT_COMPONENT_TOKENS = {
     component: "ContextUsage",
     kind: "length",
     description: "Width of the details of the context ring when they show a breakdown"
+  },
+  "context-usage-trigger-radius": {
+    component: "ContextUsage",
+    kind: "length",
+    description: "Corner radius of the context ring button, a circle by default"
   },
   "context-usage-warning-color": {
     component: "ContextUsage",
@@ -17521,6 +17806,11 @@ var DIFF_VIEW_COMPONENT_TOKENS = {
     kind: "length",
     description: "Space between the line number column and the code"
   },
+  "diff-view-line-height": {
+    component: "DiffView",
+    kind: "length",
+    description: "Height of one diff line"
+  },
   "diff-view-mark-radius": {
     component: "DiffView",
     kind: "length",
@@ -17535,6 +17825,26 @@ var DIFF_VIEW_COMPONENT_TOKENS = {
     component: "EditTool",
     kind: "color",
     description: "Background under the diff"
+  },
+  "edit-tool-header-border": {
+    component: "EditTool",
+    kind: "other",
+    description: "Line under the header of a file edit card when the diff is open; none in Modern, where the diff is an inset well"
+  },
+  "edit-tool-diff-margin": {
+    component: "EditTool",
+    kind: "other",
+    description: "Space around the diff inside the card; with a radius and an edge the diff becomes an inset well"
+  },
+  "edit-tool-diff-radius": {
+    component: "EditTool",
+    kind: "length",
+    description: "Corner radius of the diff inside the card"
+  },
+  "edit-tool-diff-border": {
+    component: "EditTool",
+    kind: "other",
+    description: "Edge of the diff inside the card; a border, not a shadow, so tinted diff rows do not cover it"
   },
   "edit-tool-header-height": {
     component: "EditTool",
@@ -17560,6 +17870,26 @@ var DIFF_VIEW_COMPONENT_TOKENS = {
     component: "EditTool",
     kind: "number",
     description: "Font weight of the finished title of a file edit card, 500 in Modern like the other tool cards"
+  },
+  "edit-tool-trail-display": {
+    component: "EditTool",
+    kind: "other",
+    description: "Display of the cluster of line counts, status mark and finished time in a file edit card header, contents by default and inline-flex in Modern"
+  },
+  "edit-tool-status-mark-display": {
+    component: "EditTool",
+    kind: "other",
+    description: "Display of the status mark (spinner, check or error) in a file edit card header; none by default, inline-flex in Modern"
+  },
+  "edit-tool-duration-display": {
+    component: "EditTool",
+    kind: "other",
+    description: "Display of the time a finished edit took, after the status mark; none by default, inline in Modern"
+  },
+  "edit-tool-duration-offset": {
+    component: "EditTool",
+    kind: "length",
+    description: "Start margin of the finished time of a file edit card that brings it closer to the status mark than the header gap, 0 by default"
   },
   "edit-tool-header-gap": {
     component: "EditTool",
@@ -18139,6 +18469,31 @@ var IDLE_RETURN_COMPONENT_TOKENS = {
     component: "NoticeBar",
     kind: "length",
     description: "Corner radius of a notice bar button"
+  },
+  "notice-bar-action-font-size": {
+    component: "NoticeBar",
+    kind: "length",
+    description: "Text size of the notice bar buttons"
+  },
+  "notice-bar-secondary-bg": {
+    component: "NoticeBar",
+    kind: "color",
+    description: "Fill of an ordinary notice bar button, such as New chat with this message"
+  },
+  "notice-bar-secondary-hover-bg": {
+    component: "NoticeBar",
+    kind: "color",
+    description: "Fill of an ordinary notice bar button under the pointer"
+  },
+  "notice-bar-secondary-shadow": {
+    component: "NoticeBar",
+    kind: "shadow",
+    description: "Shadow ring of an ordinary notice bar button"
+  },
+  "notice-bar-secondary-hover-shadow": {
+    component: "NoticeBar",
+    kind: "shadow",
+    description: "Shadow ring of an ordinary notice bar button under the pointer"
   },
   "notice-bar-primary-bg": {
     component: "NoticeBar",
@@ -19524,6 +19879,12 @@ var AE_TOKEN_META = {
     "Success text and marks: the copied check, approved tools and finished tasks",
     "bg"
   ),
+  "detail-pad": token6(
+    "spacing",
+    "length",
+    false,
+    "Padding of a settings detail or editor pane: AgentDetail, AgentEditor, SkillDetail, SkillEditor and the detail of McpSettingsPanel in Modern"
+  ),
   "surface-pad": token6(
     "spacing",
     "length",
@@ -20094,6 +20455,12 @@ var AE_TOKEN_META = {
     false,
     "Track of a Switch that is on; unset by default, where it is the primary color, and the accent in the Modern style"
   ),
+  "switch-checked-thumb-bg": token6(
+    "surface",
+    "color",
+    false,
+    "Thumb of a Switch that is on; unset by default, where it follows the thumb color; lets a look give the on state its own thumb, such as a dark thumb on a light ink track"
+  ),
   "switch-thumb-bg": token6(
     "surface",
     "color",
@@ -20347,6 +20714,7 @@ var AE_TOKENS = [
   "control-radius",
   "danger",
   "danger-fill",
+  "detail-pad",
   "diff-added-bg",
   "diff-added-border",
   "diff-added-highlight",
@@ -20533,6 +20901,7 @@ var AE_TOKENS = [
   "nav-link-min-height",
   "nav-link-padding",
   "switch-checked-bg",
+  "switch-checked-thumb-bg",
   "switch-height",
   "switch-height-xs",
   "switch-radius-xs",

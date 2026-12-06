@@ -37,7 +37,7 @@ export function Example() {
 
 ### Notes
 
-Standalone mode selector: agent mode, plan mode, or any custom set. Bring your own icons or omit them. `trigger="icon"` shrinks the button to the icon of the current mode, the size of the neighbouring toolbar icons, and leaves the names and descriptions to the menu — the accessible name and the tooltip still say which mode is on, and a dot marks a mode other than the first. A mode without an icon keeps its name on the button. With a single mode the selector renders a non-interactive label.
+Standalone mode selector: agent mode, plan mode, or any custom set. Bring your own icons or omit them. `trigger="icon"` shrinks the button to the icon of the current mode, the size of the neighbouring toolbar icons, and leaves the names and descriptions to the menu — the accessible name and the tooltip still say which mode is on, and a dot marks a mode other than the first. A mode without an icon keeps its name on the button. With a single mode the selector renders a non-interactive label. `disabled` dims the button to half opacity, takes it out of the Tab order and keeps the menu closed. Inside a disabled `InputBar` it is disabled too unless it gets `disabled={false}`.
 
 ### Examples
 
@@ -70,6 +70,7 @@ Standalone mode selector: agent mode, plan mode, or any custom set. Bring your o
 | labels | `Partial<ModeSelectorLabels>` |  | Overrides of the default English labels |
 | trigger | `'label' \| 'icon'` | `'label'` | Shape of the button: `label` shows the icon and the name of the mode, `icon` only the icon of the mode, the size of the neighbouring icon buttons. `label` by default; a mode without an icon keeps its name either way. |
 | sideOffset | `number` |  | Distance between the button and the panel in px, `8` by default |
+| disabled | `boolean` |  | Turns the button off: it is dimmed, skipped by Tab and the menu does not open. Inside a disabled `InputBar` it is on by default; pass `false` to keep the selector working there. |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 

@@ -83,7 +83,7 @@ export function Composer({
         </>
       }
       footer={
-        <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+        <Group justify="space-between" gap={0} wrap="nowrap" w="100%" miw={0}>
           <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
             <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
           </Button>
@@ -134,14 +134,43 @@ Collect prompts and attachments in the composer. Supports controlled mode (value
     </>
   }
   footer={
-    <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+    <Group justify="space-between" gap={0} wrap="nowrap" w="100%" miw={0}>
       <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
         <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
       </Button>
-      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={<AppIcons />}>
+      <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={
+        <Group gap={4} wrap="nowrap" aria-hidden visibleFrom="xs">
+          <IconBrandGmail size={14} />
+          <IconBrandSlack size={14} />
+          <IconBrandNotion size={14} />
+        </Group>
+      }>
         <Text span inherit truncate="end" miw={0}>Connect apps</Text>
       </Button>
     </Group>
+  }
+/>
+```
+
+#### Full toolbar
+
+```tsx
+<InputBar
+  placeholder="Ask, / for commands, @ to mention"
+  status={status}
+  onSend={send}
+  onStop={stop}
+  onAttach={attach}
+  leftActions={<ModeSelector modes={modes} defaultValue="ask" />}
+  rightActions={
+    <>
+      <Group gap={4} wrap="nowrap" visibleFrom="xs">
+        <ContextUsage used={usage.used} total={usage.total} />
+        <EffortSelector variant="inline" value={effort} onChange={setEffort} />
+      </Group>
+      <ModelPicker models={models} defaultValue="auto" />
+      <MicButton state={mic} onToggle={toggleMic} />
+    </>
   }
 />
 ```
@@ -199,6 +228,7 @@ Collect prompts and attachments in the composer. Supports controlled mode (value
 #### Disabled
 
 ```tsx
+// The mode and model pickers turn off with the composer; pass disabled={false} to keep one on
 <InputBar
   disabled
   placeholder="Sign in to send messages"
@@ -206,6 +236,8 @@ Collect prompts and attachments in the composer. Supports controlled mode (value
   onSend={handleSend}
   onStop={handleStop}
   onAttach={onAttach}
+  leftActions={<ModeSelector modes={modes} defaultValue="ask" />}
+  rightActions={<ModelPicker models={models} defaultValue="auto" />}
 />
 ```
 
@@ -468,7 +500,7 @@ const completions: CompletionSource[] = [
 | enableImagePreview | `boolean` | `true` | Opens a staged image attachment in a fullscreen lightbox on click, `true` by default |
 | value | `string` |  | Controlled input value |
 | onChange | `(value: string) => void` |  | Called with the new text on every change, and with `''` after a send; required with `value` |
-| disabled | `boolean` |  | Turns off the field, the attach button and Send; Stop stays available while the agent answers |
+| disabled | `boolean` |  | Turns off the field, the attach button and Send; Stop stays available while the agent answers. Kit controls in `leftActions` and `rightActions` (ModeSelector, ModelPicker, EffortSelector, ContextUsage, MicButton) turn off with it unless they get `disabled={false}` |
 | autoFocus | `boolean` |  | Focuses the field on mount |
 | suggestions | `InputSuggestions` | `[]` | Suggestion pills rendered above the field, never below it |
 | typingAnimation | `{ text: string; duration: number; image?: string; isActive: boolean; onComplete: () => void; }` |  | Simulated typing shown in place of the textarea, for demos |
@@ -508,7 +540,7 @@ const completions: CompletionSource[] = [
 - The send button is a real button whose `aria-label` follows the state – `labels.send`, `labels.stop` or `labels.waitForUploads`; with nothing to send it is `aria-disabled` and stays in the Tab order. The button of a folded line follows the same names; with text it is `aria-disabled` while files upload, and on an empty line it focuses the field
 - With `completions` the field carries `aria-haspopup="listbox"`, `aria-expanded`, `aria-autocomplete="list"`, `aria-controls` and `aria-activedescendant`, so the highlighted item is read while focus stays in the text; keys pressed during IME composition are ignored
 - Queued messages are a list named by `labels.queued`; their number is announced through a polite live region with `labels.queuedCount`. Removing one never drops focus on the page
-- `disabled` turns off the field, the attach button and Send; Stop stays available while the agent answers
+- `disabled` turns off the field, the attach button and Send; Stop stays available while the agent answers. The kit controls in `leftActions` and `rightActions` – `ModeSelector`, `ModelPicker`, `EffortSelector`, `ContextUsage` and `MicButton` – turn off with it; a control that should stay usable gets `disabled={false}`. Pass the same `disabled` to controls of your own
 - A collapsed composer and a closed info bar are `inert`, so hidden controls are not reachable by Tab
 - Remove buttons of context chips, queued messages and pasted text have their own labels in `labels`; the focus ring of Send is round like the button
 
@@ -525,15 +557,15 @@ const completions: CompletionSource[] = [
 
 - Centered and capped at `contentWidth`; pass `'100%'` for a full-width chat; `collapsedWidth` sets the width of the folded line
 - The text grows from one to five rows and then scrolls; in the Modern look it starts at two rows and scrolls after four
-- Modern sizes, like the affectUI chat composer: 15px text on 24px lines (`--ae-input-text-font-size`, `--ae-input-text-line-height`), 16px around the text, 32px attach and send buttons and 15px pickers in the toolbar; a folded `collapsible` line keeps 20px lines (`--ae-input-collapsed-line-height`). For a centered start screen 680px is the width of their composer
+- Modern sizes, like the affectUI chat composer: 15px text on 24px lines (`--ae-input-text-font-size`, `--ae-input-text-line-height`), 16px around the text, 32px attach, mic and send buttons, a 32px context ring and 15px mode, model and effort pickers in the toolbar, all with the 8px field radius; a folded `collapsible` line keeps 20px lines (`--ae-input-collapsed-line-height`). For a centered start screen 680px is the width of their composer
 - On touch screens the toolbar stays one row: the attach and send buttons keep their size and answer in a 40 px area around them, pickers shrink and cut their labels before anything wraps
-- Below 36em in the Modern look the pickers in the toolbar show only their picture and the chevron – the model tile, the mode icon – and the name stays in the accessible label; a mode without an icon keeps its name
+- Below 36em, in both looks, the pickers in the toolbar show only their picture and the chevron – the model tile, the mode icon – and the name stays in the accessible label; a mode without an icon keeps its name
 - The queue grows to four messages and then scrolls inside its tray
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- A full composer is `InputBar` plus parts of the kit, not a new component: `ModeSelector` in `leftActions`, `ModelPicker` and `MicButton` in `rightActions`, the working folder and connected apps in `footer`. Set `contentWidth` to the width of your column (`420px` by default), for example `560` for a centered start screen or `'100%'` in a chat
+- A full composer is `InputBar` plus parts of the kit, not a new component: `ModeSelector` in `leftActions`; in `rightActions`, left to right, `ContextUsage`, `EffortSelector variant="inline"`, `ModelPicker` and `MicButton` (Send is built in, attach comes from `onAttach`); the working folder and connected apps in `footer`. The toolbar sizes them, so do not pass `size` to them. In Modern every control there is 32px with the 8px field radius, pickers with 15/22 text. In Default attach, the mode and model pickers, the context ring, the mic and Send are 28px, and the inline `EffortSelector` stays a compact 20px button with 12px medium text. Below 36em a 280px composer holds attach, one picker, the model, the mic and Send: wrap `ContextUsage` and `EffortSelector` in `<Group gap={4} wrap="nowrap" visibleFrom="xs">` as in the Full toolbar example, or the left pickers end up under the right ones. Set `contentWidth` to the width of your column (`420px` by default), for example `560` for a centered start screen or `'100%'` in a chat
 - Pass `status` from `useChat()` and wire `onStop`; `onSend` receives `{ role: 'user', content }` with collapsed pastes already expanded and the text trimmed; an empty or whitespace-only field is never sent, so staged attachments alone do not send – read them from your own state in `onSend`
 - In controlled mode pass both `value` and `onChange`: the composer clears itself by calling `onChange('')` after a send
 - The host owns uploads: give `attachedImages`/`attachedFiles` a `status` of `uploading`, `done` or `error`; Send stays off while one uploads unless `blockSendWhileUploading` is `false`

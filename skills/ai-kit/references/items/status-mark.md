@@ -107,3 +107,4 @@ A small sign for the end of a row: a step of a plan, a tool call, a task. Seven 
 - Use `waiting` when a person has to act and `queued` when the work has not started
 - Set `still` on the rows of a group that already shows one spinner
 - Drive `status` from real events; the mark animates only when the status changes after mount
+- Sign colors: `error` and `declined` use `--ae-danger`, `waiting` uses `--ae-warning-mark` (the warning color when the look does not set it), `success` uses `--ae-success` in Default and an accent disc in Modern, `running` takes the text color in Default and `--ae-accent` in Modern, `queued` and `cancelled` take the text color

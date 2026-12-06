@@ -254,6 +254,7 @@ const messages: ChatMessage[] = [
 
 - `contentWidth` sets the column: the 420px default suits a side widget, `720` or `'100%'` a full page
 - `lazyTurns` skips layout and paint of finished turns out of view in long transcripts
+- The answer starts 36px under its question whether or not the question has a toolbar row (`--ae-message-list-prompt-room`); the last message ends 36px above the composer (`--ae-message-list-end-space`), and while more of the transcript is below, the bottom edge fades out over 24px (`--ae-message-list-end-fade-size`) instead of cutting lines at the composer
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

@@ -129,7 +129,7 @@ Close a turn with one muted line: how long the agent worked, tokens used (agains
 
 - The line stays on one row and ends with "…" when it does not fit; the tokens are cut first, then the running tasks, and the time is kept whole
 - Keep labels short in narrow widgets: the tokens are cut before the running tasks and the time
-- Default look: 12px text with a 12px clock, all muted. Modern look: 13/20 text with tabular figures, the time in the main text color at weight 500, a 14px clock and an accent ring while tasks run
+- Default look: 12px text with a 12px clock, all muted. Modern look: 12/16 text with tabular figures, the time in the main text color at weight 500, a 12px clock and an accent ring while tasks run
 - Colors follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

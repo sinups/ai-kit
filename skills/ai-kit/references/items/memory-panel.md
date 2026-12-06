@@ -288,7 +288,7 @@ export function MemoryCard({
 
 - List and detail sit side by side from 720 px of the panel's width (`breakpoint`); below that they stack with a Back button
 - Give the panel a height through `style` or its container – both panes scroll inside it
-- In the Modern look New file is a quiet text button and the detail pane uses the Modern `MemoryFileDetail` header
+- In the Modern look New file is the raised create button of the other settings lists (New agent, Add server) and the detail pane uses the Modern `MemoryFileDetail` header
 - In a card about 440 px wide the panel stays in one pane: the list, then the file with a Back button
 - In facts mode the panel is one column at any width: the category tabs and the search stay pinned above the list, the list scrolls inside the given height, and New memory, the editor and the Undo strip stay pinned under it; a sentence wraps up to three lines, and the category tabs stay on one line, scroll sideways when they do not fit and fade at the edge that has more tabs behind it
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
