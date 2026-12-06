@@ -73,8 +73,8 @@ function HooksStatesPreview() {
   );
 }
 
-function BypassPreview() {
-  const [mode, setMode] = useState<PermissionMode>("bypass");
+function ModeSelectorPreview({ initial }: { initial: PermissionMode }) {
+  const [mode, setMode] = useState<PermissionMode>(initial);
   return (
     <WideFrame>
       <div className="p-4">
@@ -90,8 +90,10 @@ export function renderFamPermissionsPreview(previewId: string): ReactNode | unde
       return <RulesStatesPreview />;
     case "HooksPanel/states":
       return <HooksStatesPreview />;
+    case "PermissionModeSelector":
+      return <ModeSelectorPreview initial="default" />;
     case "PermissionModeSelector/bypass":
-      return <BypassPreview />;
+      return <ModeSelectorPreview initial="bypass" />;
     default:
       return undefined;
   }

@@ -598,7 +598,11 @@ export const ScheduledRuns = memo(function ScheduledRuns({
                 </span>
               )}
               <span className={classes.stats}>
-                {task.stats?.slice(0, MAX_STATS).map(renderStat)}
+                {!!task.stats?.length && (
+                  <span className={classes.statList}>
+                    {task.stats.slice(0, MAX_STATS).map(renderStat)}
+                  </span>
+                )}
                 {reasonText ? (
                   <span className={classes.reason} title={reasonText}>
                     <IconAlertTriangle size={12} className={classes.reasonIcon} aria-hidden />

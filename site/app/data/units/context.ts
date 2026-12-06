@@ -288,6 +288,7 @@ export const guides: UnitGuides = {
     notesForAi: [
       "Pass `used` and `total` in tokens from the real usage of the last model response; `warnAt` and `dangerAt` are ratios (0.8 and 0.95)",
       "`segments` is `{ label, value, color? }[]`. `breakdown` is `ContextBreakdownGroup[]` and replaces `segments` in the details",
+      "Percents are whole numbers; a share above 0 and under 1% reads `<1%` and one above 99% that is not full reads `>99%`, so `100%` always means the window is full",
       "`onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears",
       "Do not render a second compact button next to the ring; the details already have one",
       "Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`",

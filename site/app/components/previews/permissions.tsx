@@ -127,7 +127,6 @@ export function renderPermissionsPreview(previewId: string): React.ReactNode | u
     case "PermissionRuleInput":
     case "PermissionRuleInput/states":
       return <RuleInputPreview />;
-    case "PermissionModeSelector":
     case "PermissionModeSelector/segmented":
       return <ModeSelectorPreview variant="segmented" />;
     case "PermissionModeSelector/select":

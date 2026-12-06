@@ -21,5 +21,8 @@ describe('ContextUsage/context-usage', () => {
     expect(formatPercent(0)).toBe('0%');
     expect(formatPercent(0.004)).toBe('<1%');
     expect(formatPercent(0.226)).toBe('23%');
+    expect(formatPercent(0.996)).toBe('>99%');
+    expect(formatPercent(0.99)).toBe('99%');
+    expect(formatPercent(1)).toBe('100%');
   });
 });

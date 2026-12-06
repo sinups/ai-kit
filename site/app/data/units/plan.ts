@@ -328,11 +328,11 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "PlanTool/in-progress": "360px",
-  "PlanTool/expanded": "560px",
-  "PlanTool/pending": "300px",
-  "PlanTool/approved": "300px",
+  "PlanTool/expanded": "clamp(560px, calc(703px - 11.9vw), 660px)",
+  "PlanTool/pending": "340px",
+  "PlanTool/approved": "340px",
   "PlanTool/empty": "240px",
-  "PlanTool/long": "360px",
+  "PlanTool/long": "clamp(360px, calc(439px - 6.5vw), 415px)",
   "PlanApproval/basic": "560px",
   "PlanApproval/options": "560px",
   "PlanApproval/error": "560px",

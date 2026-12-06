@@ -17,6 +17,7 @@ import type { ModelOption } from '../../types';
 import { getAgentModelLabel } from '../agent-display';
 import { AgentAvatar } from '../AgentAvatar/AgentAvatar';
 import type { AgentDefinition, AgentSource } from '../types';
+import { cx } from '../../utils/cx';
 import { AGENT_SOURCE_ORDER, matchesAgentQuery } from '../validate-agent';
 import classes from './AgentList.module.css';
 
@@ -221,7 +222,7 @@ export const AgentList = memo(function AgentList({
           </Button>
         )
       }
-      className={className}
+      className={cx(classes.root, className)}
       style={style}
       renderItem={(agent: AgentDefinition, { selected }: EntityListItemState) => {
         const modelLabel = getAgentModelLabel(agent.model, models, labels.inheritModel);

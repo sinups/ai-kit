@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Box, Button, Code, Stack, Switch, Text } from "@mantine/core";
+import { Box, Button, Code, Group, Stack, Switch, Text } from "@mantine/core";
 import {
   ChatDropZone,
   InputBar,
+  PastedTextAttachment,
   PromptHistorySearch,
   useFileIntake,
   type AttachedFile,
   type FileRejection,
+  type PastedText,
 } from "@sinups/ai-kit";
 import { noop, PreviewControls, ResultBlock, WideFrame } from "@/app/components/previews/frames";
 
@@ -166,6 +168,35 @@ function PromptHistoryPreview({ history = PROMPT_HISTORY }: { history?: string[]
   );
 }
 
+const PASTED_LOG = Array.from(
+  { length: 240 },
+  (_, index) =>
+    `2026-09-17T10:${String(Math.floor(index / 60)).padStart(2, "0")}:${String(index % 60).padStart(2, "0")}Z upload chunk ${index + 1} ok`,
+).join("\n");
+
+function PastedTextPreview() {
+  const [pastes, setPastes] = useState<PastedText[]>([
+    { id: 1, text: PASTED_LOG, lines: 240 },
+    { id: 2, text: PASTED_LOG.split("\n").slice(0, 64).join("\n"), lines: 64 },
+  ]);
+  return (
+    <Group gap="xs" pt="xs" pr="lg" className="w-full max-w-xl">
+      {pastes.map((paste) => (
+        <PastedTextAttachment
+          key={paste.id}
+          paste={paste}
+          onRemove={() => setPastes((prev) => prev.filter((item) => item.id !== paste.id))}
+        />
+      ))}
+      {pastes.length === 0 && (
+        <Text size="sm" c="dimmed">
+          All pastes removed
+        </Text>
+      )}
+    </Group>
+  );
+}
+
 export function renderFamInputPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "ChatDropZone":
@@ -178,6 +209,9 @@ export function renderFamInputPreview(previewId: string): ReactNode | undefined 
       return <PromptHistoryPreview />;
     case "PromptHistorySearch/empty":
       return <PromptHistoryPreview history={[]} />;
+    case "PastedTextAttachment":
+    case "PastedTextAttachment/basic":
+      return <PastedTextPreview />;
     default:
       return undefined;
   }

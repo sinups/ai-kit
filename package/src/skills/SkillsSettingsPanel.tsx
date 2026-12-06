@@ -35,7 +35,7 @@ export interface SkillsSettingsPanelProps {
   defaultSelectedId?: string | null;
   /** Called when the selected skill changes */
   onSelectedIdChange?: (id: string | null) => void;
-  /** BCP 47 locale of the dates in the detail, the browser locale by default */
+  /** BCP 47 locale of the dates in the detail, `en` by default */
   locale?: string;
   /** Catalog layout, `list` by default */
   catalogVariant?: 'list' | 'grid';

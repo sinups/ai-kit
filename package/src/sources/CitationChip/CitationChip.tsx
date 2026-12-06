@@ -27,7 +27,9 @@ export interface CitationChipProps {
   onSourceClick?: (source: Source) => void;
   /** Shows the sources in a preview on hover, focus and click. Default `true` */
   withPreview?: boolean;
+  /** Overrides of `DEFAULT_SOURCES_LABELS`, merged key by key */
   labels?: Partial<SourcesLabels>;
+  /** Class name added to the root element */
   className?: string;
 }
 

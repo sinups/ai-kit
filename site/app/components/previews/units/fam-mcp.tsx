@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import {
   McpConfigWarnings,
   McpDiscoveredServers,
   McpServerDetail,
   McpSettingsPanel,
+  McpTransportIcon,
   type McpConfigWarning,
   type McpDiscoveredServer,
+  type McpTransport,
 } from "@sinups/ai-kit";
 import { noop, ResultBlock, wait, WideFrame } from "@/app/components/previews/frames";
 import { GIT_SERVER } from "@/app/components/previews/mcp";
@@ -148,6 +150,32 @@ function ConfigWarningsPreview({ narrow = false }) {
   );
 }
 
+const TRANSPORTS: { transport: McpTransport; name: string; detail: string }[] = [
+  { transport: "stdio", name: "stdio", detail: "npx -y @modelcontextprotocol/server-filesystem" },
+  { transport: "http", name: "HTTP", detail: "https://git.example.com/mcp/" },
+  { transport: "sse", name: "SSE", detail: "https://events.example.com/sse" },
+];
+
+function TransportIconPreview() {
+  return (
+    <WideFrame>
+      <Stack gap="sm" p="md">
+        {TRANSPORTS.map((row) => (
+          <Group key={row.transport} gap="sm" wrap="nowrap" miw={0}>
+            <McpTransportIcon transport={row.transport} />
+            <Text size="sm" fw={500} w={48}>
+              {row.name}
+            </Text>
+            <Text size="sm" c="dimmed" ff="monospace" truncate miw={0}>
+              {row.detail}
+            </Text>
+          </Group>
+        ))}
+      </Stack>
+    </WideFrame>
+  );
+}
+
 export function renderFamMcpPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "McpSettingsPanel/states":
@@ -168,6 +196,9 @@ export function renderFamMcpPreview(previewId: string): ReactNode | undefined {
       return <ConfigWarningsPreview />;
     case "McpConfigWarnings/narrow":
       return <ConfigWarningsPreview narrow />;
+    case "McpTransportIcon":
+    case "McpTransportIcon/basic":
+      return <TransportIconPreview />;
     default:
       return undefined;
   }

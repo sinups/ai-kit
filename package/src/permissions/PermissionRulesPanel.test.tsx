@@ -106,6 +106,29 @@ describe('permissions/PermissionRulesPanel', () => {
     );
   });
 
+  it('formats denial times in the given locale, English by default', () => {
+    const at = PERMISSION_DENIALS_FIXTURE[0].at;
+    const options = { dateStyle: 'short', timeStyle: 'short' } as const;
+    const { unmount } = render(
+      <PermissionRulesPanel rules={[]} denials={PERMISSION_DENIALS_FIXTURE} defaultTab="denials" />
+    );
+    expect(
+      screen.getByText(new Date(at).toLocaleString('en', options), { exact: false })
+    ).toBeInTheDocument();
+    unmount();
+    render(
+      <PermissionRulesPanel
+        rules={[]}
+        denials={PERMISSION_DENIALS_FIXTURE}
+        defaultTab="denials"
+        locale="de-DE"
+      />
+    );
+    expect(
+      screen.getByText(new Date(at).toLocaleString('de-DE', options), { exact: false })
+    ).toBeInTheDocument();
+  });
+
   it('validates and adds workspace directories', async () => {
     const onAddDirectory = jest.fn();
     render(

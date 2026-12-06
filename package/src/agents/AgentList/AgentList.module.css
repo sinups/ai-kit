@@ -1,3 +1,7 @@
+.root {
+  container: ae-agent-list / inline-size;
+}
+
 .secondLine {
   display: var(--ae-agent-list-second-line-display, inline);
   overflow: hidden;
@@ -31,6 +35,25 @@
 
 .columnMeta {
   display: var(--ae-agent-list-meta-column-display, inline);
+}
+
+@container ae-agent-list (max-width: 24rem) {
+  .inlineMeta,
+  .separator {
+    display: inline-block;
+  }
+
+  .inlineMeta {
+    max-width: 50%;
+  }
+
+  .modelLine {
+    display: block;
+  }
+
+  .columnMeta {
+    display: none;
+  }
 }
 
 :global(.ae-look-modern) {

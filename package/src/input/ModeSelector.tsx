@@ -28,11 +28,13 @@ export const DEFAULT_MODE_SELECTOR_LABELS: ModeSelectorLabels = {
 };
 
 export interface ModeSelectorProps {
+  /** Modes to choose from; with one mode the selector renders a static label */
   modes: ModeOption[];
   /** Controlled selected mode id */
   value?: string;
   /** Initial selected mode id in uncontrolled mode */
   defaultValue?: string;
+  /** Called with the id of the picked mode */
   onChange?: (modeId: string) => void;
   /** Shows the digits `1`…`N` next to the modes and picks a mode by its digit while the menu is open, `false` by default */
   shortcuts?: boolean;
@@ -46,7 +48,9 @@ export interface ModeSelectorProps {
   trigger?: 'label' | 'icon';
   /** Distance between the button and the panel in px, `8` by default */
   sideOffset?: number;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 

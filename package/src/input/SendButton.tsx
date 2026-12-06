@@ -9,7 +9,9 @@ export interface SendButtonProps {
   state: 'idle' | 'typing' | 'streaming';
   /** Keeps the filled look while idle, for a line where this is the only control */
   solid?: boolean;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 

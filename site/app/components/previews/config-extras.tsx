@@ -602,8 +602,6 @@ export function renderConfigExtrasPreview(previewId: string): React.ReactNode | 
       return <McpConfigWarningsPreview narrow />;
     case "McpToolAnnotationBadges":
     case "McpToolAnnotationBadges/basic":
-    case "McpTransportIcon":
-    case "McpTransportIcon/basic":
       return <McpBadgesPreview />;
     case "AgentIdentityFields":
     case "AgentIdentityFields/wide":

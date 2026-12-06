@@ -28,6 +28,13 @@
   }
 }
 
+.root .summary {
+  flex-direction: row-reverse;
+  row-gap: 0;
+  height: rem(20px);
+  overflow: hidden;
+}
+
 .root .toolbar {
   @media (pointer: coarse) {
     flex-wrap: wrap;

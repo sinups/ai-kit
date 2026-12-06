@@ -38,7 +38,7 @@ export interface SkillDetailProps {
   onToggle?: (skill: Skill, enabled: boolean) => Promise<void> | void;
   /** Extra buttons rendered after Edit and Enable */
   actions?: React.ReactNode;
-  /** Locale used to format the update date, the browser locale by default */
+  /** BCP 47 locale of the update date and the usage count, `en` by default so server and client render the same text */
   locale?: string;
   /** Overrides of the default English labels */
   labels?: Partial<SkillDetailLabels>;
@@ -83,7 +83,7 @@ export const SkillDetail = memo(function SkillDetail({
   onEdit,
   onToggle,
   actions,
-  locale,
+  locale = 'en',
   labels,
   className,
   style,

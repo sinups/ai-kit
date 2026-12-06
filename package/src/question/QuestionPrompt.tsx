@@ -121,11 +121,15 @@ export const DEFAULT_QUESTION_PROMPT_LABELS: QuestionPromptLabels = {
 };
 
 export interface QuestionPromptProps {
+  /** Questions of the session; only the one at `questionIndex` is shown */
   questions: QuestionConfig[];
   /** 1-based index of the active question, `1` by default */
   questionIndex?: number;
+  /** Number of questions in the session; decides Next or Submit and the navigation, `questions.length` by default */
   totalQuestions?: number;
+  /** Shows the Previous button when there is more than one question; the host moves `questionIndex` back */
   onPreviousQuestion?: () => void;
+  /** Shows the Next button when there is more than one question; the host moves `questionIndex` forward without answering */
   onNextQuestion?: () => void;
   /**
    * Answer used to pre-fill the form when revisiting a question.
@@ -145,6 +149,7 @@ export interface QuestionPromptProps {
   allowSkip?: boolean;
   /** Overrides of the default English labels */
   labels?: Partial<QuestionPromptLabels>;
+  /** Called with the answer of the active question */
   onSubmit: (answer: QuestionAnswer) => void;
   /**
    * Called when the skip button is pressed. When provided, `onSubmit` is NOT called for the skip.

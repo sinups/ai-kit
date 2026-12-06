@@ -169,6 +169,12 @@ export const guides: UnitGuides = {
     ],
   },
   VoiceLevel: {
+    keyboard: [
+      {
+        keys: ['Tab'],
+        action: 'Skips the bars: they are `aria-hidden` and take no focus; put the label and the control next to them',
+      },
+    ],
     whenToUse: [
       'A few bars that follow a sound level – the microphone (`source="user"`) or speech the app plays (`source="assistant"`)',
       'Next to a recording timer, a `MicButton` or inside a custom voice control',

@@ -48,7 +48,9 @@ export interface ImageLightboxProps {
   initialIndex?: number;
   /** Overrides of the default English labels */
   labels?: Partial<ImageLightboxLabels>;
+  /** Class name added to the overlay */
   className?: string;
+  /** Inline style of the overlay */
   style?: React.CSSProperties;
 }
 

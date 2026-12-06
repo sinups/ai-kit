@@ -41,8 +41,11 @@ export interface SourceListProps {
   loadingCount?: number;
   /** Message shown instead of the sources when they could not be loaded */
   error?: React.ReactNode;
+  /** Overrides of `DEFAULT_SOURCES_LABELS`, merged key by key */
   labels?: Partial<SourcesLabels>;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline style of the root element */
   style?: React.CSSProperties;
 }
 

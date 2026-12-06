@@ -6,6 +6,7 @@ import { cx } from '../utils/cx';
 import classes from './TextShimmer.module.css';
 
 export interface TextShimmerProps extends BoxProps, ElementProps<'span', 'children'> {
+  /** Text that carries the shimmer, usually a short status such as `Thinking` */
   children: React.ReactNode;
   /** Element to render, `'span'` by default */
   as?: React.ElementType;

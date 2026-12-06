@@ -363,13 +363,13 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "question-tool": "460px",
-  "QuestionTool/single": "460px",
-  "QuestionTool/multi": "380px",
-  "QuestionTool/text": "360px",
-  "QuestionTool/checkbox": "340px",
+  "question-tool": "clamp(460px, calc(653px - 16.1vw), 595px)",
+  "QuestionTool/single": "clamp(460px, calc(653px - 16.1vw), 595px)",
+  "QuestionTool/multi": "clamp(380px, calc(559px - 14.9vw), 505px)",
+  "QuestionTool/text": "clamp(360px, calc(503px - 11.9vw), 460px)",
+  "QuestionTool/checkbox": "clamp(410px, calc(546px - 11.3vw), 505px)",
   "QuestionTool/preview": "420px",
-  "QuestionTool/review": "460px",
-  "QuestionTool/answered": "360px",
-  "QuestionTool/long": "520px",
+  "QuestionTool/review": "clamp(460px, calc(646px - 15.5vw), 590px)",
+  "QuestionTool/answered": "clamp(360px, calc(446px - 7.1vw), 420px)",
+  "QuestionTool/long": "clamp(520px, calc(649px - 10.7vw), 610px)",
 };

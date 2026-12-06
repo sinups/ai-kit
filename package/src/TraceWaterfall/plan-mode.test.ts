@@ -5,6 +5,8 @@ import {
   getPlanExtent,
   layoutPlan,
   layoutTrace,
+  PLAN_CHIP_GAP,
+  placePlanChips,
 } from './trace-waterfall';
 
 describe('trace-waterfall plan and token layouts', () => {
@@ -67,5 +69,30 @@ describe('trace-waterfall plan and token layouts', () => {
   it('keeps queued spans out of the run time', () => {
     const { totals } = layoutTrace(PLAN_FIXTURE, { now: 90_000 });
     expect(totals.duration).toBe(90_000);
+  });
+});
+
+describe('placePlanChips', () => {
+  it('ends the first chip at its line and starts the second at its line when there is room', () => {
+    expect(placePlanChips([200, 260], [80, 90], 400)).toEqual([120, 260]);
+  });
+
+  it('keeps the chips apart when the two finish lines are a few seconds apart near the end', () => {
+    const [first, second] = placePlanChips([300, 306], [80, 90], 320)!;
+    expect(second + 90).toBeLessThanOrEqual(320);
+    expect(first + 80 + PLAN_CHIP_GAP).toBeLessThanOrEqual(second);
+    expect(first).toBeGreaterThanOrEqual(0);
+  });
+
+  it('keeps the chips apart near the start of the lane', () => {
+    const [first, second] = placePlanChips([10, 12], [80, 90], 320)!;
+    expect(first).toBe(0);
+    expect(second).toBe(80 + PLAN_CHIP_GAP);
+  });
+
+  it('gives up when both chips cannot share the lane or nothing is measured', () => {
+    expect(placePlanChips([100, 120], [120, 120], 200)).toBeNull();
+    expect(placePlanChips([100, 120], [0, 0], 200)).toBeNull();
+    expect(placePlanChips([100, 120], [80, 80], 0)).toBeNull();
   });
 });

@@ -24,6 +24,7 @@ export const DEFAULT_COMMAND_TOGGLES_LABELS: CommandTogglesLabels = {
 };
 
 export interface CommandTogglesProps {
+  /** Commands to show, in order */
   commands: CommandToggle[];
   /** Id of the active command, `null` when none is active; controlled */
   value?: string | null;

@@ -13,12 +13,17 @@ export type SuggestionItem = {
 };
 
 export interface SuggestionsProps {
+  /** Chips to show, in order; an empty list renders nothing */
   items: SuggestionItem[];
+  /** Called with the clicked chip; insert `item.value ?? item.label` into the composer */
   onSelect: (item: SuggestionItem) => void;
+  /** Turns every chip off, for example while a response streams */
   disabled?: boolean;
+  /** Class name added to the root element */
   className?: string;
   /** Class name applied to every suggestion chip */
   itemClassName?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 

@@ -223,10 +223,10 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  'tool-call-log': '620px',
-  'ToolCallLog/live': '620px',
-  'ToolCallLog/failures': '620px',
-  'ToolCallLog/controlled': '680px',
-  'ToolCallLog/states': '1420px',
-  'ToolCallLog/narrow': '610px',
+  'tool-call-log': 'clamp(620px, calc(713px - 7.7vw), 685px)',
+  'ToolCallLog/live': 'clamp(620px, calc(713px - 7.7vw), 685px)',
+  'ToolCallLog/failures': 'clamp(620px, calc(713px - 7.7vw), 685px)',
+  'ToolCallLog/controlled': 'clamp(680px, calc(709px - 2.4vw), 700px)',
+  'ToolCallLog/states': 'clamp(1420px, calc(1520px - 8.3vw), 1490px)',
+  'ToolCallLog/narrow': 'clamp(610px, calc(724px - 9.5vw), 690px)',
 };

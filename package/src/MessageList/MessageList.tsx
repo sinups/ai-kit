@@ -139,12 +139,17 @@ export const DEFAULT_MESSAGE_LIST_LABELS: MessageListLabels = {
 };
 
 export type MessageListProps = {
+  /** Transcript in order, oldest first; ids must be stable across renders */
   messages: ChatMessage[];
+  /** State of the current turn; `submitted` and `streaming` keep the last assistant turn live */
   status: ChatStatus;
+  /** Class name added to the scroll root */
   className?: string;
+  /** Inline style of the scroll root */
   style?: React.CSSProperties;
   /** Max width of the message column: a number in px or any CSS width, `420px` by default. Pass `'100%'` for a full-width chat */
   contentWidth?: ContentWidth;
+  /** Shows the copy toolbar under finished text turns, `true` by default */
   showCopyToolbar?: boolean;
   /** Hides every `tool-Question` part. Prefer `suppressQuestionToolCallId`. */
   suppressQuestionTool?: boolean;
@@ -173,6 +178,7 @@ export type MessageListProps = {
   messageActions?: MessageListActions;
   /** Known slash commands; a user message that starts with one of them is shown as a command chip */
   commands?: SlashCommandInfo[];
+  /** Replaces the user message or the tool renderer with your component */
   slots?: {
     UserMessage?: React.ComponentType<{
       message: ChatMessage;
@@ -183,9 +189,11 @@ export type MessageListProps = {
     }>;
     ToolRenderer?: React.ComponentType<ToolRendererSlotProps>;
   };
+  /** Class names added to inner parts */
   classNames?: {
     userMessage?: string;
   };
+  /** Renderers of tool parts keyed by part type, for example `{ "tool-Deploy": DeployCard }`; see `CustomToolRendererProps` */
   toolRenderers?: Record<string, React.ComponentType<CustomToolRendererProps>>;
   /**
    * Renderers of part types the list does not know, keyed by `part.type`; parts without one stay

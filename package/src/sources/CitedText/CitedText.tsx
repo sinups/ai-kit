@@ -37,8 +37,11 @@ export interface CitedTextProps {
   onActiveSourceChange?: (id: string | null) => void;
   /** Called when a source is chosen in a card or a preview; without it a source with an `http(s)` url opens in a new tab */
   onSourceClick?: (source: Source) => void;
+  /** Overrides of `DEFAULT_SOURCES_LABELS`, merged key by key */
   labels?: Partial<SourcesLabels>;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline style of the root element */
   style?: React.CSSProperties;
 }
 

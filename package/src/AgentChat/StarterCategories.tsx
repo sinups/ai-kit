@@ -24,6 +24,7 @@ export const DEFAULT_STARTER_CATEGORIES_LABELS: StarterCategoriesLabels = {
 };
 
 export interface StarterCategoriesProps {
+  /** Categories shown as tabs, each with its own list of starter prompts */
   categories: StarterCategory[];
   /** Id of the picked category, `null` when none is; controlled */
   value?: string | null;

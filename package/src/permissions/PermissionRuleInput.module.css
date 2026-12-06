@@ -11,7 +11,7 @@
   margin-top: rem(2px);
   color: var(
     --ae-permission-rule-input-warning-color,
-    light-dark(var(--mantine-color-orange-8), var(--mantine-color-yellow-4))
+    light-dark(var(--ae-warning), var(--mantine-color-yellow-4))
   );
 }
 

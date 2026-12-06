@@ -86,6 +86,10 @@
 
   @container (max-width: 20rem) {
     flex-wrap: var(--ae-entity-list-label-wrap, wrap);
+
+    &:has(> .badges > svg:only-child) {
+      flex-wrap: nowrap;
+    }
   }
 }
 

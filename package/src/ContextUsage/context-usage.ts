@@ -22,5 +22,8 @@ export function formatPercent(ratio: number): string {
   if (percent > 0 && percent < 1) {
     return '<1%';
   }
+  if (percent > 99 && percent < 100) {
+    return '>99%';
+  }
   return `${Math.round(percent)}%`;
 }

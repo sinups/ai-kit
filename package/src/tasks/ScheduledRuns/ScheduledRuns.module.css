@@ -242,7 +242,6 @@
 }
 
 .card {
-  container: scheduled-runs-card / inline-size;
   display: grid;
   grid-template-rows: rem(18px) rem(14px) rem(18px);
   align-content: center;
@@ -381,6 +380,17 @@
   flex: none;
   align-items: center;
   gap: rem(3px);
+}
+
+.statList {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ae-space-sm);
+  min-width: 0;
+  height: var(--ae-line-height-xs);
+  overflow: hidden;
 }
 
 .statIcon {
@@ -706,12 +716,6 @@
 
   .tools {
     margin-inline-start: 0;
-  }
-}
-
-@container scheduled-runs-card (max-width: 160px) {
-  .stat ~ .stat {
-    display: none;
   }
 }
 

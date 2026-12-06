@@ -14,6 +14,7 @@ export interface ToolRowBaseProps extends BoxProps, ElementProps<'div', 'childre
   shimmerLabel?: string;
   /** Label shown when the tool has completed */
   completeLabel: string;
+  /** Whether the tool is still running: shows `shimmerLabel` with a shimmer instead of `completeLabel` */
   isAnimating: boolean;
   /** Muted, truncated text after the label */
   detail?: string;
@@ -29,9 +30,11 @@ export interface ToolRowBaseProps extends BoxProps, ElementProps<'div', 'childre
   expanded?: boolean;
   /** Initial expanded state in uncontrolled mode */
   defaultOpen?: boolean;
+  /** Called when the row is toggled; in controlled mode the host flips `expanded` here */
   onToggleExpand?: () => void;
   /** Text a screen reader announces politely when it changes, such as the finished label; an empty string stays silent */
   announcement?: string;
+  /** Body revealed when an expandable row is open */
   children?: React.ReactNode;
 }
 

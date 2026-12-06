@@ -251,6 +251,12 @@ export const guides: UnitGuides = {
   },
 
   SendButton: {
+    keyboard: [
+      {
+        keys: ['Enter', 'Space'],
+        action: 'Handled by the button you wrap it in; the indicator itself takes no focus',
+      },
+    ],
     accessibility: [
       "It is a visual only, not a button – wrap it in a button with an `aria-label` that says Send or Stop, and give that button `border-radius: 50%` so the focus ring is round",
       "State is shown by shape too: an up arrow to send, a filled square to stop",

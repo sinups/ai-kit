@@ -216,7 +216,7 @@ function CachingAnswer() {
         <Text size="xs" c="var(--ae-fg-muted)" truncate aria-live="polite">
           {source
             ? `${getSourceSite(source)} · ${source.title}`
-            : `${backed} of ${segments.length} sentences backed by ${CACHING.length} sources`}
+            : `${backed} of ${segments.length} sentences cited`}
         </Text>
         <Button
           size="xs"

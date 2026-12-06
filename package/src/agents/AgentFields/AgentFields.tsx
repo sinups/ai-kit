@@ -86,8 +86,11 @@ export const AGENT_COLORS: MantineColor[] = [
 export type AgentDraftPatchHandler = (patch: Partial<AgentDraft>) => void;
 
 interface FieldsProps {
+  /** Current agent draft, owned by the host (start from `createAgentDraft()` or `createAgentDraft(agent)`) */
   draft: AgentDraft;
+  /** Field errors from `validateAgentDraft(draft)`, keyed by field name */
   errors: AgentDraftErrors;
+  /** Receives a partial draft; merge it into the host state: `setDraft((d) => ({ ...d, ...patch }))` */
   onChange: AgentDraftPatchHandler;
   /** Overrides of the default English labels */
   labels?: Partial<AgentFieldLabels>;

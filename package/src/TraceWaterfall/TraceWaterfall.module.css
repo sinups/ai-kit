@@ -1081,6 +1081,41 @@
   font-variant-numeric: tabular-nums;
 }
 
+.finish[data-place='placed'] {
+  & .chipLane {
+    flex-direction: row;
+  }
+
+  & .chipSpace {
+    flex: 0 0 var(--chip-x);
+  }
+}
+
+.finish[data-place='flow'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: rem(4px) rem(6px);
+  padding-block: rem(4px);
+
+  & .chipLane {
+    position: static;
+  }
+
+  & .chipSpace {
+    display: none;
+  }
+}
+
+.marks {
+  display: contents;
+}
+
+.track > .marks {
+  display: none;
+}
+
 @container trace-waterfall (max-width: 719px) {
   .root[data-view='cost'] {
     --trace-numbers: calc(2 * var(--trace-num) + var(--trace-num-gap));
@@ -1172,6 +1207,22 @@
   .root[data-view='plan'] .planStats {
     order: 1;
     flex-basis: 100%;
+  }
+
+  .root[data-view='plan'] .layer > :is(.marks, .now) {
+    display: none;
+  }
+
+  .root[data-view='plan'] .track > .marks {
+    display: contents;
+  }
+
+  .root[data-view='plan'] .track :is(.gapBand, .planLine, .etaLine, .now) {
+    inset-block: 0;
+  }
+
+  .root[data-view='plan'] .track .now::before {
+    display: none;
   }
 
   .foot {

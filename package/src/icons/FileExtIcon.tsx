@@ -1,9 +1,13 @@
 import React from 'react';
 
 export type FileExtIconProps = {
+  /** File name or path; only the text after the last dot is read */
   filename: string;
+  /** Width and height of the icon, a number in px or a CSS length, `10` by default */
   size?: number | string;
+  /** Class name added to the svg */
   className?: string;
+  /** Inline styles added to the svg */
   style?: React.CSSProperties;
 };
 

@@ -396,13 +396,20 @@ export const DiffFileList = memo(function DiffFileList({
             labels={{ search: labels.searchFiles, close: labels.closeSearch }}
           />
           {!searchOpen && (
-            <Group gap={6} wrap="nowrap" miw={0} flex={1}>
+            <Group
+              gap={6}
+              wrap="wrap"
+              justify="flex-end"
+              miw={0}
+              flex={1}
+              className={classes.summary}
+            >
               {hasData && (
                 <>
-                  <Text size="xs" c="dimmed" truncate>
+                  <DiffStats additions={summary.additions} deletions={summary.deletions} />
+                  <Text size="xs" c="dimmed">
                     {labels.filesChanged(summary.files)}
                   </Text>
-                  <DiffStats additions={summary.additions} deletions={summary.deletions} />
                 </>
               )}
             </Group>

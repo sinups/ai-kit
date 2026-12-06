@@ -14,6 +14,13 @@ describe('skills/SkillDetail', () => {
     expect(screen.getByRole('heading', { name: 'PDF processing' })).toBeInTheDocument();
   });
 
+  it('formats the date in English when no locale is given', () => {
+    const format = jest.spyOn(Intl, 'DateTimeFormat');
+    render(<SkillDetail skill={skills[0]} />);
+    expect(format).toHaveBeenCalledWith('en', { dateStyle: 'medium' });
+    format.mockRestore();
+  });
+
   it('shows placeholders when tools and instructions are missing', () => {
     render(<SkillDetail skill={skills[4]} />);
     expect(screen.queryByText('Allowed tools')).toBeInTheDocument();

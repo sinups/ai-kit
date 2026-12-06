@@ -16,6 +16,7 @@ export const DEFAULT_ATTACHMENT_BUTTON_LABELS: AttachmentButtonLabels = {
 };
 
 export interface AttachmentButtonProps {
+  /** Called on click; open the file picker here */
   onClick?: () => void;
   /**
    * Icon to render inside the button.
@@ -28,7 +29,9 @@ export interface AttachmentButtonProps {
   labels?: Partial<AttachmentButtonLabels>;
   /** Turns the button off, for example while the composer is disabled */
   disabled?: boolean;
+  /** Class name added to the root element */
   className?: string;
+  /** Inline styles added to the root element */
   style?: React.CSSProperties;
 }
 

@@ -143,6 +143,8 @@ export interface PermissionRulesPanelProps {
   defaultTab?: PermissionRulesTab;
   /** Called with the tab the user picked */
   onTabChange?: (tab: PermissionRulesTab) => void;
+  /** BCP 47 locale of the denial times, `en` by default so server and client render the same text */
+  locale?: string;
   /** Overrides of the default English labels of the panel */
   labels?: Partial<PermissionRulesPanelLabels>;
   /** Class name added to the root element */
@@ -214,11 +216,11 @@ const allowButtonVars: ButtonProps['vars'] = (theme) => {
 
 const NARROW_WIDTH = 560;
 
-function formatTime(at: string): string {
+function formatTime(at: string, locale: string): string {
   const date = new Date(at);
   return Number.isNaN(date.getTime())
     ? at
-    : date.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+    : date.toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
 }
 
 function ScopeBadge({ scope }: { scope: PermissionScope }) {
@@ -255,6 +257,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
   tab: controlledTab,
   defaultTab = 'allow',
   onTabChange,
+  locale = 'en',
   labels: labelsProp,
   className,
   style,
@@ -474,7 +477,7 @@ export const PermissionRulesPanel = memo(function PermissionRulesPanel({
               <Code className={cx(classes.code, classes.input)}>{denial.input}</Code>
             </Group>
           }
-          description={[denial.reason, formatTime(denial.at)].filter(Boolean).join(' · ')}
+          description={[denial.reason, formatTime(denial.at, locale)].filter(Boolean).join(' · ')}
           descriptionLines={1}
           meta={
             onSaveRule && (

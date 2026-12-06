@@ -232,12 +232,12 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "tool-approval-card": "340px",
-  "ToolApprovalCard/basic": "340px",
-  "ToolApprovalCard/folded": "300px",
-  "ToolApprovalCard/answered": "520px",
-  "ToolApprovalCard/waiting": "340px",
-  "ToolApprovalCard/risk": "320px",
-  "ToolApprovalCard/long": "620px",
-  "ToolApprovalCard/narrow": "280px",
+  "tool-approval-card": "clamp(340px, calc(431px - 7.6vw), 404px)",
+  "ToolApprovalCard/basic": "clamp(340px, calc(431px - 7.6vw), 404px)",
+  "ToolApprovalCard/folded": "clamp(300px, calc(486px - 15.5vw), 430px)",
+  "ToolApprovalCard/answered": "clamp(690px, calc(919px - 19.0vw), 850px)",
+  "ToolApprovalCard/waiting": "clamp(340px, calc(431px - 7.6vw), 404px)",
+  "ToolApprovalCard/risk": "clamp(320px, calc(391px - 6.0vw), 370px)",
+  "ToolApprovalCard/long": "clamp(620px, calc(734px - 9.5vw), 700px)",
+  "ToolApprovalCard/narrow": "clamp(280px, calc(309px - 2.4vw), 300px)",
 };

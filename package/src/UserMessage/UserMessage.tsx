@@ -18,7 +18,9 @@ import { collapseLongText, type LongTextThreshold } from './long-text';
 import classes from './UserMessage.module.css';
 
 export type UserMessageProps = {
+  /** Message of role `user`; its `text`, `image` and `file` parts are shown */
   message: ChatMessage;
+  /** Class name added to the root element */
   className?: string;
   /** Opens an attached image in a fullscreen lightbox on click, plain thumbnails when `false`; `true` by default */
   enableImagePreview?: boolean;

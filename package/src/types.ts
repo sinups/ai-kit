@@ -98,6 +98,7 @@ export type ContextEventKind =
 /** Something the agent pulled into its context: a file, a memory, a skill, diagnostics */
 export type ContextEventPart = {
   type: 'context-event';
+  /** What was pulled in: file, directory, memory, skill or diagnostics; picks the icon and the verb */
   kind: ContextEventKind;
   /** Object of the event, for example a file path or a skill name */
   label: string;
@@ -123,7 +124,9 @@ export type HookActivityPart = {
   type: 'hook-activity';
   /** Hook event name, for example `PreToolUse` */
   event: string;
+  /** `running`, `done`, `blocked` or `error`; `blocked` and `error` open the details */
   status: HookActivityStatus;
+  /** Hooks that ran, with their time and error */
   hooks?: HookRun[];
   /** Why the hooks blocked the action or failed */
   reason?: string;
@@ -341,14 +344,22 @@ export type AgentChatEmptyState = {
 
 /** Props for the `<AgentChat>` drop-in component */
 export type AgentChatProps = {
+  /** Transcript in order, oldest first; ids must be stable across renders */
   messages: ChatMessage[];
+  /** Called with the composer text when the user sends */
   onSend: (message: { role: 'user'; content: string }) => void;
+  /** State of the current turn; `submitted` and `streaming` keep the last assistant turn live */
   status: ChatStatus;
+  /** Called by the Stop button while a turn runs */
   onStop: () => void;
+  /** Shown as an error card under the transcript */
   error?: Error;
 
+  /** Class names of the chat parts; see `ChatClassNames` */
   classNames?: Partial<ChatClassNames>;
+  /** Components that replace parts of the chat; see `ChatSlots` */
   slots?: Partial<ChatSlots>;
+  /** Renderers of tool parts keyed by part type, for example `{ "tool-Deploy": DeployCard }` */
   toolRenderers?: Record<string, React.ComponentType<CustomToolRendererProps>>;
   /** Renderers of parts keyed by `part.type`, `text` and `reasoning` included; see `PartRenderers` */
   partRenderers?: PartRenderers;

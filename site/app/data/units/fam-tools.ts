@@ -594,6 +594,16 @@ export const guides: UnitGuides = {
     ],
   },
   ToolRenderer: {
+    keyboard: [
+      {
+        keys: ['Tab'],
+        action: 'Moves through the controls of the card it picked – the row toggle, Show all, copy and the approval buttons; a plain one-line row takes no focus',
+      },
+      {
+        keys: ['Enter', 'Space'],
+        action: 'Opens or closes an expandable row and presses the focused button',
+      },
+    ],
     notesForAi: [
       "Pass each tool part from `message.parts` as `part` in AI SDK v5 shape; `dynamic-tool` parts are routed as `tool-${toolName}` and string input is parsed as partial JSON",
       "Pass `chatStatus` from `useChat()` and `lookups` from `createToolCallLookups(messages)` so stopped, queued and settled-elsewhere calls show the right state",
@@ -679,6 +689,12 @@ export const guides: UnitGuides = {
     ],
   },
   ActionRow: {
+    keyboard: [
+      {
+        keys: ['Tab'],
+        action: 'Skips the row: it is a status line without controls',
+      },
+    ],
     responsive: [
       "One line; the label never wraps",
       "Modern: a 44px card (14px inline padding, a 16px tool icon, tool surface and card shadow) with the status mark at the right edge, so a timeline of action rows lines up with `GenericTool` and `ToolRenderer` cards; Default keeps a plain line without icon or mark",
@@ -690,7 +706,21 @@ export const guides: UnitGuides = {
       "`index` picks the shimmer label in turn from `shimmerLabels`, the English `Brewing…`, `Crafting…`, `Processing…`, `Preparing…` by default; a negative or fractional `index` still picks a label",
     ],
   },
+  FileExtIcon: {
+    keyboard: [
+      {
+        keys: ['Tab'],
+        action: 'Skips the icon: it is `aria-hidden` and takes no focus; the file name next to it carries the meaning',
+      },
+    ],
+  },
   GenericTool: {
+    keyboard: [
+      {
+        keys: ['Tab'],
+        action: 'Skips the row: it is a status line without controls; controls passed in `trailingContent` keep their own focus',
+      },
+    ],
     notesForAi: [
       "`icon` shows in every look; `lookIcon` is drawn only when `icon` is missing and only by a look that turns the icon column on (Modern). Do pass `icon` when the icon carries meaning; do not pass `lookIcon` expecting it in Default",
       "`lookStatusMark` adds a spinner, check or warning at the right edge of the row from `isPending` / `isError`, shown only by Modern; quiet rows (`tone=\"quiet\"`) never get one. `ToolRenderer` and `SubagentTool` turn it on; `ToolGroup` turns it on once the group has finished",

@@ -170,6 +170,7 @@ export const guides: UnitGuides = {
       "`onSaveRule` gets a second argument, `create` or `edit`; return a promise and a rejection keeps the wizard open with the message",
       "The Recent denials and Workspace tabs exist only when `denials` and `directories` are passed, even as empty arrays; a `tab` or `defaultTab` pointing to a missing tab falls back to Allow",
       "The summary words come from `labels.summaryRule`, `labels.summaryRules` and `labels.summaryPolicy`; translate them together with the other labels",
+      "Denial times (`at`, an ISO string) are shown in `locale`, `en` by default; pass the user's locale together with translated labels",
     ],
   },
   AddPermissionRuleWizard: {

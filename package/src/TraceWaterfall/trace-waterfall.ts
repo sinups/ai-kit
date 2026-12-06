@@ -696,3 +696,27 @@ export function layoutPlan(rows: TraceRow[], now: number): TracePlan {
 export function getPlanExtent(plan: TracePlan, now: number, last: number): number {
   return Math.max(plan.plannedFinish, plan.eta, now, last);
 }
+
+export const PLAN_CHIP_GAP = 6;
+
+export function placePlanChips(
+  anchors: readonly [number, number],
+  widths: readonly [number, number],
+  lane: number,
+  gap = PLAN_CHIP_GAP
+): [number, number] | null {
+  const [first, second] = anchors;
+  const [firstWidth, secondWidth] = widths;
+  if (lane <= 0 || firstWidth <= 0 || secondWidth <= 0) {
+    return null;
+  }
+  if (firstWidth + gap + secondWidth > lane) {
+    return null;
+  }
+  const firstStart = Math.min(
+    Math.max(first - firstWidth, 0),
+    lane - firstWidth - gap - secondWidth
+  );
+  const secondStart = Math.min(Math.max(second, firstStart + firstWidth + gap), lane - secondWidth);
+  return [Math.round(firstStart), Math.round(secondStart)];
+}

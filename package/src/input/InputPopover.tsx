@@ -16,6 +16,7 @@ export interface InputPopoverProps {
   open?: boolean;
   /** Initial opened state in uncontrolled mode */
   defaultOpen?: boolean;
+  /** Called with the next opened state; in controlled mode the host updates `open` here */
   onOpenChange?: (open: boolean) => void;
   /** Side of the trigger the dropdown is placed on, `'top'` by default */
   side?: PopoverSide;
@@ -25,6 +26,7 @@ export interface InputPopoverProps {
   sideOffset?: number;
   /** Class name applied to the dropdown */
   className?: string;
+  /** Inline styles applied to the dropdown */
   style?: React.CSSProperties;
 }
 

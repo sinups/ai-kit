@@ -371,7 +371,7 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
     ],
     notesForAi: [
       "Buttons appear only with their handlers: `onEdit`, `onToggle`; add your own through `actions`",
-      "`updatedAt` accepts a `Date`, ISO string or timestamp; set `locale` when rendering on the server, it defaults to the browser locale",
+      "`updatedAt` accepts a `Date`, ISO string or timestamp; dates and the usage count are formatted in `locale`, `en` by default so server and client render the same text — pass the user locale for other languages",
       "`content` is rendered as Markdown; an empty `allowedTools` means the skill asks before every tool",
     ],
   },

@@ -44,6 +44,7 @@ import {
   latestEnd,
   layoutPlan,
   layoutTrace,
+  placePlanChips,
   placeTag,
   type TraceBudget,
   type TraceMeasure,
@@ -272,6 +273,12 @@ export const TraceWaterfall = memo(function TraceWaterfall({
   const [trackWidth, setTrackWidth] = useState(0);
   const [labelWidths, setLabelWidths] = useState<Record<string, number>>({});
   const [slowWidth, setSlowWidth] = useState(0);
+  const finishRef = useRef<HTMLSpanElement>(null);
+  const chipRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [chipLane, setChipLane] = useState<{ lane: number; widths: [number, number] }>({
+    lane: 0,
+    widths: [0, 0],
+  });
   const now = useRunTime(root, nowProp, startedAt);
 
   const skipRoot = view !== 'trace' && !!root?.children?.length;
@@ -434,6 +441,19 @@ export const TraceWaterfall = memo(function TraceWaterfall({
     const slow = slowRef.current ? Math.ceil(slowRef.current.getBoundingClientRect().width) : 0;
     if (slow !== slowWidth) {
       setSlowWidth(slow);
+    }
+    const lane = finishRef.current
+      ? Math.round(finishRef.current.getBoundingClientRect().width)
+      : 0;
+    const widths = [0, 1].map((index) =>
+      Math.ceil(chipRefs.current[index]?.getBoundingClientRect().width ?? 0)
+    ) as [number, number];
+    if (
+      lane !== chipLane.lane ||
+      widths[0] !== chipLane.widths[0] ||
+      widths[1] !== chipLane.widths[1]
+    ) {
+      setChipLane({ lane, widths });
     }
   });
 
@@ -875,6 +895,17 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                   </span>
                 </div>
                 <div className={classes.track} aria-hidden>
+                  {planMarks && (
+                    <span className={classes.marks}>
+                      {planMarks}
+                      {live && (
+                        <span
+                          className={classes.now}
+                          style={{ '--v': now } as React.CSSProperties}
+                        />
+                      )}
+                    </span>
+                  )}
                   {planRow ? (
                     renderPlanTrack(row, planRow)
                   ) : (
@@ -1008,6 +1039,42 @@ export const TraceWaterfall = memo(function TraceWaterfall({
         { key: 'eta', at: plan.eta, text: labels.eta(formatDuration(plan.eta)) },
       ].sort((a, b) => a.at - b.at || (a.key === 'plan' ? -1 : 1))
     : [];
+  const chipPlace =
+    planChips.length === 2 && chipLane.lane > 0
+      ? placePlanChips(
+          [
+            (planChips[0].at / layout.range) * chipLane.lane,
+            (planChips[1].at / layout.range) * chipLane.lane,
+          ],
+          chipLane.widths,
+          chipLane.lane
+        )
+      : undefined;
+  const planMarks = plan?.hasPlan ? (
+    <>
+      {planTone !== 'on' && (
+        <span
+          className={classes.gapBand}
+          data-tone={planTone}
+          style={
+            {
+              '--v': Math.min(plan.plannedFinish, plan.eta),
+              '--w': Math.abs(plan.eta - plan.plannedFinish),
+            } as React.CSSProperties
+          }
+        />
+      )}
+      <span
+        className={classes.planLine}
+        style={{ '--v': plan.plannedFinish } as React.CSSProperties}
+      />
+      <span
+        className={classes.etaLine}
+        data-tone={planTone}
+        style={{ '--v': plan.eta } as React.CSSProperties}
+      />
+    </>
+  ) : null;
 
   const renderBody = () => {
     if (loading) {
@@ -1098,31 +1165,7 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                 style={{ '--v': tick } as React.CSSProperties}
               />
             ))}
-            {plan?.hasPlan && (
-              <>
-                {planTone !== 'on' && (
-                  <span
-                    className={classes.gapBand}
-                    data-tone={planTone}
-                    style={
-                      {
-                        '--v': Math.min(plan.plannedFinish, plan.eta),
-                        '--w': Math.abs(plan.eta - plan.plannedFinish),
-                      } as React.CSSProperties
-                    }
-                  />
-                )}
-                <span
-                  className={classes.planLine}
-                  style={{ '--v': plan.plannedFinish } as React.CSSProperties}
-                />
-                <span
-                  className={classes.etaLine}
-                  data-tone={planTone}
-                  style={{ '--v': plan.eta } as React.CSSProperties}
-                />
-              </>
-            )}
+            {planMarks && <span className={classes.marks}>{planMarks}</span>}
             {live && <span className={classes.now} style={{ '--v': now } as React.CSSProperties} />}
           </div>
           <div
@@ -1151,16 +1194,28 @@ export const TraceWaterfall = memo(function TraceWaterfall({
                   </span>
                 ))}
               </span>
-              <span className={classes.finish}>
+              <span
+                ref={finishRef}
+                className={classes.finish}
+                data-place={chipPlace ? 'placed' : chipPlace === null ? 'flow' : undefined}
+              >
                 {planChips.map((chip, index) => (
                   <span
                     key={chip.key}
                     className={classes.chipLane}
                     data-anchor={index === 0 ? 'end' : 'start'}
-                    style={{ '--v': chip.at } as React.CSSProperties}
+                    style={
+                      {
+                        '--v': chip.at,
+                        '--chip-x': chipPlace ? `${chipPlace[index]}px` : undefined,
+                      } as React.CSSProperties
+                    }
                   >
                     <span className={classes.chipSpace} />
                     <Badge
+                      ref={(node: HTMLDivElement | null) => {
+                        chipRefs.current[index] = node;
+                      }}
                       size="xs"
                       color={
                         chip.key === 'eta' && planTone !== 'on'

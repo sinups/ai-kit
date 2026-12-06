@@ -127,6 +127,12 @@ export function Example({ history, setDraft }: { history: string[]; setDraft: (v
 
 export const guides: UnitGuides = {
   ChatDropZone: {
+    keyboard: [
+      {
+        keys: ['Tab'],
+        action: 'Passes through: the zone takes no focus and the overlay is `aria-hidden`, so keyboard users attach with `AttachmentButton`',
+      },
+    ],
     whenToUse: [
       'Taking files dropped anywhere on the chat, not only on the composer',
       'Filtering dropped files by type, size and count with one `policy`',
