@@ -161,7 +161,7 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-context-usage-details-width: rem(360px);
+  --ae-context-usage-details-width: rem(400px);
   --ae-context-usage-warning-color: var(--ae-warning);
   --ae-context-usage-danger-color: var(--ae-danger);
 }

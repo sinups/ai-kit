@@ -7,6 +7,7 @@ import { Spinner } from '../Spinner/Spinner';
 import { TextShimmer } from '../TextShimmer/TextShimmer';
 import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
+import { formatToolDuration } from './tool-timing';
 import {
   areToolPropsEqual,
   getPartInput,
@@ -18,8 +19,10 @@ import {
   describeHiddenTodos,
   detectTodoChanges,
   getTodoBlockers,
+  getTodoItemStatusLabel,
   getTodoKey,
   getTodoStatusLabel,
+  isAwaitingApproval,
   limitTodos,
   type TodoToolLabels,
 } from './todo-utils';
@@ -27,6 +30,24 @@ import classes from './TodoTool.module.css';
 import { useChatLabels } from '../labels/chat-labels';
 
 export type { ChangeType, DetectedChanges, TodoChange } from './todo-utils';
+
+export type TodoSubstep = {
+  /** Stable id, used as the React key */
+  id?: string;
+  /** What was done or is being done inside the todo */
+  content: string;
+  /** `completed` by default */
+  status?: 'pending' | 'in_progress' | 'completed';
+  /** Short fact on the right: a file and line, a diff count, a test tally */
+  meta?: string;
+};
+
+export type TodoAgent = {
+  /** Name of the agent that owns the list, for example `Claude Code` */
+  name: string;
+  /** Mark shown before the name, 12px */
+  icon?: React.ReactNode;
+};
 
 export type TodoItem = {
   /** Task text */
@@ -41,6 +62,14 @@ export type TodoItem = {
   blockedBy?: string[];
   /** Agent or teammate working on the todo */
   owner?: { name: string; color?: MantineColor };
+  /** Second line under the task: what it covers or which tool does it */
+  description?: string;
+  /** How long the todo took, or has been running, in ms; shown on the right */
+  durationMs?: number;
+  /** The todo waits for a person to approve it: a dashed ring and an Approval badge until it is completed */
+  needsApproval?: boolean;
+  /** Smaller steps inside the todo, shown indented under it */
+  substeps?: TodoSubstep[];
 };
 
 export interface TodoToolProps {
@@ -50,6 +79,10 @@ export interface TodoToolProps {
   chatStatus?: string;
   /** Name of the work the list belongs to. Adds a header with the name and a `2/5` counter of finished todos, and names the list for assistive tech */
   title?: React.ReactNode;
+  /** Agent that works through the list, shown as a chip in the header next to the counter */
+  agent?: TodoAgent;
+  /** Icon before the text of each todo, for example the logo of the service the step uses; return `null` for none */
+  renderIcon?: (todo: TodoItem, index: number) => React.ReactNode;
   /** Shows at most this many todos, in-progress first, with a summary of the rest */
   maxVisible?: number;
   /** Whether the todos hidden by `maxVisible` are shown, controlled */
@@ -73,11 +106,13 @@ function TodoMark({
   changed,
   still,
   halted,
+  awaiting,
 }: {
   status: TodoItem['status'];
   changed: boolean;
   still: boolean;
   halted: boolean;
+  awaiting: boolean;
 }) {
   return (
     <span
@@ -85,6 +120,7 @@ function TodoMark({
       data-status={status}
       data-changed={changed || undefined}
       data-halted={halted || undefined}
+      data-awaiting={awaiting || undefined}
       aria-hidden
     >
       {status === 'completed' && (
@@ -102,22 +138,47 @@ function TodoMark({
   );
 }
 
+function TodoSubsteps({ substeps, labels }: { substeps: TodoSubstep[]; labels: TodoToolLabels }) {
+  return (
+    <ul className={classes.substeps}>
+      {substeps.map((substep, index) => {
+        const status = substep.status ?? 'completed';
+        return (
+          <li
+            key={substep.id ?? `idx-${index}`}
+            className={classes.substep}
+            data-status={status}
+            aria-current={status === 'in_progress' ? 'step' : undefined}
+          >
+            <span className={classes.substepDot} data-status={status} aria-hidden />
+            <span className={classes.substepText}>
+              {substep.content}
+              <VisuallyHidden>, {getTodoStatusLabel(status, labels)}</VisuallyHidden>
+            </span>
+            {substep.meta && <span className={classes.substepMeta}>{substep.meta}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 const TodoListItem = memo(function TodoListItem({
   todo,
+  icon,
   changedOnMount,
   still,
   halted,
   blockers,
-  blockedByLabel,
-  statusLabel,
+  labels,
 }: {
   todo: TodoItem;
+  icon: React.ReactNode;
   changedOnMount: boolean;
   still: boolean;
   halted: boolean;
   blockers: string[];
-  blockedByLabel: string;
-  statusLabel: string;
+  labels: TodoToolLabels;
 }) {
   const [shown, setShown] = useState(todo.status);
   const [changed, setChanged] = useState(changedOnMount);
@@ -126,11 +187,21 @@ const TodoListItem = memo(function TodoListItem({
     setChanged(true);
   }
   const running = todo.status === 'in_progress';
+  const awaiting = isAwaitingApproval(todo);
+  const duration =
+    typeof todo.durationMs === 'number' && Number.isFinite(todo.durationMs) && todo.durationMs >= 0
+      ? formatToolDuration(todo.durationMs)
+      : undefined;
+  const hasIcon = icon !== undefined && icon !== null && icon !== false;
+  const hasSubsteps = todo.substeps !== undefined && todo.substeps.length > 0;
 
   return (
     <li
       className={classes.item}
       data-status={todo.status}
+      data-awaiting={awaiting || undefined}
+      data-substeps={hasSubsteps || undefined}
+      data-timed={duration !== undefined || undefined}
       aria-current={running ? 'step' : undefined}
     >
       <TodoMark
@@ -139,7 +210,13 @@ const TodoListItem = memo(function TodoListItem({
         changed={changed}
         still={still}
         halted={halted}
+        awaiting={awaiting}
       />
+      {hasIcon && (
+        <span className={classes.icon} aria-hidden>
+          {icon}
+        </span>
+      )}
       <span className={classes.body}>
         <span
           className={classes.text}
@@ -148,7 +225,7 @@ const TodoListItem = memo(function TodoListItem({
         >
           {todo.content}
         </span>
-        <VisuallyHidden>, {statusLabel}</VisuallyHidden>
+        <VisuallyHidden>, {getTodoItemStatusLabel(todo, labels)}</VisuallyHidden>
         {todo.owner && (
           <Badge
             size="xs"
@@ -160,9 +237,10 @@ const TodoListItem = memo(function TodoListItem({
             {todo.owner.name}
           </Badge>
         )}
+        {todo.description && <span className={classes.description}>{todo.description}</span>}
         {blockers.length > 0 && (
           <Text span size="xs" className={classes.blocked}>
-            {blockedByLabel} {blockers.join(', ')}
+            {labels.blockedBy} {blockers.join(', ')}
           </Text>
         )}
       </span>
@@ -171,6 +249,13 @@ const TodoListItem = memo(function TodoListItem({
           {todo.activeForm}
         </span>
       )}
+      {duration && <span className={classes.duration}>{duration}</span>}
+      {awaiting && (
+        <Badge size="sm" variant="light" color="orange" tt="none" className={classes.approval}>
+          {labels.needsApproval}
+        </Badge>
+      )}
+      {hasSubsteps && <TodoSubsteps substeps={todo.substeps ?? []} labels={labels} />}
     </li>
   );
 });
@@ -217,6 +302,8 @@ export const TodoTool = memo(function TodoTool({
   part,
   chatStatus,
   title,
+  agent,
+  renderIcon,
   maxVisible = 0,
   expanded,
   defaultExpanded,
@@ -226,7 +313,10 @@ export const TodoTool = memo(function TodoTool({
   style,
 }: TodoToolProps) {
   const contextLabels = useChatLabels('todoTool');
-  const labels = { ...DEFAULT_TODO_TOOL_LABELS, ...contextLabels, ...labelsProp };
+  const labels = useMemo(
+    () => ({ ...DEFAULT_TODO_TOOL_LABELS, ...contextLabels, ...labelsProp }),
+    [contextLabels, labelsProp]
+  );
   const [showAll, setShowAll] = useUncontrolled({
     value: expanded,
     defaultValue: defaultExpanded,
@@ -269,6 +359,7 @@ export const TodoTool = memo(function TodoTool({
   const hiddenText = describeHiddenTodos(limited.hidden, labels);
   const completed = newTodos.filter((todo) => todo.status === 'completed').length;
   const hasTitle = title !== undefined && title !== null && title !== false && title !== '';
+  const hasHeader = hasTitle || agent !== undefined;
 
   if (!isStreaming && part.state === 'output-available' && newTodos.length === 0) {
     return null;
@@ -320,9 +411,21 @@ export const TodoTool = memo(function TodoTool({
       data-error={isError || undefined}
       data-interrupted={isInterrupted || undefined}
     >
-      {hasTitle && (
+      {hasHeader && (
         <div className={classes.header}>
           <span className={classes.title}>{title}</span>
+          {agent && (
+            <Badge
+              size="md"
+              variant="light"
+              color="gray"
+              tt="none"
+              leftSection={agent.icon}
+              className={classes.agent}
+            >
+              {agent.name}
+            </Badge>
+          )}
           <span className={classes.count}>
             <span aria-hidden>
               {completed}/{newTodos.length}
@@ -342,12 +445,12 @@ export const TodoTool = memo(function TodoTool({
             <TodoListItem
               key={key}
               todo={todo}
+              icon={renderIcon?.(todo, index)}
               changedOnMount={changedOnMount.has(key)}
               still={still || key !== spinningKey}
               halted={halted}
               blockers={blockers.get(todo) ?? []}
-              blockedByLabel={labels.blockedBy}
-              statusLabel={getTodoStatusLabel(todo.status, labels)}
+              labels={labels}
             />
           );
         })}

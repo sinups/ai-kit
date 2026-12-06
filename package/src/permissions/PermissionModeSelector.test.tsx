@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { setElementWidth } from '../primitives/_testing/element-width';
 import { PermissionModeSelector } from './PermissionModeSelector';
 import type { PermissionMode } from './types';
 
@@ -42,5 +43,28 @@ describe('permissions/PermissionModeSelector', () => {
     );
     expect(screen.getByDisplayValue('Planning')).toBeInTheDocument();
     expect(screen.getByText('Only think')).toBeInTheDocument();
+  });
+
+  it('picks the segmented control or the select by its own width and the breakpoint', async () => {
+    const restore = setElementWidth(400);
+    try {
+      const { unmount } = render(<PermissionModeSelector value="plan" onChange={jest.fn()} />);
+      expect(await screen.findByRole('combobox', { name: 'Permission mode' })).toHaveValue('Plan');
+      expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+      unmount();
+
+      render(<PermissionModeSelector value="plan" onChange={jest.fn()} breakpoint={360} />);
+      expect(await screen.findByRole('radio', { name: 'Plan' })).toBeChecked();
+      expect(screen.getByRole('radiogroup', { name: 'Permission mode' })).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
+  it('marks the segmented control as a tray for the looks', () => {
+    render(<PermissionModeSelector variant="segmented" value="default" onChange={jest.fn()} />);
+    expect(
+      screen.getByRole('radiogroup', { name: 'Permission mode' }).closest('[data-variant]')
+    ).toHaveAttribute('data-variant', 'tray');
   });
 });

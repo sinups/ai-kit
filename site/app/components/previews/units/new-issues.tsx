@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { SegmentedControl, Stack } from "@mantine/core";
+import { SegmentedControl, Stack, type MantineColor } from "@mantine/core";
 import {
   IconArrowUp,
   IconCreditCard,
@@ -10,8 +10,29 @@ import {
   IconReceipt,
   IconRefresh,
 } from "@tabler/icons-react";
-import { IssueStack, type IssueStackIssue } from "@sinups/ai-kit";
+import { IssueStack, type IssueStackIssue, type IssueStackVariant } from "@sinups/ai-kit";
 import { ClientOnly, PreviewControls, ResultBlock } from "@/app/components/previews/frames";
+
+function PixelMark({ color, lit }: { color: MantineColor; lit: number[] }) {
+  return (
+    <svg viewBox="0 0 16 16" width={16} height={16}>
+      {Array.from({ length: 9 }, (_, cell) => (
+        <rect
+          key={cell}
+          x={(cell % 3) * 5 + 1}
+          y={Math.floor(cell / 3) * 5 + 1}
+          width={4}
+          height={4}
+          rx={1}
+          fill={`var(--mantine-color-${color}-filled)`}
+          opacity={lit.includes(cell) ? 1 : 0.3}
+        />
+      ))}
+    </svg>
+  );
+}
+
+const mark = (color: MantineColor, lit: number[]) => <PixelMark color={color} lit={lit} />;
 
 const pr = (number: number, href?: string) => ({ kind: "pr" as const, label: `#${number}`, href });
 const merged = (number: number, href?: string) => ({ kind: "merged" as const, label: `#${number}`, href });
@@ -27,7 +48,7 @@ const ISSUES: IssueStackIssue[] = [
     time: "4 min ago",
     priority: "high",
     users: 78,
-    owner: { id: "triage", name: "Triage", color: "blue", working: true },
+    owner: { id: "triage", name: "Triage", color: "blue", working: true, mark: mark("blue", [0, 2, 4, 6, 8]) },
   },
   {
     id: "csv",
@@ -39,7 +60,7 @@ const ISSUES: IssueStackIssue[] = [
     time: "18 min ago",
     priority: "medium",
     diff: { additions: 214, deletions: 12 },
-    owner: { id: "coder", name: "Coder", color: "violet", working: true },
+    owner: { id: "coder", name: "Coder", color: "violet", working: true, mark: mark("violet", [1, 3, 4, 5, 7]) },
   },
   {
     id: "react",
@@ -51,7 +72,7 @@ const ISSUES: IssueStackIssue[] = [
     time: "32 min ago",
     priority: "medium",
     diff: { additions: 96, deletions: 131 },
-    owner: { id: "upkeep", name: "Upkeep", color: "orange" },
+    owner: { id: "upkeep", name: "Upkeep", color: "orange", mark: mark("orange", [0, 1, 2, 4, 7]) },
   },
   {
     id: "docs",
@@ -63,7 +84,7 @@ const ISSUES: IssueStackIssue[] = [
     time: "1 h ago",
     priority: "low",
     diff: { additions: 540, deletions: 310 },
-    owner: { id: "docs", name: "Docs", color: "green" },
+    owner: { id: "docs", name: "Docs", color: "green", mark: mark("green", [0, 3, 6, 7, 8]) },
   },
   {
     id: "backoff",
@@ -74,7 +95,7 @@ const ISSUES: IssueStackIssue[] = [
     ref: { kind: "branch", label: "fix/tool-backoff" },
     time: "Just now",
     priority: "urgent",
-    owner: { id: "watchdog", name: "Watchdog", color: "red", working: true },
+    owner: { id: "watchdog", name: "Watchdog", color: "red", working: true, mark: mark("red", [1, 4, 6, 7, 8]) },
   },
   {
     id: "rounding",
@@ -86,7 +107,7 @@ const ISSUES: IssueStackIssue[] = [
     time: "2 h ago",
     priority: "medium",
     users: 207,
-    owner: { id: "ledger", name: "Ledger", color: "teal", working: true },
+    owner: { id: "ledger", name: "Ledger", color: "teal", working: true, mark: mark("teal", [2, 4, 5, 6, 8]) },
   },
 ];
 
@@ -126,8 +147,28 @@ const PACES = [
   { value: "hand", label: "By hand" },
 ];
 
+const VARIANTS = [
+  { value: "stack", label: "Stack" },
+  { value: "cycle", label: "Cycle" },
+];
+
 function MainPreview() {
-  return <IssueStack issues={ISSUES} />;
+  const [variant, setVariant] = useState<IssueStackVariant>("stack");
+  return (
+    <Stack gap="lg" align="center" justify="center" className="w-full">
+      <SegmentedControl
+        size="xs"
+        variant="tray"
+        data={VARIANTS}
+        value={variant}
+        onChange={(next) => setVariant(next as IssueStackVariant)}
+        aria-label="Layout"
+      />
+      <div className="flex w-full justify-center">
+        <IssueStack key={variant} issues={ISSUES} variant={variant} />
+      </div>
+    </Stack>
+  );
 }
 
 function CyclePreview() {

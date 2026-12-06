@@ -39,6 +39,33 @@ function Steps({ steps, onOpen }: { steps: BackgroundTaskSummary[]; onOpen?: () 
 const LABELS = { ...DEFAULT_BACKGROUND_TASK_LABELS, ...DEFAULT_TASK_STATUS_PILL_LABELS };
 
 describe('tasks/TaskStatusPill', () => {
+  it('puts the tasks that need the person right after the running ones', () => {
+    expect(
+      getTaskStatusPillParts(summary({ running: 3, queued: 1, failed: 1 }), LABELS, 2).map(
+        (part) => `${part.count} ${part.label}`
+      )
+    ).toEqual(['3 running', '2 needs you', '1 queued', '1 failed']);
+    expect(getTaskStatusPillParts(summary({ completed: 2 }), LABELS, 1)).toEqual([
+      { kind: 'needsYou', count: 1, label: 'needs you' },
+    ]);
+  });
+
+  it('names and marks the tasks that need the person', () => {
+    render(<TaskStatusPill summary={summary({ running: 3 })} needsYou={1} onOpen={() => {}} />);
+    const pill = screen.getByRole('button', {
+      name: 'Background tasks: 3 running, 1 needs you',
+    });
+    expect(pill).toHaveAttribute('data-needs-you');
+    expect(pill.querySelector('[data-kind="needsYou"]')).toHaveTextContent('1 needs you');
+  });
+
+  it('ignores a negative or fractional needsYou', () => {
+    render(<TaskStatusPill summary={summary({ running: 1 })} needsYou={-2} onOpen={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Background tasks: 1 running' })).not.toHaveAttribute(
+      'data-needs-you'
+    );
+  });
+
   it('summarizes running and failed tasks and opens on click', async () => {
     const onOpen = jest.fn();
     render(

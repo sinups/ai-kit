@@ -465,4 +465,54 @@ describe('message-actions/MessageActions', () => {
     expect(screen.getByRole('group', { name: 'Why?' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Out of date' })).toBeInTheDocument();
   });
+
+  it('starts with the feedback row open and a reason picked, without reporting anything', async () => {
+    const onFeedback = jest.fn();
+    const scrollIntoView = jest.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    render(
+      <MessageActions
+        messageRole="assistant"
+        onFeedback={onFeedback}
+        defaultFeedbackOpen
+        defaultFeedbackReason="too-slow"
+      />
+    );
+    const bad = screen.getByRole('button', { name: 'Bad response' });
+    expect(bad).toHaveAttribute('aria-pressed', 'true');
+    expect(bad).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('radio', { name: 'Too slow' })).toBeChecked();
+    expect(onFeedback).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onFeedback).toHaveBeenCalledWith('down', { reasons: ['too-slow'], comment: '' });
+    Element.prototype.scrollIntoView = original;
+  });
+
+  it('sends a plain thumbs down when the open-by-default row is closed', async () => {
+    const onFeedback = jest.fn();
+    render(<MessageActions messageRole="assistant" onFeedback={onFeedback} defaultFeedbackOpen />);
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Close feedback' }));
+    expect(onFeedback).toHaveBeenCalledWith('down');
+    expect(screen.getByRole('button', { name: 'Bad response' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('ignores defaultFeedbackOpen without onFeedback or on a user message', () => {
+    const { unmount } = render(
+      <MessageActions messageRole="assistant" text="Hi" defaultFeedbackOpen />
+    );
+    expect(screen.queryByRole('group', { name: 'What went wrong?' })).not.toBeInTheDocument();
+    unmount();
+    render(
+      <MessageActions messageRole="user" text="Hi" onFeedback={() => {}} defaultFeedbackOpen />
+    );
+    expect(screen.queryByRole('button', { name: 'Bad response' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'What went wrong?' })).not.toBeInTheDocument();
+  });
 });

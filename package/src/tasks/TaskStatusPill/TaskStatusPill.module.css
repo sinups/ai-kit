@@ -62,6 +62,10 @@
   color: var(--ae-task-status-pill-failed-color, var(--ae-danger));
 }
 
+.part[data-kind='needsYou'] {
+  color: var(--ae-task-status-pill-needs-you-color, var(--ae-warning));
+}
+
 .count {
   color: var(--ae-task-status-pill-count-color, inherit);
   font-weight: var(--ae-task-status-pill-count-font-weight, inherit);
@@ -120,6 +124,14 @@
     border-color: var(--ae-danger);
   }
 
+  &[data-kind='needsYou'] {
+    border: 0;
+    background-color: var(
+      --ae-task-status-pill-needs-you-mark,
+      var(--ae-warning-mark, var(--ae-warning))
+    );
+  }
+
   &[data-kind='completed'],
   &[data-kind='cancelled'] {
     display: none;
@@ -145,7 +157,7 @@
   flex-shrink: 0;
 }
 
-.root[data-compact] .part:not([data-kind='failed']) .word {
+.root[data-compact] .part:not([data-kind='failed'], [data-kind='needsYou']) .word {
   display: none;
 }
 
@@ -231,6 +243,7 @@
   --ae-task-status-pill-part-display: inline-flex;
   --ae-task-status-pill-part-gap: rem(4px);
   --ae-task-status-pill-failed-color: var(--ae-fg-muted);
+  --ae-task-status-pill-needs-you-color: var(--ae-fg-muted);
   --ae-task-status-pill-count-color: var(--ae-fg);
   --ae-task-status-pill-count-font-weight: 500;
   --ae-task-status-pill-count-numeric: tabular-nums;

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Text } from "@mantine/core";
+import { Anchor, Breadcrumbs, Group, SegmentedControl, Stack, Text } from "@mantine/core";
+import { IconLayoutKanban, IconList } from "@tabler/icons-react";
 import { BackgroundTasksPanel, TaskList, type BackgroundTask } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, WideFrame, noop, wait } from "../frames";
 import { createTasks } from "../tasks";
@@ -122,6 +123,58 @@ function TaskListDemo({
   );
 }
 
+function BoardDemo() {
+  const { tasks, stop, retry, remove } = useTasks(createTasks);
+  const [layout, setLayout] = useState<"board" | "list">("board");
+  return (
+    <Stack w="100%" maw={layout === "board" ? 820 : 520} mx="auto" p="md" gap="sm">
+      <Group justify="space-between" wrap="nowrap" gap="sm">
+        <Breadcrumbs separator="/">
+          <Anchor href="#" c="dimmed" size="sm" onClick={(event) => event.preventDefault()}>
+            Agents
+          </Anchor>
+          <Text size="sm">Background tasks</Text>
+        </Breadcrumbs>
+        <SegmentedControl
+          size="xs"
+          value={layout}
+          onChange={(value) => setLayout(value as "board" | "list")}
+          aria-label="Layout"
+          data={[
+            {
+              value: "board",
+              label: (
+                <Group gap={4} wrap="nowrap">
+                  <IconLayoutKanban size={14} aria-hidden />
+                  Board
+                </Group>
+              ),
+            },
+            {
+              value: "list",
+              label: (
+                <Group gap={4} wrap="nowrap">
+                  <IconList size={14} aria-hidden />
+                  List
+                </Group>
+              ),
+            },
+          ]}
+        />
+      </Group>
+      <TaskList
+        tasks={tasks}
+        layout={layout}
+        withSearch={false}
+        withKindFilter={false}
+        onStop={stop}
+        onRetryTask={retry}
+        onRemove={remove}
+      />
+    </Stack>
+  );
+}
+
 function PanelStates() {
   return (
     <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
@@ -182,6 +235,13 @@ function PanelControlled() {
 
 export function renderTasksListPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "TaskList":
+    case "TaskList/board":
+      return (
+        <ClientOnly>
+          <BoardDemo />
+        </ClientOnly>
+      );
     case "TaskList/team":
       return (
         <ClientOnly>

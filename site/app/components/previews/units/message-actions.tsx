@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Box, Paper, Stack, Text } from "@mantine/core";
-import { IconPin } from "@tabler/icons-react";
-import { MessageActionButton, MessageActions } from "@sinups/ai-kit";
+import { Box, ColorSwatch, Divider, Group, Paper, Stack, Text } from "@mantine/core";
+import { IconPin, IconVolume } from "@tabler/icons-react";
+import {
+  MessageActionButton,
+  MessageActions,
+  UserMessage,
+  type ChatMessage,
+  type FeedbackReason,
+} from "@sinups/ai-kit";
 import { ResultBlock, noop, wait } from "@/app/components/previews/frames";
 
 const ANSWERS = [
@@ -106,7 +112,12 @@ function States() {
     <Stack gap="md" className="mx-auto w-full max-w-md">
       <Label>Rest: shown on hover or focus of the message, always on touch</Label>
       <Message text={ANSWERS[0]}>
-        <MessageActions messageRole="assistant" text={ANSWERS[0]} onRetry={noop} onFeedback={noop} />
+        <MessageActions
+          messageRole="assistant"
+          text={ANSWERS[0]}
+          onRetry={noop}
+          onFeedback={noop}
+        />
       </Message>
       <Label>Rated, with three versions and a host button</Label>
       <Message text={ANSWERS[1]}>
@@ -119,7 +130,13 @@ function States() {
           version={1}
           onRetry={noop}
           onFeedback={noop}
-          actions={<MessageActionButton label="Pin" icon={<IconPin size={16} stroke={1.5} />} onClick={noop} />}
+          actions={
+            <MessageActionButton
+              label="Pin"
+              icon={<IconPin size={16} stroke={1.5} />}
+              onClick={noop}
+            />
+          }
         />
       </Message>
       <Label>Running: press Retry, the arrow turns until the answer is written</Label>
@@ -244,8 +261,77 @@ function Empty() {
       </Message>
       <Label>Only copy</Label>
       <Message text="Copy is the only action.">
-        <MessageActions messageRole="assistant" text="Copy is the only action." visibility="always" />
+        <MessageActions
+          messageRole="assistant"
+          text="Copy is the only action."
+          visibility="always"
+        />
       </Message>
+    </Stack>
+  );
+}
+
+const CARD_QUESTION: ChatMessage = {
+  id: "q1",
+  role: "user",
+  parts: [{ type: "text", text: "Summarize the 2.4 release notes in one sentence." }],
+};
+
+const CARD_ANSWER =
+  "Version 2.4 adds shared workspaces, cuts sync time in half and fixes the export bug on Windows.";
+
+const CARD_REASONS: FeedbackReason[] = [
+  { value: "inaccurate", label: "Not accurate" },
+  { value: "too-long", label: "Too long" },
+  { value: "ignored", label: "Didn't follow instructions" },
+  { value: "other", label: "Other" },
+];
+
+function AnswerCard() {
+  const [log, push] = useLog();
+  const [speaking, setSpeaking] = useState(false);
+  return (
+    <Stack gap="sm" className="mx-auto w-[400px] max-w-full">
+      <Paper withBorder radius="lg" p="sm" data-message-actions-host>
+        <UserMessage message={CARD_QUESTION} />
+        <Group gap={6} mt="sm" wrap="nowrap">
+          <ColorSwatch
+            color="var(--mantine-color-orange-6)"
+            size={8}
+            radius="xs"
+            withShadow={false}
+          />
+          <Text size="xs" c="dimmed">
+            Sonnet 5.5
+          </Text>
+        </Group>
+        <Text size="sm" mt={4}>
+          {CARD_ANSWER}
+        </Text>
+        <Divider my="xs" mx="calc(var(--mantine-spacing-sm) * -1)" />
+        <MessageActions
+          messageRole="assistant"
+          text={CARD_ANSWER}
+          visibility="always"
+          onRetry={() => wait(1200)}
+          onFeedback={async (value, details) => {
+            await wait(500);
+            push(`feedback ${value}${details ? ` ${JSON.stringify(details)}` : ""}`);
+          }}
+          feedbackReasons={CARD_REASONS}
+          defaultFeedbackOpen
+          defaultFeedbackReason="too-long"
+          actions={
+            <MessageActionButton
+              label={speaking ? "Stop reading" : "Read aloud"}
+              active={speaking}
+              icon={<IconVolume size={16} stroke={1.5} />}
+              onClick={() => setSpeaking((current) => !current)}
+            />
+          }
+        />
+      </Paper>
+      <ResultBlock value={log} />
     </Stack>
   );
 }
@@ -253,6 +339,8 @@ function Empty() {
 export function renderMessageActionsPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "MessageActions":
+    case "MessageActions/answer-card":
+      return <AnswerCard />;
     case "MessageActions/toolbar":
       return <Toolbar />;
     case "MessageActions/states":

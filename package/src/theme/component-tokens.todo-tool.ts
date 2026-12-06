@@ -248,6 +248,126 @@ export const TODO_TOOL_COMPONENT_TOKENS = {
     kind: 'other',
     description: 'Whether the Show all row has a dot under the status marks, `none` hides it',
   },
+  'todo-tool-agent-height': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Height of the agent chip in the header',
+  },
+  'todo-tool-agent-padding-inline': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Inline padding of the agent chip in the header, start and end',
+  },
+  'todo-tool-agent-radius': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Corner radius of the agent chip in the header',
+  },
+  'todo-tool-agent-bg': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Background of the agent chip in the header',
+  },
+  'todo-tool-agent-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Text color of the agent chip in the header',
+  },
+  'todo-tool-icon-size': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Size of the tile that holds the icon before a to-do',
+  },
+  'todo-tool-icon-offset': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Shift of the icon tile from the top of the to-do row',
+  },
+  'todo-tool-icon-bg': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Background of the tile behind the icon of a to-do',
+  },
+  'todo-tool-icon-shadow': {
+    component: 'TodoTool',
+    kind: 'shadow',
+    description: 'Shadow of the tile behind the icon of a to-do',
+  },
+  'todo-tool-icon-glyph-size': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Size of an svg or img icon inside its tile',
+  },
+  'todo-tool-approval-ring-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Color of the dashed ring of a to-do that waits for approval',
+  },
+  'todo-tool-approval-height': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Height of the Approval badge of a to-do',
+  },
+  'todo-tool-approval-radius': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Corner radius of the Approval badge of a to-do',
+  },
+  'todo-tool-approval-bg': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Background of the Approval badge of a to-do',
+  },
+  'todo-tool-approval-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Text color of the Approval badge of a to-do',
+  },
+  'todo-tool-description-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Text color of the second line under a to-do',
+  },
+  'todo-tool-duration-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Text color of the duration on the right of a to-do',
+  },
+  'todo-tool-substeps-margin-top': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Space between a to-do and the list of its sub-steps',
+  },
+  'todo-tool-substep-height': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Minimum height of a sub-step row',
+  },
+  'todo-tool-substep-gap': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Space between the dot of a sub-step and its text',
+  },
+  'todo-tool-substep-dot-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Color of the dot of a finished or pending sub-step',
+  },
+  'todo-tool-substep-active-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Color of the dot of the sub-step in progress',
+  },
+  'todo-tool-substep-color': {
+    component: 'TodoTool',
+    kind: 'color',
+    description: 'Text color of finished and pending sub-steps',
+  },
+  'todo-tool-substep-meta-font-size': {
+    component: 'TodoTool',
+    kind: 'length',
+    description: 'Font size of the fact on the right of a sub-step',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const TODO_TOOL_TOKEN_FILES: AeComponentTokenFiles = {

@@ -108,6 +108,14 @@ function PlanApprovalDecided() {
 
 export function renderPlanPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "PlanTool":
+      return (
+        <Column>
+          <PlanTool part={planPart({ plan: PLAN, onApprove: () => {} })} />
+        </Column>
+      );
+    case "PlanApproval":
+      return <PlanApprovalReview />;
     case "PlanTool/in-progress":
       return <PlanToolApprove />;
     case "PlanTool/expanded":

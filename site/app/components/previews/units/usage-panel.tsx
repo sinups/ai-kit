@@ -85,9 +85,15 @@ function createLevelLimits(): UsageLimit[] {
   ];
 }
 
+const MODERN_STAGE = "[.ae-look-modern_&]:border-transparent [.ae-look-modern_&]:bg-transparent";
+
 function Column({ narrow = false, children }: { narrow?: boolean; children: ReactNode }) {
   const panel = <div className="p-4">{children}</div>;
-  return narrow ? <NarrowFrame>{panel}</NarrowFrame> : <WideFrame>{panel}</WideFrame>;
+  return narrow ? (
+    <NarrowFrame className={MODERN_STAGE}>{panel}</NarrowFrame>
+  ) : (
+    <WideFrame className={MODERN_STAGE}>{panel}</WideFrame>
+  );
 }
 
 function RestPreview({ narrow = false }: { narrow?: boolean }) {
@@ -111,13 +117,13 @@ function RestPreview({ narrow = false }: { narrow?: boolean }) {
 function StatesPreview() {
   return (
     <div className="grid w-full gap-4 sm:grid-cols-3">
-      <div className="rounded-lg border border-border p-4">
+      <div className={`rounded-lg border border-border p-4 ${MODERN_STAGE}`}>
         <UsagePanel period="week" loading />
       </div>
-      <div className="rounded-lg border border-border p-4">
+      <div className={`rounded-lg border border-border p-4 ${MODERN_STAGE}`}>
         <UsagePanel period="week" error="Could not load usage for this period" onRetry={noop} />
       </div>
-      <div className="rounded-lg border border-border p-4">
+      <div className={`rounded-lg border border-border p-4 ${MODERN_STAGE}`}>
         <UsagePanel period="week" summary={{ tokens: 0 }} />
       </div>
     </div>

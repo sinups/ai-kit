@@ -24,7 +24,6 @@ import { UNIT_HEIGHTS } from "@/app/data/units";
  */
 const PREVIEW_HEIGHTS: Record<string, string> = {
   "diff-timeline": "740px",
-  "model-picker": "140px",
   "mode-selector": "140px",
   "send-button": "140px",
   "attachment-button": "140px",
@@ -65,7 +64,6 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   "session-list": "620px",
   "session-preview": "600px",
   "export-dialog": "200px",
-  "message-actions": "300px",
   "edit-message-composer": "240px",
   "feedback-form": "400px",
   "plan-approval": "520px",

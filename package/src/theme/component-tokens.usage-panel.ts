@@ -51,6 +51,18 @@ export const USAGE_PANEL_COMPONENT_TOKENS = {
     kind: "length",
     description: "Font size of a block heading inside the usage panel",
   },
+  "usage-panel-section-title-letter-spacing": {
+    component: "UsagePanel",
+    kind: "length",
+    description:
+      "Letter spacing of a block heading (By model, By day, Limits); the kit eyebrow spacing by default, `normal` in Modern",
+  },
+  "usage-panel-section-title-transform": {
+    component: "UsagePanel",
+    kind: "other",
+    description:
+      "Text transform of a block heading; the kit eyebrow transform by default, `none` in Modern so headings read in sentence case",
+  },
   "usage-panel-summary-display": {
     component: "UsagePanel",
     kind: "other",

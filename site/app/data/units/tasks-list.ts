@@ -98,18 +98,44 @@ export function Tasks({ tasks }: { tasks: BackgroundTask[] }) {
       {
         type: "code",
         title: "Code",
-        content: `import { TaskList } from "@sinups/ai-kit";
+        content: `import { useState } from "react";
+import { SegmentedControl, Stack } from "@mantine/core";
+import { TaskList, type BackgroundTask } from "@sinups/ai-kit";
 
-export function Example() {
+export function AgentInbox({
+  tasks,
+  stop,
+  retry,
+  remove,
+}: {
+  tasks: BackgroundTask[];
+  stop: (task: BackgroundTask) => Promise<void>;
+  retry: (task: BackgroundTask) => Promise<void>;
+  remove: (task: BackgroundTask) => void;
+}) {
+  const [layout, setLayout] = useState<"board" | "list">("board");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   return (
-    <TaskList
-      tasks={tasks}
-      selectedId={selectedId}
-      onSelect={(task) => setSelectedId(task.id)}
-      onStop={stop}
-      onRetryTask={retry}
-      onRemove={remove}
-    />
+    <Stack gap="sm">
+      <SegmentedControl
+        size="xs"
+        value={layout}
+        onChange={(value) => setLayout(value as "board" | "list")}
+        data={[
+          { value: "board", label: "Board" },
+          { value: "list", label: "List" },
+        ]}
+      />
+      <TaskList
+        tasks={tasks}
+        layout={layout}
+        selectedId={selectedId}
+        onSelect={(task) => setSelectedId(task.id)}
+        onStop={stop}
+        onRetryTask={retry}
+        onRemove={remove}
+      />
+    </Stack>
   );
 }`,
       },
@@ -117,7 +143,13 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.",
+          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.",
+      },
+      {
+        type: "example",
+        title: "Board with a list toggle",
+        previewId: "TaskList/board",
+        code: `<TaskList tasks={tasks} layout={layout} withSearch={false} withKindFilter={false} onStop={stop} onRetryTask={retry} onRemove={remove} />`,
       },
       {
         type: "example",
@@ -190,6 +222,7 @@ export function Example() {
 export const guides: UnitGuides = {
   BackgroundTasksPanel: {
     whenNotToUse: [
+      "A board of lanes without a detail pane, like an agent inbox – use `TaskList` with `layout=\"board\"`",
       "A small indicator in a header or status bar – use `TaskStatusPill`",
       "Only the tree of an agent and its sub-agents – use `AgentTree`",
       "Tool calls of the current turn – use `ToolGroup` or `SubagentTool` in the transcript",
@@ -236,10 +269,10 @@ export const guides: UnitGuides = {
       "List and detail together – use `BackgroundTasksPanel`",
       "A tree of an agent and its sub-agents – use `AgentTree`",
       "A one-line summary for a header – use `TaskStatusPill`",
-      "Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status",
+      "Work that waits for a person to allow or reject it – use `ToolApprovalCard` or `PlanApproval`; a task has no waiting status, so the board has no Needs you lane",
     ],
     keyboard: [
-      { keys: ["Up", "Down"], action: "Moves between tasks" },
+      { keys: ["Up", "Down"], action: "Moves between tasks; in the board layout, from the last task of a lane to the first of the next" },
       { keys: ["Home", "End"], action: "Jumps to the first or last task" },
       { keys: ["Enter", "Space"], action: "Selects the focused task" },
       { keys: ["Tab"], action: "From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order" },
@@ -260,6 +293,7 @@ export const guides: UnitGuides = {
       "One status ring spins in the list, at the first running task; it stands still under `prefers-reduced-motion`, and so do the fades",
     ],
     responsive: [
+      "`layout=\"board\"`: lanes sit side by side while each gets 220px and wrap into one column below that",
       "Default: title and description take one line each, cut by width; elapsed time and progress stay at the end of the row",
       "Modern: the description takes up to two lines, and the status line stays one line and shortens the status word and time when the row is narrow",
       "From 480px of its own width the kind filter is a segmented control, below that a select",
@@ -274,12 +308,18 @@ export const guides: UnitGuides = {
       "`maxVisible` keeps running tasks first and adds a \"Show all\" button for the rest; it is ignored while searching",
       "The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look",
       "Do not pass a look: the same props render rows in Default and cards in Modern",
+      "For an inbox board pass `layout=\"board\"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List",
     ],
   },
 };
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "TaskList",
+      description:
+        "New optional prop `layout`: `board` lays Running, Queued and Finished side by side as lanes. In the Modern look group counts are tinted with the accent, and lane headers of the board are centred. Tokens `--ae-task-list-group-count-bg`, `--ae-task-list-group-count-color`, `--ae-task-list-lane-min-width`, `--ae-task-list-lane-label-justify`. The main example is the board with a Board/List toggle",
+    },
     {
       name: "TaskList",
       description:
@@ -305,7 +345,8 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "task-list": "800px",
+  "task-list": "720px",
+  "TaskList/board": "720px",
   "TaskList/basic": "800px",
   "TaskList/team": "1000px",
   "TaskList/wide": "800px",

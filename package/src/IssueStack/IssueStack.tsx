@@ -200,11 +200,17 @@ function IssueBody({
             <span className={classes.ownerName}>
               {owner.working ? labels.working(owner.name) : owner.name}
             </span>
-            <AgentAvatar
-              agent={{ name: owner.name, color: owner.color, icon: owner.icon }}
-              size={16}
-              className={classes.avatar}
-            />
+            {owner.mark ? (
+              <span className={classes.mark} aria-hidden>
+                {owner.mark}
+              </span>
+            ) : (
+              <AgentAvatar
+                agent={{ name: owner.name, color: owner.color, icon: owner.icon }}
+                size={16}
+                className={classes.avatar}
+              />
+            )}
           </span>
         )}
       </div>

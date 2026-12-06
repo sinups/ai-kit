@@ -450,6 +450,14 @@
   display: inline-flex;
 }
 
+.diffCounts [data-kind='add']:not([data-zero]) {
+  color: var(--ae-issue-stack-diff-added-color, var(--ae-diff-added-text));
+}
+
+.diffCounts [data-kind='del']:not([data-zero]) {
+  color: var(--ae-issue-stack-diff-removed-color, var(--ae-diff-removed-text));
+}
+
 .owner {
   display: inline-flex;
   flex: 0 1 auto;
@@ -467,6 +475,22 @@
 
 .avatar {
   flex: none;
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: rem(16px);
+  height: rem(16px);
+  overflow: hidden;
+
+  & > svg,
+  & > img {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .nav {
@@ -534,6 +558,8 @@
   --ae-issue-stack-strip-padding: 0 rem(12px) 0 rem(9px);
   --ae-issue-stack-strip-tile-size: rem(26px);
   --ae-issue-stack-skeleton-height: rem(164px);
+  --ae-issue-stack-diff-added-color: var(--ae-fg-muted);
+  --ae-issue-stack-diff-removed-color: var(--ae-fg-muted);
 }
 
 @keyframes issue-stack-leave-odd {

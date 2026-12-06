@@ -2,8 +2,25 @@
 
 import { useState, type ReactNode } from "react";
 import { Button, Group } from "@mantine/core";
-import { IconFolder, IconPlug } from "@tabler/icons-react";
-import { InputBar } from "@sinups/ai-kit";
+import {
+  IconBrandGmail,
+  IconBrandNotion,
+  IconBrandSlack,
+  IconFolder,
+  IconFolderFilled,
+  IconHandStop,
+  IconPlug,
+  IconSparkles,
+} from "@tabler/icons-react";
+import {
+  InputBar,
+  MicButton,
+  ModeSelector,
+  ModelPicker,
+  type MicState,
+  type ModeOption,
+  type ModelOption,
+} from "@sinups/ai-kit";
 import { noop } from "@/app/components/previews/frames";
 
 const LONG_DRAFT =
@@ -66,8 +83,84 @@ function FooterPreview() {
   );
 }
 
+const APPROVAL_MODES: ModeOption[] = [
+  {
+    id: "ask",
+    label: "Request approval",
+    icon: IconHandStop,
+    description: "Asks before every edit and command",
+  },
+  { id: "edits", label: "Accept edits", description: "Edits files, asks before commands" },
+  { id: "auto", label: "Full access", description: "Runs without asking" },
+];
+
+const COMPOSER_MODELS: ModelOption[] = [
+  { id: "auto", name: "Auto", description: "Picks per message", icon: <IconSparkles /> },
+  { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
+  { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
+];
+
+function ComposerPreview() {
+  const [mic, setMic] = useState<MicState>("idle");
+  return (
+    <div className="flex h-full w-full flex-col justify-center">
+      <InputBar
+        contentWidth={560}
+        placeholder="Start by typing..."
+        status="ready"
+        onSend={noop}
+        onStop={noop}
+        onAttach={noop}
+        leftActions={<ModeSelector modes={APPROVAL_MODES} defaultValue="ask" />}
+        rightActions={
+          <>
+            <ModelPicker models={COMPOSER_MODELS} defaultValue="auto" />
+            <MicButton
+              state={mic}
+              onToggle={() => setMic((state) => (state === "listening" ? "idle" : "listening"))}
+            />
+          </>
+        }
+        footer={
+          <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              c="inherit"
+              fw={400}
+              leftSection={<IconFolderFilled size={14} />}
+            >
+              Work in a folder
+            </Button>
+            <Button
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              c="inherit"
+              fw={400}
+              rightSection={
+                <Group gap={4} wrap="nowrap" aria-hidden>
+                  <IconBrandGmail size={14} />
+                  <IconBrandSlack size={14} />
+                  <IconBrandNotion size={14} />
+                </Group>
+              }
+            >
+              Connect apps
+            </Button>
+          </Group>
+        }
+      />
+    </div>
+  );
+}
+
 export function renderInputBarPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "InputBar":
+    case "InputBar/composer":
+      return <ComposerPreview />;
     case "InputBar/running":
       return (
         <Bottom>

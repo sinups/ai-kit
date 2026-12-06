@@ -438,7 +438,14 @@ button.toggle::after {
   justify-content: space-between;
   gap: rem(8px);
   min-height: rem(36px);
+  margin-inline: calc(-1 * var(--context-breakdown-tray-bleed));
+  padding-inline: var(--context-breakdown-tray-bleed);
   border-top: var(--ae-divider-width) solid var(--ae-divider, var(--ae-border));
+  --context-breakdown-tray-bleed: var(--ae-context-breakdown-tray-bleed, 0px);
+
+  .root[data-variant='compact'] & {
+    --context-breakdown-tray-bleed: var(--ae-context-breakdown-compact-tray-bleed, 0px);
+  }
 
   &[data-with-action] {
     display: flex;
@@ -523,6 +530,7 @@ button.toggle::after {
   --ae-context-breakdown-action-bg: var(--ae-tool-bg);
   --ae-context-breakdown-action-shadow: var(--ae-card-shadow);
   --ae-context-breakdown-compact-padding: rem(10px) rem(12px) rem(4px);
+  --ae-context-breakdown-compact-tray-bleed: rem(16px);
   --ae-context-breakdown-warning-color: light-dark(
     color-mix(in srgb, var(--ae-warning), var(--mantine-color-black) 10%),
     var(--ae-warning)

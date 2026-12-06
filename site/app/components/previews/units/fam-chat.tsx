@@ -1,20 +1,27 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ActionIcon, Badge, Group, Stack, Text } from "@mantine/core";
+import { ActionIcon, Badge, Box, Group, Paper, Stack, Text } from "@mantine/core";
 import {
   IconBook2,
   IconBug,
   IconCode,
   IconLayoutSidebar,
   IconLayoutSidebarRight,
+  IconSparkles,
 } from "@tabler/icons-react";
 import {
+  AgentChat,
   ChatHeader,
   ContextUsage,
+  MicButton,
   StarterCategories,
+  Suggestions,
   TranscriptSearch,
   stepMatchIndex,
+  type ChatMessage,
+  type ChatStatus,
+  type MicState,
 } from "@sinups/ai-kit";
 import { NarrowFrame, ResultBlock, WideFrame, noop } from "@/app/components/previews/frames";
 
@@ -125,8 +132,88 @@ function StarterCategoriesNone() {
   );
 }
 
+const WRITING_STARTERS = [
+  { id: "polish", label: "Polish my email", value: "Polish this email: " },
+  { id: "shorter", label: "Make it shorter", value: "Make this shorter: " },
+  { id: "tone", label: "Fix the tone", value: "Fix the tone of: " },
+  { id: "reply", label: "Draft a reply", value: "Draft a reply to: " },
+];
+
+const WASH =
+  "bg-[radial-gradient(45%_35%_at_30%_100%,color-mix(in_srgb,var(--ae-glow-3)_16%,transparent),transparent),radial-gradient(50%_45%_at_60%_85%,color-mix(in_srgb,var(--ae-glow-1)_14%,transparent),transparent)]";
+
+function WritingAssistantCard() {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [status, setStatus] = useState<ChatStatus>("ready");
+  const [draft, setDraft] = useState("");
+  const [mic, setMic] = useState<MicState>("idle");
+  const send = ({ content }: { role: "user"; content: string }) => {
+    setMessages((current) => [
+      ...current,
+      { id: `u${current.length}`, role: "user", parts: [{ type: "text", text: content }] },
+      {
+        id: `a${current.length}`,
+        role: "assistant",
+        parts: [{ type: "text", text: "Here is a tighter version, same meaning, half the words." }],
+      },
+    ]);
+    setStatus("ready");
+  };
+  return (
+    <div className="flex h-full w-full items-center justify-center p-4">
+      <Paper withBorder radius="lg" w={380} maw="100%" h={420} className="overflow-hidden">
+        <Stack gap={0} h="100%">
+          <ChatHeader
+            title="Quill"
+            subtitle="Your writing companion."
+            titleOrder={3}
+            collapseSecondary={false}
+            leftSection={<IconSparkles size={16} aria-hidden />}
+          />
+          <Box flex={1} mih={0} className={WASH}>
+            <AgentChat
+              messages={messages}
+              status={status}
+              onSend={send}
+              onStop={() => setStatus("ready")}
+              draft={draft}
+              onDraftChange={setDraft}
+              contentWidth="100%"
+              emptyState={{
+                layout: "welcome",
+                title: "What should we write?",
+                content: (
+                  <Suggestions
+                    items={WRITING_STARTERS}
+                    onSelect={(item) => setDraft(item.value ?? item.label)}
+                  />
+                ),
+              }}
+              inputBarProps={{
+                placeholder: "Ask anything...",
+                collapsible: true,
+                collapsedAction: (
+                  <MicButton
+                    state={mic}
+                    onToggle={() =>
+                      setMic((state) => (state === "listening" ? "idle" : "listening"))
+                    }
+                  />
+                ),
+              }}
+            />
+          </Box>
+        </Stack>
+      </Paper>
+    </div>
+  );
+}
+
 export function renderFamChatPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "AgentChat":
+    case "AgentChat/writing-assistant":
+      return <WritingAssistantCard />;
     case "TranscriptSearch/states":
       return <TranscriptSearchStates />;
     case "ChatHeader":

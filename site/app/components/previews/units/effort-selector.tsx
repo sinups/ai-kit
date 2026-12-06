@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Group, Stack, Text } from "@mantine/core";
+import { Divider, Group, Paper, Stack, Text } from "@mantine/core";
 import { EffortSelector, type EffortLevel, type EffortLevelValue } from "@sinups/ai-kit";
 import { NarrowFrame, WideFrame } from "@/app/components/previews/frames";
 
@@ -26,6 +26,40 @@ function Labeled({ label, children }: { label: string; children: ReactNode }) {
       </Text>
       {children}
     </Stack>
+  );
+}
+
+const REVIEW_LEVELS: EffortLevel[] = [
+  { value: "skim", label: "Skim" },
+  { value: "read", label: "Read" },
+  { value: "verify", label: "Verify", description: "Runs the tests before it answers" },
+];
+
+function ModelSettingsCard() {
+  const [effort, setEffort] = useState<EffortLevelValue>("high");
+  const [review, setReview] = useState<EffortLevelValue>("verify");
+  const [composer, setComposer] = useState<EffortLevelValue>("medium");
+  return (
+    <div className="flex w-full justify-center">
+      <Paper variant="card" p="lg" w={440} maw="100%">
+        <Stack gap="md">
+          <EffortSelector value={effort} onChange={setEffort} breakpoint={300} />
+          <Divider />
+          <EffortSelector
+            value={review}
+            onChange={setReview}
+            levels={REVIEW_LEVELS}
+            breakpoint={300}
+            labels={{ label: "Code review depth" }}
+          />
+          <Divider />
+          <Group justify="space-between" wrap="nowrap">
+            <Text size="sm">In the composer toolbar</Text>
+            <EffortSelector variant="inline" value={composer} onChange={setComposer} />
+          </Group>
+        </Stack>
+      </Paper>
+    </div>
   );
 }
 
@@ -113,6 +147,7 @@ function Disabled() {
 export function renderEffortSelectorPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "EffortSelector":
+      return <ModelSettingsCard />;
     case "EffortSelector/default":
       return <WideAndNarrow />;
     case "EffortSelector/inline":

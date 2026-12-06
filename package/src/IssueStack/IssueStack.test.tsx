@@ -260,4 +260,25 @@ describe('IssueStack', () => {
     expect(screen.getByText('1 de 3')).toBeInTheDocument();
     expect(within(front()).getByText('Alta')).toBeInTheDocument();
   });
+
+  it('draws the owner mark instead of the avatar initials when one is given', () => {
+    const marked: IssueStackIssue[] = [
+      {
+        ...issues[0],
+        owner: { name: 'Triage', working: true, mark: <svg data-testid="triage-mark" /> },
+      },
+    ];
+    const { container, rerender } = render(<IssueStack issues={marked} autoPlay={false} />);
+    const card = front();
+    expect(within(card).getByText('Triage is on it')).toBeInTheDocument();
+    expect(within(card).getByTestId('triage-mark').parentElement).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    expect(within(card).queryByText('TR')).toBeNull();
+
+    rerender(<IssueStack issues={issues.slice(0, 1)} autoPlay={false} />);
+    expect(container.querySelector('[data-testid="triage-mark"]')).toBeNull();
+    expect(within(front()).getByText('TR')).toBeInTheDocument();
+  });
 });

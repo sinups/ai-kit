@@ -64,7 +64,7 @@ export function AgentWork() {
         type: "usage",
         title: "Data model",
         content:
-          "`IssueStackIssue`: `id: string` (stable, keeps a card in place); `title: string` (one line); `text?: string` (two short sentences); `icon?: ReactNode` (a 16px glyph, a dotted circle by default); `color?: MantineColor` (tint of the tile, gray by default); `ref?: IssueStackRef` – `{ kind: \"pr\" | \"merged\" | \"branch\"; label: string; href?: string }`, with `href` the label is a link on the card in front; `time?: ReactNode` (already formatted, `4 min ago`); `priority?: \"urgent\" | \"high\" | \"medium\" | \"low\"` (left out when unknown; urgent lights all three bars in the danger color); `users?: number`; `diff?: { additions: number; deletions: number }`; `owner?: IssueStackOwner` – `{ id?: string; name: string; color?: MantineColor; icon?: string; working?: boolean }` – `name`, `color` and `icon` are the fields `AgentAvatar` takes from an `AgentDefinition`, `id` is only for your own lookups.",
+          "`IssueStackIssue`: `id: string` (stable, keeps a card in place); `title: string` (one line); `text?: string` (two short sentences); `icon?: ReactNode` (a 16px glyph, a dotted circle by default); `color?: MantineColor` (tint of the tile, gray by default); `ref?: IssueStackRef` – `{ kind: \"pr\" | \"merged\" | \"branch\"; label: string; href?: string }`, with `href` the label is a link on the card in front; `time?: ReactNode` (already formatted, `4 min ago`); `priority?: \"urgent\" | \"high\" | \"medium\" | \"low\"` (left out when unknown; urgent lights all three bars in the danger color); `users?: number`; `diff?: { additions: number; deletions: number }`; `owner?: IssueStackOwner` – `{ id?: string; name: string; color?: MantineColor; icon?: string; mark?: ReactNode; working?: boolean }` – `name`, `color` and `icon` are the fields `AgentAvatar` takes from an `AgentDefinition`; `mark` is the agent's own 16px glyph (a logo or a pixel mark) drawn instead of the avatar and hidden from screen readers, because the name next to it already says who it is; `id` is only for your own lookups.",
       },
       {
         type: "usage",
@@ -198,7 +198,9 @@ export const guides: UnitGuides = {
       "Leave `labels` out for English; pass only the keys you change – `priority` merges word by word",
       "Control the issue in front with `currentId` and `onCurrentChange` when another part of the screen follows it; turn `autoPlay` off where a person goes through the issues by hand – a click on Previous, Next or a strip already pauses it while the focus stays inside",
       "Use `labels` for every text, including the priority words and the full wordings read to screen readers",
-      "Not in this version: a pixel mark per agent (it uses `AgentAvatar`), and opening an issue by clicking the card – put an action next to the stack with `onCurrentChange` or a link in `ref.href`",
+      "Give an agent its own glyph with `owner.mark` (a 16px SVG or image); without it the card shows `AgentAvatar` with the initials of `owner.name` or `owner.icon`",
+      "The stack has no layout switch of its own: to let people pick Stack or Cycle, put a `SegmentedControl variant=\"tray\"` above it and pass the value as `variant`, as the main preview does; center the stack in its spot – it is at most 420px wide in Default and 360px in Modern",
+      "Not in this version: opening an issue by clicking the card – put an action next to the stack with `onCurrentChange` or a link in `ref.href`",
     ],
   },
 };
@@ -208,14 +210,14 @@ export const changelog: UnitChangelog = {
     {
       name: "IssueStack",
       description:
-        "New issue stack: issues an agent found or works on, one card at a time – the kind of work on a tinted tile, the pull request or branch, time, title, two lines of text, priority bars, users touched or the size of the change, and the agent on it with `AgentAvatar` and `X is on it` while it works. `variant=\"stack\"` with the cards behind peeking out and Previous / Next, or `variant=\"cycle\"` with the next and the previous issue as clickable strips that grow into the card. Goes on by itself (`autoPlay`, `interval`) and pauses on hover, focus, a hidden tab and reduced motion; arrows, Home, End and a swipe; controlled or uncontrolled `currentId`; loading, empty and error states; `labels`; 26 component tokens. Modern follows the affectUI agent issue stack: 360px card, r14, 14/16 padding, three cards behind at 10px, 44px strips",
+        "New issue stack: issues an agent found or works on, one card at a time – the kind of work on a tinted tile, the pull request or branch, time, title, two lines of text, priority bars, users touched or the size of the change, and the agent on it with `AgentAvatar` and `X is on it` while it works. `variant=\"stack\"` with the cards behind peeking out and Previous / Next, or `variant=\"cycle\"` with the next and the previous issue as clickable strips that grow into the card. Goes on by itself (`autoPlay`, `interval`) and pauses on hover, focus, a hidden tab and reduced motion; arrows, Home, End and a swipe; controlled or uncontrolled `currentId`; loading, empty and error states; `labels`; 26 component tokens. Modern follows the affectUI agent issue stack: 360px card, r14, 14/16 padding, three cards behind at 10px, 44px strips, line counts of the change in the muted text color (tokens --ae-issue-stack-diff-added-color and --ae-issue-stack-diff-removed-color; Default keeps green and red). Optional `owner.mark` draws the agent's own glyph instead of its avatar",
     },
   ],
   components: ["IssueStack"],
 };
 
 export const heights: UnitHeights = {
-  "issue-stack": "340px",
+  "issue-stack": "480px",
   "IssueStack/cycle": "400px",
   "IssueStack/pace": "400px",
   "IssueStack/links": "340px",

@@ -42,8 +42,8 @@
 
 .root .body .sectionTitle {
   font-size: var(--ae-usage-panel-section-title-font-size, var(--title-fz));
-  letter-spacing: var(--ae-eyebrow-letter-spacing);
-  text-transform: var(--ae-eyebrow-transform);
+  letter-spacing: var(--ae-usage-panel-section-title-letter-spacing, var(--ae-eyebrow-letter-spacing));
+  text-transform: var(--ae-usage-panel-section-title-transform, var(--ae-eyebrow-transform));
 }
 
 .root .summary {
@@ -425,7 +425,9 @@
   --ae-usage-panel-title-font-size: rem(15px);
   --ae-usage-panel-title-line-height: rem(24px);
   --ae-usage-panel-title-color: var(--ae-fg);
-  --ae-usage-panel-section-title-font-size: var(--ae-eyebrow-font-size);
+  --ae-usage-panel-section-title-font-size: var(--ae-font-size-xs);
+  --ae-usage-panel-section-title-letter-spacing: normal;
+  --ae-usage-panel-section-title-transform: none;
   --ae-usage-panel-summary-display: flex;
   --ae-usage-panel-summary-align: baseline;
   --ae-usage-panel-summary-gap: rem(2px) rem(14px);

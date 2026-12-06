@@ -1,6 +1,12 @@
 import type { BackgroundTaskLabels, BackgroundTaskSummary } from '../types';
 
-export type TaskStatusPillPartKind = 'running' | 'queued' | 'failed' | 'completed' | 'cancelled';
+export type TaskStatusPillPartKind =
+  | 'running'
+  | 'needsYou'
+  | 'queued'
+  | 'failed'
+  | 'completed'
+  | 'cancelled';
 
 export interface TaskStatusPillPart {
   /** Status group the part counts */
@@ -16,20 +22,27 @@ export interface TaskStatusPillLabels {
   pillName: string;
   /** Word after the number of cancelled tasks, shown only when nothing else is left, `cancelled` by default */
   pillCancelled: string;
+  /** Word after the number of tasks waiting for the person, `needs you` by default */
+  pillNeedsYou: string;
 }
 
 export const DEFAULT_TASK_STATUS_PILL_LABELS: TaskStatusPillLabels = {
   pillName: 'Background tasks',
   pillCancelled: 'cancelled',
+  pillNeedsYou: 'needs you',
 };
 
 export function getTaskStatusPillParts(
   summary: BackgroundTaskSummary,
-  labels: BackgroundTaskLabels & TaskStatusPillLabels
+  labels: BackgroundTaskLabels & TaskStatusPillLabels,
+  needsYou = 0
 ): TaskStatusPillPart[] {
   const parts: TaskStatusPillPart[] = [];
   if (summary.running > 0) {
     parts.push({ kind: 'running', count: summary.running, label: labels.pillRunning });
+  }
+  if (needsYou > 0) {
+    parts.push({ kind: 'needsYou', count: needsYou, label: labels.pillNeedsYou });
   }
   if (summary.queued > 0) {
     parts.push({ kind: 'queued', count: summary.queued, label: labels.pillQueued });

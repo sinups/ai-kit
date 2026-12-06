@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, userEvent, within } from '@storybook/test';
-import { Stack } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import { TodoTool, type TodoItem } from './TodoTool';
 
 export default { title: 'Tools/TodoTool' };
@@ -166,5 +167,90 @@ export function TitleAndStates() {
         }}
       />
     </Stack>
+  );
+}
+
+const trail: TodoItem[] = [
+  { id: 'read', content: 'Read the bug report', status: 'completed', durationMs: 8000 },
+  { id: 'repro', content: 'Reproduce the crash', status: 'completed', durationMs: 34000 },
+  {
+    id: 'patch',
+    content: 'Patch the checkout form',
+    status: 'in_progress',
+    activeForm: 'Editing',
+    durationMs: 24000,
+    substeps: [
+      { id: 'found', content: 'Found the empty-cart case', meta: 'cart.ts:142' },
+      { id: 'guard', content: 'Added a guard and 2 tests', meta: '+18 −3' },
+      { id: 'suite', content: 'Running the test suite', status: 'in_progress', meta: '182/214' },
+    ],
+  },
+  {
+    id: 'note',
+    content: 'Write the release note',
+    description: 'Changelog entry and a line in the PR',
+    status: 'pending',
+  },
+  { id: 'pr', content: 'Open a pull request', status: 'pending', needsApproval: true },
+];
+
+function Glyph({ label }: { label: string }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-label={label}>
+      <circle cx="8" cy="8" r="6" fill="currentColor" />
+    </svg>
+  );
+}
+
+function TrailCard() {
+  return (
+    <TodoTool
+      title="Fix the checkout crash"
+      agent={{ name: 'Claude Code', icon: <Glyph label="agent" /> }}
+      renderIcon={(todo) => (todo.id === 'note' ? null : <Glyph label={todo.content} />)}
+      chatStatus="streaming"
+      part={{
+        type: 'tool-TodoWrite',
+        toolCallId: 'trail',
+        state: 'input-available',
+        input: { todos: trail },
+      }}
+    />
+  );
+}
+
+export function TrailInBothLooks() {
+  return (
+    <Group p={24} gap={32} align="flex-start">
+      {(['default', 'modern'] as const).map((look) => (
+        <AiKitProvider key={look} look={look}>
+          <Stack w={360} data-look={look}>
+            <TrailCard />
+          </Stack>
+        </AiKitProvider>
+      ))}
+    </Group>
+  );
+}
+
+export function ExistingInBothLooks() {
+  return (
+    <Group p={24} gap={32} align="flex-start">
+      {(['default', 'modern'] as const).map((look) => (
+        <AiKitProvider key={look} look={look}>
+          <Stack w={360} data-look={look}>
+            <TodoTool
+              title="Port the kit"
+              part={{
+                type: 'tool-TodoWrite',
+                toolCallId: 'existing',
+                state: 'input-available',
+                input: { todos },
+              }}
+            />
+          </Stack>
+        </AiKitProvider>
+      ))}
+    </Group>
   );
 }

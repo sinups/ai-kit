@@ -12,7 +12,9 @@ export const docs: UnitDocs = [
       {
         type: "code",
         title: "Code",
-        content: `import {
+        content: `import { IconVolume } from "@tabler/icons-react";
+import {
+  MessageActionButton,
   MessageActions,
   MessageList,
   type ChatMessage,
@@ -21,6 +23,8 @@ export const docs: UnitDocs = [
   type MessageFeedbackValue,
   type MessageListActions,
 } from "@sinups/ai-kit";
+
+declare function speak(text: string): void;
 
 type ChatApi = {
   resend: (messageId: string, text: string) => Promise<void>;
@@ -59,8 +63,18 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
     <MessageActions
       messageRole="assistant"
       text={text}
+      visibility="always"
       onRetry={() => api.regenerate("a1")}
       onFeedback={(value, details) => api.sendFeedback("a1", value, details)}
+      feedbackReasons={[
+        { value: "inaccurate", label: "Not accurate" },
+        { value: "too-long", label: "Too long" },
+        { value: "ignored", label: "Didn't follow instructions" },
+        { value: "other", label: "Other" },
+      ]}
+      defaultFeedbackOpen
+      defaultFeedbackReason="too-long"
+      actions={<MessageActionButton label="Read aloud" icon={<IconVolume size={16} stroke={1.5} />} onClick={() => speak(text)} />}
     />
   );
 }`,
@@ -69,7 +83,44 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
         type: "usage",
         title: "Usage",
         content:
-          "Add a toolbar under chat messages: copy for every message, edit and rewind for user messages, retry, branch and thumbs up or down for assistant messages. Pass `messageActions` to `MessageList` to get it on every message: edit swaps the message for `EditMessageComposer`, and actions are off while the turn is streaming. A thumbs down unfolds a feedback row under the bar, inside the message: reasons as quiet buttons, Send on the same line, a text field only for Other. From two `versions` a `‹ 2 / 3 ›` switcher unfolds next to Retry. A promise returned from Retry, Rewind or Branch keeps its button busy, and a rejection shows its message as one line under the bar. With `visibility=\"hover\"` (default) the toolbar lights up on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`; touch devices always see it. `actions` adds your buttons after the built-in ones, and `MessageActionButton` (`label`, `icon`, `onClick`, `active`, `expanded`, `controls`, `loading`, `busy`, `disabled`) gives them the same size, tooltip and `aria-pressed`; in `MessageList` pass them through `messageActions.actions(messageId, role)`.",
+          "Add a toolbar under chat messages: copy for every message, edit and rewind for user messages, retry, branch and thumbs up or down for assistant messages. Pass `messageActions` to `MessageList` to get it on every message: edit swaps the message for `EditMessageComposer`, and actions are off while the turn is streaming. A thumbs down unfolds a feedback row under the bar, inside the message: reasons as quiet buttons, Send on the same line, a text field only for Other. From two `versions` a `‹ 2 / 3 ›` switcher unfolds next to Retry. A promise returned from Retry, Rewind or Branch keeps its button busy, and a rejection shows its message as one line under the bar. With `visibility=\"hover\"` (default) the toolbar lights up on hover and focus of the toolbar or of an ancestor with `data-message-actions-host`; touch devices always see it. `defaultFeedbackOpen` starts with the thumbs down picked and the row open, and `defaultFeedbackReason` picks a reason in it, for a demo or a restored draft: nothing is reported until Send or close. `actions` adds your buttons after the built-in ones, for example Read aloud, and `MessageActionButton` (`label`, `icon`, `onClick`, `active`, `expanded`, `controls`, `loading`, `busy`, `disabled`) gives them the same size, tooltip and `aria-pressed`; in `MessageList` pass them through `messageActions.actions(messageId, role)`.",
+      },
+      {
+        type: "example",
+        title: "Answer card with the feedback row open",
+        previewId: "MessageActions/answer-card",
+        code: `<Paper withBorder radius="lg" p="sm" data-message-actions-host>
+  <UserMessage message={question} />
+  <Group gap={6} mt="sm" wrap="nowrap">
+    <ColorSwatch color="var(--mantine-color-orange-6)" size={8} radius="xs" withShadow={false} />
+    <Text size="xs" c="dimmed">Sonnet 5.5</Text>
+  </Group>
+  <Text size="sm" mt={4}>{answer}</Text>
+  <Divider my="xs" mx="calc(var(--mantine-spacing-sm) * -1)" />
+  <MessageActions
+    messageRole="assistant"
+    text={answer}
+    visibility="always"
+    onRetry={retry}
+    onFeedback={sendFeedback}
+    feedbackReasons={[
+      { value: "inaccurate", label: "Not accurate" },
+      { value: "too-long", label: "Too long" },
+      { value: "ignored", label: "Didn't follow instructions" },
+      { value: "other", label: "Other" },
+    ]}
+    defaultFeedbackOpen
+    defaultFeedbackReason="too-long"
+    actions={
+      <MessageActionButton
+        label={speaking ? "Stop reading" : "Read aloud"}
+        active={speaking}
+        icon={<IconVolume size={16} stroke={1.5} />}
+        onClick={toggleSpeech}
+      />
+    }
+  />
+</Paper>`,
       },
       {
         type: "example",
@@ -237,6 +288,8 @@ export const guides: UnitGuides = {
       "Pass `feedback` to control the rating of the shown version; uncontrolled, each version keeps its own rating and a new version starts without one",
       "Pass `versions` and, if you keep it, `version` with `onVersionChange`; the switcher shows from two versions on, also without `onRetry`. `versions` is rounded down and `version` is kept between 0 and the newest, so a stale index never shows `0 / 3`",
       "With `visibility=\"hover\"` put `data-message-actions-host` on the message element so hovering the message lights the toolbar",
+      "`defaultFeedbackOpen` and `defaultFeedbackReason` only set the first render and only for an answer with `onFeedback`; closing that row still sends a plain `onFeedback(\"down\")`, so do not use them to show a past rating – pass `feedback` for that",
+      "There is no built-in Read aloud or model label: add Read aloud as a `MessageActionButton` in `actions` (with `active` while it speaks) and render the model name above the answer yourself",
     ],
   },
 };
@@ -246,7 +299,7 @@ export const changelog: UnitChangelog = {
     {
       name: "MessageActions",
       description:
-        "In both looks: a vote now really pops the thumb (the rule never matched); a rejected Retry, Rewind or Branch shows its message under the bar and is announced; Send is as tall as the reasons (28px, was 20px) with 10px padding, keeps the focus while it sends (a small spinner next to its label instead of a disabled loader) and gives it back to Bad response after thanks; the Other field folds away after thanks; Thanks! and error lines reach 4.5:1 (Thanks! was 2.1:1 in light); on touch screens reasons and Send are 40px and the close button answers in a 40px area; tooltips also show on keyboard focus; arrow keys, Home and End move between actions; Bad response points at the row with `aria-controls` and the row is a named group; Copied, Marked as bad response, Regenerating and errors are announced, and a second thanks is announced again; uncontrolled ratings are kept per version, so a new version starts without a vote; the version switcher shows without `onRetry`. Modern look: 28px buttons with a 6px radius and 45% icons, a 3% hover and a 6% pressed fill with a hairline ring, no tooltip arrow, a green copy check, 20px version arrows with 16px chevrons and a faint slash, a full-width feedback row with 8px side padding, a 24px close button, hairline reasons with a 6% picked fill, 13px Send and an 8% Thanks!. New `labels.markedBad` and `labels.regenerating`. A fractional `versions` is rounded down and a `version` below 0 or past the newest is kept in range",
+        "New optional `defaultFeedbackOpen` and `defaultFeedbackReason` start an answer with the thumbs down picked, the feedback row open and a reason picked, without calling `onFeedback` and without scrolling the page; nothing changes when they are not set. In both looks: a vote now really pops the thumb (the rule never matched); a rejected Retry, Rewind or Branch shows its message under the bar and is announced; Send is as tall as the reasons (28px, was 20px) with 10px padding, keeps the focus while it sends (a small spinner next to its label instead of a disabled loader) and gives it back to Bad response after thanks; the Other field folds away after thanks; Thanks! and error lines reach 4.5:1 (Thanks! was 2.1:1 in light); on touch screens reasons and Send are 40px and the close button answers in a 40px area; tooltips also show on keyboard focus; arrow keys, Home and End move between actions; Bad response points at the row with `aria-controls` and the row is a named group; Copied, Marked as bad response, Regenerating and errors are announced, and a second thanks is announced again; uncontrolled ratings are kept per version, so a new version starts without a vote; the version switcher shows without `onRetry`. Modern look: 28px buttons with a 6px radius and 45% icons, a 3% hover and a 6% pressed fill with a hairline ring, no tooltip arrow, a green copy check, 20px version arrows with 16px chevrons and a faint slash, a full-width feedback row with 8px side padding, a 24px close button, hairline reasons with a 6% picked fill, 13px Send and an 8% Thanks!. New `labels.markedBad` and `labels.regenerating`. A fractional `versions` is rounded down and a `version` below 0 or past the newest is kept in range",
     },
     {
       name: "MessageActionButton",
@@ -259,6 +312,7 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "message-actions": "540px",
+  "MessageActions/answer-card": "540px",
   "MessageActions/toolbar": "540px",
   "MessageActions/states": "clamp(700px, calc(1000px - 25vw), 820px)",
   "MessageActions/feedback": "520px",

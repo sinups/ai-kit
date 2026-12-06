@@ -7,24 +7,53 @@ export const docs: UnitDocs = [
       {
         type: "code",
         title: "Code",
-        content: `import { ContextUsage, InputBar } from "@sinups/ai-kit";
+        content: `import { useState } from "react";
+import {
+  ContextUsage,
+  InputBar,
+  getBreakdownTotal,
+  type ContextBreakdownGroup,
+} from "@sinups/ai-kit";
 
-export function Example() {
+const initial: ContextBreakdownGroup[] = [
+  { id: "system", label: "System prompt", tokens: 4_200 },
+  { id: "tools", label: "Tools", tokens: 12_800 },
+  {
+    id: "files",
+    label: "Files",
+    items: [
+      { id: "schema", label: "schema.prisma", tokens: 9_400 },
+      { id: "billing", label: "billing.ts", tokens: 21_300 },
+    ],
+  },
+  { id: "conversation", label: "Conversation", tokens: 108_600 },
+];
+
+export function Composer({ onSend, onStop }: { onSend: (text: string) => void; onStop: () => void }) {
+  const [groups, setGroups] = useState(initial);
   return (
     <InputBar
       status="ready"
-      onSend={send}
-      onStop={stop}
+      onSend={onSend}
+      onStop={onStop}
       rightActions={
         <ContextUsage
-          used={168_000}
+          used={getBreakdownTotal(groups)}
           total={200_000}
-          segments={[
-            { label: "System prompt", value: 4200 },
-            { label: "Tools", value: 18_600 },
-            { label: "Messages", value: 145_200 },
-          ]}
-          onCompact={compact}
+          breakdown={groups}
+          title="Context window"
+          model="claude-sonnet-4-5"
+          withLabel
+          onRemoveItem={(groupId, itemId) =>
+            setGroups((current) =>
+              current.map((group) =>
+                group.id === groupId
+                  ? { ...group, items: group.items?.filter((item) => item.id !== itemId) }
+                  : group,
+              ),
+            )
+          }
+          action={{ label: "New chat", onClick: () => setGroups(initial) }}
         />
       }
     />
@@ -35,7 +64,32 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          'A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (360px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. Sized to sit in `InputBar` `rightActions`.',
+          'A small ring that shows how full the context window is. `used` and `total` are tokens. Below `warnAt` (0.8) the ring is split by `segments` or by the groups of `breakdown`; from `warnAt` it takes the warning color and from `dangerAt` (0.95) the danger color. Hover or click opens the details. `segments` is a flat list of `{ label, value, color? }`. `breakdown` takes `ContextBreakdownGroup[]` and shows `ContextBreakdown` in the details, 340px wide (400px in the Modern look) and never wider than the screen; `suggestions`, `title`, `model`, `modelIcon`, `action` and `onRemoveItem` are passed on to it. `onCompact` adds a compact button once usage reaches `warnAt`. It may return a promise: the button stays busy until the promise settles, and the freed tokens are announced. Update `used` inside `onCompact`; when the level drops below `warnAt` the button goes away and focus is already back on the ring. `withLabel` shows the percentage next to the ring and `size` sets the ring in px (20 by default). `labels` replaces the texts: `compact`, `compacting`, `compacted`, `warning`, `danger`, and `breakdown` for the labels of `ContextBreakdown`; `labels.breakdown.summary` also writes the totals line shown without `breakdown`. `ariaLabel` names the ring. `defaultOpened` shows the details on the first render without moving focus into them; `opened` with `onOpenChange(opened)` makes them controlled, for example to open them from a warning elsewhere. `formatTokens(tokens)` writes every token count here and in the breakdown (`176k` and `1.2M` by default). Sized to sit in `InputBar` `rightActions`.',
+      },
+      {
+        type: "example",
+        title: "Open over the composer",
+        previewId: "ContextUsage/window",
+        code: `<InputBar
+  status="ready"
+  onSend={send}
+  onStop={stop}
+  rightActions={
+    <ContextUsage
+      used={used}
+      total={200_000}
+      breakdown={groups}
+      title="Context window"
+      model="claude-sonnet-4-5"
+      modelIcon={<IconSparkles size={12} />}
+      onRemoveItem={removeItem}
+      action={{ label: "New chat", onClick: startNewChat }}
+      formatTokens={(tokens) => \`\${Number((tokens / 1000).toFixed(1))}K\`}
+      withLabel
+      defaultOpened
+    />
+  }
+/>`,
       },
       {
         type: "example",
@@ -100,7 +154,7 @@ export function Example() {
       {
         type: "code",
         title: "Code",
-        content: `import { useState } from "react";
+        content: `import React, { useState } from "react";
 import { Paper } from "@mantine/core";
 import { ContextBreakdown, type ContextBreakdownGroup } from "@sinups/ai-kit";
 
@@ -138,10 +192,17 @@ export function Example({ compact }: { compact: () => Promise<number> }) {
   );
 
   return (
-    <Paper variant="card" p="md" maw={360}>
+    <Paper
+      variant="card"
+      p="md"
+      pb={0}
+      maw={420}
+      style={{ "--ae-context-breakdown-tray-bleed": "var(--mantine-spacing-md)" } as React.CSSProperties}
+    >
       <ContextBreakdown
         title="Context window"
-        model="sonnet-4"
+        model="claude-sonnet-4-5"
+        action={{ label: "New chat", onClick: () => setGroups(initial) }}
         groups={withCompact}
         total={200_000}
         defaultExpanded={["files"]}
@@ -163,21 +224,29 @@ export function Example({ compact }: { compact: () => Promise<number> }) {
         type: "usage",
         title: "Usage",
         content:
-          'Shows what fills the context window, group by group. A group is `{ id, label, tokens?, items?, color?, action? }`; `tokens` defaults to the sum of `items`, and an item is `{ id, label, tokens, description? }`. A group with `items` expands to them, largest first. `used` defaults to the sum of the groups and `total` is the window size. In the Default look the summary is one line above a stacked bar, and every row has a percent column. In the Modern look the summary is a large number with a percent tag, the bar is a field of 216 cells, and the footer shows the free space; pointing at a group or focusing it lights its cells, dims the others and shows its share. `warnAt` (0.8) and `dangerAt` (0.95) color the percent tag and the footer text. `title`, `model` and `modelIcon` add a heading row. `onRemoveItem(groupId, itemId)` adds a remove button to every item. A group `action` is `{ label, icon?, onClick }` and puts a button in the row; when `onClick` returns a promise the button is busy until it settles, and the freed tokens are shown and announced. `action` is `{ label, onClick }` for the footer button. `suggestions` is a list of `{ id?, severity: "info" | "warning" | "critical", title, description?, savings?, action? }`, sorted critical first, then by `savings`. `expanded` with `onExpandedChange` controls the open groups; `defaultExpanded` sets them once. `variant="compact"` is the form used inside `ContextUsage`: it hides item and suggestion descriptions and bar tooltips. `labels` replaces every text: `summary`, `summaryTotal`, `free`, `share`, `working`, `saved`, `removeItem`, `empty`, `suggestions`, `savings`, `bar`. The component draws no surface of its own: put it in a `Paper variant="card"` or a page section. Pure helpers exported by the package: `getGroupTokens`, `getBreakdownTotal`, `sortBreakdownItems`, `sortSuggestions`, `getGroupShade`.',
+          'Shows what fills the context window, group by group. A group is `{ id, label, tokens?, items?, color?, action? }`; `tokens` defaults to the sum of `items`, and an item is `{ id, label, tokens, description? }`. A group with `items` expands to them, largest first. `used` defaults to the sum of the groups and `total` is the window size. In the Default look the summary is one line above a stacked bar, and every row has a percent column. In the Modern look the summary is a large number with a percent tag, the bar is a field of 216 cells, and the footer shows the free space; pointing at a group or focusing it lights its cells, dims the others and shows its share. `warnAt` (0.8) and `dangerAt` (0.95) color the percent tag and the footer text. `title`, `model` and `modelIcon` add a heading row. `onRemoveItem(groupId, itemId)` adds a remove button to every item. A group `action` is `{ label, icon?, onClick }` and puts a button in the row; when `onClick` returns a promise the button is busy until it settles, and the freed tokens are shown and announced. `action` is `{ label, onClick }` for the footer button. `suggestions` is a list of `{ id?, severity: "info" | "warning" | "critical", title, description?, savings?, action? }`, sorted critical first, then by `savings`. `expanded` with `onExpandedChange` controls the open groups; `defaultExpanded` sets them once. `variant="compact"` is the form used inside `ContextUsage`: it hides item and suggestion descriptions and bar tooltips. `formatTokens(tokens)` writes every token count (`176k` and `1.2M` by default), for example `175.6K`. In a card, set `--ae-context-breakdown-tray-bleed` to the padding of the card and drop its bottom padding: the footer rule then runs edge to edge. `labels` replaces every text: `summary`, `summaryTotal`, `free`, `share`, `working`, `saved`, `removeItem`, `empty`, `suggestions`, `savings`, `bar`. The component draws no surface of its own: put it in a `Paper variant="card"` or a page section. Pure helpers exported by the package: `getGroupTokens`, `getBreakdownTotal`, `sortBreakdownItems`, `sortSuggestions`, `getGroupShade`.',
       },
       {
         type: "example",
         title: "Context window: remove a file, compact a group",
         previewId: "ContextBreakdown/window",
-        code: `<Paper variant="card" p="md" w={360}>
+        code: `<Paper
+  variant="card"
+  p="md"
+  pb={0}
+  w={420}
+  style={{ "--ae-context-breakdown-tray-bleed": "var(--mantine-spacing-md)" }}
+>
   <ContextBreakdown
     title="Context window"
-    model="sonnet-4"
+    model="claude-sonnet-4-5"
+    modelIcon={<IconSparkles size={12} />}
     groups={groups}
     total={200_000}
     defaultExpanded={["files"]}
     onRemoveItem={removeItem}
-    action={{ label: "Start over", onClick: reset }}
+    formatTokens={(tokens) => \`\${Number((tokens / 1000).toFixed(1))}K\`}
+    action={{ label: "New chat", onClick: startNewChat }}
   />
 </Paper>`,
       },
@@ -282,7 +351,7 @@ export const guides: UnitGuides = {
     ],
     responsive: [
       "The ring is 28px in the Default look and 32px in the Modern look; on a touch screen the target is at least 40px",
-      "Details with a `breakdown` are 340px wide (360px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either",
+      "Details with a `breakdown` are 340px wide (400px in Modern) and shrink to the screen width minus 32px; other details never exceed that width either",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -292,6 +361,8 @@ export const guides: UnitGuides = {
       "`onCompact` must update `used` itself. Return the promise of the request so the button shows the busy state; when usage falls below `warnAt` the button disappears",
       "Do not render a second compact button next to the ring; the details already have one",
       "Translate with `labels` (`compact`, `compacting`, `compacted`, `warning`, `danger`, `breakdown`) and `ariaLabel`",
+      "Use `defaultOpened` only for a demo or a first-run hint; it never takes focus. To open the details from elsewhere, pass `opened` and update it in `onOpenChange`, otherwise the ring cannot close them",
+      "Pass `formatTokens` once to change how counts read (for example `175.6K`); it reaches the breakdown too, so do not format numbers inside `labels`",
     ],
   },
   ContextBreakdown: {
@@ -340,6 +411,8 @@ export const guides: UnitGuides = {
       "Catch errors inside `action.onClick`; a rejected promise only clears the busy state",
       "Wrap it in `Paper variant=\"card\"` for a standalone card; the component has no surface of its own",
       "Use `expanded` and `onExpandedChange` to control open groups, or `defaultExpanded` to open some once",
+      "In a `Paper` card set `--ae-context-breakdown-tray-bleed` to the card padding and `pb={0}`, so the footer rule meets both edges; inside `ContextUsage` this is already done",
+      "`formatTokens` changes every count, including the ones in `labels` templates",
       "Translate with `labels`; `summary` takes `{used}`, `{total}`, `{percent}`, `share` takes `{label}` and `{percent}`, `free`, `saved` and `savings` take `{tokens}`; `severity` is a full `{ info, warning, critical }` object",
       "A suggestion is `{ id?, severity: 'info' | 'warning' | 'critical', title, description?, savings?, action?: { label, onClick } }`; suggestions are sorted critical first, then by `savings`",
     ],
@@ -348,6 +421,16 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "ContextUsage",
+      description:
+        "New optional props defaultOpened, opened and onOpenChange: the details can open on the first render without taking focus, or be controlled by the host. New optional prop formatTokens writes every count, in the ring details and the breakdown. In the Modern look the details are 400px wide and the footer rule of the breakdown runs edge to edge. The main example is the ring opened over the composer",
+    },
+    {
+      name: "ContextBreakdown",
+      description:
+        "New optional prop formatTokens. New tokens --ae-context-breakdown-tray-bleed and --ae-context-breakdown-compact-tray-bleed let the footer rule reach the edges of the card; both are 0 by default, so the Default look does not change",
+    },
     {
       name: "ContextUsage",
       description:
@@ -363,8 +446,9 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "context-usage": "260px",
-  "context-breakdown": "640px",
+  "context-usage": "640px",
+  "ContextUsage/window": "640px",
+  "context-breakdown": "600px",
   "ContextUsage/levels": "260px",
   "ContextUsage/breakdown": "720px",
   "ContextUsage/compacting": "320px",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { Paper } from "@mantine/core";
 import { TaskDetail, type BackgroundTask } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, WideFrame, wait } from "../frames";
 import { createTasks } from "../tasks";
@@ -118,12 +119,14 @@ function useTaskRunner(live: boolean) {
 function Detail({
   taskId,
   narrow = false,
+  card = false,
   live = false,
   steer = false,
   outputLines,
 }: {
   taskId: string;
   narrow?: boolean;
+  card?: boolean;
   live?: boolean;
   steer?: boolean;
   outputLines?: number;
@@ -139,13 +142,17 @@ function Detail({
       onRetryTask={runner.retry}
       onSteer={steer ? runner.steer : undefined}
       onSelectSubtask={(subtask) => setSelectedId(subtask.id)}
-      outputLines={outputLines}
-      outputHeight={220}
+      outputLines={card ? 6 : outputLines}
+      outputHeight={card ? 160 : 220}
     />
   );
   return (
     <ClientOnly>
-      {narrow ? (
+      {card ? (
+        <Paper variant="card" p="md" w={380} maw="100%" mx="auto">
+          {detail}
+        </Paper>
+      ) : narrow ? (
         <NarrowFrame>{detail}</NarrowFrame>
       ) : (
         <WideFrame className="p-4">{detail}</WideFrame>
@@ -167,6 +174,8 @@ function Empty() {
 export function renderTaskDetailPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "TaskDetail":
+    case "TaskDetail/card":
+      return <Detail taskId="review-agent" live card />;
     case "TaskDetail/running":
       return <Detail taskId="review-agent" live />;
     case "TaskDetail/failed":

@@ -95,6 +95,27 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
     kind: 'other',
     description: 'Whether a task group header shows the number of its tasks, `none` hides it',
   },
+  'task-list-group-count-bg': {
+    component: 'TaskList',
+    kind: 'color',
+    description: 'Fill of the number of tasks in a group header',
+  },
+  'task-list-group-count-color': {
+    component: 'TaskList',
+    kind: 'color',
+    description: 'Text color of the number of tasks in a group header',
+  },
+  'task-list-lane-min-width': {
+    component: 'TaskList',
+    kind: 'length',
+    description: 'Narrowest lane of the board layout before the lanes wrap under each other',
+  },
+  'task-list-lane-label-justify': {
+    component: 'TaskList',
+    kind: 'other',
+    description:
+      'Alignment of the group header inside a lane of the board layout, `center` centres it',
+  },
   'task-list-title-font-weight': {
     component: 'TaskList',
     kind: 'number',

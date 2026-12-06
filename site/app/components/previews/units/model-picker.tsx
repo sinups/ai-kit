@@ -185,64 +185,88 @@ function SettingSwitch({
   );
 }
 
-function RichPreview() {
+function RichPicker() {
   const [model, setModel] = useState("qwen-2.5-coder-32b");
   const [thinking, setThinking] = useState(false);
   const [search, setSearch] = useState(true);
   const [effort, setEffort] = useState("medium");
   const effortLabelId = useId();
   return (
+    <ModelPicker
+      models={RATED_MODELS}
+      value={model}
+      onChange={setModel}
+      side="bottom"
+      footer={modelFooter}
+      settings={
+        <Stack gap={0}>
+          <SettingSwitch
+            icon={<IconBulb size={16} />}
+            label="Extended thinking"
+            checked={thinking}
+            onChange={setThinking}
+          />
+          {thinking && (
+            <Group
+              justify="space-between"
+              wrap="nowrap"
+              gap="sm"
+              ps={34}
+              pe={8}
+              className="min-h-8 pointer-coarse:min-h-10"
+            >
+              <Text id={effortLabelId} fz={SETTING_TEXT}>
+                Effort
+              </Text>
+              <SegmentedControl
+                size="xs"
+                aria-labelledby={effortLabelId}
+                data={EFFORT_OPTIONS}
+                value={effort}
+                onChange={setEffort}
+              />
+            </Group>
+          )}
+          <SettingSwitch
+            icon={<IconWorld size={16} />}
+            label="Web search"
+            checked={search}
+            onChange={setSearch}
+          />
+        </Stack>
+      }
+    />
+  );
+}
+
+function RichPreview() {
+  return (
     <Stage height={420}>
-      <ModelPicker
-        models={RATED_MODELS}
-        value={model}
-        onChange={setModel}
-        side="bottom"
-        footer={modelFooter}
-        settings={
-          <Stack gap={0}>
-            <SettingSwitch
-              icon={<IconBulb size={16} />}
-              label="Extended thinking"
-              checked={thinking}
-              onChange={setThinking}
-            />
-            {thinking && (
-              <Group
-                justify="space-between"
-                wrap="nowrap"
-                gap="sm"
-                ps={34}
-                pe={8}
-                className="min-h-8 pointer-coarse:min-h-10"
-              >
-                <Text id={effortLabelId} fz={SETTING_TEXT}>
-                  Effort
-                </Text>
-                <SegmentedControl
-                  size="xs"
-                  aria-labelledby={effortLabelId}
-                  data={EFFORT_OPTIONS}
-                  value={effort}
-                  onChange={setEffort}
-                />
-              </Group>
-            )}
-            <SettingSwitch
-              icon={<IconWorld size={16} />}
-              label="Web search"
-              checked={search}
-              onChange={setSearch}
-            />
-          </Stack>
-        }
-      />
+      <RichPicker />
     </Stage>
+  );
+}
+
+function ComposerPreview() {
+  return (
+    <div className="flex h-[480px] w-[440px] max-w-[calc(100vw-6rem)] flex-col">
+      <InputBar
+        contentWidth="100%"
+        placeholder="Ask anything..."
+        status="ready"
+        onSend={noop}
+        onStop={noop}
+        leftActions={<RichPicker />}
+      />
+    </div>
   );
 }
 
 export function renderModelPickerPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "ModelPicker":
+    case "ModelPicker/composer":
+      return <ComposerPreview />;
     case "ModelPicker/basic":
       return <RichPreview />;
     case "ModelPicker/plain":

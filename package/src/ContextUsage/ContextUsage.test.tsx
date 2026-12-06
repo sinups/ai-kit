@@ -5,6 +5,43 @@ import userEvent from '@testing-library/user-event';
 import { ContextUsage } from './ContextUsage';
 
 describe('ContextUsage/ContextUsage', () => {
+  it('opens the details on the first render without moving focus into them', async () => {
+    render(<ContextUsage used={1000} total={200_000} defaultOpened />);
+    expect(await screen.findByText('1k / 200k tokens · <1%')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Context usage/ })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('follows a controlled open state and reports the requested changes', async () => {
+    const onOpenChange = jest.fn();
+    const { rerender } = render(
+      <ContextUsage used={1000} total={200_000} opened={false} onOpenChange={onOpenChange} />
+    );
+    const trigger = screen.getByRole('button', { name: /Context usage/ });
+    await userEvent.click(trigger);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    rerender(<ContextUsage used={1000} total={200_000} opened onOpenChange={onOpenChange} />);
+    expect(await screen.findByText('1k / 200k tokens · <1%')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Context usage/ }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('writes token counts with formatTokens', async () => {
+    render(
+      <ContextUsage
+        used={175_600}
+        total={200_000}
+        defaultOpened
+        formatTokens={(tokens) => `${(tokens / 1000).toFixed(1)}K`}
+      />
+    );
+    expect(await screen.findByText('175.6K / 200.0K tokens · 88%')).toBeInTheDocument();
+  });
+
   it('exposes the level and percentage', () => {
     const { container } = render(<ContextUsage used={170_000} total={200_000} withLabel />);
     expect(container.querySelector('[data-level="warning"]')).not.toBeNull();

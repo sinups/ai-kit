@@ -40,6 +40,10 @@ export interface TodoToolLabels {
   error: string;
   /** Shown when the call stopped before it finished, `The to-do update was interrupted` by default */
   interrupted: string;
+  /** Badge on a todo with `needsApproval`, `Approval` by default */
+  needsApproval: string;
+  /** Status read out after a todo with `needsApproval`, `Waiting for approval` by default */
+  statusNeedsApproval: string;
 }
 
 export const DEFAULT_TODO_TOOL_LABELS: TodoToolLabels = {
@@ -58,6 +62,8 @@ export const DEFAULT_TODO_TOOL_LABELS: TodoToolLabels = {
   progress: (completed, total) => `${completed} of ${total} done`,
   error: 'Could not update the to-do list',
   interrupted: 'The to-do update was interrupted',
+  needsApproval: 'Approval',
+  statusNeedsApproval: 'Waiting for approval',
 };
 
 const PRIORITY: TodoItem['status'][] = ['in_progress', 'pending', 'completed'];
@@ -179,4 +185,16 @@ export function getTodoStatusLabel(status: TodoItem['status'], labels: TodoToolL
     return labels.statusCompleted;
   }
   return status === 'in_progress' ? labels.statusInProgress : labels.statusPending;
+}
+
+/** A todo that asked for approval and is not completed yet */
+export function isAwaitingApproval(todo: TodoItem): boolean {
+  return todo.needsApproval === true && todo.status !== 'completed';
+}
+
+/** Status read out after a todo: `statusNeedsApproval` while it waits for approval, otherwise by `status` */
+export function getTodoItemStatusLabel(todo: TodoItem, labels: TodoToolLabels): string {
+  return isAwaitingApproval(todo)
+    ? labels.statusNeedsApproval
+    : getTodoStatusLabel(todo.status, labels);
 }

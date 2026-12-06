@@ -27,6 +27,8 @@ export type IssueStackOwner = {
   color?: MantineColor;
   /** Emoji or short text shown in the avatar instead of initials */
   icon?: string;
+  /** The agent's own mark, such as a 16px logo or pixel glyph, drawn instead of its avatar; decorative, the name is shown next to it */
+  mark?: React.ReactNode;
   /** The agent works on the issue right now: reads `Triage is on it` instead of only its name */
   working?: boolean;
 };

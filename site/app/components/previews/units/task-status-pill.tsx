@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Box, Group, Paper, Stack, Text } from "@mantine/core";
-import { BackgroundTasksDrawer, TaskStatusPill, type BackgroundTaskSummary } from "@sinups/ai-kit";
+import { Anchor, Badge, Box, Breadcrumbs, Button, Group, Paper, Popover, Stack, Text } from "@mantine/core";
+import {
+  BackgroundTasksDrawer,
+  TaskList,
+  TaskStatusPill,
+  type BackgroundTaskSummary,
+} from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, noop } from "../frames";
 import { createTasks } from "../tasks";
 
@@ -42,6 +47,66 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function HeaderPreview() {
+  const tasks = useMemo(() => createTasks(), []);
+  const [opened, setOpened] = useState(true);
+  return (
+    <Stack w="100%" maw={640} mx="auto" p="md" h={560}>
+      <Paper variant="card" px="md" py="xs">
+        <Group justify="space-between" wrap="nowrap" gap="sm">
+          <Breadcrumbs separator="/" fz="sm">
+            <Anchor href="#" c="dimmed" fz="sm" onClick={(event) => event.preventDefault()}>
+              Acme
+            </Anchor>
+            <Text size="sm">Agents</Text>
+          </Breadcrumbs>
+          <Popover
+            opened={opened}
+            onChange={setOpened}
+            position="bottom-end"
+            offset={8}
+            width={360}
+            shadow="md"
+            withinPortal={false}
+          >
+            <Popover.Target>
+              <TaskStatusPill
+                tasks={tasks}
+                needsYou={1}
+                opened={opened}
+                onOpen={() => setOpened((value) => !value)}
+              />
+            </Popover.Target>
+            <Popover.Dropdown p="xs">
+              <Group justify="space-between" px="xs" pb="xs" wrap="nowrap">
+                <Group gap={6} wrap="nowrap">
+                  <Text size="xs" fw={500} c="dimmed" tt="uppercase">
+                    Background tasks
+                  </Text>
+                  <Badge size="xs" variant="light" color="gray">
+                    {tasks.length}
+                  </Badge>
+                </Group>
+              </Group>
+              <TaskList
+                tasks={tasks}
+                withSearch={false}
+                withKindFilter={false}
+                maxVisible={2}
+                announceChanges={false}
+                onStop={noop}
+              />
+              <Button variant="subtle" color="gray" size="compact-sm" fullWidth mt="xs">
+                Open tasks
+              </Button>
+            </Popover.Dropdown>
+          </Popover>
+        </Group>
+      </Paper>
+    </Stack>
+  );
+}
+
 function StatesPreview() {
   const counts = useTicks();
   return (
@@ -51,6 +116,9 @@ function StatesPreview() {
       </Row>
       <Row label="Open">
         <TaskStatusPill summary={summary({ total: 3, running: 3 })} onOpen={noop} opened />
+      </Row>
+      <Row label="Needs you">
+        <TaskStatusPill summary={summary({ total: 4, running: 3 })} needsYou={1} onOpen={noop} />
       </Row>
       <Row label="Queued only">
         <TaskStatusPill summary={summary({ total: 2, queued: 2 })} onOpen={noop} />
@@ -124,6 +192,12 @@ function NarrowPreview() {
 export function renderTaskStatusPillPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "TaskStatusPill":
+    case "TaskStatusPill/header":
+      return (
+        <ClientOnly>
+          <HeaderPreview />
+        </ClientOnly>
+      );
     case "TaskStatusPill/basic":
       return (
         <ClientOnly>

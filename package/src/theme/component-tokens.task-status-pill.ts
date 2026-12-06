@@ -99,6 +99,16 @@ export const TASK_STATUS_PILL_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Space between the mark, the count and the word of one part',
   },
+  'task-status-pill-needs-you-color': {
+    component: 'TaskStatusPill',
+    kind: 'color',
+    description: 'Text color of the count of tasks waiting for the person in the task status pill',
+  },
+  'task-status-pill-needs-you-mark': {
+    component: 'TaskStatusPill',
+    kind: 'color',
+    description: 'Fill of the dot before the count of tasks waiting for the person',
+  },
   'task-status-pill-failed-color': {
     component: 'TaskStatusPill',
     kind: 'color',

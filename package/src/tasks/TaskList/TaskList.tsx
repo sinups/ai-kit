@@ -93,6 +93,8 @@ export interface TaskListProps {
   compact?: boolean;
   /** Shows the kind filter when tasks have more than one kind, `true` by default */
   withKindFilter?: boolean;
+  /** `board` lays the Running, Queued and Finished groups side by side as lanes that wrap under each other when narrow, `list` by default */
+  layout?: 'list' | 'board';
   /** Shows at most this many tasks, running first, with a summary of the rest and a Show all button; ignored while searching */
   maxVisible?: number;
   /** Tasks completed within this many ms are highlighted, `30000` by default; `0` turns it off */
@@ -164,6 +166,7 @@ export const TaskList = memo(function TaskList({
   searchAutofocus = false,
   withKindFilter = true,
   compact = false,
+  layout = 'list',
   maxVisible,
   recentWindowMs = RECENT_COMPLETION_MS,
   announceChanges = true,
@@ -282,6 +285,7 @@ export const TaskList = memo(function TaskList({
       data-autofocus={(compact && searchAutofocus) || undefined}
       className={cx(classes.root, classes.focusTarget, className)}
       style={style}
+      data-layout={layout}
     >
       {actions.error && (
         <Alert

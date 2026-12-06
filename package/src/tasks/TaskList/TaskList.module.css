@@ -30,6 +30,21 @@
 
 .list [data-part='group-count'] {
   display: var(--ae-task-list-group-count-display, none);
+  background-color: var(--ae-task-list-group-count-bg, var(--badge-bg));
+  color: var(--ae-task-list-group-count-color, var(--badge-color));
+}
+
+.root[data-layout='board'] .list [role='listbox'] {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--ae-task-list-lane-min-width, rem(220px))), 1fr)
+  );
+  align-items: start;
+}
+
+.root[data-layout='board'] .list [role='group'] > :first-child {
+  justify-content: var(--ae-task-list-lane-label-justify, flex-start);
 }
 
 .list .task.task {
@@ -268,6 +283,9 @@
   --ae-task-list-group-padding: rem(4px);
   --ae-task-list-group-label-padding: rem(10px) rem(8px) rem(6px);
   --ae-task-list-group-count-display: inline-grid;
+  --ae-task-list-group-count-bg: alpha(var(--ae-accent), 0.12);
+  --ae-task-list-group-count-color: var(--ae-accent-text);
+  --ae-task-list-lane-label-justify: center;
   --ae-task-list-title-font-weight: 500;
   --ae-task-list-tile-display: none;
   --ae-task-list-kind-display: inline-flex;

@@ -279,4 +279,105 @@ describe('tools/TodoTool', () => {
     render(<TodoTool part={update} chatStatus="ready" />);
     expect(row('Read the brief').firstElementChild).not.toHaveAttribute('data-changed');
   });
+
+  it('shows an agent chip in the header, with or without a title', () => {
+    const { rerender } = render(
+      <TodoTool part={part(TODOS)} title="Fix the crash" agent={{ name: 'Claude Code' }} />
+    );
+    expect(screen.getByText('Claude Code')).toBeInTheDocument();
+    expect(screen.getByText('1/4')).toBeInTheDocument();
+    rerender(<TodoTool part={part(TODOS)} agent={{ name: 'Codex' }} />);
+    expect(screen.getByText('Codex')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'To-dos' })).toBeInTheDocument();
+  });
+
+  it('renders the icon renderIcon returns and nothing for null', () => {
+    const renderIcon = jest.fn((todo: TodoItem) =>
+      todo.id === 'read' ? <svg data-testid="read-icon" /> : null
+    );
+    render(<TodoTool part={part(TODOS)} renderIcon={renderIcon} />);
+    expect(screen.getByTestId('read-icon')).toBeInTheDocument();
+    expect(renderIcon).toHaveBeenCalledWith(TODOS[1], 1);
+    expect(row('Run lint').querySelector('[aria-hidden] > svg')).toBeNull();
+  });
+
+  it('shows the description and a formatted duration of a todo', () => {
+    render(
+      <TodoTool
+        part={part([
+          {
+            id: 'a',
+            content: 'Pull revenue',
+            status: 'completed',
+            description: 'Monthly revenue and ARR',
+            durationMs: 1340,
+          },
+          { id: 'b', content: 'Draft memo', status: 'in_progress', durationMs: 34000 },
+          { id: 'c', content: 'Send', status: 'pending', durationMs: Number.NaN },
+        ])}
+      />
+    );
+    expect(screen.getByText('Monthly revenue and ARR')).toBeInTheDocument();
+    expect(screen.getByText('1.3s')).toBeInTheDocument();
+    expect(screen.getByText('34s')).toBeInTheDocument();
+    expect(row('Send')).not.toHaveTextContent(/\ds/);
+  });
+
+  it('marks a todo that waits for approval until it is completed', () => {
+    const waiting: TodoItem = {
+      id: 'pr',
+      content: 'Open a pull request',
+      status: 'pending',
+      needsApproval: true,
+    };
+    const { rerender } = render(<TodoTool part={part([waiting])} />);
+    expect(row('Open a pull request')).toHaveAttribute('data-awaiting');
+    expect(row('Open a pull request').firstElementChild).toHaveAttribute('data-awaiting');
+    expect(screen.getByText('Approval')).toBeInTheDocument();
+    expect(row('Open a pull request')).toHaveTextContent(
+      'Open a pull request, Waiting for approval'
+    );
+    rerender(<TodoTool part={part([{ ...waiting, status: 'completed' }])} />);
+    expect(row('Open a pull request')).not.toHaveAttribute('data-awaiting');
+    expect(screen.queryByText('Approval')).not.toBeInTheDocument();
+    expect(row('Open a pull request')).toHaveTextContent('Open a pull request, Done');
+  });
+
+  it('renders sub-steps under their todo with status and meta', () => {
+    render(
+      <TodoTool
+        part={part([
+          {
+            id: 'patch',
+            content: 'Patch the form',
+            status: 'in_progress',
+            substeps: [
+              { id: 'found', content: 'Found the empty-cart case', meta: 'cart.ts:142' },
+              { id: 'guard', content: 'Added a guard', status: 'in_progress', meta: '+18 −3' },
+              { content: 'Run the suite', status: 'pending' },
+            ],
+          },
+        ])}
+      />
+    );
+    const todo = row('Patch the form');
+    const substeps = todo.querySelectorAll('ul > li');
+    expect(substeps).toHaveLength(3);
+    expect(substeps[0]).toHaveTextContent('Found the empty-cart case, Done');
+    expect(substeps[0]).toHaveTextContent('cart.ts:142');
+    expect(substeps[1]).toHaveAttribute('aria-current', 'step');
+    expect(substeps[2]).toHaveTextContent('Run the suite, Not started');
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('takes the approval texts from labels', () => {
+    render(
+      <TodoTool
+        part={part([{ content: 'Deploy', status: 'pending', needsApproval: true }])}
+        labels={{ needsApproval: 'Одобрение', statusNeedsApproval: 'Ждёт одобрения' }}
+      />
+    );
+    expect(screen.getByText('Одобрение')).toBeInTheDocument();
+    expect(row('Deploy')).toHaveTextContent('Deploy, Ждёт одобрения');
+  });
 });

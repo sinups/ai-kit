@@ -2,6 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@mantine/core";
+import {
+  IconBrandGithub,
+  IconBrandNotion,
+  IconBrandVercel,
+  IconBug,
+  IconChartBar,
+  IconFileText,
+  IconMail,
+  IconPresentation,
+  IconSparkles,
+} from "@tabler/icons-react";
 import { TodoTool, type TodoItem } from "@sinups/ai-kit";
 import { PreviewControls } from "../frames";
 
@@ -50,6 +61,83 @@ const part = (todos: TodoItem[], extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const TRAIL: TodoItem[] = [
+  { id: "read", content: "Read the bug report", status: "completed", durationMs: 8000 },
+  { id: "repro", content: "Reproduce the crash", status: "completed", durationMs: 34000 },
+  {
+    id: "patch",
+    content: "Patch the checkout form",
+    status: "in_progress",
+    activeForm: "Editing",
+    durationMs: 24000,
+    substeps: [
+      { id: "found", content: "Found the empty-cart case", meta: "cart.ts:142" },
+      { id: "guard", content: "Added a guard and 2 tests", meta: "+18 −3" },
+      { id: "suite", content: "Running the test suite", status: "in_progress", meta: "182/214" },
+    ],
+  },
+  { id: "note", content: "Write the release note", status: "pending" },
+  { id: "pr", content: "Open a pull request", status: "pending", needsApproval: true },
+];
+
+const TRAIL_ICONS: Record<string, ReactNode> = {
+  read: <IconBug />,
+  repro: <IconBrandVercel />,
+  patch: <IconBrandGithub />,
+  note: <IconBrandNotion />,
+  pr: <IconBrandGithub />,
+};
+
+const PLAN_STEPS: TodoItem[] = [
+  {
+    id: "revenue",
+    content: "Pull Q3 revenue and ARR",
+    description: "Monthly revenue, ARR and net retention · stripe.query",
+    status: "completed",
+    durationMs: 1300,
+  },
+  {
+    id: "launches",
+    content: "Summarize product launches",
+    description: "Shipped projects and adoption · linear.search",
+    status: "in_progress",
+    activeForm: "Searching",
+    durationMs: 4200,
+  },
+  {
+    id: "memo",
+    content: "Draft the board memo",
+    description: "One page, wins, risks and asks · docs.write",
+    status: "pending",
+  },
+  {
+    id: "slides",
+    content: "Build the KPI slides",
+    description: "Six charts in the board template · slides.create",
+    status: "pending",
+  },
+  {
+    id: "send",
+    content: "Send the draft to Maya for review",
+    description: "gmail.draft",
+    status: "pending",
+    needsApproval: true,
+  },
+];
+
+const PLAN_ICONS: Record<string, ReactNode> = {
+  revenue: <IconChartBar />,
+  launches: <IconSparkles />,
+  memo: <IconFileText />,
+  slides: <IconPresentation />,
+  send: <IconMail />,
+};
+
+const AGENT = {
+  name: "Claude Code",
+  icon: <IconSparkles size={12} color="var(--mantine-color-orange-6)" />,
+};
+
 function Column({ children, width = 360 }: { children: ReactNode; width?: number }) {
   return (
     <div className="mx-auto max-w-full" style={{ width }}>
@@ -83,6 +171,30 @@ function LiveTodos() {
 
 export function renderTodoToolPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case "TodoTool":
+    case "TodoTool/trail":
+      return (
+        <Column>
+          <TodoTool
+            title="Fix the checkout crash"
+            agent={AGENT}
+            renderIcon={(todo) => (todo.id ? TRAIL_ICONS[todo.id] : null)}
+            chatStatus="streaming"
+            part={part(TRAIL, { toolCallId: "todo-trail" })}
+          />
+        </Column>
+      );
+    case "TodoTool/plan":
+      return (
+        <Column width={440}>
+          <TodoTool
+            title="Prepare the Q3 board update"
+            renderIcon={(todo) => (todo.id ? PLAN_ICONS[todo.id] : null)}
+            chatStatus="streaming"
+            part={part(PLAN_STEPS, { toolCallId: "todo-plan" })}
+          />
+        </Column>
+      );
     case "TodoTool/new":
       return (
         <Column>

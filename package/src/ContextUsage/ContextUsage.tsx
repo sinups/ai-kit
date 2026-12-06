@@ -12,7 +12,7 @@ import { VisuallyHiddenStatus } from '../primitives/VisuallyHiddenStatus/Visuall
 import { Spinner } from '../Spinner/Spinner';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
-import { formatTokens } from '../utils/format-tokens';
+import { formatTokens as formatTokenCount } from '../utils/format-tokens';
 import {
   ContextBreakdown,
   DEFAULT_CONTEXT_BREAKDOWN_LABELS,
@@ -100,6 +100,14 @@ export interface ContextUsageProps {
   modelIcon?: React.ReactNode;
   /** Accessible label of the trigger, `Context usage` by default */
   ariaLabel?: string;
+  /** Opens the details on the first render without moving focus into them, `false` by default */
+  defaultOpened?: boolean;
+  /** Whether the details are shown, makes them controlled */
+  opened?: boolean;
+  /** Called with the next open state when the ring is pressed, pointed at or the details are dismissed */
+  onOpenChange?: (opened: boolean) => void;
+  /** Writes a token count, `176k` and `1.2M` by default; also used by the breakdown */
+  formatTokens?: (tokens: number) => string;
   /** Overrides of the default English labels */
   labels?: Partial<ContextUsageLabels>;
   /** Class name added to the root element */
@@ -117,6 +125,8 @@ const LEVEL_COLOR: Record<ContextUsageLevel, MantineColor> = {
 const SEGMENT_COLORS: MantineColor[] = ['blue.5', 'violet.5', 'teal.5', 'orange.5', 'pink.5'];
 
 const HOVER_CLOSE_DELAY = 150;
+
+type OpenMode = 'hover' | 'click' | 'initial';
 
 /** Compact ring showing how much of the context window is used, with a breakdown on hover or click */
 export const ContextUsage = memo(function ContextUsage({
@@ -136,23 +146,41 @@ export const ContextUsage = memo(function ContextUsage({
   model,
   modelIcon,
   ariaLabel = 'Context usage',
+  defaultOpened = false,
+  opened: openedProp,
+  onOpenChange,
+  formatTokens = formatTokenCount,
   labels: labelsProp,
   className,
   style,
 }: ContextUsageProps) {
   const labels = { ...DEFAULT_CONTEXT_USAGE_LABELS, ...labelsProp };
-  const [openedBy, setOpenedBy] = useState<'hover' | 'click' | null>(null);
+  const [openedBy, setOpenedByState] = useState<OpenMode | null>(defaultOpened ? 'initial' : null);
+  const openedByRef = useRef(openedBy);
+  const isOpen = openedProp ?? openedBy !== null;
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
+  const setOpenedBy = (next: OpenMode | null) => {
+    openedByRef.current = next;
+    setOpenedByState(next);
+    if ((next !== null) !== isOpenRef.current) {
+      onOpenChange?.(next !== null);
+    }
+  };
   const [compacting, setCompacting] = useState(false);
   const [usedBefore, setUsedBefore] = useState<number | null>(null);
   const [saved, setSaved] = useState<number | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const hoverClose = useTimeout(
-    () => setOpenedBy((current) => (current === 'hover' ? null : current)),
-    HOVER_CLOSE_DELAY
-  );
+  const hoverClose = useTimeout(() => {
+    if (openedByRef.current === 'hover') {
+      setOpenedBy(null);
+    }
+  }, HOVER_CLOSE_DELAY);
   const hoverOpen = () => {
     hoverClose.clear();
-    setOpenedBy((current) => current ?? 'hover');
+    if (!isOpenRef.current) {
+      setOpenedBy('hover');
+    }
   };
   const close = () => {
     hoverClose.clear();
@@ -160,7 +188,8 @@ export const ContextUsage = memo(function ContextUsage({
   };
   const toggle = () => {
     hoverClose.clear();
-    setOpenedBy((current) => (current === 'click' ? null : 'click'));
+    const pinned = openedByRef.current === 'click' || (isOpen && openedByRef.current !== 'hover');
+    setOpenedBy(pinned ? null : 'click');
   };
   const ratio = getUsageRatio(used, total);
   const level = getUsageLevel(ratio, warnAt, dangerAt);
@@ -223,7 +252,7 @@ export const ContextUsage = memo(function ContextUsage({
   return (
     <Box className={cx(classes.root, className)} style={style} data-level={level}>
       <Popover
-        opened={openedBy !== null}
+        opened={isOpen}
         onDismiss={close}
         trapFocus={openedBy === 'click'}
         returnFocus
@@ -240,7 +269,7 @@ export const ContextUsage = memo(function ContextUsage({
             className={classes.trigger}
             data-with-label={withLabel || undefined}
             aria-label={`${ariaLabel}: ${formatPercent(ratio)}`}
-            aria-expanded={openedBy !== null}
+            aria-expanded={isOpen}
             onClick={toggle}
             onMouseEnter={hoverOpen}
             onMouseLeave={hoverClose.start}
@@ -273,6 +302,7 @@ export const ContextUsage = memo(function ContextUsage({
               title={title}
               model={model}
               modelIcon={modelIcon}
+              formatTokens={formatTokens}
               labels={labels.breakdown}
             />
           ) : (

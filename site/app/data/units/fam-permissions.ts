@@ -75,7 +75,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Switch the agent permission mode: Default, Accept edits, Plan or Bypass. The description of the selected mode is shown under the control and announced to screen readers, and a dangerous mode (Bypass, or any mode marked `dangerous` in `labels.modes`) adds a warning in words. `variant=\"auto\"` renders a segmented control from 440 px of its own width and a select below that; `segmented` and `select` force one of them.",
+          "Switch the agent permission mode: Default, Accept edits, Plan or Bypass. The description of the selected mode is shown under the control and announced to screen readers, and a dangerous mode (Bypass, or any mode marked `dangerous` in `labels.modes`) adds a warning in words. `variant=\"auto\"` renders a segmented control from `breakpoint` (440 px of its own width by default) and a select below that; `segmented` and `select` force one of them. Props: `value` and `onChange` (controlled, a `PermissionMode`: `default`, `acceptEdits`, `plan`, `bypass`), `modes` (the offered modes, in order), `label` (`Permission mode`), `variant`, `breakpoint`, `disabled`, `labels` (`PermissionModeSelectorLabels`: `modes` – per-mode `label`, `description` and `dangerous`, and `dangerWarning`; English defaults in `DEFAULT_PERMISSION_MODE_SELECTOR_LABELS`, mode defaults in `PERMISSION_MODES`), `className`, `style`. The selector has no card or header of its own: the main preview puts it in a 470 px card under the agent's name and lists what the agent runs on its own and what it asks about in the chosen mode – that list is your data, built from your tools and the mode. In the Modern look the segments sit in a grey tray and the selected one is raised in white with a shadow.",
       },
       {
         type: "example",
@@ -198,6 +198,24 @@ export const guides: UnitGuides = {
       "The summary words come from `labels.summaryHook`, `labels.summaryHooks` and `labels.summaryDisabled`",
     ],
   },
+  PermissionModeSelector: {
+    motion: [
+      "The segmented control's indicator slides to the selected mode over 320 ms on the kit curve; with `prefers-reduced-motion` it moves instantly",
+    ],
+    responsive: [
+      "With `variant=\"auto\"` it is a segmented control from `breakpoint` (440 px of its own width by default) and a select below that; lower `breakpoint` in a narrow card when your mode labels are short",
+      "On touch screens the segments and the select are at least 40 px tall",
+      "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
+    ],
+    notesForAi: [
+      "Controlled only: `value` is a `PermissionMode` and `onChange` returns the new one",
+      "Limit the offered modes with `modes`, for example drop `bypass` outside a sandbox",
+      "Rename modes or change their descriptions through `labels.modes`; set `dangerous` there to show the warning for your own risky mode",
+      "It has no card, header or list of capabilities: compose them around it (a `Paper variant=\"card\"` about 470 px wide, the agent name, then the selector and what runs without asking in the chosen mode), as the main preview does",
+      "The four default modes need about 440 px of width as segments, or `Accept edits` is cut; in a narrower card keep `auto` (it shows the select), offer fewer `modes`, or lower `breakpoint` only when your labels are shorter",
+      "While `auto` measures its width on the first render the control is hidden for one frame; pass `variant` when the width is known",
+    ],
+  },
   HookWizard: {
     notesForAi: [
       "Control it with `opened` and `onClose`; `onSubmit` receives a complete `HookConfig`; a rejected promise keeps the wizard open with the message",
@@ -235,7 +253,8 @@ export const changelog: UnitChangelog = {
     },
     {
       name: "PermissionModeSelector",
-      description: "Modern look: the description of the selected mode has a 16px line height",
+      description:
+        "Modern look: the description of the selected mode has a 16px line height, and the segments sit in a grey tray with the selected one raised in white (the kit `tray` segmented variant, no change in Default). New optional prop `breakpoint` – the width from which `variant=\"auto\"` shows the segments, 440 by default",
     },
   ],
   components: [
@@ -254,4 +273,5 @@ export const heights: UnitHeights = {
   "HooksPanel/wide": "1040px",
   "HooksPanel/narrow": "1160px",
   "PermissionModeSelector/bypass": "320px",
+  "permission-mode-selector": "620px",
 };

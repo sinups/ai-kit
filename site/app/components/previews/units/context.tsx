@@ -1,16 +1,23 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Group, Paper } from "@mantine/core";
-import { IconArrowsMinimize } from "@tabler/icons-react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Group, Paper, Stack } from "@mantine/core";
+import { IconArrowsMinimize, IconSparkles } from "@tabler/icons-react";
 import {
   ContextBreakdown,
   ContextUsage,
+  getGroupTokens,
   InputBar,
   type ContextBreakdownGroup,
   type ContextSuggestion,
 } from "@sinups/ai-kit";
-import { NarrowFrame, WideFrame, noop, wait } from "@/app/components/previews/frames";
+import {
+  ClientOnly,
+  NarrowFrame,
+  WideFrame,
+  noop,
+  wait,
+} from "@/app/components/previews/frames";
 
 const GROUPS: ContextBreakdownGroup[] = [
   { id: "system", label: "System prompt", tokens: 6_200 },
@@ -102,9 +109,34 @@ const LONG_GROUPS: ContextBreakdownGroup[] = [
   { id: "messages", label: "Messages", tokens: 1_204_300 },
 ];
 
+const formatK = (tokens: number) =>
+  tokens < 1000
+    ? String(Math.round(tokens))
+    : tokens < 1_000_000
+      ? `${Number((tokens / 1000).toFixed(1))}K`
+      : `${Number((tokens / 1_000_000).toFixed(1))}M`;
+
+const MODEL_ICON = <IconSparkles size={12} aria-hidden />;
+
 function Card({ children }: { children: ReactNode }) {
   return (
     <Paper variant="card" p="md" w={360} maw="100%" mx="auto">
+      {children}
+    </Paper>
+  );
+}
+
+function WindowCard({ children }: { children: ReactNode }) {
+  return (
+    <Paper
+      variant="card"
+      p="md"
+      pb={0}
+      w={420}
+      maw="100%"
+      mx="auto"
+      style={{ "--ae-context-breakdown-tray-bleed": "var(--mantine-spacing-md)" } as CSSProperties}
+    >
       {children}
     </Paper>
   );
@@ -124,7 +156,7 @@ function BreakdownPreview({ narrow = false }: { narrow?: boolean }) {
   return narrow ? <NarrowFrame>{content}</NarrowFrame> : <WideFrame>{content}</WideFrame>;
 }
 
-function WindowPreview() {
+function useWindowGroups() {
   const [groups, setGroups] = useState(WINDOW_GROUPS);
   const compact = async () => {
     await wait(1600);
@@ -140,26 +172,65 @@ function WindowPreview() {
         }
       : group,
   );
+  const removeItem = (groupId: string, itemId: string) =>
+    setGroups((current) =>
+      current.map((group) =>
+        group.id === groupId
+          ? { ...group, items: group.items?.filter((item) => item.id !== itemId) }
+          : group,
+      ),
+    );
+  return { groups: withAction, removeItem, reset: () => setGroups(WINDOW_GROUPS) };
+}
+
+function WindowPreview({ expanded = false }: { expanded?: boolean }) {
+  const { groups, removeItem, reset } = useWindowGroups();
   return (
-    <Card>
+    <WindowCard>
       <ContextBreakdown
         title="Context window"
-        model="sonnet-4"
-        groups={withAction}
+        model="claude-sonnet-4-5"
+        modelIcon={MODEL_ICON}
+        groups={groups}
         total={200_000}
-        defaultExpanded={["files"]}
-        onRemoveItem={(groupId, itemId) =>
-          setGroups((current) =>
-            current.map((group) =>
-              group.id === groupId
-                ? { ...group, items: group.items?.filter((item) => item.id !== itemId) }
-                : group,
-            ),
-          )
-        }
-        action={{ label: "Start over", onClick: () => setGroups(WINDOW_GROUPS) }}
+        defaultExpanded={expanded ? ["files"] : []}
+        onRemoveItem={removeItem}
+        formatTokens={formatK}
+        action={{ label: "New chat", onClick: reset }}
       />
-    </Card>
+    </WindowCard>
+  );
+}
+
+function RingWindowPreview() {
+  const { groups, removeItem, reset } = useWindowGroups();
+  const used = groups.reduce((sum, group) => sum + getGroupTokens(group), 0);
+  return (
+    <ClientOnly>
+      <Stack justify="flex-end" w="100%" maw={560} mx="auto" px="md" pb="md" h={600}>
+        <InputBar
+          status="ready"
+          onSend={noop}
+          onStop={noop}
+          contentWidth="100%"
+          rightActions={
+            <ContextUsage
+              used={used}
+              total={200_000}
+              breakdown={groups}
+              title="Context window"
+              model="claude-sonnet-4-5"
+              modelIcon={MODEL_ICON}
+              onRemoveItem={removeItem}
+              action={{ label: "New chat", onClick: reset }}
+              formatTokens={formatK}
+              withLabel
+              defaultOpened
+            />
+          }
+        />
+      </Stack>
+    </ClientOnly>
   );
 }
 
@@ -283,8 +354,9 @@ function RingInputBarPreview() {
 export function renderContextPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "ContextBreakdown":
-    case "ContextBreakdown/window":
       return <WindowPreview />;
+    case "ContextBreakdown/window":
+      return <WindowPreview expanded />;
     case "ContextBreakdown/wide":
       return <BreakdownPreview />;
     case "ContextBreakdown/narrow":
@@ -299,6 +371,8 @@ export function renderContextPreview(previewId: string): ReactNode | undefined {
     case "ContextUsage/breakdown":
       return <RingBreakdownPreview />;
     case "ContextUsage":
+    case "ContextUsage/window":
+      return <RingWindowPreview />;
     case "ContextUsage/levels":
       return <RingLevelsPreview />;
     case "ContextUsage/compacting":

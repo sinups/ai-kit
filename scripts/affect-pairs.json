@@ -6,14 +6,14 @@
   { "theirs": "agent-tree", "ours": "agent-tree", "fit": "same", "oursExample": "Agent with subagents" },
   { "theirs": "agent-crew", "ours": "agent-tree", "fit": "same", "out": "agent-tree-crew", "oursExample": "Agent with subagents" },
   { "theirs": "decision-card", "ours": "question-tool", "fit": "same", "oursExample": "Single choice" },
-  { "theirs": "chat-composer", "ours": "input-bar", "fit": "same", "oursExample": "Info bar" },
+  { "theirs": "chat-composer", "ours": "input-bar", "fit": "same", "oursExample": 0 },
   { "theirs": "run-controls", "ours": "input-bar", "fit": "partial", "out": "input-bar-run-controls", "oursExample": "Message queue" },
-  { "theirs": "model-picker", "ours": "model-picker", "fit": "partial", "oursExample": "Uncontrolled", "oursClick": "Select model", "theirsClick": "Model: Sonnet 5.5" },
+  { "theirs": "model-picker", "ours": "model-picker", "fit": "partial", "oursExample": 0, "oursClick": "Qwen Coder", "theirsClick": "Model: Sonnet 5.5" },
   { "theirs": "command-menu", "ours": "command-palette", "fit": "same", "oursExample": "Basic", "oursClick": "Open palette" },
   { "theirs": "context-window", "ours": "context-usage", "fit": "partial", "oursExample": "Usage levels", "oursClick": "Context usage: 84%" },
   { "theirs": "context-window", "ours": "context-breakdown", "fit": "partial", "oursExample": "Wide" },
   { "theirs": "context-map", "ours": "context-breakdown", "fit": "same", "out": "context-breakdown-map", "oursExample": "Wide" },
-  { "theirs": "message-actions", "ours": "message-actions", "fit": "same", "oursExample": "Toolbar" },
+  { "theirs": "message-actions", "ours": "message-actions", "fit": "same", "oursExample": 0 },
   { "theirs": "rating", "ours": "message-actions", "fit": "partial", "out": "message-actions-rating", "oursExample": "Toolbar" },
   { "theirs": "kbd", "ours": "shortcut-hint", "fit": "same", "oursExample": "Platforms and sizes" },
   { "theirs": "badge", "ours": "status-badge", "fit": "same", "oursExample": "All statuses" },
@@ -53,5 +53,5 @@
   { "theirs": "integration-settings", "ours": "mcp-server-detail", "fit": "partial", "oursExample": "Configuration" },
   { "theirs": "model-usage", "ours": "usage-panel", "fit": "partial", "out": "usage-panel-model-usage", "oursExample": "Wide" },
   { "theirs": "metering-chart", "ours": "usage-panel", "fit": "partial", "out": "usage-panel-metering-chart", "oursExample": "Wide" },
-  { "theirs": "writing-assistant", "ours": "agent-chat", "fit": "partial", "oursExample": "Welcome empty state" }
+  { "theirs": "writing-assistant", "ours": "agent-chat", "fit": "partial", "oursExample": 0 }
 ]

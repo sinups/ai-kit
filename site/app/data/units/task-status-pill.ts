@@ -24,7 +24,30 @@ export function TasksIndicator({ tasks }: { tasks: BackgroundTask[] }) {
         type: "usage",
         title: "Usage",
         content:
-          "Summarize background tasks in a status bar or header, for example `2 running · 1 failed`. Pass the same `tasks` as the panel: subtasks in `children` are counted unless `countSubtasks` is `false`; pass a precomputed `summary` instead when the counts come from a server. Each part is a number and a word – running, queued, failed – and only when nothing runs, waits or failed, the done count, or the cancelled count when that is all that is left. With `onOpen` the pill is a button, usually opening `BackgroundTasksDrawer`; set `opened` to the drawer state so the button reports `aria-expanded` and, in Modern, turns its chevron. Without `onOpen` it is a status badge. It renders nothing without tasks unless `showWhenEmpty` is set. In Default the pill is tinted with the primary color while tasks run or wait and neutral otherwise, with a spinner and the failed part in the danger color. In Modern it is a quiet card surface: a ring before running and queued counts, a dot before failures, numbers in full ink and words muted. `ref`, `id`, `data-*` and `aria-*` go to the root element.",
+          "Summarize background tasks in a status bar or header, for example `2 running · 1 failed`. Pass the same `tasks` as the panel: subtasks in `children` are counted unless `countSubtasks` is `false`; pass a precomputed `summary` instead when the counts come from a server. Each part is a number and a word – running, queued, failed – and only when nothing runs, waits or failed, the done count, or the cancelled count when that is all that is left. With `onOpen` the pill is a button, usually opening `BackgroundTasksDrawer`; set `opened` to the drawer state so the button reports `aria-expanded` and, in Modern, turns its chevron. Without `onOpen` it is a status badge. `needsYou` is the number of tasks waiting for the person – an approval, an answer – and adds `N needs you` right after the running count, in the warning color in Default and with an amber dot in Modern; the word stays in the short form. To open a short list under the pill instead of a drawer, put the pill in a Mantine `Popover.Target` with `opened` and render a `TaskList` in `Popover.Dropdown`. It renders nothing without tasks unless `showWhenEmpty` is set. In Default the pill is tinted with the primary color while tasks run or wait and neutral otherwise, with a spinner and the failed part in the danger color. In Modern it is a quiet card surface: a ring before running and queued counts, a dot before failures, numbers in full ink and words muted. `ref`, `id`, `data-*` and `aria-*` go to the root element.",
+      },
+      {
+        type: "example",
+        title: "In an app header, open with its tasks",
+        previewId: "TaskStatusPill/header",
+        code: `const [opened, setOpened] = useState(false);
+
+<Popover opened={opened} onChange={setOpened} position="bottom-end" width={360}>
+  <Popover.Target>
+    <TaskStatusPill
+      tasks={tasks}
+      needsYou={approvals.length}
+      opened={opened}
+      onOpen={() => setOpened((value) => !value)}
+    />
+  </Popover.Target>
+  <Popover.Dropdown p="xs">
+    <TaskList tasks={tasks} withSearch={false} withKindFilter={false} maxVisible={3} announceChanges={false} onStop={stop} />
+    <Button variant="subtle" color="gray" size="compact-sm" fullWidth mt="xs" onClick={openTasksPage}>
+      Open tasks
+    </Button>
+  </Popover.Dropdown>
+</Popover>`,
       },
       {
         type: "example",
@@ -33,6 +56,7 @@ export function TasksIndicator({ tasks }: { tasks: BackgroundTask[] }) {
         code: `<>
   <TaskStatusPill summary={counts} onOpen={openTasks} />
   <TaskStatusPill summary={{ total: 3, queued: 0, running: 3, completed: 0, failed: 0, cancelled: 0 }} onOpen={openTasks} opened />
+  <TaskStatusPill summary={{ total: 4, queued: 0, running: 3, completed: 0, failed: 0, cancelled: 0 }} needsYou={1} onOpen={openTasks} />
   <TaskStatusPill summary={{ total: 2, queued: 2, running: 0, completed: 0, failed: 0, cancelled: 0 }} onOpen={openTasks} />
   <TaskStatusPill summary={{ total: 1, queued: 0, running: 0, completed: 0, failed: 1, cancelled: 0 }} onOpen={openTasks} />
   <TaskStatusPill summary={{ total: 3, queued: 0, running: 0, completed: 3, failed: 0, cancelled: 0 }} />
@@ -69,6 +93,8 @@ export const guides: UnitGuides = {
     whenToUse: [
       'A compact summary of background tasks in a header or status bar, such as "2 running · 1 failed"',
       "A button that opens the tasks drawer – pass `onOpen`, and `opened` with the drawer state",
+      "A header pill that opens a short list of tasks under it – wrap it in `Popover.Target` and put `TaskList` in the dropdown",
+      "Telling the person that tasks wait for them – pass `needsYou`",
     ],
     whenNotToUse: [
       "The tasks themselves – use `TaskList` or `BackgroundTasksPanel`",
@@ -86,7 +112,7 @@ export const guides: UnitGuides = {
     accessibility: [
       'With `onOpen` it is a real button named "Background tasks: 2 running, 1 failed"; the prefix comes from `labels.pillName`, so the name says what the counts are about',
       'With `opened` set the button reports `aria-expanded` and `aria-haspopup="dialog"`; without it neither is set',
-      "The button announces only transitions through a polite live region: a new failure, and the moment nothing runs or waits any more. Ticking counts stay silent",
+      "The button announces only transitions through a polite live region: a new failure, more tasks that need the person, and the moment nothing runs or waits any more. Ticking counts stay silent",
       'Without `onOpen` it is a badge with `role="status"`, so every change of the counts is read',
       'Failures are written as words ("1 failed") in addition to the color or dot; the spinner, rings, dots and separators are `aria-hidden`',
       "Forced colors draw the edge of the pill and its rings in the system text color",
@@ -97,7 +123,7 @@ export const guides: UnitGuides = {
       "Hover changes only the fill, in 150ms",
     ],
     responsive: [
-      "In a row it shrinks with its neighbours; when its parts no longer fit the room it has, the words of running, queued and done parts hide and their numbers stay. The failed word always stays, and the accessible name keeps every word. The short form follows the width of the row, not of the viewport",
+      "In a row it shrinks with its neighbours; when its parts no longer fit the room it has, the words of running, queued and done parts hide and their numbers stay. The failed and needs-you words always stay, and the accessible name keeps every word. The short form follows the width of the row, not of the viewport",
       "On a coarse pointer the touch area of the button grows to 44px; in Default the visible pill keeps its height, in Modern it grows to 36px",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -106,7 +132,9 @@ export const guides: UnitGuides = {
       "Pair it with `BackgroundTasksDrawer`: `onOpen` opens the drawer and `opened` mirrors its state",
       "With no tasks it renders nothing; set `showWhenEmpty` to show `labels.pillEmpty` instead – with `onOpen` that stays a button that opens an empty drawer",
       "If you already have counts from the server, pass `summary` and skip `tasks`; only cancelled tasks show as `N cancelled`",
-      "Labels: `pillRunning`, `pillQueued`, `pillFailed`, `pillCompleted`, `pillEmpty` from `BackgroundTaskLabels`, plus `pillName` and `pillCancelled`",
+      "Labels: `pillRunning`, `pillQueued`, `pillFailed`, `pillCompleted`, `pillEmpty` from `BackgroundTaskLabels`, plus `pillName`, `pillCancelled` and `pillNeedsYou`",
+      "`needsYou` is a count you keep yourself (pending approvals or questions of the tasks); it is not derived from `tasks`, because a task status has no waiting state. Pass 0 or omit it when nothing waits",
+      "In a `Popover`, keep `opened` on the pill equal to the popover state so the chevron and `aria-expanded` follow it",
       "Set `announceChanges={false}` on a `BackgroundTasksPanel` that sits next to a pill with `onOpen`, so transitions are not read twice",
     ],
   },
@@ -117,6 +145,11 @@ export const changelog: UnitChangelog = {
     {
       name: "TaskStatusPill",
       description:
+        "New optional prop `needsYou` and label `pillNeedsYou`: tasks waiting for the person read `N needs you` after the running count, in the warning color in Default and with an amber dot in Modern, and a growing count is announced. The main example is the pill open in an app header with its tasks in a popover. Tokens `--ae-task-status-pill-needs-you-color` and `--ae-task-status-pill-needs-you-mark`",
+    },
+    {
+      name: "TaskStatusPill",
+      description:
         'Modern: a quiet card surface 28px high with a ring before running and queued counts, a dot before failures, numbers in full ink and muted words, the dot separator as its own faint mark, a number that rolls out and in on change, a flat status badge without `onOpen`, and a chevron with the new `opened` prop. Both looks: the button gets a hover fill, takes the primary color instead of a fixed blue, is named "Background tasks: …", announces new failures and the end of the work, switches to a short form – numbers without words except the failed one – when its row is too narrow, grows its touch area to 44px on a coarse pointer without changing its Default height, stops its spinner under reduced motion, draws its edge in forced colors and shows `N cancelled` when only cancelled tasks are left. New props: `opened`, `ref` and root attributes; new labels `pillName` and `pillCancelled`',
     },
   ],
@@ -124,8 +157,9 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "task-status-pill": "420px",
-  "TaskStatusPill/basic": "420px",
+  "task-status-pill": "560px",
+  "TaskStatusPill/header": "560px",
+  "TaskStatusPill/basic": "460px",
   "TaskStatusPill/status-bar": "160px",
   "TaskStatusPill/narrow": "180px",
 };

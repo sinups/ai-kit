@@ -11,6 +11,24 @@ describe('tasks/TaskList', () => {
     Element.prototype.scrollIntoView = jest.fn();
   });
 
+  it('keeps one listbox of lanes in the board layout, moving down from one lane into the next', async () => {
+    const { container } = render(<TaskList tasks={createTaskFixtures(NOW)} layout="board" />);
+    expect(container.querySelector('[data-layout="board"]')).not.toBeNull();
+    expect(screen.getAllByRole('listbox')).toHaveLength(1);
+    const groups = screen.getAllByRole('group');
+    expect(groups).toHaveLength(3);
+    const lastRunning = within(groups[0]).getAllByRole('option').at(-1)!;
+    const firstQueued = within(groups[1]).getAllByRole('option')[0];
+    act(() => lastRunning.focus());
+    await userEvent.keyboard('{ArrowDown}');
+    expect(firstQueued).toHaveFocus();
+  });
+
+  it('lays out as a list by default', () => {
+    const { container } = render(<TaskList tasks={createTaskFixtures(NOW)} />);
+    expect(container.querySelector('[data-layout="list"]')).not.toBeNull();
+  });
+
   it('groups tasks into Running, Queued and Finished', () => {
     render(<TaskList tasks={createTaskFixtures(NOW)} />);
 

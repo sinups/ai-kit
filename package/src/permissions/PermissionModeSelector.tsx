@@ -35,6 +35,8 @@ export interface PermissionModeSelectorProps {
   label?: React.ReactNode;
   /** `segmented` shows all modes at once, `select` a dropdown, `auto` picks by component width, `auto` by default */
   variant?: 'auto' | 'segmented' | 'select';
+  /** Component width in px from which `variant="auto"` shows the segmented control instead of the select, `440` by default */
+  breakpoint?: number;
   /** Disables the control */
   disabled?: boolean;
   /** Overrides of the default English labels */
@@ -45,8 +47,6 @@ export interface PermissionModeSelectorProps {
   style?: React.CSSProperties;
 }
 
-const SEGMENTED_MIN_WIDTH = 440;
-
 /** Permission mode picker with a description of the selected mode and a warning for modes that skip approvals */
 export const PermissionModeSelector = memo(function PermissionModeSelector({
   value,
@@ -54,6 +54,7 @@ export const PermissionModeSelector = memo(function PermissionModeSelector({
   modes = PERMISSION_MODE_ORDER,
   label = 'Permission mode',
   variant = 'auto',
+  breakpoint = 440,
   disabled = false,
   labels: labelsProp,
   className,
@@ -68,7 +69,7 @@ export const PermissionModeSelector = memo(function PermissionModeSelector({
   });
   const selected = metaOf(value);
   const data = modes.map((mode) => ({ value: mode, label: metaOf(mode).label }));
-  const segmented = variant === 'segmented' || (variant === 'auto' && width >= SEGMENTED_MIN_WIDTH);
+  const segmented = variant === 'segmented' || (variant === 'auto' && width >= breakpoint);
   const handleChange = (next: string | null) => {
     if (next) {
       onChange(next as PermissionMode);
@@ -87,6 +88,7 @@ export const PermissionModeSelector = memo(function PermissionModeSelector({
         <Input.Wrapper label={label} labelProps={{ id: labelId }}>
           <Box mt={4}>
             <SegmentedControl
+              variant="tray"
               fullWidth
               aria-labelledby={labelId}
               data={data}

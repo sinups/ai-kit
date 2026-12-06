@@ -1,7 +1,20 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { SegmentedControl } from "@mantine/core";
+import { Badge, Divider, Group, Paper, SegmentedControl, Stack, Text, ThemeIcon } from "@mantine/core";
+import {
+  IconAlertOctagon,
+  IconAlertTriangle,
+  IconBrandGithub,
+  IconFileText,
+  IconFlask,
+  IconLock,
+  IconPencil,
+  IconRocket,
+  IconSparkles,
+  IconTerminal2,
+  IconTrash,
+} from "@tabler/icons-react";
 import {
   HooksPanel,
   PermissionModeSelector,
@@ -73,6 +86,119 @@ function HooksStatesPreview() {
   );
 }
 
+type Capability = {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  risk?: "risky" | "destructive";
+  locked?: boolean;
+};
+
+const CAPABILITIES: Capability[] = [
+  { id: "read", label: "Read files and docs", icon: <IconFileText size={16} /> },
+  { id: "edit", label: "Edit files", icon: <IconPencil size={16} /> },
+  { id: "test", label: "Run the tests", icon: <IconFlask size={16} /> },
+  { id: "shell", label: "Run shell commands", icon: <IconTerminal2 size={16} />, risk: "risky" },
+  { id: "push", label: "Push to the remote", icon: <IconBrandGithub size={16} />, risk: "risky" },
+  { id: "delete", label: "Delete files", icon: <IconTrash size={16} />, risk: "destructive" },
+  { id: "deploy", label: "Deploy to production", icon: <IconRocket size={16} />, risk: "destructive", locked: true },
+];
+
+const RUNS_ON_ITS_OWN: Record<PermissionMode, string[]> = {
+  default: ["read"],
+  acceptEdits: ["read", "edit"],
+  plan: ["read"],
+  bypass: ["read", "edit", "test", "shell", "push", "delete"],
+};
+
+function CapabilityRow({ capability }: { capability: Capability }) {
+  return (
+    <Group gap="xs" wrap="nowrap" mih={28}>
+      <ThemeIcon variant="transparent" color="gray" size="sm" aria-hidden>
+        {capability.icon}
+      </ThemeIcon>
+      <Text size="sm" truncate>
+        {capability.label}
+      </Text>
+      {capability.risk && (
+        <Badge
+          size="sm"
+          variant="light"
+          color={capability.risk === "risky" ? "yellow" : "red"}
+          leftSection={
+            capability.risk === "risky" ? (
+              <IconAlertTriangle size={12} aria-hidden />
+            ) : (
+              <IconAlertOctagon size={12} aria-hidden />
+            )
+          }
+          className="shrink-0"
+        >
+          {capability.risk === "risky" ? "Risky" : "Destructive"}
+        </Badge>
+      )}
+      {capability.locked && (
+        <IconLock size={14} className="ml-auto shrink-0 text-muted-foreground" aria-label="Managed by policy" role="img" />
+      )}
+    </Group>
+  );
+}
+
+function CapabilityGroup({ title, items }: { title: string; items: Capability[] }) {
+  if (items.length === 0) return null;
+  return (
+    <Stack gap={4} component="section" aria-label={title}>
+      <Group gap={6}>
+        <Text size="xs" c="dimmed">
+          {title}
+        </Text>
+        <Badge size="xs" variant="default" aria-hidden>
+          {items.length}
+        </Badge>
+      </Group>
+      {items.map((capability) => (
+        <CapabilityRow key={capability.id} capability={capability} />
+      ))}
+    </Stack>
+  );
+}
+
+function AgentAutonomyPreview() {
+  const [mode, setMode] = useState<PermissionMode>("acceptEdits");
+  const runs = new Set(RUNS_ON_ITS_OWN[mode]);
+  return (
+    <div className="flex w-full justify-center">
+      <Paper variant="card" p="md" w={470} maw="100%">
+        <Stack gap="md">
+          <Group gap="sm" wrap="nowrap" align="flex-start">
+            <ThemeIcon variant="light" size="md" aria-hidden>
+              <IconSparkles size={16} />
+            </ThemeIcon>
+            <div className="min-w-0">
+              <Text size="sm" fw={500}>
+                Coding agent
+              </Text>
+              <Text size="xs" c="dimmed">
+                What it may do without asking you
+              </Text>
+            </div>
+          </Group>
+          <PermissionModeSelector value={mode} onChange={setMode} variant="segmented" />
+          <Divider />
+          <CapabilityGroup
+            title="Runs on its own"
+            items={CAPABILITIES.filter((capability) => runs.has(capability.id))}
+          />
+          <CapabilityGroup
+            title="Asks you first"
+            items={CAPABILITIES.filter((capability) => !runs.has(capability.id))}
+          />
+        </Stack>
+      </Paper>
+    </div>
+  );
+}
+
 function ModeSelectorPreview({ initial }: { initial: PermissionMode }) {
   const [mode, setMode] = useState<PermissionMode>(initial);
   return (
@@ -91,7 +217,7 @@ export function renderFamPermissionsPreview(previewId: string): ReactNode | unde
     case "HooksPanel/states":
       return <HooksStatesPreview />;
     case "PermissionModeSelector":
-      return <ModeSelectorPreview initial="default" />;
+      return <AgentAutonomyPreview />;
     case "PermissionModeSelector/bypass":
       return <ModeSelectorPreview initial="bypass" />;
     default:

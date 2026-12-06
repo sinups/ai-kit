@@ -31,6 +31,8 @@ export interface TaskStatusPillProps extends Omit<
   onOpen?: () => void;
   /** Whether the list the pill opens is shown; sets `aria-expanded` and turns the chevron of the Modern look. Leave unset when the pill opens nothing that stays attached to it */
   opened?: boolean;
+  /** Tasks waiting for the person, for example an approval or an answer; shown after the running count with an amber mark, `0` by default */
+  needsYou?: number;
   /** Renders `pillEmpty` instead of nothing when there are no tasks, `false` by default */
   showWhenEmpty?: boolean;
   /** Overrides of the default English labels */
@@ -127,16 +129,25 @@ function Parts({
   );
 }
 
-function useTransitionAnnouncement(summary: BackgroundTaskSummary, message: string): string {
-  const [previous, setPrevious] = useState(summary);
+function useTransitionAnnouncement(
+  summary: BackgroundTaskSummary,
+  needsYou: number,
+  message: string
+): string {
+  const [previous, setPrevious] = useState({ summary, needsYou });
   const [announcement, setAnnouncement] = useState('');
-  if (previous !== summary) {
+  if (previous.summary !== summary || previous.needsYou !== needsYou) {
+    const before = previous.summary;
     const active = summary.running + summary.queued;
-    const wasActive = previous.running + previous.queued;
-    if (summary.failed > previous.failed || (wasActive > 0 && active === 0)) {
+    const wasActive = before.running + before.queued;
+    if (
+      summary.failed > before.failed ||
+      needsYou > previous.needsYou ||
+      (wasActive > 0 && active === 0)
+    ) {
       setAnnouncement(message);
     }
-    setPrevious(summary);
+    setPrevious({ summary, needsYou });
   }
   return announcement;
 }
@@ -148,6 +159,7 @@ export const TaskStatusPill = memo(function TaskStatusPill({
   countSubtasks = true,
   onOpen,
   opened,
+  needsYou: needsYouProp = 0,
   showWhenEmpty = false,
   labels: labelsProp,
   className,
@@ -166,9 +178,10 @@ export const TaskStatusPill = memo(function TaskStatusPill({
       summaryProp ?? summarizeTasks(countSubtasks ? flattenTaskTree(tasks ?? []) : (tasks ?? [])),
     [summaryProp, tasks, countSubtasks]
   );
-  const parts = getTaskStatusPillParts(summary, labels);
+  const needsYou = Number.isFinite(needsYouProp) ? Math.max(0, Math.floor(needsYouProp)) : 0;
+  const parts = getTaskStatusPillParts(summary, labels, needsYou);
   const name = describeTaskStatusPill(parts, labels);
-  const announcement = useTransitionAnnouncement(summary, name);
+  const announcement = useTransitionAnnouncement(summary, needsYou, name);
   const { ref: partsRef, compact } = useCompact(
     parts.map((part) => `${part.kind}${part.count}${part.label}`).join(' ')
   );
@@ -178,7 +191,7 @@ export const TaskStatusPill = memo(function TaskStatusPill({
   }
 
   const color: MantineColor =
-    summary.running > 0 || summary.queued > 0 ? theme.primaryColor : 'gray';
+    summary.running > 0 || summary.queued > 0 || needsYou > 0 ? theme.primaryColor : 'gray';
   const busy = summary.running > 0;
   const loader = busy ? (
     <Loader className={classes.loader} size={10} color={color} aria-hidden />
@@ -218,6 +231,7 @@ export const TaskStatusPill = memo(function TaskStatusPill({
           data-compact={compact || undefined}
           data-chevron={withChevron || undefined}
           data-opened={opened || undefined}
+          data-needs-you={needsYou > 0 || undefined}
         >
           {content}
           {withChevron && <IconChevronDown className={classes.chevron} aria-hidden />}

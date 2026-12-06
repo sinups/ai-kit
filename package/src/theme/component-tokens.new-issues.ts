@@ -17,6 +17,18 @@ export const NEW_ISSUES_COMPONENT_TOKENS = {
     kind: 'number',
     description: 'How many cards peek out behind the front one in the stack, up to 3',
   },
+  'issue-stack-diff-added-color': {
+    component: 'IssueStack',
+    kind: 'color',
+    description:
+      'Color of the added lines count in the foot of an issue card; the diff added color by default, the muted text color in Modern',
+  },
+  'issue-stack-diff-removed-color': {
+    component: 'IssueStack',
+    kind: 'color',
+    description:
+      'Color of the removed lines count in the foot of an issue card; the diff removed color by default, the muted text color in Modern',
+  },
   'issue-stack-foot-gap': {
     component: 'IssueStack',
     kind: 'length',

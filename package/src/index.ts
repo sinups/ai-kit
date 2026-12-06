@@ -227,7 +227,7 @@ export type {
   SearchResult,
 } from './tools/SearchTool';
 export { TodoTool } from './tools/TodoTool';
-export type { TodoToolProps, TodoItem, TodoChange, DetectedChanges } from './tools/TodoTool';
+export type { TodoToolProps, TodoItem, TodoChange, DetectedChanges, TodoSubstep, TodoAgent } from './tools/TodoTool';
 export { PlanTool, DEFAULT_PLAN_TOOL_LABELS } from './tools/PlanTool';
 export type { PlanToolProps, PlanToolLabels, Plan } from './tools/PlanTool';
 export { ToolGroup, DEFAULT_TOOL_GROUP_LABELS } from './tools/ToolGroup';
@@ -1923,7 +1923,7 @@ export { DEFAULT_SHELL_OUTPUT_LABELS, ShellOutput } from './tools/ShellOutput';
 export type { ShellOutputLabels, ShellOutputProps } from './tools/ShellOutput';
 export { getBashRunInfo } from './tools/bash-output';
 export type { BashRunInfo } from './tools/bash-output';
-export { DEFAULT_TODO_TOOL_LABELS } from './tools/todo-utils';
+export { DEFAULT_TODO_TOOL_LABELS, isAwaitingApproval, getTodoItemStatusLabel } from './tools/todo-utils';
 export type { HiddenTodos, TodoToolLabels } from './tools/todo-utils';
 export { hasAnsi, parseAnsiLines, stripAnsi } from './utils/ansi';
 export type { AnsiColor, AnsiSegment, AnsiStyle } from './utils/ansi';

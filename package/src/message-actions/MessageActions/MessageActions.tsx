@@ -109,6 +109,10 @@ export interface MessageActionsProps {
   feedback?: MessageFeedbackValue | null;
   /** Reasons offered after a thumbs down */
   feedbackReasons?: FeedbackReason[];
+  /** Starts with the thumbs down picked and the feedback row open, for a demo or a restored draft; nothing is reported until Send or close, `false` by default */
+  defaultFeedbackOpen?: boolean;
+  /** Reason picked in the feedback row when it first opens, a `value` of `feedbackReasons` */
+  defaultFeedbackReason?: string;
   /** Number of versions of an assistant message, rounded down; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` */
   versions?: number;
   /** Controlled version, 0-based and capped at the newest; uncontrolled, the switcher jumps to each new version */
@@ -193,6 +197,8 @@ export const MessageActions = memo(function MessageActions({
   onFeedback,
   feedback,
   feedbackReasons,
+  defaultFeedbackOpen = false,
+  defaultFeedbackReason,
   versions: versionsProp = 1,
   version: versionProp,
   onVersionChange,
@@ -207,17 +213,20 @@ export const MessageActions = memo(function MessageActions({
   const labels = { ...DEFAULT_MESSAGE_ACTIONS_LABELS, ...labelsProp };
   const versions = Number.isFinite(versionsProp) ? Math.max(1, Math.floor(versionsProp)) : 1;
   const { isPending: actionPending, run, error: actionError } = usePendingActions(labels.error);
-  const [votes, setVotes] = useState<Record<number, MessageFeedbackValue | null>>({});
+  const [version, setVersion] = useVersion(versions, versionProp);
+  const startsOpen = defaultFeedbackOpen && messageRole === 'assistant' && Boolean(onFeedback);
+  const [votes, setVotes] = useState<Record<number, MessageFeedbackValue | null>>(() =>
+    startsOpen ? { [version]: 'down' } : {}
+  );
   const [popped, setPopped] = useState<MessageFeedbackValue | null>(null);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [reason, setReason] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(startsOpen);
+  const [reason, setReason] = useState<string | null>(defaultFeedbackReason ?? null);
   const [comment, setComment] = useState('');
   const [sending, setSending] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [thanked, setThanked] = useState(false);
   const [announcement, setAnnouncement] = useState({ text: '', id: 0 });
   const [spins, setSpins] = useState(0);
-  const [version, setVersion] = useVersion(versions, versionProp);
   const internalFeedback = votes[version] ?? null;
   const rowVersionRef = useRef(version);
   const setVote = (value: MessageFeedbackValue | null, at = rowVersionRef.current) =>
@@ -231,7 +240,7 @@ export const MessageActions = memo(function MessageActions({
   const foldRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const tabStopRef = useRef(0);
-  const revealRef = useRef(true);
+  const revealRef = useRef(!startsOpen);
   const closeRef = useRef<() => void>(() => {});
   const formLabels = { ...DEFAULT_FEEDBACK_FORM_LABELS, ...labels.feedbackForm };
   const reasons = feedbackReasons ?? DEFAULT_FEEDBACK_REASONS;

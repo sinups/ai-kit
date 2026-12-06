@@ -20,6 +20,19 @@ const FILES: ContextBreakdownGroup[] = [
 ];
 
 describe('ContextUsage/ContextBreakdown', () => {
+  it('writes every token count with formatTokens', () => {
+    render(
+      <ContextBreakdown
+        groups={FILES}
+        total={200_000}
+        formatTokens={(tokens) => `${(tokens / 1000).toFixed(1)}K`}
+      />
+    );
+    expect(screen.getByText('148.0K / 200.0K tokens · 74%')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Files/ })).toHaveTextContent('36.0K');
+    expect(screen.getByText('108.0K')).toBeInTheDocument();
+  });
+
   it('summarizes groups and expands a group into items', async () => {
     const user = userEvent.setup({ delay: null });
     render(<ContextBreakdown groups={CONTEXT_GROUPS} total={200_000} />);

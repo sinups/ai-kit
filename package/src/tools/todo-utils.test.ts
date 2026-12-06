@@ -4,7 +4,9 @@ import {
   describeHiddenTodos,
   detectTodoChanges,
   getTodoBlockers,
+  getTodoItemStatusLabel,
   getTodoStatusLabel,
+  isAwaitingApproval,
   limitTodos,
 } from './todo-utils';
 
@@ -61,5 +63,17 @@ describe('tools/todo-utils', () => {
     expect(getTodoStatusLabel('in_progress', DEFAULT_TODO_TOOL_LABELS)).toBe('In progress');
     expect(getTodoStatusLabel('pending', DEFAULT_TODO_TOOL_LABELS)).toBe('Not started');
     expect(DEFAULT_TODO_TOOL_LABELS.progress(2, 5)).toBe('2 of 5 done');
+  });
+
+  it('reads a todo waiting for approval as such until it is completed', () => {
+    const waiting: TodoItem = { content: 'Ship', status: 'pending', needsApproval: true };
+    expect(isAwaitingApproval(waiting)).toBe(true);
+    expect(isAwaitingApproval({ ...waiting, status: 'in_progress' })).toBe(true);
+    expect(isAwaitingApproval({ ...waiting, status: 'completed' })).toBe(false);
+    expect(isAwaitingApproval({ content: 'Ship', status: 'pending' })).toBe(false);
+    expect(getTodoItemStatusLabel(waiting, DEFAULT_TODO_TOOL_LABELS)).toBe('Waiting for approval');
+    expect(
+      getTodoItemStatusLabel({ ...waiting, status: 'completed' }, DEFAULT_TODO_TOOL_LABELS)
+    ).toBe('Done');
   });
 });

@@ -157,6 +157,14 @@ export const CONTEXT_COMPONENT_TOKENS = {
     'length',
     'Padding of the compact context breakdown inside the details of the context ring'
   ),
+  'context-breakdown-tray-bleed': breakdown(
+    'length',
+    'How far the footer rule reaches past the content on each side; set it to the padding of the card so the rule runs edge to edge'
+  ),
+  'context-breakdown-compact-tray-bleed': breakdown(
+    'length',
+    'How far the footer rule of the compact breakdown reaches past the content, to the edges of the details of the context ring'
+  ),
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const CONTEXT_TOKEN_FILES: AeComponentTokenFiles = {

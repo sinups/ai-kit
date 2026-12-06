@@ -127,6 +127,8 @@ export const guides: UnitGuides = {
       "Pass your provider's levels as `levels`, ordered from least to most effort, each with `value`, `label` and optional `description`",
       "A `value` that is not one of the `levels` selects no segment, and the inline button shows the raw value – map unknown provider values to a level first",
       "Lower `breakpoint` to keep segments in a narrow widget when your labels are short; long labels fall back to a select on their own",
+      "It has no card of its own: on a settings page put several pickers in one `Paper variant=\"card\"` about 440 px wide, separated by `Divider`, as the main preview does; in a card that narrow lower `breakpoint` (300 fits the default levels) so the levels stay segments",
+      "One `EffortSelector` per setting: give each its own `levels` and `labels.label`, for example a second picker for code review depth",
       "A look changes the width of the segments, the width of the inline menu and the description line through `--ae-effort-selector-*` tokens; the segments themselves are styled by the theme's `--ae-segmented-*` tokens",
     ],
   },
@@ -144,7 +146,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "effort-selector": "360px",
+  "effort-selector": "420px",
   "EffortSelector/inline": "160px",
   "EffortSelector/long": "380px",
   "EffortSelector/custom": "220px",

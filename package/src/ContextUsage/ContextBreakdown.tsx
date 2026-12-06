@@ -16,7 +16,7 @@ import { VisuallyHiddenStatus } from '../primitives/VisuallyHiddenStatus/Visuall
 import { Spinner } from '../Spinner/Spinner';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
-import { formatTokens } from '../utils/format-tokens';
+import { formatTokens as formatTokenCount } from '../utils/format-tokens';
 import {
   getBreakdownTotal,
   getGroupCells,
@@ -96,6 +96,8 @@ export interface ContextBreakdownProps {
   onRemoveItem?: (groupId: string, itemId: string) => void;
   /** Button in the footer, for example `New chat` */
   action?: ContextBreakdownAction;
+  /** Writes a token count, `176k` and `1.2M` by default */
+  formatTokens?: (tokens: number) => string;
   /** Overrides of the default English labels */
   labels?: Partial<ContextBreakdownLabels>;
   /** Class name added to the root element */
@@ -139,6 +141,7 @@ export const ContextBreakdown = memo(function ContextBreakdown({
   dangerAt = 0.95,
   onRemoveItem,
   action,
+  formatTokens = formatTokenCount,
   labels: labelsProp,
   className,
   style,
