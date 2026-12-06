@@ -56,14 +56,14 @@ const items: ReviewQueueItem[] = [
   },
 ];
 
-export function Reviews({ queue }: { queue: Queue }) {
+export function Reviews({ reviewedToday }: { reviewedToday: number }) {
   return (
     <ReviewQueue
-      items={queue.items}
-      reviewed={queue.reviewedToday}
-      onDecide={(item, result) => queue.decide(item.id, result)}
-      onUndo={(item) => queue.reopen(item.id)}
-      onSkip={(item) => queue.skip(item.id)}
+      items={items}
+      reviewed={reviewedToday}
+      onDecide={(item, result) => api.decide(item.id, result)}
+      onUndo={(item) => api.reopen(item.id)}
+      onSkip={(item) => api.skip(item.id)}
     />
   );
 }

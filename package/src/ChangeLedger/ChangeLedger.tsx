@@ -218,8 +218,13 @@ export const ChangeLedger = memo(function ChangeLedger({
     }
   };
 
-  const formatAt = (at: SessionDate) =>
-    formatTime ? formatTime(toDate(at), nowDate) : formatChangeTime(at, nowDate, locale);
+  const formatAt = (at: SessionDate) => {
+    const date = toDate(at);
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    return formatTime ? formatTime(date, nowDate) : formatChangeTime(at, nowDate, locale);
+  };
 
   const renderRow = (entry: ChangeLedgerEntry) => {
     const isUndone = undoneSet.has(entry.id);

@@ -220,6 +220,11 @@ export const changelog: UnitChangelog = {
       description:
         'New ledger of the side effects of an agent: a row per change with the logo of the system, verb and object, before (struck) → after or a detail line, the age and the system, and Undo on hover. Pointing at Undo marks the changes that are undone with it and the ones that cannot be undone; Undo strikes the chain through one row after another and turns into Redo. Controlled or uncontrolled undone ids, `pointAt` for walkthroughs, loading, empty and error states, labels for every text and 14 component tokens; Modern follows the affectUI agent ledger: 56px rows, 28px logo tiles, hairlines between rows and a 108px end slot',
     },
+    {
+      name: 'ChangeLedger',
+      description:
+        '`formatTime` is no longer called with a date that does not parse; the row shows no time instead',
+    },
   ],
   components: ['ChangeLedger'],
 };

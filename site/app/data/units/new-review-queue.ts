@@ -40,14 +40,14 @@ const items: ReviewQueueItem[] = [
   },
 ];
 
-export function Reviews({ queue }: { queue: Queue }) {
+export function Reviews({ reviewedToday }: { reviewedToday: number }) {
   return (
     <ReviewQueue
-      items={queue.items}
-      reviewed={queue.reviewedToday}
-      onDecide={(item, result) => queue.decide(item.id, result)}
-      onUndo={(item) => queue.reopen(item.id)}
-      onSkip={(item) => queue.skip(item.id)}
+      items={items}
+      reviewed={reviewedToday}
+      onDecide={(item, result) => api.decide(item.id, result)}
+      onUndo={(item) => api.reopen(item.id)}
+      onSkip={(item) => api.skip(item.id)}
     />
   );
 }`,
@@ -209,6 +209,11 @@ export const changelog: UnitChangelog = {
       name: "ReviewQueue",
       description:
         "New: a review workspace – the queue of what agents want to do sorted by risk beside the item to decide now, with flagged spans, Approve, Edit, Reject and Skip on single keys, and Undo of the last decision",
+    },
+    {
+      name: 'ReviewQueue',
+      description:
+        "Waiting times come from one age formatter shared with FindingsFeed and CommitTrail; `formatReviewAge` returns the same text as before. The usage code passes its own `items` instead of an undeclared queue type",
     },
   ],
   components: ["ReviewQueue"],

@@ -543,11 +543,15 @@
   flex-direction: column;
   width: calc(var(--commit-trail-branch) + rem(2px));
   overflow: hidden;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 420ms var(--ae-ease);
+  transition:
+    opacity 420ms var(--ae-ease),
+    visibility 420ms var(--ae-ease);
 
   .item[data-expanded] > & {
+    visibility: visible;
     opacity: 1;
   }
 

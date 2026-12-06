@@ -2152,6 +2152,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `run-recap-title-line-height` | length | RunRecap | no |  | Line height of the recap heading, While you were away |
 | `run-recap-tile-resolved-bg` | color | RunRecap | no |  | Background of the mark tile of a card the user has approved or retried, behind the green check |
 | `run-recap-tile-resolved-shadow` | shadow | RunRecap | no |  | Shadow of the mark tile of a card the user has approved or retried |
+| `checkpoint-trail-mark-color` | color | CheckpointTrail | no |  | Color of the branch icon before the title of a checkpoint trail |
 | `checkpoint-trail-title-font-size` | length | CheckpointTrail | no |  | Text size of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-line-height` | length | CheckpointTrail | no |  | Line height of the title and the task in the header of a checkpoint trail |
 | `checkpoint-trail-title-color` | color | CheckpointTrail | no |  | Text color of the title of a checkpoint trail |

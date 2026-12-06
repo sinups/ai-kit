@@ -203,6 +203,11 @@ export const changelog: UnitChangelog = {
       description:
         'A branch without commits shows the kit empty state, like CheckpointTrail, ChangeLedger, FindingsFeed, TraceWaterfall and ToolCallLog: a commit icon, the title `No commits yet` and the new `labels.emptyDescription` (`Commits the agent makes on this branch show up here.`) instead of one muted line. Every field of `CommitTrailLabels` now has a description',
     },
+    {
+      name: 'CommitTrail',
+      description:
+        "Ages come from one age formatter shared with FindingsFeed and ReviewQueue (same output as before: `now`, `4m`, `2h`, `3d`, `1w`, `5mo`, `2y`). The branch line of a folded merge is hidden instead of only transparent, so its curve no longer sticks 4px out of the row",
+    },
   ],
   components: ['CommitTrail'],
 };

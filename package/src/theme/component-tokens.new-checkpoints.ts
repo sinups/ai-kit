@@ -1,6 +1,11 @@
 import type { AeComponentTokenFiles, AeComponentTokenMeta } from './component-tokens';
 
 export const NEW_CHECKPOINTS_COMPONENT_TOKENS = {
+  'checkpoint-trail-mark-color': {
+    component: 'CheckpointTrail',
+    kind: 'color',
+    description: 'Color of the branch icon before the title of a checkpoint trail',
+  },
   'checkpoint-trail-title-font-size': {
     component: 'CheckpointTrail',
     kind: 'length',

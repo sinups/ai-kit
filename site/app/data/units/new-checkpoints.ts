@@ -211,6 +211,11 @@ export const changelog: UnitChangelog = {
       description:
         "New always-visible trail of the checkpoints of an agent run: a dot rail, the source icon, the title, the changed files and the time; Rewind on hover, focus or tap (Enter from the keyboard); a rewind opens a new attempt on its own lane while the attempt it left fades back but stays. Head, running, failed and stopped checkpoints, a polite summary with checkpoints, attempts and total cost, scrolling past `maxRows`, loading, empty and error states, `checkpointsFromRewindPoints` for conversations with `RewindDialog` as the confirmation step, labels for every text and 11 component tokens; Modern follows the affectUI agent checkpoints: 30px rows, 18px tiles, a 1.5px rail with lanes 14px apart",
     },
+    {
+      name: 'CheckpointTrail',
+      description:
+        'New token `--ae-checkpoint-trail-mark-color` for the branch icon of the header; Modern sets it to the accent, like the marks of TraceWaterfall, FindingsFeed and ChangeLedger. Default keeps its colour',
+    },
   ],
   components: ["CheckpointTrail"],
 };

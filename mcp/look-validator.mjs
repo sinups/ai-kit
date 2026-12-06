@@ -9598,6 +9598,11 @@ var NEW_RECAP_COMPONENT_TOKENS = {
 
 // package/src/theme/component-tokens.new-checkpoints.ts
 var NEW_CHECKPOINTS_COMPONENT_TOKENS = {
+  "checkpoint-trail-mark-color": {
+    component: "CheckpointTrail",
+    kind: "color",
+    description: "Color of the branch icon before the title of a checkpoint trail"
+  },
   "checkpoint-trail-title-font-size": {
     component: "CheckpointTrail",
     kind: "length",

@@ -1,6 +1,7 @@
 import type { MantineColor } from '@mantine/core';
 import { toDate } from '../sessions/format-relative-time';
 import type { SessionDate } from '../sessions/types';
+import { formatAge } from '../utils/format-age';
 
 export const COMMIT_KINDS = [
   'feat',
@@ -229,13 +230,6 @@ export function isMerge(commit: TrailCommit): boolean {
   return (commit.commits?.length ?? 0) > 0;
 }
 
-const MINUTE = 60;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-const WEEK = 7 * DAY;
-const MONTH = 30 * DAY;
-const YEAR = 365 * DAY;
-
 export function validDate(value: SessionDate | undefined): Date | undefined {
   if (value === undefined || value === null || value === '') {
     return undefined;
@@ -256,23 +250,7 @@ export function formatCommitAge(
   if (!date) {
     return '';
   }
-  const seconds = Math.max(0, (now.getTime() - date.getTime()) / 1000);
-  if (seconds < MINUTE) {
-    return labels.now;
-  }
-  const units: [string, number, number][] = [
-    ['m', MINUTE, HOUR],
-    ['h', HOUR, DAY],
-    ['d', DAY, WEEK],
-    ['w', WEEK, MONTH],
-    ['mo', MONTH, YEAR],
-  ];
-  for (const [unit, size, limit] of units) {
-    if (seconds < limit) {
-      return `${Math.floor(seconds / size)}${unit}`;
-    }
-  }
-  return `${Math.floor(seconds / YEAR)}y`;
+  return formatAge((now.getTime() - date.getTime()) / 1000, { now: labels.now });
 }
 
 export function formatCommitDate(at: SessionDate | undefined, locale: string): string {

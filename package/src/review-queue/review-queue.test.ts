@@ -27,6 +27,18 @@ describe('review-queue', () => {
     expect(formatReviewAge(25 * 60 * MINUTE)).toBe('1d');
   });
 
+  it('keeps every wait boundary', () => {
+    const table: [number, string][] = [
+      [-5 * MINUTE, 'now'],
+      [Number.POSITIVE_INFINITY, 'now'],
+      [60 * MINUTE - 1, '59m'],
+      [24 * 60 * MINUTE - 1, '23h'],
+      [24 * 60 * MINUTE, '1d'],
+      [400 * 24 * 60 * MINUTE, '400d'],
+    ];
+    expect(table.map(([ms]) => formatReviewAge(ms))).toEqual(table.map(([, text]) => text));
+  });
+
   it('sorts by risk, then the oldest first, and keeps the given order', () => {
     const items = [
       item('low-new', { risk: 'low', createdAt: 3 }),
