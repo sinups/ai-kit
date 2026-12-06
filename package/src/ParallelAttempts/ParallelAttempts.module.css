@@ -511,7 +511,7 @@
     var(--ae-space-md);
   --ae-parallel-attempts-column-gap: rem(14px);
   --ae-parallel-attempts-icon-size: rem(28px);
-  --ae-parallel-attempts-icon-radius: calc(var(--ae-tile-radius) + rem(1px));
+  --ae-parallel-attempts-icon-radius: var(--ae-tile-radius);
   --ae-parallel-attempts-line-height: rem(18px);
   --ae-parallel-attempts-end-width: rem(96px);
   --ae-parallel-attempts-step-color: var(--ae-accent-text);

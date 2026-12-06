@@ -191,6 +191,11 @@ export const changelog: UnitChangelog = {
     {
       name: "RerankList",
       description:
+        "Modern: the model tile uses the shared tile radius (`--ae-tile-radius`) instead of the field radius, like the tiles of ParallelAttempts and IssueStack. Default unchanged",
+    },
+    {
+      name: "RerankList",
+      description:
         "New list for one retrieval step of a RAG pipeline: the chunks a vector search found with their similarity, the reranker's relevance as it scores them (with a sheen on the chunk it reads), then every chunk gliding to its new rank with how far it moved, the top K on cards above an `Into the prompt` line and the rest faded. Reranker and question in the head, a tag with the phase, controlled or uncontrolled selection (`selectedId` + `onSelectedIdChange`, or `onSelect` with the chunk), `formatScore`, `maxRows` with scrolling, loading, empty and error states, `labels`, 44 component tokens; Modern follows the affectUI rerank list: 44px rows in a 3% well, kept rows on white cards, 56px bars that turn blue, a drawn cut line",
     },
   ],

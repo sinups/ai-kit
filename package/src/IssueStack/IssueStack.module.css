@@ -535,7 +535,7 @@
 :global(.ae-look-modern) {
   --ae-issue-stack-max-width: rem(360px);
   --ae-issue-stack-gap: rem(14px);
-  --ae-issue-stack-card-radius: var(--ae-dialog-radius);
+  --ae-issue-stack-card-radius: var(--ae-tool-radius);
   --ae-issue-stack-card-padding: rem(14px) rem(16px);
   --ae-issue-stack-head-gap: rem(10px);
   --ae-issue-stack-foot-gap: rem(18px);

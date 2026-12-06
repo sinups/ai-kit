@@ -9,7 +9,7 @@
   border: rem(1px) solid var(--ae-card-border);
   border-radius: var(--ae-research-progress-radius, var(--ae-tool-radius));
   box-shadow: var(--ae-card-shadow);
-  background-color: var(--ae-research-progress-bg, var(--ae-bg));
+  background-color: var(--ae-research-progress-bg, var(--ae-tool-bg));
   color: var(--ae-fg);
   font-size: var(--ae-font-size-sm);
   line-height: var(--ae-line-height-sm);
@@ -115,7 +115,7 @@
 }
 
 .port {
-  fill: var(--ae-research-progress-bg, var(--ae-bg));
+  fill: var(--ae-research-progress-bg, var(--ae-tool-bg));
   stroke: var(--ae-research-progress-wire-color, var(--ae-accent));
   stroke-width: 1.25;
   transition:
@@ -530,7 +530,7 @@
 .cite {
   display: inline-flex;
   border-radius: var(--ae-tile-radius);
-  box-shadow: 0 0 0 rem(1.5px) var(--ae-research-progress-bg, var(--ae-bg));
+  box-shadow: 0 0 0 rem(1.5px) var(--ae-research-progress-bg, var(--ae-tool-bg));
 
   & + & {
     margin-inline-start: var(--ae-research-progress-cite-overlap, rem(2px));
@@ -788,10 +788,10 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-research-progress-radius: var(--ae-dialog-radius);
+  --ae-research-progress-radius: var(--ae-tool-radius);
   --ae-research-progress-bg: var(--ae-tool-bg);
   --ae-research-progress-head-height: rem(42px);
-  --ae-research-progress-head-padding: rem(14px) rem(14px) 0 rem(18px);
+  --ae-research-progress-head-padding: rem(14px) rem(14px) 0 rem(16px);
   --ae-research-progress-inline: rem(14px);
   --ae-research-progress-model-bg: var(--ae-chip-bg);
   --ae-research-progress-model-radius: var(--ae-control-radius);
@@ -800,7 +800,7 @@
   --ae-research-progress-source-height: rem(36px);
   --ae-research-progress-source-gap: rem(10px);
   --ae-research-progress-source-padding: 0 var(--ae-space-sm) 0 rem(6px);
-  --ae-research-progress-source-radius: var(--ae-field-radius);
+  --ae-research-progress-source-radius: var(--ae-row-radius);
   --ae-research-progress-source-line-height: rem(16px);
   --ae-research-progress-source-active-bg: light-dark(
     alpha(var(--ae-accent), 0.06),
@@ -825,7 +825,7 @@
   --ae-research-progress-section-text-gap: rem(10px);
   --ae-research-progress-section-padding: rem(10px) rem(10px) rem(10px) rem(12px);
   --ae-research-progress-section-border: rem(1px) solid transparent;
-  --ae-research-progress-section-radius: var(--ae-tool-radius);
+  --ae-research-progress-section-radius: var(--ae-field-radius);
   --ae-research-progress-section-bg: var(--ae-tool-bg);
   --ae-research-progress-section-shadow: var(--ae-card-shadow);
   --ae-research-progress-section-queued-bg: transparent;
@@ -839,7 +839,7 @@
   --ae-research-progress-wire-display: block;
   --ae-research-progress-wire-color: var(--ae-accent);
   --ae-research-progress-foot-height: rem(52px);
-  --ae-research-progress-foot-padding: rem(8px) rem(14px) rem(8px) rem(18px);
+  --ae-research-progress-foot-padding: rem(8px) rem(14px) rem(8px) rem(16px);
   --ae-research-progress-stat-gap: rem(18px);
   --ae-research-progress-ring-color: var(--ae-accent);
   --ae-research-progress-ring-track: var(--ae-divider);

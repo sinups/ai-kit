@@ -186,6 +186,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ParallelAttempts",
       description:
+        "Modern: the model tile uses the shared tile radius (`--ae-tile-radius`) like the tiles of RerankList and IssueStack. Default unchanged",
+    },
+    {
+      name: "ParallelAttempts",
+      description:
         "New best-of-N race: a card per attempt with the model tile, name and approach, a live step line, a bar that turns green or red, the percentage or the score, and the time and cost; the header sums up finished attempts and the total cost. Once all are settled the best done attempt is tagged Best and put in use, the others step back; Use this one picks another on hover, focus or touch. Controlled or uncontrolled pick, `autoPick`, `readOnly`, `formatCost`, loading, empty and error states, labels for every text and 24 component tokens; Modern follows the affectUI parallel attempts: 62px cards with 28px tiles, tinted bars with a hairline ring and a 96px score column",
     },
   ],

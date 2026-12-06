@@ -345,6 +345,11 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentCommentThread",
       description:
+        "Modern: the header is 44px high like the headers of RecommendationCard and DecisionInbox (was 48px). Default unchanged",
+    },
+    {
+      name: "AgentCommentThread",
+      description:
         "New comment thread: one comment with replies where an assistant reports what it did – a status line with a `StatusMark` that folds open to its details, a Thinking line while it answers, /commands as `CommandChip` and @mentions in the text, Markdown answers, a reply field that sends on Enter and keeps the text when the send fails, controlled draft and open reports, announcements of new replies, loading, error and empty states, labels for every word and 24 component tokens. Modern follows the affectUI comment thread: 420px card, 49px header with a 13/500 title and the count, 20px avatars, text under the name at 28px, 28px status line with a 3% hover and a borderless reply field",
     },
     {

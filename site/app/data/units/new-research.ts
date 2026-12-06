@@ -186,6 +186,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ResearchProgress",
       description:
+        "Modern: the card takes the panel radius of the other agent cards (`--ae-tool-radius`, 10px instead of 14px), report sections the well radius (`--ae-field-radius`), source rows the row radius (`--ae-row-radius`), and the header and footer start at the 16px inset the other cards use. Default fix: the card was the only agent card painted on the page background (`--ae-bg`); it now uses the card surface `--ae-tool-bg` like RecommendationCard, DecisionInbox and the rest, which also recolours the ring around cite tiles and the wire ports to match",
+    },
+    {
+      name: "ResearchProgress",
+      description:
         "New component: a deep research run as one card – agent and model, elapsed time and Stop; the sources the agent finds with their state and a card with the quoted passage and the sections that cite it; the report section by section with state, word count, summary and citation logos; footer counters for sources, citations and words and a ring of written sections that turns into Open report when the run is done. Planning, stopped, failed, empty and narrow states, arrow-key navigation through sources, a polite live region, and a Modern look that follows the affectUI deep research card, with a wire from the source being read to the section being written",
     },
   ],

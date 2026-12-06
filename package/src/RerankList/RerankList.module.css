@@ -443,7 +443,7 @@
   --ae-rerank-list-head-gap: rem(10px);
   --ae-rerank-list-head-padding: rem(6px) rem(6px) rem(2px);
   --ae-rerank-list-model-size: rem(28px);
-  --ae-rerank-list-model-radius: var(--ae-field-radius);
+  --ae-rerank-list-model-radius: var(--ae-tile-radius);
   --ae-rerank-list-model-color: var(--ae-accent);
   --ae-rerank-list-name-line-height: var(--ae-line-height-xs);
   --ae-rerank-list-query-height: rem(36px);

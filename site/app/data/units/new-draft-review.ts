@@ -236,6 +236,11 @@ export const changelog: UnitChangelog = {
     {
       name: "DraftReviewCard",
       description:
+        "Modern: the title and the value in the header use the card title size of the other agent cards (13/20, was 15/24). Default unchanged",
+    },
+    {
+      name: "DraftReviewCard",
+      description:
         "New draft review card: an agent-written message for a person to approve – a header with the record, a tag and a value; the recipient with a menu of contacts; tones whose text follows the recipient; inline edit at the same spot; an attachment to remove and add back; Send and Discard that fold the draft into a one-line receipt with Undo. Async send with Sending and an error that keeps the draft, ⌘ Enter from anywhere, focus that follows Undo, announcements, loading, error and empty states, labels for every word and 28 component tokens. Modern follows the affectUI email draft: 480px card, 15/24 header, 28px recipient button with a hairline ring, 13/20 text with an ink underlined link, a recipient list with the accent check on the right, pill tones from the theme, 52px footer with ink Send, a 24px receipt tile and a 360ms height glide",
     },
   ],

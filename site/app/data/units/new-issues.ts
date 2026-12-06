@@ -210,6 +210,11 @@ export const changelog: UnitChangelog = {
     {
       name: "IssueStack",
       description:
+        "Modern: the issue cards take the panel radius of the other agent cards (`--ae-tool-radius`, 10px) instead of the dialog radius (14px), so the stack reads as part of one feed. Default unchanged",
+    },
+    {
+      name: "IssueStack",
+      description:
         "New issue stack: issues an agent found or works on, one card at a time – the kind of work on a tinted tile, the pull request or branch, time, title, two lines of text, priority bars, users touched or the size of the change, and the agent on it with `AgentAvatar` and `X is on it` while it works. `variant=\"stack\"` with the cards behind peeking out and Previous / Next, or `variant=\"cycle\"` with the next and the previous issue as clickable strips that grow into the card. Goes on by itself (`autoPlay`, `interval`) and pauses on hover, focus, a hidden tab and reduced motion; arrows, Home, End and a swipe; controlled or uncontrolled `currentId`; loading, empty and error states; `labels`; 26 component tokens. Modern follows the affectUI agent issue stack: 360px card, r14, 14/16 padding, three cards behind at 10px, 44px strips, line counts of the change in the muted text color (tokens --ae-issue-stack-diff-added-color and --ae-issue-stack-diff-removed-color; Default keeps green and red). Optional `owner.mark` draws the agent's own glyph instead of its avatar",
     },
   ],

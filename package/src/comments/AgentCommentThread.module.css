@@ -278,8 +278,8 @@
 
 :global(.ae-look-modern) {
   --ae-comment-thread-height: rem(381px);
-  --ae-comment-thread-head-height: rem(48px);
-  --ae-comment-thread-head-padding: rem(10px) rem(10px) rem(10px) rem(16px);
+  --ae-comment-thread-head-height: rem(44px);
+  --ae-comment-thread-head-padding: rem(8px) rem(10px) rem(8px) rem(16px);
   --ae-comment-thread-title-color: var(--ae-fg);
   --ae-comment-thread-title-font-size: var(--ae-font-size-sm);
   --ae-comment-thread-title-line-height: var(--ae-line-height-sm);
