@@ -32,6 +32,67 @@
   white-space: nowrap;
 }
 
+.lead {
+  display: flex;
+  align-items: center;
+  gap: rem(8px);
+  min-width: 0;
+}
+
+.caption[data-attention] {
+  height: var(--ae-question-caption-height, rem(18px));
+  padding: 0 rem(6px);
+  border-radius: var(--ae-badge-radius-xs);
+  background-color: var(--ae-warning-bg);
+  color: var(--ae-warning);
+  font-weight: 500;
+}
+
+.context {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ae-tool-color-muted);
+}
+
+.trail {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: rem(8px);
+}
+
+.later {
+  height: var(--ae-question-nav-size, rem(20px));
+  padding: 0 rem(6px);
+  border-radius: var(--ae-control-radius);
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--ae-tool-color);
+  transition: var(--ae-question-state-transition, none);
+
+  @mixin hover {
+    background-color: var(--ae-bg-secondary);
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(1px);
+  }
+
+  @media (pointer: coarse) {
+    position: relative;
+    height: rem(32px);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: rem(-4px) 0;
+    }
+  }
+}
+
 .captionIcon {
   display: var(--ae-question-caption-icon-display, block);
   flex: none;

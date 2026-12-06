@@ -111,7 +111,7 @@ export interface MessageActionsProps {
   feedbackReasons?: FeedbackReason[];
   /** Starts with the thumbs down picked and the feedback row open, for a demo or a restored draft; nothing is reported until Send or close, `false` by default */
   defaultFeedbackOpen?: boolean;
-  /** Reason picked in the feedback row when it first opens, a `value` of `feedbackReasons` */
+  /** Reason picked in the row that `defaultFeedbackOpen` opens, a `value` of `feedbackReasons`; ignored without `defaultFeedbackOpen` or when no reason has that value */
   defaultFeedbackReason?: string;
   /** Number of versions of an assistant message, rounded down; from two on a `‹ 2 / 3 ›` switcher unfolds next to retry, or in its place without `onRetry` */
   versions?: number;
@@ -220,7 +220,14 @@ export const MessageActions = memo(function MessageActions({
   );
   const [popped, setPopped] = useState<MessageFeedbackValue | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(startsOpen);
-  const [reason, setReason] = useState<string | null>(defaultFeedbackReason ?? null);
+  const [reason, setReason] = useState<string | null>(() =>
+    startsOpen &&
+    (feedbackReasons ?? DEFAULT_FEEDBACK_REASONS).some(
+      (item) => item.value === defaultFeedbackReason
+    )
+      ? (defaultFeedbackReason ?? null)
+      : null
+  );
   const [comment, setComment] = useState('');
   const [sending, setSending] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);

@@ -382,6 +382,43 @@ export const QUESTION_COMPONENT_TOKENS = {
     kind: 'other',
     description: 'Color transition of option rows, keys and pager buttons on hover and selection',
   },
+  'question-tile-min-width': {
+    component: 'QuestionPrompt',
+    kind: 'length',
+    description:
+      'Narrowest width of a picture tile before the grid of the tiles layout drops a column',
+  },
+  'question-tiles-gap': {
+    component: 'QuestionPrompt',
+    kind: 'length',
+    description: 'Space between the picture tiles of the tiles layout',
+  },
+  'question-tile-padding': {
+    component: 'QuestionPrompt',
+    kind: 'length',
+    description: 'Padding of a picture tile around its picture and its label',
+  },
+  'question-tile-hover-border-color': {
+    component: 'QuestionPrompt',
+    kind: 'color',
+    description: 'Border of the picture of a tile under the pointer',
+  },
+  'question-tile-aspect-ratio': {
+    component: 'QuestionPrompt',
+    kind: 'other',
+    description: 'Aspect ratio of the picture of a tile, 3 / 2 by default',
+  },
+  'question-tile-media-radius': {
+    component: 'QuestionPrompt',
+    kind: 'length',
+    description: 'Corner radius of the picture of a tile',
+  },
+  'question-tile-media-bg': {
+    component: 'QuestionPrompt',
+    kind: 'color',
+    description:
+      'Background behind the picture of a tile, seen around a picture that does not fill it',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const QUESTION_TOKEN_FILES: AeComponentTokenFiles = {

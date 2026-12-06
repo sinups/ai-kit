@@ -57,6 +57,40 @@
   background-color: var(--ae-agent-message-to-bg, transparent);
 }
 
+.header:has(.to[data-quoted]) {
+  align-items: flex-start;
+}
+
+.route:has(.to[data-quoted]) {
+  flex: 1 1 0;
+}
+
+.to[data-quoted] {
+  flex-wrap: wrap;
+  justify-self: stretch;
+  row-gap: rem(2px);
+  padding: var(--ae-agent-message-quoted-padding, var(--ae-agent-message-to-padding, 0));
+}
+
+.quote {
+  display: -webkit-box;
+  flex-basis: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-agent-message-quote-color, var(--ae-fg-muted));
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(6px);
+  min-width: 0;
+}
+
 .root .agent {
   max-width: 100%;
   padding-inline: var(--ae-agent-message-name-padding, var(--badge-padding-x));
@@ -150,6 +184,7 @@
   --ae-agent-message-to-display: inline-flex;
   --ae-agent-message-to-padding: rem(2px) rem(10px) rem(2px) rem(8px);
   --ae-agent-message-to-radius: var(--ae-field-radius);
+  --ae-agent-message-quoted-padding: rem(6px) rem(10px) rem(7px) rem(8px);
   --ae-agent-message-to-bg: var(--ae-bg-secondary);
   --ae-agent-message-name-padding: 0;
   --ae-agent-message-name-bg: transparent;

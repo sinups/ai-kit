@@ -496,7 +496,7 @@
   --ae-todo-tool-agent-color: var(--ae-fg-muted);
   --ae-todo-tool-icon-size: rem(20px);
   --ae-todo-tool-icon-offset: rem(-2px);
-  --ae-todo-tool-icon-bg: var(--ae-tool-bg);
+  --ae-todo-tool-icon-bg: var(--ae-popover-bg);
   --ae-todo-tool-icon-shadow: var(--ae-card-shadow);
   --ae-todo-tool-icon-glyph-size: rem(11px);
   --ae-todo-tool-approval-ring-color: var(--ae-warning-mark);

@@ -36,6 +36,10 @@ export interface AgentMessageProps {
   formatTime?: (date: Date) => string;
   /** Overrides of the default English labels: `showMessage`, `hideMessage`, `broadcast` and `messageTo` are read, so the labels of `TaskDetail` can be passed as they are */
   labels?: Partial<BackgroundTaskLabels & AgentMessageLabels>;
+  /** The message this one answers, shown under the recipient in at most two lines, for example the task the orchestrator gave */
+  quote?: React.ReactNode;
+  /** Anything under the summary, for example chips of the tools the agent called or the files it attached */
+  children?: React.ReactNode;
   /** Draws the message on its own surface when it stands alone in a feed, not inside a host card; in the Modern look it is a bubble as wide as its text */
   withSurface?: boolean;
   /** Class name added to the root element */
@@ -72,6 +76,8 @@ export const AgentMessage = memo(function AgentMessage({
   formatTime = defaultFormatTime,
   labels: labelsProp,
   withSurface = false,
+  quote,
+  children,
   className,
   style,
 }: AgentMessageProps) {
@@ -86,6 +92,7 @@ export const AgentMessage = memo(function AgentMessage({
   const timestamp = toTimestamp(message.timestamp);
   const time = timestamp !== undefined && Number.isFinite(timestamp) ? new Date(timestamp) : null;
   const hasContent = Boolean(message.content && message.content !== message.summary);
+  const quoted = quote !== undefined && quote !== null && quote !== false && quote !== '';
 
   return (
     <Box
@@ -96,7 +103,7 @@ export const AgentMessage = memo(function AgentMessage({
       <div className={classes.header}>
         <div className={classes.route}>
           <AgentName agent={message.from} className={classes.sender} />
-          <span className={classes.to}>
+          <span className={classes.to} data-quoted={quoted || undefined}>
             <IconArrowRight size={12} className={classes.arrow} aria-hidden />
             <VisuallyHidden component="span"> {labels.messageTo} </VisuallyHidden>
             {message.to ? (
@@ -104,6 +111,11 @@ export const AgentMessage = memo(function AgentMessage({
             ) : (
               <Text span size="xs" className={classes.broadcast}>
                 {labels.broadcast}
+              </Text>
+            )}
+            {quoted && (
+              <Text span size="xs" className={classes.quote}>
+                {quote}
               </Text>
             )}
           </span>
@@ -117,6 +129,9 @@ export const AgentMessage = memo(function AgentMessage({
       <Text size="sm" className={classes.summary}>
         {message.summary}
       </Text>
+      {children !== undefined && children !== null && children !== false && (
+        <div className={classes.extra}>{children}</div>
+      )}
       {hasContent && (
         <>
           <Unfold id={contentId} open={expanded} className={classes.unfold}>

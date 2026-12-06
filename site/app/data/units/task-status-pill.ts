@@ -32,22 +32,30 @@ export function TasksIndicator({ tasks }: { tasks: BackgroundTask[] }) {
         previewId: "TaskStatusPill/header",
         code: `const [opened, setOpened] = useState(false);
 
-<Popover opened={opened} onChange={setOpened} position="bottom-end" width={360}>
-  <Popover.Target>
-    <TaskStatusPill
-      tasks={tasks}
-      needsYou={approvals.length}
-      opened={opened}
-      onOpen={() => setOpened((value) => !value)}
-    />
-  </Popover.Target>
-  <Popover.Dropdown p="xs">
-    <TaskList tasks={tasks} withSearch={false} withKindFilter={false} maxVisible={3} announceChanges={false} onStop={stop} />
-    <Button variant="subtle" color="gray" size="compact-sm" fullWidth mt="xs" onClick={openTasksPage}>
-      Open tasks
-    </Button>
-  </Popover.Dropdown>
-</Popover>`,
+<Paper variant="card" px={{ base: "xs", xs: "md" }} py="xs">
+  <Group justify="space-between" gap="sm">
+    <Breadcrumbs separator="/" fz="sm">
+      <Anchor href="/" c="dimmed" fz="sm">Acme</Anchor>
+      <Text size="sm">Agents</Text>
+    </Breadcrumbs>
+    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={360}>
+      <Popover.Target>
+        <TaskStatusPill
+          tasks={tasks}
+          needsYou={approvals.length}
+          opened={opened}
+          onOpen={() => setOpened((value) => !value)}
+        />
+      </Popover.Target>
+      <Popover.Dropdown p="xs" maw="calc(100vw - 2rem)">
+        <TaskList tasks={tasks} withSearch={false} withKindFilter={false} maxVisible={3} announceChanges={false} onStop={stop} />
+        <Button variant="subtle" color="gray" size="compact-sm" fullWidth mt="xs" onClick={openTasksPage}>
+          Open tasks
+        </Button>
+      </Popover.Dropdown>
+    </Popover>
+  </Group>
+</Paper>`,
       },
       {
         type: "example",
@@ -130,6 +138,7 @@ export const guides: UnitGuides = {
     notesForAi: [
       "Pass the same `tasks` as the panel – do not flatten them first; subtasks in `children` are counted unless `countSubtasks` is `false`",
       "Pair it with `BackgroundTasksDrawer`: `onOpen` opens the drawer and `opened` mirrors its state",
+      "The short form keeps the words of `needs you` and `failed`, so it can still be about 270 px wide: in a header next to a breadcrumb let the row wrap (`Group` without `wrap=\"nowrap\"`) instead of squeezing the breadcrumb, and cap a popover dropdown at the screen width",
       "With no tasks it renders nothing; set `showWhenEmpty` to show `labels.pillEmpty` instead – with `onOpen` that stays a button that opens an empty drawer",
       "If you already have counts from the server, pass `summary` and skip `tasks`; only cancelled tasks show as `N cancelled`",
       "Labels: `pillRunning`, `pillQueued`, `pillFailed`, `pillCompleted`, `pillEmpty` from `BackgroundTaskLabels`, plus `pillName`, `pillCancelled` and `pillNeedsYou`",

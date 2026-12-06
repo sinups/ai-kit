@@ -40,7 +40,7 @@
   { "theirs": "agent-plan", "ours": "plan-tool", "fit": "same", "oursExample": "In progress", "oursClick": "Expand plan" },
   { "theirs": "agent-inbox", "ours": "background-tasks-panel", "fit": "same", "oursExample": "Wide" },
   { "theirs": "agent-inbox", "ours": "task-list", "fit": "same", "oursExample": "Tasks" },
-  { "theirs": "agent-trail", "ours": "todo-tool", "fit": "partial", "oursExample": "Multiple updates" },
+  { "theirs": "agent-trail", "ours": "todo-tool", "fit": "partial", "oursExample": "Run trail: agent, icons, durations, sub-steps and approval" },
   { "theirs": "usage-meter", "ours": "usage-panel", "fit": "partial", "oursExample": "Narrow" },
   { "theirs": "integration-picker", "ours": "mcp-server-list", "fit": "same", "oursExample": "Servers" },
   { "theirs": "response-stream", "ours": "markdown", "fit": "same", "oursExample": "Streaming update" },

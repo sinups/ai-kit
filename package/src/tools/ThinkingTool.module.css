@@ -103,6 +103,101 @@
   background-color: var(--ae-accent);
 }
 
+.sourcesMark {
+  position: absolute;
+  inset-inline-start: var(--ae-thinking-tool-node-center, rem(6px));
+  top: rem(10px);
+  width: var(--ae-thinking-tool-source-mark-size, rem(12px));
+  height: var(--ae-thinking-tool-source-mark-size, rem(12px));
+  margin-inline-start: calc(var(--ae-thinking-tool-source-mark-size, rem(12px)) / -2);
+  margin-top: calc(var(--ae-thinking-tool-source-mark-size, rem(12px)) / -2);
+  stroke-width: 1.5;
+  color: var(--ae-thinking-tool-dot-color, var(--ae-fg-subtle));
+}
+
+.sourcesLabel {
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-thinking-tool-step-line-height, 1.625);
+  color: var(--ae-thinking-tool-step-color, var(--ae-fg-muted));
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ae-thinking-tool-source-gap, rem(6px));
+  margin: rem(6px) 0 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+
+.sourceItem {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--ae-thinking-tool-source-height, rem(24px));
+  padding: 0 rem(8px);
+  border: rem(1px) solid var(--ae-border);
+  border-radius: var(--ae-control-radius);
+  background-color: var(--ae-thinking-tool-source-bg, transparent);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg);
+  text-decoration: none;
+  transition: background-color 160ms var(--ae-ease);
+
+  &[data-more] {
+    font-weight: 500;
+    color: var(--ae-fg-muted);
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(1px);
+  }
+
+  @media (pointer: coarse) {
+    height: rem(32px);
+  }
+}
+
+a.source,
+button.source {
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ae-bg-secondary);
+    }
+  }
+}
+
+.sourceIcon {
+  display: inline-flex;
+  flex: none;
+  width: rem(12px);
+  height: rem(12px);
+
+  & > * {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.sourceTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .log[data-single] .step {
   padding-inline-start: var(--ae-thinking-tool-single-indent, 0);
 }
@@ -185,6 +280,10 @@
   .step::before {
     background-color: GrayText;
   }
+
+  .source {
+    border-color: CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,7 +292,8 @@
   .root .mark[data-settled] rect,
   .step,
   .step::before,
-  .dot {
+  .dot,
+  .source {
     transition: none;
     animation: none;
   }
@@ -225,6 +325,9 @@
   --ae-thinking-tool-mark-spread: rem(0.5px);
   --ae-thinking-tool-finished-mark-size: rem(16px);
   --ae-thinking-tool-finished-display: flex;
+  --ae-thinking-tool-source-mark-size: rem(16px);
+  --ae-thinking-tool-source-height: rem(26px);
+  --ae-thinking-tool-source-bg: var(--ae-tool-bg);
 
   &
     .root:where(
@@ -244,6 +347,6 @@
     --ae-tool-row-base-chevron-hover-color: var(--ae-fg-muted);
     --ae-tool-row-base-label-hover-opacity: 0.7;
     --ae-tool-activity-font-size: var(--ae-font-size-sm);
-    --ae-tool-activity-color: var(--ae-fg-muted);
+    --ae-tool-activity-color: var(--ae-fg-subtle);
   }
 }

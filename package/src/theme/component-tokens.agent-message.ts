@@ -81,6 +81,17 @@ export const AGENT_MESSAGE_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Padding inside the recipient chip',
   },
+  'agent-message-quoted-padding': {
+    component: 'AgentMessage',
+    kind: 'length',
+    description:
+      'Padding inside the recipient chip when it also quotes the message being answered (`quote`)',
+  },
+  'agent-message-quote-color': {
+    component: 'AgentMessage',
+    kind: 'color',
+    description: 'Text color of the quoted message under the recipient (`quote`)',
+  },
   'agent-message-to-radius': {
     component: 'AgentMessage',
     kind: 'length',

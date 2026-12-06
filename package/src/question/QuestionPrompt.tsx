@@ -33,6 +33,12 @@ export type QuestionOption = {
   recommended?: boolean;
   /** Shown beside the options when the prompt is wide and under the chosen option when narrow */
   preview?: QuestionOptionPreview;
+  /** Picture of the option in the `tiles` layout: an image address */
+  image?: string;
+  /** Text alternative of `image`, empty by default because the label already names the option */
+  imageAlt?: string;
+  /** Picture of the option in the `tiles` layout drawn by the host; wins over `image` */
+  media?: React.ReactNode;
 };
 
 export type QuestionConfig = {
@@ -49,6 +55,15 @@ export type QuestionConfig = {
    * squares for `multi`, circles for `single`. `button` by default.
    */
   control?: 'button' | 'checkbox';
+  /**
+   * `list` keeps one option per row; `tiles` lays the options out as picture tiles in a grid
+   * (`image` or `media` of each option) with the free-text option under it. `list` by default.
+   */
+  layout?: 'list' | 'tiles';
+  /** Shortcut keys of the options: `letters` A–Z or `numbers` 1–9; `numbers` by default for `tiles`, `letters` otherwise */
+  optionKeys?: 'letters' | 'numbers';
+  /** A `single` question sends its answer as soon as an option is picked; the primary button is hidden */
+  submitOnSelect?: boolean;
   /** Adds a free-text option after the predefined ones */
   allowCustom?: boolean;
   /** Accessible name of the free-text option, `labels.customAnswer` by default */
@@ -80,8 +95,24 @@ export type QuestionAnswer = {
 
 const LETTER_COUNT = 26;
 
-function optionBadge(idx: number) {
+const NUMBER_KEY_COUNT = 9;
+
+export function optionBadge(idx: number, keys: 'letters' | 'numbers' = 'letters') {
+  if (keys === 'numbers') {
+    return String(idx + 1);
+  }
   return idx < LETTER_COUNT ? String.fromCharCode(65 + idx) : String(idx + 1);
+}
+
+export function optionIndexFromKey(key: string, keys: 'letters' | 'numbers'): number {
+  if (keys === 'numbers') {
+    return /^[1-9]$/.test(key) ? Number(key) - 1 : -1;
+  }
+  return /^[a-z]$/i.test(key) ? key.toUpperCase().charCodeAt(0) - 65 : -1;
+}
+
+function hasShortcut(idx: number, keys: 'letters' | 'numbers') {
+  return idx < (keys === 'numbers' ? NUMBER_KEY_COUNT : LETTER_COUNT);
 }
 
 const WIDE_PREVIEW_WIDTH = 640;
@@ -207,6 +238,9 @@ export function QuestionPrompt({
   const titleId = useId();
   const customEnabled = activeQuestion?.allowCustom ?? false;
   const asBoxes = activeQuestion?.control === 'checkbox';
+  const asTiles = !asBoxes && activeQuestion?.layout === 'tiles';
+  const keys = activeQuestion?.optionKeys ?? (asTiles ? 'numbers' : 'letters');
+  const submitOnSelect = activeQuestion?.kind === 'single' && !!activeQuestion.submitOnSelect;
   const showNav = resolvedTotal > 1 && (!!onPreviousQuestion || !!onNextQuestion);
   const canGoPrev = clampedIndex > 1;
   const canGoNext = clampedIndex < resolvedTotal;
@@ -276,12 +310,22 @@ export function QuestionPrompt({
   }
 
   const options = activeQuestion.options ?? [];
+  const showSubmit = !submitOnSelect || selectedIds.includes(QUESTION_CUSTOM_ID);
 
   const pickOption = (option: QuestionOption) => {
     if (activeQuestion.kind === 'single') {
       handleSingleSelect(option.id);
       if (customEnabled) {
         setCustomText('');
+      }
+      if (submitOnSelect) {
+        onSubmit(
+          buildQuestionAnswer(activeQuestion, {
+            ...draft,
+            selectedIds: [option.id],
+            customText: '',
+          })
+        );
       }
     } else {
       toggleMulti(option.id);
@@ -302,11 +346,11 @@ export function QuestionPrompt({
       event.preventDefault();
       stops[Math.max(0, Math.min(stops.length - 1, index))]?.focus();
     };
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' || (asTiles && !typing && event.key === 'ArrowRight')) {
       moveTo(current + 1);
       return;
     }
-    if (event.key === 'ArrowUp') {
+    if (event.key === 'ArrowUp' || (asTiles && !typing && event.key === 'ArrowLeft')) {
       moveTo(current - 1);
       return;
     }
@@ -321,10 +365,10 @@ export function QuestionPrompt({
       moveTo(stops.length - 1);
       return;
     }
-    if (!/^[a-z]$/i.test(event.key)) {
+    const index = optionIndexFromKey(event.key, keys);
+    if (index < 0) {
       return;
     }
-    const index = event.key.toUpperCase().charCodeAt(0) - 65;
     if (index >= 0 && index < options.length) {
       pickOption(options[index]);
       moveTo(index);
@@ -385,6 +429,7 @@ export function QuestionPrompt({
               role="group"
               aria-labelledby={titleId}
               className={classes.options}
+              data-layout={asTiles ? 'tiles' : undefined}
               onKeyDown={handleOptionsKeyDown}
             >
               {options.map((option, idx) => {
@@ -405,6 +450,7 @@ export function QuestionPrompt({
                   </Badge>
                 ) : null;
                 const inlinePreview =
+                  !asTiles &&
                   !isWide &&
                   previewOption?.id === option.id &&
                   (checked || activeOptionId === option.id) &&
@@ -432,6 +478,39 @@ export function QuestionPrompt({
                     </React.Fragment>
                   );
                 }
+                const keyBadge = (
+                  <span className={classes.badge} data-checked={checked || undefined}>
+                    {optionBadge(idx, keys)}
+                  </span>
+                );
+                if (asTiles) {
+                  return (
+                    <UnstyledButton
+                      key={option.id}
+                      onClick={pick}
+                      className={classes.tile}
+                      data-question-stop
+                      data-checked={checked || undefined}
+                      data-recommended={option.recommended || undefined}
+                      aria-pressed={checked}
+                      aria-keyshortcuts={
+                        hasShortcut(idx, keys) ? optionBadge(idx, keys) : undefined
+                      }
+                    >
+                      <span className={classes.tileMedia}>
+                        {option.media ??
+                          (option.image ? (
+                            <img src={option.image} alt={option.imageAlt ?? ''} loading="lazy" />
+                          ) : null)}
+                        {recommended}
+                      </span>
+                      <span className={classes.tileFooter}>
+                        {keyBadge}
+                        {label}
+                      </span>
+                    </UnstyledButton>
+                  );
+                }
                 return (
                   <React.Fragment key={option.id}>
                     <UnstyledButton
@@ -443,11 +522,11 @@ export function QuestionPrompt({
                       data-checked={checked || undefined}
                       data-recommended={option.recommended || undefined}
                       aria-pressed={checked}
-                      aria-keyshortcuts={idx < LETTER_COUNT ? optionBadge(idx) : undefined}
+                      aria-keyshortcuts={
+                        hasShortcut(idx, keys) ? optionBadge(idx, keys) : undefined
+                      }
                     >
-                      <span className={classes.badge} data-checked={checked || undefined}>
-                        {optionBadge(idx)}
-                      </span>
+                      {keyBadge}
                       {label}
                       {recommended}
                     </UnstyledButton>
@@ -463,7 +542,7 @@ export function QuestionPrompt({
                     data-checked={selectedIds.includes(QUESTION_CUSTOM_ID) || undefined}
                     aria-hidden
                   >
-                    {optionBadge(options.length)}
+                    {optionBadge(options.length, keys)}
                   </span>
                   <TextInput
                     variant="unstyled"
@@ -478,7 +557,7 @@ export function QuestionPrompt({
                 </div>
               )}
             </div>
-            {isWide && renderPreview(classes.sidePreview)}
+            {isWide && !asTiles && renderPreview(classes.sidePreview)}
           </div>
         )}
 
@@ -512,44 +591,48 @@ export function QuestionPrompt({
         )}
       </div>
 
-      <div className={classes.footer} data-nav={showNav || undefined}>
-        {showNav && (
-          <div className={classes.footerGroup}>
-            {onPreviousQuestion && (
-              <UnstyledButton
-                onClick={onPreviousQuestion}
-                disabled={!canGoPrev}
-                className={classes.navButton}
-              >
-                {labels.previous}
+      {(showNav || allowSkip || showSubmit) && (
+        <div className={classes.footer} data-nav={showNav || undefined}>
+          {showNav && (
+            <div className={classes.footerGroup}>
+              {onPreviousQuestion && (
+                <UnstyledButton
+                  onClick={onPreviousQuestion}
+                  disabled={!canGoPrev}
+                  className={classes.navButton}
+                >
+                  {labels.previous}
+                </UnstyledButton>
+              )}
+              {onNextQuestion && (
+                <UnstyledButton
+                  onClick={onNextQuestion}
+                  disabled={!canGoNext}
+                  className={classes.navButton}
+                >
+                  {labels.nextQuestion}
+                </UnstyledButton>
+              )}
+            </div>
+          )}
+          <div className={cx(classes.footerGroup, classes.footerActions)}>
+            {allowSkip && (
+              <UnstyledButton onClick={handleSkip} className={classes.skipButton}>
+                {skipLabel ?? labels.skip}
               </UnstyledButton>
             )}
-            {onNextQuestion && (
+            {showSubmit && (
               <UnstyledButton
-                onClick={onNextQuestion}
-                disabled={!canGoNext}
-                className={classes.navButton}
+                onClick={handleSubmit}
+                disabled={!canSubmit}
+                className={classes.submitButton}
               >
-                {labels.nextQuestion}
+                {primaryLabel}
               </UnstyledButton>
             )}
           </div>
-        )}
-        <div className={cx(classes.footerGroup, classes.footerActions)}>
-          {allowSkip && (
-            <UnstyledButton onClick={handleSkip} className={classes.skipButton}>
-              {skipLabel ?? labels.skip}
-            </UnstyledButton>
-          )}
-          <UnstyledButton
-            onClick={handleSubmit}
-            disabled={!canSubmit}
-            className={classes.submitButton}
-          >
-            {primaryLabel}
-          </UnstyledButton>
         </div>
-      </div>
+      )}
     </Box>
   );
 }

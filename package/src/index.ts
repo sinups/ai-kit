@@ -240,11 +240,13 @@ export {
   ThinkingTool,
   ThinkingCollapsed,
   DEFAULT_THINKING_TOOL_LABELS,
+  normalizeThinkingSources,
 } from './tools/ThinkingTool';
 export type {
   ThinkingToolProps,
   ThinkingCollapsedProps,
   ThinkingToolLabels,
+  ThinkingSource,
 } from './tools/ThinkingTool';
 export {
   DEFAULT_TOOL_CALL_CARD_LABELS,

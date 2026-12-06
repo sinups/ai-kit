@@ -104,11 +104,10 @@
   --ae-confirm-dialog-align: center;
   --ae-confirm-dialog-width: rem(400px);
   --ae-confirm-dialog-header-min-height: 0;
-  --ae-confirm-dialog-header-padding: rem(20px) rem(20px) 0;
+  --ae-confirm-dialog-header-padding: rem(16px) rem(14px) 0 rem(20px);
   --ae-confirm-dialog-title-font-size: rem(15px);
   --ae-confirm-dialog-title-line-height: rem(22px);
   --ae-confirm-dialog-title-letter-spacing: -0.005em;
-  --ae-confirm-dialog-close-display: none;
   --ae-confirm-dialog-body-padding: rem(4px) rem(16px) rem(16px) rem(20px);
   --ae-confirm-dialog-gap: rem(20px);
   --ae-confirm-dialog-message-color: var(--ae-fg-muted);

@@ -1,9 +1,55 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, Text } from '@mantine/core';
-import { Markdown } from '@sinups/ai-kit';
+import { Button, Divider, Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import { IconLayoutGrid } from '@tabler/icons-react';
+import { ErrorMessage, Markdown, UserMessage, type ChatMessage } from '@sinups/ai-kit';
 import { NarrowFrame, PreviewControls } from '@/app/components/previews/frames';
+
+const TURN_QUESTION: ChatMessage = {
+  id: 'turn-q',
+  role: 'user',
+  parts: [{ type: 'text', text: 'Why did the nightly build start failing?' }],
+};
+
+const TURN_ANSWER = [
+  'The cache key ignores `yarn.lock`, so an old `node_modules` is restored after every dependency bump.',
+  '',
+  '- Add the lockfile hash to the key',
+  '- Drop the fallback key that matches **any** older cache',
+].join('\n');
+
+const TURN_SHORT = 'Short version: hash `yarn.lock` into the cache key and remove the fallback.';
+
+function ChatTurn() {
+  const [failed, setFailed] = useState(true);
+  return (
+    <Stack gap="md" w="100%" maw={560} mx="auto" p="md">
+      <UserMessage message={TURN_QUESTION} />
+      <Stack gap="xs">
+        <Group gap={8} wrap="nowrap">
+          <ThemeIcon size="sm" variant="light" color="gray" aria-hidden>
+            <IconLayoutGrid size={12} />
+          </ThemeIcon>
+          <Text size="sm" fw={500}>
+            Atlas
+          </Text>
+        </Group>
+        <Markdown content={TURN_ANSWER} />
+      </Stack>
+      <Divider variant="dashed" label="Steered · Keep it shorter" labelPosition="center" />
+      <Markdown content={TURN_SHORT} />
+      {failed && (
+        <ErrorMessage
+          layout="row"
+          title="Failed"
+          message="Rate limited by the provider"
+          onRetry={() => setFailed(false)}
+        />
+      )}
+    </Stack>
+  );
+}
 
 const RELEASE = [
   '# Release notes',
@@ -191,6 +237,8 @@ function LinksPreview() {
 
 export function renderMarkdownPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case 'Markdown':
+      return <ChatTurn />;
     case 'Markdown/release':
       return (
         <Column>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import {
   McpConfigWarnings,
   McpDiscoveredServers,
@@ -10,6 +10,8 @@ import {
   McpTransportIcon,
   type McpConfigWarning,
   type McpDiscoveredServer,
+  type McpServer,
+  type McpServerStatus,
   type McpTransport,
 } from "@sinups/ai-kit";
 import { noop, ResultBlock, wait, WideFrame } from "@/app/components/previews/frames";
@@ -30,6 +32,32 @@ function SettingsStatesPreview() {
         />
       </WideFrame>
     </div>
+  );
+}
+
+function DetailCardPreview() {
+  const [server, setServer] = useState<McpServer>(GIT_SERVER);
+  const settle = async (status: McpServerStatus, ms: number) => {
+    await wait(ms);
+    setServer((current) => ({ ...current, status }));
+  };
+  return (
+    <Paper variant="card" p="md" w={560} maw="100%" mx="auto">
+      <McpServerDetail
+        server={server}
+        enabledSwitch
+        onEnable={async () => {
+          setServer((current) => ({ ...current, status: "connecting" }));
+          await settle("connected", 900);
+        }}
+        onDisable={() => settle("disabled", 400)}
+        onReconnect={async () => {
+          setServer((current) => ({ ...current, status: "connecting" }));
+          await settle("connected", 900);
+        }}
+        expandableTools
+      />
+    </Paper>
   );
 }
 
@@ -180,6 +208,9 @@ export function renderFamMcpPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "McpSettingsPanel/states":
       return <SettingsStatesPreview />;
+    case "McpServerDetail":
+    case "McpServerDetail/card":
+      return <DetailCardPreview />;
     case "McpServerDetail/loading":
       return <DetailLoadingPreview />;
     case "McpServerDetail/expandable":

@@ -149,7 +149,7 @@ export const MemoryPanel = memo(function MemoryPanel({
   };
 
   const leaveEditor = (action: () => void) => {
-    if (editingId !== null && dirty) {
+    if (editing && dirty) {
       setPendingLeave(() => action);
       return;
     }

@@ -1,6 +1,8 @@
 import React from 'react';
 import { expect, waitFor, within } from '@storybook/test';
-import { Stack } from '@mantine/core';
+import { Group, Stack } from '@mantine/core';
+import { IconBrandSlack, IconBrandWikipedia } from '@tabler/icons-react';
+import { AiKitProvider } from '../theme/AiKitProvider';
 import { ThinkingTool } from './ThinkingTool';
 
 export default { title: 'Tools/ThinkingTool' };
@@ -90,3 +92,60 @@ Streaming.play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     { timeout: 10000 }
   );
 };
+
+const SOURCES = [
+  { title: 'Slack – #team-offsite', icon: <IconBrandSlack /> },
+  {
+    title: 'Wikipedia – Lisbon',
+    href: 'https://en.wikipedia.org/wiki/Lisbon',
+    icon: <IconBrandWikipedia />,
+  },
+  { title: 'Notion – Offsite plan' },
+  { title: 'X – @lisbonguide' },
+  { title: 'Booking – Alfama hotels' },
+  { title: 'Google Flights – BER to LIS' },
+];
+
+const SHORT =
+  'Reading 7 sources about the trip\n\nComparing flights and hotels\n\nChecking dates against the team calendar';
+
+function SourcesColumn() {
+  return (
+    <Stack w={460} gap={24}>
+      <ThinkingTool
+        part={{
+          type: 'tool-Thinking',
+          toolCallId: 'th-src-live',
+          state: 'input-streaming',
+          input: { thought: SHORT },
+        }}
+        sources={SOURCES}
+        defaultOpen
+      />
+      <ThinkingTool
+        part={{
+          type: 'tool-Thinking',
+          toolCallId: 'th-src-done',
+          state: 'output-available',
+          input: { thought: SHORT },
+          callProviderMetadata: { custom: { startedAt: 1000, durationMs: 6000 } },
+        }}
+        sources={SOURCES}
+        defaultOpen
+      />
+    </Stack>
+  );
+}
+
+export function Sources() {
+  return (
+    <Group p={40} gap={40} align="flex-start" wrap="nowrap" data-story-looks>
+      <AiKitProvider look="default">
+        <SourcesColumn />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <SourcesColumn />
+      </AiKitProvider>
+    </Group>
+  );
+}

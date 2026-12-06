@@ -130,6 +130,35 @@ describe('memory/MemoryPanel', () => {
     expect(onSelectedIdChange).toHaveBeenLastCalledWith('project-site');
   });
 
+  it('does not ask to discard edits of a file that left the list', async () => {
+    function Removable() {
+      const [files, setFiles] = useState<MemoryFile[]>(MEMORY_FILES_FIXTURE);
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => setFiles((items) => items.filter((item) => item.id !== 'local'))}
+          >
+            Remove local
+          </button>
+          <MemoryPanel files={files} now={MEMORY_NOW} locale="en" onSave={jest.fn()} />
+        </>
+      );
+    }
+    await renderWide(<Removable />);
+
+    await userEvent.click(screen.getAllByText('AGENTS.local.md')[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Content' }), ' draft');
+    await userEvent.click(screen.getByRole('button', { name: 'Remove local' }));
+    await userEvent.click(screen.getByText('site/AGENTS.md'));
+
+    expect(screen.queryByRole('dialog', { name: 'Discard changes?' })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'AGENTS.md' })).toBeInTheDocument()
+    );
+  });
+
   it('follows a controlled selection and opens the file location', async () => {
     const onOpenLocation = jest.fn();
     const { rerender } = await renderWide(

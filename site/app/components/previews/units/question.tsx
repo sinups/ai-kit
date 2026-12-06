@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, Group, Stack } from "@mantine/core";
+import { Box, Button, Group, Stack, Text } from "@mantine/core";
+import { IconSparkles } from "@tabler/icons-react";
 import {
+  InputBar,
   QuestionTool,
   type QuestionAnswer,
   type QuestionConfig,
@@ -107,6 +109,126 @@ const LONG: QuestionConfig = {
   ],
   allowCustom: true,
 };
+
+const BAR = "var(--ae-border)";
+
+function Wire({ children }: { children: ReactNode }) {
+  return (
+    <Stack
+      gap={6}
+      justify="center"
+      w="82%"
+      h="78%"
+      p={10}
+      bg="var(--ae-bg)"
+      style={{ borderRadius: "var(--ae-row-radius)" }}
+    >
+      {children}
+    </Stack>
+  );
+}
+
+function Line({ w, h = 4, mx }: { w: string; h?: number; mx?: string }) {
+  return <Box w={w} h={h} mx={mx} bg={BAR} style={{ borderRadius: "var(--ae-badge-radius-xs)" }} />;
+}
+
+const EMPTY_STATE: QuestionConfig = {
+  kind: "single",
+  title: "Which empty state for the dashboard?",
+  layout: "tiles",
+  submitOnSelect: true,
+  allowCustom: true,
+  customPlaceholder: "Something else…",
+  options: [
+    {
+      id: "illustration",
+      label: "Illustration",
+      media: (
+        <Wire>
+          <Box w={28} h={22} mx="auto" bg={BAR} style={{ borderRadius: "var(--ae-row-radius)" }} />
+          <Line w="70%" mx="auto" />
+          <Line w="40%" h={8} mx="auto" />
+        </Wire>
+      ),
+    },
+    {
+      id: "checklist",
+      label: "Setup checklist",
+      recommended: true,
+      media: (
+        <Wire>
+          <Line w="60%" />
+          <Line w="30%" />
+          <Line w="80%" />
+          <Line w="70%" />
+          <Line w="75%" />
+        </Wire>
+      ),
+    },
+    {
+      id: "sample",
+      label: "Sample data",
+      media: (
+        <Wire>
+          <Line w="70%" h={10} mx="auto" />
+          <Group gap={6} align="flex-end" justify="center" h={40} wrap="nowrap">
+            {[18, 30, 14, 36, 24, 40].map((height, index) => (
+              <Box key={index} w={8} h={height} bg={BAR} style={{ borderRadius: 2 }} />
+            ))}
+          </Group>
+        </Wire>
+      ),
+    },
+  ],
+};
+
+const EMPTY_STATE_NEXT: QuestionConfig = {
+  kind: "single",
+  title: "Where should the empty state link to?",
+  options: [
+    { id: "docs", label: "Getting started guide" },
+    { id: "import", label: "Import data" },
+  ],
+};
+
+function DecisionPreview() {
+  const [run, setRun] = useState(0);
+  const [later, setLater] = useState(false);
+  return (
+    <Stack w="100%" maw={600} mx="auto" px="md" py="xl" gap="sm">
+      <Group gap={8} wrap="nowrap">
+        <IconSparkles size={16} color="var(--ae-accent)" aria-hidden />
+        <Text size="sm" c="dimmed">
+          Kafka – on it.
+        </Text>
+      </Group>
+      {later ? (
+        <Button size="xs" variant="default" w="fit-content" onClick={() => setLater(false)}>
+          Show the question
+        </Button>
+      ) : (
+        <QuestionTool
+          key={run}
+          part={part(`question-decision-${run}`, {
+            questions: [EMPTY_STATE, EMPTY_STATE_NEXT],
+          })}
+          needsAttention
+          context="Client dashboard"
+          onLater={() => setLater(true)}
+        />
+      )}
+      <InputBar
+        status="ready"
+        onSend={() => {
+          setLater(false);
+          setRun((value) => value + 1);
+        }}
+        onStop={() => {}}
+        contentWidth="100%"
+      />
+    </Stack>
+  );
+}
 
 function part(
   toolCallId: string,
@@ -216,6 +338,8 @@ function NarrowPreview() {
 export function renderQuestionPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "QuestionTool":
+    case "QuestionTool/decision":
+      return <DecisionPreview />;
     case "QuestionTool/single":
       return <Replay id="question-single" questions={[DIRECTION, ROLLOUT]} />;
     case "QuestionTool/multi":

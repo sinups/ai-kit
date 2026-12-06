@@ -201,3 +201,78 @@ describe('tools/ThinkingTool styles', () => {
     expect(reduced).toMatch(/\.step::before/);
   });
 });
+
+describe('tools/ThinkingTool sources', () => {
+  const sources = [
+    { title: 'Slack – #team-offsite', href: 'https://slack.com' },
+    { title: 'X – @lisbonguide' },
+    { title: 'Notion – Offsite plan' },
+    { title: 'Wikipedia – Lisbon' },
+    { title: 'Booking – Alfama' },
+    { title: 'Google Flights' },
+  ];
+
+  it('shows a Searched step with chips and a +N more chip past maxSources', async () => {
+    const user = userEvent.setup();
+    render(<ThinkingTool part={part(THREE_STEPS)} sources={sources} maxSources={4} defaultOpen />, {
+      wrapper,
+    });
+    expect(screen.getByText('Searched')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Sources' });
+    expect(screen.getByRole('link', { name: 'Slack – #team-offsite' })).toHaveAttribute(
+      'target',
+      '_blank'
+    );
+    expect(screen.queryByText('Booking – Alfama')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '+2 more' }));
+    expect(screen.getByText('Booking – Alfama')).toBeInTheDocument();
+    expect(screen.getByText('Google Flights')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /more/ })).not.toBeInTheDocument();
+    expect(list.querySelectorAll('li')).toHaveLength(6);
+  });
+
+  it('reads sources from part.input.sources and opens even without reasoning text', () => {
+    render(
+      <ThinkingTool
+        part={{
+          type: 'tool-Thinking',
+          toolCallId: 'think-sources',
+          state: 'input-streaming',
+          input: {
+            thought: '',
+            sources: ['wikipedia.org', { title: 'Docs', url: 'https://x.dev' }, 3],
+          },
+        }}
+        defaultOpen
+      />,
+      { wrapper }
+    );
+    expect(screen.getByRole('button', { name: 'Thinking' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByText('wikipedia.org')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', 'https://x.dev');
+  });
+
+  it('takes the Searched and more labels from labels', () => {
+    render(
+      <ThinkingTool
+        part={part(THREE_STEPS)}
+        sources={sources}
+        maxSources={1}
+        labels={{ searched: 'Gesucht', moreSources: (count) => `+${count} weitere` }}
+        defaultOpen
+      />,
+      { wrapper }
+    );
+    expect(screen.getByText('Gesucht')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '+5 weitere' })).toBeInTheDocument();
+  });
+
+  it('renders no sources step without sources', () => {
+    render(<ThinkingTool part={part(THREE_STEPS)} defaultOpen />, { wrapper });
+    expect(screen.queryByText('Searched')).not.toBeInTheDocument();
+  });
+});

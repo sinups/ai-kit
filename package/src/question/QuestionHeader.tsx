@@ -13,6 +13,10 @@ export interface QuestionHeaderLabels {
   next: string;
   /** Position of the active question, `2 of 5` by default */
   position: (index: number, total: number) => string;
+  /** Caption when the question waits for the person, `Needs you` by default */
+  needsYou?: string;
+  /** Button that puts the question off, `Later` by default */
+  later?: string;
 }
 
 export const DEFAULT_QUESTION_HEADER_LABELS: QuestionHeaderLabels = {
@@ -20,6 +24,8 @@ export const DEFAULT_QUESTION_HEADER_LABELS: QuestionHeaderLabels = {
   previous: 'Previous question',
   next: 'Next question',
   position: (index, total) => `${index} of ${total}`,
+  needsYou: 'Needs you',
+  later: 'Later',
 };
 
 export interface QuestionHeaderProps {
@@ -30,6 +36,12 @@ export interface QuestionHeaderProps {
   showNavigation: boolean;
   onPrevious: () => void;
   onNext: () => void;
+  /** Quiet text after the caption that names what the question is about, for example the project */
+  context?: React.ReactNode;
+  /** Replaces the caption with the amber `labels.needsYou` badge */
+  attention?: boolean;
+  /** Shows a `labels.later` button at the end of the header and calls it when pressed */
+  onLater?: () => void;
   /** Overrides of the default English labels */
   labels?: Partial<QuestionHeaderLabels>;
   className?: string;
@@ -42,6 +54,9 @@ export function QuestionHeader({
   showNavigation,
   onPrevious,
   onNext,
+  context,
+  attention = false,
+  onLater,
   labels: labelsProp,
   className,
 }: QuestionHeaderProps) {
@@ -51,29 +66,47 @@ export function QuestionHeader({
 
   return (
     <div className={cx(classes.root, className)}>
-      <div className={classes.caption}>
-        <IconMessageCircleQuestion size={14} className={classes.captionIcon} aria-hidden />
-        {labels.caption}
+      <div className={classes.lead}>
+        <div className={classes.caption} data-attention={attention || undefined}>
+          {!attention && (
+            <IconMessageCircleQuestion size={14} className={classes.captionIcon} aria-hidden />
+          )}
+          {attention
+            ? (labels.needsYou ?? DEFAULT_QUESTION_HEADER_LABELS.needsYou)
+            : labels.caption}
+        </div>
+        {context !== undefined && context !== null && context !== '' && (
+          <div className={classes.context}>{context}</div>
+        )}
       </div>
-      {showNavigation && (
-        <div className={classes.nav}>
-          <UnstyledButton
-            onClick={onPrevious}
-            disabled={!canGoPrev}
-            className={classes.navButton}
-            aria-label={labels.previous}
-          >
-            <IconChevronUp size={14} aria-hidden />
-          </UnstyledButton>
-          <span aria-live="polite">{labels.position(index, total)}</span>
-          <UnstyledButton
-            onClick={onNext}
-            disabled={!canGoNext}
-            className={classes.navButton}
-            aria-label={labels.next}
-          >
-            <IconChevronDown size={14} aria-hidden />
-          </UnstyledButton>
+      {(showNavigation || onLater) && (
+        <div className={classes.trail}>
+          {showNavigation && (
+            <div className={classes.nav}>
+              <UnstyledButton
+                onClick={onPrevious}
+                disabled={!canGoPrev}
+                className={classes.navButton}
+                aria-label={labels.previous}
+              >
+                <IconChevronUp size={14} aria-hidden />
+              </UnstyledButton>
+              <span aria-live="polite">{labels.position(index, total)}</span>
+              <UnstyledButton
+                onClick={onNext}
+                disabled={!canGoNext}
+                className={classes.navButton}
+                aria-label={labels.next}
+              >
+                <IconChevronDown size={14} aria-hidden />
+              </UnstyledButton>
+            </div>
+          )}
+          {onLater && (
+            <UnstyledButton onClick={onLater} className={classes.later}>
+              {labels.later ?? DEFAULT_QUESTION_HEADER_LABELS.later}
+            </UnstyledButton>
+          )}
         </div>
       )}
     </div>

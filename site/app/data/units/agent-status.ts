@@ -205,7 +205,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-status": "260px",
+  "agent-status": "420px",
   "AgentStatus/under-message": "260px",
   "AgentStatus/live": "200px",
   "AgentStatus/phases": "240px",

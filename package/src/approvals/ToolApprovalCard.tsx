@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Badge, Box, ThemeIcon, UnstyledButton, type MantineColor } from '@mantine/core';
+import { Badge, Box, Checkbox, ThemeIcon, UnstyledButton, type MantineColor } from '@mantine/core';
 import { IconChevronDown, IconTool } from '@tabler/icons-react';
 import type { JsonSchema } from '../primitives/SchemaView/schema';
 import { ShortcutHint } from '../primitives/ShortcutHint/ShortcutHint';
@@ -36,6 +36,8 @@ export interface ToolApprovalCardLabels {
   allowOnce: string;
   /** Approve from now on button, `Always allow` by default */
   alwaysAllow: string;
+  /** Checkbox that turns the main button into always allow, with `alwaysAllowControl="checkbox"`, `Always allow this action` by default */
+  alwaysAllowCheckbox: string;
   /** Accessible name of the toggle that opens the arguments, `Arguments of the call` by default */
   params: string;
   /** Outcome shown and announced after `Allow once`, `Allowed once` by default */
@@ -55,6 +57,7 @@ export const DEFAULT_TOOL_APPROVAL_CARD_LABELS: ToolApprovalCardLabels = {
   decline: 'Decline',
   allowOnce: 'Allow once',
   alwaysAllow: 'Always allow',
+  alwaysAllowCheckbox: 'Always allow this action',
   params: 'Arguments of the call',
   allowedOnce: 'Allowed once',
   allowedAlways: 'Always allowed',
@@ -101,6 +104,10 @@ export interface ToolApprovalCardProps {
   title?: React.ReactNode;
   /** Line above the heading, for example the agent and the time of the request */
   meta?: React.ReactNode;
+  /** Muted line under the heading, for example what the call acts on */
+  subtitle?: React.ReactNode;
+  /** How `Always allow` is offered when `onAlwaysAllow` is set: `button` is a third button, `checkbox` a checkbox next to the answers that makes the main button call `onAlwaysAllow`, `button` by default */
+  alwaysAllowControl?: 'button' | 'checkbox';
   /** Text shown above the arguments, for example why the agent needs the call */
   description?: React.ReactNode;
   /** Overrides of the default English labels */
@@ -121,7 +128,8 @@ const RISK_COLORS: Record<ToolApprovalRisk, MantineColor> = {
 
 const CARD = '[data-approval-shortcuts]';
 const LISTENING = '[data-approval-shortcuts="on"]';
-const TYPING = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+const TYPING =
+  'input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"])';
 const LAYER = '[role="dialog"], [role="menu"], [role="listbox"]';
 
 function isParamList(value: unknown): value is ApprovalParam[] {
@@ -186,6 +194,8 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   resolved,
   title,
   meta,
+  subtitle,
+  alwaysAllowControl = 'button',
   description,
   labels: labelsProp,
   className,
@@ -203,6 +213,8 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   const [ownExpanded, setOwnExpanded] = useState(defaultExpanded);
   const [ownDecision, setOwnDecision] = useState<ToolApprovalCardDecision | null>(null);
   const [sending, setSending] = useState<ToolApprovalCardDecision | null>(null);
+  const [alwaysChecked, setAlwaysChecked] = useState(false);
+  const withCheckbox = alwaysAllowControl === 'checkbox' && Boolean(onAlwaysAllow);
   const expanded = expandedProp ?? ownExpanded;
   const decision = decisionProp !== undefined ? decisionProp : ownDecision;
 
@@ -262,6 +274,8 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
 
   const answerRef = useRef(answer);
   answerRef.current = answer;
+  const alwaysRef = useRef(false);
+  alwaysRef.current = withCheckbox && alwaysChecked;
 
   const listening = shortcuts && !decision && !disabled && !sending;
 
@@ -288,6 +302,10 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
       }
       if (!event.shiftKey && onAllowOnce) {
         event.preventDefault();
+        if (alwaysRef.current && onAlwaysAllow) {
+          answerRef.current('always', onAlwaysAllow);
+          return;
+        }
         answerRef.current('once', onAllowOnce);
       }
     };
@@ -356,6 +374,7 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
   };
   const outcome = decision ? outcomes[decision] : '';
 
+  const mainAlways = withCheckbox && alwaysChecked;
   const button = (
     kind: ToolApprovalCardDecision,
     label: string,
@@ -363,38 +382,45 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
     spoken: string,
     callback: Answer | undefined,
     primary?: boolean
-  ) =>
-    callback ? (
+  ) => {
+    if (!callback) {
+      return null;
+    }
+    const covers: ToolApprovalCardDecision[] =
+      withCheckbox && kind === 'once' ? ['once', 'always'] : [kind];
+    const chosen = decision ? covers.includes(decision) : false;
+    const busy = sending ? covers.includes(sending) : false;
+    return (
       <UnstyledButton
         className={cx(classes.button, primary && classes.primary)}
         variant={primary ? 'filled' : undefined}
         data-answer={kind}
-        data-chosen={decision === kind || undefined}
-        data-loading={sending === kind || undefined}
+        data-quiet={(withCheckbox && kind === 'declined') || undefined}
+        data-chosen={chosen || undefined}
+        data-loading={busy || undefined}
         data-keys={shortcuts || undefined}
         disabled={Boolean(decision) || disabled}
         aria-disabled={sending ? true : undefined}
-        aria-busy={sending === kind || undefined}
+        aria-busy={busy || undefined}
         aria-keyshortcuts={shortcuts ? spoken : undefined}
-        onClick={() => answer(kind, callback)}
+        onClick={() =>
+          kind === 'once' && mainAlways ? answer('always', onAlwaysAllow) : answer(kind, callback)
+        }
       >
         {label}
-        {(shortcuts || sending === kind) && (
+        {(shortcuts || busy) && (
           <span className={classes.trail}>
             {shortcuts && (
-              <span
-                className={classes.keySlot}
-                data-hidden={sending === kind || undefined}
-                aria-hidden
-              >
+              <span className={classes.keySlot} data-hidden={busy || undefined} aria-hidden>
                 <ShortcutHint keys={keys} className={classes.keys} />
               </span>
             )}
-            {sending === kind && <Spinner size={14} className={classes.spinner} />}
+            {busy && <Spinner size={14} className={classes.spinner} />}
           </span>
         )}
       </UnstyledButton>
-    ) : null;
+    );
+  };
 
   return (
     <Box
@@ -423,13 +449,18 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
               <ThemeIcon variant="tile" className={classes.tile} aria-hidden>
                 {server?.icon ?? tool.icon ?? <IconTool />}
               </ThemeIcon>
-              {meta ? (
+              {meta || subtitle ? (
                 <div className={classes.heading}>
-                  <div className={classes.meta}>{meta}</div>
-                  <p className={classes.sentence}>{titled ? title : sentence}</p>
+                  {meta && <div className={classes.meta}>{meta}</div>}
+                  <p className={classes.sentence} data-titled={titled || undefined}>
+                    {titled ? title : sentence}
+                  </p>
+                  {subtitle && <div className={classes.subtitle}>{subtitle}</div>}
                 </div>
               ) : (
-                <p className={classes.sentence}>{titled ? title : sentence}</p>
+                <p className={classes.sentence} data-titled={titled || undefined}>
+                  {titled ? title : sentence}
+                </p>
               )}
               {risk && (
                 <Badge
@@ -472,16 +503,29 @@ export const ToolApprovalCard = memo(function ToolApprovalCard({
                 </div>
               </Unfold>
             )}
-            <div className={classes.actions}>
-              {button('declined', labels.decline, 'escape', 'Escape', onDecline)}
+            <div className={classes.actions} data-control={withCheckbox ? 'checkbox' : undefined}>
+              {withCheckbox ? (
+                <Checkbox
+                  size="xs"
+                  className={classes.always}
+                  label={labels.alwaysAllowCheckbox}
+                  checked={alwaysChecked || decision === 'always'}
+                  disabled={Boolean(decision) || disabled || Boolean(sending)}
+                  onChange={(event) => setAlwaysChecked(event.currentTarget.checked)}
+                />
+              ) : (
+                button('declined', labels.decline, 'escape', 'Escape', onDecline)
+              )}
               <div className={classes.allow}>
-                {button(
-                  'always',
-                  labels.alwaysAllow,
-                  'shift+mod+enter',
-                  'Shift+Meta+Enter Shift+Control+Enter',
-                  onAlwaysAllow
-                )}
+                {withCheckbox && button('declined', labels.decline, 'escape', 'Escape', onDecline)}
+                {!withCheckbox &&
+                  button(
+                    'always',
+                    labels.alwaysAllow,
+                    'shift+mod+enter',
+                    'Shift+Meta+Enter Shift+Control+Enter',
+                    onAlwaysAllow
+                  )}
                 {button(
                   'once',
                   labels.allowOnce,

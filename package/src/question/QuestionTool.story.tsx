@@ -585,3 +585,57 @@ export function Looks() {
     </Group>
   );
 }
+
+const TILE_MEDIA = (label: string) => (
+  <span style={{ fontSize: 12, color: 'var(--ae-fg-muted)' }}>{label}</span>
+);
+
+const TILES_QUESTION: QuestionConfig = {
+  kind: 'single',
+  title: 'Which empty state for the dashboard?',
+  layout: 'tiles',
+  submitOnSelect: true,
+  allowCustom: true,
+  customPlaceholder: 'Something else…',
+  options: [
+    { id: 'illustration', label: 'Illustration', media: TILE_MEDIA('Picture') },
+    {
+      id: 'checklist',
+      label: 'Setup checklist',
+      recommended: true,
+      media: TILE_MEDIA('Checklist'),
+    },
+    { id: 'sample', label: 'Sample data', media: TILE_MEDIA('Chart') },
+  ],
+};
+
+function TilesCard() {
+  return (
+    <div style={{ width: 600 }}>
+      <QuestionTool
+        part={{
+          type: 'tool-Question',
+          toolCallId: 'tiles',
+          state: 'input-available',
+          input: { questions: [TILES_QUESTION, { kind: 'text', title: 'Anything else?' }] },
+        }}
+        needsAttention
+        context="Client dashboard"
+        onLater={() => {}}
+      />
+    </div>
+  );
+}
+
+export function Tiles() {
+  return (
+    <Stack p={40} gap={40}>
+      <AiKitProvider look="default">
+        <TilesCard />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <TilesCard />
+      </AiKitProvider>
+    </Stack>
+  );
+}

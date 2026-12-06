@@ -33,6 +33,73 @@ export const docs: UnitDocs = [
 />`,
     }
   ),
+  ...withExample(CONFIG_EXTRA_COMPONENT_DOCS, 'MemoryPanel', {
+    type: 'example',
+    title: 'Memory card: a switch, scope tabs and a count',
+    previewId: 'MemoryPanel/card',
+    code: `import { useState } from 'react';
+import { Badge, Box, Divider, Group, Paper, SegmentedControl, Stack, Switch, Text } from '@mantine/core';
+import {
+  MEMORY_SCOPE_LABELS,
+  MEMORY_SCOPE_ORDER,
+  MemoryPanel,
+  type MemoryFile,
+  type MemoryScope,
+} from '@sinups/ai-kit';
+
+export function MemoryCard({
+  files,
+  enabled,
+  onEnabledChange,
+  save,
+}: {
+  files: MemoryFile[];
+  enabled: boolean;
+  onEnabledChange: (enabled: boolean) => void;
+  save: (file: MemoryFile, content: string) => Promise<void>;
+}) {
+  const [scope, setScope] = useState<'all' | MemoryScope>('all');
+  const shown = scope === 'all' ? files : files.filter((file) => file.scope === scope);
+  const count = (value: 'all' | MemoryScope) =>
+    value === 'all' ? files.length : files.filter((file) => file.scope === value).length;
+  return (
+    <Paper variant="card" w={440} maw="100%">
+      <Stack gap="sm" p="md">
+        <Group justify="space-between" wrap="nowrap">
+          <Group gap={8}>
+            <Text component="h2" fw={500}>Memory</Text>
+            <Badge variant="light" color="gray" size="sm" circle>{files.length}</Badge>
+          </Group>
+          <Switch
+            label="Use memory"
+            labelPosition="left"
+            checked={enabled}
+            onChange={(event) => onEnabledChange(event.currentTarget.checked)}
+          />
+        </Group>
+        <SegmentedControl
+          size="xs"
+          value={scope}
+          onChange={(value) => setScope(value as 'all' | MemoryScope)}
+          data={[
+            { value: 'all', label: \`All \${count('all')}\` },
+            ...MEMORY_SCOPE_ORDER.map((value) => ({
+              value,
+              label: \`\${MEMORY_SCOPE_LABELS[value]} \${count(value)}\`,
+            })),
+          ]}
+        />
+      </Stack>
+      <Divider />
+      <Box h={440}>
+        <MemoryPanel files={shown} onSave={save} style={{ height: '100%' }} />
+      </Box>
+      <Divider />
+      <Text size="xs" c="dimmed" px="md" py="sm">{files.length} files</Text>
+    </Paper>
+  );
+}`,
+  }),
   ...withExample(
     CONFIG_EXTRA_COMPONENT_DOCS,
     'MemoryFileDetail',
@@ -110,6 +177,15 @@ export const guides: UnitGuides = {
     ],
   },
   MemoryPanel: {
+    notesForAi: [
+      '`files` is an array of `MemoryFile` (`id`, `scope`, `path`, `content`, optional `updatedAt`, `agentName`); one file holds many remembered facts as Markdown',
+      'Edit appears only with `onSave`; a rejected promise keeps the editor open with the message',
+      'New file and Open location appear only with `onCreate` and `onOpenLocation`',
+      'Pass `now` in tests so relative update times don\'t change between runs',
+      'The panel draws no card and no title. For a memory card like the main preview put it in `Paper variant="card"` about 440 px wide under your own header: a title with a `Badge` count, a `Switch` "Use memory" wired to your memory setting, and a `SegmentedControl` of scopes that filters `files` before you pass them; add a count line under a `Divider`',
+      'The panel does not turn memory on or off: keep that setting in your app and stop loading or saving memory when it is off',
+      'Give the panel a height (`style={{ height }}` or a sized container): the list scrolls inside it',
+    ],
     accessibility: [
       'Files are a `listbox` labelled by `labels.list` and grouped by scope under labelled headings',
       'Each row\'s actions button names the file, such as "File actions: ~/.agent/AGENTS.md"',
@@ -120,6 +196,7 @@ export const guides: UnitGuides = {
       "List and detail sit side by side from 720 px of the panel's width (`breakpoint`); below that they stack with a Back button",
       'Give the panel a height through `style` or its container – both panes scroll inside it',
       'In the Modern look New file is a quiet text button and the detail pane uses the Modern `MemoryFileDetail` header',
+      'In a card about 440 px wide the panel stays in one pane: the list, then the file with a Back button',
       KIT_THEME,
     ],
   },
@@ -199,7 +276,7 @@ export const changelog: UnitChangelog = {
     {
       name: 'MemoryPanel',
       description:
-        'Modern look: New file is a quiet text button. The detail pane is no longer remounted when editing starts or ends, so focus returns to Edit after saving',
+        'Modern look: New file is a quiet text button. The detail pane is no longer remounted when editing starts or ends, so focus returns to Edit after saving. Opening another file no longer asks to discard edits when the edited file has already left `files` or the selection has moved away from it',
     },
     {
       name: 'OutputStylePicker',
@@ -236,6 +313,8 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   'CommandsHelp/states': '320px',
   'CommandsHelp/empty': '260px',
+  'memory-panel': '700px',
+  'MemoryPanel/card': '700px',
   'MemoryFileDetail/states': '620px',
   'MemoryFileDetail/empty': 'max(290px, calc(490px - 40vw))',
   'StatusPanel/states': '460px',

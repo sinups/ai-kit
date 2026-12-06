@@ -183,7 +183,7 @@ function AgentAutonomyPreview() {
               </Text>
             </div>
           </Group>
-          <PermissionModeSelector value={mode} onChange={setMode} variant="segmented" />
+          <PermissionModeSelector value={mode} onChange={setMode} breakpoint={400} />
           <Divider />
           <CapabilityGroup
             title="Runs on its own"

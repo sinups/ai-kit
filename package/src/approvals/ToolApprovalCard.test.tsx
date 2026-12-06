@@ -387,4 +387,88 @@ describe('approvals/ToolApprovalCard', () => {
     expect(card).toHaveAttribute('data-decided', 'always');
     expect(screen.getByText('Always allowed')).toBeInTheDocument();
   });
+
+  it('shows a subtitle under the heading', () => {
+    render(
+      <ToolApprovalCard
+        {...call}
+        title="Send campaign email"
+        subtitle="October product update · Newsletter"
+        onDecline={jest.fn()}
+        onAllowOnce={jest.fn()}
+      />
+    );
+
+    expect(screen.getByRole('group', { name: 'Send campaign email' })).toBeInTheDocument();
+    expect(screen.getByText('October product update · Newsletter')).toBeInTheDocument();
+  });
+
+  it('offers always allow as a checkbox that redirects the main button', async () => {
+    const onAllowOnce = jest.fn();
+    const onAlwaysAllow = jest.fn();
+    const view = render(
+      <ToolApprovalCard
+        {...call}
+        alwaysAllowControl="checkbox"
+        onDecline={jest.fn()}
+        onAllowOnce={onAllowOnce}
+        onAlwaysAllow={onAlwaysAllow}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: /^Always allow/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Always allow this action' }));
+    await userEvent.click(screen.getByRole('button', { name: /Allow once/ }));
+    expect(onAlwaysAllow).toHaveBeenCalledTimes(1);
+    expect(onAllowOnce).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    expect(screen.getByRole('button', { name: /Allow once/ })).toHaveAttribute('data-chosen');
+    view.unmount();
+
+    render(
+      <ToolApprovalCard
+        {...call}
+        alwaysAllowControl="checkbox"
+        onDecline={jest.fn()}
+        onAllowOnce={onAllowOnce}
+        onAlwaysAllow={onAlwaysAllow}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Allow once/ }));
+    expect(onAllowOnce).toHaveBeenCalledTimes(1);
+    expect(onAlwaysAllow).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers Mod+Enter with always allow while the checkbox is ticked', async () => {
+    const onAllowOnce = jest.fn();
+    const onAlwaysAllow = jest.fn();
+    render(
+      <ToolApprovalCard
+        {...call}
+        alwaysAllowControl="checkbox"
+        onDecline={jest.fn()}
+        onAllowOnce={onAllowOnce}
+        onAlwaysAllow={onAlwaysAllow}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('checkbox'));
+    fireEvent.keyDown(screen.getByRole('checkbox'), { key: 'Enter', metaKey: true });
+    expect(onAlwaysAllow).toHaveBeenCalledTimes(1);
+    expect(onAllowOnce).not.toHaveBeenCalled();
+  });
+
+  it('keeps the third button when always allow has no handler', () => {
+    render(
+      <ToolApprovalCard
+        {...call}
+        alwaysAllowControl="checkbox"
+        onDecline={jest.fn()}
+        onAllowOnce={jest.fn()}
+      />
+    );
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
 });

@@ -66,6 +66,10 @@ export interface AgentTreeProps {
   labels?: Partial<BackgroundTaskLabels & AgentTreeLabels>;
   /** Extra text after the time and counts of a node, for example its cost */
   renderMeta?: (task: BackgroundTask) => React.ReactNode;
+  /** Icon of a node instead of the icon of its kind, for example the logo of its model; return `undefined` to keep the kind icon */
+  renderIcon?: (task: BackgroundTask) => React.ReactNode;
+  /** Extra text at the end of the summary next to `title`, for example the total cost */
+  summaryMeta?: React.ReactNode;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -163,6 +167,8 @@ export const AgentTree = memo(function AgentTree({
   title,
   labels: labelsProp,
   renderMeta,
+  renderIcon,
+  summaryMeta,
   className,
   style,
 }: AgentTreeProps) {
@@ -340,7 +346,7 @@ export const AgentTree = memo(function AgentTree({
           <IconChevronRight size={14} />
         </ActionIcon>
         <Box component="span" className={classes.icon}>
-          <TaskKindIcon kind={task.kind} size="sm" />
+          {renderIcon?.(task) ?? <TaskKindIcon kind={task.kind} size="sm" />}
         </Box>
         <Text
           id={nameId}
@@ -427,6 +433,9 @@ export const AgentTree = memo(function AgentTree({
                 {part.count} {part.label}
               </span>
             ))}
+            {summaryMeta !== undefined && summaryMeta !== null && summaryMeta !== false && (
+              <span data-kind="meta">{summaryMeta}</span>
+            )}
           </div>
         </div>
       ) : (

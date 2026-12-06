@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button, Group } from "@mantine/core";
+import { Button, Group, Text } from "@mantine/core";
 import {
   IconBrandGmail,
   IconBrandNotion,
@@ -131,7 +131,9 @@ function ComposerPreview() {
               fw={400}
               leftSection={<IconFolderFilled size={14} />}
             >
-              Work in a folder
+              <Text span inherit truncate="end" miw={0}>
+                Work in a folder
+              </Text>
             </Button>
             <Button
               variant="subtle"
@@ -147,7 +149,9 @@ function ComposerPreview() {
                 </Group>
               }
             >
-              Connect apps
+              <Text span inherit truncate="end" miw={0}>
+                Connect apps
+              </Text>
             </Button>
           </Group>
         }

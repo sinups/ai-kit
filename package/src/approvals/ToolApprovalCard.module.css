@@ -131,6 +131,14 @@
   overflow-wrap: anywhere;
 }
 
+.sentence[data-titled] {
+  color: var(--ae-tool-approval-title-color, var(--ae-tool-approval-sentence-color, var(--ae-fg)));
+  font-weight: var(
+    --ae-tool-approval-title-font-weight,
+    var(--ae-tool-approval-sentence-font-weight, inherit)
+  );
+}
+
 .heading {
   display: flex;
   flex: 1 1 auto;
@@ -144,6 +152,14 @@
   color: var(--ae-fg-muted);
   font-size: var(--ae-font-size-xs);
   line-height: var(--ae-line-height-xs);
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  min-width: 0;
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-tool-approval-subtitle-font-size, var(--ae-font-size-xs));
+  line-height: var(--ae-tool-approval-subtitle-line-height, var(--ae-line-height-xs));
   overflow-wrap: anywhere;
 }
 
@@ -279,6 +295,24 @@
   border-top: var(--ae-tool-approval-actions-border-top, 0);
 }
 
+.always {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: var(--ae-control-height-sm);
+  display: flex;
+  align-items: center;
+
+  & label {
+    color: var(--ae-fg-muted);
+    font-size: var(--ae-tool-approval-button-font-size, var(--ae-font-size-xs));
+    line-height: var(--ae-tool-approval-button-line-height, var(--ae-line-height-xs));
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
 .allow {
   display: flex;
   flex-wrap: wrap;
@@ -332,6 +366,17 @@
 
   &[data-loading] {
     opacity: 1;
+  }
+
+  &[data-quiet] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  &[data-quiet]:not([data-chosen]) {
+    @mixin hover {
+      background-color: var(--ae-tool-approval-button-hover-bg, alpha(var(--ae-fg), 0.1));
+    }
   }
 
   &[data-chosen] {
@@ -430,16 +475,16 @@
 }
 
 @container (max-width: 29rem) {
-  .allow {
+  .actions:not([data-control='checkbox']) .allow {
     display: contents;
   }
 
-  .button {
+  .actions:not([data-control='checkbox']) .button {
     flex: 1 1 0;
     min-width: max-content;
   }
 
-  .actions:has(.allow > .button + .button) .primary {
+  .actions:not([data-control='checkbox']):has(.allow > .button + .button) .primary {
     flex-basis: 100%;
   }
 }
@@ -509,6 +554,10 @@
   --ae-tool-approval-sentence-display: block;
   --ae-tool-approval-sentence-color: var(--ae-fg-muted);
   --ae-tool-approval-name-font-weight: 500;
+  --ae-tool-approval-title-color: var(--ae-fg);
+  --ae-tool-approval-title-font-weight: 500;
+  --ae-tool-approval-subtitle-font-size: var(--ae-font-size-sm);
+  --ae-tool-approval-subtitle-line-height: var(--ae-line-height-sm);
   --ae-tool-approval-chip-display: inline;
   --ae-tool-approval-chip-padding: 0;
   --ae-tool-approval-chip-bg: transparent;

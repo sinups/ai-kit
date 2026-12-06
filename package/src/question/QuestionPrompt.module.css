@@ -114,6 +114,93 @@
   }
 }
 
+.options[data-layout='tiles'] {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--ae-question-tile-min-width, rem(140px)), 100%), 1fr)
+  );
+  gap: var(--ae-question-tiles-gap, rem(8px));
+
+  & .custom {
+    grid-column: 1 / -1;
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: rem(6px);
+  min-width: 0;
+  padding: var(--ae-question-tile-padding, rem(4px));
+  border-radius: var(--ae-question-option-radius, var(--ae-row-radius));
+  text-align: left;
+  transition: var(--ae-question-state-transition, none);
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(1px);
+  }
+
+  @mixin hover {
+    background-color: var(--ae-question-option-hover-bg, var(--ae-bg-secondary));
+
+    & .tileMedia {
+      border-color: var(
+        --ae-question-tile-hover-border-color,
+        color-mix(in srgb, var(--ae-fg) 24%, transparent)
+      );
+    }
+  }
+
+  &[data-checked] {
+    background-color: var(--ae-question-option-checked-bg, transparent);
+
+    & .tileMedia {
+      border-color: var(--ae-accent);
+      box-shadow: 0 0 0 rem(1px) var(--ae-accent);
+    }
+  }
+}
+
+.tileMedia {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--ae-question-tile-aspect-ratio, 3 / 2);
+  overflow: hidden;
+  border: rem(1px) solid var(--ae-border);
+  border-radius: var(--ae-question-tile-media-radius, var(--ae-row-radius));
+  background-color: var(--ae-question-tile-media-bg, var(--ae-bg-secondary));
+  transition: var(--ae-question-state-transition, none);
+
+  & > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  & .recommended {
+    position: absolute;
+    top: rem(6px);
+    inset-inline-end: rem(6px);
+  }
+}
+
+.tileFooter {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ae-question-option-gap, rem(8px));
+  min-width: 0;
+  padding: 0 rem(2px);
+
+  & .optionDescription {
+    display: block;
+    white-space: normal;
+  }
+}
+
 .optionLabel {
   flex: 1 1 auto;
   min-width: 0;
@@ -371,7 +458,8 @@
 }
 
 @media (pointer: coarse) {
-  .option {
+  .option,
+  .tile {
     min-height: rem(40px);
   }
 
@@ -459,12 +547,20 @@
   --ae-question-field-bg: var(--ae-bg-tertiary);
   --ae-question-field-shadow: inset 0 0 0 rem(1px) var(--ae-border);
   --ae-question-footer-padding: rem(6px) 0 0;
+  --ae-question-tile-padding: rem(2px);
+  --ae-question-tile-media-radius: var(--ae-field-radius);
+  --ae-question-tile-media-bg: var(--ae-bg-tertiary);
+  --ae-question-tiles-gap: rem(8px);
   --ae-question-state-transition:
     background-color 150ms var(--ae-ease), border-color 150ms var(--ae-ease),
     box-shadow 150ms var(--ae-ease), color 150ms var(--ae-ease);
 }
 
 @media (forced-colors: active) {
+  .tile[data-checked] .tileMedia {
+    border-color: Highlight;
+  }
+
   .badge[data-checked] {
     forced-color-adjust: none;
     border-color: Highlight;

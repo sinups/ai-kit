@@ -1,5 +1,6 @@
-import React, { memo, useState } from 'react';
-import { ScrollArea } from '@mantine/core';
+import React, { memo, useMemo, useRef, useState } from 'react';
+import { ScrollArea, UnstyledButton } from '@mantine/core';
+import { IconWorldSearch } from '@tabler/icons-react';
 import { useAnimationTime } from '../hooks/use-animation-clock';
 import { useToolComplete } from '../hooks/use-tool-complete';
 import { useChatLabels } from '../labels/chat-labels';
@@ -23,13 +24,56 @@ export interface ThinkingToolLabels {
   thought: (duration: string) => string;
   /** Closing line of the opened steps once the thought is complete, shown in the modern look, `Finished thinking` by default */
   finished?: string;
+  /** First step of the opened reasoning when `sources` are passed, `Searched` by default */
+  searched?: string;
+  /** Chip that shows the sources hidden past `maxSources`, `+3 more` by default */
+  moreSources?: (count: number) => string;
+  /** Accessible name of the list of sources, `Sources` by default */
+  sourcesList?: string;
 }
 
 export const DEFAULT_THINKING_TOOL_LABELS: ThinkingToolLabels = {
   thinking: 'Thinking',
   thought: (duration) => (duration ? `Thought for ${duration}` : 'Thought'),
   finished: 'Finished thinking',
+  searched: 'Searched',
+  moreSources: (count) => `+${count} more`,
+  sourcesList: 'Sources',
 };
+
+export interface ThinkingSource {
+  /** Stable key of the chip, the title is used when it is missing */
+  id?: string;
+  /** Text of the chip, for example `Slack – #team-offsite` */
+  title: string;
+  /** Address the chip opens in a new tab; without it the chip is plain text */
+  href?: string;
+  /** Icon before the title, for example the favicon of the source */
+  icon?: React.ReactNode;
+}
+
+const DEFAULT_MAX_SOURCES = 4;
+
+export function normalizeThinkingSources(value: unknown): ThinkingSource[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item): ThinkingSource[] => {
+    if (typeof item === 'string') {
+      return item.trim() ? [{ title: item }] : [];
+    }
+    if (!item || typeof item !== 'object') {
+      return [];
+    }
+    const { id, title, href, url } = item as Record<string, unknown>;
+    const link = typeof href === 'string' ? href : typeof url === 'string' ? url : undefined;
+    const text = typeof title === 'string' && title.trim() ? title : link;
+    if (!text) {
+      return [];
+    }
+    return [{ id: typeof id === 'string' ? id : undefined, title: text, href: link }];
+  });
+}
 
 export interface ThinkingCollapsedProps {
   /** Timeline step describing the tool call */
@@ -48,6 +92,10 @@ export interface ThinkingCollapsedProps {
   expanded?: boolean;
   /** Called when the row is toggled */
   onToggleExpand?: () => void;
+  /** Sources the model searched, shown as a `Searched` step with chips before the reasoning */
+  sources?: ThinkingSource[];
+  /** How many source chips show before the `+N more` chip, `4` by default */
+  maxSources?: number;
   /** Overrides of the default English labels */
   labels?: Partial<ThinkingToolLabels>;
   /** Class name added to the root element */
@@ -144,16 +192,108 @@ function ThinkingMark({ active, settled }: { active: boolean; settled: boolean }
   );
 }
 
-function ThoughtSteps({ text, live, finished }: { text: string; live: boolean; finished: string }) {
+function SourceChip({ source }: { source: ThinkingSource }) {
+  const content = (
+    <>
+      {source.icon && (
+        <span className={classes.sourceIcon} aria-hidden="true">
+          {source.icon}
+        </span>
+      )}
+      <span className={classes.sourceTitle}>{source.title}</span>
+    </>
+  );
+  return source.href ? (
+    <a
+      className={classes.source}
+      href={source.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={source.title}
+    >
+      {content}
+    </a>
+  ) : (
+    <span className={classes.source} title={source.title}>
+      {content}
+    </span>
+  );
+}
+
+function SourcesStep({
+  sources,
+  maxSources,
+  labels,
+}: {
+  sources: ThinkingSource[];
+  maxSources: number;
+  labels: ThinkingToolLabels;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
+  const limit = Math.max(0, Math.floor(maxSources));
+  const hidden = showAll ? 0 : Math.max(0, sources.length - limit);
+  const visible = hidden > 0 ? sources.slice(0, limit) : sources;
+  return (
+    <li className={classes.step} data-kind="sources">
+      <IconWorldSearch className={classes.sourcesMark} aria-hidden="true" />
+      <div className={classes.sourcesLabel}>
+        {labels.searched ?? DEFAULT_THINKING_TOOL_LABELS.searched}
+      </div>
+      <ul
+        ref={listRef}
+        className={classes.sources}
+        aria-label={labels.sourcesList ?? DEFAULT_THINKING_TOOL_LABELS.sourcesList}
+        tabIndex={-1}
+      >
+        {visible.map((source, index) => (
+          <li key={source.id ?? `${index}-${source.title}`} className={classes.sourceItem}>
+            <SourceChip source={source} />
+          </li>
+        ))}
+        {hidden > 0 && (
+          <li className={classes.sourceItem}>
+            <UnstyledButton
+              className={classes.source}
+              data-more
+              onClick={() => {
+                setShowAll(true);
+                requestAnimationFrame(() => listRef.current?.focus());
+              }}
+            >
+              {(labels.moreSources ?? DEFAULT_THINKING_TOOL_LABELS.moreSources!)(hidden)}
+            </UnstyledButton>
+          </li>
+        )}
+      </ul>
+    </li>
+  );
+}
+
+function ThoughtSteps({
+  text,
+  live,
+  labels,
+  sources,
+  maxSources,
+}: {
+  text: string;
+  live: boolean;
+  labels: ThinkingToolLabels;
+  sources: ThinkingSource[];
+  maxSources: number;
+}) {
   const steps = splitThoughtSteps(text);
+  const withSources = sources.length > 0;
   return (
     <div
       className={classes.log}
-      data-single={steps.length < 2 || undefined}
+      data-single={(!withSources && steps.length < 2) || undefined}
       data-live={live || undefined}
     >
       <ScrollArea.Autosize mah={320} type="auto" offsetScrollbars="present">
         <ol className={classes.steps}>
+          {withSources && <SourcesStep sources={sources} maxSources={maxSources} labels={labels} />}
           {steps.map((step, index) => {
             const active = live && index === steps.length - 1;
             return (
@@ -167,7 +307,7 @@ function ThoughtSteps({ text, live, finished }: { text: string; live: boolean; f
       </ScrollArea.Autosize>
       <div className={classes.finished} aria-hidden="true" data-part="thinking-finished">
         <StatusMark status={live ? 'queued' : 'success'} className={classes.finishedMark} />
-        {finished}
+        {labels.finished ?? DEFAULT_THINKING_TOOL_LABELS.finished}
       </div>
     </div>
   );
@@ -183,6 +323,8 @@ export function ThinkingCollapsed({
   defaultOpen,
   expanded,
   onToggleExpand,
+  sources = [],
+  maxSources = DEFAULT_MAX_SOURCES,
   labels: labelsProp,
   className,
   style,
@@ -193,7 +335,7 @@ export function ThinkingCollapsed({
   if (live && !seenLive) {
     setSeenLive(true);
   }
-  const labels = {
+  const labels: ThinkingToolLabels = {
     ...DEFAULT_THINKING_TOOL_LABELS,
     ...useChatLabels('thinkingTool'),
     ...labelsProp,
@@ -208,7 +350,7 @@ export function ThinkingCollapsed({
       isAnimating={live}
       announcement={seenLive && !live ? completeLabel : ''}
       trailingContent={elapsed ? <ToolActivity elapsed={elapsed} /> : undefined}
-      expandable={!!step.thoughtContent}
+      expandable={!!step.thoughtContent || sources.length > 0}
       defaultOpen={defaultOpen}
       expanded={expanded}
       onToggleExpand={onToggleExpand}
@@ -218,7 +360,9 @@ export function ThinkingCollapsed({
       <ThoughtSteps
         text={step.thoughtContent ?? ''}
         live={live}
-        finished={labels.finished ?? DEFAULT_THINKING_TOOL_LABELS.finished!}
+        labels={labels}
+        sources={sources}
+        maxSources={maxSources}
       />
     </ToolRowBase>
   );
@@ -243,6 +387,13 @@ export interface ThinkingToolProps {
   expanded?: boolean;
   /** Called when the row is pressed, without the next state: with `expanded` set, negate it here */
   onToggleExpand?: () => void;
+  /**
+   * Sources the model searched, shown as a `Searched` step with chips before the reasoning;
+   * `part.input.sources` (strings or `{ title, href | url }`) is used when omitted
+   */
+  sources?: ThinkingSource[];
+  /** How many source chips show before the `+N more` chip, `4` by default */
+  maxSources?: number;
   /** Overrides of the default English labels */
   labels?: Partial<ThinkingToolLabels>;
   /** Class name added to the root element */
@@ -263,6 +414,8 @@ export const ThinkingTool = memo(function ThinkingTool({
   defaultOpen,
   expanded,
   onToggleExpand,
+  sources: sourcesProp,
+  maxSources,
   labels,
   className,
   style,
@@ -290,6 +443,11 @@ export const ThinkingTool = memo(function ThinkingTool({
     respectReducedMotion: false,
   });
   const units = useChatLabels('durationUnits');
+  const partSources = (part?.input as { sources?: unknown } | undefined)?.sources;
+  const sources = useMemo(
+    () => sourcesProp ?? normalizeThinkingSources(partSources),
+    [sourcesProp, partSources]
+  );
 
   const external = externalStep && externalState && externalOnComplete;
   if (!external && !fromPart) {
@@ -310,6 +468,8 @@ export const ThinkingTool = memo(function ThinkingTool({
       defaultOpen={defaultOpen}
       expanded={expanded}
       onToggleExpand={onToggleExpand}
+      sources={sources}
+      maxSources={maxSources}
       labels={labels}
       className={className}
       style={style}

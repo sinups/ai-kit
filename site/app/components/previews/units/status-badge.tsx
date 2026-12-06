@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import { Box, Button, Group, Stack, Text } from '@mantine/core';
+import { Badge, Box, Button, Divider, Group, Stack, Text } from '@mantine/core';
+import { IconClock, IconPlayerPause } from '@tabler/icons-react';
 import {
   AGENT_UI_STATUSES,
   StatusBadge,
@@ -34,7 +35,13 @@ const MARK_WORDS: Record<MarkStatus, string> = {
   declined: 'Declined',
 };
 
-const RUNS: { name: string; detail: string; status: AgentUiStatus; label: string }[] = [
+const RUNS: {
+  name: string;
+  detail: string;
+  status: AgentUiStatus;
+  label: string;
+  icon?: ReactNode;
+}[] = [
   {
     name: 'Sync invoices to billing',
     detail: 'Started 2 min ago',
@@ -59,12 +66,14 @@ const RUNS: { name: string; detail: string; status: AgentUiStatus; label: string
     detail: 'Tomorrow at 06:00',
     status: 'pending',
     label: 'Scheduled',
+    icon: <IconClock />,
   },
   {
     name: 'Clean up stale branches',
     detail: 'Paused by Mara',
     status: 'disabled',
     label: 'Paused',
+    icon: <IconPlayerPause />,
   },
 ];
 
@@ -85,10 +94,33 @@ function AllStatuses() {
   );
 }
 
-function RunRows({ variant }: { variant: 'badge' | 'dot' }) {
+function RunRows({ variant, framed = false }: { variant: 'badge' | 'dot'; framed?: boolean }) {
   return (
     <NarrowFrame>
-      <Stack gap={0}>
+      {framed && (
+        <>
+          <Group justify="space-between" wrap="nowrap" gap="sm" px="md" mih="2.75rem">
+            <Group gap={6} wrap="nowrap">
+              <Text size="xs" fw={500} c="dimmed" tt="uppercase">
+                Runs
+              </Text>
+              <Badge size="xs" circle>
+                {RUNS.length}
+              </Badge>
+            </Group>
+            <Group gap={6} wrap="nowrap">
+              <Text size="xs" c="dimmed">
+                Needs you
+              </Text>
+              <Badge size="xs" color="orange">
+                99+
+              </Badge>
+            </Group>
+          </Group>
+          <Divider />
+        </>
+      )}
+      <Stack gap={0} py={framed ? 'xs' : 0}>
         {RUNS.map((run) => (
           <Group key={run.name} justify="space-between" wrap="nowrap" gap="sm" px="md" mih="3rem">
             <Box miw={0} flex={1}>
@@ -100,11 +132,30 @@ function RunRows({ variant }: { variant: 'badge' | 'dot' }) {
               </Text>
             </Box>
             <Box maw="45%" flex="none">
-              <StatusBadge status={run.status} label={run.label} variant={variant} size="xs" />
+              <StatusBadge
+                status={run.status}
+                label={run.label}
+                icon={run.icon}
+                variant={variant}
+                size="xs"
+              />
             </Box>
           </Group>
         ))}
       </Stack>
+      {framed && (
+        <>
+          <Divider />
+          <Group gap="xs" px="md" mih="2.75rem">
+            <Text size="sm" c="dimmed">
+              Triage agent
+            </Text>
+            <Badge size="xs" color="violet">
+              Beta
+            </Badge>
+          </Group>
+        </>
+      )}
     </NarrowFrame>
   );
 }
@@ -277,6 +328,7 @@ function UnfoldBasic({ long = false }: { long?: boolean }) {
 export function renderStatusBadgePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case 'StatusBadge':
+      return <RunRows variant="badge" framed />;
     case 'StatusBadge/all':
       return <AllStatuses />;
     case 'StatusBadge/rows':

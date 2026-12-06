@@ -288,3 +288,30 @@ describe("tasks/AgentTree", () => {
     expect(row("quiet").textContent).toBe(quietWithout);
   });
 });
+
+describe("tasks/AgentTree icons and summary meta", () => {
+  it("draws the icon from renderIcon and keeps the kind icon where it returns undefined", () => {
+    render(
+      <AgentTree
+        tasks={mixed}
+        renderIcon={(task) =>
+          task.id === "lead" ? <span data-testid="model-logo">A</span> : undefined
+        }
+      />,
+    );
+    expect(screen.getAllByTestId("model-logo")).toHaveLength(1);
+    const build = screen.getByRole("treeitem", { name: /yarn build/ });
+    expect(build.querySelector("svg")).not.toBeNull();
+  });
+
+  it("adds summaryMeta at the end of the summary next to the title", () => {
+    render(<AgentTree title="Agents" tasks={mixed} summaryMeta="$0.90" />);
+    const summary = screen.getByRole("status");
+    expect(within(summary).getByText("$0.90")).toHaveAttribute("data-kind", "meta");
+  });
+
+  it("shows no meta without summaryMeta", () => {
+    render(<AgentTree title="Agents" tasks={mixed} />);
+    expect(screen.getByRole("status").querySelector('[data-kind="meta"]')).toBeNull();
+  });
+});

@@ -491,6 +491,20 @@ describe('message-actions/MessageActions', () => {
     Element.prototype.scrollIntoView = original;
   });
 
+  it('does not send a defaultFeedbackReason that is not among the reasons', async () => {
+    const onFeedback = jest.fn();
+    render(
+      <MessageActions
+        messageRole="assistant"
+        onFeedback={onFeedback}
+        defaultFeedbackOpen
+        defaultFeedbackReason="no-such-reason"
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(screen.queryByRole('radio', { checked: true })).not.toBeInTheDocument();
+  });
+
   it('sends a plain thumbs down when the open-by-default row is closed', async () => {
     const onFeedback = jest.fn();
     render(<MessageActions messageRole="assistant" onFeedback={onFeedback} defaultFeedbackOpen />);

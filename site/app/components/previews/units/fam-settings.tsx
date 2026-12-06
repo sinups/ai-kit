@@ -1,14 +1,30 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Stack } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Divider,
+  Group,
+  Paper,
+  ScrollArea,
+  SegmentedControl,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core';
 import {
   CommandsHelp,
+  formatMemoryUpdatedAt,
+  MEMORY_SCOPE_LABELS,
+  MEMORY_SCOPE_ORDER,
   MemoryFileDetail,
+  MemoryPanel,
   OutputStylePicker,
   StatusPanel,
   type CommandHelpItem,
   type MemoryFile,
+  type MemoryScope,
   type OutputStyle,
 } from '@sinups/ai-kit';
 import { NarrowFrame, WideFrame, noop, wait } from '@/app/components/previews/frames';
@@ -144,8 +160,133 @@ function StatusPanelStates() {
   );
 }
 
+const MEMORY_FILES: MemoryFile[] = [
+  {
+    id: 'user',
+    scope: 'user',
+    path: '~/.agent/AGENTS.md',
+    updatedAt: '2026-09-15T09:30:00Z',
+    content: '# Preferences\n\n- Keep answers short\n- Prefer small pull requests with one change each',
+  },
+  {
+    id: 'project',
+    scope: 'project',
+    path: 'AGENTS.md',
+    updatedAt: '2026-09-17T11:48:00Z',
+    content:
+      '# upload-service\n\nUse **yarn**, not npm.\n\n## Checks\n\n- `yarn jest <path>` for a single module\n- `yarn tsc --noEmit` before a pull request',
+  },
+  {
+    id: 'project-docs',
+    scope: 'project',
+    path: 'docs/AGENTS.md',
+    updatedAt: '2026-09-16T15:05:00Z',
+    content: '# Docs\n\nWrite headings in sentence case.',
+  },
+  {
+    id: 'local',
+    scope: 'local',
+    path: 'AGENTS.local.md',
+    updatedAt: '2026-09-17T08:12:00Z',
+    content: 'The local database runs on port 5433.',
+  },
+  {
+    id: 'agent-reviewer',
+    scope: 'agent',
+    agentName: 'code-reviewer',
+    path: '.agent/memory/agents/code-reviewer.md',
+    updatedAt: '2026-09-16T18:40:00Z',
+    content: '# Review notes\n\n- `any` is accepted only in test fixtures',
+  },
+];
+
+
+function MemoryPanelCard() {
+  const [files, setFiles] = useState(MEMORY_FILES);
+  const [enabled, setEnabled] = useState(true);
+  const [scope, setScope] = useState<'all' | MemoryScope>('all');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const shown = scope === 'all' ? files : files.filter((file) => file.scope === scope);
+  const latest = files.reduce<string | undefined>(
+    (last, file) => (file.updatedAt && (!last || file.updatedAt > last) ? file.updatedAt : last),
+    undefined
+  );
+  const count = (value: 'all' | MemoryScope) =>
+    value === 'all' ? files.length : files.filter((file) => file.scope === value).length;
+  return (
+    <Paper variant="card" w={440} maw="100%" mx="auto" className="overflow-hidden">
+      <Stack gap="sm" px="md" pt="md" pb="sm">
+        <Group justify="space-between" wrap="nowrap" gap="sm">
+          <Group gap={8} wrap="nowrap">
+            <Text component="h2" size="md" fw={500}>
+              Memory
+            </Text>
+            <Badge variant="light" color="gray" size="sm" circle>
+              {files.length}
+            </Badge>
+          </Group>
+          <Switch
+            label="Use memory"
+            labelPosition="left"
+            checked={enabled}
+            onChange={(event) => setEnabled(event.currentTarget.checked)}
+          />
+        </Group>
+        {!enabled && (
+          <Text size="xs" c="dimmed">
+            The agent will not read or save memory in new chats
+          </Text>
+        )}
+        <ScrollArea type="never" scrollbars="x">
+          <SegmentedControl
+            size="xs"
+            value={scope}
+            onChange={(value) => {
+              setScope(value as 'all' | MemoryScope);
+              setSelectedId(null);
+            }}
+            data={[
+              { value: 'all', label: `All ${count('all')}` },
+              ...MEMORY_SCOPE_ORDER.map((value) => ({
+                value,
+                label: `${MEMORY_SCOPE_LABELS[value]} ${count(value)}`,
+              })),
+            ]}
+          />
+        </ScrollArea>
+      </Stack>
+      <Divider />
+      <Box h={410}>
+        <MemoryPanel
+          files={shown}
+          now={NOW}
+          selectedId={selectedId}
+          onSelectedIdChange={setSelectedId}
+          onSave={async (file, content) => {
+            await wait(600);
+            setFiles((items) => items.map((item) => (item.id === file.id ? { ...item, content } : item)));
+          }}
+          onOpenLocation={noop}
+          onCreate={noop}
+          style={{ height: '100%' }}
+        />
+      </Box>
+      <Divider />
+      <Text size="xs" c="dimmed" px="md" py={12}>
+        <Text span inherit c="var(--mantine-color-text)" fw={500}>
+          {files.length}
+        </Text>{' '}
+        files · updated {formatMemoryUpdatedAt(latest, NOW, 'en')}
+      </Text>
+    </Paper>
+  );
+}
+
 export function renderFamSettingsPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
+    case 'MemoryPanel':
+    case 'MemoryPanel/card':
+      return <MemoryPanelCard />;
     case 'CommandsHelp/states':
       return (
         <NarrowFrame>

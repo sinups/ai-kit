@@ -72,8 +72,6 @@ export function AnswerActions({ text, api }: { text: string; api: ChatApi }) {
         { value: "ignored", label: "Didn't follow instructions" },
         { value: "other", label: "Other" },
       ]}
-      defaultFeedbackOpen
-      defaultFeedbackReason="too-long"
       actions={<MessageActionButton label="Read aloud" icon={<IconVolume size={16} stroke={1.5} />} onClick={() => speak(text)} />}
     />
   );
@@ -296,6 +294,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "MessageActions",
+      description:
+        "`defaultFeedbackReason` is used only together with `defaultFeedbackOpen` and only when it names one of the reasons; an unknown value is no longer sent with Send",
+    },
     {
       name: "MessageActions",
       description:

@@ -69,6 +69,68 @@ export function Example({
       },
       {
         type: "example",
+        title: "Picker: the list next to a summary of the selected server",
+        previewId: "McpServerList/picker",
+        code: `import { useState } from "react";
+import { Button, Divider, Group, List, Paper, Stack, Text, ThemeIcon } from "@mantine/core";
+import {
+  McpServerList,
+  McpTransportIcon,
+  ShortcutHint,
+  StatusBadge,
+  getMcpAgentUiStatus,
+  MCP_STATUS_LABELS,
+  type McpServer,
+} from "@sinups/ai-kit";
+
+export function ServerPicker({ servers, openServer }: { servers: McpServer[]; openServer: (server: McpServer) => void }) {
+  const [selectedId, setSelectedId] = useState<string | null>(servers[0]?.id ?? null);
+  const selected = servers.find((server) => server.id === selectedId);
+  const connected = servers.filter((server) => server.status === "connected").length;
+  return (
+    <Paper variant="card" w={720} maw="100%">
+      <Group wrap="nowrap" align="stretch" gap={0}>
+        <Stack flex={1} miw={0} p="xs">
+          <McpServerList
+            servers={servers}
+            selectedId={selectedId}
+            onSelect={(server) => setSelectedId(server.id)}
+            withFilter={false}
+          />
+        </Stack>
+        <Divider orientation="vertical" />
+        {selected && (
+          <Stack flex={1} miw={0} p="sm" gap="sm">
+            <ThemeIcon variant="tile" size="xl" aria-hidden>
+              <McpTransportIcon transport={selected.transport} size={20} />
+            </ThemeIcon>
+            <Group gap="xs">
+              <Text fw={500}>{selected.name}</Text>
+              <StatusBadge size="xs" status={getMcpAgentUiStatus(selected.status)} label={MCP_STATUS_LABELS[selected.status]} />
+            </Group>
+            {selected.instructions && <Text size="sm" c="dimmed">{selected.instructions}</Text>}
+            <List size="sm" spacing={4}>
+              {(selected.tools ?? []).slice(0, 3).map((tool) => (
+                <List.Item key={tool.name}>{tool.title ?? tool.name}</List.Item>
+              ))}
+            </List>
+            <Button size="xs" variant="default" onClick={() => openServer(selected)}>
+              Open server
+            </Button>
+          </Stack>
+        )}
+      </Group>
+      <Divider />
+      <Group justify="space-between" px="md" py="xs">
+        <StatusBadge variant="dot" size="xs" status="success" label={\`\${connected} of \${servers.length} connected\`} />
+        <ShortcutHint keys="enter" label="Select" />
+      </Group>
+    </Paper>
+  );
+}`,
+      },
+      {
+        type: "example",
         title: "Servers in a narrow panel",
         previewId: "McpServerList/basic",
         code: `<McpServerList
@@ -214,6 +276,7 @@ export const guides: UnitGuides = {
       "Servers are grouped by scope only when more than one scope is present; `groupByScope={false}` turns groups off",
       'Set `toolCount` when `tools` aren\'t loaded so rows can show "12 tools"',
       "Pass `withSummary` when the list stands alone in a panel; translate it with `labels.summary`, which takes `{connected}` and `{total}`",
+      "For a picker like the main preview, put the list with `withFilter={false}` in the left half of a `Paper variant=\"card\"` and a summary of the selected server on the right: `ThemeIcon variant=\"tile\"` with `McpTransportIcon`, `StatusBadge` with `getMcpAgentUiStatus(status)`, `instructions` and the first tool titles. Count connected servers in a footer with `StatusBadge variant=\"dot\"` instead of `withSummary`. For every detail of a server use `McpServerDetail`, or `McpSettingsPanel` for the whole screen",
       "A look changes the rows through `--ae-entity-list-*` and `--ae-status-badge-*` tokens and the line under the list through `--ae-mcp-server-list-*`",
     ],
   },
@@ -232,6 +295,7 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "mcp-server-list": "620px",
+  "McpServerList/picker": "560px",
   "McpServerList/basic": "620px",
   "McpServerList/wide": "600px",
   "McpServerList/long": "360px",

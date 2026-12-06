@@ -422,3 +422,69 @@ describe('question/QuestionPrompt keyboard and names', () => {
     restore();
   });
 });
+
+describe('question/QuestionPrompt tiles layout', () => {
+  const TILES: QuestionConfig = {
+    kind: 'single',
+    title: 'Which empty state for the dashboard?',
+    layout: 'tiles',
+    options: [
+      { id: 'illustration', label: 'Illustration', image: '/illustration.png' },
+      { id: 'checklist', label: 'Setup checklist', recommended: true, media: <span>chart</span> },
+      { id: 'sample', label: 'Sample data' },
+    ],
+    allowCustom: true,
+  };
+
+  it('numbers the tiles, shows the picture and picks a tile with its number key', async () => {
+    const onSubmit = jest.fn();
+    render(<QuestionPrompt questions={[TILES]} onSubmit={onSubmit} />);
+    const group = screen.getByRole('group', { name: 'Which empty state for the dashboard?' });
+    expect(group).toHaveAttribute('data-layout', 'tiles');
+    const sample = screen.getByRole('button', { name: /Sample data/ });
+    expect(sample).toHaveAttribute('aria-keyshortcuts', '3');
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(group.querySelector('img')).toHaveAttribute('src', '/illustration.png');
+    expect(screen.getByText('chart')).toBeInTheDocument();
+    expect(screen.getByText('Recommended')).toBeInTheDocument();
+
+    screen.getByRole('button', { name: /Illustration/ }).focus();
+    await userEvent.keyboard('3');
+    expect(sample).toHaveAttribute('aria-pressed', 'true');
+    expect(sample).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('button', { name: /Setup checklist/ })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'single', selectedIds: ['sample'] });
+  });
+
+  it('keeps letter keys in the list layout and takes numbers when optionKeys asks', async () => {
+    render(
+      <QuestionPrompt questions={[{ ...SINGLE, optionKeys: 'numbers' }]} onSubmit={jest.fn()} />
+    );
+    const sqlite = screen.getByRole('button', { name: /SQLite/ });
+    expect(sqlite).toHaveAttribute('aria-keyshortcuts', '2');
+    screen.getByRole('button', { name: /PostgreSQL/ }).focus();
+    await userEvent.keyboard('b');
+    expect(sqlite).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.keyboard('2');
+    expect(sqlite).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('sends a single answer on pick with submitOnSelect and hides the send button', async () => {
+    const onSubmit = jest.fn();
+    render(<QuestionPrompt questions={[{ ...TILES, submitOnSelect: true }]} onSubmit={onSubmit} />);
+    expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Setup checklist/ }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'single', selectedIds: ['checklist'] });
+  });
+
+  it('brings the send button back for a typed answer with submitOnSelect', async () => {
+    const onSubmit = jest.fn();
+    render(<QuestionPrompt questions={[{ ...TILES, submitOnSelect: true }]} onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Your own answer' }), 'Video');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSubmit).toHaveBeenCalledWith({ kind: 'single', selectedIds: [], text: 'Video' });
+  });
+});

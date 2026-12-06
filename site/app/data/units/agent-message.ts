@@ -7,7 +7,9 @@ export const docs: UnitDocs = [
       {
         type: "code",
         title: "Code",
-        content: `import { AgentMessage, type AgentMessageData } from "@sinups/ai-kit";
+        content: `import { Badge, Box, Group } from "@mantine/core";
+import { IconCode } from "@tabler/icons-react";
+import { AgentAvatar, AgentMessage, type AgentMessageData } from "@sinups/ai-kit";
 
 const message: AgentMessageData = {
   id: "m1",
@@ -19,14 +21,23 @@ const message: AgentMessageData = {
 };
 
 export function Example() {
-  return <AgentMessage message={message} withSurface />;
+  return (
+    <Group align="flex-start" wrap="nowrap" gap="sm">
+      <AgentAvatar agent={message.from} size={28} />
+      <Box miw={0} flex={1}>
+        <AgentMessage message={message} quote="Fix the retry backoff in upload-queue.ts" withSurface>
+          <Badge leftSection={<IconCode size={12} />}>bash ×3</Badge>
+        </AgentMessage>
+      </Box>
+    </Group>
+  );
 }`,
       },
       {
         type: "usage",
         title: "Usage",
         content:
-          "Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. `message` is an `AgentMessageData`: `id`, `from` and optional `to` as `{ name, color }` (`color` is a Mantine color such as `violet` or `teal`; use the same one for an agent everywhere), `summary`, optional `content` and optional `timestamp` (a number or a `Date`; `formatTime` changes the format, an invalid value shows no time). Without `to` the message is addressed to `labels.broadcast` (`everyone`). The `summary` is always visible; `content` that differs from it is revealed with a Show message button, open from the start with `defaultExpanded`, or controlled with `expanded` and `onExpandedChange` – for example to keep one message open in a list. In the Default look a message is a row: sender and recipient as dot badges with an arrow, the time on the right. In the Modern look the sender's name and the time head the message, the recipient sits in a chip under them, then the summary. Set `withSurface` when a message stands alone in a feed: in the Modern look it then becomes a bubble as wide as its visible text (up to 560px) that answers the pointer with a denser shadow. Leave it off inside a host card such as `TaskDetail`, so the message does not draw a card inside a card; in the Default look `withSurface` changes nothing. `labels` takes `showMessage`, `hideMessage`, `broadcast` and `messageTo` (the word screen readers hear between the two names, `to` by default); the labels of `TaskDetail` can be passed as they are. Put messages in a `Stack` with a gap – the message does not add space around itself.",
+          "Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. `message` is an `AgentMessageData`: `id`, `from` and optional `to` as `{ name, color }` (`color` is a Mantine color such as `violet` or `teal`; use the same one for an agent everywhere), `summary`, optional `content` and optional `timestamp` (a number or a `Date`; `formatTime` changes the format, an invalid value shows no time). Without `to` the message is addressed to `labels.broadcast` (`everyone`). The `summary` is always visible; `content` that differs from it is revealed with a Show message button, open from the start with `defaultExpanded`, or controlled with `expanded` and `onExpandedChange` – for example to keep one message open in a list. In the Default look a message is a row: sender and recipient as dot badges with an arrow, the time on the right. In the Modern look the sender's name and the time head the message, the recipient sits in a chip under them, then the summary. Set `withSurface` when a message stands alone in a feed: in the Modern look it then becomes a bubble as wide as its visible text (up to 560px) that answers the pointer with a denser shadow. Leave it off inside a host card such as `TaskDetail`, so the message does not draw a card inside a card; in the Default look `withSurface` changes nothing. `labels` takes `showMessage`, `hideMessage`, `broadcast` and `messageTo` (the word screen readers hear between the two names, `to` by default); the labels of `TaskDetail` can be passed as they are. `quote` repeats the message this one answers under the recipient, cut to two lines – in the Modern look the recipient chip grows into a grey block with the quote. `children` go under the summary in a wrapping row, for example `Badge` chips of the tools the agent called and the files it attached. A conversation between agents is composed around the message: `AgentAvatar` in a gutter on the left, muted system lines (`Orchestrator started Writer`), a `SegmentedControl` filter by agent, a `StatusBadge` `Live` and an `InputBar` at the bottom – see the main example. Put messages in a `Stack` with a gap – the message does not add space around itself.",
       },
       {
         type: "example",
@@ -138,6 +149,9 @@ export const guides: UnitGuides = {
       "`timestamp` is a number or `Date`; change its format with `formatTime`. A missing or invalid timestamp shows no time",
       "To keep one message open in a list, store the open id and pass `expanded` and `onExpandedChange`",
       "Render messages from real agent events in a `Stack` with `gap=\"xs\"` or more; do not add them with timers",
+      "Pass `quote` when the message answers another one (the task from the orchestrator, a question): it is a node, cut to two lines – pass the plain text of the source, not a whole `AgentMessage`",
+      "Put tool and file chips in `children` as Mantine `Badge`s; do not put the full content there, it belongs in `message.content`",
+      "For a stream of several agents, put `AgentAvatar` with the sender in a gutter next to each message and keep the same color for an agent in the avatar, `from.color` and `to.color`",
       "Pass `withSurface` in a standalone feed; omit it when the messages already sit inside a card, panel or tab of a host (as in `TaskDetail`)",
     ],
   },
@@ -148,6 +162,11 @@ export const changelog: UnitChangelog = {
     {
       name: "AgentMessage",
       description:
+        "New optional props: `quote`, the message being answered, under the recipient in at most two lines (in the Modern look the recipient chip becomes a grey block with it), and `children` under the summary for tool and file chips. Tokens `--ae-agent-message-quoted-padding` and `--ae-agent-message-quote-color`. The main example is a stream of agents with avatars in a gutter, system lines, a filter and a composer",
+    },
+    {
+      name: "AgentMessage",
+      description:
         "Modern look: with the new `withSurface` prop a message is a bubble as wide as its visible text (up to 560px); without it (inside `TaskDetail`) it keeps no card of its own. The sender's name is plain text, the time on the right, the recipient in a chip on its own line and the summary in the muted text color. Both looks: a long path or hash in the summary wraps instead of overflowing, the content unfolds over 420 ms and the chevron turns over 360 ms on the kit curve (were 200 ms and 150 ms `ease`), the button points at the content with `aria-controls`, the time is a `<time>` element and an invalid timestamp no longer shows Invalid Date, a cut name keeps the full name in `title`, screen readers hear the route as `planner to test-runner` (new `labels.messageTo`), the chevron of the toggle is hidden from them. New props: `expanded`, `onExpandedChange` and `withSurface`. Tokens `--ae-agent-message-*`",
     },
   ],
@@ -155,7 +174,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-message": "clamp(490px, calc(790px - 25vw), 700px)",
+  "agent-message": "780px",
   "AgentMessage/wide": "clamp(490px, calc(790px - 25vw), 700px)",
   "AgentMessage/open": "clamp(540px, calc(840px - 25vw), 750px)",
   "AgentMessage/controlled": "clamp(650px, calc(950px - 25vw), 860px)",

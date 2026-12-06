@@ -323,6 +323,21 @@ describe('tools/TodoTool', () => {
     expect(row('Send')).not.toHaveTextContent(/\ds/);
   });
 
+  it('formats durations with the units from ChatLabelsProvider', () => {
+    render(
+      <ChatLabelsProvider labels={{ durationUnits: { seconds: ' с' } }}>
+        <TodoTool
+          part={part([
+            { id: 'a', content: 'Pull revenue', status: 'completed', durationMs: 1340 },
+            { id: 'b', content: 'Draft memo', status: 'completed', durationMs: 8000 },
+          ])}
+        />
+      </ChatLabelsProvider>
+    );
+    expect(row('Pull revenue')).toHaveTextContent('1.3 с');
+    expect(row('Draft memo')).toHaveTextContent('8 с');
+  });
+
   it('marks a todo that waits for approval until it is completed', () => {
     const waiting: TodoItem = {
       id: 'pr',
@@ -333,6 +348,7 @@ describe('tools/TodoTool', () => {
     const { rerender } = render(<TodoTool part={part([waiting])} />);
     expect(row('Open a pull request')).toHaveAttribute('data-awaiting');
     expect(row('Open a pull request').firstElementChild).toHaveAttribute('data-awaiting');
+    expect(screen.getByText('Approval').closest('[aria-hidden]')).not.toBeNull();
     expect(screen.getByText('Approval')).toBeInTheDocument();
     expect(row('Open a pull request')).toHaveTextContent(
       'Open a pull request, Waiting for approval'

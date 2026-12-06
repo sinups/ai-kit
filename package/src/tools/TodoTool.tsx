@@ -7,6 +7,7 @@ import { Spinner } from '../Spinner/Spinner';
 import { TextShimmer } from '../TextShimmer/TextShimmer';
 import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
+import type { DurationUnits } from '../utils/format-elapsed';
 import { formatToolDuration } from './tool-timing';
 import {
   areToolPropsEqual,
@@ -171,6 +172,7 @@ const TodoListItem = memo(function TodoListItem({
   halted,
   blockers,
   labels,
+  durationUnits,
 }: {
   todo: TodoItem;
   icon: React.ReactNode;
@@ -179,6 +181,7 @@ const TodoListItem = memo(function TodoListItem({
   halted: boolean;
   blockers: string[];
   labels: TodoToolLabels;
+  durationUnits: Partial<DurationUnits> | undefined;
 }) {
   const [shown, setShown] = useState(todo.status);
   const [changed, setChanged] = useState(changedOnMount);
@@ -190,7 +193,7 @@ const TodoListItem = memo(function TodoListItem({
   const awaiting = isAwaitingApproval(todo);
   const duration =
     typeof todo.durationMs === 'number' && Number.isFinite(todo.durationMs) && todo.durationMs >= 0
-      ? formatToolDuration(todo.durationMs)
+      ? formatToolDuration(todo.durationMs, durationUnits)
       : undefined;
   const hasIcon = icon !== undefined && icon !== null && icon !== false;
   const hasSubsteps = todo.substeps !== undefined && todo.substeps.length > 0;
@@ -251,7 +254,14 @@ const TodoListItem = memo(function TodoListItem({
       )}
       {duration && <span className={classes.duration}>{duration}</span>}
       {awaiting && (
-        <Badge size="sm" variant="light" color="orange" tt="none" className={classes.approval}>
+        <Badge
+          size="sm"
+          variant="light"
+          color="orange"
+          tt="none"
+          className={classes.approval}
+          aria-hidden
+        >
           {labels.needsApproval}
         </Badge>
       )}
@@ -313,6 +323,7 @@ export const TodoTool = memo(function TodoTool({
   style,
 }: TodoToolProps) {
   const contextLabels = useChatLabels('todoTool');
+  const durationUnits = useChatLabels('durationUnits');
   const labels = useMemo(
     () => ({ ...DEFAULT_TODO_TOOL_LABELS, ...contextLabels, ...labelsProp }),
     [contextLabels, labelsProp]
@@ -451,6 +462,7 @@ export const TodoTool = memo(function TodoTool({
               halted={halted}
               blockers={blockers.get(todo) ?? []}
               labels={labels}
+              durationUnits={durationUnits}
             />
           );
         })}

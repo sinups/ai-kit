@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { within } from '@testing-library/react';
+import { waitFor, within } from '@testing-library/react';
 import {
   FILESYSTEM_SERVER,
   GIT_SERVER,
@@ -155,6 +155,66 @@ describe('mcp/McpServerDetail', () => {
     );
     expect(screen.getByRole('button', { name: 'Enable' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reconnect' })).not.toBeInTheDocument();
+  });
+
+  it('locks Reconnect while the server is connecting', () => {
+    render(
+      <McpServerDetail
+        server={{ ...GIT_SERVER, status: 'connecting' }}
+        onReconnect={jest.fn()}
+        onDisable={jest.fn()}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Reconnect' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Disable' })).toBeEnabled();
+  });
+
+  it('keeps the Enable and Disable buttons without enabledSwitch', () => {
+    render(<McpServerDetail server={GIT_SERVER} onEnable={jest.fn()} onDisable={jest.fn()} />);
+    expect(screen.getByRole('button', { name: 'Disable' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
+  it('disables an enabled server with the switch and shows the target state while pending', async () => {
+    let resolve: () => void = () => {};
+    const onDisable = jest.fn(() => new Promise<void>((done) => (resolve = done)));
+    render(
+      <McpServerDetail
+        server={GIT_SERVER}
+        enabledSwitch
+        onEnable={jest.fn()}
+        onDisable={onDisable}
+        onReconnect={jest.fn()}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: 'Disable' })).not.toBeInTheDocument();
+    const toggle = screen.getByRole('switch', { name: 'Server enabled' });
+    expect(toggle).toBeChecked();
+
+    await userEvent.click(toggle);
+    expect(onDisable).toHaveBeenCalledWith(GIT_SERVER);
+    expect(toggle).not.toBeChecked();
+    expect(toggle).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reconnect' })).toBeDisabled();
+    resolve();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Reconnect' })).toBeEnabled());
+  });
+
+  it('enables a disabled server with the switch', async () => {
+    const onEnable = jest.fn();
+    render(<McpServerDetail server={POSTGRES_SERVER} enabledSwitch onEnable={onEnable} />);
+
+    const toggle = screen.getByRole('switch', { name: 'Server enabled' });
+    expect(toggle).not.toBeChecked();
+    await userEvent.click(toggle);
+    expect(onEnable).toHaveBeenCalledWith(POSTGRES_SERVER);
+  });
+
+  it('hides the switch when the handler for the next state is missing', () => {
+    render(<McpServerDetail server={POSTGRES_SERVER} enabledSwitch onDisable={jest.fn()} />);
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enable' })).not.toBeInTheDocument();
   });
 });
 

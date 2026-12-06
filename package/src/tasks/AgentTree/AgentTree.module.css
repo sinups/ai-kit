@@ -51,6 +51,11 @@
   & [data-kind="failed"] {
     color: color-mix(in srgb, var(--ae-danger) var(--ae-agent-tree-status-ink, 60%), var(--ae-fg));
   }
+
+  & [data-kind="meta"] {
+    margin-inline-start: rem(6px);
+    color: var(--ae-fg);
+  }
 }
 
 .empty {

@@ -37,7 +37,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Ask for confirmation before a destructive or irreversible action. `onConfirm` may return a promise: the confirm button shows a loader until it settles, the dialog closes on success and shows the rejection message in an alert on failure, so the user can retry or cancel. Name the affected object in `title` and `message`. `danger` makes the confirm button red and moves the initial focus to Cancel. `labels` takes `confirm`, `cancel`, `error` (shown when the rejection has no message) and `close` (the name of the header close button). `modalProps` reaches the Mantine `Modal`, for example `centered`, `size` or `withinPortal`. In the Modern look the dialog is 400px wide and centered, has no close button, shows the title and a grey message as one block and a tinted red confirm button that keeps its full colour while the action runs; below 520px it becomes a bottom sheet with the buttons sharing the row.",
+          "Ask for confirmation before a destructive or irreversible action. `onConfirm` may return a promise: the confirm button shows a loader until it settles, the dialog closes on success and shows the rejection message in an alert on failure, so the user can retry or cancel. Name the affected object in `title` and `message`. `danger` makes the confirm button red and moves the initial focus to Cancel. `labels` takes `confirm`, `cancel`, `error` (shown when the rejection has no message) and `close` (the name of the header close button). `modalProps` reaches the Mantine `Modal`, for example `centered`, `size` or `withinPortal`. In the Modern look the dialog is 400px wide and centered, has a close button in the header, shows the title and a grey message as one block and a tinted red confirm button that keeps its full colour while the action runs; below 520px it becomes a bottom sheet with the buttons sharing the row.",
       },
       {
         type: "example",
@@ -180,6 +180,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ConfirmDialog",
       description:
+        "Modern look: the header close button is back, 16px from the top and 14px from the right edge. The main example is a neutral confirmation over the list it acts on, with the dark main button",
+    },
+    {
+      name: "ConfirmDialog",
+      description:
         "Modern look: a 400px centered dialog without a close button, the title 15/22 and a grey 13px message as one block 4px apart, buttons 20px below with an 8px gap, a tinted red confirm button instead of a filled one, and a bottom sheet across the full width below 520px with the buttons sharing the row. Both looks: focus no longer falls out of the dialog while the action runs and returns to the confirm button after a failure; the confirm button is `aria-busy` while pending; the header close button has a name and is disabled while pending; long words in the title, message and error wrap instead of being clipped; closing the dialog from outside during the request no longer calls `onClose` a second time when it settles; on touch screens the header close button is 40px square. New: `modalProps`, `labels.close`, the `ConfirmDialogModalProps` type; 23 --ae-confirm-dialog-* tokens for looks",
     },
   ],
@@ -187,7 +192,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "confirm-dialog": "320px",
+  "confirm-dialog": "380px",
   "ConfirmDialog/basic": "320px",
   "ConfirmDialog/neutral": "300px",
   "ConfirmDialog/pending": "320px",

@@ -244,3 +244,56 @@ describe('question/QuestionTool', () => {
     expect(screen.getByText('Überspringen')).toBeInTheDocument();
   });
 });
+
+describe('question/QuestionTool header extras', () => {
+  it('shows Needs you, the context and Later while open, and drops them once answered', async () => {
+    const onLater = jest.fn();
+    const { rerender } = render(
+      <QuestionTool
+        part={createPart({})}
+        needsAttention
+        context="Client dashboard"
+        onLater={onLater}
+      />
+    );
+    expect(screen.getByText('Needs you')).toBeInTheDocument();
+    expect(screen.queryByText('Question')).not.toBeInTheDocument();
+    expect(screen.getByText('Client dashboard')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(onLater).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <QuestionTool
+        part={{
+          ...createPart({}),
+          state: 'output-available',
+          output: { answer: { kind: 'single', selectedIds: ['postgres'] } },
+        }}
+        needsAttention
+        context="Client dashboard"
+        onLater={onLater}
+      />
+    );
+    expect(screen.queryByText('Needs you')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Later' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the Question caption without the new props', () => {
+    render(<QuestionTool part={createPart({})} />);
+    expect(screen.getByText('Question')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Later' })).not.toBeInTheDocument();
+  });
+
+  it('takes the Needs you and Later labels from labels.header', () => {
+    render(
+      <QuestionTool
+        part={createPart({})}
+        needsAttention
+        onLater={() => {}}
+        labels={{ header: { needsYou: 'Braucht dich', later: 'Später' } }}
+      />
+    );
+    expect(screen.getByText('Braucht dich')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Später' })).toBeInTheDocument();
+  });
+});

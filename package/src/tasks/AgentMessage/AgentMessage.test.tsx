@@ -193,4 +193,24 @@ describe('tasks/AgentMessage', () => {
     );
     expect(container.querySelector('.msg')).toHaveAttribute('data-with-surface');
   });
+
+  it('quotes the answered message in the recipient block and shows extra content', () => {
+    const { container } = render(
+      <AgentMessage message={MESSAGE} quote="Run the suite after the retry change">
+        <span>pricing-table.csv</span>
+      </AgentMessage>
+    );
+
+    const quote = screen.getByText('Run the suite after the retry change');
+    expect(quote.closest('[data-quoted]')).toBeInTheDocument();
+    expect(quote.closest('[data-quoted]')).toContainElement(screen.getByText('reviewer'));
+    expect(screen.getByText('pricing-table.csv')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-quoted]')).toHaveLength(1);
+  });
+
+  it('draws no quote and no extra row without them', () => {
+    const { container } = render(<AgentMessage message={MESSAGE} quote="" />);
+    expect(container.querySelector('[data-quoted]')).not.toBeInTheDocument();
+    expect(container.querySelector('[class*="extra"]')).not.toBeInTheDocument();
+  });
 });

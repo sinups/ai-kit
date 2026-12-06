@@ -17,7 +17,7 @@ export function Answer({ text, streaming }: { text: string; streaming: boolean }
         type: 'usage',
         title: 'Usage',
         content:
-          'Renders the text of an answer: headings, paragraphs, ordered, unordered and task lists, tables, quotes, links, inline code and fenced code. Raw HTML in the text is not rendered. Fenced code is drawn by `CodeBlock` with a copy button; `controls={{ code: false }}` hides the button and `wrapLines` wraps long lines instead of scrolling them. Code is highlighted only when you pass `highlighter`, the same function `CodeBlock` takes. A GitHub alert such as `> [!TIP]` renders as a quote with a bold title. `textContrast="high"` gives body text the full text color in the Default look, where it is softened to 80%; the Modern look already uses the full color.',
+          'Renders the text of an answer: headings, paragraphs, ordered, unordered and task lists, tables, quotes, links, inline code and fenced code. Raw HTML in the text is not rendered. Fenced code is drawn by `CodeBlock` with a copy button; `controls={{ code: false }}` hides the button and `wrapLines` wraps long lines instead of scrolling them. Code is highlighted only when you pass `highlighter`, the same function `CodeBlock` takes. A GitHub alert such as `> [!TIP]` renders as a quote with a bold title. `textContrast="high"` gives body text the full text color in the Default look, where it is softened to 80%; the Modern look already uses the full color. The main example shows the answer inside a chat turn – the question, the agent name, a steering divider and a failure under the answer; in a product `MessageList` draws that turn around `Markdown`, so the answer itself stays plain text blocks.',
       },
       {
         type: 'usage',
@@ -235,6 +235,11 @@ export const changelog: UnitChangelog = {
     {
       name: 'Markdown',
       description:
+        'Docs: the main example is an answer inside a chat turn and fits its stage instead of being cut off at the bottom',
+    },
+    {
+      name: 'Markdown',
+      description:
         'In the Modern look text sits on a 20px line with 10px between blocks, links take the accent color and an underline, bold is 600, a first-level heading is larger than a second-level one, fenced code is a flat panel, the caret is an accent bar that fades softly and new words arrive from a 4px blur in 180ms. In both looks: a link shows a 2px focus ring; a link in the dark Default look is lighter and passes 4.5:1; the root has aria-busy while streaming; a table that scrolls sideways is a focusable region named by the new labels.table; textContrast now works; tailGranularity takes word; a relative link whose path starts with `http` no longer opens a new tab, and `HTTPS://` links do; new `style` prop on the root; the caret also follows a quote and stays visible in forced colors; fifth and sixth level headings, images and task lists are styled',
     },
   ],
@@ -242,7 +247,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  markdown: '420px',
+  markdown: '520px',
   'Markdown/release': '420px',
   'Markdown/streaming': '440px',
   'Markdown/table': '300px',

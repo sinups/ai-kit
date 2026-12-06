@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { Box, Group, Text, ThemeIcon } from "@mantine/core";
+import { IconSparkles } from "@tabler/icons-react";
 import { AgentTree, buildTaskTree, type BackgroundTask } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, WideFrame } from "@/app/components/previews/frames";
 
@@ -153,6 +155,98 @@ function createLong(now: number): BackgroundTask[] {
   ];
 }
 
+const COSTS: Record<string, number> = {
+  orchestrator: 0.9,
+  researcher: 0.21,
+  scraper: 0.03,
+  analyst: 0.06,
+  writer: 0.1,
+  coder: 0.16,
+  tester: 0.02,
+};
+
+const PROVIDERS: Record<string, string> = {
+  "Opus 5.5": "A",
+  "Sonnet 5.5": "A",
+  "Gemini 3.8 Flash": "G",
+  "GPT-6 Sol": "O",
+  "GPT-6 Mini": "O",
+};
+
+function createCrew(now: number): BackgroundTask[] {
+  const agent = (
+    id: string,
+    title: string,
+    model: string,
+    seconds: number,
+    lastActivity: string,
+    extra: Partial<BackgroundTask> = {},
+  ): BackgroundTask => ({
+    id,
+    kind: "agent",
+    title,
+    status: "running",
+    owner: { name: model },
+    startedAt: now - seconds * 1000,
+    lastActivity,
+    ...extra,
+  });
+  return [
+    agent("orchestrator", "Orchestrator", "Opus 5.5", 39, "Launch the new pricing page by Friday", {
+      children: [
+        agent("researcher", "Researcher", "Sonnet 5.5", 33, "Compare the pricing of five competitors", {
+          children: [
+            agent(
+              "scraper",
+              "Scraper",
+              "Gemini 3.8 Flash",
+              22,
+              "Read the pricing pages of Linear, Notion and three more",
+              { status: "completed", endedAt: now },
+            ),
+            agent("analyst", "Analyst", "Sonnet 5.5", 19, "Summarize 120 G2 reviews that mention price"),
+          ],
+        }),
+        agent("writer", "Writer", "Sonnet 5.5", 28, "Write the copy for the three plans"),
+        agent("coder", "Coder", "GPT-6 Sol", 23, "Build the page and wire up checkout", {
+          children: [agent("tester", "Tester", "GPT-6 Mini", 11, "Write and run the checkout tests")],
+        }),
+      ],
+    }),
+  ];
+}
+
+const formatCost = (value: number) => `$${value.toFixed(2)}`;
+
+function Crew() {
+  const tasks = useTasks(createCrew);
+  return (
+    <Box w="100%" maw={520} mx="auto" px="md" py="xl">
+      <AgentTree
+        title={
+          <Group gap={8} wrap="nowrap">
+            <IconSparkles size={14} color="var(--ae-accent)" aria-hidden />
+            Agents
+          </Group>
+        }
+        tasks={tasks}
+        labels={{ summaryTotal: "agents" }}
+        summaryMeta={formatCost(COSTS.orchestrator)}
+        renderMeta={(task) => (COSTS[task.id] !== undefined ? formatCost(COSTS[task.id]) : null)}
+        renderIcon={(task) =>
+          task.owner?.name ? (
+            <ThemeIcon variant="default" size="sm" radius="xl" aria-hidden>
+              <Text span size="xs" fw={600}>
+                {PROVIDERS[task.owner.name] ?? task.owner.name[0]}
+              </Text>
+            </ThemeIcon>
+          ) : undefined
+        }
+      />
+    </Box>
+  );
+}
+
 function useTasks(create: (now: number) => BackgroundTask[]) {
   return useState(() => create(Date.now()))[0];
 }
@@ -249,6 +343,12 @@ function Wide() {
 export function renderAgentTreePreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "AgentTree":
+    case "AgentTree/crew":
+      return (
+        <ClientOnly>
+          <Crew />
+        </ClientOnly>
+      );
     case "AgentTree/basic":
       return (
         <ClientOnly>

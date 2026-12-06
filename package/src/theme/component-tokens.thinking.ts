@@ -228,6 +228,26 @@ export const THINKING_COMPONENT_TOKENS = {
     kind: 'other',
     description: 'Display of the finished line with a check under the last step, none hides it',
   },
+  'thinking-tool-source-mark-size': {
+    component: 'ThinkingTool',
+    kind: 'length',
+    description: 'Size of the search icon in front of the Searched step',
+  },
+  'thinking-tool-source-height': {
+    component: 'ThinkingTool',
+    kind: 'length',
+    description: 'Height of a source chip of the Searched step on a mouse screen',
+  },
+  'thinking-tool-source-bg': {
+    component: 'ThinkingTool',
+    kind: 'color',
+    description: 'Background of a source chip of the Searched step',
+  },
+  'thinking-tool-source-gap': {
+    component: 'ThinkingTool',
+    kind: 'length',
+    description: 'Space between the source chips of the Searched step',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const THINKING_TOKEN_FILES: AeComponentTokenFiles = {

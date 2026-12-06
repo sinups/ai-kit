@@ -30,6 +30,36 @@ describe('ContextUsage/ContextUsage', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
+  it('opens on the next click after the host closed the details itself', async () => {
+    const onOpenChange = jest.fn();
+    function Host({ opened }: { opened: boolean }) {
+      return (
+        <ContextUsage used={1000} total={200_000} opened={opened} onOpenChange={onOpenChange} />
+      );
+    }
+    const trigger = () => screen.getByRole('button', { name: /Context usage/ });
+    const { rerender } = render(<Host opened={false} />);
+    await userEvent.click(trigger());
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    rerender(<Host opened />);
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+    rerender(<Host opened={false} />);
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+    onOpenChange.mockClear();
+    fireEvent.click(trigger());
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it('opens on the next click after the host declined an open', async () => {
+    const onOpenChange = jest.fn();
+    render(<ContextUsage used={1000} total={200_000} opened={false} onOpenChange={onOpenChange} />);
+    const trigger = screen.getByRole('button', { name: /Context usage/ });
+    fireEvent.click(trigger);
+    fireEvent.click(trigger);
+    expect(onOpenChange.mock.calls).toEqual([[true], [true]]);
+  });
+
   it('writes token counts with formatTokens', async () => {
     render(
       <ContextUsage

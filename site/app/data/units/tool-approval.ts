@@ -27,7 +27,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. `Allow once` is the main button; `Always allow` appears only with `onAlwaysAllow`. `params` takes the raw input of the call: nested objects unfold into `Params limit`-style lines, `schema` gives them the order and the titles of the tool, and a string is quoted only when it would read as a number or a flag. Pass ready lines (`{ path, label, value }`) when the host formats them itself. Arguments taller than 360px scroll inside the card. `defaultExpanded={false}` folds the card to the sentence and the buttons, `children` adds anything under the arguments (the rule that caused the prompt, a warning), and `risk` puts a `low`, `medium` or `high` badge in the header. `title` replaces the sentence with a heading of the host (a string also names the card), `meta` adds a muted line above it, and `description` puts text above the arguments. An answer callback may return a promise: the pressed button shows a spinner until it settles, and a rejection gives the buttons back. `decision` marks the answer when the host owns it. After the answer the Modern look folds the card into one line with the outcome and the Default look keeps the whole card with the chosen button marked; `resolved=\"row\"` or `resolved=\"card\"` picks one for both looks. Every word is in `labels`, including the sentence, the outcomes and the risk names. Use `ToolApprovalFooter` where the call already has a card of its own and only the answer is missing.",
+          "Ask before a call starts, in one card: a sentence names the tool and the server it comes from, the arguments sit under it, and the answers carry their keyboard shortcuts. `Allow once` is the main button; `Always allow` appears only with `onAlwaysAllow`. `params` takes the raw input of the call: nested objects unfold into `Params limit`-style lines, `schema` gives them the order and the titles of the tool, and a string is quoted only when it would read as a number or a flag. Pass ready lines (`{ path, label, value }`) when the host formats them itself. Arguments taller than 360px scroll inside the card. `defaultExpanded={false}` folds the card to the sentence and the buttons, `children` adds anything under the arguments (the rule that caused the prompt, a warning), and `risk` puts a `low`, `medium` or `high` badge in the header. `title` replaces the sentence with a heading of the host (a string also names the card), `meta` adds a muted line above it, `subtitle` a muted line under it, and `description` puts text or any node (for example an avatar stack of recipients) above the arguments. `alwaysAllowControl=\"checkbox\"` offers `Always allow` as a checkbox (`labels.alwaysAllowCheckbox`) next to Decline and the main button instead of a third button: with the box ticked the main button and Mod+Enter call `onAlwaysAllow`; Decline then has no background. In a chat give the card a width of its own, about 420px, under the assistant's message. An answer callback may return a promise: the pressed button shows a spinner until it settles, and a rejection gives the buttons back. `decision` marks the answer when the host owns it. After the answer the Modern look folds the card into one line with the outcome and the Default look keeps the whole card with the chosen button marked; `resolved=\"row\"` or `resolved=\"card\"` picks one for both looks. Every word is in `labels`, including the sentence, the outcomes and the risk names. Use `ToolApprovalFooter` where the call already has a card of its own and only the answer is missing.",
       },
       {
         type: "example",
@@ -148,6 +148,7 @@ export function Example() {
 export const guides: UnitGuides = {
   ToolApprovalCard: {
     whenToUse: [
+      "An action under the assistant's message in a chat, with a title, a muted subtitle, a risk badge, the details and Deny / Approve with an Always allow checkbox",
       "Asking whether a tool may run before the call starts – one sentence naming the tool and the server, then the arguments",
       "MCP tools, where the server name and icon matter for trust",
       "Hosts that answer with Decline, Allow once or Always allow and want a keyboard shortcut for each",
@@ -165,7 +166,8 @@ export const guides: UnitGuides = {
       { keys: ["Mod", "Enter"], action: "Allows once" },
       { keys: ["Shift", "Mod", "Enter"], action: "Always allows, when `onAlwaysAllow` is set" },
       { keys: ["Enter", "Space"], action: "On a button: gives that answer. On the chevron: opens or closes the arguments" },
-      { keys: ["Tab"], action: "Chevron, Decline, Always allow, Allow once" },
+      { keys: ["Tab"], action: "Chevron, Decline, Always allow, Allow once; with `alwaysAllowControl=\"checkbox\"`: chevron, the checkbox, Decline, the main button" },
+      { keys: ["Space"], action: "On the Always allow checkbox: ticks or clears it; Mod+Enter then follows it" },
     ],
     accessibility: [
       "The card is a `role=\"group\"` whose `aria-label` is the plain request sentence",
@@ -198,6 +200,9 @@ export const guides: UnitGuides = {
       "Several pending cards may be on screen: shortcuts answer the focused card, otherwise the last pending one. Set `shortcuts={false}` on cards that must be answered by pointer only",
       "`resolved` is for hosts that need the same settled form in both looks; leave it unset to follow the look",
       "Take `risk` from the host's own policy, not from the model's opinion of its call",
+      "For a named action (send, delete, pay) pass `title` with what will happen and `subtitle` with what it acts on; keep the plain sentence for raw MCP tool calls",
+      "`alwaysAllowControl=\"checkbox\"` needs `onAlwaysAllow`; without it no checkbox is drawn. Rename the buttons with `labels.decline` and `labels.allowOnce` (for example Deny and Approve) – the outcome still says which answer was given",
+      "`params` also takes ready lines `{ path, label, value }` with string values; put rich content such as an avatar stack in `description` or `children`",
     ],
   },
   ToolApprovalFooter: {
@@ -220,6 +225,11 @@ export const changelog: UnitChangelog = {
     {
       name: "ToolApprovalCard",
       description:
+        "New optional props: `subtitle`, a muted line under the heading, and `alwaysAllowControl=\"checkbox\"`, which offers Always allow as a checkbox next to Decline and the main button (new label `alwaysAllowCheckbox`). Modern look: a heading passed in `title` is in the text color and medium weight. Fix: Mod+Enter and Esc are no longer ignored while a checkbox or radio inside the card has the focus. The main example is a 420px card under the assistant's message",
+    },
+    {
+      name: "ToolApprovalCard",
+      description:
         "Modern look rebuilt: an icon tile, the request as running text with the names in medium weight, arguments on the card surface between hairlines, 28px buttons, and after the answer the card folds into one line with the outcome. In both looks: Allow once is now the main button and stands last, after Always allow; keyboard shortcuts answer one card (the focused one, otherwise the last pending) and ignore handled keys, fields, menus and dialogs; the focus moves to the card after the answer and the answer is announced; an answer callback may return a promise, which shows a spinner and gives the buttons back on rejection; a long argument name no longer squeezes the value; arguments taller than 360px scroll; in a narrow container the buttons share the row; on touch the buttons are 40px and key chips are hidden; arguments unfold in 420 ms and the chevron turns in 360 ms on the kit curve, colors ease in 150 ms; reduced motion stops the press and the folding. New props risk and resolved, new labels allowedOnce, allowedAlways, declined and risk",
     },
     {
@@ -232,7 +242,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "tool-approval-card": "clamp(340px, calc(431px - 7.6vw), 404px)",
+  "tool-approval-card": "480px",
   "ToolApprovalCard/basic": "clamp(340px, calc(431px - 7.6vw), 404px)",
   "ToolApprovalCard/folded": "clamp(300px, calc(486px - 15.5vw), 430px)",
   "ToolApprovalCard/answered": "clamp(690px, calc(919px - 19.0vw), 850px)",

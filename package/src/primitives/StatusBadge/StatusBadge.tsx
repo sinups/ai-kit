@@ -1,5 +1,5 @@
 import React, { memo, useState } from 'react';
-import { Badge, Box, Group, Loader, Text, type MantineSize } from '@mantine/core';
+import { Badge, Box, Group, Loader, Text, rem, type MantineSize } from '@mantine/core';
 import { cx } from '../../utils/cx';
 import { getStatusMeta, type AgentUiStatus, type StatusMeta } from './status-meta';
 import classes from './StatusBadge.module.css';
@@ -22,6 +22,8 @@ export interface StatusBadgeProps extends Omit<
   signShape?: 'dot' | 'icon';
   /** Draws a still dot instead of the loader for `pending` and `running`, `false` by default */
   staticSign?: boolean;
+  /** Icon drawn in place of the sign in both looks, for example a clock for a scheduled run or a pause for a paused one; it replaces the loader, the dot and the halo and is sized to the badge */
+  icon?: React.ReactNode;
   /** Class name added to the root element */
   className?: string;
   /** Inline styles added to the root element */
@@ -31,6 +33,21 @@ export interface StatusBadgeProps extends Omit<
 }
 
 const ICON_SIZE: Record<MantineSize, number> = { xs: 10, sm: 12, md: 14, lg: 16, xl: 18 };
+
+function CustomGlyph({ icon, size }: { icon: React.ReactNode; size: number }) {
+  return (
+    <Box
+      component="span"
+      className={classes.glyph}
+      data-keep
+      data-custom
+      style={{ '--_status-badge-icon-size': rem(size) } as React.CSSProperties}
+      aria-hidden
+    >
+      {icon}
+    </Box>
+  );
+}
 
 function StatusGlyph({ meta, size, keep }: { meta: StatusMeta; size: number; keep?: boolean }) {
   const StatusIcon = meta.icon;
@@ -59,6 +76,7 @@ export const StatusBadge = memo(function StatusBadge({
   withIcon = true,
   signShape = 'dot',
   staticSign = false,
+  icon,
   className,
   style,
   title,
@@ -71,7 +89,8 @@ export const StatusBadge = memo(function StatusBadge({
   const text = label ?? meta.label;
   const iconSize = ICON_SIZE[size];
   const withDot = meta.mark === 'live' || meta.mark === 'dot';
-  const still = withIcon && staticSign && meta.loading;
+  const custom = withIcon && icon !== undefined && icon !== null && icon !== false;
+  const still = !custom && withIcon && staticSign && meta.loading;
   const measureCut = (event: React.PointerEvent<HTMLDivElement>) => {
     const label = event.currentTarget.querySelector<HTMLElement>('[data-label]');
     setCut(!!label && label.scrollWidth > label.clientWidth);
@@ -80,8 +99,8 @@ export const StatusBadge = memo(function StatusBadge({
   const shownTitle = title ?? (cut ? text : undefined);
 
   if (variant === 'dot') {
-    const spins = withIcon && meta.loading && !still;
-    const iconSign = withIcon && signShape === 'icon' && !meta.loading;
+    const spins = !custom && withIcon && meta.loading && !still;
+    const iconSign = !custom && withIcon && signShape === 'icon' && !meta.loading;
     return (
       <Group
         gap={6}
@@ -97,7 +116,9 @@ export const StatusBadge = memo(function StatusBadge({
         data-size={size}
       >
         <Box component="span" className={classes.sign} data-color={meta.color} aria-hidden>
-          {iconSign ? (
+          {custom ? (
+            <CustomGlyph icon={icon} size={iconSize} />
+          ) : iconSign ? (
             <StatusGlyph meta={meta} size={iconSize} keep />
           ) : (
             <Box
@@ -109,7 +130,13 @@ export const StatusBadge = memo(function StatusBadge({
           )}
           {spins && <StatusGlyph meta={meta} size={iconSize} />}
         </Box>
-        <Text size={size} c="var(--_status-badge-label)" truncate className={classes.text} data-label>
+        <Text
+          size={size}
+          c="var(--_status-badge-label)"
+          truncate
+          className={classes.text}
+          data-label
+        >
           {text}
         </Text>
       </Group>
@@ -132,9 +159,11 @@ export const StatusBadge = memo(function StatusBadge({
       data-status={status}
       data-tone={meta.tone}
       data-size={size}
-      data-sign={withIcon ? (still ? 'dot' : meta.mark) : undefined}
+      data-sign={withIcon ? (custom ? 'icon' : still ? 'dot' : meta.mark) : undefined}
       leftSection={
-        still ? (
+        custom ? (
+          <CustomGlyph icon={icon} size={iconSize} />
+        ) : still ? (
           <Box component="span" className={classes.dot} data-keep aria-hidden />
         ) : withIcon ? (
           <>

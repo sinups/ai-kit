@@ -51,10 +51,10 @@ function HeaderPreview() {
   const tasks = useMemo(() => createTasks(), []);
   const [opened, setOpened] = useState(true);
   return (
-    <Stack w="100%" maw={640} mx="auto" p="md" h={560}>
-      <Paper variant="card" px="md" py="xs">
-        <Group justify="space-between" wrap="nowrap" gap="sm">
-          <Breadcrumbs separator="/" fz="sm">
+    <Stack w="100%" maw={640} mx="auto" p={{ base: 0, xs: "md" }} h={560}>
+      <Paper variant="card" px={{ base: "xs", xs: "md" }} py="xs">
+        <Group justify="space-between" gap="sm">
+          <Breadcrumbs separator="/" fz="sm" className="shrink-0 whitespace-nowrap">
             <Anchor href="#" c="dimmed" fz="sm" onClick={(event) => event.preventDefault()}>
               Acme
             </Anchor>
@@ -77,7 +77,7 @@ function HeaderPreview() {
                 onOpen={() => setOpened((value) => !value)}
               />
             </Popover.Target>
-            <Popover.Dropdown p="xs">
+            <Popover.Dropdown p="xs" maw="100%">
               <Group justify="space-between" px="xs" pb="xs" wrap="nowrap">
                 <Group gap={6} wrap="nowrap">
                   <Text size="xs" fw={500} c="dimmed" tt="uppercase">

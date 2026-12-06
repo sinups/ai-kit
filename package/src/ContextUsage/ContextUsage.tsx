@@ -157,6 +157,10 @@ export const ContextUsage = memo(function ContextUsage({
   const labels = { ...DEFAULT_CONTEXT_USAGE_LABELS, ...labelsProp };
   const [openedBy, setOpenedByState] = useState<OpenMode | null>(defaultOpened ? 'initial' : null);
   const openedByRef = useRef(openedBy);
+  if (openedProp === false && openedBy !== null) {
+    openedByRef.current = null;
+    setOpenedByState(null);
+  }
   const isOpen = openedProp ?? openedBy !== null;
   const isOpenRef = useRef(isOpen);
   isOpenRef.current = isOpen;

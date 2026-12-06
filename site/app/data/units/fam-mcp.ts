@@ -14,6 +14,64 @@ function revise(name: string, usage: string, examples: ComponentBlock[] = []): C
   return { ...base, blocks: [...blocks, ...examples] };
 }
 
+function withCode(doc: ComponentDoc, content: string): ComponentDoc {
+  return {
+    ...doc,
+    blocks: (doc.blocks ?? []).map((block) => (block.type === "code" ? { ...block, content } : block)),
+  };
+}
+
+const MCP_SERVER_DETAIL_CODE = `"use client";
+
+import { useState } from "react";
+import { Paper } from "@mantine/core";
+import {
+  McpServerDetail,
+  type McpServer,
+  type McpServerDetailTab,
+  type McpToolDefinition,
+} from "@sinups/ai-kit";
+
+export function Example({
+  server,
+  openTool,
+  reconnect,
+  authenticate,
+  enable,
+  disable,
+  openEditWizard,
+  remove,
+}: {
+  server: McpServer;
+  openTool: (tool: McpToolDefinition) => void;
+  reconnect: (server: McpServer) => Promise<void>;
+  authenticate: (server: McpServer) => Promise<void>;
+  enable: (server: McpServer) => Promise<void>;
+  disable: (server: McpServer) => Promise<void>;
+  openEditWizard: (server: McpServer) => void;
+  remove: (server: McpServer) => Promise<void>;
+}) {
+  const [tab, setTab] = useState<McpServerDetailTab>("tools");
+  return (
+    <Paper variant="card" p="md" w={560} maw="100%">
+      <McpServerDetail
+        server={server}
+        tab={tab}
+        onTabChange={setTab}
+        enabledSwitch
+        expandableTools
+        onSelectTool={openTool}
+        onReconnect={reconnect}
+        onAuthenticate={authenticate}
+        onEnable={enable}
+        onDisable={disable}
+        onEdit={openEditWizard}
+        onRemove={remove}
+      />
+    </Paper>
+  );
+}`;
+
 export const docs: UnitDocs = [
   revise(
     "McpSettingsPanel",
@@ -30,10 +88,25 @@ export const docs: UnitDocs = [
       },
     ],
   ),
-  revise(
+  withCode(revise(
     "McpServerDetail",
-    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon (the transport badge then drops its own icon), the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.",
+    "Show one MCP server: name, transport, scope, version and status with Authenticate, Reconnect and Enable/Disable buttons that show a loader while their promise runs and lock the other actions. `enabledSwitch` replaces Enable and Disable with one switch on the right of the header, as in a settings card: it shows the new position while the promise runs, locks the other actions, and appears only when the handler for the next state is passed (`onDisable` for an enabled server, `onEnable` for a disabled one). While `status` is `connecting`, Reconnect, Authenticate and Enable are disabled; Disable stays available. Tabs list tools with behavior annotations (read-only, destructive, idempotent, open world), resources, prompts with their arguments, and the configuration with command, arguments or URL and masked secrets that can be revealed; Edit and Remove live in the configuration tab and Remove asks in a dialog. States: `loading` shows skeleton rows in the lists; a connected server with `toolCount` but no `tools` yet shows skeletons in Tools; a server that is not connected says why instead of an empty list (sign in, enable or connect); `status: \"error\"` shows the connection error in an alert; `needs-auth` shows a sign-in alert; a rejected action shows a dismissible alert. More than five tools get a search field. `expandableTools` adds a chevron to every tool row that opens its `inputSchema` below the row. The tab is uncontrolled or controlled with `tab` and `onTabChange`; a different `server.id` starts from the Tools tab with no search, open schemas or pending action. In the Modern look the name reads 15/24 medium next to a 40px tile with the transport icon (the transport badge then drops its own icon), the tool, resource and prompt icons take the idle icon color, and tool rows sit on tiles from `EntityList`.",
     [
+      {
+        type: "example",
+        title: "Settings card with an enable switch",
+        previewId: "McpServerDetail/card",
+        code: `<Paper variant="card" p="md" w={560} maw="100%">
+  <McpServerDetail
+    server={git}
+    enabledSwitch
+    expandableTools
+    onEnable={enable}
+    onDisable={disable}
+    onReconnect={reconnect}
+  />
+</Paper>`,
+      },
       {
         type: "example",
         title: "Loading",
@@ -47,7 +120,7 @@ export const docs: UnitDocs = [
         code: `<McpServerDetail server={git} expandableTools onSelectTool={openTool} />`,
       },
     ],
-  ),
+  ), MCP_SERVER_DETAIL_CODE),
   revise(
     "McpToolDetail",
     "Document one MCP tool from `tools/list`: title and raw name, the server it comes from, behavior annotations with explanations in tooltips, the description with its line breaks, and `SchemaView` tables for `inputSchema` and `outputSchema`. A tool without `inputSchema` reads \"This tool takes no arguments\"; the Output section appears only with `outputSchema`. Add `onTry` to offer running the tool and `onBack` to return to the server. In the Modern look the tool name reads 15/24 medium and Input and Output become small uppercase labels, so the name stays the largest text, and Try tool is a quiet surface button with a ring instead of an accent tint; in Default they keep the 12px heading style of the kit. Long names without spaces wrap instead of running out of the panel.",
@@ -96,6 +169,25 @@ export const guides: UnitGuides = {
     ],
   },
   McpServerDetail: {
+    whenToUse: [
+      "Everything about one MCP server: status, actions, tools, resources, prompts and configuration",
+      "A settings card for one connected server: put it on `Paper variant=\"card\"` about 560 px wide and pass `enabledSwitch`",
+      "The detail pane next to `McpServerList` in your own MCP screen",
+    ],
+    keyboard: [
+      { keys: ["←", "→"], action: "On the tabs: switches between Tools, Resources, Prompts and Configuration" },
+      { keys: ["↑", "↓", "Enter"], action: "In the tool list: moves between tools and opens one with `onSelectTool`" },
+      { keys: ["Enter", "Space"], action: "On the schema chevron or a secret's eye button: toggles it" },
+      { keys: ["Space"], action: "On the enable switch: enables or disables the server" },
+    ],
+    accessibility: [
+      "The server name is an `h2` with a status badge that names the state",
+      "A failed connection and a needed sign-in each show an alert with text",
+      "Schema toggles carry `aria-expanded` and labels such as \"Show schema: create_issue\"",
+      "Secret values are masked; the reveal button is labelled \"Show value: KEY\"",
+      "The enable switch is a native checkbox with `role=\"switch\"` named by `labels.enabledSwitch` (`Server enabled`); the status word next to the name says the result",
+      "On touch screens the enable switch answers taps across a 40 px high area",
+    ],
     motion: [
       "The schema chevron turns over 360 ms on the kit easing in both looks (Default used 150 ms ease before); under `prefers-reduced-motion` it flips without turning",
       "On touch screens the schema toggle is a 40 px target, and the secret reveal toggle and the tabs keep a 40 px hit area",
@@ -114,6 +206,10 @@ export const guides: UnitGuides = {
       "When a tab has nothing loaded and the server isn't `connected`, it says why instead of showing an empty list",
       "Leave `tools` undefined and set `toolCount` while tools load – the tab shows skeletons",
       "Switching to a server with another `id` starts fresh: Tools tab, no search, no open schemas, no pending action",
+      "`enabledSwitch` needs both `onEnable` and `onDisable` to work both ways; with only one handler the switch shows only in the state that handler leaves",
+      "Return promises from `onEnable` and `onDisable`: the switch shows the new position until the promise settles, then follows `server.status`. A rejection puts the switch back and shows the message",
+      "Set `status: \"connecting\"` while you reconnect: Reconnect, Authenticate and Enable are disabled until you set the final status",
+      "The detail draws no card of its own; for a standalone settings card wrap it in `Paper variant=\"card\" p=\"md\"` about 560 px wide",
     ],
   },
   McpToolDetail: {
@@ -191,7 +287,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerDetail",
       description:
-        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server",
+        "Modern look: the server name reads 15/24 medium next to a 40px tile with the transport icon, and the tool, resource and prompt icons take the idle icon color, and the transport badge drops its icon because the tile shows it. In both looks the schema chevron turns over 360 ms on the kit easing instead of 150 ms ease, and on touch screens the schema toggle is a 40px target and each tab is at least 40px wide. In both looks the tab bar fades out at the edge that still has tabs to scroll to. Modern: in a row narrower than 20rem the annotation badges wrap inside 40% of the row instead of squeezing the tool name to one word. In both looks a different `server.id` now starts from the Tools tab with no tool search, open schemas, open Remove dialog or pending action left from the previous server. In both looks Reconnect, Authenticate and Enable are disabled while the server is `connecting`, as they already were in McpServerList. New optional prop `enabledSwitch` and label `enabledSwitch`: one switch instead of the Enable and Disable buttons",
     },
     {
       name: "McpToolDetail",
@@ -243,7 +339,8 @@ export const changelog: UnitChangelog = {
 
 export const heights: UnitHeights = {
   "McpSettingsPanel/states": "460px",
-  "mcp-server-detail": "480px",
+  "mcp-server-detail": "520px",
+  "McpServerDetail/card": "520px",
   "McpServerDetail/loading": "380px",
   "McpServerDetail/expandable": "620px",
 };

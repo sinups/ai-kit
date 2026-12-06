@@ -257,4 +257,23 @@ describe('primitives/StatusBadge', () => {
     const done = render(<StatusBadge status="success" staticSign />);
     expect(done.container.querySelector('svg')).toBeInTheDocument();
   });
+
+  it('draws a given icon in place of the loader, the dot and the halo', () => {
+    const icon = <svg data-testid="clock" />;
+    const badge = render(<StatusBadge status="pending" label="Scheduled" icon={icon} />);
+    expect(badge.getByTestId('clock').closest('[data-custom]')).toHaveAttribute('aria-hidden');
+    expect(badge.container.querySelector('.mantine-Loader-root')).not.toBeInTheDocument();
+    expect(badge.container.querySelector('[data-sign="icon"]')).toBeInTheDocument();
+    expect(badge.container.querySelector('[data-live]')).not.toBeInTheDocument();
+    badge.unmount();
+
+    const dot = render(<StatusBadge status="running" variant="dot" icon={icon} />);
+    expect(dot.getByTestId('clock')).toBeInTheDocument();
+    expect(dot.container.querySelector('.mantine-Loader-root')).not.toBeInTheDocument();
+    expect(dot.container.querySelector('[data-live]')).not.toBeInTheDocument();
+    dot.unmount();
+
+    const hidden = render(<StatusBadge status="pending" icon={icon} withIcon={false} />);
+    expect(hidden.queryByTestId('clock')).not.toBeInTheDocument();
+  });
 });

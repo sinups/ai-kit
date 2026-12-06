@@ -87,6 +87,14 @@
   }
 }
 
+.enabledSwitch {
+  @media (pointer: coarse) {
+    display: flex;
+    align-items: center;
+    min-height: rem(40px);
+  }
+}
+
 .transportGlyph.transportGlyph {
   display: var(--ae-mcp-server-detail-transport-glyph-display, inline-flex);
 }

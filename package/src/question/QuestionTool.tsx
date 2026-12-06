@@ -98,6 +98,12 @@ export interface QuestionToolProps {
   part: QuestionToolPart;
   /** Accepted for symmetry with the other tool cards; it changes nothing */
   chatStatus?: string;
+  /** Quiet text in the header after the caption that names what the question is about, for example the project */
+  context?: React.ReactNode;
+  /** Shows the amber `Needs you` badge in the header instead of the `Question` caption while the question is open */
+  needsAttention?: boolean;
+  /** Shows a `Later` button in the header while the question is open; the host hides or snoozes the card */
+  onLater?: () => void;
   /** Overrides of the default English labels */
   labels?: Partial<QuestionToolLabels>;
   /** Class name added to the root element */
@@ -170,7 +176,15 @@ export function QuestionTool(props: QuestionToolProps) {
   return <QuestionToolCard key={props.part.toolCallId} {...props} />;
 }
 
-function QuestionToolCard({ part, labels: labelsProp, className, style }: QuestionToolProps) {
+function QuestionToolCard({
+  part,
+  context,
+  needsAttention = false,
+  onLater,
+  labels: labelsProp,
+  className,
+  style,
+}: QuestionToolProps) {
   const labels = { ...DEFAULT_QUESTION_TOOL_LABELS, ...labelsProp };
   const [localIndex, setLocalIndex] = useState(part.input?.questionIndex ?? 1);
   const questions: QuestionConfig[] = part.input?.questions ?? [];
@@ -295,6 +309,9 @@ function QuestionToolCard({ part, labels: labelsProp, className, style }: Questi
         index={clampedIndex}
         total={totalQuestions}
         showNavigation={showNavigation}
+        context={context}
+        attention={needsAttention && !isComplete}
+        onLater={isComplete ? undefined : onLater}
         onPrevious={() => {
           setFocusTarget(null);
           goPrev();

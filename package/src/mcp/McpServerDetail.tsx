@@ -11,6 +11,7 @@ import {
   Group,
   Skeleton,
   Stack,
+  Switch,
   Tabs,
   Text,
   ThemeIcon,
@@ -74,6 +75,8 @@ export type McpServerDetailLabels = {
   authenticate: string;
   enable: string;
   disable: string;
+  /** Accessible name of the switch shown with `enabledSwitch`, `Server enabled` by default */
+  enabledSwitch: string;
   edit: string;
   remove: string;
   tools: string;
@@ -129,6 +132,7 @@ export const DEFAULT_MCP_SERVER_DETAIL_LABELS: McpServerDetailLabels = {
   authenticate: 'Authenticate',
   enable: 'Enable',
   disable: 'Disable',
+  enabledSwitch: 'Server enabled',
   edit: 'Edit',
   remove: 'Remove',
   tools: 'Tools',
@@ -192,6 +196,8 @@ export interface McpServerDetailProps {
   onEnable?: McpServerAction;
   /** Renders the "Disable" button for enabled servers */
   onDisable?: McpServerAction;
+  /** Shows one switch that calls `onEnable` or `onDisable` instead of the Enable and Disable buttons, `false` by default */
+  enabledSwitch?: boolean;
   /** Renders the "Edit" button in the configuration tab */
   onEdit?: (server: McpServer) => void;
   /** Renders the "Remove" button in the configuration tab, the removal is confirmed in a dialog */
@@ -205,6 +211,7 @@ export interface McpServerDetailProps {
 }
 
 const MASK = '••••••••';
+const CONNECT_ACTION_KEYS = ['authenticate', 'reconnect', 'enable'];
 const WIDE_WIDTH = 480;
 
 function PairsValue({ pairs, labels }: { pairs: KeyValuePair[]; labels: McpServerDetailLabels }) {
@@ -341,6 +348,7 @@ function McpServerDetailView({
   onAuthenticate,
   onEnable,
   onDisable,
+  enabledSwitch = false,
   onEdit,
   onRemove,
   labels: labelsOverride,
@@ -359,6 +367,13 @@ function McpServerDetailView({
   const isCompact = width > 0 && width < WIDE_WIDTH;
   const isDisabled = server.status === 'disabled';
   const isConnected = server.status === 'connected';
+  const isConnecting = server.status === 'connecting';
+  const showSwitch = enabledSwitch && Boolean(isDisabled ? onEnable : onDisable);
+  const switchChecked = action.isPending('enable')
+    ? true
+    : action.isPending('disable')
+      ? false
+      : !isDisabled;
   const tools = server.tools ?? [];
   const toolsPending = !server.tools && isConnected && (server.toolCount ?? 0) > 0;
   const resources = server.resources ?? [];
@@ -403,7 +418,10 @@ function McpServerDetailView({
         color={color}
         leftSection={icon}
         loading={action.isPending(key)}
-        disabled={anyPending && !action.isPending(key)}
+        disabled={
+          (anyPending && !action.isPending(key)) ||
+          (isConnecting && CONNECT_ACTION_KEYS.includes(key))
+        }
         onClick={() => action.run(key, () => callback(server))}
       >
         {label}
@@ -489,15 +507,31 @@ function McpServerDetailView({
             )}
           {!isDisabled &&
             actionButton('reconnect', labels.reconnect, <IconRefresh size={14} />, onReconnect)}
-          {isDisabled
-            ? actionButton(
-                'enable',
-                labels.enable,
-                <IconPlayerPlay size={14} />,
-                onEnable,
-                'filled'
-              )
-            : actionButton('disable', labels.disable, <IconPlayerPause size={14} />, onDisable)}
+          {!showSwitch &&
+            (isDisabled
+              ? actionButton(
+                  'enable',
+                  labels.enable,
+                  <IconPlayerPlay size={14} />,
+                  onEnable,
+                  'filled'
+                )
+              : actionButton('disable', labels.disable, <IconPlayerPause size={14} />, onDisable))}
+          {showSwitch && (
+            <Switch
+              aria-label={labels.enabledSwitch}
+              checked={switchChecked}
+              disabled={anyPending}
+              className={classes.enabledSwitch}
+              onChange={(event) => {
+                const key = event.currentTarget.checked ? 'enable' : 'disable';
+                const callback = key === 'enable' ? onEnable : onDisable;
+                if (callback) {
+                  action.run(key, () => callback(server));
+                }
+              }}
+            />
+          )}
         </Group>
       </Group>
 

@@ -239,6 +239,26 @@ export const TOOL_APPROVAL_COMPONENT_TOKENS = {
     description:
       'Visibility of the request after the answer; hidden takes the folded request out of the tab order',
   },
+  'tool-approval-title-color': {
+    component: 'ToolApprovalCard',
+    kind: 'color',
+    description: 'Text color of a heading passed in `title`, in place of the sentence',
+  },
+  'tool-approval-title-font-weight': {
+    component: 'ToolApprovalCard',
+    kind: 'number',
+    description: 'Font weight of a heading passed in `title`',
+  },
+  'tool-approval-subtitle-font-size': {
+    component: 'ToolApprovalCard',
+    kind: 'length',
+    description: 'Font size of the muted line under the heading (`subtitle`)',
+  },
+  'tool-approval-subtitle-line-height': {
+    component: 'ToolApprovalCard',
+    kind: 'length',
+    description: 'Line height of the muted line under the heading (`subtitle`)',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const TOOL_APPROVAL_TOKEN_FILES: AeComponentTokenFiles = {

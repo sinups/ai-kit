@@ -208,3 +208,55 @@ export const KeyboardFlow = {
     await expect(canvas.getAllByRole("treeitem")).toHaveLength(4);
   },
 };
+
+function CrewTree() {
+  const now = Date.now();
+  const tasks: BackgroundTask[] = [
+    {
+      id: "lead",
+      kind: "agent",
+      title: "Orchestrator",
+      status: "running",
+      owner: { name: "Opus 5.5" },
+      startedAt: now - 39_000,
+      lastActivity: "Launch the new pricing page by Friday",
+      children: [
+        {
+          id: "writer",
+          kind: "agent",
+          title: "Writer",
+          status: "running",
+          owner: { name: "Sonnet 5.5" },
+          startedAt: now - 28_000,
+          lastActivity: "Write the copy for the three plans",
+        },
+        { id: "build", kind: "shell", title: "yarn build", status: "queued" },
+      ],
+    },
+  ];
+  return (
+    <Paper w={420} p="md">
+      <AgentTree
+        title="Agents"
+        tasks={tasks}
+        labels={{ summaryTotal: "agents" }}
+        summaryMeta="$0.90"
+        renderMeta={(task) => (task.id === "lead" ? "$0.90" : undefined)}
+        renderIcon={(task) => (task.kind === "agent" ? <Text size="xs" fw={600}>A</Text> : undefined)}
+      />
+    </Paper>
+  );
+}
+
+export function Crew() {
+  return (
+    <Group p={40} gap={40} align="flex-start" wrap="nowrap">
+      <AiKitProvider look="default">
+        <CrewTree />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <CrewTree />
+      </AiKitProvider>
+    </Group>
+  );
+}

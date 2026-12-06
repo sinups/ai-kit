@@ -50,6 +50,11 @@
     display: inline-flex;
   }
 
+  &[data-custom] > svg {
+    width: var(--_status-badge-icon-size);
+    height: var(--_status-badge-icon-size);
+  }
+
   .section > & {
     margin-inline-end: var(--ae-status-badge-gap, calc(var(--mantine-spacing-xs) / 2));
   }

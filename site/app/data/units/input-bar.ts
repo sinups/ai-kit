@@ -8,7 +8,7 @@ export const docs: UnitDocs = [
         type: 'code',
         title: 'Code',
         content: `import { useState } from "react";
-import { Button, Group } from "@mantine/core";
+import { Button, Group, Text } from "@mantine/core";
 import {
   IconBrandGmail,
   IconBrandNotion,
@@ -70,7 +70,7 @@ export function Composer({
       footer={
         <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
           <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
-            Work in a folder
+            <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
           </Button>
           <Button
             variant="subtle"
@@ -86,7 +86,7 @@ export function Composer({
               </Group>
             }
           >
-            Connect apps
+            <Text span inherit truncate="end" miw={0}>Connect apps</Text>
           </Button>
         </Group>
       }
@@ -121,10 +121,10 @@ export function Composer({
   footer={
     <Group justify="space-between" wrap="nowrap" w="100%" miw={0}>
       <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} leftSection={<IconFolderFilled size={14} />}>
-        Work in a folder
+        <Text span inherit truncate="end" miw={0}>Work in a folder</Text>
       </Button>
       <Button variant="subtle" color="gray" size="compact-sm" c="inherit" fw={400} rightSection={<AppIcons />}>
-        Connect apps
+        <Text span inherit truncate="end" miw={0}>Connect apps</Text>
       </Button>
     </Group>
   }
@@ -256,7 +256,41 @@ export function Composer({
         type: 'example',
         title: 'Toolbar actions (model + mode)',
         previewId: 'InputBar/toolbar-actions',
-        code: `import { InputBar } from "@sinups/ai-kit";\nimport { ModelPicker } from "@sinups/ai-kit";\nimport { ModeSelector } from "@sinups/ai-kit";\nimport { IconPointer, IconBulb } from "@tabler/icons-react";\n\nconst models = [\n  { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },\n  { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },\n];\n\nconst modes = [\n  { id: "agent", label: "Agent", icon: IconPointer },\n  { id: "plan", label: "Plan", icon: IconBulb },\n];\n\n<InputBar\n  onSend={handleSend}\n  status="ready"\n  onStop={handleStop}\n  leftActions={\n    <>\n      <ModeSelector modes={modes} defaultValue="agent" />\n      <ModelPicker models={models} defaultValue="llama-3.3-70b" />\n    </>\n  }\n/>`,
+        code: `import { IconBulb, IconPointer } from "@tabler/icons-react";
+import {
+  InputBar,
+  ModeSelector,
+  ModelPicker,
+  type InputBarProps,
+  type ModeOption,
+  type ModelOption,
+} from "@sinups/ai-kit";
+
+const models: ModelOption[] = [
+  { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
+  { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
+];
+
+const modes: ModeOption[] = [
+  { id: "agent", label: "Agent", icon: IconPointer },
+  { id: "plan", label: "Plan", icon: IconBulb },
+];
+
+export function Composer({ onSend, onStop }: Pick<InputBarProps, "onSend" | "onStop">) {
+  return (
+    <InputBar
+      onSend={onSend}
+      status="ready"
+      onStop={onStop}
+      leftActions={
+        <>
+          <ModeSelector modes={modes} defaultValue="agent" />
+          <ModelPicker models={models} defaultValue="llama-3.3-70b" />
+        </>
+      }
+    />
+  );
+}`,
       },
       {
         type: 'example',
