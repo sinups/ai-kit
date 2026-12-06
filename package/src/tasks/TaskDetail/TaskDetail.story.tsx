@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
-import { Paper, Stack } from '@mantine/core';
+import { Group, Paper, Stack } from '@mantine/core';
+import { IconBrandGithub, IconBug, IconBrandNotion, IconSparkles } from '@tabler/icons-react';
+import { AiKitProvider } from '../../theme/AiKitProvider';
+import type { BackgroundTask } from '../types';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame';
 import { useSimulatedTasks } from '../_stories/use-simulated-tasks';
 import { createTaskFixtures } from '../fixtures';
@@ -155,3 +158,71 @@ export const SteerErrorFlow = {
     await expect(field).toHaveValue('Stop after the tests');
   },
 };
+
+const STEP_ICONS: Record<string, React.ReactNode> = {
+  commits: <IconBrandGithub />,
+  issues: <IconBug color="var(--mantine-color-indigo-6)" />,
+  notes: <IconBrandNotion />,
+};
+
+function createMonitorTask(now = Date.now()): BackgroundTask {
+  const step = (
+    id: string,
+    title: string,
+    status: BackgroundTask['status'],
+    startedAgo?: number,
+    ms?: number
+  ): BackgroundTask => ({
+    id,
+    kind: 'agent',
+    title,
+    status,
+    startedAt: startedAgo === undefined ? undefined : now - startedAgo,
+    endedAt: startedAgo === undefined || ms === undefined ? undefined : now - startedAgo + ms,
+  });
+  return {
+    id: 'release-agent',
+    kind: 'agent',
+    title: 'Claude Opus 5.5',
+    status: 'running',
+    startedAt: now - 8000,
+    lastActivity: 'Drafting the release notes',
+    children: [
+      step('commits', 'Compared 38 commits', 'completed', 8000, 2300),
+      step('issues', 'Collected 14 issues', 'completed', 5700, 1700),
+      step('notes', 'Drafting the release notes', 'running', 4000),
+      step('changelog', 'Update the changelog', 'queued'),
+      step('tag', 'Tag the release', 'queued'),
+      step('announce', 'Post to #releases', 'queued'),
+    ],
+  };
+}
+
+function Monitor() {
+  const [task] = useState(() => createMonitorTask());
+  return (
+    <Paper variant="card" w={340} maw="100%">
+      <TaskDetail
+        task={task}
+        variant="compact"
+        icon={<IconSparkles color="var(--mantine-color-orange-6)" />}
+        meta="$0.026"
+        subtitle="Release agent · web-app"
+        getStepIcon={(item) => STEP_ICONS[item.id]}
+        onStop={async () => {}}
+        onOpenLog={() => {}}
+      />
+    </Paper>
+  );
+}
+
+export function Compact() {
+  return (
+    <Group p="xl" align="flex-start" gap="xl">
+      <Monitor />
+      <AiKitProvider look="modern">
+        <Monitor />
+      </AiKitProvider>
+    </Group>
+  );
+}

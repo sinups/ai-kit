@@ -44,7 +44,10 @@ export function Example() {
         type: "example",
         title: "Picture choice that needs you, in the chat",
         previewId: "QuestionTool/decision",
-        code: `<QuestionTool
+        code: `// The card and the composer share one width: the InputBar keeps 12px on each side, so the card gets mx-3 (12px)
+<Stack maw={624} mx="auto" gap="sm">
+<QuestionTool
+  className="mx-3"
   needsAttention
   context="Client dashboard"
   onLater={() => setLater(true)}
@@ -52,6 +55,7 @@ export function Example() {
     type: "tool-Question",
     toolCallId: "question-0",
     input: {
+      allowSkip: false, // the card has Later; the custom answer covers "none of these"
       questions: [
         {
           kind: "single",
@@ -71,7 +75,23 @@ export function Example() {
       onSubmitAnswer: (answer) => sendToolResult(answer),
     },
   }}
-/>`,
+/>
+<InputBar
+  status="ready"
+  placeholder="Ask for anything..."
+  contentWidth="100%"
+  onSend={send}
+  onStop={stop}
+  onAttach={attach}
+  leftActions={<ModeSelector modes={approvalModes} defaultValue="ask" />}
+  rightActions={
+    <>
+      <ModelPicker models={models} defaultValue="auto" />
+      <MicButton state={micState} onToggle={toggleMic} />
+    </>
+  }
+/>
+</Stack>`,
       },
       {
         type: "example",
@@ -352,7 +372,7 @@ export const guides: UnitGuides = {
     responsive: [
       "States: a question waiting for an answer, a chosen option, the review step, and the folded list of answers. Without `questions` the card renders nothing",
       "When the prompt is at least 640px wide, option previews sit beside the options; narrower, they open under the chosen option",
-      "Tiles fill a grid of columns at least 112px wide (`--ae-question-tile-min-width`): three in a 400px card, two at 360px; the custom answer spans the whole row under them",
+      "Tiles fill a grid of columns at least 112px wide (`--ae-question-tile-min-width`): three in a 400px card, two at 360px; the custom answer spans the whole row under them. In the Modern look the tiles share a wide row (`--ae-question-tiles-stretch: 1`), so three options in a 600px card are three 188px tiles and no empty column is left; in the Default look extra room stays as empty columns",
       "Long questions and option labels wrap. In the Modern look the description of an option takes its own line and is cut with an ellipsis; in the Default look it continues the label and wraps",
       "In the Modern look the header has no line, the question is 14px medium, option keys are filled 22px tiles and the folded card lists each question above its answer; in the Default look the folded card is one line (`1: … • 2: …`)",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
@@ -368,6 +388,10 @@ export const guides: UnitGuides = {
       "`chatStatus` is accepted for symmetry with the other tool cards and changes nothing; there is no sending or error state, so show a failed tool result with `ErrorMessage` under the card",
       "For a visual choice use `layout: 'tiles'` and give every option an `image` (a URL) or `media` (a React node); without either the tile shows an empty frame. Add `submitOnSelect` when one click should answer; the custom answer still needs Send",
       "Pass `needsAttention` while the agent is blocked on the answer, `context` with the name of what it is working on, and `onLater` only if the host can put the question away and bring it back",
+      "A picture choice reads best at about 600px: give the card the width of the chat column, not a 400px side widget, so each tile has room for its picture and its label on one line",
+      "Draw `media` thumbnails with real contrast: bars in `color-mix(in srgb, var(--ae-fg) 14%, transparent)`, headings and the active item in about 42%, on `var(--ae-tool-bg)`; faint `--ae-border` lines disappear in the light look",
+      "When the card already has `Later` and a custom answer, pass `allowSkip: false` in `part.input` to drop the Skip button",
+      "Under the card in a chat, render the full composer (`InputBar` with `onAttach`, a `ModeSelector` in `leftActions`, `ModelPicker` and `MicButton` in `rightActions`) at the same width as the card: the InputBar keeps 12px on each side, so give the card `className=\"mx-3\"` or a 12px margin",
       "Translate with `labels`: `pending`, `skipped`, `answered`, `summary`, `announceAnswer`, `steps`, `step`, `reviewTitle`, `reviewSubmit`, `reviewEdit`, `header` (`caption`, `previous`, `next`, `position`, `needsYou`, `later`) and `prompt`",
     ],
   },
@@ -397,6 +421,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "QuestionPrompt",
+      description:
+        "Modern look: picture tiles share a wide row between them instead of leaving empty columns (new token `--ae-question-tiles-stretch`, 0 in Default), and the `Recommended` tag on a tile is a light tag with a shadow (tokens `--ae-question-tile-recommended-bg` and `--ae-question-tile-recommended-shadow`). The picture-choice example is 600px wide with clearer thumbnails, an agent glyph, no Skip and the full composer under the card at the same width. Default look unchanged",
+    },
+    {
       name: "QuestionTool",
       description:
         "New optional props `needsAttention` (amber `Needs you` badge instead of the `Question` caption), `context` (quiet text after it) and `onLater` (a `Later` button), shown only while the question is open; new header labels `needsYou` and `later`. Without them nothing changes",
@@ -421,7 +450,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "question-tool": "clamp(580px, calc(820px - 25vw), 720px)",
+  "question-tool": "clamp(600px, calc(840px - 25vw), 740px)",
   "QuestionTool/decision": "clamp(580px, calc(820px - 25vw), 720px)",
   "QuestionTool/single": "clamp(460px, calc(653px - 16.1vw), 595px)",
   "QuestionTool/multi": "clamp(380px, calc(559px - 14.9vw), 505px)",

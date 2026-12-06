@@ -1,7 +1,12 @@
 import React, { memo, useEffect, useId, useRef, useState } from 'react';
 import { ActionIcon, Box, Button } from '@mantine/core';
 import { useElementSize, useUncontrolled } from '@mantine/hooks';
-import { IconChevronsDown, IconChevronsUp, IconFileDescription } from '@tabler/icons-react';
+import {
+  IconChevronsDown,
+  IconChevronsUp,
+  IconFileDescription,
+  IconListDetails,
+} from '@tabler/icons-react';
 import { IconSpinner } from '../icons';
 import { Markdown } from '../Markdown/Markdown';
 import { StatusMark } from '../primitives/StatusMark/StatusMark';
@@ -10,6 +15,13 @@ import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
 import { areToolPropsEqual, getPartInput, getToolStatus } from '../utils/format-tool';
 import classes from './PlanTool.module.css';
+import { getPlanRun, readPlanSteps, type PlanStep } from './plan-steps';
+import {
+  DEFAULT_PLAN_STEPS_LABELS,
+  PlanRunStatus,
+  PlanStepList,
+  type PlanStepsLabels,
+} from './PlanSteps';
 import { useChatLabels } from '../labels/chat-labels';
 
 export type Plan = {
@@ -19,7 +31,11 @@ export type Plan = {
   title: string;
   /** Markdown summary, collapsed to a few lines until expanded */
   summary?: string;
+  /** Steps of the plan for the step view: numbered, with a detail line, a tool chip, a status and a time */
+  steps?: PlanStep[];
 };
+
+export type PlanView = 'auto' | 'document' | 'steps';
 
 /** Shape of `part.input` accepted by `PlanTool` */
 type PlanToolInput = {
@@ -32,7 +48,7 @@ type PlanToolInput = {
   approved?: boolean;
 };
 
-export interface PlanToolLabels {
+export interface PlanToolLabels extends PlanStepsLabels {
   /** Approve button, `Approve` by default */
   approve: string;
   /** Mark shown in place of the button once the plan is approved, `Approved` by default */
@@ -52,6 +68,7 @@ export interface PlanToolLabels {
 }
 
 export const DEFAULT_PLAN_TOOL_LABELS: PlanToolLabels = {
+  ...DEFAULT_PLAN_STEPS_LABELS,
   approve: 'Approve',
   approved: 'Approved',
   collapse: 'Collapse plan',
@@ -73,6 +90,8 @@ export interface PlanToolProps {
   expanded?: boolean;
   /** Called when the header toggle or the Read detailed plan button asks to expand or collapse the summary */
   onExpandedChange?: (expanded: boolean) => void;
+  /** `document` shows the file name and the Markdown summary, `steps` shows `plan.steps` as a numbered tracker; `auto` (default) picks `steps` when `plan.steps` has items */
+  view?: PlanView;
   /** Overrides of the default English labels */
   labels?: Partial<PlanToolLabels>;
   /** Class name added to the root element */
@@ -99,6 +118,7 @@ export const PlanTool = memo(function PlanTool({
   defaultExpanded,
   expanded,
   onExpandedChange,
+  view = 'auto',
   labels: labelsProp,
   className,
   style,
@@ -140,16 +160,12 @@ export const PlanTool = memo(function PlanTool({
     return null;
   }
 
-  const fileName = getPlanFileName(plan);
-  const summary = typeof plan.summary === 'string' ? plan.summary.trim() : '';
-  const hasSummary = summary.length > 0;
-  const isAlreadyApproved = input.approved || isApproved;
-  const isFloating = hasSummary && !isExpanded;
-  const hasFooter = hasSummary || isAlreadyApproved || !isPending;
+  const steps = readPlanSteps(plan.steps);
+  const isStepView = view === 'steps' || (view === 'auto' && steps.length > 0);
   const toggle = () => setIsExpanded(!isExpanded);
 
   const handleApprove = () => {
-    if (isAlreadyApproved) {
+    if (input.approved || isApproved) {
       return;
     }
     setIsApproved(true);
@@ -158,6 +174,77 @@ export const PlanTool = memo(function PlanTool({
     }
   };
 
+  const approval =
+    input.approved || isApproved ? (
+      <StatusMark
+        ref={approvedRef}
+        tabIndex={-1}
+        status="success"
+        label={labels.approved}
+        className={classes.approved}
+      />
+    ) : (
+      !isPending && (
+        <Button
+          size="xs"
+          classNames={{ root: cx(classes.action, classes.approve) }}
+          onClick={handleApprove}
+        >
+          {input.approveLabel ?? labels.approve}
+        </Button>
+      )
+    );
+
+  if (isStepView) {
+    const run = getPlanRun(steps);
+    const started = run.status !== 'idle';
+    return (
+      <Box
+        className={cx(classes.card, className)}
+        style={style}
+        role="group"
+        aria-labelledby={titleId}
+        aria-busy={isPending || undefined}
+        data-view="steps"
+      >
+        <div className={classes.header}>
+          <div className={classes.headerContent}>
+            {isPending ? (
+              <IconSpinner size={12} className={classes.headerSpinner} aria-hidden />
+            ) : (
+              <IconListDetails size={14} className={classes.headerIcon} aria-hidden />
+            )}
+            <span className={classes.fileName}>{labels.stepCount(steps.length)}</span>
+          </div>
+        </div>
+        <div className={classes.body}>
+          <div className={classes.content}>
+            <h3 id={titleId} className={classes.title}>
+              {plan.title}
+            </h3>
+            {steps.length > 0 ? (
+              <PlanStepList steps={steps} labels={labels} label={plan.title} />
+            ) : (
+              <div className={classes.noSummary}>{labels.noSummary}</div>
+            )}
+          </div>
+          {(started || approval) && (
+            <div className={classes.footer} data-view="steps">
+              {started ? <PlanRunStatus steps={steps} labels={labels} /> : approval}
+            </div>
+          )}
+        </div>
+        <VisuallyHiddenStatus>{isPending ? labels.writing : ''}</VisuallyHiddenStatus>
+      </Box>
+    );
+  }
+
+  const fileName = getPlanFileName(plan);
+  const summary = typeof plan.summary === 'string' ? plan.summary.trim() : '';
+  const hasSummary = summary.length > 0;
+  const isAlreadyApproved = input.approved || isApproved;
+  const isFloating = hasSummary && !isExpanded;
+  const hasFooter = hasSummary || isAlreadyApproved || !isPending;
   return (
     <Box
       className={cx(classes.card, className)}
@@ -244,25 +331,7 @@ export const PlanTool = memo(function PlanTool({
                 {isExpanded ? labels.readLess : labels.readMore}
               </Button>
             )}
-            {isAlreadyApproved ? (
-              <StatusMark
-                ref={approvedRef}
-                tabIndex={-1}
-                status="success"
-                label={labels.approved}
-                className={classes.approved}
-              />
-            ) : (
-              !isPending && (
-                <Button
-                  size="xs"
-                  classNames={{ root: cx(classes.action, classes.approve) }}
-                  onClick={handleApprove}
-                >
-                  {input.approveLabel ?? labels.approve}
-                </Button>
-              )
-            )}
+            {approval}
           </div>
         )}
       </div>

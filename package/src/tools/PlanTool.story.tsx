@@ -128,3 +128,76 @@ export function Looks() {
     </Group>
   );
 }
+
+const STEPS = [
+  {
+    id: 'collect',
+    title: 'Collect the merged pull requests',
+    detail: 'Everything since v2.3',
+    tool: 'github.search',
+  },
+  {
+    id: 'group',
+    title: 'Group the changes by area',
+    detail: 'Features, fixes and breaking changes',
+    tool: 'notes.group',
+  },
+  {
+    id: 'draft',
+    title: 'Draft the release notes',
+    detail: 'One page with upgrade steps',
+    tool: 'docs.write',
+  },
+  {
+    id: 'links',
+    title: 'Check every link in the draft',
+    detail: 'Docs, issues and migration guide',
+    tool: 'http.check',
+  },
+  { id: 'post', title: 'Post the draft to #releases for review', tool: 'slack.post' },
+];
+
+const stepsPart = (steps: typeof STEPS, id: string) => ({
+  type: 'tool-PlanWrite',
+  toolCallId: id,
+  state: 'output-available' as const,
+  input: {
+    plan: { id: 'release', title: 'Prepare the v2.4 release notes', steps },
+    onApprove: () => {},
+  },
+});
+
+function StepStates() {
+  const startedAt = React.useMemo(() => Date.now() - 600, []);
+  const at = (running: number, failed = false) =>
+    STEPS.map((step, index) =>
+      index < running
+        ? { ...step, status: 'done' as const, durationMs: 1100 + index * 200 }
+        : index === running
+          ? failed
+            ? { ...step, status: 'failed' as const, durationMs: 4200 }
+            : { ...step, status: 'running' as const, startedAt }
+          : step
+    );
+  return (
+    <Stack w={440} gap={24}>
+      <PlanTool part={stepsPart(STEPS, 'a')} />
+      <PlanTool part={stepsPart(at(2), 'b')} />
+      <PlanTool part={stepsPart(at(3, true), 'c')} />
+      <PlanTool part={stepsPart(at(5), 'd')} />
+    </Stack>
+  );
+}
+
+export function StepView() {
+  return (
+    <Group p={40} gap={40} align="flex-start" wrap="nowrap">
+      <AiKitProvider look="default">
+        <StepStates />
+      </AiKitProvider>
+      <AiKitProvider look="modern">
+        <StepStates />
+      </AiKitProvider>
+    </Group>
+  );
+}

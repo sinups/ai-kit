@@ -143,13 +143,27 @@ export function AgentInbox({
         type: "usage",
         title: "Usage",
         content:
-          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.",
+          "List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout=\"board\"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout=\"rows\"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.",
       },
       {
         type: "example",
         title: "Board with a list toggle",
         previewId: "TaskList/board",
         code: `<TaskList tasks={tasks} layout={layout} withSearch={false} withKindFilter={false} onStop={stop} onRetryTask={retry} onRemove={remove} />`,
+      },
+      {
+        type: "example",
+        title: "Rows for a dropdown, with one that needs you",
+        previewId: "TaskList/rows",
+        code: `<TaskList
+  tasks={tasks}
+  layout="rows"
+  attentionIds={["refund"]}
+  onSelect={openTask}
+  onStop={stop}
+  onRetryTask={retry}
+  announceChanges={false}
+/>`,
       },
       {
         type: "example",
@@ -277,6 +291,7 @@ export const guides: UnitGuides = {
       { keys: ["Enter", "Space"], action: "Selects the focused task" },
       { keys: ["Tab"], action: "From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order" },
       { keys: ["Escape"], action: "Closes the actions menu and returns focus to its button; in the search field clears the query" },
+      { keys: ["Tab"], action: "`rows`: moves through each row and its Stop, Retry or Open button in reading order; Enter or Space presses the focused one" },
     ],
     accessibility: [
       "Tasks are a `listbox` with `aria-selected`; Running, Queued and Finished are labelled groups",
@@ -285,6 +300,7 @@ export const guides: UnitGuides = {
       "Blocked tasks say \"Blocked by\" and name the blockers in the description",
       "A failed action shows a dismissible `Alert` above the list",
       "When an action moves or removes the focused task, focus stays in the list",
+      "`rows`: a list labelled by `labels.title`; each row is a button with the title, the activity and the status word for screen readers, the current one has `aria-current`; Stop, Retry and Open are named with the task title (\"Stop Ingest pipeline\"); the ring is decorative",
     ],
     motion: [
       "Elapsed time of running tasks ticks every second in tabular figures, so the row does not shift",
@@ -299,6 +315,7 @@ export const guides: UnitGuides = {
       "From 480px of its own width the kind filter is a segmented control, below that a select",
       "`compact` puts search behind an icon and the kind filter in one ghost row, for narrow panes",
       "On touch screens rows are at least 40px high",
+      "`rows`: the title and the activity end with an ellipsis; the chip, the fraction and the action keep their size; on touch screens Stop, Retry and Open are 40px",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -309,12 +326,19 @@ export const guides: UnitGuides = {
       "The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look",
       "Do not pass a look: the same props render rows in Default and cards in Modern",
       "For an inbox board pass `layout=\"board\"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List",
+      "For the popover under `TaskStatusPill` pass `layout=\"rows\"` and `announceChanges={false}` (the pill already announces); the ids in `attentionIds` are the tasks you count in the pill's `needsYou`, and their Open button calls `onSelect`, so set it",
+      "`rows` show no menu: Remove is not offered there; translate the chip and the button with `labels.needsYou` and `labels.openTask` (`TaskListLabels`)",
     ],
   },
 };
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "TaskList",
+      description:
+        "New `layout=\"rows\"`: one-line rows with a progress ring, the activity, a `2/4` fraction and a Stop or Retry icon, for the dropdown of `TaskStatusPill`. New props `attentionIds` and labels `needsYou`, `openTask` (`DEFAULT_TASK_LIST_LABELS`); token `--ae-task-list-rows-min-height`. `list` and `board` are unchanged",
+    },
     {
       name: "TaskList",
       description:
@@ -347,6 +371,7 @@ export const changelog: UnitChangelog = {
 export const heights: UnitHeights = {
   "task-list": "720px",
   "TaskList/board": "720px",
+  "TaskList/rows": "400px",
   "TaskList/basic": "800px",
   "TaskList/team": "1000px",
   "TaskList/wide": "800px",

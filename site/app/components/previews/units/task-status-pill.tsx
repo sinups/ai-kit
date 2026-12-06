@@ -1,11 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Anchor, Badge, Box, Breadcrumbs, Button, Group, Paper, Popover, Stack, Text } from "@mantine/core";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  Anchor,
+  Box,
+  Breadcrumbs,
+  Divider,
+  Group,
+  NavLink,
+  Paper,
+  Popover,
+  Stack,
+  Text,
+  ThemeIcon,
+} from "@mantine/core";
+import { IconChevronRight, IconClipboardList, IconSquareRoundedLetterA } from "@tabler/icons-react";
 import {
   BackgroundTasksDrawer,
   TaskList,
   TaskStatusPill,
+  summarizeTasks,
+  type BackgroundTask,
   type BackgroundTaskSummary,
 } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, noop } from "../frames";
@@ -47,58 +62,90 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+const RUNNING_NOW: BackgroundTask[] = [
+  { id: "ingest", kind: "workflow", title: "Ingest pipeline", status: "running", lastActivity: "Embedding chunks", progress: { value: 2, max: 4 } },
+  { id: "refund", kind: "agent", title: "Refund review", status: "running", lastActivity: "Approve a $240 refund to Acme Corp" },
+  { id: "report", kind: "agent", title: "Weekly report", status: "running", lastActivity: "Building 4 charts", progress: { value: 2, max: 5 } },
+  { id: "deps", kind: "shell", title: "Dependency upgrade", status: "queued", lastActivity: "Waits for the ingest to finish", progress: { value: 1, max: 4 } },
+  { id: "leads", kind: "agent", title: "Lead enrichment", status: "running", lastActivity: "Loading 420 leads", progress: { value: 0, max: 6 } },
+];
+
+const NEEDS_YOU = ["refund"];
+
+const EYEBROW: CSSProperties = {
+  fontSize: "var(--ae-eyebrow-font-size)",
+  letterSpacing: "var(--ae-eyebrow-letter-spacing)",
+  textTransform: "var(--ae-eyebrow-transform)" as CSSProperties["textTransform"],
+};
+
 function HeaderPreview() {
-  const tasks = useMemo(() => createTasks(), []);
+  const [tasks, setTasks] = useState(RUNNING_NOW);
+  const [needsYou, setNeedsYou] = useState(NEEDS_YOU);
   const [opened, setOpened] = useState(true);
+  const summary = useMemo(
+    () => summarizeTasks(tasks.filter((task) => !needsYou.includes(task.id))),
+    [tasks, needsYou],
+  );
+  const stop = (target: BackgroundTask) =>
+    setTasks((current) =>
+      current.map((task) => (task.id === target.id ? { ...task, status: "cancelled", lastActivity: "Stopped" } : task)),
+    );
   return (
     <Stack w="100%" maw={640} mx="auto" p={{ base: 0, xs: "md" }} h={560}>
       <Paper variant="card" px={{ base: "xs", xs: "md" }} py="xs">
-        <Group justify="space-between" gap="sm">
-          <Breadcrumbs separator="/" fz="sm" className="shrink-0 whitespace-nowrap">
-            <Anchor href="#" c="dimmed" fz="sm" onClick={(event) => event.preventDefault()}>
-              Acme
-            </Anchor>
-            <Text size="sm">Agents</Text>
-          </Breadcrumbs>
+        <Group justify="space-between" gap="sm" wrap="nowrap">
+          <Group gap="xs" wrap="nowrap" className="shrink-0">
+            <ThemeIcon size="sm" variant="filled" color="var(--ae-fg)" aria-hidden>
+              <IconSquareRoundedLetterA size={14} color="var(--ae-bg)" />
+            </ThemeIcon>
+            <Breadcrumbs separator="/" fz="sm" className="whitespace-nowrap">
+              <Anchor href="#" c="dimmed" fz="sm" onClick={(event) => event.preventDefault()}>
+                Acme
+              </Anchor>
+              <Text size="sm">Agents</Text>
+            </Breadcrumbs>
+          </Group>
           <Popover
             opened={opened}
             onChange={setOpened}
             position="bottom-end"
             offset={8}
-            width={360}
+            width={340}
             shadow="md"
             withinPortal={false}
           >
             <Popover.Target>
               <TaskStatusPill
-                tasks={tasks}
-                needsYou={1}
+                summary={summary}
+                needsYou={needsYou.length}
                 opened={opened}
                 onOpen={() => setOpened((value) => !value)}
               />
             </Popover.Target>
-            <Popover.Dropdown p="xs" maw="100%">
-              <Group justify="space-between" px="xs" pb="xs" wrap="nowrap">
-                <Group gap={6} wrap="nowrap">
-                  <Text size="xs" fw={500} c="dimmed" tt="uppercase">
-                    Background tasks
-                  </Text>
-                  <Badge size="xs" variant="light" color="gray">
-                    {tasks.length}
-                  </Badge>
-                </Group>
+            <Popover.Dropdown p={4} maw="100%">
+              <Group gap={6} px="xs" pt="xs" pb={4} wrap="nowrap">
+                <Text size="xs" fw={500} c="var(--ae-fg-subtle)" style={EYEBROW}>
+                  Background tasks
+                </Text>
+                <Text size="xs" c="var(--ae-fg-faint)">
+                  {tasks.length}
+                </Text>
               </Group>
               <TaskList
                 tasks={tasks}
-                withSearch={false}
-                withKindFilter={false}
-                maxVisible={2}
+                layout="rows"
+                attentionIds={needsYou}
+                onSelect={(task) => setNeedsYou((current) => current.filter((id) => id !== task.id))}
+                onStop={stop}
                 announceChanges={false}
-                onStop={noop}
               />
-              <Button variant="subtle" color="gray" size="compact-sm" fullWidth mt="xs">
-                Open tasks
-              </Button>
+              <Divider my={4} />
+              <NavLink
+                label="Open tasks"
+                leftSection={<IconClipboardList size={16} stroke={1.5} aria-hidden />}
+                rightSection={<IconChevronRight size={14} aria-hidden />}
+                onClick={noop}
+              />
             </Popover.Dropdown>
           </Popover>
         </Group>

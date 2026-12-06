@@ -231,6 +231,212 @@
   }
 }
 
+.root[data-variant='compact'].root {
+  gap: 0;
+}
+
+.compactHeader {
+  min-width: 0;
+}
+
+.subtitle {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  flex: none;
+  color: var(--ae-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.compactStatus {
+  display: inline-flex;
+  flex: none;
+}
+
+.root .toggle {
+  flex: none;
+  color: var(--ae-fg-subtle);
+
+  & svg {
+    width: rem(14px);
+    height: rem(14px);
+    transition: transform 150ms var(--ae-ease);
+  }
+
+  &[data-expanded] svg {
+    transform: rotate(180deg);
+  }
+
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
+.root .compactBody {
+  gap: var(--ae-task-detail-summary-gap, var(--mantine-spacing-xs));
+  padding-top: var(--ae-task-detail-summary-gap, var(--mantine-spacing-xs));
+}
+
+.compactActivity {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: var(--ae-task-detail-activity-min-height, var(--ae-control-height-md));
+  padding: var(--ae-task-detail-activity-padding, 0 var(--mantine-spacing-xs));
+  border-radius: var(--ae-task-detail-activity-radius, var(--ae-row-radius));
+  background-color: var(--ae-task-detail-activity-bg, var(--ae-bg-secondary));
+
+  @media (forced-colors: active) {
+    outline: rem(1px) solid transparent;
+  }
+}
+
+.root .compactActivityText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-task-detail-activity-color, var(--ae-fg));
+  font-weight: var(--ae-task-detail-activity-font-weight, 500);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-swap] {
+    animation: task-detail-swap 220ms var(--ae-ease);
+  }
+}
+
+.root .compactActivityTime {
+  flex: none;
+  color: var(--ae-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: rem(16px);
+  height: rem(16px);
+  color: var(--ae-fg-muted);
+
+  & svg {
+    width: rem(12px);
+    height: rem(12px);
+    stroke-width: var(--ae-icon-stroke);
+  }
+}
+
+.root .segments {
+  --progress-size: var(--ae-task-detail-segment-height, rem(4px));
+
+  gap: var(--ae-task-detail-segment-gap, rem(2px));
+  background-color: transparent;
+}
+
+.root .segment {
+  border-radius: var(--progress-radius);
+  background-color: var(
+    --ae-task-detail-segment-track,
+    color-mix(in srgb, var(--ae-fg) 8%, transparent)
+  );
+
+  &[data-status='completed'],
+  &[data-status='cancelled'] {
+    background-color: var(
+      --ae-task-detail-segment-done-fill,
+      color-mix(in srgb, var(--ae-fg) 22%, transparent)
+    );
+  }
+
+  &[data-status='running'] {
+    background-color: var(--ae-task-detail-segment-running-fill, var(--ae-accent));
+  }
+
+  &[data-status='failed'] {
+    background-color: var(--ae-danger);
+  }
+
+  @media (forced-colors: active) {
+    border: rem(1px) solid CanvasText;
+
+    &[data-status='running'] {
+      background-color: Highlight;
+    }
+  }
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: rem(26px);
+}
+
+.root .stepTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ae-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step[data-status='failed'] .stepTitle {
+  color: var(--ae-danger);
+}
+
+.root .stepTime {
+  flex: none;
+  color: var(--ae-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.compactFooter {
+  min-width: 0;
+}
+
+.root[data-variant='compact'] .actions {
+  flex-basis: auto;
+  padding-inline-start: 0;
+}
+
+.root[data-variant='compact'] .actions > .action:first-child {
+  margin-inline-start: 0;
+}
+
+.footerEnd {
+  flex: none;
+}
+
+.root .position {
+  color: var(--ae-fg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.root .logButton {
+  color: var(--ae-fg-muted);
+
+  @media (pointer: coarse) {
+    min-height: rem(40px);
+  }
+}
+
 @keyframes task-detail-in {
   from {
     opacity: 0;
@@ -248,8 +454,13 @@
 @media (prefers-reduced-motion: reduce) {
   .root .summary,
   .root .activityText[data-swap],
+  .root .compactActivityText[data-swap],
   .root .action[data-swap] {
     animation: none;
+  }
+
+  .root .toggle svg {
+    transition: none;
   }
 }
 

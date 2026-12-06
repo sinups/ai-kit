@@ -115,12 +115,19 @@
 }
 
 .options[data-layout='tiles'] {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(var(--ae-question-tile-min-width, rem(112px)), 100%), 1fr)
+  --question-tiles-n: var(--question-tiles-count, 1);
+  --question-tiles-gap: var(--ae-question-tiles-gap, rem(8px));
+  --question-tiles-room: calc(100% - (var(--question-tiles-n) - 1) * var(--question-tiles-gap));
+  --question-tiles-stretch: var(--ae-question-tiles-stretch, 0);
+  --question-tiles-share: calc(var(--question-tiles-room) / var(--question-tiles-n));
+  --question-tiles-min: max(
+    var(--ae-question-tile-min-width, rem(112px)),
+    var(--question-tiles-share) * var(--question-tiles-stretch)
   );
-  gap: var(--ae-question-tiles-gap, rem(8px));
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--question-tiles-min), 100%), 1fr));
+  gap: var(--question-tiles-gap);
 
   & .custom {
     grid-column: 1 / -1;
@@ -185,6 +192,8 @@
     position: absolute;
     top: rem(6px);
     inset-inline-end: rem(6px);
+    background: var(--ae-question-tile-recommended-bg, var(--badge-bg));
+    box-shadow: var(--ae-question-tile-recommended-shadow, none);
   }
 }
 
@@ -550,7 +559,10 @@
   --ae-question-tile-padding: rem(2px);
   --ae-question-tile-media-radius: var(--ae-field-radius);
   --ae-question-tile-media-bg: var(--ae-bg-tertiary);
+  --ae-question-tile-recommended-bg: var(--ae-tool-bg);
+  --ae-question-tile-recommended-shadow: var(--ae-tile-shadow);
   --ae-question-tiles-gap: rem(8px);
+  --ae-question-tiles-stretch: 1;
   --ae-question-state-transition:
     background-color 150ms var(--ae-ease), border-color 150ms var(--ae-ease),
     box-shadow 150ms var(--ae-ease), color 150ms var(--ae-ease);

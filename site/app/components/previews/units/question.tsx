@@ -2,15 +2,22 @@
 
 import { useState, type ReactNode } from "react";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
-import { IconSparkles } from "@tabler/icons-react";
+import { IconHandStop } from "@tabler/icons-react";
 import {
   InputBar,
+  MicButton,
+  ModeSelector,
+  ModelPicker,
   QuestionTool,
+  type MicState,
+  type ModeOption,
+  type ModelOption,
   type QuestionAnswer,
   type QuestionConfig,
   type QuestionToolPart,
 } from "@sinups/ai-kit";
 import { NarrowFrame, PreviewControls, ResultBlock } from "@/app/components/previews/frames";
+import { AgentGlyph } from "@/app/components/previews/units/agent-message";
 
 const DIRECTION: QuestionConfig = {
   kind: "single",
@@ -110,26 +117,44 @@ const LONG: QuestionConfig = {
   allowCustom: true,
 };
 
-const BAR = "var(--ae-border)";
+const BAR = "color-mix(in srgb, var(--ae-fg) 14%, transparent)";
+const INK = "color-mix(in srgb, var(--ae-fg) 42%, transparent)";
 
 function Wire({ children }: { children: ReactNode }) {
   return (
     <Stack
-      gap={6}
+      gap={7}
       justify="center"
-      w="82%"
-      h="78%"
-      p={10}
-      bg="var(--ae-bg)"
-      style={{ borderRadius: "var(--ae-row-radius)" }}
+      w="90%"
+      h="88%"
+      p={12}
+      bg="var(--ae-tool-bg)"
+      className="rounded-[var(--ae-row-radius)]"
     >
       {children}
     </Stack>
   );
 }
 
-function Line({ w, h = 4, mx }: { w: string; h?: number; mx?: string }) {
-  return <Box w={w} h={h} mx={mx} bg={BAR} style={{ borderRadius: "var(--ae-badge-radius-xs)" }} />;
+function Line({ w, h = 4, mx, ink }: { w: string; h?: number; mx?: string; ink?: boolean }) {
+  return (
+    <Box
+      w={w}
+      h={h}
+      mx={mx}
+      bg={ink ? INK : BAR}
+      className="shrink-0 rounded-[var(--ae-badge-radius-xs)]"
+    />
+  );
+}
+
+function Check({ w, done }: { w: string; done?: boolean }) {
+  return (
+    <Group gap={6} wrap="nowrap">
+      <Box w={7} h={7} bg={done ? INK : BAR} className="shrink-0 rounded-full" />
+      <Line w={w} />
+    </Group>
+  );
 }
 
 const EMPTY_STATE: QuestionConfig = {
@@ -145,9 +170,9 @@ const EMPTY_STATE: QuestionConfig = {
       label: "Illustration",
       media: (
         <Wire>
-          <Box w={28} h={22} mx="auto" bg={BAR} style={{ borderRadius: "var(--ae-row-radius)" }} />
-          <Line w="70%" mx="auto" />
-          <Line w="40%" h={8} mx="auto" />
+          <Box w={32} h={26} mx="auto" bg={BAR} className="rounded-[var(--ae-row-radius)]" />
+          <Line w="60%" mx="auto" />
+          <Line w="16%" h={8} mx="auto" ink />
         </Wire>
       ),
     },
@@ -157,11 +182,11 @@ const EMPTY_STATE: QuestionConfig = {
       recommended: true,
       media: (
         <Wire>
-          <Line w="60%" />
-          <Line w="30%" />
-          <Line w="80%" />
-          <Line w="70%" />
-          <Line w="75%" />
+          <Line w="45%" ink />
+          <Line w="25%" ink />
+          <Check w="60%" done />
+          <Check w="45%" />
+          <Check w="55%" />
         </Wire>
       ),
     },
@@ -170,10 +195,16 @@ const EMPTY_STATE: QuestionConfig = {
       label: "Sample data",
       media: (
         <Wire>
-          <Line w="70%" h={10} mx="auto" />
-          <Group gap={6} align="flex-end" justify="center" h={40} wrap="nowrap">
-            {[18, 30, 14, 36, 24, 40].map((height, index) => (
-              <Box key={index} w={8} h={height} bg={BAR} style={{ borderRadius: 2 }} />
+          <Line w="45%" h={10} mx="auto" ink />
+          <Group gap={6} align="flex-end" justify="center" h={44} wrap="nowrap">
+            {[16, 30, 18, 38, 26, 44].map((height, index) => (
+              <Box
+                key={index}
+                w={9}
+                h={height}
+                bg={BAR}
+                className="shrink-0 rounded-[var(--ae-badge-radius-xs)]"
+              />
             ))}
           </Group>
         </Wire>
@@ -191,13 +222,31 @@ const EMPTY_STATE_NEXT: QuestionConfig = {
   ],
 };
 
+const APPROVAL_MODES: ModeOption[] = [
+  {
+    id: "ask",
+    label: "Request approval",
+    icon: IconHandStop,
+    description: "Asks before every edit and command",
+  },
+  { id: "edits", label: "Accept edits", description: "Edits files, asks before commands" },
+  { id: "auto", label: "Full access", description: "Runs without asking" },
+];
+
+const MODELS: ModelOption[] = [
+  { id: "auto", name: "Auto", description: "Picks per message" },
+  { id: "opus", name: "Opus", version: "5.5" },
+  { id: "sonnet", name: "Sonnet", version: "5.5" },
+];
+
 function DecisionPreview() {
   const [run, setRun] = useState(0);
   const [later, setLater] = useState(false);
+  const [mic, setMic] = useState<MicState>("idle");
   return (
-    <Stack w="100%" maw={600} mx="auto" px="md" py="xl" gap="sm">
-      <Group gap={8} wrap="nowrap">
-        <IconSparkles size={16} color="var(--ae-accent)" aria-hidden />
+    <Stack w="100%" maw={624} mx="auto" py="xl" gap="sm">
+      <Group gap={8} wrap="nowrap" px="sm">
+        <AgentGlyph pattern="101010101" color="var(--mantine-color-grape-6)" size={16} />
         <Text size="sm" c="dimmed">
           Kafka – on it.
         </Text>
@@ -211,19 +260,33 @@ function DecisionPreview() {
           key={run}
           part={part(`question-decision-${run}`, {
             questions: [EMPTY_STATE, EMPTY_STATE_NEXT],
+            allowSkip: false,
           })}
           needsAttention
           context="Client dashboard"
           onLater={() => setLater(true)}
+          className="mx-3"
         />
       )}
       <InputBar
         status="ready"
+        placeholder="Ask for anything..."
         onSend={() => {
           setLater(false);
           setRun((value) => value + 1);
         }}
         onStop={() => {}}
+        onAttach={() => {}}
+        leftActions={<ModeSelector modes={APPROVAL_MODES} defaultValue="ask" />}
+        rightActions={
+          <>
+            <ModelPicker models={MODELS} defaultValue="auto" />
+            <MicButton
+              state={mic}
+              onToggle={() => setMic((state) => (state === "listening" ? "idle" : "listening"))}
+            />
+          </>
+        }
         contentWidth="100%"
       />
     </Stack>

@@ -190,6 +190,31 @@ export const TASK_DETAIL_COMPONENT_TOKENS = {
     description:
       'Display of the elapsed time at the end of the current activity line, `none` hides it',
   },
+  'task-detail-segment-height': {
+    component: 'TaskDetail',
+    kind: 'length',
+    description: 'Height of the bar of steps in the compact card',
+  },
+  'task-detail-segment-gap': {
+    component: 'TaskDetail',
+    kind: 'length',
+    description: 'Space between the steps of the bar in the compact card',
+  },
+  'task-detail-segment-track': {
+    component: 'TaskDetail',
+    kind: 'color',
+    description: 'Fill of a step of the bar in the compact card that has not started',
+  },
+  'task-detail-segment-done-fill': {
+    component: 'TaskDetail',
+    kind: 'color',
+    description: 'Fill of a completed or cancelled step of the bar in the compact card',
+  },
+  'task-detail-segment-running-fill': {
+    component: 'TaskDetail',
+    kind: 'color',
+    description: 'Fill of the running step of the bar in the compact card',
+  },
   'shell-output-panel-radius': {
     component: 'ShellOutput',
     kind: 'length',

@@ -39,7 +39,7 @@ export function TasksIndicator({ tasks }: { tasks: BackgroundTask[] }) {
 
 ### Notes
 
-Summarize background tasks in a status bar or header, for example `2 running · 1 failed`. Pass the same `tasks` as the panel: subtasks in `children` are counted unless `countSubtasks` is `false`; pass a precomputed `summary` instead when the counts come from a server. Each part is a number and a word – running, queued, failed – and only when nothing runs, waits or failed, the done count, or the cancelled count when that is all that is left. With `onOpen` the pill is a button, usually opening `BackgroundTasksDrawer`; set `opened` to the drawer state so the button reports `aria-expanded` and, in Modern, turns its chevron. Without `onOpen` it is a status badge. `needsYou` is the number of tasks waiting for the person – an approval, an answer – and adds `N needs you` right after the running count, in the warning color in Default and with an amber dot in Modern; the word stays in the short form. To open a short list under the pill instead of a drawer, put the pill in a Mantine `Popover.Target` with `opened` and render a `TaskList` in `Popover.Dropdown`. It renders nothing without tasks unless `showWhenEmpty` is set. In Default the pill is tinted with the primary color while tasks run or wait and neutral otherwise, with a spinner and the failed part in the danger color. In Modern it is a quiet card surface: a ring before running and queued counts, a dot before failures, numbers in full ink and words muted. `ref`, `id`, `data-*` and `aria-*` go to the root element.
+Summarize background tasks in a status bar or header, for example `2 running · 1 failed`. Pass the same `tasks` as the panel: subtasks in `children` are counted unless `countSubtasks` is `false`; pass a precomputed `summary` instead when the counts come from a server. Each part is a number and a word – running, queued, failed – and only when nothing runs, waits or failed, the done count, or the cancelled count when that is all that is left. With `onOpen` the pill is a button, usually opening `BackgroundTasksDrawer`; set `opened` to the drawer state so the button reports `aria-expanded` and, in Modern, turns its chevron. Without `onOpen` it is a status badge. `needsYou` is the number of tasks waiting for the person – an approval, an answer – and adds `N needs you` right after the running count, in the warning color in Default and with an amber dot in Modern; the word stays in the short form. To open a short list under the pill instead of a drawer, put the pill in a Mantine `Popover.Target` with `opened` and render `TaskList layout="rows"` in `Popover.Dropdown`: one compact line per task with a progress ring, the current activity, the `2/4` fraction and Stop; `attentionIds` marks the tasks behind `needsYou` with a `Needs you` chip and an Open button. It renders nothing without tasks unless `showWhenEmpty` is set. In Default the pill is tinted with the primary color while tasks run or wait and neutral otherwise, with a spinner and the failed part in the danger color. In Modern it is a quiet card surface: a ring before running and queued counts, a dot before failures, numbers in full ink and words muted. `ref`, `id`, `data-*` and `aria-*` go to the root element.
 
 ### Examples
 
@@ -47,27 +47,47 @@ Summarize background tasks in a status bar or header, for example `2 running · 
 
 ```tsx
 const [opened, setOpened] = useState(false);
+const waiting = approvals.map((approval) => approval.taskId);
 
 <Paper variant="card" px={{ base: "xs", xs: "md" }} py="xs">
-  <Group justify="space-between" gap="sm">
-    <Breadcrumbs separator="/" fz="sm">
-      <Anchor href="/" c="dimmed" fz="sm">Acme</Anchor>
-      <Text size="sm">Agents</Text>
-    </Breadcrumbs>
-    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={360}>
+  <Group justify="space-between" gap="sm" wrap="nowrap">
+    <Group gap="xs" wrap="nowrap">
+      <ThemeIcon size="sm" variant="filled" color="var(--ae-fg)" aria-hidden>
+        <IconSquareRoundedLetterA size={14} color="var(--ae-bg)" />
+      </ThemeIcon>
+      <Breadcrumbs separator="/" fz="sm">
+        <Anchor href="/" c="dimmed" fz="sm">Acme</Anchor>
+        <Text size="sm">Agents</Text>
+      </Breadcrumbs>
+    </Group>
+    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={340}>
       <Popover.Target>
         <TaskStatusPill
-          tasks={tasks}
-          needsYou={approvals.length}
+          summary={summarizeTasks(tasks.filter((task) => !waiting.includes(task.id)))}
+          needsYou={waiting.length}
           opened={opened}
           onOpen={() => setOpened((value) => !value)}
         />
       </Popover.Target>
-      <Popover.Dropdown p="xs" maw="calc(100vw - 2rem)">
-        <TaskList tasks={tasks} withSearch={false} withKindFilter={false} maxVisible={3} announceChanges={false} onStop={stop} />
-        <Button variant="subtle" color="gray" size="compact-sm" fullWidth mt="xs" onClick={openTasksPage}>
-          Open tasks
-        </Button>
+      <Popover.Dropdown p={4} maw="calc(100vw - 2rem)">
+        <Text size="xs" fw={500} c="var(--ae-fg-subtle)" px="xs" pt="xs" pb={4}>
+          Background tasks {tasks.length}
+        </Text>
+        <TaskList
+          tasks={tasks}
+          layout="rows"
+          attentionIds={waiting}
+          onSelect={openTask}
+          onStop={stop}
+          announceChanges={false}
+        />
+        <Divider my={4} />
+        <NavLink
+          label="Open tasks"
+          leftSection={<IconClipboardList size={16} />}
+          rightSection={<IconChevronRight size={14} />}
+          onClick={openTasksPage}
+        />
       </Popover.Dropdown>
     </Popover>
   </Group>
@@ -162,3 +182,5 @@ const [opened, setOpened] = useState(false);
 - `needsYou` is a count you keep yourself (pending approvals or questions of the tasks); it is not derived from `tasks`, because a task status has no waiting state. Pass 0 or omit it when nothing waits
 - In a `Popover`, keep `opened` on the pill equal to the popover state so the chevron and `aria-expanded` follow it
 - Set `announceChanges={false}` on a `BackgroundTasksPanel` that sits next to a pill with `onOpen`, so transitions are not read twice
+- For the dropdown under the pill use `TaskList layout="rows"`, not the grouped list: rows are one line each, have no search or filter, and keep `maxVisible` with its Show all toggle
+- A task that waits for the person usually still has status `running`; pass its id in `attentionIds` of the rows and count it in `needsYou`, and leave it out of the `summary` of the pill (`summarizeTasks(tasks.filter(...))`) so it is not counted twice

@@ -459,6 +459,17 @@ describe('question/QuestionPrompt tiles layout', () => {
     expect(onSubmit).toHaveBeenCalledWith({ kind: 'single', selectedIds: ['sample'] });
   });
 
+  it('tells the tile grid how many options share the row, and only in the tiles layout', () => {
+    const { unmount } = render(<QuestionPrompt questions={[TILES]} onSubmit={jest.fn()} />);
+    const tiles = screen.getByRole('group', { name: 'Which empty state for the dashboard?' });
+    expect(tiles.style.getPropertyValue('--question-tiles-count')).toBe('3');
+    unmount();
+
+    render(<QuestionPrompt questions={[SINGLE]} onSubmit={jest.fn()} />);
+    const list = screen.getByRole('group', { name: 'Pick a database' });
+    expect(list.style.getPropertyValue('--question-tiles-count')).toBe('');
+  });
+
   it('keeps letter keys in the list layout and takes numbers when optionKeys asks', async () => {
     render(
       <QuestionPrompt questions={[{ ...SINGLE, optionKeys: 'numbers' }]} onSubmit={jest.fn()} />

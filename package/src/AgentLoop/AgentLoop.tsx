@@ -32,6 +32,7 @@ import {
   RUN_UI_STATUS,
   STEP_MARK_STATUS,
   sumTokens,
+  type AgentLoopArtifact,
   type AgentLoopBack,
   type AgentLoopLabels,
   type AgentLoopLane,
@@ -75,7 +76,9 @@ export interface AgentLoopProps {
   onRetry?: () => void;
   /** Draws the loop on its own card surface, `true` by default; turn it off inside a host card */
   withCard?: boolean;
-  /** Content under the loop, for example the artifacts of the run */
+  /** Outputs of the run as preview tiles under the loop, with a divider and an `Artifacts N` heading */
+  artifacts?: AgentLoopArtifact[];
+  /** Content under the loop and the artifacts, for example logs */
   children?: React.ReactNode;
   /** Overrides of the default English labels */
   labels?: Partial<AgentLoopLabels>;
@@ -148,6 +151,7 @@ export const AgentLoop = memo(function AgentLoop({
   error,
   onRetry,
   withCard = true,
+  artifacts = [],
   children,
   labels: labelsProp,
   className,
@@ -611,10 +615,66 @@ export const AgentLoop = memo(function AgentLoop({
     );
   };
 
+  const artifactsId = `${baseId}-artifacts`;
+  const renderArtifact = (artifact: AgentLoopArtifact) => {
+    const inner = (
+      <>
+        <span className={classes.artifactPreview} aria-hidden>
+          {artifact.preview}
+        </span>
+        <span className={classes.artifactTitle}>
+          {artifact.icon && <Tile>{artifact.icon}</Tile>}
+          <span className={classes.artifactName} title={artifact.title} dir="auto">
+            {artifact.title}
+          </span>
+        </span>
+        {artifact.caption && (
+          <span className={classes.artifactCaption} title={artifact.caption} dir="auto">
+            {artifact.caption}
+          </span>
+        )}
+      </>
+    );
+    return (
+      <li key={artifact.id} className={classes.artifactItem}>
+        {artifact.href ? (
+          <UnstyledButton component="a" href={artifact.href} className={classes.artifact}>
+            {inner}
+          </UnstyledButton>
+        ) : artifact.onClick ? (
+          <UnstyledButton className={classes.artifact} onClick={artifact.onClick}>
+            {inner}
+          </UnstyledButton>
+        ) : (
+          <div className={classes.artifact}>{inner}</div>
+        )}
+      </li>
+    );
+  };
+
+  const renderArtifacts = () =>
+    ready && artifacts.length > 0 ? (
+      <div className={classes.artifacts}>
+        <Divider className={classes.artifactsDivider} />
+        <p id={artifactsId} className={classes.artifactsHeading}>
+          <span>{labels.artifacts}</span>
+          <span className={classes.artifactsCount}>{artifacts.length}</span>
+        </p>
+        <ul
+          className={classes.artifactList}
+          aria-labelledby={artifactsId}
+          style={{ '--agent-loop-n': Math.max(1, steps.length) } as React.CSSProperties}
+        >
+          {artifacts.map(renderArtifact)}
+        </ul>
+      </div>
+    ) : null;
+
   const content = (
     <>
       {renderHeader()}
       {renderBody()}
+      {renderArtifacts()}
       {children && <div className={classes.slot}>{children}</div>}
     </>
   );

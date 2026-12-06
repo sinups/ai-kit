@@ -419,6 +419,23 @@ export const QUESTION_COMPONENT_TOKENS = {
     description:
       'Background behind the picture of a tile, seen around a picture that does not fill it',
   },
+  'question-tiles-stretch': {
+    component: 'QuestionPrompt',
+    kind: 'number',
+    description:
+      'Whether picture tiles share a wide row between them: 0 keeps them at the smallest tile width and leaves empty columns, 1 makes them as wide as the row divided by the number of options',
+  },
+  'question-tile-recommended-bg': {
+    component: 'QuestionPrompt',
+    kind: 'color',
+    description:
+      'Background of the Recommended tag in the top corner of a tile picture; the Badge background by default',
+  },
+  'question-tile-recommended-shadow': {
+    component: 'QuestionPrompt',
+    kind: 'shadow',
+    description: 'Shadow of the Recommended tag in the top corner of a tile picture',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const QUESTION_TOKEN_FILES: AeComponentTokenFiles = {

@@ -229,7 +229,10 @@ export type {
 export { TodoTool } from './tools/TodoTool';
 export type { TodoToolProps, TodoItem, TodoChange, DetectedChanges, TodoSubstep, TodoAgent } from './tools/TodoTool';
 export { PlanTool, DEFAULT_PLAN_TOOL_LABELS } from './tools/PlanTool';
-export type { PlanToolProps, PlanToolLabels, Plan } from './tools/PlanTool';
+export type { PlanToolProps, PlanToolLabels, Plan, PlanView } from './tools/PlanTool';
+export { DEFAULT_PLAN_STEPS_LABELS } from './tools/PlanSteps';
+export type { PlanStepsLabels } from './tools/PlanSteps';
+export type { PlanStep, PlanStepStatus, PlanRunStatus } from './tools/plan-steps';
 export { ToolGroup, DEFAULT_TOOL_GROUP_LABELS } from './tools/ToolGroup';
 export type { ToolGroupProps, ToolGroupLabels } from './tools/ToolGroup';
 export { SubagentTool, DEFAULT_SUBAGENT_TOOL_LABELS } from './tools/SubagentTool';
@@ -1252,6 +1255,7 @@ export { AgentLoop } from './AgentLoop/AgentLoop';
 export type { AgentLoopProps } from './AgentLoop/AgentLoop';
 export { DEFAULT_AGENT_LOOP_LABELS } from './AgentLoop/agent-loop';
 export type {
+  AgentLoopArtifact,
   AgentLoopBack,
   AgentLoopLabels,
   AgentLoopRunStatus,
@@ -1288,10 +1292,10 @@ export {
   type ScheduledRunsLabels,
   type ScheduledRunsLabelOverrides,
 } from './tasks/ScheduledRuns/scheduled-runs';
-export { TaskDetail } from './tasks/TaskDetail/TaskDetail';
-export type { TaskDetailProps, TaskDetailTab } from './tasks/TaskDetail/TaskDetail';
-export { TaskList } from './tasks/TaskList/TaskList';
-export type { TaskAction, TaskListProps } from './tasks/TaskList/TaskList';
+export { TaskDetail, DEFAULT_TASK_DETAIL_LABELS } from './tasks/TaskDetail/TaskDetail';
+export type { TaskDetailProps, TaskDetailTab, TaskDetailVariant, TaskDetailLabels } from './tasks/TaskDetail/TaskDetail';
+export { TaskList, DEFAULT_TASK_LIST_LABELS } from './tasks/TaskList/TaskList';
+export type { TaskAction, TaskListProps, TaskListLabels } from './tasks/TaskList/TaskList';
 export { TaskStatusPill } from './tasks/TaskStatusPill/TaskStatusPill';
 export type {
   TaskStatusPillProps,
@@ -1920,7 +1924,7 @@ export {
 export type { QuestionDraft, QuestionAnswerLabels } from './question/question-answer';
 export { OVERLAY_INNER_CLASS } from './styles/overlay';
 export { AgentMessage, DEFAULT_AGENT_MESSAGE_LABELS } from './tasks/AgentMessage/AgentMessage';
-export type { AgentMessageProps, AgentMessageLabels } from './tasks/AgentMessage/AgentMessage';
+export type { AgentMessageProps, AgentMessageLabels, AgentMessageRole } from './tasks/AgentMessage/AgentMessage';
 export { DEFAULT_SHELL_OUTPUT_LABELS, ShellOutput } from './tools/ShellOutput';
 export type { ShellOutputLabels, ShellOutputProps } from './tools/ShellOutput';
 export { getBashRunInfo } from './tools/bash-output';

@@ -224,3 +224,43 @@ describe('message-actions/PlanApproval', () => {
     expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
   });
 });
+
+describe('message-actions/PlanApproval step view', () => {
+  const steps = [
+    {
+      id: 'extract',
+      title: 'Extract the token store',
+      detail: 'Move it out of session.ts',
+      tool: 'fs.write',
+    },
+    { id: 'tests', title: 'Add tests' },
+  ];
+
+  it('lists the steps under a step count instead of the file and the Markdown', () => {
+    render(<PlanApproval plan={{ ...plan, steps }} onApprove={() => {}} />);
+    expect(screen.getByText('Plan · 2 steps')).toBeInTheDocument();
+    expect(screen.queryByText('plan-auth.md')).not.toBeInTheDocument();
+    expect(screen.queryByText('Show full plan')).not.toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Extract the token store, Pending');
+    expect(items[0]).toHaveTextContent('fs.write');
+  });
+
+  it('keeps the document when asked and keeps the actions in the step view', async () => {
+    const onApprove = jest.fn();
+    const { rerender } = render(
+      <PlanApproval plan={{ ...plan, steps }} onApprove={onApprove} view="document" />
+    );
+    expect(screen.getByText('plan-auth.md')).toBeInTheDocument();
+    rerender(<PlanApproval plan={{ ...plan, steps }} onApprove={onApprove} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(onApprove).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the empty text when the step view has no steps', () => {
+    render(<PlanApproval plan={{ title: 'Empty' }} onApprove={() => {}} view="steps" />);
+    expect(screen.getByText('Plan · 0 steps')).toBeInTheDocument();
+    expect(screen.getByText('No plan details provided.')).toBeInTheDocument();
+  });
+});

@@ -56,21 +56,42 @@ export function Example() {
 
 ### Notes
 
-Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text after the time (its cost), and `needsAttention` to mark the tasks that wait for a person. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.
+Show an agent and the subagents and commands it started as a tree. Every node shows the kind of the task, its `title`, status, `lastActivity`, live elapsed time and, for a failed task, its `error`. In the Default look a node is a compact row; in the Modern look it is a card with the owner under the name, a tinted status pill, the last activity in two lines, tokens and tool uses next to the time, and lines from a parent to its children. Nodes with children fold: all are expanded unless listed in `defaultCollapsedIds`, or control them with `collapsedIds` and `onCollapsedChange`. Pass `title` to show a heading with the totals by status (`summaryMeta` adds text after them, such as the total cost), `renderIcon` to draw the icon of a node yourself (the logo of its model; return `undefined` to keep the kind icon), `renderMeta` for text next to the time (its cost; `metaPosition="start"` puts it first, as in `$0.15 · 25s`), `renderActivityIcons` for small logos of the apps or sources in front of the last activity, and `needsAttention` to mark the tasks that wait for a person. Build the nested structure from a flat list with `buildTaskTree`. The labels are `subtasks`, `expand`, `collapse`, `tokens`, `toolUses`, `emptyTitle`, `statusQueued`, `statusRunning`, `statusCompleted`, `statusFailed`, `statusCancelled`, `pillRunning`, `pillFailed`, and the three of this component: `statusNeedsAttention`, `summaryTotal`, `summaryNeedsAttention`.
 
 ### Examples
 
 #### A crew of agents with models and cost
 
 ```tsx
-<AgentTree
-  title={<Group gap={8}><IconSparkles size={14} />Agents</Group>}
-  tasks={crew}
-  labels={{ summaryTotal: "agents" }}
-  summaryMeta="$0.90"
-  renderMeta={(task) => formatCost(costById[task.id])}
-  renderIcon={(task) => <ModelLogo model={task.owner?.name} />}
-/>
+import { Box, Group, ThemeIcon } from "@mantine/core";
+import { IconBrandNotion, IconBrandSlack, IconSparkle } from "@tabler/icons-react";
+import { AgentTree, type BackgroundTask } from "@sinups/ai-kit";
+
+const formatCost = (value: number) => (value < 0.01 ? "<$0.01" : `$${value.toFixed(2)}`);
+
+// crew: BackgroundTask[] with the model in owner.name; a queued node fades
+<Box maw={820} mx="auto">
+  <AgentTree
+    title={<Group gap={8}><IconSparkle size={14} fill="var(--ae-accent)" aria-hidden />Agents</Group>}
+    tasks={crew}
+    labels={{ summaryTotal: "agents" }}
+    summaryMeta={formatCost(totalCost)}
+    metaPosition="start"
+    renderMeta={(task) => formatCost(costById[task.id])}
+    renderIcon={(task) => (
+      <ThemeIcon variant="default" size="sm" radius="xl" aria-hidden>
+        <ModelLogo model={task.owner?.name} />
+      </ThemeIcon>
+    )}
+    renderActivityIcons={(task) =>
+      sourcesById[task.id]?.map((source) => (
+        <span key={source} aria-hidden>
+          {source === "slack" ? <IconBrandSlack size={12} /> : <IconBrandNotion size={12} />}
+        </span>
+      ))
+    }
+  />
+</Box>
 ```
 
 #### Agent with subagents
@@ -146,7 +167,9 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 | needsAttention | `(task: BackgroundTask) => boolean` |  | Returns `true` for a task that waits for a person; it is shown as `labels.statusNeedsAttention` and counted in the summary |
 | title | `React.ReactNode` |  | Heading above the tree; with it the totals by status are shown next to it |
 | labels | `Partial<BackgroundTaskLabels & AgentTreeLabels>` |  | Overrides of the default English labels |
-| renderMeta | `(task: BackgroundTask) => React.ReactNode` |  | Extra text after the time and counts of a node, for example its cost |
+| renderMeta | `(task: BackgroundTask) => React.ReactNode` |  | Extra text next to the time and counts of a node, for example its cost; `metaPosition` puts it before or after them |
+| metaPosition | `'start' \| 'end'` | `'end'` | Where the text of `renderMeta` stands: `end` after the time and counts (default), `start` before the time, as in `$0.15 · 25s` |
+| renderActivityIcons | `(task: BackgroundTask) => React.ReactNode` |  | Small icons in front of the last activity of a node, for example the logos of the apps or sources the agent works with; return `null` for none |
 | renderIcon | `(task: BackgroundTask) => React.ReactNode` |  | Icon of a node instead of the icon of its kind, for example the logo of its model; return `undefined` to keep the kind icon |
 | summaryMeta | `React.ReactNode` |  | Extra text at the end of the summary next to `title`, for example the total cost |
 | className | `string` |  | Class name added to the root element |
@@ -185,7 +208,7 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 - The status is never cut; the title is cut with an ellipsis and keeps the full text in a tooltip
 - The last activity is one line in the Default look and two lines in the Modern look; the error takes up to two lines
 - On touch screens the expand button keeps its size and gets a 40px hit area
-- In the Modern look, from a 560px container the root stands in the middle and the first level stands in a row joined by one line, deeper levels go down under their parent; below 560px all cards stack in one column
+- In the Modern look, from a 560px container the tree is an org chart: the root stands in the middle, the first level stands in a row joined by one line, deeper levels go down under their parent, and cards are 216px (`--ae-agent-tree-chart-node-width`) so the last activity wraps to two lines; below 560px all cards stack in one 264px column. Give the tree about 800px for three agents side by side
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -196,6 +219,8 @@ import { AgentTree, buildTaskTree } from "@sinups/ai-kit";
 - All nodes start expanded – collapse some with `defaultCollapsedIds`, or store the state yourself with `collapsedIds` and `onCollapsedChange`
 - `onSelect` gets the full `BackgroundTask`; keep `selectedId` in sync to highlight it. Open `TaskDetail` for the selected task to show its output and actions: the tree has no Stop or Retry
 - Update `tasks` from real task events; do not animate statuses with timers
-- `renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing
+- `renderMeta(task)` adds a short text after the time, tokens and tool uses of a node, for example its cost; return `undefined` to add nothing. Pass `metaPosition="start"` to put it before the time (`$0.15 · 25s`): then the meta is in the strong color and the time is muted, and a task that has not started shows only the meta
+- `renderActivityIcons(task)` draws small icons inline in front of `lastActivity` – the logos of the apps, tools or sources the agent works with. Use 12px icons, wrap each in a `span` with a `key` and `aria-hidden` when the text already names the source; return `null` or an empty array for none. It is not called for a task without `lastActivity`
+- A task that has not started yet is `status: "queued"` without `startedAt`: its card fades and its status reads `Queued`. Do not mark it `running` to make the totals look busier
 - For a crew of agents on different models put the model in `owner.name`, draw its logo with `renderIcon(task)` (a 22px node, return `undefined` to keep the kind icon), pass the cost of each node through `renderMeta` and the total through `summaryMeta`; set `labels.summaryTotal` to `agents` when every node is an agent
 - Pass a node as `title` for a heading with an icon; `summaryMeta` shows only together with `title`

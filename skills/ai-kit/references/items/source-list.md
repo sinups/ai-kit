@@ -22,17 +22,42 @@ SourceList shows where an answer came from: numbered source cards with the favic
 ```tsx
 "use client";
 
-import { SourceList, type Source } from "@sinups/ai-kit";
+import { useState } from "react";
+import { Paper, Stack, Text } from "@mantine/core";
+import { IconBrandNotion, IconBrandSlack } from "@tabler/icons-react";
+import { CitedText, SourceList, type CitedSegment, type Source } from "@sinups/ai-kit";
 
 const sources: Source[] = [
-  { id: "notion", title: "Offsite plan – shortlist and budget", site: "Notion", url: "https://www.notion.so/offsite-plan" },
-  { id: "slack", title: "#team-offsite – who can make which dates", site: "Slack" },
+  { id: "notion", title: "Offsite plan – shortlist and budget", site: "Notion", url: "https://www.notion.so/offsite-plan", icon: <IconBrandNotion color="var(--ae-fg)" /> },
+  { id: "slack", title: "#team-offsite – who can make which dates", site: "Slack", icon: <IconBrandSlack color="var(--mantine-color-grape-6)" /> },
   { id: "wiki", title: "Alfama – the oldest district of Lisbon", url: "https://en.wikipedia.org/wiki/Alfama" },
   { id: "airbnb", title: "Two linked houses in Alfama, sleeps 12", site: "Airbnb" },
 ];
 
-export function AnswerSources() {
-  return <SourceList sources={sources} withSummary pagesRead={14} />;
+const answer: CitedSegment[] = [
+  { text: "Alfama is the best fit for the 12-person offsite.", cite: ["notion", "wiki"] },
+  { item: true, lead: "Dates:", text: "14–16 May works for everyone.", cite: ["slack"] },
+  { item: true, lead: "Stay:", text: "two linked houses come to €2,880 for three nights.", cite: ["airbnb"] },
+];
+
+export function AnswerWithSources() {
+  const [active, setActive] = useState<string | null>(null);
+  return (
+    <Paper withBorder w={640} maw="100%" p="lg">
+      <Stack gap="md">
+        <Text fw={500}>Where should we hold the team offsite in Lisbon?</Text>
+        <SourceList sources={sources} activeIds={active ? [active] : undefined} onActiveChange={setActive} />
+        <CitedText
+          sources={sources}
+          segments={answer}
+          display="name"
+          sourcesPosition="none"
+          activeSourceId={active}
+          onActiveSourceChange={setActive}
+        />
+      </Stack>
+    </Paper>
+  );
 }
 ```
 
@@ -41,6 +66,12 @@ export function AnswerSources() {
 SourceList shows where an answer came from: numbered source cards with the favicon, the site and a two-line title. The number is the position in `sources`, so it matches the citation markers of `CitedText` and `CitationChip`. In the default `row` layout up to `maxVisible` cards (3) sit side by side, two under 480px of width and one under 240px, and the rest go into a `+N more` tile that opens them in a popover. `layout="chips"` shows one line of compact chips with the favicon, the site and the number, for the foot of a cited answer: chips that do not fit the measured width go into a `+N more` chip (`+N` in Modern), at most `maxVisible` show; the title is read to screen readers. `layout="list"` shows every source as one row: number, favicon, title and site; under 320px of width the trailing site is hidden. A card is a link that opens a safe `http(s)` url in a new tab, and screen readers hear "opens in a new tab" (`labels.newTab`); pass `onSourceClick` to handle the choice yourself. `activeIds` lights cards from outside (a pointed citation) and quiets the favicons of the others in Modern; `onActiveChange` reports the card that is pointed at or focused. `withSummary` adds a head line with the first icons and "3 sources · 12 pages read" (`pagesRead`). States: `loading` shows as many placeholder cards as fit the width, and the `+N` tile too when `loadingCount` (the number of sources you expect) is more than fit, so the row does not jump when the data arrives; an empty list shows `labels.empty`; `error` replaces the cards with a compact danger `Alert` that is announced. The list draws no card of its own; it takes the surface of the message or panel it sits in.
 
 ### Examples
+
+#### Head line with pages read
+
+```tsx
+<SourceList sources={sources} withSummary pagesRead={14} />
+```
 
 #### List layout
 
@@ -148,3 +179,5 @@ import { getMessageSources, SourceList } from "@sinups/ai-kit";
 - Set `site` to a short name ("Notion", "Slack"); without it the host of `url` is shown. Pass `icon` as a favicon URL you already have; the component never fetches one
 - Show `loading` while retrieval runs, with `loadingCount` set to the number of sources you expect, and pass `error` when it fails instead of an empty list
 - Use `CitedText` to tie the cards to the sentences that cite them; use SourceList alone when the answer has no inline citations
+- In an answer card (question, sources, answer, related questions, actions) either let `CitedText` draw the row with `sourcesPosition="top"`, or place SourceList yourself and give `CitedText` `sourcesPosition="none"`; then share one state through `activeIds`/`onActiveChange` and `activeSourceId`/`onActiveSourceChange`, so pointing a chip lights its card and the other way round
+- The list draws no card of its own: put it inside the `Paper` of the answer so the cards take its padding (about 175px each in a 640px card); a brand-colored logo is a node in `icon` with a `color`, the favicon tile does not tint it

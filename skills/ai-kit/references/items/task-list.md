@@ -65,7 +65,7 @@ export function AgentInbox({
 
 ### Notes
 
-List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout="board"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.
+List background tasks grouped into Running, Queued and Finished, with kind icon, status, live elapsed time, last activity, progress and subtask count. Search and a kind filter (shown when tasks have more than one kind) narrow the list. Stop, Retry and Remove appear only when their callbacks are set and the task status allows them. Handles loading, error and empty states. In the Modern look every task is a card in the lane of its group and ends with a status line: a mark, the status word, the elapsed time, then progress, subtasks and tool calls. `layout="board"` puts the three groups side by side as lanes that wrap under each other below about 220px per lane (`--ae-task-list-lane-min-width`); it stays one listbox, so Up and Down run from the end of one lane into the next. `layout="rows"` is a flat list of one-line rows for the dropdown of `TaskStatusPill`: a progress ring colored by status, the title and the current activity, the `progress` fraction (`2/4`, when `max` is a whole number) and a Stop or Retry icon; tasks in `attentionIds` show a `Needs you` chip and an Open button that calls `onSelect` instead. Rows have no groups, search or kind filter, keep `maxVisible` with Show all, and are a plain list of buttons rather than a listbox. A task is `{ id, kind, title, status }`; the row also reads `lastActivity` or `description`, `owner`, `blockedBy`, `startedAt`, `endedAt`, `progress`, `toolUses` and `children`.
 
 ### Examples
 
@@ -73,6 +73,20 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 
 ```tsx
 <TaskList tasks={tasks} layout={layout} withSearch={false} withKindFilter={false} onStop={stop} onRetryTask={retry} onRemove={remove} />
+```
+
+#### Rows for a dropdown, with one that needs you
+
+```tsx
+<TaskList
+  tasks={tasks}
+  layout="rows"
+  attentionIds={["refund"]}
+  onSelect={openTask}
+  onStop={stop}
+  onRetryTask={retry}
+  announceChanges={false}
+/>
 ```
 
 #### Tasks
@@ -156,11 +170,12 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 | searchAutofocus | `boolean` | `false` | Marks the search input with `data-autofocus` so an enclosing Drawer or Modal focuses it on open |
 | compact | `boolean` | `false` | One ghost toolbar row: search behind an icon and the kind filter without a border |
 | withKindFilter | `boolean` | `true` | Shows the kind filter when tasks have more than one kind, `true` by default |
-| layout | `'list' \| 'board'` | `'list'` | `board` lays the Running, Queued and Finished groups side by side as lanes that wrap under each other when narrow, `list` by default |
+| layout | `'list' \| 'board' \| 'rows'` | `'list'` | `board` lays the Running, Queued and Finished groups side by side as lanes that wrap under each other when narrow; `rows` is one flat line per task in the given order (running, queued, finished with `maxVisible`), without groups, search or filter: a progress ring, the title and the current activity, the `progress` fraction such as `2/4` and a Stop or Retry icon, for the dropdown of `TaskStatusPill`; `list` by default |
+| attentionIds | `string[]` |  | `rows` only: ids of tasks that wait for the person; their row shows a `Needs you` chip and an Open button that calls `onSelect` in place of the fraction and the action |
 | maxVisible | `number` |  | Shows at most this many tasks, running first, with a summary of the rest and a Show all button; ignored while searching |
 | recentWindowMs | `number` | `RECENT_COMPLETION_MS` | Tasks completed within this many ms are highlighted, `30000` by default; `0` turns it off |
 | announceChanges | `boolean` | `true` | Tells screen readers how many tasks run, wait and failed whenever the counts change, `true` by default |
-| labels | `Partial<BackgroundTaskLabels>` |  | Overrides of the default English labels |
+| labels | `Partial<BackgroundTaskLabels & TaskListLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
@@ -171,6 +186,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - Enter / Space: Selects the focused task
 - Tab: From the current task: its actions button, where Enter or Space opens Stop, Retry and Remove; other rows keep their button out of the Tab order
 - Escape: Closes the actions menu and returns focus to its button; in the search field clears the query
+- Tab: `rows`: moves through each row and its Stop, Retry or Open button in reading order; Enter or Space presses the focused one
 
 ### Accessibility
 
@@ -180,6 +196,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - Blocked tasks say "Blocked by" and name the blockers in the description
 - A failed action shows a dismissible `Alert` above the list
 - When an action moves or removes the focused task, focus stays in the list
+- `rows`: a list labelled by `labels.title`; each row is a button with the title, the activity and the status word for screen readers, the current one has `aria-current`; Stop, Retry and Open are named with the task title ("Stop Ingest pipeline"); the ring is decorative
 
 ### Motion
 
@@ -196,6 +213,7 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - From 480px of its own width the kind filter is a segmented control, below that a select
 - `compact` puts search behind an icon and the kind filter in one ghost row, for narrow panes
 - On touch screens rows are at least 40px high
+- `rows`: the title and the activity end with an ellipsis; the chip, the fraction and the action keep their size; on touch screens Stop, Retry and Open are 40px
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
@@ -207,3 +225,5 @@ List background tasks grouped into Running, Queued and Finished, with kind icon,
 - The row shows `lastActivity`, or `description` when there is none; `owner` adds a colored name, `blockedBy` replaces the text with the open blockers, `toolUses` and `progress` show in the status line of the Modern look
 - Do not pass a look: the same props render rows in Default and cards in Modern
 - For an inbox board pass `layout="board"` and give the list at least 700px; keep `layout` in your state if people switch between Board and List
+- For the popover under `TaskStatusPill` pass `layout="rows"` and `announceChanges={false}` (the pill already announces); the ids in `attentionIds` are the tasks you count in the pill's `needsYou`, and their Open button calls `onSelect`, so set it
+- `rows` show no menu: Remove is not offered there; translate the chip and the button with `labels.needsYou` and `labels.openTask` (`TaskListLabels`)

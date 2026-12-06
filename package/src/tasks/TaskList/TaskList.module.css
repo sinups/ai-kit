@@ -260,6 +260,129 @@
   outline: none;
 }
 
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  --task-row-tone: var(--ae-fg-faint);
+  --task-row-track: color-mix(in srgb, var(--task-row-tone) 28%, transparent);
+
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: var(--ae-task-list-rows-min-height, rem(48px));
+  padding-inline-end: var(--mantine-spacing-xs);
+  border-radius: var(--ae-row-radius);
+
+  &[data-tone='running'] {
+    --task-row-tone: var(--ae-accent);
+  }
+
+  &[data-tone='attention'] {
+    --task-row-tone: var(--ae-warning);
+  }
+
+  &[data-tone='success'] {
+    --task-row-tone: var(--ae-success);
+  }
+
+  &[data-tone='danger'] {
+    --task-row-tone: var(--ae-danger);
+  }
+
+  &[data-selected] {
+    background-color: var(--ae-row-selected-bg);
+  }
+
+  @media (hover: hover) {
+    &:has(.rowMain:where(button)):hover:not([data-selected]) {
+      background-color: var(--ae-row-hover-bg);
+    }
+  }
+}
+
+.rowMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  align-self: stretch;
+  min-width: 0;
+  padding-block: var(--ae-space-2xs);
+  padding-inline-start: var(--mantine-spacing-xs);
+  border-radius: var(--ae-row-radius);
+  color: inherit;
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: calc(-1 * rem(2px));
+  }
+}
+
+.ring {
+  flex: none;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowTitle,
+.rowDetail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root .rowTitle {
+  color: var(--ae-fg);
+  line-height: var(--ae-line-height-sm, var(--mantine-line-height-sm));
+}
+
+.root .rowDetail {
+  color: var(--ae-fg-muted);
+}
+
+.rowEnd {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+.root .fraction {
+  color: var(--ae-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.root .rowAction {
+  color: var(--ae-fg-subtle);
+
+  & svg {
+    width: rem(12px);
+    height: rem(12px);
+  }
+}
+
+.root .rowAction,
+.root .rowButton {
+  @media (pointer: coarse) {
+    min-width: rem(40px);
+    min-height: rem(40px);
+  }
+}
+
 :global(.ae-look-modern) {
   --ae-task-list-row-bg: var(--ae-tool-bg);
   --ae-task-list-row-shadow: var(--ae-card-shadow);

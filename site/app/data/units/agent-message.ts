@@ -8,7 +8,7 @@ export const docs: UnitDocs = [
         type: "code",
         title: "Code",
         content: `import { Badge, Box, Group } from "@mantine/core";
-import { IconCode } from "@tabler/icons-react";
+import { IconBrandNotion, IconCode } from "@tabler/icons-react";
 import { AgentAvatar, AgentMessage, type AgentMessageData } from "@sinups/ai-kit";
 
 const message: AgentMessageData = {
@@ -25,7 +25,18 @@ export function Example() {
     <Group align="flex-start" wrap="nowrap" gap="sm">
       <AgentAvatar agent={message.from} size={28} />
       <Box miw={0} flex={1}>
-        <AgentMessage message={message} quote="Fix the retry backoff in upload-queue.ts" withSurface>
+        <AgentMessage
+          message={message}
+          quote="Fix the retry backoff in upload-queue.ts"
+          recipientPrefix="label" // "to test-runner" instead of the arrow
+          renderAgentMark={(agent, role) => (role === "recipient" ? <AgentAvatar agent={agent} size={14} /> : null)}
+          renderSummary={(m) => (
+            <>
+              <IconBrandNotion size={14} aria-hidden /> {m.summary}
+            </>
+          )}
+          withSurface
+        >
           <Badge leftSection={<IconCode size={12} />}>bash ×3</Badge>
         </AgentMessage>
       </Box>
@@ -37,7 +48,7 @@ export function Example() {
         type: "usage",
         title: "Usage",
         content:
-          "Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. `message` is an `AgentMessageData`: `id`, `from` and optional `to` as `{ name, color }` (`color` is a Mantine color such as `violet` or `teal`; use the same one for an agent everywhere), `summary`, optional `content` and optional `timestamp` (a number or a `Date`; `formatTime` changes the format, an invalid value shows no time). Without `to` the message is addressed to `labels.broadcast` (`everyone`). The `summary` is always visible; `content` that differs from it is revealed with a Show message button, open from the start with `defaultExpanded`, or controlled with `expanded` and `onExpandedChange` – for example to keep one message open in a list. In the Default look a message is a row: sender and recipient as dot badges with an arrow, the time on the right. In the Modern look the sender's name and the time head the message, the recipient sits in a chip under them, then the summary. Set `withSurface` when a message stands alone in a feed: in the Modern look it then becomes a bubble as wide as its visible text (up to 560px) that answers the pointer with a denser shadow. Leave it off inside a host card such as `TaskDetail`, so the message does not draw a card inside a card; in the Default look `withSurface` changes nothing. `labels` takes `showMessage`, `hideMessage`, `broadcast` and `messageTo` (the word screen readers hear between the two names, `to` by default); the labels of `TaskDetail` can be passed as they are. `quote` repeats the message this one answers under the recipient, cut to two lines – in the Modern look the recipient chip grows into a grey block with the quote. `children` go under the summary in a wrapping row, for example `Badge` chips of the tools the agent called and the files it attached. A conversation between agents is composed around the message: `AgentAvatar` in a gutter on the left, muted system lines (`Orchestrator started Writer`), a `SegmentedControl` filter by agent, a `StatusBadge` `Live` and an `InputBar` at the bottom – see the main example. Put messages in a `Stack` with a gap – the message does not add space around itself.",
+          "Show a message that one agent sent to another in a multi-agent run, for example in the Messages tab of `TaskDetail` or in a log of coordination between sub-agents. `message` is an `AgentMessageData`: `id`, `from` and optional `to` as `{ name, color }` (`color` is a Mantine color such as `violet` or `teal`; use the same one for an agent everywhere), `summary`, optional `content` and optional `timestamp` (a number or a `Date`; `formatTime` changes the format, an invalid value shows no time). Without `to` the message is addressed to `labels.broadcast` (`everyone`). The `summary` is always visible; `content` that differs from it is revealed with a Show message button, open from the start with `defaultExpanded`, or controlled with `expanded` and `onExpandedChange` – for example to keep one message open in a list. In the Default look a message is a row: sender and recipient as dot badges with an arrow, the time on the right. In the Modern look the sender's name and the time head the message, the recipient sits in a chip under them, then the summary. Set `withSurface` when a message stands alone in a feed: in the Modern look it then becomes a bubble as wide as its visible text (up to 560px) that answers the pointer with a denser shadow. Leave it off inside a host card such as `TaskDetail`, so the message does not draw a card inside a card; in the Default look `withSurface` changes nothing. `labels` takes `showMessage`, `hideMessage`, `broadcast` and `messageTo` (the word screen readers hear between the two names, `to` by default); the labels of `TaskDetail` can be passed as they are. `quote` repeats the message this one answers under the recipient, cut to two lines – in the Modern look the recipient chip grows into a grey block with the quote. `children` go under the summary in a wrapping row, for example `Badge` chips of the tools the agent called and the files it attached. Three optional props shape a collaboration stream: `renderAgentMark(agent, role)` draws a mark (the agent's glyph or avatar) before the sender (`role` `sender`) and the recipient (`recipient`) instead of the colored dot – return `null` for no mark, for example on the sender when its glyph already stands in the gutter; `recipientPrefix=\"label\"` shows the word `labels.messageTo` (`to Writer`) instead of the arrow; `renderSummary(message)` renders the summary as rich content, for example with inline app logos, while `message.summary` stays the plain text. A conversation between agents is composed around the message: the sender's glyph or `AgentAvatar` in a gutter on the left, muted system lines (`Orchestrator started Writer`), a `SegmentedControl` filter by agent with a glyph in each tab (Everyone, You and each agent), a `StatusBadge` `Live` and an `InputBar` at the bottom with the recipient (`to everyone`) in `leftActions` – see the main example. Put messages in a `Stack` with a gap – the message does not add space around itself.",
       },
       {
         type: "example",
@@ -153,12 +164,21 @@ export const guides: UnitGuides = {
       "Put tool and file chips in `children` as Mantine `Badge`s; do not put the full content there, it belongs in `message.content`",
       "For a stream of several agents, put `AgentAvatar` with the sender in a gutter next to each message and keep the same color for an agent in the avatar, `from.color` and `to.color`",
       "Pass `withSurface` in a standalone feed; omit it when the messages already sit inside a card, panel or tab of a host (as in `TaskDetail`)",
+      "`renderAgentMark(agent, role)` replaces the colored dot before a name; it is called for the sender and for the recipient. Return a 10–14px glyph or `AgentAvatar`, or `null` for no mark (no dot either). Without the prop the dot stays. Keep one mark per agent across the stream, the gutter and the filter tabs",
+      "`recipientPrefix=\"label\"` writes `labels.messageTo` (`to`) before the recipient; translate it with the other labels. A message without `to` then reads `to everyone`",
+      "`renderSummary(message)` must render the same words as `message.summary` (logos are decorative, give them `aria-hidden`): `summary` stays the source for the show-message logic and for hosts that print plain text",
+      "In a stream, give the stream and the `InputBar` the same width and put the recipient of the next message (`to everyone`, `to Writer`) in the composer's `leftActions`",
     ],
   },
 };
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "AgentMessage",
+      description:
+        "New optional props: `renderAgentMark(agent, role)` (a glyph or avatar before the sender and the recipient instead of the colored dot, `null` for none), `recipientPrefix` (`label` writes `to` before the recipient instead of the arrow) and `renderSummary(message)` (rich summary, for example with inline app logos). New type `AgentMessageRole`. The main example is a collaboration stream with agent glyphs in the gutter and the filter tabs, a You tab, `to <agent>` handoff tags, inline app logos and the recipient line in the composer. Without the new props nothing changes",
+    },
     {
       name: "AgentMessage",
       description:
@@ -174,7 +194,7 @@ export const changelog: UnitChangelog = {
 };
 
 export const heights: UnitHeights = {
-  "agent-message": "clamp(750px, calc(1060px - 40vw), 940px)",
+  "agent-message": "clamp(870px, calc(1200px - 25vw), 1040px)",
   "AgentMessage/wide": "clamp(490px, calc(790px - 25vw), 700px)",
   "AgentMessage/open": "clamp(556px, calc(840px - 25vw), 750px)",
   "AgentMessage/controlled": "clamp(690px, calc(950px - 25vw), 860px)",

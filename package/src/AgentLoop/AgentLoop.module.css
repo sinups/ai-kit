@@ -574,6 +574,134 @@
   min-width: 0;
 }
 
+.artifacts {
+  display: grid;
+  gap: var(--ae-space-md);
+  min-width: 0;
+}
+
+.artifactsDivider {
+  margin-bottom: var(--ae-agent-loop-artifacts-divider-space, rem(4px));
+}
+
+.artifactsHeading {
+  display: flex;
+  align-items: baseline;
+  gap: rem(6px);
+  margin: 0;
+  font-size: var(--ae-font-size-sm);
+  font-weight: 500;
+  color: var(--ae-fg);
+}
+
+.artifactsCount {
+  font-size: var(--ae-font-size-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ae-fg-muted);
+}
+
+.artifactList {
+  display: grid;
+  --agent-loop-artifact-gap: var(--ae-agent-loop-artifact-gap, var(--ae-space-md));
+
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      max(
+        min(
+          var(--ae-agent-loop-artifact-min-width, rem(128px)),
+          calc((100% - var(--agent-loop-artifact-gap)) / 2)
+        ),
+        calc(
+          (100% - (var(--agent-loop-n) - 1) * var(--agent-loop-artifact-gap)) / var(--agent-loop-n)
+        )
+      ),
+      1fr
+    )
+  );
+  gap: var(--agent-loop-artifact-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artifactItem {
+  min-width: 0;
+  animation: agent-loop-in 260ms var(--ae-ease) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.artifact {
+  display: grid;
+  gap: rem(2px);
+  width: 100%;
+  min-width: 0;
+  padding: var(--ae-agent-loop-artifact-padding, rem(4px));
+  border-radius: var(--ae-agent-loop-step-radius, var(--ae-tool-radius));
+  color: var(--ae-fg);
+  text-align: start;
+  text-decoration: none;
+  transition: background-color 150ms var(--ae-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:is(a, button):focus-visible {
+    outline: rem(2px) solid var(--ae-focus);
+    outline-offset: rem(2px);
+  }
+}
+
+@media (hover: hover) {
+  .artifact:is(a, button):hover {
+    background-color: var(--ae-hover);
+  }
+}
+
+.artifactPreview {
+  display: block;
+  aspect-ratio: var(--ae-agent-loop-artifact-ratio, 16 / 10);
+  margin-bottom: rem(6px);
+  overflow: hidden;
+  border-radius: var(--ae-row-radius);
+  background-color: var(--ae-agent-loop-artifact-bg, var(--ae-bg-secondary));
+
+  & > :is(img, video, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.artifactTitle {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+  min-width: 0;
+  font-size: var(--ae-font-size-sm);
+  line-height: var(--ae-line-height-sm);
+}
+
+.artifactName,
+.artifactCaption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifactCaption {
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  color: var(--ae-fg-muted);
+}
+
 @container agent-loop (max-width: 559px) {
   .track {
     display: grid;
@@ -646,7 +774,8 @@
 
 @media (forced-colors: active) {
   .step,
-  .count {
+  .count,
+  .artifactPreview {
     border-color: CanvasText;
   }
 
@@ -743,4 +872,8 @@
   --ae-agent-loop-count-font-size: rem(11px);
   --ae-agent-loop-card-width: rem(264px);
   --ae-agent-loop-card-padding: rem(6px) rem(6px) rem(7px);
+  --ae-agent-loop-artifact-min-width: rem(120px);
+  --ae-agent-loop-artifact-gap: rem(16px);
+  --ae-agent-loop-artifact-padding: 0;
+  --ae-agent-loop-artifacts-divider-space: rem(8px);
 }

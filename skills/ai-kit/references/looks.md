@@ -637,6 +637,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-list-text-inset` | length | TaskList | no |  | Indent of the second line and the status line of a task row, so they start under the title text; ignored when the row is narrower than 20rem |
 | `task-list-description-font-size` | length | TaskList | no |  | Font size of the second line of a task row |
 | `task-list-description-line-height` | length | TaskList | no |  | Line height of the second line of a task row |
+| `task-list-rows-min-height` | length | TaskList | no |  | Minimum height of a line of the `rows` layout |
 | `task-detail-padding` | length | TaskDetail | no |  | Padding around the whole task detail |
 | `task-detail-gap` | length | TaskDetail | no |  | Space between the summary, the instruction field, the errors and the tabs |
 | `task-detail-summary-gap` | length | TaskDetail | no |  | Space between the header, description, current activity and progress of the summary |
@@ -673,6 +674,11 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `task-detail-activity-font-weight` | number | TaskDetail | no |  | Font weight of the current activity text |
 | `task-detail-activity-wrap` | other | TaskDetail | no |  | White space of the current activity text, `nowrap` keeps it on one line with an ellipsis |
 | `task-detail-activity-time-display` | other | TaskDetail | no |  | Display of the elapsed time at the end of the current activity line, `none` hides it |
+| `task-detail-segment-height` | length | TaskDetail | no |  | Height of the bar of steps in the compact card |
+| `task-detail-segment-gap` | length | TaskDetail | no |  | Space between the steps of the bar in the compact card |
+| `task-detail-segment-track` | color | TaskDetail | no |  | Fill of a step of the bar in the compact card that has not started |
+| `task-detail-segment-done-fill` | color | TaskDetail | no |  | Fill of a completed or cancelled step of the bar in the compact card |
+| `task-detail-segment-running-fill` | color | TaskDetail | no |  | Fill of the running step of the bar in the compact card |
 | `shell-output-panel-radius` | length | ShellOutput | no |  | Corner radius of the tinted panel behind the output log |
 | `shell-output-panel-bg` | color | ShellOutput | no |  | Fill of the tinted panel behind the output log inside the kit |
 | `shell-output-log-bg` | color | ShellOutput | no |  | Fill of the log block inside the tinted panel, `transparent` leaves only the panel |
@@ -727,6 +733,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-tree-node-gap` | length | AgentTree | no |  | Space between the columns inside a node of the agent tree |
 | `agent-tree-node-max-width` | length | AgentTree | no |  | Largest width of a node of the agent tree |
 | `agent-tree-node-width` | length | AgentTree | no |  | Width of a node of the agent tree; a deeper node keeps it while the tree has room |
+| `agent-tree-chart-node-width` | length | AgentTree | no |  | Width of a node when the agent tree is wide enough to stand as an org chart (560px and more, with container-type inline-size); without it the chart keeps the node width |
+| `agent-tree-meta-after-color` | color | AgentTree | no |  | Color of the elapsed time when metaPosition is start and the cost or other meta stands before it |
 | `agent-tree-node-padding` | length | AgentTree | no |  | Padding inside a node of the agent tree |
 | `agent-tree-node-padding-start` | length | AgentTree | no |  | Padding at the start of a node of the agent tree, added to the shift of its level |
 | `agent-tree-node-radius` | length | AgentTree | no |  | Corner radius of a node of the agent tree |
@@ -989,6 +997,9 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `question-tile-aspect-ratio` | other | QuestionPrompt | no |  | Aspect ratio of the picture of a tile, 3 / 2 by default |
 | `question-tile-media-radius` | length | QuestionPrompt | no |  | Corner radius of the picture of a tile |
 | `question-tile-media-bg` | color | QuestionPrompt | no |  | Background behind the picture of a tile, seen around a picture that does not fill it |
+| `question-tiles-stretch` | number | QuestionPrompt | no |  | Whether picture tiles share a wide row between them: 0 keeps them at the smallest tile width and leaves empty columns, 1 makes them as wide as the row divided by the number of options |
+| `question-tile-recommended-bg` | color | QuestionPrompt | no |  | Background of the Recommended tag in the top corner of a tile picture; the Badge background by default |
+| `question-tile-recommended-shadow` | shadow | QuestionPrompt | no |  | Shadow of the Recommended tag in the top corner of a tile picture |
 | `todo-tool-gap` | length | TodoTool | no |  | Space between the rows of the to-do list, and between the list, its header and the Show all row |
 | `todo-tool-padding` | length | TodoTool | no |  | Padding between the edge of the to-do list and its content |
 | `todo-tool-border-width` | length | TodoTool | no |  | Width of the outline around the to-do list |
@@ -1162,6 +1173,19 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `plan-approval-title-line-height` | length | PlanApproval | no |  | Line height of the plan title in a plan review card |
 | `plan-approval-toggle-color` | color | PlanApproval | no |  | Color of the control that shows the full plan |
 | `plan-approval-toggle-font-size` | length | PlanApproval | no |  | Font size of the control that shows the full plan |
+| `plan-tool-steps-padding` | other | PlanTool | no |  | Padding around the list of steps in the step view of a plan card or a plan review card |
+| `plan-tool-step-marker-size` | length | PlanTool | no |  | Size of the numbered circle that marks each step in the step view |
+| `plan-tool-step-padding-top` | length | PlanTool | no |  | Space above and below each step row in the step view |
+| `plan-tool-step-padding-x` | length | PlanTool | no |  | Horizontal padding of each step row in the step view |
+| `plan-tool-step-gap` | length | PlanTool | no |  | Space between the step marker, the step text and its time |
+| `plan-tool-step-name-font-weight` | number | PlanTool | no |  | Font weight of the step title in the step view |
+| `plan-tool-step-name-line-height` | length | PlanTool | no |  | Line height of the step title; the marker is centered on its first line |
+| `plan-tool-step-ring-color` | color | PlanTool | no |  | Color of the hairline ring around the number of a pending step |
+| `plan-tool-step-done-fill` | color | PlanTool | no |  | Fill of the marker of a finished step behind its check |
+| `plan-tool-step-pending-color` | color | PlanTool | no |  | Color of the title of a step that has not started yet |
+| `plan-tool-step-rail-color` | color | PlanTool | no |  | Color of the vertical line that joins the markers of the steps |
+| `plan-tool-step-rail-done-color` | color | PlanTool | no |  | Color of the vertical line below a finished step |
+| `plan-tool-run-font-size` | length | PlanTool | no |  | Font size of the run status in the footer of the step view |
 | `tool-row-base-detail-color` | color | ToolRowBase | no |  | Color of the detail text after the label of a tool row |
 | `tool-row-base-label-font-weight` | number | ToolRowBase | no |  | Font weight of the label of a tool row when no parent sets its own |
 | `tool-row-base-min-height` | length | ToolRowBase | no |  | Minimum height of the visible row that the focus ring follows |
@@ -1871,6 +1895,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `agent-loop-count-font-size` | length | AgentLoop | no |  | Font size of the trigger and the count on an arc |
 | `agent-loop-card-width` | length | AgentLoop | no |  | Width of the card that opens from a step or a loop count |
 | `agent-loop-card-padding` | other | AgentLoop | no |  | Padding inside the card that opens from a step or a loop count, on top of the popover padding |
+| `agent-loop-artifacts-divider-space` | length | AgentLoop | no |  | Space between the divider and the Artifacts heading under the loop |
+| `agent-loop-artifact-min-width` | length | AgentLoop | no |  | Narrowest an artifact tile gets before the grid drops a column |
+| `agent-loop-artifact-gap` | length | AgentLoop | no |  | Space between the artifact tiles under the loop |
+| `agent-loop-artifact-padding` | other | AgentLoop | no |  | Padding inside an artifact tile around its preview and caption |
+| `agent-loop-artifact-ratio` | other | AgentLoop | no |  | Aspect ratio of the preview surface of an artifact tile |
+| `agent-loop-artifact-bg` | color | AgentLoop | no |  | Background of the preview surface of an artifact tile without a thumbnail |
 | `handoff-trail-agent-radius` | length | HandoffTrail | no |  | Corner radius of an agent card in a handoff trail |
 | `handoff-trail-agent-padding` | other | HandoffTrail | no |  | Padding inside an agent card of a handoff trail |
 | `handoff-trail-agent-gap` | length | HandoffTrail | no |  | Space between the header, the description and the current task of an agent card |

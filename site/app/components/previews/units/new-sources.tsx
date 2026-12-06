@@ -28,7 +28,7 @@ import { NarrowFrame, noop } from "@/app/components/previews/frames";
 const OFFSITE: Source[] = [
   {
     id: "notion",
-    icon: <IconBrandNotion stroke={1.5} />,
+    icon: <IconBrandNotion stroke={1.5} color="var(--ae-fg)" />,
     title: "Offsite plan – shortlist and budget",
     site: "Notion",
     url: "https://www.notion.so/offsite-plan",
@@ -36,14 +36,14 @@ const OFFSITE: Source[] = [
   },
   {
     id: "slack",
-    icon: <IconBrandSlack stroke={1.5} />,
+    icon: <IconBrandSlack stroke={1.5} color="var(--mantine-color-grape-6)" />,
     title: "#team-offsite – who can make which dates",
     site: "Slack",
     url: "https://app.slack.com/client/team-offsite",
   },
   {
     id: "wiki",
-    icon: <IconBrandWikipedia stroke={1.5} />,
+    icon: <IconBrandWikipedia stroke={1.5} color="var(--ae-fg)" />,
     title: "Alfama – the oldest district of Lisbon",
     site: "Wikipedia",
     url: "https://en.wikipedia.org/wiki/Alfama",
@@ -52,7 +52,7 @@ const OFFSITE: Source[] = [
   },
   {
     id: "airbnb",
-    icon: <IconBrandAirbnb stroke={1.5} />,
+    icon: <IconBrandAirbnb stroke={1.5} color="var(--mantine-color-red-6)" />,
     title: "Two linked houses in Alfama, sleeps 12",
     site: "Airbnb",
     url: "https://www.airbnb.com/rooms/alfama",
@@ -60,7 +60,7 @@ const OFFSITE: Source[] = [
   },
   {
     id: "flights",
-    icon: <IconBrandGoogle stroke={1.5} />,
+    icon: <IconBrandGoogle stroke={1.5} color="var(--mantine-color-blue-6)" />,
     title: "Direct flights from Berlin and Munich to Lisbon",
     site: "Google Flights",
     url: "https://www.google.com/travel/flights",
@@ -232,19 +232,29 @@ function CachingAnswer() {
   );
 }
 
-function OffsiteAnswer() {
+function OffsiteAnswer({ withSourceList = false }: { withSourceList?: boolean }) {
+  const [active, setActive] = useState<string | null>(null);
   return (
     <AnswerCard width={640}>
       <Stack gap="md" px={CARD_PADDING} pt={CARD_PADDING} pb="md">
         <Text size="md" fw={500}>
           Where should we hold the team offsite in Lisbon?
         </Text>
+        {withSourceList && (
+          <SourceList
+            sources={OFFSITE}
+            activeIds={active ? [active] : undefined}
+            onActiveChange={setActive}
+          />
+        )}
         <CitedText
           sources={OFFSITE}
           segments={OFFSITE_ANSWER}
           display="name"
-          sourcesPosition="top"
+          sourcesPosition={withSourceList ? "none" : "top"}
           sourcesLayout="row"
+          activeSourceId={withSourceList ? active : undefined}
+          onActiveSourceChange={withSourceList ? setActive : undefined}
           heading={
             <Group gap="xs" wrap="nowrap">
               <IconSparkles size={16} stroke={1.5} color="var(--ae-accent)" aria-hidden />
@@ -335,6 +345,9 @@ function ControlledCitedText() {
 export function renderNewSourcesPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "SourceList":
+    case "SourceList/answer":
+      return <OffsiteAnswer withSourceList />;
+    case "SourceList/summary":
       return (
         <Frame>
           <SourceList sources={OFFSITE} withSummary pagesRead={14} />

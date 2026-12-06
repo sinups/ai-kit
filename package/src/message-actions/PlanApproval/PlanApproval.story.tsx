@@ -1,5 +1,5 @@
 import React from 'react';
-import { Group, Stack } from '@mantine/core';
+import { Box, Group, Stack } from '@mantine/core';
 import { AiKitProvider } from '../../theme/AiKitProvider';
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import { NARROW_WIDTH, WIDE_WIDTH, WidthFrame } from '../../_stories/WidthFrame';
@@ -279,6 +279,45 @@ export function Looks() {
       <AiKitProvider look="modern">
         <LookStates />
       </AiKitProvider>
+    </Group>
+  );
+}
+
+const STEP_PLAN = {
+  id: 'release',
+  title: 'Prepare the v2.4 release notes',
+  steps: [
+    {
+      id: 'collect',
+      title: 'Collect the merged pull requests',
+      detail: 'Everything since v2.3',
+      tool: 'github.search',
+    },
+    {
+      id: 'draft',
+      title: 'Draft the release notes',
+      detail: 'One page with upgrade steps',
+      tool: 'docs.write',
+    },
+    { id: 'post', title: 'Post the draft to #releases for review', tool: 'slack.post' },
+  ],
+};
+
+export function StepView() {
+  return (
+    <Group p={40} gap={40} align="flex-start" wrap="nowrap">
+      {(['default', 'modern'] as const).map((look) => (
+        <AiKitProvider key={look} look={look}>
+          <Box w={440}>
+            <PlanApproval
+              plan={STEP_PLAN}
+              onApprove={() => {}}
+              onApproveWithEdits={() => {}}
+              onReject={() => {}}
+            />
+          </Box>
+        </AiKitProvider>
+      ))}
     </Group>
   );
 }

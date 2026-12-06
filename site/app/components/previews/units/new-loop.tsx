@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import {
   IconAsterisk,
   IconBrandChrome,
@@ -12,10 +12,11 @@ import {
   IconBrandVercel,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { AgentLoop, type AgentLoopBack, type AgentLoopStep } from "@sinups/ai-kit";
-import { ClientOnly, NarrowFrame, PreviewControls } from "@/app/components/previews/frames";
+import { AgentLoop, type AgentLoopBack, type AgentLoopProps, type AgentLoopStep } from "@sinups/ai-kit";
+import { ClientOnly, NarrowFrame } from "@/app/components/previews/frames";
 
 const TICK_MS = 1600;
+const REST_TICKS = 3;
 
 const CLAUDE = <IconAsterisk color="var(--mantine-color-orange-7)" />;
 const OPENAI = <IconBrandOpenai color="var(--ae-fg)" />;
@@ -80,48 +81,42 @@ function loopsAt(counts: [number, number, number]): AgentLoopBack[] {
   ];
 }
 
+type Artifacts = NonNullable<AgentLoopProps["artifacts"]>;
+
+function artifactsAt(steps: AgentLoopStep[]): Artifacts {
+  const status = (id: string) => steps.find((step) => step.id === id)?.status;
+  const state = (id: string, label: string) => `${status(id) === "done" ? "Ready" : "Pending"} · ${label}`;
+  return [
+    { id: "mobile", title: "Checkout · 375px", caption: state("qa", "QA"), icon: CHROME.icon },
+    { id: "desktop", title: "Checkout · 1440px", caption: state("qa", "QA"), icon: CHROME.icon },
+    { id: "coupon", title: "Coupon applied", caption: state("qa", "QA"), icon: CHROME.icon },
+    { id: "build-log", title: "Build log", caption: state("build", "Build"), icon: VERCEL.icon },
+    { id: "scan", title: "Security scan", caption: state("security", "Security"), icon: GITHUB.icon },
+  ];
+}
+
 function LiveLoop() {
-  const [frame, setFrame] = useState(1);
-  const [playing, setPlaying] = useState(true);
+  const [tick, setTick] = useState(1);
   useEffect(() => {
-    if (!playing) {
-      return undefined;
-    }
-    const timer = window.setInterval(() => {
-      setFrame((current) => {
-        if (current >= FRAMES.length - 1) {
-          setPlaying(false);
-          return current;
-        }
-        return current + 1;
-      });
-    }, TICK_MS);
+    const timer = window.setInterval(
+      () => setTick((current) => (current >= FRAMES.length - 1 + REST_TICKS ? 0 : current + 1)),
+      TICK_MS,
+    );
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, []);
+  const frame = Math.min(tick, FRAMES.length - 1);
   const current = FRAMES[frame];
+  const steps = stepsAt(frame);
   return (
-    <Stack gap="sm" w="100%">
-      <PreviewControls justify="flex-end">
-        <Button
-          size="compact-sm"
-          variant="default"
-          onClick={() => {
-            setFrame(0);
-            setPlaying(true);
-          }}
-        >
-          Replay
-        </Button>
-      </PreviewControls>
-      <AgentLoop
-        title="Dev loop"
-        subtitle="shop · feat/coupons"
-        icon={<IconBrandGithub color="var(--ae-fg)" />}
-        steps={stepsAt(frame)}
-        loops={loopsAt(current.counts)}
-        durationMs={current.durationMs}
-      />
-    </Stack>
+    <AgentLoop
+      title="Dev loop"
+      subtitle="shop · feat/coupons"
+      icon={<IconBrandGithub color="var(--ae-fg)" />}
+      steps={steps}
+      loops={loopsAt(current.counts)}
+      durationMs={current.durationMs}
+      artifacts={artifactsAt(steps)}
+    />
   );
 }
 
@@ -151,6 +146,7 @@ export function renderNewLoopPreview(previewId: string): ReactNode | undefined {
           steps={FINISHED_STEPS}
           loops={FINISHED_LOOPS}
           durationMs={720000}
+          artifacts={artifactsAt(FINISHED_STEPS)}
         />
       );
     case "AgentLoop/failed":

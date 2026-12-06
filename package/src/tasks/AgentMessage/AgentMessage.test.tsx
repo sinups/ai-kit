@@ -214,3 +214,68 @@ describe('tasks/AgentMessage', () => {
     expect(container.querySelector('[class*="extra"]')).not.toBeInTheDocument();
   });
 });
+
+describe('tasks/AgentMessage marks, recipient prefix and rich summary', () => {
+  it('draws the mark from renderAgentMark instead of the dot and tells the roles apart', () => {
+    const renderAgentMark = jest.fn((agent: { name: string }, role: string) =>
+      role === 'recipient' ? <svg data-testid={`mark-${agent.name}`} /> : null
+    );
+    render(<AgentMessage message={MESSAGE} renderAgentMark={renderAgentMark} />);
+
+    expect(renderAgentMark).toHaveBeenCalledWith(MESSAGE.from, 'sender');
+    expect(renderAgentMark).toHaveBeenCalledWith(MESSAGE.to, 'recipient');
+    expect(screen.getByTestId('mark-reviewer')).toBeInTheDocument();
+    expect(screen.queryByTestId('mark-tests')).toBeNull();
+    expect(screen.getByText('tests').closest('[data-mark]')).toHaveAttribute('data-mark', 'none');
+    expect(screen.getByText('reviewer').closest('[data-mark]')).toHaveAttribute(
+      'data-mark',
+      'custom'
+    );
+  });
+
+  it('keeps the colored dot without renderAgentMark', () => {
+    render(<AgentMessage message={MESSAGE} />);
+
+    expect(screen.getByText('tests').closest('[data-mark]')).toBeNull();
+  });
+
+  it('shows the word to before the recipient with recipientPrefix label', () => {
+    const { container } = render(
+      <AgentMessage message={MESSAGE} recipientPrefix="label" labels={{ messageTo: 'an' }} />
+    );
+
+    expect(screen.getByText('an')).toBeVisible();
+    expect(container.querySelector('svg.tabler-icon-arrow-right')).toBeNull();
+    expect(container.textContent).toMatch(/tests\s*an\s+reviewer/);
+  });
+
+  it('says to before a broadcast with recipientPrefix label', () => {
+    render(
+      <AgentMessage
+        message={{ id: 'b', from: { name: 'lead' }, summary: 'Stop' }}
+        recipientPrefix="label"
+      />
+    );
+
+    expect(screen.getByText('to')).toBeInTheDocument();
+    expect(screen.getByText('everyone')).toBeInTheDocument();
+  });
+
+  it('renders the rich summary from renderSummary and keeps the toggle logic on the plain one', () => {
+    render(
+      <AgentMessage
+        message={{ ...MESSAGE, content: MESSAGE.summary }}
+        renderSummary={(message) => (
+          <>
+            <span data-testid="app-logo" />
+            {message.summary.toUpperCase()}
+          </>
+        )}
+      />
+    );
+
+    expect(screen.getByTestId('app-logo')).toBeInTheDocument();
+    expect(screen.getByText('2 TESTS FAIL')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show message' })).toBeNull();
+  });
+});

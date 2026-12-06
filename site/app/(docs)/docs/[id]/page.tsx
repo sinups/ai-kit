@@ -251,7 +251,6 @@ const CHAT_WIDTH_PREVIEW_IDS = new Set<string>([
   "search-tool",
   "todo-tool",
   "plan-tool",
-  "question-tool",
   "tool-group",
   "subagent-tool",
   "mcp-tool",

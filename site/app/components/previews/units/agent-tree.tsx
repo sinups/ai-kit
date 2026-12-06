@@ -1,8 +1,16 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Box, Group, Text, ThemeIcon } from "@mantine/core";
-import { IconSparkles } from "@tabler/icons-react";
+import { Box, Group, ThemeIcon } from "@mantine/core";
+import {
+  IconAsterisk,
+  IconBrandFigma,
+  IconBrandGithub,
+  IconBrandNotion,
+  IconBrandOpenai,
+  IconBrandSlack,
+  IconSparkle,
+} from "@tabler/icons-react";
 import { AgentTree, buildTaskTree, type BackgroundTask } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, WideFrame } from "@/app/components/previews/frames";
 
@@ -156,21 +164,48 @@ function createLong(now: number): BackgroundTask[] {
 }
 
 const COSTS: Record<string, number> = {
-  orchestrator: 0.9,
-  researcher: 0.21,
-  scraper: 0.03,
-  analyst: 0.06,
-  writer: 0.1,
-  coder: 0.16,
-  tester: 0.02,
+  orchestrator: 0.66,
+  researcher: 0.15,
+  scraper: 0.02,
+  analyst: 0.03,
+  writer: 0.07,
+  coder: 0.1,
+  tester: 0.004,
 };
 
-const PROVIDERS: Record<string, string> = {
-  "Opus 5.5": "A",
-  "Sonnet 5.5": "A",
-  "Gemini 3.8 Flash": "G",
-  "GPT-6 Sol": "O",
-  "GPT-6 Mini": "O",
+type Provider = "anthropic" | "google" | "openai";
+
+const PROVIDERS: Record<string, Provider> = {
+  "Opus 5.5": "anthropic",
+  "Sonnet 5.5": "anthropic",
+  "Gemini 3.8 Flash": "google",
+  "GPT-6 Sol": "openai",
+  "GPT-6 Mini": "openai",
+};
+
+const PROVIDER_MARKS: Record<Provider, ReactNode> = {
+  anthropic: <IconAsterisk size={14} stroke={2.25} color="var(--mantine-color-orange-6)" />,
+  google: <IconSparkle size={14} fill="var(--mantine-color-blue-6)" color="var(--mantine-color-blue-6)" />,
+  openai: <IconBrandOpenai size={14} />,
+};
+
+type Source = "slack" | "notion" | "github" | "figma";
+
+const SOURCE_ICONS: Record<Source, ReactNode> = {
+  slack: <IconBrandSlack size={12} color="var(--mantine-color-grape-6)" />,
+  notion: <IconBrandNotion size={12} />,
+  github: <IconBrandGithub size={12} />,
+  figma: <IconBrandFigma size={12} color="var(--mantine-color-red-6)" />,
+};
+
+const SOURCES: Record<string, Source[]> = {
+  orchestrator: ["slack", "notion", "github"],
+  researcher: ["notion", "slack"],
+  scraper: ["notion"],
+  analyst: ["notion"],
+  writer: ["notion", "figma"],
+  coder: ["github", "figma"],
+  tester: ["github"],
 };
 
 function createCrew(now: number): BackgroundTask[] {
@@ -192,56 +227,61 @@ function createCrew(now: number): BackgroundTask[] {
     ...extra,
   });
   return [
-    agent("orchestrator", "Orchestrator", "Opus 5.5", 39, "Launch the new pricing page by Friday", {
+    agent("orchestrator", "Orchestrator", "Opus 5.5", 31, "Launch the new pricing page by Friday", {
       children: [
-        agent("researcher", "Researcher", "Sonnet 5.5", 33, "Compare the pricing of five competitors", {
+        agent("researcher", "Researcher", "Sonnet 5.5", 25, "Compare the pricing of five competitors", {
           children: [
-            agent(
-              "scraper",
-              "Scraper",
-              "Gemini 3.8 Flash",
-              22,
-              "Read the pricing pages of Linear, Notion and three more",
-              { status: "completed", endedAt: now },
-            ),
-            agent("analyst", "Analyst", "Sonnet 5.5", 19, "Summarize 120 G2 reviews that mention price"),
+            agent("scraper", "Scraper", "Gemini 3.8 Flash", 17, "Read the pricing pages of Linear, Notion and three more"),
+            agent("analyst", "Analyst", "Sonnet 5.5", 11, "Summarize 120 G2 reviews that mention price"),
           ],
         }),
-        agent("writer", "Writer", "Sonnet 5.5", 28, "Write the copy for the three plans"),
-        agent("coder", "Coder", "GPT-6 Sol", 23, "Build the page and wire up checkout", {
-          children: [agent("tester", "Tester", "GPT-6 Mini", 11, "Write and run the checkout tests")],
+        agent("writer", "Writer", "Sonnet 5.5", 20, "Write the copy for the three plans"),
+        agent("coder", "Coder", "GPT-6 Sol", 15, "Build the page and wire up checkout", {
+          children: [
+            agent("tester", "Tester", "GPT-6 Mini", 0, "Write and run the checkout tests", {
+              status: "queued",
+              startedAt: undefined,
+            }),
+          ],
         }),
       ],
     }),
   ];
 }
 
-const formatCost = (value: number) => `$${value.toFixed(2)}`;
+const formatCost = (value: number) => (value < 0.01 ? "<$0.01" : `$${value.toFixed(2)}`);
 
 function Crew() {
   const tasks = useTasks(createCrew);
   return (
-    <Box w="100%" maw={520} mx="auto" px="md" py="xl">
+    <Box w="100%" maw={820} mx="auto" px="md" py="xl">
       <AgentTree
         title={
           <Group gap={8} wrap="nowrap">
-            <IconSparkles size={14} color="var(--ae-accent)" aria-hidden />
+            <IconSparkle size={14} fill="var(--ae-accent)" color="var(--ae-accent)" aria-hidden />
             Agents
           </Group>
         }
         tasks={tasks}
         labels={{ summaryTotal: "agents" }}
         summaryMeta={formatCost(COSTS.orchestrator)}
+        metaPosition="start"
         renderMeta={(task) => (COSTS[task.id] !== undefined ? formatCost(COSTS[task.id]) : null)}
-        renderIcon={(task) =>
-          task.owner?.name ? (
-            <ThemeIcon variant="default" size="sm" radius="xl" aria-hidden>
-              <Text span size="xs" fw={600}>
-                {PROVIDERS[task.owner.name] ?? task.owner.name[0]}
-              </Text>
-            </ThemeIcon>
-          ) : undefined
+        renderActivityIcons={(task) =>
+          SOURCES[task.id]?.map((source) => (
+            <span key={source} aria-hidden>
+              {SOURCE_ICONS[source]}
+            </span>
+          ))
         }
+        renderIcon={(task) => {
+          const provider = task.owner?.name ? PROVIDERS[task.owner.name] : undefined;
+          return provider ? (
+            <ThemeIcon variant="default" size="sm" radius="xl" aria-hidden>
+              {PROVIDER_MARKS[provider]}
+            </ThemeIcon>
+          ) : undefined;
+        }}
       />
     </Box>
   );

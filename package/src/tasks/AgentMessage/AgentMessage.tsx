@@ -40,6 +40,12 @@ export interface AgentMessageProps {
   quote?: React.ReactNode;
   /** Anything under the summary, for example chips of the tools the agent called or the files it attached */
   children?: React.ReactNode;
+  /** Mark before a name instead of the colored dot, for example the agent's glyph; `role` tells the sender from the recipient, return `null` for no mark */
+  renderAgentMark?: (agent: AgentIdentity, role: AgentMessageRole) => React.ReactNode;
+  /** What stands before the recipient: `arrow` (default, screen readers hear `labels.messageTo`) or `label`, the visible word `labels.messageTo`, as in `to Writer` */
+  recipientPrefix?: 'arrow' | 'label';
+  /** Rich summary instead of the plain `message.summary`, for example the same words with inline app logos */
+  renderSummary?: (message: AgentMessageData) => React.ReactNode;
   /** Draws the message on its own surface when it stands alone in a feed, not inside a host card; in the Modern look it is a bubble as wide as its text */
   withSurface?: boolean;
   /** Class name added to the root element */
@@ -48,10 +54,24 @@ export interface AgentMessageProps {
   style?: React.CSSProperties;
 }
 
+export type AgentMessageRole = 'sender' | 'recipient';
+
 const defaultFormatTime = (date: Date) =>
   date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
-function AgentName({ agent, className }: { agent: AgentIdentity; className: string }) {
+function AgentName({
+  agent,
+  role,
+  renderMark,
+  className,
+}: {
+  agent: AgentIdentity;
+  role: AgentMessageRole;
+  renderMark?: AgentMessageProps['renderAgentMark'];
+  className: string;
+}) {
+  const mark = renderMark?.(agent, role);
+  const hasMark = mark !== undefined && mark !== null && mark !== false;
   return (
     <Badge
       size="sm"
@@ -59,6 +79,8 @@ function AgentName({ agent, className }: { agent: AgentIdentity; className: stri
       color={agent.color ?? 'gray'}
       tt="none"
       title={agent.name}
+      leftSection={hasMark ? mark : undefined}
+      data-mark={renderMark ? (hasMark ? 'custom' : 'none') : undefined}
       className={cx(classes.agent, className)}
       classNames={{ label: classes.agentLabel }}
     >
@@ -76,6 +98,9 @@ export const AgentMessage = memo(function AgentMessage({
   formatTime = defaultFormatTime,
   labels: labelsProp,
   withSurface = false,
+  renderAgentMark,
+  recipientPrefix = 'arrow',
+  renderSummary,
   quote,
   children,
   className,
@@ -102,12 +127,30 @@ export const AgentMessage = memo(function AgentMessage({
     >
       <div className={classes.header}>
         <div className={classes.route}>
-          <AgentName agent={message.from} className={classes.sender} />
+          <AgentName
+            agent={message.from}
+            role="sender"
+            renderMark={renderAgentMark}
+            className={classes.sender}
+          />
           <span className={classes.to} data-quoted={quoted || undefined}>
-            <IconArrowRight size={12} className={classes.arrow} aria-hidden />
-            <VisuallyHidden component="span"> {labels.messageTo} </VisuallyHidden>
+            {recipientPrefix === 'label' ? (
+              <Text span size="xs" className={classes.toLabel}>
+                {labels.messageTo}{' '}
+              </Text>
+            ) : (
+              <>
+                <IconArrowRight size={12} className={classes.arrow} aria-hidden />
+                <VisuallyHidden component="span"> {labels.messageTo} </VisuallyHidden>
+              </>
+            )}
             {message.to ? (
-              <AgentName agent={message.to} className={classes.recipient} />
+              <AgentName
+                agent={message.to}
+                role="recipient"
+                renderMark={renderAgentMark}
+                className={classes.recipient}
+              />
             ) : (
               <Text span size="xs" className={classes.broadcast}>
                 {labels.broadcast}
@@ -127,7 +170,7 @@ export const AgentMessage = memo(function AgentMessage({
         )}
       </div>
       <Text size="sm" className={classes.summary}>
-        {message.summary}
+        {renderSummary ? renderSummary(message) : message.summary}
       </Text>
       {children !== undefined && children !== null && children !== false && (
         <div className={classes.extra}>{children}</div>

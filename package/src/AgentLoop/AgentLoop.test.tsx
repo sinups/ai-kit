@@ -249,3 +249,48 @@ describe('AgentLoop', () => {
     expect(container.querySelector('[data-recent]')).toHaveTextContent('3×');
   });
 });
+
+describe('AgentLoop artifacts', () => {
+  const artifacts = [
+    {
+      id: 'checkout',
+      title: 'Checkout · 1440px',
+      caption: 'Pending · QA',
+      href: '/shots/checkout.png',
+    },
+    { id: 'log', title: 'Build log', caption: 'Pending · Build', onClick: jest.fn() },
+    { id: 'scan', title: 'Security scan' },
+  ];
+
+  it('lists the artifacts under a counted heading', () => {
+    render(<AgentLoop steps={STEPS} loops={LOOPS} artifacts={artifacts} />);
+    const list = screen.getByRole('list', { name: 'Artifacts 3' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(list).getByRole('link', { name: /Checkout · 1440px/ })).toHaveAttribute(
+      'href',
+      '/shots/checkout.png'
+    );
+    expect(within(list).getByText('Pending · QA')).toBeInTheDocument();
+  });
+
+  it('opens an artifact through onClick and leaves plain ones inert', async () => {
+    render(<AgentLoop steps={STEPS} artifacts={artifacts} />);
+    await userEvent.click(screen.getByRole('button', { name: /Build log/ }));
+    expect(artifacts[1].onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /Security scan/ })).not.toBeInTheDocument();
+  });
+
+  it('hides the section while loading, on error and without artifacts', () => {
+    const { rerender } = render(<AgentLoop steps={STEPS} artifacts={artifacts} loading />);
+    expect(screen.queryByText('Artifacts')).not.toBeInTheDocument();
+    rerender(<AgentLoop steps={STEPS} artifacts={artifacts} error="Broken" />);
+    expect(screen.queryByText('Artifacts')).not.toBeInTheDocument();
+    rerender(<AgentLoop steps={STEPS} />);
+    expect(screen.queryByText('Artifacts')).not.toBeInTheDocument();
+  });
+
+  it('takes the heading from labels', () => {
+    render(<AgentLoop steps={STEPS} artifacts={artifacts} labels={{ artifacts: 'Ergebnisse' }} />);
+    expect(screen.getByRole('list', { name: 'Ergebnisse 3' })).toBeInTheDocument();
+  });
+});

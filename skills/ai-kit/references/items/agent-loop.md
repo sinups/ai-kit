@@ -77,7 +77,7 @@ export function DevLoop({ elapsedMs }: { elapsedMs: number }) {
 
 ### Notes
 
-Use AgentLoop for a run where agents work in fixed steps – plan, build, test, review, ship – and the run goes back to an earlier step when a later one fails. Pass the `steps` in order: each `AgentLoopStep` is a card with three fixed lines – its one-word `label` with the logo of its model on a small tile (`icon`; without an icon the `model` name is shown in grey) and a status sign on the right, a one-line `summary` (Waiting for its turn by default), and its `tokens` (`–` when unknown) with up to three overlapping tool tiles (`tools`, then `+N`). `status` is `queued` (default, a dashed circle on a quieter card), `running` (a soft wash of the accent, a raised card and a progress bar – `progress` 0–1, or a sweeping bar when left out), `done` (a check, neutral grey in Modern so the accent stays with the running step) or `failed` (a red edge and an error sign). Pass every way the run can go back in `loops`: each `AgentLoopBack` goes `from` a later step `to` an earlier one (or the same one) and is drawn as an arc under the row with a chip `label N×`; `count: 0` draws a possible path (dashed in Default, a plain grey line in Modern, its count in grey), the shortest arcs sit innermost, and when a `count` grows the arc turns to the accent and its number swaps in. Loops to unknown steps, forward loops and repeated ids are left out. The header shows the `title` (Agent loop by default), a grey `subtitle` with an optional `icon`, the iteration (1 + every time the run went back, or `iteration`), the time (`durationMs`) and the tokens (the sum of the steps, or `tokens`), and the state of the run as one badge: Waiting, Running · Build, Done or Failed · QA – the run is running while any step runs, failed when a step failed and none runs, done when every step is done. When the run goes back, set the step it left back to `queued` (its `summary` can keep why, for example `1 of 6 checks failed`) and the step it went back to `running`; `failed` is for a step that stopped the run. Clicking a step or a count – or Enter and Space – opens a card under it and moves focus into it (Esc closes it and returns focus): for a step its status, place, agent and model, summary, time, tokens, how often it ran and its tools; for a count the trigger, the route and the numbered `reasons`. The open card is uncontrolled (`defaultOpened`) or controlled (`opened` + `onOpenedChange`) and is `{ type: "step" | "loop", id }`; a loop's id is its `id` or `from->to`. Pointing at a step or a count fades the arcs and counts that do not touch it; the step cards stay as they are. From 560px of its own width the cards share one row (up to 260px each) and the arcs run underneath; narrower, the steps stack and the arcs run down the right side with only their counts. `loading`, an empty list of steps and `error` with `onRetry` have their own states, `children` go under the loop (artifacts, logs), `withCard={false}` drops the card surface inside a host card, and `formatTokens`, `formatDuration` and `labels` change every number and word.
+Use AgentLoop for a run where agents work in fixed steps – plan, build, test, review, ship – and the run goes back to an earlier step when a later one fails. Pass the `steps` in order: each `AgentLoopStep` is a card with three fixed lines – its one-word `label` with the logo of its model on a small tile (`icon`; without an icon the `model` name is shown in grey) and a status sign on the right, a one-line `summary` (Waiting for its turn by default), and its `tokens` (`–` when unknown) with up to three overlapping tool tiles (`tools`, then `+N`). `status` is `queued` (default, a dashed circle on a quieter card), `running` (a soft wash of the accent, a raised card and a progress bar – `progress` 0–1, or a sweeping bar when left out), `done` (a check, neutral grey in Modern so the accent stays with the running step) or `failed` (a red edge and an error sign). Pass every way the run can go back in `loops`: each `AgentLoopBack` goes `from` a later step `to` an earlier one (or the same one) and is drawn as an arc under the row with a chip `label N×`; `count: 0` draws a possible path (dashed in Default, a plain grey line in Modern, its count in grey), the shortest arcs sit innermost, and when a `count` grows the arc turns to the accent and its number swaps in. Loops to unknown steps, forward loops and repeated ids are left out. The header shows the `title` (Agent loop by default), a grey `subtitle` with an optional `icon`, the iteration (1 + every time the run went back, or `iteration`), the time (`durationMs`) and the tokens (the sum of the steps, or `tokens`), and the state of the run as one badge: Waiting, Running · Build, Done or Failed · QA – the run is running while any step runs, failed when a step failed and none runs, done when every step is done. When the run goes back, set the step it left back to `queued` (its `summary` can keep why, for example `1 of 6 checks failed`) and the step it went back to `running`; `failed` is for a step that stopped the run. Clicking a step or a count – or Enter and Space – opens a card under it and moves focus into it (Esc closes it and returns focus): for a step its status, place, agent and model, summary, time, tokens, how often it ran and its tools; for a count the trigger, the route and the numbered `reasons`. The open card is uncontrolled (`defaultOpened`) or controlled (`opened` + `onOpenedChange`) and is `{ type: "step" | "loop", id }`; a loop's id is its `id` or `from->to`. Pointing at a step or a count fades the arcs and counts that do not touch it; the step cards stay as they are. From 560px of its own width the cards share one row (up to 260px each) and the arcs run underneath; narrower, the steps stack and the arcs run down the right side with only their counts. `loading`, an empty list of steps and `error` with `onRetry` have their own states, `artifacts` – `{ id, title, caption?, preview?, icon?, href?, onClick? }[]` – adds a divider, an `Artifacts N` heading and a grid of preview tiles under the loop (a grey surface or your `preview` thumbnail, the `icon` and `title` on one line, a grey `caption` such as `Pending · QA`; a tile with `href` is a link, with `onClick` a button, otherwise plain; the section is hidden while loading, on error and when the list is empty), `children` go under that (logs, actions), `withCard={false}` drops the card surface inside a host card, and `formatTokens`, `formatDuration` and `labels` change every number and word.
 
 ### Examples
 
@@ -95,6 +95,11 @@ Use AgentLoop for a run where agents work in fixed steps – plan, build, test, 
     { from: "security", to: "build", count: 0, label: "vulnerability" },
   ]}
   durationMs={720_000}
+  artifacts={[
+    { id: "desktop", title: "Checkout · 1440px", caption: "Ready · QA", icon: <IconBrandChrome />, preview: <img src={shot} alt="" /> },
+    { id: "build-log", title: "Build log", caption: "Ready · Build", icon: <IconBrandVercel />, href: buildUrl },
+    { id: "scan", title: "Security scan", caption: "Ready · Security", onClick: openScan },
+  ]}
 />
 ```
 
@@ -148,7 +153,8 @@ Use AgentLoop for a run where agents work in fixed steps – plan, build, test, 
 | error | `string` |  | Message shown instead of the loop when it could not be loaded |
 | onRetry | `() => void` |  | Adds Retry to `error` |
 | withCard | `boolean` | `true` | Draws the loop on its own card surface, `true` by default; turn it off inside a host card |
-| children | `React.ReactNode` |  | Content under the loop, for example the artifacts of the run |
+| artifacts | `AgentLoopArtifact[]` | `[]` | Outputs of the run as preview tiles under the loop, with a divider and an `Artifacts N` heading |
+| children | `React.ReactNode` |  | Content under the loop and the artifacts, for example logs |
 | labels | `Partial<AgentLoopLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -169,6 +175,7 @@ Use AgentLoop for a run where agents work in fixed steps – plan, build, test, 
 - The open card is a dialog named by the step or the trigger; opening it by click or key moves focus into it, so its reasons and tools are read next, and Esc returns focus to the step or count. A card opened by `opened` or `defaultOpened` does not take focus
 - The state of the run is a polite live region and is announced as it changes – Running · Build, Done, Failed · QA
 - Status is never colour alone: every step has a sign and its status is in its name; arcs, arrows and the bar are decoration
+- Artifacts are a list named “Artifacts N”; a tile with `href` is a link and with `onClick` a button, named by its title and caption; the preview is decoration
 - Summaries, tokens and counts keep a contrast of 4.5:1; touch screens get a 40px hit area around each count; in forced colours cards and counts get a border and the last way back uses the highlight colour
 
 ### Motion
@@ -177,6 +184,7 @@ Use AgentLoop for a run where agents work in fixed steps – plan, build, test, 
 - When the run goes back, that arc turns to the accent and its count swaps in (swap, 160ms)
 - The running step without `progress` sweeps its bar on the shimmer timing (2s, linear) – the only endless motion of the loop; with `progress` the bar simply fills
 - Pointing at a step or a count fades the lines of the unrelated arcs in 150ms, their counts keep full contrast; hover changes shadow and fill in 150ms
+- Artifact tiles come in on the same in (260ms); a link or button tile takes the hover surface in 150ms
 - Reduced motion turns it all off – steps, arcs and counts simply change; the bar stands still
 
 ### Responsive behavior
@@ -186,6 +194,7 @@ Use AgentLoop for a run where agents work in fixed steps – plan, build, test, 
 - Every card keeps three fixed lines and a fixed height, so nothing jumps as a step changes; long labels and summaries end in … with the full text on hover
 - Tool tiles give way before the tokens; tokens are short – 4.8k, 48k, 1.2M
 - The header wraps: the numbers and the run status go under the title on narrow widths
+- Artifact tiles line up with the step columns on a wide card, never get narrower than 128px (120px in Modern) and keep at least two in a row on a phone; titles and captions end in …
 
 ### Notes for AI
 
@@ -195,5 +204,5 @@ Use AgentLoop for a run where agents work in fixed steps – plan, build, test, 
 - Count each time the run went back from the run's events and pass it as `count` on the matching `loops` entry, with the reason pushed to `reasons`; keep the same `id` (or from/to) so the arc turns to the accent and its count swaps in
 - Pass the loops that never fired with `count: 0` so people see the possible paths; do not pass forward moves – the row already shows them
 - Pass `tokens` and `durationMs` per step summed over all its runs and `durationMs` for the whole run; the iteration and the total tokens are computed unless you pass them
-- Put the run's outputs (screenshots, logs, artifacts) in `children`; use `withCard={false}` when the loop sits inside another card
+- Pass the run's outputs as `artifacts` with a stable `id`; set `caption` from the step that makes it (`Pending · QA` → `Ready · QA`) and give `preview` an `<img alt="">` once the file exists; open it with `href` or `onClick`, never both. Use `children` only for other content, and `withCard={false}` when the loop sits inside another card
 - Icons: pass one-colour Tabler glyphs with a `color` prop or full-colour logos; the tile sizes them, so pass no `size`. Use `formatTokens`, `formatDuration` and `labels` for other units and languages

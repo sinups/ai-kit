@@ -2,6 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Paper } from "@mantine/core";
+import {
+  IconBrandGithub,
+  IconBrandNotion,
+  IconBrandSlack,
+  IconBug,
+  IconSparkles,
+} from "@tabler/icons-react";
 import { TaskDetail, type BackgroundTask } from "@sinups/ai-kit";
 import { ClientOnly, NarrowFrame, WideFrame, wait } from "../frames";
 import { createTasks } from "../tasks";
@@ -161,6 +168,104 @@ function Detail({
   );
 }
 
+const STEP_ICONS: Record<string, ReactNode> = {
+  commits: <IconBrandGithub />,
+  issues: <IconBug color="var(--mantine-color-indigo-6)" />,
+  notes: <IconBrandNotion />,
+  announce: <IconBrandSlack color="var(--mantine-color-grape-6)" />,
+};
+
+const RELEASE_STEPS = [
+  { id: "commits", title: "Compared 38 commits", ms: 2300 },
+  { id: "issues", title: "Collected 14 issues", ms: 1700 },
+  { id: "notes", title: "Drafting the release notes", ms: 5200 },
+  { id: "changelog", title: "Updated the changelog", ms: 1400 },
+  { id: "tag", title: "Tagged v2.4.0", ms: 900 },
+  { id: "announce", title: "Posted to #releases", ms: 1100 },
+];
+
+function createReleaseTask(done: number, now = Date.now()): BackgroundTask {
+  let start = now - 4000;
+  const finished = RELEASE_STEPS.slice(0, done);
+  for (const step of finished) start -= step.ms;
+  const startedAt = start;
+  const children: BackgroundTask[] = RELEASE_STEPS.map((step, index) => {
+    if (index < done) {
+      const stepStart = start;
+      start += step.ms;
+      return { id: step.id, kind: "agent", title: step.title, status: "completed", startedAt: stepStart, endedAt: start };
+    }
+    if (index === done) {
+      return { id: step.id, kind: "agent", title: step.title, status: "running", startedAt: start };
+    }
+    return { id: step.id, kind: "agent", title: step.title, status: "queued" };
+  });
+  const current = RELEASE_STEPS[done];
+  return {
+    id: "release-agent",
+    kind: "agent",
+    title: "Claude Opus 5.5",
+    status: current ? "running" : "completed",
+    startedAt,
+    endedAt: current ? undefined : now,
+    lastActivity: current?.title,
+    children,
+  };
+}
+
+function Monitor() {
+  const [done, setDone] = useState(2);
+  const [stopped, setStopped] = useState(false);
+  const [task, setTask] = useState(() => createReleaseTask(2));
+
+  useEffect(() => {
+    if (stopped) return;
+    const id = window.setTimeout(() => {
+      const next = done >= RELEASE_STEPS.length ? 1 : done + 1;
+      setDone(next);
+      setTask(createReleaseTask(next));
+    }, done >= RELEASE_STEPS.length ? 5000 : 3200);
+    return () => window.clearTimeout(id);
+  }, [done, stopped]);
+
+  const cost = (0.006 + done * 0.005).toFixed(3);
+
+  return (
+    <ClientOnly>
+      <Paper variant="card" w={340} maw="100%" mx="auto">
+        <TaskDetail
+          task={task}
+          variant="compact"
+          icon={<IconSparkles color="var(--mantine-color-orange-6)" />}
+          meta={`$${cost}`}
+          subtitle="Release agent · web-app"
+          getStepIcon={(step) => STEP_ICONS[step.id]}
+          onStop={async () => {
+            await wait(400);
+            setStopped(true);
+            setTask((current) => ({
+              ...current,
+              status: "cancelled",
+              endedAt: Date.now(),
+              lastActivity: undefined,
+              children: current.children?.map((step) =>
+                step.status === "running" ? { ...step, status: "cancelled", endedAt: Date.now() } : step,
+              ),
+            }));
+          }}
+          onRetryTask={async () => {
+            await wait(400);
+            setStopped(false);
+            setDone(1);
+            setTask(createReleaseTask(1));
+          }}
+          onOpenLog={() => undefined}
+        />
+      </Paper>
+    </ClientOnly>
+  );
+}
+
 function Empty() {
   return (
     <WideFrame className="p-4">
@@ -174,6 +279,8 @@ function Empty() {
 export function renderTaskDetailPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "TaskDetail":
+    case "TaskDetail/compact":
+      return <Monitor />;
     case "TaskDetail/card":
       return <Detail taskId="review-agent" live card />;
     case "TaskDetail/running":

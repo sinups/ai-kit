@@ -211,6 +211,11 @@ export const TASKS_LIST_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the second line of a task row',
   },
+  'task-list-rows-min-height': {
+    component: 'TaskList',
+    kind: 'length',
+    description: 'Minimum height of a line of the `rows` layout',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const TASKS_LIST_TOKEN_FILES: AeComponentTokenFiles = {

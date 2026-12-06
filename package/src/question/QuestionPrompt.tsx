@@ -430,6 +430,11 @@ export function QuestionPrompt({
               aria-labelledby={titleId}
               className={classes.options}
               data-layout={asTiles ? 'tiles' : undefined}
+              style={
+                asTiles
+                  ? ({ '--question-tiles-count': options.length } as React.CSSProperties)
+                  : undefined
+              }
               onKeyDown={handleOptionsKeyDown}
             >
               {options.map((option, idx) => {

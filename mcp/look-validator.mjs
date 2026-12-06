@@ -1885,6 +1885,11 @@ var TASKS_LIST_COMPONENT_TOKENS = {
     component: "TaskList",
     kind: "length",
     description: "Line height of the second line of a task row"
+  },
+  "task-list-rows-min-height": {
+    component: "TaskList",
+    kind: "length",
+    description: "Minimum height of a line of the `rows` layout"
   }
 };
 
@@ -2069,6 +2074,31 @@ var TASK_DETAIL_COMPONENT_TOKENS = {
     component: "TaskDetail",
     kind: "other",
     description: "Display of the elapsed time at the end of the current activity line, `none` hides it"
+  },
+  "task-detail-segment-height": {
+    component: "TaskDetail",
+    kind: "length",
+    description: "Height of the bar of steps in the compact card"
+  },
+  "task-detail-segment-gap": {
+    component: "TaskDetail",
+    kind: "length",
+    description: "Space between the steps of the bar in the compact card"
+  },
+  "task-detail-segment-track": {
+    component: "TaskDetail",
+    kind: "color",
+    description: "Fill of a step of the bar in the compact card that has not started"
+  },
+  "task-detail-segment-done-fill": {
+    component: "TaskDetail",
+    kind: "color",
+    description: "Fill of a completed or cancelled step of the bar in the compact card"
+  },
+  "task-detail-segment-running-fill": {
+    component: "TaskDetail",
+    kind: "color",
+    description: "Fill of the running step of the bar in the compact card"
   },
   "shell-output-panel-radius": {
     component: "ShellOutput",
@@ -2347,6 +2377,16 @@ var AGENT_TREE_COMPONENT_TOKENS = {
     component: "AgentTree",
     kind: "length",
     description: "Width of a node of the agent tree; a deeper node keeps it while the tree has room"
+  },
+  "agent-tree-chart-node-width": {
+    component: "AgentTree",
+    kind: "length",
+    description: "Width of a node when the agent tree is wide enough to stand as an org chart (560px and more, with container-type inline-size); without it the chart keeps the node width"
+  },
+  "agent-tree-meta-after-color": {
+    component: "AgentTree",
+    kind: "color",
+    description: "Color of the elapsed time when metaPosition is start and the cost or other meta stands before it"
   },
   "agent-tree-node-padding": {
     component: "AgentTree",
@@ -3677,6 +3717,21 @@ var QUESTION_COMPONENT_TOKENS = {
     component: "QuestionPrompt",
     kind: "color",
     description: "Background behind the picture of a tile, seen around a picture that does not fill it"
+  },
+  "question-tiles-stretch": {
+    component: "QuestionPrompt",
+    kind: "number",
+    description: "Whether picture tiles share a wide row between them: 0 keeps them at the smallest tile width and leaves empty columns, 1 makes them as wide as the row divided by the number of options"
+  },
+  "question-tile-recommended-bg": {
+    component: "QuestionPrompt",
+    kind: "color",
+    description: "Background of the Recommended tag in the top corner of a tile picture; the Badge background by default"
+  },
+  "question-tile-recommended-shadow": {
+    component: "QuestionPrompt",
+    kind: "shadow",
+    description: "Shadow of the Recommended tag in the top corner of a tile picture"
   }
 };
 
@@ -4558,6 +4613,71 @@ var PLAN_COMPONENT_TOKENS = {
     component: "PlanApproval",
     kind: "length",
     description: "Font size of the control that shows the full plan"
+  },
+  "plan-tool-steps-padding": {
+    component: "PlanTool",
+    kind: "other",
+    description: "Padding around the list of steps in the step view of a plan card or a plan review card"
+  },
+  "plan-tool-step-marker-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Size of the numbered circle that marks each step in the step view"
+  },
+  "plan-tool-step-padding-top": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Space above and below each step row in the step view"
+  },
+  "plan-tool-step-padding-x": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Horizontal padding of each step row in the step view"
+  },
+  "plan-tool-step-gap": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Space between the step marker, the step text and its time"
+  },
+  "plan-tool-step-name-font-weight": {
+    component: "PlanTool",
+    kind: "number",
+    description: "Font weight of the step title in the step view"
+  },
+  "plan-tool-step-name-line-height": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Line height of the step title; the marker is centered on its first line"
+  },
+  "plan-tool-step-ring-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the hairline ring around the number of a pending step"
+  },
+  "plan-tool-step-done-fill": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Fill of the marker of a finished step behind its check"
+  },
+  "plan-tool-step-pending-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the title of a step that has not started yet"
+  },
+  "plan-tool-step-rail-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the vertical line that joins the markers of the steps"
+  },
+  "plan-tool-step-rail-done-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the vertical line below a finished step"
+  },
+  "plan-tool-run-font-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Font size of the run status in the footer of the step view"
   }
 };
 
@@ -8160,6 +8280,36 @@ var NEW_LOOP_COMPONENT_TOKENS = {
     component: "AgentLoop",
     kind: "other",
     description: "Padding inside the card that opens from a step or a loop count, on top of the popover padding"
+  },
+  "agent-loop-artifacts-divider-space": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Space between the divider and the Artifacts heading under the loop"
+  },
+  "agent-loop-artifact-min-width": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Narrowest an artifact tile gets before the grid drops a column"
+  },
+  "agent-loop-artifact-gap": {
+    component: "AgentLoop",
+    kind: "length",
+    description: "Space between the artifact tiles under the loop"
+  },
+  "agent-loop-artifact-padding": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Padding inside an artifact tile around its preview and caption"
+  },
+  "agent-loop-artifact-ratio": {
+    component: "AgentLoop",
+    kind: "other",
+    description: "Aspect ratio of the preview surface of an artifact tile"
+  },
+  "agent-loop-artifact-bg": {
+    component: "AgentLoop",
+    kind: "color",
+    description: "Background of the preview surface of an artifact tile without a thumbnail"
   }
 };
 

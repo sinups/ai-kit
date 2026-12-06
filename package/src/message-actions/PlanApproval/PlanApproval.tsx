@@ -6,6 +6,7 @@ import {
   IconCheck,
   IconChevronDown,
   IconFileDescription,
+  IconListDetails,
   IconPencil,
   IconX,
 } from '@tabler/icons-react';
@@ -13,7 +14,13 @@ import { Markdown } from '../../Markdown/Markdown';
 import { StatusBadge } from '../../primitives/StatusBadge/StatusBadge';
 import { VisuallyHiddenStatus } from '../../primitives/VisuallyHiddenStatus/VisuallyHiddenStatus';
 import { Spinner } from '../../Spinner/Spinner';
-import type { Plan } from '../../tools/PlanTool';
+import type { Plan, PlanView } from '../../tools/PlanTool';
+import { readPlanSteps } from '../../tools/plan-steps';
+import {
+  DEFAULT_PLAN_STEPS_LABELS,
+  PlanStepList,
+  type PlanStepsLabels,
+} from '../../tools/PlanSteps';
 import { cx } from '../../utils/cx';
 import {
   getApproveModeLabel,
@@ -25,7 +32,7 @@ import type { PlanDecision } from '../types';
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import classes from './PlanApproval.module.css';
 
-export interface PlanApprovalLabels {
+export interface PlanApprovalLabels extends PlanStepsLabels {
   /** Control that expands a long plan, `Show full plan` by default */
   showFull: string;
   /** Control that collapses the plan again, `Show less` by default */
@@ -65,6 +72,7 @@ export interface PlanApprovalLabels {
 }
 
 export const DEFAULT_PLAN_APPROVAL_LABELS: PlanApprovalLabels = {
+  ...DEFAULT_PLAN_STEPS_LABELS,
   showFull: 'Show full plan',
   showLess: 'Show less',
   empty: 'No plan details provided.',
@@ -103,8 +111,10 @@ export interface PlanApprovalProps {
   onReject?: (feedback: string) => void | Promise<void>;
   /** Decision already made, renders the final state instead of the actions. Controlled when set: `null` keeps the actions and the host owns the state; leave it unset and the card keeps the decision it reached itself */
   decision?: PlanDecision | null;
-  /** Number of lines the plan is collapsed to, `8` by default */
+  /** Number of lines the plan is collapsed to, `8` by default; the step view is never collapsed */
   collapsedLines?: number;
+  /** `document` shows the file name and the Markdown summary, `steps` shows `plan.steps` as a numbered list; `auto` (default) picks `steps` when `plan.steps` has items */
+  view?: PlanView;
   /** Overrides of the default English labels */
   labels?: Partial<PlanApprovalLabels>;
   /** Class name added to the root element */
@@ -138,6 +148,7 @@ export const PlanApproval = memo(function PlanApproval({
   onReject,
   decision: decisionProp,
   collapsedLines = 8,
+  view = 'auto',
   labels: labelsProp,
   className,
   style,
@@ -151,6 +162,8 @@ export const PlanApproval = memo(function PlanApproval({
   const decision = decisionProp === undefined ? internalDecision : decisionProp;
   const isPending = actionPending();
   const summary = plan.summary?.trim() ?? '';
+  const steps = readPlanSteps(plan.steps);
+  const isStepView = view === 'steps' || (view === 'auto' && steps.length > 0);
   const note = mode === 'idle' ? '' : notes[mode];
   const trimmedNote = note.trim();
   const decisionLabel = decision ? getDecisionLabel(decision, labels, approveOptions) : '';
@@ -409,17 +422,30 @@ export const PlanApproval = memo(function PlanApproval({
     >
       <div className={classes.header}>
         <Group gap={6} wrap="nowrap" c="dimmed">
-          <IconFileDescription size={14} className={classes.metaIcon} aria-hidden />
-          <Text size="xs" c="dimmed" truncate="end" miw={0} className={classes.metaText}>
-            {getPlanFileName(plan)}
+          {isStepView ? (
+            <IconListDetails size={14} className={classes.metaIcon} aria-hidden />
+          ) : (
+            <IconFileDescription size={14} className={classes.metaIcon} aria-hidden />
+          )}
+          <Text
+            size="xs"
+            c="dimmed"
+            truncate="end"
+            miw={0}
+            className={classes.metaText}
+            data-view={isStepView ? 'steps' : undefined}
+          >
+            {isStepView ? labels.stepCount(steps.length) : getPlanFileName(plan)}
           </Text>
         </Group>
         <Text component="h3" id={titleId} className={classes.title}>
           {plan.title}
         </Text>
       </div>
-      <div className={classes.body}>
-        {summary ? (
+      <div className={classes.body} data-view={isStepView ? 'steps' : undefined}>
+        {isStepView && steps.length > 0 ? (
+          <PlanStepList steps={steps} labels={labels} label={plan.title} />
+        ) : summary && !isStepView ? (
           <Spoiler
             maxHeight={getCollapsedPlanHeight(collapsedLines)}
             showLabel={labels.showFull}

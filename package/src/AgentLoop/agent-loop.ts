@@ -53,6 +53,23 @@ export interface AgentLoopBack {
   reasons?: string[];
 }
 
+export interface AgentLoopArtifact {
+  /** Stable id, used as the key */
+  id: string;
+  /** Name of the output, for example `Checkout · 1440px` */
+  title: string;
+  /** Grey line under the title, for example `Pending · QA` */
+  caption?: string;
+  /** Thumbnail in the tile, usually an `<img>`; left out, the tile shows an empty surface */
+  preview?: React.ReactNode;
+  /** Logo before the title on a small tile, for example the tool that made it */
+  icon?: React.ReactNode;
+  /** Opens the artifact as a link */
+  href?: string;
+  /** Opens the artifact in the host, for example in a lightbox; ignored when `href` is set */
+  onClick?: () => void;
+}
+
 export type AgentLoopTarget = { type: 'step'; id: string } | { type: 'loop'; id: string };
 
 export interface AgentLoopLabels {
@@ -85,6 +102,7 @@ export interface AgentLoopLabels {
   empty: string;
   emptyDescription: string;
   loading: string;
+  artifacts: string;
 }
 
 export const DEFAULT_AGENT_LOOP_LABELS: AgentLoopLabels = {
@@ -117,6 +135,7 @@ export const DEFAULT_AGENT_LOOP_LABELS: AgentLoopLabels = {
   empty: 'No steps in this loop',
   emptyDescription: 'Pass the steps of the run in order.',
   loading: 'Loading the loop',
+  artifacts: 'Artifacts',
 };
 
 export interface AgentLoopLane {

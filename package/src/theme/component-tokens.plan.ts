@@ -296,12 +296,77 @@ export const PLAN_COMPONENT_TOKENS = {
     kind: "length",
     description: "Font size of the control that shows the full plan",
   },
+  "plan-tool-steps-padding": {
+    component: "PlanTool",
+    kind: "other",
+    description: "Padding around the list of steps in the step view of a plan card or a plan review card",
+  },
+  "plan-tool-step-marker-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Size of the numbered circle that marks each step in the step view",
+  },
+  "plan-tool-step-padding-top": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Space above and below each step row in the step view",
+  },
+  "plan-tool-step-padding-x": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Horizontal padding of each step row in the step view",
+  },
+  "plan-tool-step-gap": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Space between the step marker, the step text and its time",
+  },
+  "plan-tool-step-name-font-weight": {
+    component: "PlanTool",
+    kind: "number",
+    description: "Font weight of the step title in the step view",
+  },
+  "plan-tool-step-name-line-height": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Line height of the step title; the marker is centered on its first line",
+  },
+  "plan-tool-step-ring-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the hairline ring around the number of a pending step",
+  },
+  "plan-tool-step-done-fill": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Fill of the marker of a finished step behind its check",
+  },
+  "plan-tool-step-pending-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the title of a step that has not started yet",
+  },
+  "plan-tool-step-rail-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the vertical line that joins the markers of the steps",
+  },
+  "plan-tool-step-rail-done-color": {
+    component: "PlanTool",
+    kind: "color",
+    description: "Color of the vertical line below a finished step",
+  },
+  "plan-tool-run-font-size": {
+    component: "PlanTool",
+    kind: "length",
+    description: "Font size of the run status in the footer of the step view",
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const PLAN_TOKEN_FILES: AeComponentTokenFiles = {
   PlanTool: {
     prefix: "plan-tool-",
-    files: ["tools/PlanTool.module.css"],
+    files: ["tools/PlanTool.module.css", "tools/PlanSteps.module.css"],
   },
   PlanApproval: {
     prefix: "plan-approval-",

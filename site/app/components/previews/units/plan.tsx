@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Box, Stack } from "@mantine/core";
-import { PlanApproval, PlanTool, type PlanDecision } from "@sinups/ai-kit";
-import { NarrowFrame, ResultBlock, wait } from "@/app/components/previews/frames";
+import { PlanApproval, PlanTool, type Plan, type PlanDecision } from "@sinups/ai-kit";
+import { ClientOnly, NarrowFrame, ResultBlock, wait } from "@/app/components/previews/frames";
+import { useSiteLook } from "@/app/components/site-look";
 
 const SUMMARY = `Refresh failures should retry with backoff instead of signing the user out.
 
@@ -23,6 +24,69 @@ const LONG_PLAN = {
   summary:
     "Rename the hook and keep the old name as a deprecated alias for one release, see https://example.com/engineering/decisions/2026/token-refresh-naming-and-deprecation-policy.",
 };
+
+type PlanSteps = NonNullable<Plan["steps"]>;
+
+const RELEASE_STEPS: PlanSteps = [
+  { id: "collect", title: "Collect the merged pull requests", detail: "Everything since v2.3", tool: "github.search" },
+  { id: "group", title: "Group the changes by area", detail: "Features, fixes and breaking changes", tool: "notes.group" },
+  { id: "draft", title: "Draft the release notes", detail: "One page with upgrade steps", tool: "docs.write" },
+  { id: "links", title: "Check every link in the draft", detail: "Docs, issues and migration guide", tool: "http.check" },
+  { id: "post", title: "Post the draft to #releases for review", tool: "slack.post" },
+];
+
+const RELEASE_PLAN = { id: "release-notes", title: "Prepare the v2.4 release notes", steps: RELEASE_STEPS };
+
+const STEP_MS = [1300, 1100, 1700, 900, 1200];
+const REST_MS = 2600;
+
+function stepsAt(running: number, startedAt: number): PlanSteps {
+  return RELEASE_STEPS.map((step, index) =>
+    index < running
+      ? { ...step, status: "done", durationMs: STEP_MS[index] }
+      : index === running
+        ? { ...step, status: "running", startedAt }
+        : step,
+  );
+}
+
+function LiveSteps() {
+  const [run, setRun] = useState({ running: 0, startedAt: Date.now() });
+  useEffect(() => {
+    const done = run.running >= RELEASE_STEPS.length;
+    const timer = window.setTimeout(
+      () => setRun(done ? { running: 0, startedAt: Date.now() } : { running: run.running + 1, startedAt: Date.now() }),
+      done ? REST_MS : STEP_MS[run.running],
+    );
+    return () => window.clearTimeout(timer);
+  }, [run]);
+  return (
+    <PlanTool
+      part={planPart({ plan: { ...RELEASE_PLAN, steps: stepsAt(run.running, run.startedAt) } })}
+      view="steps"
+    />
+  );
+}
+
+function PlanToolMain() {
+  const { look } = useSiteLook();
+  return (
+    <Column>
+      {look === "modern" ? (
+        <ClientOnly>
+          <LiveSteps />
+        </ClientOnly>
+      ) : (
+        <PlanTool part={planPart({ plan: PLAN, onApprove: () => {} })} />
+      )}
+    </Column>
+  );
+}
+
+function PlanApprovalMain() {
+  const { look } = useSiteLook();
+  return look === "modern" ? <PlanApprovalReview plan={RELEASE_PLAN} /> : <PlanApprovalReview />;
+}
 
 type PlanInput = Record<string, unknown>;
 
@@ -54,9 +118,11 @@ function PlanToolApprove() {
 function PlanApprovalReview({
   fail = false,
   withOptions = false,
+  plan = PLAN,
 }: {
   fail?: boolean;
   withOptions?: boolean;
+  plan?: Plan;
 }) {
   const [decision, setDecision] = useState<PlanDecision | null>(null);
   const act = async (next: PlanDecision) => {
@@ -67,7 +133,7 @@ function PlanApprovalReview({
   return (
     <Column>
       <PlanApproval
-        plan={PLAN}
+        plan={plan}
         decision={decision}
         approveOptions={
           withOptions
@@ -109,13 +175,41 @@ function PlanApprovalDecided() {
 export function renderPlanPreview(previewId: string): ReactNode | undefined {
   switch (previewId) {
     case "PlanTool":
+      return <PlanToolMain />;
+    case "PlanApproval":
+      return <PlanApprovalMain />;
+    case "PlanTool/steps":
       return (
         <Column>
-          <PlanTool part={planPart({ plan: PLAN, onApprove: () => {} })} />
+          <Stack gap="md">
+            <PlanTool part={planPart({ plan: RELEASE_PLAN, onApprove: () => {} })} />
+            <ClientOnly>
+              <LiveSteps />
+            </ClientOnly>
+          </Stack>
         </Column>
       );
-    case "PlanApproval":
-      return <PlanApprovalReview />;
+    case "PlanTool/steps-failed":
+      return (
+        <Column>
+          <PlanTool
+            part={planPart({
+              plan: {
+                ...RELEASE_PLAN,
+                steps: RELEASE_STEPS.map((step, index) =>
+                  index < 3
+                    ? { ...step, status: "done", durationMs: STEP_MS[index] }
+                    : index === 3
+                      ? { ...step, status: "failed", durationMs: 4200, detail: "2 links return 404" }
+                      : step,
+                ),
+              },
+            })}
+          />
+        </Column>
+      );
+    case "PlanApproval/steps":
+      return <PlanApprovalReview plan={RELEASE_PLAN} />;
     case "PlanTool/in-progress":
       return <PlanToolApprove />;
     case "PlanTool/expanded":

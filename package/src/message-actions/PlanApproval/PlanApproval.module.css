@@ -35,6 +35,14 @@
   overflow-wrap: anywhere;
 }
 
+.body[data-view="steps"] {
+  padding: 0;
+}
+
+.card .metaText[data-view="steps"] {
+  font-family: inherit;
+}
+
 .spoiler {
   &[data-has-spoiler]::after {
     content: "";

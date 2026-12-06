@@ -9,13 +9,14 @@ PlanTool is the plan file card for tool-PlanWrite parts: title, collapsible Mark
 ### When to use
 
 - `tool-PlanWrite` parts in the transcript: a plan file with a title, a Markdown summary and one Approve button
+- A plan of a few steps the agent proposes and then runs – pass `plan.steps` and the same card shows each step's status, timer and the run in its footer
 - Plan mode, where the agent must not act until someone accepts the plan
 
 ### When not to use
 
 - A decision with a reason, edits or approval modes – use `PlanApproval`
 - A running checklist the agent updates as it works – use `TodoTool`
-- A plan shown as steps while it runs, with what each step does, timings and a step that waits for approval – use `TodoTool` with `description`, `durationMs` and `needsApproval`; show the tool calls with `ToolCallCard`
+- A checklist with sub-steps or a step that waits for its own approval – use `TodoTool` with `substeps` and `needsApproval`; show the tool calls themselves with `ToolCallCard`
 - Steps that people reorder or retry one by one – the kit has no such component yet
 - Approving a single tool call – use `ToolApprovalCard`
 
@@ -45,9 +46,36 @@ export function Example() {
 
 ### Notes
 
-A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdown summary cut to a few lines and one Approve button. The plan is a document, not a list of steps: `part.input.plan` is `{ id?, title, summary? }` and the numbered list is Markdown inside `summary`. The header toggle and Read detailed plan both expand the summary; `defaultExpanded`, `expanded` and `onExpandedChange` control it from outside. Approve calls `part.input.onApprove` once and is replaced by an Approved mark; `part.input.approved` shows the mark from the start and `part.input.approveLabel` renames the button. While the tool is still running the header shows a spinner and Approve is hidden. A plan without a summary shows `labels.noSummary` and has nothing to expand. `labels` takes `approve`, `approved`, `expand`, `collapse`, `readMore`, `readLess`, `noSummary` and `writing`. There is no reject, no edits and no step status here: use `PlanApproval` for a decision with feedback and `TodoTool` for steps that complete one by one.
+A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdown summary cut to a few lines and one Approve button. By default the plan is a document: `part.input.plan` is `{ id?, title, summary?, steps? }` and a numbered list is Markdown inside `summary` (see the step view below for real steps). The header toggle and Read detailed plan both expand the summary; `defaultExpanded`, `expanded` and `onExpandedChange` control it from outside. Approve calls `part.input.onApprove` once and is replaced by an Approved mark; `part.input.approved` shows the mark from the start and `part.input.approveLabel` renames the button. While the tool is still running the header shows a spinner and Approve is hidden. A plan without a summary shows `labels.noSummary` and has nothing to expand. `labels` takes `approve`, `approved`, `expand`, `collapse`, `readMore`, `readLess`, `noSummary` and `writing`. There is no reject and no edits here: use `PlanApproval` for a decision with feedback. Step view: give the plan `steps` – `{ id, title, detail?, tool?, status?, durationMs?, startedAt? }[]` – and the card becomes a step tracker: a `Plan · N steps` eyebrow with a list icon, the title, and numbered steps joined by a vertical line, each with a grey `detail` and a monospace `tool` chip. `status` is `pending` (default, the number in a hairline ring), `running` (a spinner, `aria-current="step"` and a live timer from `startedAt`, or `durationMs` when the agent reports it), `done` (a check on the accent and the line below turns to the accent), `failed` (a cross on the danger fill) or `skipped`. While every step is pending the footer keeps Approve; once a step has started it shows the run instead – `Running · 2 of 5` with the elapsed time, `Failed · 4 of 5`, or `Done in 14s`. `view` picks the layout: `auto` (default) shows steps when `plan.steps` has items, `document` keeps the file and the Markdown, `steps` forces the tracker. The step labels are `stepCount`, `stepPending`, `stepRunning`, `stepDone`, `stepFailed`, `stepSkipped`, `took`, `runRunning`, `runDone` and `runFailed`.
 
 ### Examples
+
+#### Step tracker
+
+```tsx
+<PlanTool part={{ type: "tool-PlanWrite", toolCallId: "plan-1", state: "output-available", input: { plan, onApprove } }} />
+
+// while the plan runs, update the statuses from the agent's events
+<PlanTool part={{ ...part, input: { plan: { ...plan, steps: runningSteps } } }} />
+```
+
+#### A step that failed
+
+```tsx
+<PlanTool
+  part={{
+    ...part,
+    input: {
+      plan: {
+        ...plan,
+        steps: steps.map((step) =>
+          step.id === "links" ? { ...step, status: "failed", durationMs: 4200, detail: "2 links return 404" } : step,
+        ),
+      },
+    },
+  }}
+/>
+```
 
 #### Waiting for approval
 
@@ -133,13 +161,14 @@ A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdo
 | defaultExpanded | `boolean` |  | Whether the summary starts expanded, `false` by default |
 | expanded | `boolean` |  | Controlled state of the summary; pair it with `onExpandedChange` |
 | onExpandedChange | `(expanded: boolean) => void` |  | Called when the header toggle or the Read detailed plan button asks to expand or collapse the summary |
+| view | `PlanView` | `'auto'` | `document` shows the file name and the Markdown summary, `steps` shows `plan.steps` as a numbered tracker; `auto` (default) picks `steps` when `plan.steps` has items |
 | labels | `Partial<PlanToolLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
 
 ### Keyboard
 
-- Tab: Moves through the header toggle, Read detailed plan and Approve
+- Tab: Moves through the header toggle, Read detailed plan and Approve; the step view has no toggle and its steps are not focusable
 - Enter / Space: On the toggle or Read detailed plan: expands or collapses the summary, focus stays on the button. On Approve: approves the plan once and moves focus to the Approved mark
 
 ### Accessibility
@@ -149,24 +178,30 @@ A card for a `tool-PlanWrite` part: the plan file name, the plan title, a Markdo
 - After approval an Approved mark with a check stays where the button was and receives focus, so the result is visible and focus is not lost
 - While the plan is being written the card has `aria-busy` and a polite status says `labels.writing`; Approve is not rendered until the tool finishes
 - Buttons grow to 40px on touch screens; the toggle keeps its size and gets a 40px hit area
+- In the step view the steps are an ordered list named by the plan title; each step reads its status after its title (“Draft the memo, In progress”), the running one has `aria-current="step"`, and the run in the footer is a polite `status` – Running · 2 of 5, Failed · 4 of 5, Done in 14s
 
 ### Motion
 
 - The summary grows and shrinks over 420ms on `--ae-ease`; the fade over its last lines dissolves in 240ms
 - The header spinner turns while the plan is written and stops under `prefers-reduced-motion`; the summary then opens at once
 - The Approved mark draws its check once when the plan is approved
+- Step view: steps come in one after another (in, 260ms, 40ms apart); a finished step's marker fills over 200ms and its check pops in (pop, 220ms); the line below it turns to the accent over 200ms; the running step's spinner turns. Under `prefers-reduced-motion` all of it is instant and the spinner stands still; the timers keep counting
 
 ### Responsive behavior
 
 - The card takes the width of its container; the file name is cut with an ellipsis and the title wraps, breaking long words
 - The collapsed summary is held at 94px in the default look and at five 20px lines in Modern (`--ae-plan-tool-collapsed-height`)
 - In the Modern look the header is the file name over a 15px title and the footer is a 48px bar that is always visible; in the default look the buttons lie over the fade until the plan is expanded
+- Step view: titles and details wrap, tool chips stay on one line and end in … when the card is narrower than the chip; times stay on the right of each step
 - Colors, radius and density follow the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI
 
-- The plan is `part.input.plan` as `{ id?, title, summary? }`; `summary` is Markdown and the file name is built from `id` (`plan-<id>.md`, or `id` itself when it ends with `.md`)
+- For a plan with steps put them in `plan.steps` with a stable `id` each; set `status` from the agent's events (`running` when a step starts, `done` or `failed` when it ends), never from a timer
+- Pass `startedAt` (epoch ms) on the running step to get a live timer, and `durationMs` on finished steps; the footer adds them up. Leave both out and no time is shown
+- Keep every step `pending` until the plan is approved: the footer only shows Approve while nothing has started
+- The plan is `part.input.plan` as `{ id?, title, summary?, steps? }`; `summary` is Markdown and the file name is built from `id` (`plan-<id>.md`, or `id` itself when it ends with `.md`)
 - `part.input.onApprove` is host data – attach it when you render the part, never take it from what the model streams
 - Set `part.input.approved` from your own state when the plan was already approved, for example after a reload; do not trust an `approved` field that arrives from the model
 - Pass `chatStatus` from `useChat()`: without it a tool that never finished keeps its spinner and never shows Approve
-- Do not describe steps, statuses or reject in the plan card: for a decision with feedback render `PlanApproval`, for progress render `TodoTool`
+- For a decision with feedback or edits render `PlanApproval` with the same `plan`; it shows the same step list

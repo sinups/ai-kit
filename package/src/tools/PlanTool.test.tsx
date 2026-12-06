@@ -130,3 +130,71 @@ describe('tools/PlanTool', () => {
     expect(screen.getByRole('button', { name: 'Read detailed plan' })).toBeInTheDocument();
   });
 });
+
+describe('tools/PlanTool step view', () => {
+  const steps = [
+    {
+      id: 'pull',
+      title: 'Pull Q3 revenue',
+      detail: 'Monthly revenue',
+      tool: 'stripe.query',
+      status: 'done' as const,
+      durationMs: 1300,
+    },
+    { id: 'memo', title: 'Draft the memo', status: 'running' as const },
+    { id: 'send', title: 'Send the draft' },
+  ];
+  const stepPart = (plan: Record<string, unknown>, input: Record<string, unknown> = {}) => ({
+    ...part,
+    input: { plan: { id: 'q3', title: 'Prepare the Q3 update', ...plan }, ...input },
+  });
+
+  it('shows the steps when the plan has them and the document otherwise', () => {
+    const { rerender } = render(<PlanTool part={stepPart({ steps })} />);
+    expect(screen.getByText('Plan · 3 steps')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Prepare the Q3 update' })).toBeInTheDocument();
+    expect(screen.queryByText('plan-q3.md')).not.toBeInTheDocument();
+    rerender(<PlanTool part={stepPart({ steps, summary: 'Text' })} view="document" />);
+    expect(screen.getByText('plan-q3.md')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Prepare the Q3 update' })).not.toBeInTheDocument();
+  });
+
+  it('reads the status of each step and marks the running one as current', () => {
+    render(<PlanTool part={stepPart({ steps })} />);
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('Pull Q3 revenue, Done');
+    expect(items[0]).toHaveTextContent('stripe.query');
+    expect(items[0]).toHaveTextContent('1.3s');
+    expect(items[1]).toHaveAttribute('aria-current', 'step');
+    expect(items[2]).toHaveTextContent('Send the draft, Pending');
+  });
+
+  it('replaces Approve with the run status once a step has started', () => {
+    render(<PlanTool part={stepPart({ steps }, { onApprove: jest.fn() })} />);
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
+    expect(screen.getByText('Running · 2 of 3')).toHaveAttribute('role', 'status');
+  });
+
+  it('keeps Approve while every step is pending and approves once', async () => {
+    const onApprove = jest.fn();
+    const pending = steps.map(({ id, title }) => ({ id, title }));
+    render(<PlanTool part={stepPart({ steps: pending }, { onApprove })} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(onApprove).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Approved')).toBeInTheDocument();
+  });
+
+  it('says how long a finished run took', () => {
+    const done = [
+      { id: 'a', title: 'A', status: 'done' as const, durationMs: 1500 },
+      { id: 'b', title: 'B', status: 'done' as const, durationMs: 2600 },
+    ];
+    render(
+      <PlanTool
+        part={stepPart({ steps: done })}
+        labels={{ runDone: (time) => `Fertig in ${time}` }}
+      />
+    );
+    expect(screen.getByText('Fertig in 4s')).toHaveAttribute('role', 'status');
+  });
+});

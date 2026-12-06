@@ -1,5 +1,16 @@
 import React, { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Alert, Badge, Button, Group, Progress, Stack, Tabs, Text, Textarea } from '@mantine/core';
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Progress,
+  Stack,
+  Tabs,
+  Text,
+  Textarea,
+  ThemeIcon,
+} from '@mantine/core';
 import { IconAlertCircle, IconPlayerStop, IconRefresh, IconSend } from '@tabler/icons-react';
 import { usePendingActions } from '../../hooks/use-pending-actions';
 import { ShellOutput, type ShellOutputLabels } from '../../tools/ShellOutput';
@@ -21,9 +32,16 @@ import {
   getTaskUiStatus,
 } from '../task-utils';
 import type { BackgroundTask, BackgroundTaskLabels } from '../types';
+import { TaskDetailCompact } from './TaskDetailCompact';
+import { DEFAULT_TASK_DETAIL_LABELS, type TaskDetailLabels } from './task-detail-steps';
 import classes from './TaskDetail.module.css';
 
+export type { TaskDetailLabels } from './task-detail-steps';
+export { DEFAULT_TASK_DETAIL_LABELS } from './task-detail-steps';
+
 export type TaskDetailTab = 'output' | 'subtasks' | 'messages';
+
+export type TaskDetailVariant = 'full' | 'compact';
 
 export interface TaskDetailProps {
   /** Task to show */
@@ -48,8 +66,30 @@ export interface TaskDetailProps {
   allTasks?: BackgroundTask[];
   /** Sends an instruction to a running agent task, renders the instruction field when set */
   onSteer?: (taskId: string, text: string) => void | Promise<void>;
+  /** `compact` is the card of one agent at work: a header with a collapse chevron, the current step, a bar of the steps in `children`, the last finished steps and a footer with the actions; it has no tabs, log or instruction field. `full` by default */
+  variant?: TaskDetailVariant;
+  /** Node in place of the kind tile in the header, for example the logo of the model */
+  icon?: React.ReactNode;
+  /** Compact only: short content before the status badge, for example the cost `$0.026` */
+  meta?: React.ReactNode;
+  /** Compact only: line under the title in place of the stats, for example the agent and the repository */
+  subtitle?: React.ReactNode;
+  /** Compact only: whether the body under the header is shown, makes it controlled */
+  expanded?: boolean;
+  /** Compact only: whether the body is shown first when uncontrolled, `true` by default */
+  defaultExpanded?: boolean;
+  /** Compact only: called when the chevron opens or closes the body */
+  onExpandedChange?: (expanded: boolean) => void;
+  /** Compact only: icon of a step (an item of `children`) in the current step line and in the step list; a kind icon by default */
+  getStepIcon?: (step: BackgroundTask) => React.ReactNode;
+  /** Compact only: finished steps listed under the bar, the latest last, `3` by default; `0` hides the list */
+  maxSteps?: number;
+  /** Compact only: opens the full log of the task; renders the Log button in the footer when set */
+  onOpenLog?: (task: BackgroundTask) => void;
+  /** Compact only: buttons after Stop and Retry in the footer, for example a Pause of your own */
+  extraActions?: React.ReactNode;
   /** Overrides of the default English labels */
-  labels?: Partial<BackgroundTaskLabels>;
+  labels?: Partial<BackgroundTaskLabels & TaskDetailLabels>;
   /** Labels of the output log that take a number: `moreLines`, `showAll`, `exitCode`, `timeout`, and `showLess`; the rest come from `labels` */
   outputLabels?: Partial<ShellOutputLabels>;
   /** Class name added to the root element */
@@ -58,7 +98,7 @@ export interface TaskDetailProps {
   style?: React.CSSProperties;
 }
 
-/** Background task header with stats and actions, error, output log and subtask tree */
+/** Background task header with stats and actions, error, output log and subtask tree; `variant="compact"` is the card of one agent at work */
 export const TaskDetail = memo(function TaskDetail({
   task,
   onStop,
@@ -73,13 +113,33 @@ export const TaskDetail = memo(function TaskDetail({
   allTasks,
   labels: labelsProp,
   outputLabels,
+  variant = 'full',
+  icon,
+  meta,
+  subtitle,
+  expanded: expandedProp,
+  defaultExpanded = true,
+  onExpandedChange,
+  getStepIcon,
+  maxSteps = 3,
+  onOpenLog,
+  extraActions,
   className,
   style,
 }: TaskDetailProps) {
   const labels = useMemo(
-    () => ({ ...DEFAULT_BACKGROUND_TASK_LABELS, ...labelsProp }),
+    () => ({ ...DEFAULT_BACKGROUND_TASK_LABELS, ...DEFAULT_TASK_DETAIL_LABELS, ...labelsProp }),
     [labelsProp]
   );
+  const compact = variant === 'compact';
+  const [innerExpanded, setInnerExpanded] = useState(defaultExpanded);
+  const expanded = expandedProp ?? innerExpanded;
+  const toggleExpanded = () => {
+    if (expandedProp === undefined) {
+      setInnerExpanded(!expanded);
+    }
+    onExpandedChange?.(!expanded);
+  };
   const actions = usePendingActions();
   const subtasks = task.children ?? [];
   const messages = task.messages ?? [];
@@ -203,6 +263,155 @@ export const TaskDetail = memo(function TaskDetail({
       ? 'output'
       : tab;
 
+  const actionGroup = (
+    <Group
+      ref={actionsRef}
+      gap="xs"
+      wrap="nowrap"
+      className={classes.actions}
+      onFocusCapture={() => {
+        actionFocusRef.current = true;
+      }}
+    >
+      {showStop && onStop && (
+        <Button
+          key="stop"
+          size="xs"
+          variant={compact ? 'light' : 'subtle'}
+          color={compact ? 'gray' : 'red'}
+          className={cx(classes.action, !compact && classes.stop)}
+          data-swap={swap.actionChanged || undefined}
+          leftSection={<IconPlayerStop size={14} />}
+          loading={stopPending}
+          onClick={() => actions.run(stopKey, () => onStop(task))}
+        >
+          {labels.stop}
+        </Button>
+      )}
+      {showRetry && onRetryTask && (
+        <Button
+          key="retry"
+          size="xs"
+          variant={compact ? 'light' : 'subtle'}
+          color="gray"
+          className={classes.action}
+          data-swap={swap.actionChanged || undefined}
+          leftSection={<IconRefresh size={14} />}
+          loading={retryPending}
+          onClick={() => actions.run(retryKey, () => onRetryTask(task))}
+        >
+          {labels.retry}
+        </Button>
+      )}
+      {compact && extraActions}
+    </Group>
+  );
+
+  const errors = (
+    <>
+      {task.error && (
+        <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
+          {task.error}
+        </Alert>
+      )}
+      {actions.error && (
+        <Alert
+          color="red"
+          variant="light"
+          icon={<IconAlertCircle size={16} />}
+          withCloseButton
+          closeButtonLabel={labels.dismiss}
+          onClose={() => actions.clearError()}
+        >
+          {actions.error}
+        </Alert>
+      )}
+    </>
+  );
+
+  const tileSize = compact ? 'md' : 'lg';
+  const kindTile = (
+    <span className={classes.kind}>
+      {icon ? (
+        <ThemeIcon variant="light" color="gray" size={tileSize} aria-hidden>
+          {icon}
+        </ThemeIcon>
+      ) : (
+        <TaskKindIcon kind={task.kind} size={tileSize} />
+      )}
+    </span>
+  );
+
+  const stats = (
+    <div className={classes.stats}>
+      <Group gap={0} wrap={compact ? 'nowrap' : 'wrap'} className={classes.statList}>
+        <Text size="xs" c="dimmed" className={classes.stat}>
+          {getTaskKindLabel(task.kind, labels)}
+        </Text>
+        {task.startedAt !== undefined && (
+          <Text size="xs" c="dimmed" className={cx(classes.stat, classes.statTime)}>
+            <TaskElapsed task={task} />
+          </Text>
+        )}
+        {task.tokens !== undefined && (
+          <Text size="xs" c="dimmed" className={classes.stat}>
+            {formatTokens(task.tokens)} {labels.tokens}
+          </Text>
+        )}
+        {task.toolUses !== undefined && (
+          <Text size="xs" c="dimmed" className={classes.stat}>
+            {task.toolUses} {labels.toolUses}
+          </Text>
+        )}
+      </Group>
+    </div>
+  );
+
+  const statusBadge = (
+    <StatusBadge
+      status={getTaskUiStatus(task.status)}
+      label={statusLabel}
+      size={compact ? 'xs' : undefined}
+      staticSign={compact || undefined}
+    />
+  );
+
+  if (compact) {
+    return (
+      <Stack
+        ref={rootRef}
+        role="region"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={cx(classes.root, className)}
+        style={style}
+        data-variant="compact"
+        data-status={task.status}
+        onBlurCapture={handleBlur}
+      >
+        <VisuallyHiddenStatus>{announcement}</VisuallyHiddenStatus>
+        <TaskDetailCompact
+          task={task}
+          titleId={titleId}
+          kindTile={kindTile}
+          subtitle={subtitle ?? stats}
+          meta={meta}
+          statusBadge={statusBadge}
+          activity={activity}
+          activityChanged={swap.activityChanged}
+          expanded={expanded}
+          onToggle={toggleExpanded}
+          getStepIcon={getStepIcon}
+          maxSteps={maxSteps}
+          errors={errors}
+          actions={showStop || showRetry || extraActions ? actionGroup : null}
+          onOpenLog={onOpenLog}
+          labels={labels}
+        />
+      </Stack>
+    );
+  }
+
   return (
     <Stack
       ref={rootRef}
@@ -218,81 +427,17 @@ export const TaskDetail = memo(function TaskDetail({
       <VisuallyHiddenStatus>{announcement}</VisuallyHiddenStatus>
       <Stack key={task.id} className={classes.summary}>
         <Group gap="sm" wrap="nowrap" align="flex-start" className={classes.header}>
-          <span className={classes.kind}>
-            <TaskKindIcon kind={task.kind} size="lg" />
-          </span>
+          {kindTile}
           <Stack gap={4} flex={1} miw={0}>
             <Group gap="xs" wrap="wrap">
               <Text component="h3" id={titleId} fw={500} size="sm" className={classes.title}>
                 {task.title}
               </Text>
-              <StatusBadge status={getTaskUiStatus(task.status)} label={statusLabel} />
+              {statusBadge}
             </Group>
-            <div className={classes.stats}>
-              <Group gap={0} wrap="wrap" className={classes.statList}>
-                <Text size="xs" c="dimmed" className={classes.stat}>
-                  {getTaskKindLabel(task.kind, labels)}
-                </Text>
-                {task.startedAt !== undefined && (
-                  <Text size="xs" c="dimmed" className={cx(classes.stat, classes.statTime)}>
-                    <TaskElapsed task={task} />
-                  </Text>
-                )}
-                {task.tokens !== undefined && (
-                  <Text size="xs" c="dimmed" className={classes.stat}>
-                    {formatTokens(task.tokens)} {labels.tokens}
-                  </Text>
-                )}
-                {task.toolUses !== undefined && (
-                  <Text size="xs" c="dimmed" className={classes.stat}>
-                    {task.toolUses} {labels.toolUses}
-                  </Text>
-                )}
-              </Group>
-            </div>
+            {stats}
           </Stack>
-          {(showStop || showRetry) && (
-            <Group
-              ref={actionsRef}
-              gap="xs"
-              wrap="nowrap"
-              className={classes.actions}
-              onFocusCapture={() => {
-                actionFocusRef.current = true;
-              }}
-            >
-              {showStop && onStop && (
-                <Button
-                  key="stop"
-                  size="xs"
-                  variant="subtle"
-                  color="red"
-                  className={cx(classes.action, classes.stop)}
-                  data-swap={swap.actionChanged || undefined}
-                  leftSection={<IconPlayerStop size={14} />}
-                  loading={stopPending}
-                  onClick={() => actions.run(stopKey, () => onStop(task))}
-                >
-                  {labels.stop}
-                </Button>
-              )}
-              {showRetry && onRetryTask && (
-                <Button
-                  key="retry"
-                  size="xs"
-                  variant="subtle"
-                  color="gray"
-                  className={classes.action}
-                  data-swap={swap.actionChanged || undefined}
-                  leftSection={<IconRefresh size={14} />}
-                  loading={retryPending}
-                  onClick={() => actions.run(retryKey, () => onRetryTask(task))}
-                >
-                  {labels.retry}
-                </Button>
-              )}
-            </Group>
-          )}
+          {(showStop || showRetry) && actionGroup}
         </Group>
         {task.description && (
           <Text size="sm" c="dimmed">
@@ -370,23 +515,7 @@ export const TaskDetail = memo(function TaskDetail({
         </Group>
       )}
 
-      {task.error && (
-        <Alert color="red" variant="light" icon={<IconAlertCircle size={16} />}>
-          {task.error}
-        </Alert>
-      )}
-      {actions.error && (
-        <Alert
-          color="red"
-          variant="light"
-          icon={<IconAlertCircle size={16} />}
-          withCloseButton
-          closeButtonLabel={labels.dismiss}
-          onClose={() => actions.clearError()}
-        >
-          {actions.error}
-        </Alert>
-      )}
+      {errors}
 
       <Tabs
         value={activeTab}

@@ -175,6 +175,37 @@ function BoardDemo() {
   );
 }
 
+const ROWS: BackgroundTask[] = [
+  { id: "ingest", kind: "workflow", title: "Ingest pipeline", status: "running", lastActivity: "Embedding chunks", progress: { value: 2, max: 4 } },
+  { id: "refund", kind: "agent", title: "Refund review", status: "running", lastActivity: "Approve a $240 refund to Acme Corp" },
+  { id: "report", kind: "agent", title: "Weekly report", status: "failed", lastActivity: "The charts service timed out", progress: { value: 2, max: 5 } },
+  { id: "deps", kind: "shell", title: "Dependency upgrade", status: "queued", blockedBy: ["ingest"], progress: { value: 1, max: 4 } },
+  { id: "digest", kind: "agent", title: "Weekly metrics digest", status: "completed", lastActivity: "Posted to #metrics" },
+];
+
+function RowsDemo() {
+  const { tasks, stop, retry } = useTasks(() => ROWS);
+  const [waiting, setWaiting] = useState(["refund"]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  return (
+    <NarrowFrame className="p-1">
+      <TaskList
+        tasks={tasks}
+        layout="rows"
+        attentionIds={waiting}
+        selectedId={selectedId}
+        onSelect={(task) => {
+          setSelectedId(task.id);
+          setWaiting((current) => current.filter((id) => id !== task.id));
+        }}
+        onStop={stop}
+        onRetryTask={retry}
+        announceChanges={false}
+      />
+    </NarrowFrame>
+  );
+}
+
 function PanelStates() {
   return (
     <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
@@ -240,6 +271,12 @@ export function renderTasksListPreview(previewId: string): ReactNode | undefined
       return (
         <ClientOnly>
           <BoardDemo />
+        </ClientOnly>
+      );
+    case "TaskList/rows":
+      return (
+        <ClientOnly>
+          <RowsDemo />
         </ClientOnly>
       );
     case "TaskList/team":

@@ -11,13 +11,14 @@ PlanApproval lets the user review an agent plan and approve it, approve with edi
 - Reviewing a plan before the agent starts working, for example after plan mode
 - Approving with edits or rejecting with feedback that goes back to the agent
 - Approval that needs a mode, such as auto-accepting edits
+- Reviewing a plan of tool steps before it runs – pass `plan.steps` and the card lists them numbered with their tools
 
 ### When not to use
 
 - Approving one tool call – use `ToolApprovalFooter` or `ToolApprovalCard`
 - Showing a plan in the transcript with a single Approve – use `PlanTool`
 - Tracking steps as they finish – use `TodoTool`
-- Following the steps of an approved plan as they run – use `TodoTool` (`description`, `durationMs`, `substeps`, `needsApproval`)
+- Following the steps of an approved plan as they run – use `PlanTool` with the same `plan.steps` and their `status`
 - Steps that people reorder or retry one by one – the kit has no such component yet
 
 ### Usage
@@ -40,7 +41,7 @@ export function Example() {
 
 ### Notes
 
-Review a plan before the agent starts working, for example after plan mode. `plan` is `{ id?, title, summary? }`, the same shape as `PlanTool`; `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback.
+Review a plan before the agent starts working, for example after plan mode. `plan` is `{ id?, title, summary? }`, the same shape as `PlanTool`; `summary` is Markdown, cut to `collapsedLines` (8 by default) with a Show full plan control. `onApprove` is required; `onApproveWithEdits` and `onReject` each add a button that opens a text field and receive the trimmed text. Return a promise from any of them: the pressed button shows a spinner and keeps focus, the other buttons are disabled, and a rejection shows its message above the buttons. `approveOptions` is a list of `{ value, label, description? }`: Approve sends the first `value` and a menu offers the rest. `decision` renders the final state instead of the actions: `{ kind: "approved", mode? }`, `{ kind: "approved-with-edits", edits, mode? }` or `{ kind: "rejected", feedback }`; pass `null` to keep the actions and own the state yourself. `labels` renames every button, field label, final state and the error fallback. Give the plan `steps` (the same `PlanStep` shape as `PlanTool`) and the card reviews them as a numbered list instead of the Markdown: a `Plan · N steps` eyebrow, the title, each step with its `detail` and `tool` chip on a vertical line; the actions stay the same and the list is never collapsed. `view` is `auto` (default, steps when `plan.steps` has items), `document` or `steps`.
 
 ### Examples
 
@@ -50,6 +51,25 @@ Review a plan before the agent starts working, for example after plan mode. `pla
 <PlanApproval
   plan={plan}
   decision={decision}
+  onApprove={approve}
+  onApproveWithEdits={approveWithEdits}
+  onReject={reject}
+/>
+```
+
+#### Review the steps
+
+```tsx
+<PlanApproval
+  plan={{
+    id: "release-notes",
+    title: "Prepare the v2.4 release notes",
+    steps: [
+      { id: "collect", title: "Collect the merged pull requests", detail: "Everything since v2.3", tool: "github.search" },
+      { id: "draft", title: "Draft the release notes", detail: "One page with upgrade steps", tool: "docs.write" },
+      { id: "post", title: "Post the draft to #releases for review", tool: "slack.post" },
+    ],
+  }}
   onApprove={approve}
   onApproveWithEdits={approveWithEdits}
   onReject={reject}
@@ -127,7 +147,8 @@ Review a plan before the agent starts working, for example after plan mode. `pla
 | onApproveWithEdits | `(edits: string) => void \| Promise<void>` |  | Adds "Approve with edits", called with the trimmed edits |
 | onReject | `(feedback: string) => void \| Promise<void>` |  | Adds "Reject with feedback", called with the trimmed feedback |
 | decision | `PlanDecision \| null` |  | Decision already made, renders the final state instead of the actions. Controlled when set: `null` keeps the actions and the host owns the state; leave it unset and the card keeps the decision it reached itself |
-| collapsedLines | `number` | `8` | Number of lines the plan is collapsed to, `8` by default |
+| collapsedLines | `number` | `8` | Number of lines the plan is collapsed to, `8` by default; the step view is never collapsed |
+| view | `PlanView` | `'auto'` | `document` shows the file name and the Markdown summary, `steps` shows `plan.steps` as a numbered list; `auto` (default) picks `steps` when `plan.steps` has items |
 | labels | `Partial<PlanApprovalLabels>` |  | Overrides of the default English labels |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -148,6 +169,7 @@ Review a plan before the agent starts working, for example after plan mode. `pla
 - The final state is a `status` region with a badge that names the decision in words
 - Fields have visible labels; the approval modes button is named by `labels.moreApproveOptions`
 - Buttons and the Show full plan control grow to 40px on touch screens
+- With `plan.steps` the steps are an ordered list named by the plan title, and each step reads its status after its title
 
 ### Motion
 
@@ -164,7 +186,8 @@ Review a plan before the agent starts working, for example after plan mode. `pla
 
 ### Notes for AI
 
-- `plan` uses the same shape as `PlanTool`: `{ id?, title, summary? }`, `summary` is Markdown
+- `plan` uses the same shape as `PlanTool`: `{ id?, title, summary?, steps? }`, `summary` is Markdown; with `steps` the card lists them instead of the Markdown (`view="document"` keeps the Markdown)
+- After approval render the same `plan` in `PlanTool` and update each step's `status`, `startedAt` and `durationMs` as it runs
 - Return promises from `onApprove`, `onApproveWithEdits` and `onReject` – they drive the spinner and the error; throw an `Error` with a message the user can act on
 - `decision` is `{ kind: "approved", mode? } | { kind: "approved-with-edits", edits, mode? } | { kind: "rejected", feedback }`; pass it to render a settled plan after a reload, pass `null` to keep the buttons while you own the state, leave it out to let the card keep the decision itself
 - With `approveOptions`, the main button approves with the first option's `value`; the menu calls `onApprove` with the picked `value`

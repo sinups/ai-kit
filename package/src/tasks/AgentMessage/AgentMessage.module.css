@@ -98,6 +98,19 @@
   background-color: var(--ae-agent-message-name-bg, var(--ae-bg-secondary));
 }
 
+.root .agent[data-mark]::before {
+  display: none;
+}
+
+.root .agent[data-mark='none'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.toLabel {
+  flex: none;
+  color: var(--ae-agent-message-arrow-color, var(--ae-fg-muted));
+}
+
 .sender {
   grid-area: sender;
   justify-self: start;

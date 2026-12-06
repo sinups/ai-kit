@@ -184,6 +184,36 @@ export const NEW_LOOP_COMPONENT_TOKENS = {
     description:
       'Padding inside the card that opens from a step or a loop count, on top of the popover padding',
   },
+  'agent-loop-artifacts-divider-space': {
+    component: 'AgentLoop',
+    kind: 'length',
+    description: 'Space between the divider and the Artifacts heading under the loop',
+  },
+  'agent-loop-artifact-min-width': {
+    component: 'AgentLoop',
+    kind: 'length',
+    description: 'Narrowest an artifact tile gets before the grid drops a column',
+  },
+  'agent-loop-artifact-gap': {
+    component: 'AgentLoop',
+    kind: 'length',
+    description: 'Space between the artifact tiles under the loop',
+  },
+  'agent-loop-artifact-padding': {
+    component: 'AgentLoop',
+    kind: 'other',
+    description: 'Padding inside an artifact tile around its preview and caption',
+  },
+  'agent-loop-artifact-ratio': {
+    component: 'AgentLoop',
+    kind: 'other',
+    description: 'Aspect ratio of the preview surface of an artifact tile',
+  },
+  'agent-loop-artifact-bg': {
+    component: 'AgentLoop',
+    kind: 'color',
+    description: 'Background of the preview surface of an artifact tile without a thumbnail',
+  },
 } as const satisfies Record<string, AeComponentTokenMeta>;
 
 export const NEW_LOOP_TOKEN_FILES: AeComponentTokenFiles = {
