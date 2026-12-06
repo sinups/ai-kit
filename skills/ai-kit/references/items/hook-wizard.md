@@ -74,7 +74,8 @@ Create or edit a hook in a modal: pick the event, a tool matcher for tool events
 
 - Event and scope steps are `radiogroup`s of radio cards labelled by the step name
 - The matcher, command, prompt and timeout fields are labelled, with hints and errors attached to the field
-- The review step shows the hook as a table and the JSON the hook will receive as a code block
+- Every step opens with a heading; when the matcher step opens, its heading takes the focus, so the tool list does not open over Back and Next, and Tab reaches the matcher field
+- The review step lists the answers in rows, each with an Edit button named with the row ("Edit: Command"), then the JSON the hook will receive as a code block
 
 ### Motion
 
@@ -89,4 +90,6 @@ Create or edit a hook in a modal: pick the event, a tool matcher for tool events
 
 - Control it with `opened` and `onClose`; `onSubmit` receives a complete `HookConfig`; a rejected promise keeps the wizard open with the message
 - The matcher step appears only for events that support matchers (PreToolUse, PostToolUse)
-- Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only
+- Step headings and their lines come from `labels.*Heading` and `labels.*Description` and become the step header of `Wizard`; they are shown in the Modern look only (`--ae-hook-wizard-intro-display`)
+- The review table lists the answers with the example input the hook receives below it; in Modern each row has an Edit button back to its step (`--ae-hook-wizard-review-edit-display`)
+- The matcher field opens its tool list on focus and carries `data-opens-list-on-focus`, so the wizard does not focus it when the step opens: the step heading takes the focus in Modern, the step itself in Default; Tab reaches the field

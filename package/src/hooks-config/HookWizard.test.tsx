@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { validateAiKitLook } from '../theme/ai-kit-look';
 import { HookWizard } from './HookWizard';
 
 const user = userEvent.setup({ delay: null });
@@ -96,5 +97,49 @@ describe('hooks-config/HookWizard', () => {
     expect(
       screen.getByRole('heading', { level: 3, name: 'What should it do?' })
     ).toBeInTheDocument();
+  });
+  it('names every step with a heading and returns to a step from the review', async () => {
+    render(
+      <HookWizard
+        opened
+        onClose={jest.fn()}
+        onSubmit={jest.fn()}
+        initialHook={{ event: 'Stop', type: 'command', command: './check.sh', scope: 'user' }}
+      />
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'When should the hook run?' })
+    ).toBeInTheDocument();
+    await next();
+    expect(screen.getByRole('heading', { name: 'What should it do?' })).toBeInTheDocument();
+    await next();
+    await next();
+
+    expect(screen.getByRole('heading', { name: 'Check the hook' })).toBeInTheDocument();
+    expect(screen.getByText('./check.sh').closest('pre')).toHaveAttribute('data-block');
+    await user.click(screen.getByRole('button', { name: 'Edit: Command' }));
+    expect(screen.getByRole('textbox', { name: 'Command' })).toHaveValue('./check.sh');
+  });
+  it('still accepts looks that set the review tokens of the earlier table', () => {
+    const names = [
+      'intro-display',
+      'review-radius',
+      'review-shadow',
+      'review-label-width',
+      'review-cell-padding',
+      'review-label-bg',
+      'review-label-weight',
+      'code-padding',
+      'code-bg',
+    ];
+    const result = validateAiKitLook({
+      name: 'old-review',
+      extends: 'modern',
+      tokens: {
+        variables: Object.fromEntries(names.map((name) => [`hook-wizard-${name}`, 'initial'])),
+      },
+    });
+    expect(result.issues).toEqual([]);
   });
 });

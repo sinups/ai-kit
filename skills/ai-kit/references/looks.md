@@ -328,6 +328,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `field-label-font-size` | length | typography | no |  | Font size of the label above a field; unset by default, where it is the extra small size |
 | `field-label-line-height` | length | typography | no |  | Line height of the label above a field |
 | `field-label-gap` | length | spacing | no |  | Space between the label of a field and the field; none by default |
+| `form-gap` | length | spacing | no |  | Space between the fields of a form – Wizard steps, agent fields, skill editor; unset by default, where it is the medium spacing |
 | `dialog-radius` | length | radius | no |  | Corner radius of Modal and Drawer panels; unset by default, where they read the card radius |
 | `dialog-shadow` | shadow | shadow | yes |  | Shadow of Modal and Drawer panels; unset by default, where they read the dropdown shadow |
 | `skeleton-bg` | color | surface | yes |  | Fill of a Skeleton placeholder, drawn over the surface it sits on; unset by default, where it is a 10% tint of the text color |
@@ -1417,8 +1418,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `wizard-header-gap` | length | Wizard | no |  | Space between the heading and the description of a wizard step |
 | `wizard-primary-spinner-size` | length | Wizard | no |  | Size of the spinner in the main button of a wizard while it submits |
 | `wizard-success-title-color` | color | Wizard | no |  | Text color of the title of the success view of a wizard |
-| `suggestion-diff-added-bg` | color | SuggestionDiff | no |  | Tint behind the new words of a pending suggestion |
-| `suggestion-diff-added-bg-active` | color | SuggestionDiff | no |  | Tint behind the new words of the suggestion under the popover |
+| `suggestion-diff-added-bg` | color | SuggestionDiff | no |  | Tint behind the new words of a pending suggestion; unset uses --ae-diff-added-bg |
+| `suggestion-diff-added-bg-active` | color | SuggestionDiff | no |  | Tint behind the new words of the suggestion under the popover; unset uses --ae-diff-added-highlight |
 | `suggestion-diff-added-color` | color | SuggestionDiff | no |  | Text colour of the new words of a pending suggestion |
 | `suggestion-diff-body-padding` | length | SuggestionDiff | no |  | Padding of the text area of a suggestion diff, around the header and the paragraph |
 | `suggestion-diff-count-gap` | length | SuggestionDiff | no |  | Space between the count chip and the word suggestions in the footer |
@@ -1430,8 +1431,8 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `suggestion-diff-label-gap` | length | SuggestionDiff | no |  | Space between the sparkle and the header text of a suggestion diff |
 | `suggestion-diff-label-margin` | length | SuggestionDiff | no |  | Space between the header and the paragraph of a suggestion diff |
 | `suggestion-diff-mark-radius` | length | SuggestionDiff | no |  | Corner radius of the tinted removed and added words of a suggestion diff |
-| `suggestion-diff-removed-bg` | color | SuggestionDiff | no |  | Tint behind the struck words of a pending suggestion |
-| `suggestion-diff-removed-bg-active` | color | SuggestionDiff | no |  | Tint behind the struck words of the suggestion under the popover |
+| `suggestion-diff-removed-bg` | color | SuggestionDiff | no |  | Tint behind the struck words of a pending suggestion; unset uses --ae-diff-removed-bg |
+| `suggestion-diff-removed-bg-active` | color | SuggestionDiff | no |  | Tint behind the struck words of the suggestion under the popover; unset uses --ae-diff-removed-highlight |
 | `suggestion-diff-removed-color` | color | SuggestionDiff | no |  | Text colour of the struck words of a pending suggestion |
 | `suggestion-diff-sparkle-color` | color | SuggestionDiff | no |  | Colour of the sparkle before the header of a suggestion diff |
 | `suggestion-diff-strike-color` | color | SuggestionDiff | no |  | Colour of the line through the removed words of a pending suggestion |
@@ -2799,7 +2800,7 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `diff-file-view-title-basis` | length | DiffFileView | no |  | Width the icon, status and path of a file diff header keep before the counts and actions wrap to a second row |
 | `diff-file-view-body-padding-block` | length | DiffFileView | no |  | Space above and below the rows of code of a file diff |
 | `diff-file-view-line-height` | length | DiffFileView | no |  | Line height of a row of code of a file diff |
-| `diff-file-view-number-color` | color | DiffFileView | no |  | Color of the line numbers of unchanged rows of a file diff |
+| `diff-file-view-number-color` | color | DiffFileView | no |  | Color of every line number of a file diff; unset colors added and removed numbers by kind |
 | `diff-file-view-split-border-color` | color | DiffFileView | no |  | Color of the line between the old and the new side of a split file diff |
 | `diff-file-view-split-border-width` | length | DiffFileView | no |  | Width of the line between the old and the new side of a split file diff |
 | `diff-file-view-empty-bg` | color | DiffFileView | no |  | Background of the empty half of a row of a split file diff |
@@ -2913,6 +2914,12 @@ Keys of `tokens.variables`, `tokens.light` and `tokens.dark`, without the `--ae-
 | `hook-wizard-code-bg` | color | HookWizard | no |  | Background behind the command or prompt in the review of the hook wizard |
 | `hooks-panel-disabled-opacity` | number | HooksPanel | no |  | Opacity of the icon of a switched-off hook row in the hooks panel |
 | `hooks-panel-disabled-color` | color | HooksPanel | no |  | Text colour of the matcher or title of a switched-off hook row in the hooks panel |
+| `permission-rule-wizard-field-gap` | length | AddPermissionRuleWizard | no |  | Gap between the fields of a step of the add permission rule wizard |
+| `permission-rule-wizard-choice-radius` | length | AddPermissionRuleWizard | no |  | Corner radius of the choice cards in the steps of the add permission rule wizard |
+| `permission-rule-wizard-review-edit-display` | other | AddPermissionRuleWizard | no |  | CSS display of the Edit column of the review table of the add permission rule wizard: none hides it, table-cell shows it |
+| `hook-wizard-field-gap` | length | HookWizard | no |  | Gap between the fields of a step of the hook wizard |
+| `hook-wizard-choice-radius` | length | HookWizard | no |  | Corner radius of the choice cards in the steps of the hook wizard |
+| `hook-wizard-review-edit-display` | other | HookWizard | no |  | CSS display of the Edit column of the review table of the hook wizard: none hides it, table-cell shows it |
 | `mcp-server-detail-settings-divider-inset` | length | McpServerDetail | no |  | Inline margin of the dividers between sections of the `settings` form; a negative value lets them reach the edges of a padded card. The `settingsDividerInset` prop sets it on the form and wins over a look |
 | `mcp-server-detail-settings-section-padding-block` | length | McpServerDetail | no |  | Space above and below the fields of each section of the `settings` form |
 | `mcp-server-detail-tile-display` | other | McpServerDetail | no |  | Display of the transport tile next to the server name, none to hide it |

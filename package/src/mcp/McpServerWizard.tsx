@@ -1,7 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import {
   Code,
-  DataList,
   Group,
   Input,
   SegmentedControl,
@@ -15,6 +14,7 @@ import { IconKey, IconPlugConnected, IconServer } from '@tabler/icons-react';
 import { KeyValueEditor } from '../primitives/KeyValueEditor/KeyValueEditor';
 import { envKeyValidator, headerKeyValidator } from '../primitives/KeyValueEditor/key-value';
 import { Wizard, type WizardLabels } from '../primitives/Wizard/Wizard';
+import { WizardReview, type WizardReviewRow } from '../primitives/Wizard/WizardFields';
 import { WizardModal } from '../primitives/Wizard/WizardModal';
 import type { WizardStep } from '../primitives/Wizard/wizard-state';
 import {
@@ -40,14 +40,20 @@ export type McpServerWizardLabels = McpDraftLabels & {
   save: string;
   add: string;
   basics: string;
+  basicsHeading: string;
   basicsDescription: string;
   connection: string;
+  connectionHeading: string;
   connectionDescription: string;
   environment: string;
   headers: string;
   pairsDescription: string;
+  environmentHeading: string;
   environmentStep: string;
+  headersHeading: string;
   headersStep: string;
+  reviewHeading: string;
+  reviewDescription: string;
   name: string;
   namePlaceholder: string;
   scope: string;
@@ -76,14 +82,20 @@ export const DEFAULT_MCP_SERVER_WIZARD_LABELS: McpServerWizardLabels = {
   save: 'Save',
   add: 'Add server',
   basics: 'Basics',
-  basicsDescription: 'Name, scope and transport',
+  basicsHeading: 'Name the server',
+  basicsDescription: 'Pick who can use it and how the agent talks to it.',
   connection: 'Connection',
-  connectionDescription: 'How to reach the server',
+  connectionHeading: 'How does the agent reach it?',
+  connectionDescription: 'A command that starts the server or the address of a remote one.',
   environment: 'Environment',
   headers: 'Headers',
   pairsDescription: 'Values passed to the server, mark tokens as secret',
-  environmentStep: 'Variables for the process',
-  headersStep: 'Sent with every request',
+  environmentHeading: 'Does it need variables?',
+  environmentStep: 'Set them for the process the command starts.',
+  headersHeading: 'Does it need headers?',
+  headersStep: 'They are sent with every request to the server.',
+  reviewHeading: 'Check the server',
+  reviewDescription: 'This is what goes into the settings file.',
   name: 'Name',
   namePlaceholder: 'git',
   scope: 'Scope',
@@ -167,11 +179,12 @@ function useMcpWizardConfig({
     {
       id: 'basics',
       label: labels.basics,
+      heading: labels.basicsHeading,
       description: labels.basicsDescription,
       icon: <IconServer size={16} />,
       validate: (values) => validateMcpBasics(values, takenNames, labels),
       render: ({ values, setValue, errors }) => (
-        <Stack gap="md">
+        <>
           <TextInput
             label={labels.name}
             placeholder={labels.namePlaceholder}
@@ -196,6 +209,7 @@ function useMcpWizardConfig({
           <Input.Wrapper
             label={labels.transport}
             description={labels.transportDescriptions[values.transport]}
+            inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
             classNames={{ root: classes.field }}
           >
             <SegmentedControl
@@ -209,21 +223,22 @@ function useMcpWizardConfig({
               onChange={(transport) => setValue('transport', transport as McpTransport)}
             />
           </Input.Wrapper>
-        </Stack>
+        </>
       ),
     },
     {
       id: 'connection',
       label: labels.connection,
+      heading: labels.connectionHeading,
       description: labels.connectionDescription,
       icon: <IconPlugConnected size={16} />,
       validate: (values) => validateMcpConnection(values, labels),
       render: ({ values, setValue, setValues, errors }) =>
         values.transport === 'stdio' ? (
-          <Stack gap="md">
+          <>
             <TextInput
               label={labels.command}
-              description={labels.commandDescription}
+              description={errors.command ? undefined : labels.commandDescription}
               inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
               withAsterisk
               autoComplete="off"
@@ -253,7 +268,7 @@ function useMcpWizardConfig({
               value={values.args}
               onChange={(args) => setValue('args', args)}
             />
-          </Stack>
+          </>
         ) : (
           <TextInput
             label={labels.url}
@@ -272,6 +287,7 @@ function useMcpWizardConfig({
       (key): WizardStep<McpServerDraft> => ({
         id: key,
         label: key === 'env' ? labels.environment : labels.headers,
+        heading: key === 'env' ? labels.environmentHeading : labels.headersHeading,
         description: key === 'env' ? labels.environmentStep : labels.headersStep,
         icon: <IconKey size={16} />,
         when: (values) => getMcpDraftPairsKey(values) === key,
@@ -280,6 +296,7 @@ function useMcpWizardConfig({
           <Input.Wrapper
             label={key === 'env' ? labels.environment : labels.headers}
             description={labels.pairsDescription}
+            inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
             classNames={{ root: classes.field }}
           >
             <KeyValueEditor
@@ -300,55 +317,42 @@ function useMcpWizardConfig({
   const review = (values: McpServerDraft) => {
     const draft = normalizeMcpServerDraft(values);
     const pairs = draft[getMcpDraftPairsKey(draft)];
-    return (
-      <DataList size="sm" withDivider orientation="vertical">
-        <DataList.Item>
-          <DataList.ItemLabel>{labels.name}</DataList.ItemLabel>
-          <DataList.ItemValue>{draft.name}</DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>{labels.scope}</DataList.ItemLabel>
-          <DataList.ItemValue>{labels.scopes[draft.scope]}</DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>{labels.transport}</DataList.ItemLabel>
-          <DataList.ItemValue>{labels.transports[draft.transport]}</DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>
-            {draft.transport === 'stdio' ? labels.command : labels.url}
-          </DataList.ItemLabel>
-          <DataList.ItemValue>
-            <Code block className={classes.breakAll}>
-              {draft.transport === 'stdio' ? [draft.command, ...draft.args].join(' ') : draft.url}
-            </Code>
-          </DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>
-            {draft.transport === 'stdio' ? labels.environment : labels.headers}
-          </DataList.ItemLabel>
-          <DataList.ItemValue>
-            {pairs.length === 0 ? (
-              <Text size="sm" c="dimmed">
-                {labels.none}
-              </Text>
-            ) : (
-              <Stack gap={4}>
-                {pairs.map((pair) => (
-                  <Group key={pair.id} gap={6} wrap="nowrap">
-                    <Code>{pair.key}</Code>
-                    <Text size="sm" ff="monospace" className={classes.breakAll}>
-                      {pair.secret ? labels.secretValue : pair.value}
-                    </Text>
-                  </Group>
-                ))}
-              </Stack>
-            )}
-          </DataList.ItemValue>
-        </DataList.Item>
-      </DataList>
-    );
+    const rows: WizardReviewRow[] = [
+      { label: labels.name, value: draft.name, step: 'basics' },
+      { label: labels.scope, value: labels.scopes[draft.scope], step: 'basics' },
+      { label: labels.transport, value: labels.transports[draft.transport], step: 'basics' },
+      {
+        label: draft.transport === 'stdio' ? labels.command : labels.url,
+        value: (
+          <Code className={classes.breakAll}>
+            {draft.transport === 'stdio' ? [draft.command, ...draft.args].join(' ') : draft.url}
+          </Code>
+        ),
+        step: 'connection',
+      },
+      {
+        label: draft.transport === 'stdio' ? labels.environment : labels.headers,
+        value:
+          pairs.length === 0 ? (
+            <Text size="sm" c="dimmed">
+              {labels.none}
+            </Text>
+          ) : (
+            <Stack gap={4}>
+              {pairs.map((pair) => (
+                <Group key={pair.id} gap={6} wrap="nowrap">
+                  <Code>{pair.key}</Code>
+                  <Text size="sm" ff="monospace" className={classes.breakAll}>
+                    {pair.secret ? labels.secretValue : pair.value}
+                  </Text>
+                </Group>
+              ))}
+            </Stack>
+          ),
+        step: getMcpDraftPairsKey(draft),
+      },
+    ];
+    return <WizardReview rows={rows} />;
   };
 
   const wizardLabels: Partial<WizardLabels> = {
@@ -377,6 +381,8 @@ export const McpServerWizard = memo(function McpServerWizard({
       steps={config.steps}
       initialValues={config.initialValues}
       review={config.review}
+      reviewHeading={config.labels.reviewHeading}
+      reviewDescription={config.labels.reviewDescription}
       nonLinear={Boolean(initialServer)}
       labels={config.wizardLabels}
       onComplete={(values) => onSubmit(normalizeMcpServerDraft(values))}
@@ -413,6 +419,8 @@ export const McpServerWizardModal = memo(function McpServerWizardModal({
       steps={config.steps}
       initialValues={config.initialValues}
       review={config.review}
+      reviewHeading={config.labels.reviewHeading}
+      reviewDescription={config.labels.reviewDescription}
       nonLinear={Boolean(initialServer)}
       labels={config.wizardLabels}
       onComplete={async (values) => {

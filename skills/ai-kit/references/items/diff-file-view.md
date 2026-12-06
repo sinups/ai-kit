@@ -115,7 +115,7 @@ Show the diff of one file as unified or split rows with word-level highlights of
 - The split layout is offered only from `splitMinWidth` (720 px) of its own width; narrower it falls back to unified
 - The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`. Modern lets the path give way to 12rem before wrapping, so the header of a file in a 500px review pane stays one 36px row
 - Long lines wrap instead of scrolling sideways
-- Default: a bordered panel with 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well
+- Default: a bordered panel with the tool radius and 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well
 - Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark
 
 ### Notes for AI

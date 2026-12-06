@@ -49,9 +49,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--ae-code-block-copy-size, rem(24px));
-  height: var(--ae-code-block-copy-size, rem(24px));
-  border-radius: var(--ae-code-block-copy-radius, rem(6px));
+  width: var(--ae-code-block-copy-size, var(--ae-control-height-sm));
+  height: var(--ae-code-block-copy-size, var(--ae-control-height-sm));
+  border-radius: var(--ae-code-block-copy-radius, var(--ae-row-radius));
   background-color: var(--ae-code-block-copy-bg, transparent);
   box-shadow: var(--ae-code-block-copy-shadow, none);
   color: var(--ae-code-block-copy-color, var(--ae-fg-muted));
@@ -79,8 +79,8 @@
   }
 
   @media (pointer: coarse) {
-    width: max(var(--ae-code-block-copy-size, rem(24px)), rem(40px));
-    height: max(var(--ae-code-block-copy-size, rem(24px)), rem(40px));
+    width: max(var(--ae-code-block-copy-size, var(--ae-control-height-sm)), rem(40px));
+    height: max(var(--ae-code-block-copy-size, var(--ae-control-height-sm)), rem(40px));
   }
 }
 

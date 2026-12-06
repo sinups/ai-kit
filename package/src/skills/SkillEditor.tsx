@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Group,
+  Input,
   MultiSelect,
   Paper,
   Stack,
@@ -203,7 +204,7 @@ export const SkillEditor = memo(function SkillEditor({
         save();
       }}
     >
-      <Stack gap="md" p="md">
+      <Stack gap="var(--ae-form-gap, var(--mantine-spacing-md))" p="md">
         <Group justify="space-between" gap="xs">
           <Text component="h3" size="sm" fw={500} className={classes.title}>
             {skill ? text.editTitle : text.createTitle}
@@ -217,7 +218,7 @@ export const SkillEditor = memo(function SkillEditor({
 
         <TextInput
           label={text.name}
-          description={text.nameDescription}
+          description={errors.name ? undefined : text.nameDescription}
           inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
           withAsterisk
           value={draft.name}
@@ -234,7 +235,7 @@ export const SkillEditor = memo(function SkillEditor({
         />
         <Textarea
           label={text.description}
-          description={text.descriptionHint}
+          description={errors.description ? undefined : text.descriptionHint}
           inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
           withAsterisk
           autosize
@@ -268,10 +269,7 @@ export const SkillEditor = memo(function SkillEditor({
           onChange={(value) => update('allowedTools', value)}
         />
 
-        <Stack gap={4}>
-          <Text size="xs" fw={500}>
-            {text.instructions}
-          </Text>
+        <Input.Wrapper label={text.instructions} labelElement="div">
           <Tabs value={tab} onChange={setTab} keepMounted={false}>
             <Tabs.List>
               <Tabs.Tab value="write">{text.write}</Tabs.Tab>
@@ -291,7 +289,7 @@ export const SkillEditor = memo(function SkillEditor({
               />
             </Tabs.Panel>
             <Tabs.Panel value="preview" pt="xs">
-              <Paper withBorder radius="md" p="sm" className={classes.preview}>
+              <Paper withBorder p="sm" className={classes.preview}>
                 {draft.content.trim() ? (
                   <Markdown content={draft.content} />
                 ) : (
@@ -302,7 +300,7 @@ export const SkillEditor = memo(function SkillEditor({
               </Paper>
             </Tabs.Panel>
           </Tabs>
-        </Stack>
+        </Input.Wrapper>
 
         {saveError && (
           <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />}>

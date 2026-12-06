@@ -30,6 +30,8 @@ export interface PermissionRuleInputProps {
   forceValidation?: boolean;
   /** Disables the field */
   disabled?: boolean;
+  /** Opens the tool name suggestions when the field receives focus, `true` by default */
+  openOnFocus?: boolean;
   /** Called when the field loses focus */
   onBlur?: () => void;
   /** Class name added to the root element */
@@ -49,6 +51,7 @@ export const PermissionRuleInput = memo(function PermissionRuleInput({
   error,
   forceValidation = false,
   disabled = false,
+  openOnFocus = true,
   onBlur,
   className,
   style,
@@ -97,6 +100,7 @@ export const PermissionRuleInput = memo(function PermissionRuleInput({
           classNames={{ input: classes.input }}
           autoComplete="off"
           spellCheck={false}
+          data-opens-list-on-focus={openOnFocus || undefined}
           inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
           description={description}
           error={error ?? (showValidation ? validation.error : null)}
@@ -106,7 +110,11 @@ export const PermissionRuleInput = memo(function PermissionRuleInput({
             combobox.updateSelectedOptionIndex();
           }}
           onClick={() => combobox.openDropdown()}
-          onFocus={() => combobox.openDropdown()}
+          onFocus={() => {
+            if (openOnFocus) {
+              combobox.openDropdown();
+            }
+          }}
           onBlur={() => {
             combobox.closeDropdown();
             setTouched(true);

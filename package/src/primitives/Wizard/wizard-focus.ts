@@ -49,3 +49,9 @@ export function getFirstField(root: HTMLElement | null): HTMLElement | null {
   }
   return null;
 }
+
+export const OPENS_LIST_ON_FOCUS_ATTRIBUTE = 'data-opens-list-on-focus';
+
+export function opensListOnFocus(element: HTMLElement): boolean {
+  return element.hasAttribute(OPENS_LIST_ON_FOCUS_ATTRIBUTE);
+}

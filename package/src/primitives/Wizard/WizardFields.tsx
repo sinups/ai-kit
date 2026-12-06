@@ -296,12 +296,14 @@ export function WizardReview({ rows }: WizardReviewProps) {
       {rows.map((row, index) => (
         <React.Fragment key={`${index}-${typeof row.label === 'string' ? row.label : ''}`}>
           {index > 0 && <Divider />}
-          <Box className={classes.reviewRow}>
-            <Text size="sm" c="dimmed" className={classes.reviewLabel}>
+          <Box className={classes.reviewRow} data-wizard-review-row>
+            <Text size="sm" c="dimmed" className={classes.reviewLabel} data-wizard-review-label>
               {row.label}
             </Text>
             <Box className={classes.reviewValue}>
-              <Text size="sm">{row.value}</Text>
+              <Text size="sm" component="div">
+                {row.value}
+              </Text>
               {row.detail && (
                 <Text size="xs" c="dimmed" truncate>
                   {row.detail}

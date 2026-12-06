@@ -395,7 +395,10 @@ describe('CodeBlock/CodeBlock', () => {
     const css = readFileSync(join(__dirname, 'CodeBlock.module.css'), 'utf8');
     const copy = css.slice(css.indexOf('.copy {'), css.indexOf('.body {'));
     expect(copy).toMatch(
-      /pointer: coarse\) \{\s*width: max\(var\(--ae-code-block-copy-size, rem\(24px\)\), rem\(40px\)\);/
+      /pointer: coarse\) \{\s*width: max\(var\(--ae-code-block-copy-size, var\(--ae-control-height-sm\)\), rem\(40px\)\);/
+    );
+    expect(copy).toMatch(
+      /border-radius: var\(--ae-code-block-copy-radius, var\(--ae-row-radius\)\);/
     );
   });
 });

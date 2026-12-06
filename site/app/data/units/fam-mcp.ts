@@ -413,6 +413,8 @@ export const guides: UnitGuides = {
       "Pasting a whole command line into an empty Command field, or over the whole selected command, splits it and replaces the arguments",
       "`onSubmit` receives a normalized draft: stdio keeps `env` and drops `url` and headers, remote transports the reverse",
       "Pass `existingNames` – names are compared without case, the edited server's own name is ignored",
+      "Every step opens with a heading and a line from `labels` (`basicsHeading`, `connectionHeading`, `environmentHeading`, `headersHeading`, `reviewHeading` and their descriptions); translate them with the field labels",
+      "The review is a `WizardReview`: each row has Edit that returns to its step",
     ],
   },
   McpImportDialog: {
@@ -507,7 +509,7 @@ export const changelog: UnitChangelog = {
     {
       name: "McpServerWizard",
       description:
-        "Pasting a full command line over the whole selected command now replaces the arguments instead of appending the pasted ones to the old arguments",
+        "Pasting a full command line over the whole selected command now replaces the arguments instead of appending the pasted ones to the old arguments. Settings flow made one with the other wizards: every step opens with a heading and a sentence (new labels `basicsHeading`, `connectionHeading`, `environmentHeading`, `headersHeading`, `reviewHeading`, `reviewDescription`; `basicsDescription`, `connectionDescription`, `environmentStep` and `headersStep` are now sentences), the review is `WizardReview` with Edit per row instead of a data list, step icons lose the trailing dot, the transport and variable hints sit under their controls like the other hints, the command hint gives way to its error, and fields keep the wizard spacing in Modern",
     },
   ],
   components: [

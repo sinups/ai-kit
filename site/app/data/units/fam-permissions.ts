@@ -206,7 +206,8 @@ export const guides: UnitGuides = {
       "Control it with `opened` and `onClose`; `onSubmit` receives a complete `PermissionRule` with an id from `createId` or the edited rule's id",
       "An `initialRule` with `id` puts the wizard in edit mode – title and finish button change to the edit labels",
       "Pass the tools your agent really has as `knownTools`; unknown tool names get a warning under the field",
-      "Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only, so translate them together with the other labels",
+      "Step headings and their lines come from `labels.*Heading` and `labels.*Description` and become the step header of `Wizard`; they are shown in the Modern look only (`--ae-permission-rule-wizard-intro-display`), so translate them together with the other labels",
+      "The review table lists the effect, rule, behavior and scope; in Modern each row has an Edit button back to its step (`--ae-permission-rule-wizard-review-edit-display`)",
       "The `policy` scope is never offered by default; change the list with `scopes` and the preselected one with `defaultScope`. When `defaultScope` is not in `scopes`, the first offered scope is preselected",
     ],
   },
@@ -279,7 +280,9 @@ export const guides: UnitGuides = {
     notesForAi: [
       "Control it with `opened` and `onClose`; `onSubmit` receives a complete `HookConfig`; a rejected promise keeps the wizard open with the message",
       "The matcher step appears only for events that support matchers (PreToolUse, PostToolUse)",
-      "Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only",
+      "Step headings and their lines come from `labels.*Heading` and `labels.*Description` and become the step header of `Wizard`; they are shown in the Modern look only (`--ae-hook-wizard-intro-display`)",
+      "The review table lists the answers with the example input the hook receives below it; in Modern each row has an Edit button back to its step (`--ae-hook-wizard-review-edit-display`)",
+      "The matcher field opens its tool list on focus and carries `data-opens-list-on-focus`, so the wizard does not focus it when the step opens: the step heading takes the focus in Modern, the step itself in Default; Tab reaches the field",
     ],
   },
 };
@@ -309,16 +312,17 @@ export const changelog: UnitChangelog = {
     {
       name: "AddPermissionRuleWizard",
       description:
-        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, the selected behavior is marked by the primary radio instead of a green, yellow or red one, the review is a card with a 96 px label column, rule pattern in plain monospace and rows divided by hairlines, and rule examples have the control radius. A step heading sits one content gap above the first field. New labels `behaviorHeading`, `behaviorDescription`, `ruleHeading`, `ruleDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`. When `defaultScope` is not among `scopes`, the first offered scope is preselected instead of a scope the step does not show",
+        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, the selected behavior is marked by the primary radio instead of a green, yellow or red one, the review is a card with a 96 px label column, rule pattern in plain monospace and rows divided by hairlines, and rule examples have the control radius. A step heading sits one content gap above the first field. New labels `behaviorHeading`, `behaviorDescription`, `ruleHeading`, `ruleDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`. When `defaultScope` is not among `scopes`, the first offered scope is preselected instead of a scope the step does not show. Settings flow made one in Modern: the step header is the one of `Wizard`, the review rows have Edit buttons back to their step, choice cards take the kit card radius and fields the form gap (new tokens `--ae-permission-rule-wizard-review-edit-display`, `-choice-radius`, `-field-gap`). Default looks as before. In both looks the rule list no longer opens over the buttons when the step opens: the field is not focused, Tab reaches it",
     },
     {
       name: "HookWizard",
       description:
-        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, and the review is a card with a 96 px label column, no grey label background and the command or prompt in plain monospace. A step heading sits one content gap above the first field. New labels `eventHeading`, `eventDescription`, `matcherHeading`, `matcherDescription`, `actionHeading`, `actionDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`",
+        "Modern look (affectUI stepper form): every step opens with a heading and a line under it, and the review is a card with a 96 px label column, no grey label background and the command or prompt in plain monospace. A step heading sits one content gap above the first field. New labels `eventHeading`, `eventDescription`, `matcherHeading`, `matcherDescription`, `actionHeading`, `actionDescription`, `scopeHeading`, `scopeDescription`, `reviewHeading`, `reviewDescription`. Settings flow made one in Modern: the step header is the one of `Wizard`, the review rows have Edit buttons back to their step, choice cards take the kit card radius and fields the form gap (new tokens `--ae-hook-wizard-review-edit-display`, `-choice-radius`, `-field-gap`). Default looks as before. In both looks the matcher list no longer opens over the buttons when the step opens: the field is not focused, Tab reaches it",
     },
     {
       name: "PermissionRuleInput",
-      description: "Modern look: the unknown tool and broad rule warning uses the kit warning color",
+      description:
+        "Modern look: the unknown tool and broad rule warning uses the kit warning color. New prop `openOnFocus` (`true` by default): pass `false` when the host focuses the field itself, so the suggestions open only on click or typing",
     },
     {
       name: "PermissionModeSelector",

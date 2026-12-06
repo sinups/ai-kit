@@ -2,22 +2,16 @@
   border-radius: var(--ae-permission-rule-wizard-example-radius, var(--button-radius));
 }
 
-.intro {
+.wizard.wizard [data-wizard-step-header][data-wizard-step-header] {
   display: var(--ae-permission-rule-wizard-intro-display, none);
-  flex-direction: column;
 }
 
-.intro .introHeading {
-  margin: 0;
-  color: var(--ae-fg);
-  font-size: rem(15px);
-  font-weight: 500;
-  line-height: rem(24px);
+.fields.fields {
+  gap: var(--ae-permission-rule-wizard-field-gap, var(--mantine-spacing-sm));
 }
 
-.intro .introDescription {
-  font-size: var(--ae-font-size-sm);
-  line-height: var(--ae-line-height-sm);
+:global(.ae-kit) .choice.choice {
+  border-radius: var(--ae-permission-rule-wizard-choice-radius, var(--mantine-radius-md));
 }
 
 .reviewCard {
@@ -49,6 +43,21 @@
   );
 }
 
+:global(.ae-kit) .reviewEditCell.reviewEditCell {
+  display: var(--ae-permission-rule-wizard-review-edit-display, none);
+  width: rem(64px);
+  padding: var(
+    --ae-permission-rule-wizard-review-cell-padding,
+    var(--table-vertical-spacing) var(--table-horizontal-spacing, var(--mantine-spacing-xs))
+  );
+  text-align: end;
+}
+
+:global(.ae-kit) .reviewEdit.reviewEdit {
+  color: var(--ae-wizard-review-edit-color, var(--ae-fg));
+  font-size: var(--ae-wizard-review-edit-size, var(--ae-font-size-sm));
+}
+
 :global(.ae-kit) .code.code {
   padding: var(
     --ae-permission-rule-wizard-code-padding,
@@ -64,6 +73,9 @@
   --ae-permission-rule-wizard-indicator-color: var(--mantine-primary-color-filled);
   --ae-permission-rule-wizard-indicator-icon-color: var(--mantine-primary-color-contrast);
   --ae-permission-rule-wizard-intro-display: flex;
+  --ae-permission-rule-wizard-field-gap: var(--ae-form-gap);
+  --ae-permission-rule-wizard-choice-radius: var(--ae-tool-radius);
+  --ae-permission-rule-wizard-review-edit-display: table-cell;
   --ae-permission-rule-wizard-review-radius: var(--ae-field-radius);
   --ae-permission-rule-wizard-review-shadow: var(--ae-card-shadow);
   --ae-permission-rule-wizard-review-border-style: none;

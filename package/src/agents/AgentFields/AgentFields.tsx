@@ -116,7 +116,7 @@ export const AgentIdentityFields = memo(function AgentIdentityFields({
 }: AgentIdentityFieldsProps) {
   const labels = { ...DEFAULT_AGENT_FIELD_LABELS, ...labelsProp };
   return (
-    <Stack gap="sm">
+    <Stack gap="var(--ae-form-gap, var(--mantine-spacing-md))">
       <Box className={classes.pairContainer}>
         <Box className={classes.pair}>
           <TextInput
@@ -134,7 +134,7 @@ export const AgentIdentityFields = memo(function AgentIdentityFields({
           />
           <TextInput
             label={labels.name}
-            description={labels.nameDescription}
+            description={errors.name ? undefined : labels.nameDescription}
             inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
             withAsterisk
             classNames={{ input: classes.mono }}
@@ -150,7 +150,7 @@ export const AgentIdentityFields = memo(function AgentIdentityFields({
       </Box>
       <Textarea
         label={labels.description}
-        description={labels.descriptionDescription}
+        description={errors.description ? undefined : labels.descriptionDescription}
         inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
         placeholder={labels.descriptionPlaceholder}
         withAsterisk
@@ -185,6 +185,7 @@ export const AgentPromptField = memo(function AgentPromptField({
   return (
     <Input.Wrapper
       label={labels.systemPrompt}
+      labelElement="div"
       withAsterisk
       error={errors.systemPrompt}
       classNames={{ root: classes.field }}
@@ -208,7 +209,7 @@ export const AgentPromptField = memo(function AgentPromptField({
           />
         </Tabs.Panel>
         <Tabs.Panel value="preview" pt="xs">
-          <Paper withBorder radius="md" p="md" className={classes.preview}>
+          <Paper withBorder p="md" className={classes.preview}>
             {draft.systemPrompt.trim() ? (
               <Markdown content={draft.systemPrompt} />
             ) : (
@@ -262,7 +263,7 @@ export const AgentColorPicker = memo(function AgentColorPicker({
 }: AgentColorPickerProps) {
   return (
     <Input.Wrapper label={label} labelElement="div" classNames={{ root: classes.field }}>
-      <Group gap={6} role="group" aria-label={label}>
+      <Group gap={6} role="group" aria-label={label} className={classes.swatches}>
         {colors.map((color) => {
           const selected = color === value;
           return (
@@ -310,7 +311,7 @@ export const AgentModelFields = memo(function AgentModelFields({
   const skillData = [...new Set([...skills, ...draft.skills])];
 
   return (
-    <Stack gap="sm">
+    <Stack gap="var(--ae-form-gap, var(--mantine-spacing-md))">
       <Box className={classes.pairContainer}>
         <Box className={classes.pair}>
           <Select
@@ -322,7 +323,7 @@ export const AgentModelFields = memo(function AgentModelFields({
           />
           <NumberInput
             label={labels.maxTurns}
-            description={labels.maxTurnsDescription}
+            description={errors.maxTurns ? undefined : labels.maxTurnsDescription}
             inputWrapperOrder={FIELD_ORDER_DESCRIPTION_BELOW}
             min={1}
             allowDecimal={false}

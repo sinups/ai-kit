@@ -13,13 +13,27 @@
   min-height: rem(160px);
 }
 
+.swatches.swatches {
+  @media (pointer: coarse) {
+    gap: rem(16px);
+  }
+}
+
 .swatch {
   cursor: pointer;
   color: var(--mantine-color-white);
 
   &:focus-visible {
-    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline: rem(2px) solid var(--ae-focus);
     outline-offset: rem(2px);
+  }
+
+  @media (pointer: coarse) {
+    &::before {
+      position: absolute;
+      inset: rem(-8px);
+      content: '';
+    }
   }
 }
 
@@ -30,7 +44,7 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--mantine-spacing-sm);
+  gap: var(--ae-form-gap, var(--mantine-spacing-md)) var(--mantine-spacing-sm);
   align-items: start;
 
   @container (min-width: 32rem) {

@@ -73,6 +73,7 @@
   --ae-field-label-font-size: initial;
   --ae-field-label-line-height: initial;
   --ae-field-label-gap: initial;
+  --ae-form-gap: initial;
   --ae-dialog-radius: initial;
   --ae-dialog-shadow: initial;
   --ae-skeleton-bg: initial;
@@ -451,6 +452,7 @@
   --ae-field-label-font-size: var(--ae-font-size-sm);
   --ae-field-label-line-height: var(--ae-line-height-sm);
   --ae-field-label-gap: rem(6px);
+  --ae-form-gap: var(--mantine-spacing-lg);
   --ae-eyebrow-font-size: var(--ae-font-size-2xs);
   --ae-eyebrow-letter-spacing: 0.5px;
   --ae-eyebrow-transform: uppercase;
@@ -622,6 +624,10 @@
     --ae-chart-5: rgb(30, 138, 79, 0.72);
     --ae-chart-6: rgb(0, 0, 0, 0.3);
     --ae-row-selected-bg: rgb(0, 0, 0, 0.06);
+    --ae-diff-added-bg: rgb(34, 197, 94, 0.08);
+    --ae-diff-removed-bg: rgb(239, 68, 68, 0.07);
+    --ae-diff-added-highlight: rgb(34, 197, 94, 0.16);
+    --ae-diff-removed-highlight: rgb(239, 68, 68, 0.14);
     --ae-switch-track-bg: rgb(0, 0, 0, 0.12);
     --ae-switch-thumb-shadow: 0 0 0 0.5px rgb(0, 0, 0, 0.06), 0 rem(1px) rem(2px) 0 rgb(0, 0, 0, 0.16);
     --ae-kbd-shadow: inset 0 0 0 0.5px rgb(0, 0, 0, 0.1);

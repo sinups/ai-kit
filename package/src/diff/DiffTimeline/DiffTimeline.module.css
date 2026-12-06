@@ -9,7 +9,7 @@
   min-width: 0;
   padding-bottom: var(--ae-diff-timeline-padding-bottom, var(--ae-space-sm));
   border: rem(1px) solid var(--ae-card-border);
-  border-radius: var(--ae-diff-timeline-radius, var(--ae-radius));
+  border-radius: var(--ae-diff-timeline-radius, var(--ae-tool-radius));
   box-shadow: var(--ae-card-shadow);
   background-color: var(--ae-diff-timeline-bg, var(--ae-bg));
   color: var(--ae-fg);
@@ -507,8 +507,8 @@
   height: var(--dtl-row);
   border-radius: var(--ae-diff-timeline-row-radius, var(--ae-row-radius));
   transition:
-    opacity 150ms ease,
-    background-color 150ms ease;
+    opacity 150ms var(--ae-ease),
+    background-color 150ms var(--ae-ease);
   animation: diff-timeline-rise 420ms var(--ae-ease) both;
 
   &[data-pinned] {
@@ -596,7 +596,7 @@
   border-radius: var(--ae-diff-timeline-edit-radius, rem(1px));
   transition:
     flex-grow 420ms var(--ae-ease),
-    opacity 150ms ease;
+    opacity 150ms var(--ae-ease);
   animation: diff-timeline-grow 420ms var(--ae-ease) both;
 }
 
@@ -754,7 +754,6 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-diff-timeline-radius: var(--ae-tool-radius);
   --ae-diff-timeline-bg: var(--ae-tool-bg);
   --ae-diff-timeline-padding-bottom: 0;
   --ae-diff-timeline-head-align: center;

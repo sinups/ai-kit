@@ -18,7 +18,7 @@ Use ExtractionSourceMap when an agent has pulled typed fields out of a text – 
 - Typed values without a source text – tool input or output, settings – use `SchemaValues` or `SchemaView`
 - Citing sources under an answer in a chat – use `CitedText` with `CitationChip` and `SourceList`
 - A person approving the extracted record with Accept or Reject – put the map inside `ToolApprovalCard` or a row of `ApprovalQueue`
-- Comparing two versions of a text – use `DiffView` or `InlineDiff`
+- Comparing two versions of a text – use `DiffView` for code or `SuggestionDiff` for prose
 
 ### Usage
 

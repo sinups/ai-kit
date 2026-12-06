@@ -164,8 +164,9 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
       { keys: ["Esc"], action: "Closes the wizard, except while the agent is being created" },
     ],
     accessibility: [
-      "On every step change focus moves to the first field of the new step",
-      "The step body is a `group` labelled with the step name; in the compact layout a progress bar carries \"Step 2 of 5\"",
+      "On every step change focus moves to the first field of the new step; when that field opens an option list on focus, the step heading takes the focus instead",
+      "The step body is a `group` labelled with the step name; in the compact layout the header reads \"Step 2 of 5\" above the step bars",
+      "Every step opens with a heading (`labels.*Heading`) and a line under it; the review rows have Edit buttons named with the row, \"Edit: Tools\"",
       "The review lists destructive tools by name in a warning alert before the agent is created",
     ],
     motion: [
@@ -173,7 +174,7 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
       "Generate draft shows a loader in the button and locks the wizard until the draft arrives",
     ],
     responsive: [
-      "A vertical stepper from 640 px of wizard width, a compact header with a counter and progress bar below",
+      "The step row from 420 px of wizard width, a compact header with a counter and step bars below",
       "Full screen below 36 em of viewport width; only the step content scrolls, the stepper and buttons stay",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -184,6 +185,7 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
       "A rejected `onCreate` keeps the wizard open and shows the message",
       "While a draft is generating, Next, Back, Cancel and the method choice are disabled, but Escape and the close button still close the wizard; a draft that arrives after closing is dropped",
       "The Model step is optional and has a Skip button; Create agent validates every step again and jumps to the first invalid one",
+      "Step headings and lines are labels: `methodHeading`, `identityHeading`, `promptHeading`, `toolsHeading`, `appearanceHeading`, `reviewHeading` and the matching `*Description`; translate them together",
     ],
   },
 
@@ -198,12 +200,13 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
     ],
     accessibility: [
       "Every field has a visible label; Name and When to use carry the required asterisk",
-      "`errors` are passed to the Mantine inputs, which set `aria-invalid` and show the message under the field",
+      "`errors` are passed to the Mantine inputs, which set `aria-invalid` and show the message under the field in place of its hint",
       "The slug input uses a monospace font so it reads as an identifier",
     ],
     motion: ["No motion of its own"],
     responsive: [
-      "Display name and Name sit side by side from 32 rem of container width, stacked below",
+      "Display name and Name sit side by side from 32 rem of container width, stacked below with the same 16px between fields as the rest of the form",
+      "On touch screens each color swatch has a 40px target",
       "When to use grows from two to six rows as the text gets longer",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -398,7 +401,8 @@ export const AGENTS_GUIDES: Record<string, ComponentGuide> = {
     ],
     accessibility: [
       "A real `form` with a submit button; Name and Description carry the required asterisk",
-      "The name is checked on blur, every field after the first submit, with messages under the fields",
+      "The name is checked on blur, every field after the first submit, with each message in place of the hint under its field",
+      "Instructions is a labelled field like the others; its Write and Preview tabs sit under the label",
       "A rejected `onSave` shows its message in an alert and keeps the form open",
     ],
     motion: [

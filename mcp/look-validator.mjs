@@ -5822,12 +5822,12 @@ var NEW_SUGGESTION_DIFF_COMPONENT_TOKENS = {
   "suggestion-diff-added-bg": {
     component: "SuggestionDiff",
     kind: "color",
-    description: "Tint behind the new words of a pending suggestion"
+    description: "Tint behind the new words of a pending suggestion; unset uses --ae-diff-added-bg"
   },
   "suggestion-diff-added-bg-active": {
     component: "SuggestionDiff",
     kind: "color",
-    description: "Tint behind the new words of the suggestion under the popover"
+    description: "Tint behind the new words of the suggestion under the popover; unset uses --ae-diff-added-highlight"
   },
   "suggestion-diff-added-color": {
     component: "SuggestionDiff",
@@ -5887,12 +5887,12 @@ var NEW_SUGGESTION_DIFF_COMPONENT_TOKENS = {
   "suggestion-diff-removed-bg": {
     component: "SuggestionDiff",
     kind: "color",
-    description: "Tint behind the struck words of a pending suggestion"
+    description: "Tint behind the struck words of a pending suggestion; unset uses --ae-diff-removed-bg"
   },
   "suggestion-diff-removed-bg-active": {
     component: "SuggestionDiff",
     kind: "color",
-    description: "Tint behind the struck words of the suggestion under the popover"
+    description: "Tint behind the struck words of the suggestion under the popover; unset uses --ae-diff-removed-highlight"
   },
   "suggestion-diff-removed-color": {
     component: "SuggestionDiff",
@@ -12630,7 +12630,7 @@ var FAM_DIFF_COMPONENT_TOKENS = {
   "diff-file-view-number-color": {
     component: "DiffFileView",
     kind: "color",
-    description: "Color of the line numbers of unchanged rows of a file diff"
+    description: "Color of every line number of a file diff; unset colors added and removed numbers by kind"
   },
   "diff-file-view-split-border-color": {
     component: "DiffFileView",
@@ -13204,6 +13204,36 @@ var FAM_PERMISSIONS_COMPONENT_TOKENS = {
     component: "HooksPanel",
     kind: "color",
     description: "Text colour of the matcher or title of a switched-off hook row in the hooks panel"
+  },
+  "permission-rule-wizard-field-gap": {
+    component: "AddPermissionRuleWizard",
+    kind: "length",
+    description: "Gap between the fields of a step of the add permission rule wizard"
+  },
+  "permission-rule-wizard-choice-radius": {
+    component: "AddPermissionRuleWizard",
+    kind: "length",
+    description: "Corner radius of the choice cards in the steps of the add permission rule wizard"
+  },
+  "permission-rule-wizard-review-edit-display": {
+    component: "AddPermissionRuleWizard",
+    kind: "other",
+    description: "CSS display of the Edit column of the review table of the add permission rule wizard: none hides it, table-cell shows it"
+  },
+  "hook-wizard-field-gap": {
+    component: "HookWizard",
+    kind: "length",
+    description: "Gap between the fields of a step of the hook wizard"
+  },
+  "hook-wizard-choice-radius": {
+    component: "HookWizard",
+    kind: "length",
+    description: "Corner radius of the choice cards in the steps of the hook wizard"
+  },
+  "hook-wizard-review-edit-display": {
+    component: "HookWizard",
+    kind: "other",
+    description: "CSS display of the Edit column of the review table of the hook wizard: none hides it, table-cell shows it"
   }
 };
 
@@ -19632,6 +19662,12 @@ var AE_TOKEN_META = {
     false,
     "Space between the label of a field and the field; none by default"
   ),
+  "form-gap": token6(
+    "spacing",
+    "length",
+    false,
+    "Space between the fields of a form \u2013 Wizard steps, agent fields, skill editor; unset by default, where it is the medium spacing"
+  ),
   "dialog-radius": token6(
     "radius",
     "length",
@@ -20425,6 +20461,7 @@ var AE_TOKENS = [
   "field-label-font-size",
   "field-label-line-height",
   "field-label-gap",
+  "form-gap",
   "dialog-radius",
   "dialog-shadow",
   "skeleton-bg",

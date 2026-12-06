@@ -7,7 +7,6 @@ import {
   MultiSelect,
   Radio,
   Stack,
-  Table,
   Text,
   Textarea,
   type MantineColor,
@@ -19,6 +18,7 @@ import {
   IconPencil,
   IconSparkles,
 } from '@tabler/icons-react';
+import { WizardReview, type WizardReviewRow } from '../../primitives/Wizard/WizardFields';
 import { WizardModal } from '../../primitives/Wizard/WizardModal';
 import type { WizardStep, WizardStepContext } from '../../primitives/Wizard/wizard-state';
 import type { ModelOption } from '../../types';
@@ -61,6 +61,7 @@ export interface AgentCreateWizardLabels extends AgentFieldLabels {
   title: string;
   create: string;
   methodStep: string;
+  methodHeading: string;
   methodDescription: string;
   generateMethod: string;
   generateMethodDescription: string;
@@ -74,14 +75,20 @@ export interface AgentCreateWizardLabels extends AgentFieldLabels {
   generateRequired: string;
   generateError: string;
   identityStep: string;
+  identityHeading: string;
   identityDescription: string;
   promptStep: string;
+  promptHeading: string;
   promptDescription: string;
   toolsStep: string;
+  toolsHeading: string;
   toolsDescription: string;
   disallowedTools: string;
   appearanceStep: string;
+  appearanceHeading: string;
   appearanceDescription: string;
+  reviewHeading: string;
+  reviewDescription: string;
   summaryName: string;
   summaryDescription: string;
   summaryModel: string;
@@ -105,7 +112,8 @@ export const DEFAULT_AGENT_CREATE_WIZARD_LABELS: AgentCreateWizardLabels = {
   title: 'New agent',
   create: 'Create agent',
   methodStep: 'Method',
-  methodDescription: 'Generate or configure',
+  methodHeading: 'How do you want to start?',
+  methodDescription: 'Let AI draft the agent from a task, or fill every field yourself.',
   generateMethod: 'Generate with AI',
   generateMethodDescription: 'Describe the task and get a draft with a prompt and tools',
   manualMethod: 'Configure manually',
@@ -118,14 +126,20 @@ export const DEFAULT_AGENT_CREATE_WIZARD_LABELS: AgentCreateWizardLabels = {
   generateRequired: 'Generate a draft or switch to manual configuration',
   generateError: 'Could not generate the agent',
   identityStep: 'Identity',
-  identityDescription: 'Name and when to use',
+  identityHeading: 'Who is the agent?',
+  identityDescription: 'A name to call it by and when the main agent should hand work to it.',
   promptStep: 'Prompt',
-  promptDescription: 'System prompt',
+  promptHeading: 'How should it work?',
+  promptDescription: 'The system prompt the agent starts every run with.',
   toolsStep: 'Tools',
-  toolsDescription: 'What the agent can call',
+  toolsHeading: 'What can it call?',
+  toolsDescription: 'Tools the agent may use and tools it must never call.',
   disallowedTools: 'Disallowed tools',
   appearanceStep: 'Model',
-  appearanceDescription: 'Model and appearance',
+  appearanceHeading: 'Which model runs it?',
+  appearanceDescription: 'Model, turn limit, skills and color.',
+  reviewHeading: 'Check the agent',
+  reviewDescription: 'This is the agent that will be created.',
   summaryName: 'Name',
   summaryDescription: 'When to use',
   summaryModel: 'Model',
@@ -231,7 +245,7 @@ function MethodStep({
     title: string,
     description: string
   ) => (
-    <Radio.Card value={value} radius="md" p="md">
+    <Radio.Card value={value} p="sm">
       <Group wrap="nowrap" align="flex-start" gap="sm">
         <Radio.Indicator />
         <Stack gap={2} miw={0}>
@@ -250,7 +264,7 @@ function MethodStep({
   );
 
   return (
-    <Stack gap="md">
+    <>
       <Radio.Group
         value={values.method}
         onChange={(method) => setValues({ method: method as AgentCreateMethod })}
@@ -307,7 +321,7 @@ function MethodStep({
           )}
         </Stack>
       )}
-    </Stack>
+    </>
   );
 }
 
@@ -351,6 +365,7 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
     {
       id: 'method',
       label: labels.methodStep,
+      heading: labels.methodHeading,
       description: labels.methodDescription,
       icon: <IconSparkles size={16} />,
       when: () => !!onGenerate,
@@ -371,6 +386,7 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
     {
       id: 'identity',
       label: labels.identityStep,
+      heading: labels.identityHeading,
       description: labels.identityDescription,
       validate: (values) => pickErrors(validate(values), ['name', 'description']),
       render: ({ values, setValues, errors }) => (
@@ -387,6 +403,7 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
     {
       id: 'prompt',
       label: labels.promptStep,
+      heading: labels.promptHeading,
       description: labels.promptDescription,
       validate: (values) => pickErrors(validate(values), ['systemPrompt']),
       render: ({ values, setValues, errors }) => (
@@ -396,10 +413,11 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
     {
       id: 'tools',
       label: labels.toolsStep,
+      heading: labels.toolsHeading,
       description: labels.toolsDescription,
       validate: (values) => pickErrors(validate(values), ['tools', 'disallowedTools']),
       render: ({ values, setValues, errors }) => (
-        <Stack gap="md">
+        <>
           <ToolSelector
             catalog={catalog}
             value={values.tools}
@@ -416,12 +434,13 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
             error={errors.disallowedTools}
             onChange={(disallowedTools) => setValues({ disallowedTools })}
           />
-        </Stack>
+        </>
       ),
     },
     {
       id: 'appearance',
       label: labels.appearanceStep,
+      heading: labels.appearanceHeading,
       description: labels.appearanceDescription,
       optional: true,
       validate: (values) => pickErrors(validate(values), ['maxTurns']),
@@ -446,34 +465,44 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
     if (destructive.length > 0) {
       warnings.push(fillTemplate(labels.destructiveWarning, { tools: destructive.join(', ') }));
     }
-    const rows: [string, React.ReactNode][] = [
-      [
-        labels.summaryName,
-        <Group key="name" gap="xs" wrap="nowrap">
-          <AgentAvatar agent={draft} size="sm" />
-          <Text size="sm" truncate>
-            {draft.displayName ? `${draft.displayName} (${draft.name})` : draft.name}
-          </Text>
-        </Group>,
-      ],
-      [labels.summaryDescription, draft.description],
-      [labels.summaryModel, getAgentModelLabel(draft.model, models, labels.inheritModel)],
-      [labels.summaryTools, summarizeTools(draft.tools, catalog, labels.toolSummary)],
-      [labels.summaryMaxTurns, draft.maxTurns ?? labels.noLimit],
-      [labels.summarySkills, draft.skills.length > 0 ? draft.skills.join(', ') : labels.none],
+    const rows: WizardReviewRow[] = [
+      {
+        label: labels.summaryName,
+        value: (
+          <Group gap="xs" wrap="nowrap">
+            <AgentAvatar agent={draft} size="sm" />
+            <Text size="sm" truncate>
+              {draft.displayName ? `${draft.displayName} (${draft.name})` : draft.name}
+            </Text>
+          </Group>
+        ),
+        step: 'identity',
+      },
+      { label: labels.summaryDescription, value: draft.description || '—', step: 'identity' },
+      {
+        label: labels.summaryModel,
+        value: getAgentModelLabel(draft.model, models, labels.inheritModel),
+        step: 'appearance',
+      },
+      {
+        label: labels.summaryTools,
+        value: summarizeTools(draft.tools, catalog, labels.toolSummary) || '—',
+        step: 'tools',
+      },
+      {
+        label: labels.summaryMaxTurns,
+        value: draft.maxTurns ?? labels.noLimit,
+        step: 'appearance',
+      },
+      {
+        label: labels.summarySkills,
+        value: draft.skills.length > 0 ? draft.skills.join(', ') : labels.none,
+        step: 'appearance',
+      },
     ];
     return (
-      <Stack gap="md">
-        <Table variant="vertical" layout="fixed">
-          <Table.Tbody>
-            {rows.map(([label, value]) => (
-              <Table.Tr key={label}>
-                <Table.Th w="35%">{label}</Table.Th>
-                <Table.Td>{value || '—'}</Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+      <>
+        <WizardReview rows={rows} />
         {warnings.length > 0 && (
           <Alert
             color="yellow"
@@ -488,7 +517,7 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
             </List>
           </Alert>
         )}
-      </Stack>
+      </>
     );
   };
 
@@ -501,6 +530,8 @@ export const AgentCreateWizard = memo(function AgentCreateWizard({
       steps={steps}
       initialValues={initialValues}
       review={review}
+      reviewHeading={labels.reviewHeading}
+      reviewDescription={labels.reviewDescription}
       labels={{ finish: labels.create }}
       onComplete={async (values) => {
         const errors = validate(values);

@@ -888,6 +888,12 @@ export const AE_TOKEN_META: Record<AeToken, AeTokenMeta> = {
     false,
     'Space between the label of a field and the field; none by default',
   ),
+  'form-gap': token(
+    'spacing',
+    'length',
+    false,
+    'Space between the fields of a form – Wizard steps, agent fields, skill editor; unset by default, where it is the medium spacing',
+  ),
   'dialog-radius': token(
     'radius',
     'length',

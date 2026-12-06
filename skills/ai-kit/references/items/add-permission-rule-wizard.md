@@ -84,8 +84,9 @@ Create or edit one permission rule in a modal: behavior, the rule itself with to
 ### Accessibility
 
 - Behavior and scope are `radiogroup`s of radio cards with `aria-checked`, labelled by the step name
-- Each step's content is a `role="group"` labelled by the step title, and focus moves into it when the step changes
-- The review step lists the rule, behavior, scope and effect as a table, and a broad rule gets a warning `Alert` in words
+- Each step's content is a `role="group"` labelled by the step title, and every step opens with a heading
+- When the rule step opens, its heading takes the focus, so the tool suggestions do not open over Back and Next; Tab reaches the rule field and opens them
+- The review step lists the effect, rule, behavior and scope in rows, each with an Edit button named with the row ("Edit: Scope"); a broad rule gets a warning `Alert` in words
 
 ### Motion
 
@@ -101,5 +102,6 @@ Create or edit one permission rule in a modal: behavior, the rule itself with to
 - Control it with `opened` and `onClose`; `onSubmit` receives a complete `PermissionRule` with an id from `createId` or the edited rule's id
 - An `initialRule` with `id` puts the wizard in edit mode – title and finish button change to the edit labels
 - Pass the tools your agent really has as `knownTools`; unknown tool names get a warning under the field
-- Step headings and their lines come from `labels.*Heading` and `labels.*Description`; they are shown in the Modern look only, so translate them together with the other labels
+- Step headings and their lines come from `labels.*Heading` and `labels.*Description` and become the step header of `Wizard`; they are shown in the Modern look only (`--ae-permission-rule-wizard-intro-display`), so translate them together with the other labels
+- The review table lists the effect, rule, behavior and scope; in Modern each row has an Edit button back to its step (`--ae-permission-rule-wizard-review-edit-display`)
 - The `policy` scope is never offered by default; change the list with `scopes` and the preselected one with `defaultScope`. When `defaultScope` is not in `scopes`, the first offered scope is preselected

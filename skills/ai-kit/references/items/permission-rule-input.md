@@ -59,6 +59,7 @@ Type a permission rule in the `Tool(specifier)` syntax. The field suggests known
 | error | `React.ReactNode` |  | Error from the host, shown instead of the validation error |
 | forceValidation | `boolean` | `false` | Shows the validation error before the field is blurred |
 | disabled | `boolean` | `false` | Disables the field |
+| openOnFocus | `boolean` | `true` | Opens the tool name suggestions when the field receives focus, `true` by default |
 | onBlur | `() => void` |  | Called when the field loses focus |
 | className | `string` |  | Class name added to the root element |
 | style | `React.CSSProperties` |  | Inline styles added to the root element |
@@ -89,4 +90,5 @@ Type a permission rule in the `Tool(specifier)` syntax. The field suggests known
 - Controlled only: pass `value` and `onChange`; the value is the rule text, not a parsed object
 - Validation errors show after the first blur; set `forceValidation` when a submit button should reveal them earlier
 - An `error` from the host replaces the built-in validation error
+- Set `openOnFocus={false}` when the host focuses the field itself, for example on opening a dialog, so the suggestions open only on click or typing
 - `behavior` only changes the description wording – pass the behavior the rule will be saved with

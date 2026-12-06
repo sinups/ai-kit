@@ -217,7 +217,7 @@ export const guides: UnitGuides = {
       "The split layout is offered only from `splitMinWidth` (720 px) of its own width; narrower it falls back to unified",
       "The header wraps: the counts and actions move under the path; a long path is cut from the start and its full text is in `title`. Modern lets the path give way to 12rem before wrapping, so the header of a file in a 500px review pane stays one 36px row",
       "Long lines wrap instead of scrolling sideways",
-      "Default: a bordered panel with 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well",
+      "Default: a bordered panel with the tool radius and 16px code rows. Modern: a card with a soft ring, a 36px header, 20px code rows, line numbers in the secondary text color and collapsed lines on a soft well",
       "Colors follow the `--ae-diff-*` tokens of the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [
@@ -235,7 +235,7 @@ export const changelog: UnitChangelog = {
     {
       name: "DiffFileView",
       description:
-        "Modern look: the file is a card on the tool surface with the soft card ring instead of a border and the tool radius, a 36px header, 20px code rows with 8px above the first row, line numbers in the secondary text color, collapsed unchanged lines and the empty half of a split row on a soft well with the button in the body font, 4px word highlights and a hairline between the split sides. Unchanged runs you expanded now collapse again when the content of the same path changes, instead of keeping stale positions. In forced colors the card keeps a border; the path gives way before the header wraps, so a file in a 500px review pane keeps a one-row header. In both looks: after Show N unchanged lines, Show content or Show anyway focus moves to the first revealed line instead of falling to the page",
+        "Modern look: the file is a card on the tool surface with the soft card ring instead of a border and the tool radius, a 36px header, 20px code rows with 8px above the first row, every line number in the secondary text color (added and removed ones too; the `+`/`−` column keeps the diff color, as in DiffView), collapsed unchanged lines and the empty half of a split row on a soft well with the button in the body font, 4px word highlights and a hairline between the split sides. Unchanged runs you expanded now collapse again when the content of the same path changes, instead of keeping stale positions. In forced colors the card keeps a border; the path gives way before the header wraps, so a file in a 500px review pane keeps a one-row header. Default: the card takes `--ae-tool-radius` (10px) like every diff and tool card, instead of the 8px of a Mantine `md` paper. In both looks: after Show N unchanged lines, Show content or Show anyway focus moves to the first revealed line instead of falling to the page",
     },
     {
       name: "DiffReview",

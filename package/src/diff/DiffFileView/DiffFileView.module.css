@@ -5,7 +5,7 @@
 
 :global(.ae-kit) .root[data-with-border][data-mode] {
   border-color: var(--ae-diff-file-view-border-color, var(--ae-border));
-  border-radius: var(--ae-diff-file-view-radius, var(--paper-radius));
+  border-radius: var(--ae-diff-file-view-radius, var(--ae-tool-radius));
   background-color: var(--ae-diff-file-view-bg, var(--ae-bg));
   box-shadow: var(--ae-diff-file-view-shadow, none);
 }
@@ -100,16 +100,22 @@
   background-color: var(--ae-diff-file-view-empty-bg, var(--mantine-color-default-hover));
 }
 
-.table tr[data-type='add'] .number,
-.table tr[data-type='add'] .marker,
-.table td.number[data-type='add'] {
+.table tr[data-type='add'] .marker {
   color: var(--ae-diff-added-text);
 }
 
-.table tr[data-type='remove'] .number,
-.table tr[data-type='remove'] .marker,
-.table td.number[data-type='remove'] {
+.table tr[data-type='remove'] .marker {
   color: var(--ae-diff-removed-text);
+}
+
+.table tr[data-type='add'] .number,
+.table td.number[data-type='add'] {
+  color: var(--ae-diff-file-view-number-color, var(--ae-diff-added-text));
+}
+
+.table tr[data-type='remove'] .number,
+.table td.number[data-type='remove'] {
+  color: var(--ae-diff-file-view-number-color, var(--ae-diff-removed-text));
 }
 
 .word {
@@ -144,7 +150,6 @@
 :global(.ae-look-modern) {
   --ae-diff-file-view-path-font-size: var(--ae-font-size-sm);
   --ae-diff-file-view-border-color: var(--ae-card-border);
-  --ae-diff-file-view-radius: var(--ae-tool-radius);
   --ae-diff-file-view-bg: var(--ae-tool-bg);
   --ae-diff-file-view-shadow: var(--ae-card-shadow);
   --ae-diff-file-view-header-min-height: rem(36px);

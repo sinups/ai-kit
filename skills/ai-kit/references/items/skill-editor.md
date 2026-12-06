@@ -75,7 +75,8 @@ Create or edit a skill: a slug name checked against `existingNames`, description
 ### Accessibility
 
 - A real `form` with a submit button; Name and Description carry the required asterisk
-- The name is checked on blur, every field after the first submit, with messages under the fields
+- The name is checked on blur, every field after the first submit, with each message in place of the hint under its field
+- Instructions is a labelled field like the others; its Write and Preview tabs sit under the label
 - A rejected `onSave` shows its message in an alert and keeps the form open
 
 ### Motion
