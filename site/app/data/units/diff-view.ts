@@ -129,6 +129,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "EditTool",
+      description:
+        "Modern look: the diff sits in an inset well with a hairline edge and 8px corners, 14px in from the card, like the output of BashTool and the bodies of the affectUI tool card; the line under the header is gone. Inside one answer, Edit and Bash cards now read the same. New tokens `--ae-edit-tool-diff-margin`, `--ae-edit-tool-diff-radius`, `--ae-edit-tool-diff-border` and `--ae-edit-tool-header-border`. Default is unchanged",
+    },
+    {
       name: "DiffView",
       description:
         "Modern look: diff lines are 20px tall like CodeBlock, DiffFileView and command output in the same answer, instead of 18px; new token `--ae-diff-view-line-height`",

@@ -118,7 +118,10 @@
   min-width: var(--ae-entity-list-icon-tile-size, rem(26px));
   min-height: var(--ae-entity-list-icon-tile-size, rem(26px));
   border-radius: var(--ae-entity-list-icon-tile-radius, var(--mantine-radius-sm));
-  background-color: var(--ae-entity-list-icon-tile-bg, var(--mantine-color-gray-light));
+  background-color: var(
+    --ae-entity-list-icon-tile-bg,
+    light-dark(var(--mantine-color-gray-light), var(--ae-bg-secondary))
+  );
 }
 
 .item .iconTile[data-tile='look'] {

@@ -17,7 +17,7 @@
   box-shadow: var(--ae-edit-tool-header-shadow, none);
 
   &[data-bordered] {
-    border-bottom: rem(1px) solid var(--ae-tool-border);
+    border-bottom: var(--ae-edit-tool-header-border, rem(1px) solid var(--ae-tool-border));
   }
 }
 
@@ -90,7 +90,11 @@
 
 .diffWrap {
   position: relative;
+  margin: var(--ae-edit-tool-diff-margin, 0);
+  overflow: hidden;
+  border-radius: var(--ae-edit-tool-diff-radius, 0);
   background-color: var(--ae-edit-tool-diff-bg, light-dark(var(--ae-bg), var(--ae-code-bg)));
+  border: var(--ae-edit-tool-diff-border, 0);
   --ae-diff-view-bg: transparent;
   --ae-diff-view-radius: 0;
   --ae-diff-view-shadow: none;
@@ -151,13 +155,17 @@
 :global(.ae-look-modern) {
   --ae-edit-tool-card-bg: var(--ae-tool-bg);
   --ae-edit-tool-header-height: auto;
-  --ae-edit-tool-header-shadow: inset 0 -0.5px 0 var(--ae-border);
+  --ae-edit-tool-header-shadow: none;
+  --ae-edit-tool-header-border: 0;
   --ae-edit-tool-title-color: var(--ae-fg);
   --ae-edit-tool-title-weight: 500;
   --ae-edit-tool-header-gap: rem(10px);
   --ae-edit-tool-icon-size: rem(16px);
   --ae-edit-tool-stats-font-size: var(--ae-font-size-xs);
-  --ae-edit-tool-diff-bg: var(--ae-tool-bg);
+  --ae-edit-tool-diff-bg: var(--ae-bg-tertiary);
+  --ae-edit-tool-diff-margin: 0 rem(14px) rem(14px);
+  --ae-edit-tool-diff-radius: rem(8px);
+  --ae-edit-tool-diff-border: 0.5px solid var(--ae-border);
   --ae-edit-tool-trail-display: inline-flex;
   --ae-edit-tool-status-mark-display: inline-flex;
   --ae-edit-tool-duration-display: inline;

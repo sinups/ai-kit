@@ -321,6 +321,11 @@ export const changelog: UnitChangelog = {
     {
       name: "EntityList",
       description:
+        "Fix: in the Default look on a dark surface, the `iconTile` square behind an item icon was near-black and read as a hole; it now takes `--ae-bg-secondary`, a step lighter than the surface. Light is unchanged, and so are the `iconTile=\"look\"` tiles of the MCP, Skills and Hooks lists",
+    },
+    {
+      name: "EntityList",
+      description:
         "New props: `scrollable` makes the list fill its flex parent and scroll its body under a fixed toolbar, and `classNames` (`toolbar`, `body`) styles those two parts; off by default, existing lists are unchanged",
     },
     {

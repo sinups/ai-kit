@@ -106,6 +106,28 @@ export const DIFF_VIEW_COMPONENT_TOKENS = {
     kind: 'color',
     description: 'Background under the diff',
   },
+  'edit-tool-header-border': {
+    component: 'EditTool',
+    kind: 'other',
+    description:
+      'Line under the header of a file edit card when the diff is open; none in Modern, where the diff is an inset well',
+  },
+  'edit-tool-diff-margin': {
+    component: 'EditTool',
+    kind: 'other',
+    description:
+      'Space around the diff inside the card; with a radius and an edge the diff becomes an inset well',
+  },
+  'edit-tool-diff-radius': {
+    component: 'EditTool',
+    kind: 'length',
+    description: 'Corner radius of the diff inside the card',
+  },
+  'edit-tool-diff-border': {
+    component: 'EditTool',
+    kind: 'other',
+    description: 'Edge of the diff inside the card; a border, not a shadow, so tinted diff rows do not cover it',
+  },
   'edit-tool-header-height': {
     component: 'EditTool',
     kind: 'length',
