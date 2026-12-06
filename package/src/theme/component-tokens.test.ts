@@ -26,6 +26,7 @@ import { THINKING_TOKEN_FILES } from './component-tokens.thinking';
 import { MODEL_PICKER_TOKEN_FILES } from './component-tokens.model-picker';
 import { MARKDOWN_TOKEN_FILES } from './component-tokens.markdown';
 import { WIZARD_TOKEN_FILES } from './component-tokens.wizard';
+import { NEW_SUGGESTION_DIFF_TOKEN_FILES } from './component-tokens.new-suggestion-diff';
 import { NEW_DELEGATE_TOKEN_FILES } from './component-tokens.new-delegate';
 import { NEW_COMMENTS_TOKEN_FILES } from './component-tokens.new-comments';
 import { NEW_SCHEDULE_TOKEN_FILES } from './component-tokens.new-schedule';
@@ -166,6 +167,7 @@ const FILES: AeComponentTokenFiles = {
   ...MODEL_PICKER_TOKEN_FILES,
   ...MARKDOWN_TOKEN_FILES,
   ...WIZARD_TOKEN_FILES,
+  ...NEW_SUGGESTION_DIFF_TOKEN_FILES,
   ...NEW_DELEGATE_TOKEN_FILES,
   ...NEW_COMMENTS_TOKEN_FILES,
   ...NEW_SCHEDULE_TOKEN_FILES,

@@ -34,6 +34,7 @@ import * as confirmDialog from "@/app/data/units/confirm-dialog";
 import * as diffFileList from "@/app/data/units/diff-file-list";
 import * as compactBoundary from "@/app/data/units/compact-boundary";
 import * as idleReturn from "@/app/data/units/idle-return";
+import * as newSuggestionDiff from "@/app/data/units/new-suggestion-diff";
 import * as newDelegate from "@/app/data/units/new-delegate";
 import * as newComments from "@/app/data/units/new-comments";
 import * as newSchedule from "@/app/data/units/new-schedule";
@@ -171,6 +172,7 @@ export const UNITS: UnitData[] = [
   newSchedule,
   newComments,
   newDelegate,
+  newSuggestionDiff,
 ];
 
 export const UNIT_DOCS = UNITS.flatMap((unit) => unit.docs);
