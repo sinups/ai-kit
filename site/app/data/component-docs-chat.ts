@@ -1120,7 +1120,7 @@ export function Example({ part, chatStatus }: { part: ToolPart; chatStatus: stri
         type: 'usage',
         title: 'Usage',
         content:
-          'Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. Types listed in `toolRegistry` render as GenericTool with a title, and anything else as a generic row with the tool name. `dynamic-tool` parts are routed by their `toolName`. Entries in `toolRenderers` are keyed by the full part type (`tool-Bash`, `tool-mcp__git__search`) and take precedence over built-in cards; a bare name only matches `mcp__user-tools__<name>`. They receive `name`, `input`, `output` (unwrapped for MCP), `status` (`streaming`, `pending`, `success`, `error`), `part` and `onAction`, which reports to `onToolAction`. Pass `chatStatus` so a tool without output is shown as pending while the chat streams and as finished after it stops. MessageList uses ToolRenderer for every tool part, so in a chat you usually pass `toolRenderers` to AgentChat instead. The card parts are also exported for custom layouts: `BashToolTerminalCard`, `EditToolDiffCard`, `SearchGroupRich`, `ThinkingCollapsed` and `GenericToolRow`.',
+          'Render one tool part (AI SDK v5 shape: `{ type, toolCallId, state, input, output }`, plus optional timing: `startedAt` and `finishedAt` as ms since epoch or a `Date`, or `durationMs`) with the matching card: `tool-Bash` → BashTool, `tool-Edit` and `tool-Write` → EditTool, `tool-Grep`, `tool-Glob` and `tool-WebSearch` → SearchTool, `tool-TodoWrite` → TodoTool, `tool-PlanWrite` → PlanTool, `tool-Question` → QuestionTool, `tool-Task` and `tool-Agent` → ToolGroup with `nestedTools`, `tool-Thinking` → ThinkingTool, `tool-mcp__<server>__<tool>` → McpTool. Types listed in `toolRegistry` render as GenericTool with a title, and anything else as a generic row with the tool name. `dynamic-tool` parts are routed by their `toolName`. Entries in `toolRenderers` are keyed by the full part type (`tool-Bash`, `tool-mcp__git__search`) and take precedence over built-in cards; a bare name only matches `mcp__user-tools__<name>`. They receive `name`, `input`, `output` (unwrapped for MCP), `status` (`streaming`, `pending`, `success`, `error`), `part` and `onAction`, which reports to `onToolAction`. Pass `chatStatus` so a tool without output is shown as pending while the chat streams and as finished after it stops. MessageList uses ToolRenderer for every tool part, so in a chat you usually pass `toolRenderers` to AgentChat instead. The card parts are also exported for custom layouts: `BashToolTerminalCard`, `EditToolDiffCard`, `SearchGroupRich`, `ThinkingCollapsed` and `GenericToolRow`.',
       },
       {
         type: 'example',
@@ -1129,6 +1129,31 @@ export function Example({ part, chatStatus }: { part: ToolPart; chatStatus: stri
         code: `{parts.map((part) => (
   <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
 ))}`,
+      },
+      {
+        type: 'example',
+        title: 'Finished calls with timing',
+        previewId: 'ToolRenderer/timing',
+        code: `<ToolRenderer
+  part={{
+    type: "tool-mcp__crm__search_deals",
+    toolCallId: "deals-1",
+    state: "output-available",
+    input: { stage: "open" },
+    output: { content: [{ type: "text", text: "12 open deals" }] },
+    startedAt: call.startedAt,
+    finishedAt: call.finishedAt,
+  }}
+/>
+<ToolRenderer
+  part={{
+    type: "tool-fetch_page",
+    toolCallId: "fetch-1",
+    state: "output-available",
+    input: { url: "https://example.com/pricing" },
+    durationMs: 2_300,
+  }}
+/>`,
       },
       {
         type: 'example',

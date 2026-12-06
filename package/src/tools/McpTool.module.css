@@ -67,6 +67,20 @@ span:has(> .icon) {
   margin-inline-start: auto;
 }
 
+.settledTrail {
+  display: var(--ae-mcp-tool-row-settled-trail-display, contents);
+}
+
+.card .duration {
+  display: var(--ae-mcp-tool-row-duration-display, none);
+  margin-inline-start: var(--ae-mcp-tool-row-duration-offset, 0);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .output {
   font-size: var(--ae-font-size-xs);
 }
@@ -115,4 +129,7 @@ span:has(> .icon) {
   --ae-mcp-tool-row-open-padding-bottom: rem(12px);
   --ae-mcp-tool-row-bg: var(--ae-tool-bg);
   --ae-mcp-tool-row-shadow: var(--ae-card-shadow);
+  --ae-mcp-tool-row-duration-display: inline;
+  --ae-mcp-tool-row-duration-offset: rem(-4px);
+  --ae-mcp-tool-row-settled-trail-display: none;
 }

@@ -304,6 +304,7 @@ export const TOOLS_GUIDES: Record<string, ComponentGuide> = {
       "`part.output` should be an MCP `CallToolResult` – `content` blocks, optional `structuredContent` and `isError`; `isError: true` renders as a failed call",
       "Pass `mcpInfo` from `parseMcpToolType(part.type)`; `ToolRenderer` does this for you",
       "Add verbs your tools use to `labels.activeVerbs` / `labels.completedVerbs` – they are merged with the defaults, not replaced",
+      "Set `startedAt` and `finishedAt` (ms since epoch or a `Date`) or `durationMs` on the part; Modern shows the time of a finished call after the check, Default does not",
     ],
   },
 

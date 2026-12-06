@@ -99,6 +99,16 @@ const RELEASES: ChangelogRelease[] = [
     components: ["SetupGuide", "ProgressTracker", "ToolCallCard"],
     updates: [
       {
+        name: "RewindDialog",
+        description:
+          "Modern look: the dialog shows its close cross again, as affectUI does – a 28px button with a 15px icon in subtle ink, 6px corners and a 3% fill under the pointer, centred on the title line 13px from the top and 12px from the right edge. New tokens --ae-rewind-dialog-close-radius, --ae-rewind-dialog-close-hover-bg, --ae-rewind-dialog-close-hover-color and --ae-rewind-dialog-close-transition; the Default look is unchanged",
+      },
+      {
+        name: "ToolRenderer",
+        description:
+          "Tool parts take optional timing: startedAt and finishedAt (ms since epoch or a Date) and durationMs. In the Modern look a finished generic or MCP call shows how long it took after the check (\"1s\", \"700ms\"), also inside ToolGroup and SubagentTool; the Default look shows nothing new. New prop duration on GenericTool, new helper getToolPartDuration, and a Date in startedAt now starts the running timer. New tokens --ae-generic-tool-duration-display, --ae-generic-tool-duration-offset, --ae-generic-tool-settled-trail-display and the same three for --ae-mcp-tool-row-*",
+      },
+      {
         name: "MessageActions",
         description:
           "What went wrong? unfolds inside the message under the bar instead of a popover: one reason as a quiet outlined button, Other opens a text field, Send sits on the same line and turns into a green Thanks! before the row folds away; closing it or Escape keeps the plain vote. Retry turns its arrow once per press and keeps turning while the new answer is written; a vote pops the thumb; icons are drawn thinner, buttons shrink a little when pressed and grow to 38px on touch. New versions, version and onVersionChange unfold a ‹ 2 / 3 › switcher next to Retry, also through messageActions in MessageList",

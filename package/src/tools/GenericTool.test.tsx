@@ -6,6 +6,63 @@ import { McpTool } from './McpTool';
 import { ToolRenderer } from './ToolRenderer';
 
 describe('tools/GenericTool', () => {
+  it('puts the time of a finished call after the status mark', () => {
+    const { container } = render(
+      <GenericTool
+        title="Searched"
+        isPending={false}
+        lookStatusMark
+        duration={1_500}
+        trailingContent={<span data-testid="activity">2s</span>}
+      />
+    );
+    const duration = container.querySelector('.duration');
+    expect(duration).toHaveTextContent('1s');
+    expect(duration?.previousElementSibling).toHaveClass('statusMark');
+    expect(screen.getByTestId('activity').parentElement).toHaveClass('settledTrail');
+  });
+
+  it('shows no time while running, after a failure or without the status mark', () => {
+    const { container, rerender } = render(
+      <GenericTool title="Searching" isPending lookStatusMark duration={1_500} />
+    );
+    expect(container.querySelector('.duration')).toBeNull();
+    rerender(
+      <GenericTool title="Failed" isPending={false} isError lookStatusMark duration={1_500} />
+    );
+    expect(container.querySelector('.duration')).toBeNull();
+    rerender(<GenericTool title="Searched" isPending={false} duration={1_500} />);
+    expect(container.querySelector('.duration')).toBeNull();
+  });
+
+  it('reads the time of a finished part in ToolRenderer and McpTool', () => {
+    const { container } = render(
+      <>
+        <ToolRenderer
+          part={{
+            type: 'tool-search_web',
+            toolCallId: 's1',
+            state: 'output-available',
+            startedAt: new Date(1_000),
+            finishedAt: new Date(3_500),
+          }}
+        />
+        <ToolRenderer
+          part={{
+            type: 'tool-mcp__crm__list_deals',
+            toolCallId: 'm1',
+            state: 'output-available',
+            output: { content: [{ type: 'text', text: 'ok' }] },
+            durationMs: 700,
+          }}
+        />
+      </>
+    );
+    expect(
+      Array.from(container.querySelectorAll('.duration')).map((node) => node.textContent)
+    ).toEqual(['2s', '700ms']);
+  });
+
   it('renders the icon it is given in the leading column', () => {
     const { container } = render(
       <GenericTool icon={IconSearch} title="Searched" isPending={false} />

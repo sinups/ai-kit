@@ -51,6 +51,12 @@ export type ToolPart = {
   errorText?: string;
   /** Latest progress notification of the call, see `getToolProgress` */
   progress?: ToolCallProgress;
+  /** When the call started, ms since epoch or a `Date`; the running timer counts from here */
+  startedAt?: number | Date;
+  /** When the call finished, ms since epoch or a `Date`; with `startedAt` it gives the duration of a finished call */
+  finishedAt?: number | Date;
+  /** How long the finished call took in ms; wins over `finishedAt` minus `startedAt`, see `getToolPartDuration` */
+  durationMs?: number;
   [key: string]: unknown;
 };
 

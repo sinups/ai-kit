@@ -220,6 +220,24 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     description:
       'Display of the cluster of trailing content and status mark, contents by default and inline-flex in Modern',
   },
+  'generic-tool-duration-display': {
+    component: 'GenericTool',
+    kind: 'other',
+    description:
+      'Display of the time a finished call of a generic tool row took, after the status mark; none by default, inline in Modern',
+  },
+  'generic-tool-duration-offset': {
+    component: 'GenericTool',
+    kind: 'length',
+    description:
+      'Start margin of the finished time of a generic tool row that brings it closer to the status mark than the row gap, 0 by default',
+  },
+  'generic-tool-settled-trail-display': {
+    component: 'GenericTool',
+    kind: 'other',
+    description:
+      'Display of the trailing content of a finished call of a generic tool row whose time is known; contents by default, none in Modern, where the time after the mark replaces it',
+  },
   'action-row-icon-color': {
     component: 'ActionRow',
     kind: 'color',
@@ -351,6 +369,24 @@ export const FAM_TOOLS_COMPONENT_TOKENS = {
     kind: 'other',
     description:
       'Display of the cluster of elapsed time and status mark, contents by default and inline-flex in Modern',
+  },
+  'mcp-tool-row-duration-display': {
+    component: 'McpTool',
+    kind: 'other',
+    description:
+      'Display of the time a finished call of an MCP tool row took, after the status mark; none by default, inline in Modern',
+  },
+  'mcp-tool-row-duration-offset': {
+    component: 'McpTool',
+    kind: 'length',
+    description:
+      'Start margin of the finished time of an MCP tool row that brings it closer to the status mark than the row gap, 0 by default',
+  },
+  'mcp-tool-row-settled-trail-display': {
+    component: 'McpTool',
+    kind: 'other',
+    description:
+      'Display of the trailing content of a finished call of an MCP tool row whose time is known; contents by default, none in Modern, where the time after the mark replaces it',
   },
   'mcp-tool-row-open-padding-bottom': {
     component: 'McpTool',

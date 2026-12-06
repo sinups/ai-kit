@@ -25,6 +25,7 @@ import { ToolActivity } from './ToolActivity';
 import { ToolCardBoundary } from './ToolCardBoundary';
 import { getToolProgress } from './tool-progress';
 import { useElapsed } from './use-elapsed';
+import { getToolPartDuration } from './tool-timing';
 import { DEFAULT_TOOL_CARD_LABELS, type ToolCardLabels } from './tool-card-labels';
 import { parseMcpToolType, resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { ToolGroup } from './ToolGroup';
@@ -292,6 +293,7 @@ function renderToolCard({
   }
 
   const { isPending, isError } = getToolStatus(part, chatStatus);
+  const duration = isPending || isError ? undefined : getToolPartDuration(part);
   if (meta) {
     return (
       <GenericTool
@@ -301,6 +303,7 @@ function renderToolCard({
         subtitle={registrySubtitle}
         isPending={isPending}
         isError={isError}
+        duration={duration}
         trailingContent={activity}
       />
     );
@@ -312,6 +315,7 @@ function renderToolCard({
       lookStatusMark
       isPending={isPending}
       isError={isError}
+      duration={duration}
       trailingContent={activity}
     />
   );

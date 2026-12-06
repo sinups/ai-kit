@@ -8,6 +8,7 @@ import { ToolRowBase } from '../ToolRowBase/ToolRowBase';
 import type { ToolPart } from '../types';
 import { cx } from '../utils/cx';
 import { fillTemplate } from '../utils/fill-template';
+import { formatDuration } from '../utils/format-elapsed';
 import { useChatLabels } from '../labels/chat-labels';
 import { areToolPropsEqual, getPartInput, getToolStatus } from '../utils/format-tool';
 import type { JsonSchema } from '../primitives/SchemaView/schema';
@@ -34,6 +35,7 @@ import {
   type ToolOutputLabels,
 } from '../rows/tool-output';
 import { ToolResultContent } from './ToolResultContent';
+import { getToolPartDuration } from './tool-timing';
 import classes from './McpTool.module.css';
 
 export interface McpToolProps {
@@ -238,6 +240,7 @@ export const McpTool = memo(function McpTool({
     deriveToolCallState(part, { chatStatus }) === 'rejected';
   const { isInterrupted } = status;
   const contextLabels = useChatLabels('mcpTool');
+  const units = useChatLabels('durationUnits');
   const labels = useMemo(
     () => ({
       ...DEFAULT_MCP_TOOL_LABELS,
@@ -397,6 +400,8 @@ export const McpTool = memo(function McpTool({
         : isPending
           ? 'running'
           : 'success';
+  const duration = markStatus === 'success' ? getToolPartDuration(part) : undefined;
+  const finishedTime = duration === undefined ? '' : formatDuration(duration, units);
 
   return (
     <Box className={cx(classes.root, classes.card, className)} style={style}>
@@ -409,8 +414,13 @@ export const McpTool = memo(function McpTool({
         detailLines={isReadable ? 2 : 1}
         trailingContent={
           <span className={classes.trail}>
-            {trailingContent}
+            {finishedTime && trailingContent ? (
+              <span className={classes.settledTrail}>{trailingContent}</span>
+            ) : (
+              trailingContent
+            )}
             <StatusMark status={markStatus} className={classes.statusMark} />
+            {finishedTime && <span className={classes.duration}>{finishedTime}</span>}
           </span>
         }
         expandable={hasExpandableContent}

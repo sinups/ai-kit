@@ -21,9 +21,10 @@ function asDuration(value: unknown): number | undefined {
   return time !== undefined && time > 0 ? time : undefined;
 }
 
-/** Start of a call as the host reports it: `callProviderMetadata.custom.startedAt` or `startedAt` */
+/** Start of a call as the host reports it: `callProviderMetadata.custom.startedAt` or `startedAt`, a number or a `Date` */
 export function getReportedStart(part: ToolPart): number | undefined {
-  return asTime(readCustomTiming(part).startedAt ?? part.startedAt);
+  const start = readCustomTiming(part).startedAt ?? part.startedAt;
+  return asTime(start instanceof Date ? start.getTime() : start);
 }
 
 /**

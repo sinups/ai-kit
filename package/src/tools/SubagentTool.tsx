@@ -10,6 +10,7 @@ import { fallbackToolTitle } from './ToolGroup';
 import { useChatLabels } from '../labels/chat-labels';
 import { resolveToolTitleLabels, toolRegistry } from './tool-registry';
 import { useElapsed } from './use-elapsed';
+import { getToolPartDuration } from './tool-timing';
 import classes from './SubagentTool.module.css';
 
 export interface SubagentToolLabels {
@@ -161,6 +162,7 @@ export const SubagentTool = memo(function SubagentTool({
                   isPending={nestedIsPending}
                   isError={nestedIsError}
                   lookStatusMark
+                  duration={getToolPartDuration(nestedPart)}
                 />
               );
             })}

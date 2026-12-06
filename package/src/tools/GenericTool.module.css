@@ -40,6 +40,20 @@ span:has(> .lookIcon) {
   margin-inline-start: auto;
 }
 
+.settledTrail {
+  display: var(--ae-generic-tool-settled-trail-display, contents);
+}
+
+.root .duration {
+  display: var(--ae-generic-tool-duration-display, none);
+  margin-inline-start: var(--ae-generic-tool-duration-offset, 0);
+  color: var(--ae-fg-muted);
+  font-size: var(--ae-font-size-xs);
+  line-height: var(--ae-line-height-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .quiet {
   color: var(--ae-fg-subtle);
 
@@ -65,4 +79,7 @@ span:has(> .lookIcon) {
   --ae-generic-tool-padding-inline: rem(14px);
   --ae-generic-tool-bg: var(--ae-tool-bg);
   --ae-generic-tool-shadow: var(--ae-card-shadow);
+  --ae-generic-tool-duration-display: inline;
+  --ae-generic-tool-duration-offset: rem(-4px);
+  --ae-generic-tool-settled-trail-display: none;
 }

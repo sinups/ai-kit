@@ -138,6 +138,25 @@ const rendererParts: ToolPart[] = [
   },
 ];
 
+const timedParts: ToolPart[] = [
+  {
+    type: "tool-mcp__crm__search_deals",
+    toolCallId: "deals-1",
+    state: "output-available",
+    input: { stage: "open" },
+    output: { content: [{ type: "text", text: "12 open deals" }] },
+    startedAt: new Date("2026-12-06T10:00:00.000Z"),
+    finishedAt: new Date("2026-12-06T10:00:01.500Z"),
+  },
+  {
+    type: "tool-fetch_page",
+    toolCallId: "fetch-1",
+    state: "output-available",
+    input: { url: "https://example.com/pricing" },
+    durationMs: 2_300,
+  },
+];
+
 const grepPart: ToolPart = {
   type: "tool-Grep",
   toolCallId: "grep-docs",
@@ -259,6 +278,14 @@ export function renderFamToolsPreview(previewId: string): ReactNode | undefined 
         <Stack gap="var(--ae-tool-group-list-gap, 4px)" className="w-full max-w-2xl">
           {rendererParts.map((part) => (
             <ToolRenderer key={part.toolCallId} part={part} chatStatus="streaming" />
+          ))}
+        </Stack>
+      );
+    case "ToolRenderer/timing":
+      return (
+        <Stack gap="var(--ae-tool-group-list-gap, 4px)" className="w-full max-w-2xl">
+          {timedParts.map((part) => (
+            <ToolRenderer key={part.toolCallId} part={part} />
           ))}
         </Stack>
       );
