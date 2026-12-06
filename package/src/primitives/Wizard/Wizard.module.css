@@ -619,6 +619,8 @@
   --ae-wizard-modal-title-letter-spacing: -0.005em;
   --ae-wizard-modal-body-padding-inline: 0;
   --ae-wizard-modal-body-padding-bottom: 0;
+  --ae-wizard-modal-footer-padding: 0 rem(20px);
+  --ae-wizard-modal-scroll-gutter: rem(14px);
   --ae-wizard-card-padding: rem(20px) rem(20px) 0;
   --ae-wizard-card-gap: rem(20px);
   --ae-wizard-card-border: 0;
@@ -713,6 +715,18 @@
   --ae-wizard-frame-border: var(--ae-wizard-modal-frame-border, none);
   --ae-wizard-frame-shadow: var(--ae-wizard-modal-frame-shadow, none);
   --ae-wizard-frame-bg: var(--ae-wizard-modal-frame-bg, var(--ae-bg-secondary));
+}
+
+.inModal .footer {
+  padding: var(
+    --ae-wizard-modal-footer-padding,
+    var(--ae-wizard-footer-padding, var(--mantine-spacing-xs) 0 0)
+  );
+}
+
+.root.inModal[data-scroll-content] .scrollArea {
+  margin-inline-end: calc(var(--ae-wizard-modal-scroll-gutter, 0px) * -1);
+  padding-inline-end: var(--ae-wizard-modal-scroll-gutter, var(--mantine-spacing-xs));
 }
 
 .modalContent {

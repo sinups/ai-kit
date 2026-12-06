@@ -350,6 +350,11 @@ export const changelog: UnitChangelog = {
     {
       name: "Wizard",
       description:
+        "Modern look: in `WizardModal` the fields, the steps and the last footer button share one right edge, 20px in, and the close cross lines up with it. Before, the button row was 12px in and the step content 26px in, because the scroll area kept its own 6px for the scrollbar. The scrollbar now takes its room from the card padding. Default is unchanged. New tokens: `--ae-wizard-modal-footer-padding`, `--ae-wizard-modal-scroll-gutter`",
+    },
+    {
+      name: "Wizard",
+      description:
         "Modern look: the title of `WizardModal` is 15px on a 22px line like `ConfirmDialog`, and it starts on the left edge of the steps, 20px in. Before, the 13px title sat 12px from the edge while the steps and fields started 32px in, because the modal body added its own 12px around the wizard. The body padding is now 0 and the title row is 44px instead of 60px. Default is unchanged. New tokens: `--ae-wizard-modal-header-min-height`, `--ae-wizard-modal-header-padding`, `--ae-wizard-modal-title-font-size`, `--ae-wizard-modal-title-line-height`, `--ae-wizard-modal-title-letter-spacing`, `--ae-wizard-modal-body-padding-inline`, `--ae-wizard-modal-body-padding-bottom`",
     },
     {

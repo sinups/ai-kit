@@ -282,6 +282,18 @@ export const WIZARD_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Bottom padding of the body of WizardModal under the wizard buttons',
   },
+  'wizard-modal-footer-padding': {
+    component: 'Wizard',
+    kind: 'length',
+    description:
+      'Padding of the button row of a wizard inside WizardModal, so the last button ends on the right edge of the fields',
+  },
+  'wizard-modal-scroll-gutter': {
+    component: 'Wizard',
+    kind: 'length',
+    description:
+      'Room for the scrollbar of the step content inside WizardModal, taken from the card padding so the fields keep the right edge of the steps',
+  },
   'wizard-progress-color': {
     component: 'Wizard',
     kind: 'color',
