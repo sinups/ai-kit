@@ -212,8 +212,7 @@ export const guides: UnitGuides = {
       "Buttons press in to 98% in 120 ms on the kit curve; the press is off under `prefers-reduced-motion`",
     ],
     responsive: [
-      "The reason and matched rule are cut with an ellipsis so the buttons always stay on the row",
-      "The requester badge takes at most 45% of the width",
+      "The requester badge, the reason and the matched rule wrap instead of being cut; when they and the buttons do not fit on one row (below about 240px for the text), the buttons move to a second row at the end",
       "On touch screens the buttons are 40px high",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
@@ -222,6 +221,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: "ToolApprovalFooter",
+      description:
+        "Fix: in a narrow card the requester badge and the reason were cut mid-word (`triage …`, `Creates an is…`); they now wrap, and the buttons move to a second row at the end when they no longer fit beside the text (both looks)",
+    },
     {
       name: "ToolApprovalCard",
       description:

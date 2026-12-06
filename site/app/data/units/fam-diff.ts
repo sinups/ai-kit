@@ -233,6 +233,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "DiffReview",
+      description:
+        "Fix: in the compact layout without a `header` no divider splits the review toolbar from the file list toolbar, so the two rows read as one toolbar above the list; the wide layout keeps its divider (both looks)",
+    },
+    {
       name: "DiffFileView",
       description:
         "Modern look: the file is a card on the tool surface with the soft card ring instead of a border and the tool radius, a 36px header, 20px code rows with 8px above the first row, every line number in the secondary text color (added and removed ones too; the `+`/`−` column keeps the diff color, as in DiffView), collapsed unchanged lines and the empty half of a split row on a soft well with the button in the body font, 4px word highlights and a hairline between the split sides. Unchanged runs you expanded now collapse again when the content of the same path changes, instead of keeping stale positions. In forced colors the card keeps a border; the path gives way before the header wraps, so a file in a 500px review pane keeps a one-row header. Default: the card takes `--ae-tool-radius` (10px) like every diff and tool card, instead of the 8px of a Mantine `md` paper. In both looks: after Show N unchanged lines, Show content or Show anyway focus moves to the first revealed line instead of falling to the page",

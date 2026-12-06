@@ -444,7 +444,7 @@ export const DiffReview = memo(function DiffReview({
           {actions.error}
         </Alert>
       )}
-      {header === undefined && <Divider />}
+      {header === undefined && !compact && <Divider />}
       <Box className={classes.body}>
         <MasterDetail
           listWidth={listWidth}

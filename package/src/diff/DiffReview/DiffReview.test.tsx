@@ -254,6 +254,14 @@ describe('diff/DiffReview', () => {
     );
   });
 
+  it('puts no divider between the review toolbar and the file list toolbar when compact', () => {
+    const { unmount } = render(<DiffReview changes={DIFF_FIXTURES} compact withHotkeys={false} />);
+    expect(screen.queryByRole('separator')).toBeNull();
+    unmount();
+    render(<DiffReview changes={DIFF_FIXTURES} compact={false} withHotkeys={false} />);
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+  });
+
   it('hides the source switcher until the width is measured', () => {
     render(<DiffReview sources={DIFF_SOURCES} withHotkeys={false} />);
     const input = document.querySelector('input[aria-label="Changes"]');

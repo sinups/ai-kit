@@ -451,12 +451,12 @@ export const ToolApprovalFooter = memo(function ToolApprovalFooter({
     statusNode = (
       <Stack gap={0} miw={0}>
         {reason && (
-          <Text span truncate="end" className={classes.status}>
+          <Text span className={classes.status}>
             {reason}
           </Text>
         )}
         {matchedRule && (
-          <Text span truncate="end" className={classes.status}>
+          <Text span className={classes.status}>
             {labels.matchedRule} {matchedRule}
           </Text>
         )}
@@ -480,7 +480,7 @@ export const ToolApprovalFooter = memo(function ToolApprovalFooter({
   return (
     <Box className={cx(classes.root, className)} style={style}>
       <Box className={classes.row}>
-        <Group gap={6} wrap="nowrap" className={classes.lead}>
+        <Group gap={6} wrap="wrap" className={classes.lead}>
           {requestedBy && (
             <Badge
               size="xs"

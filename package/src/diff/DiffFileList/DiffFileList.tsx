@@ -418,7 +418,7 @@ export const DiffFileList = memo(function DiffFileList({
             <Select
               size="xs"
               variant="unstyled"
-              w={120}
+              className={classes.ghostFilter}
               aria-label={labels.statusFilter}
               allowDeselect={false}
               value={status}

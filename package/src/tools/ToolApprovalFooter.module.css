@@ -6,9 +6,10 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: rem(8px);
+  gap: rem(4px) rem(8px);
 }
 
 .status {
@@ -47,6 +48,7 @@
   display: flex;
   flex-shrink: 0;
   gap: rem(4px);
+  margin-inline-start: auto;
 }
 
 .button {
@@ -172,10 +174,10 @@
 
 .requester {
   flex-shrink: 0;
-  max-width: 45%;
+  max-width: 100%;
 }
 
 .lead {
-  flex: 1;
+  flex: 1 1 rem(240px);
   min-width: 0;
 }

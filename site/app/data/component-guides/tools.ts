@@ -456,8 +456,7 @@ export const TOOLS_GUIDES: Record<string, ComponentGuide> = {
       "The explanation and reasoning unfold with Mantine `Collapse`, which the kit theme makes instant under `prefers-reduced-motion`",
     ],
     responsive: [
-      "The reason and matched rule are cut with an ellipsis so the buttons always stay on the row",
-      "The requester badge takes at most 45% of the width",
+      "The requester badge, the reason and the matched rule wrap instead of being cut; when they and the buttons do not fit on one row, the buttons move to a second row at the end",
       "Colors, radius and density follow the nearest `AiKitProvider`, in light and dark",
     ],
     notesForAi: [

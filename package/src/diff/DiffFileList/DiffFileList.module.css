@@ -30,9 +30,14 @@
 
 .root .summary {
   flex-direction: row-reverse;
-  row-gap: 0;
+  row-gap: rem(20px);
   height: rem(20px);
   overflow: hidden;
+
+  &::before {
+    content: '';
+    margin-inline-start: calc(var(--group-gap) * -1);
+  }
 }
 
 .root .toolbarSummary {
@@ -222,9 +227,19 @@
   color: var(--mantine-color-green-filled);
 }
 
+.ghostFilter {
+  flex-shrink: 0;
+  width: rem(120px);
+
+  @supports (field-sizing: content) {
+    width: auto;
+  }
+}
+
 .ghostSelect {
   color: var(--mantine-color-dimmed);
   text-align: right;
+  field-sizing: content;
 }
 
 :global(.ae-look-modern) {

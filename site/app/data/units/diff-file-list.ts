@@ -176,6 +176,11 @@ export const changelog: UnitChangelog = {
       description:
         "Fix: in the regular toolbar the `N files changed` count drops out whole when it does not fit beside the status filter, instead of being cut mid-word, and the filter keeps its full label; the added and removed totals always stay (both looks)",
     },
+    {
+      name: "DiffFileList",
+      description:
+        "Fix: in the `compact` header the added and removed totals are no longer clipped at `−14` in a narrow panel: the status filter is as wide as its label (120px where the browser cannot size a field to its content), which leaves the totals their room; only when there is truly no room do they drop out whole instead of being cut. The hidden file count no longer peeks under the totals (both looks)",
+    },
   ],
   components: [],
 };
