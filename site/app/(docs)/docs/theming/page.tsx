@@ -298,7 +298,8 @@ export default function ThemingPage() {
               <span key="e">
                 <C>modern</C> swaps borders for layered shadows, uses near-black ink for the primary
                 actions, a calmer blue focus ring and a softer, slower appearance of new content.
-                The default look is unchanged.
+                An explicit <C>accent</C> replaces the ink as well as the Modern blue. The default
+                look is unchanged.
               </span>,
             ],
             [

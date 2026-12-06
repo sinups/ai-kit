@@ -216,7 +216,22 @@ export function WritingAssistant({
         type: 'example',
         title: 'Approving an MCP call',
         previewId: 'AgentChat/approvals',
-        code: `const [approvals, setApprovals] = useState<ToolApprovals>({
+        code: `const messages: ChatMessage[] = [
+  {
+    id: "a1",
+    role: "assistant",
+    parts: [
+      {
+        type: "tool-mcp__tracker__create_issue",
+        toolCallId: "call-create-issue",
+        state: "input-available",
+        input: { title: "Double charge on April renewal" },
+      },
+    ],
+  },
+];
+
+const [approvals, setApprovals] = useState<ToolApprovals>({
   "call-create-issue": {
     isPending: true,
     reason: "Creates an issue in the tracker workspace",
@@ -677,6 +692,11 @@ export const guides: UnitGuides = {
 
 export const changelog: UnitChangelog = {
   updates: [
+    {
+      name: 'AgentChat',
+      description:
+        'Docs: the "Approving an MCP call" example shows the tool part whose `toolCallId` the approval is keyed by; `suggestions`, `emptyStatePosition`, `emptySuggestionsPlacement`, `questionTool`, `className` and `style` have prop descriptions (they had none in the props table and the MCP answer)',
+    },
     {
       name: 'AgentChat',
       description:

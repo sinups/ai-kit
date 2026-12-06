@@ -27,7 +27,7 @@ export const LOOK_FIELDS: LookField[] = [
     type: "AiKitAccent",
     required: false,
     description:
-      "The accent used unless the provider gets its own `accent`. Ignored when `theme.primaryColor` is set.",
+      "The accent used unless the provider gets its own `accent`. Ignored when `theme.primaryColor` is set. In a look that extends `modern` an accent recolors the filled primary actions too, not only the checked marks and step bars: Send, filled buttons and Allow take the accent instead of the near-black ink. To keep the ink with another accent, leave `accent` unset and point the `accent` token at the color in `tokens.light` and `tokens.dark`.",
   },
   {
     name: "radius",

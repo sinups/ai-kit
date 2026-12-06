@@ -487,7 +487,7 @@ export function SkillsSettings({ skills }: { skills: Skill[] }) {
         type: "usage",
         title: "Usage",
         content:
-          "Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside `SkillDetail` from 720px of width, one pane with a back button below. New skill, Edit and Duplicate open `SkillEditor`; only user and project skills are editable by default (`isEditable`); removal is confirmed in a dialog. Selection can be controlled with `selectedId`, `getRowProps` reaches the rows of the catalog and `labels.masterDetail` covers the back button and the empty detail. Give the panel a height.",
+          "Manage agent skills in one screen built on `MasterDetail`: `SkillCatalog` beside `SkillDetail` from 720px of width, one pane with a back button below. New skill, Edit and Duplicate open `SkillEditor`; only user and project skills are editable by default (`isEditable`); removal is confirmed in a dialog. Selection can be controlled with `selectedId`, `getRowProps` reaches the rows of the catalog and `labels.masterDetail` covers the back button and the empty detail. Give the panel a height. A skill is a `Skill`: `id`, `name` (a lowercase slug such as `pdf-forms`), `description`, `source` (`builtin`, `user`, `project`, `plugin` or `remote`) and `enabled`, plus optional `version`, `author`, `tags`, `path`, `content` (the Markdown instructions), `allowedTools`, `updatedAt` and `usageCount`.",
       },
       {
         type: "example",

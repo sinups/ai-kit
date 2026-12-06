@@ -473,8 +473,10 @@ export type AgentChatProps = {
   /** Opens an attached image in a fullscreen lightbox on click, `true` by default */
   enableImagePreview?: boolean;
 
+  /** Suggestion pills above the composer; an array of items, or `{ items, className, itemClassName }` */
   suggestions?: InputSuggestions;
 
+  /** `center` puts an empty chat and its composer in the middle of the surface when `emptyState` is omitted, `'default'` by default */
   emptyStatePosition?: 'default' | 'center';
   /** Greeting of an empty chat; `layout` is `welcome` by default, `center` needs `layout: 'center'` or `emptyStatePosition="center"` */
   emptyState?: AgentChatEmptyState;
@@ -546,12 +548,14 @@ export type AgentChatProps = {
   evenSpacing?: boolean;
   /** Locale of numbers and dates in tool arguments and results, the locale of the runtime by default */
   locale?: string;
+  /** Where `suggestions` show while the chat is empty: above the composer (`input`), inside a centered empty state (`empty`) or both, `'input'` by default */
   emptySuggestionsPlacement?: 'input' | 'empty' | 'both';
   /**
    * @deprecated Suggestions are always rendered above the composer; `bottom` is treated as `top`.
    */
   emptySuggestionsPosition?: 'top' | 'bottom';
 
+  /** Question bar above the composer for the last unanswered `tool-Question` part: button labels, `allowSkip`, and `onAnswer` with the call id, the question and the answer (`{ kind: 'skip' }` when skipped) */
   questionTool?: {
     submitLabel?: string;
     skipLabel?: string;
@@ -563,6 +567,8 @@ export type AgentChatProps = {
     }) => void;
   };
 
+  /** Class name of the root element */
   className?: string;
+  /** Inline style of the root element */
   style?: React.CSSProperties;
 };

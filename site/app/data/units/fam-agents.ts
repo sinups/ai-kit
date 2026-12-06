@@ -186,6 +186,11 @@ export const guides: UnitGuides = {
 export const changelog: UnitChangelog = {
   updates: [
     {
+      name: "SkillsSettingsPanel",
+      description:
+        "Docs: the usage lists the fields of a `Skill`, as the MCP panel does for `McpServer`",
+    },
+    {
       name: "AgentAvatar",
       description:
         "Modern look: a white tile with a hairline ring, 500-weight initials of at least 10 px, a smaller scale (`sm` 20, `md` 24, `lg` 40 px) and a radius that grows with the size (6, 8 at `lg`, 10 at `xl`) through `--ae-agent-avatar-*`. Default is unchanged",
