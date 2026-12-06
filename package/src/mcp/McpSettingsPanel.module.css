@@ -11,7 +11,7 @@
 }
 
 :global(.ae-look-modern) {
-  --ae-mcp-settings-list-padding: rem(8px) rem(4px);
+  --ae-mcp-settings-list-padding: var(--mantine-spacing-sm);
   --ae-mcp-settings-summary-display: block;
-  --ae-mcp-settings-detail-padding: rem(12px) rem(16px) rem(16px);
+  --ae-mcp-settings-detail-padding: var(--mantine-spacing-md);
 }

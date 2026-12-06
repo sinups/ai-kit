@@ -145,25 +145,31 @@ import { AgentChat, DiffReview } from "@sinups/ai-kit";
 const SETTINGS = `import { useState } from "react";
 import { Switch } from "@mantine/core";
 import {
+  AgentsSettingsPanel,
   McpSettingsPanel,
   SettingRow,
-  SettingsLayout,
+  SettingsModal,
   SettingsSection,
+  SkillsSettingsPanel,
   UsagePanel,
   type SettingsNavItem,
 } from "@sinups/ai-kit";
 
+const LIST_WIDTH = 320;
+
 const SECTIONS: SettingsNavItem[] = [
   { id: "general", label: "General" },
-  { id: "mcp", label: "MCP servers", fill: true },
-  { id: "usage", label: "Usage" },
+  { id: "agents", label: "Agents", group: "Agent", fill: true },
+  { id: "skills", label: "Skills", group: "Agent", fill: true },
+  { id: "mcp", label: "MCP servers", group: "Integrations", fill: true },
+  { id: "usage", label: "Usage", group: "Account" },
 ];
 
-export function SettingsPage() {
+export function Settings({ opened, onClose }: { opened: boolean; onClose: () => void }) {
   const [activeId, setActiveId] = useState("general");
 
   return (
-    <SettingsLayout title="Settings" sections={SECTIONS} activeId={activeId} onActiveIdChange={setActiveId}>
+    <SettingsModal opened={opened} onClose={onClose} sections={SECTIONS} activeId={activeId} onActiveIdChange={setActiveId}>
       {activeId === "general" && (
         <SettingsSection title="Chat">
           <SettingRow
@@ -173,9 +179,22 @@ export function SettingsPage() {
           />
         </SettingsSection>
       )}
-      {activeId === "mcp" && <McpSettingsPanel servers={servers} />}
+      {activeId === "agents" && (
+        <AgentsSettingsPanel
+          listWidth={LIST_WIDTH}
+          agents={agents}
+          catalog={toolCatalog}
+          onCreate={createAgent}
+          onUpdate={updateAgent}
+          onDelete={deleteAgent}
+        />
+      )}
+      {activeId === "skills" && (
+        <SkillsSettingsPanel listWidth={LIST_WIDTH} skills={skills} onToggle={toggleSkill} onCreate={createSkill} />
+      )}
+      {activeId === "mcp" && <McpSettingsPanel listWidth={LIST_WIDTH} servers={servers} onAdd={addServer} />}
       {activeId === "usage" && <UsagePanel {...usage} />}
-    </SettingsLayout>
+    </SettingsModal>
   );
 }`;
 
@@ -277,10 +296,16 @@ export default function LayoutsPage() {
       <GuideSection id="settings" title="Settings page">
         <P>
           <ComponentLink name="SettingsLayout" /> provides section navigation beside the content
-          when wide and a list with a back action when narrow. Sections with <C>fill: true</C>{" "}
-          give full height to panels that scroll themselves, such as{" "}
-          <ComponentLink name="McpSettingsPanel" />. For the same content in a dialog use{" "}
-          <ComponentLink name="SettingsModal" />.
+          when wide and a section picker above the content when narrow. Sections with{" "}
+          <C>fill: true</C> give the full height and width to panels that bring their own list and
+          detail: <ComponentLink name="AgentsSettingsPanel" />,{" "}
+          <ComponentLink name="SkillsSettingsPanel" /> and <ComponentLink name="McpSettingsPanel" />.
+          They draw no card of their own, show one pane with a back button below 720px of their own
+          width, and take a <C>listWidth</C>: give all of them the same value so the divider stays in
+          place when the user switches sections. Plain sections hold <C>SettingsSection</C> blocks
+          with <C>SettingRow</C> rows and need no padding of their own. The example below is the
+          whole settings area in <ComponentLink name="SettingsModal" />; for a page render{" "}
+          <ComponentLink name="SettingsLayout" /> with the same <C>sections</C> and children.
         </P>
         <DocCodeBlock code={SETTINGS} language="tsx" />
       </GuideSection>

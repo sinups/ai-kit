@@ -18,7 +18,7 @@ import {
 } from "@sinups/ai-kit";
 import { NarrowFrame, ResultBlock, WideFrame, noop, wait } from "./frames";
 
-const MODELS: ModelOption[] = [
+export const MODELS: ModelOption[] = [
   { id: "qwen-2.5-coder-32b", name: "Qwen 2.5 Coder", version: "32B" },
   { id: "llama-3.3-70b", name: "Llama 3.3", version: "70B" },
   { id: "mistral-small-24b", name: "Mistral Small", version: "24B" },
@@ -26,7 +26,7 @@ const MODELS: ModelOption[] = [
 
 const SKILLS = ["code-review", "testing", "docs-style", "release-notes"];
 
-const CATALOG: ToolCatalogItem[] = [
+export const CATALOG: ToolCatalogItem[] = [
   { name: "Read", group: "Built-in", description: "Read a file from the workspace", readOnly: true },
   { name: "Edit", group: "Built-in", description: "Replace an exact string in a file" },
   { name: "Write", group: "Built-in", description: "Create or overwrite a file", destructive: true },
@@ -63,7 +63,7 @@ const CATALOG: ToolCatalogItem[] = [
   },
 ];
 
-const AGENTS: AgentDefinition[] = [
+export const AGENTS: AgentDefinition[] = [
   {
     id: "agent-code-reviewer",
     name: "code-reviewer",

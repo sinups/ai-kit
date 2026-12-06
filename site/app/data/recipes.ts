@@ -80,7 +80,7 @@ export const RECIPES: Recipe[] = [
   {
     id: "settings",
     title: "Settings screen",
-    summary: "Section navigation beside the content when wide, a list with a back action when narrow.",
+    summary: "Section navigation beside the content when wide, a section picker above it when narrow. MCP servers is a fill section: the panel brings its own list and detail, and below 720px of content width it shows one pane with a back button.",
     components: ["SettingsLayout", "McpSettingsPanel", "UsagePanel"],
     height: "700px",
     code: `<SettingsLayout title="Settings" sections={sections} activeId={activeId} onActiveIdChange={setActiveId}>

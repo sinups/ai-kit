@@ -66,6 +66,40 @@ export function Example() {
   </SettingsSection>
 </SettingsModal>`,
       },
+      {
+        type: "example",
+        title: "Whole settings area: agents, skills and MCP servers",
+        previewId: "SettingsModal/area",
+        code: `const LIST_WIDTH = 300;
+
+const sections: SettingsNavItem[] = [
+  { id: "general", label: "General" },
+  { id: "agents", label: "Agents", group: "Agent", fill: true },
+  { id: "skills", label: "Skills", group: "Agent", fill: true },
+  { id: "mcp", label: "MCP servers", group: "Integrations", fill: true },
+];
+
+<SettingsModal opened={opened} onClose={close} sections={sections} activeId={activeId} onActiveIdChange={setActiveId}>
+  {activeId === "general" && (
+    <SettingsSection title="Conversations">
+      <SettingRow label="Stream responses" control={<Switch defaultChecked />} />
+    </SettingsSection>
+  )}
+  {activeId === "agents" && (
+    <AgentsSettingsPanel
+      listWidth={LIST_WIDTH}
+      agents={agents}
+      catalog={toolCatalog}
+      models={models}
+      onCreate={createAgent}
+      onUpdate={updateAgent}
+      onDelete={deleteAgent}
+    />
+  )}
+  {activeId === "skills" && <SkillsSettingsPanel listWidth={LIST_WIDTH} skills={skills} onToggle={toggleSkill} />}
+  {activeId === "mcp" && <McpSettingsPanel listWidth={LIST_WIDTH} servers={servers} onAdd={addServer} />}
+</SettingsModal>`,
+      },
     ],
   },
   {
@@ -176,6 +210,8 @@ export const guides: UnitGuides = {
     ],
     notesForAi: [
       "Takes every `SettingsLayout` prop plus `opened`, `onClose`, `size`, `fullScreenQuery` and `closeLabel`",
+      "For the whole settings area put `AgentsSettingsPanel`, `SkillsSettingsPanel` and `McpSettingsPanel` in sections with `fill: true`: each brings its own list and detail, draws no card and fills the modal body; give them one `listWidth` so the divider stays in place between sections. Below 720px of panel width, and full screen on a phone, each shows one pane with a back button",
+      "Do not nest `ModelSettingsPanel` in a section: it is a `SettingsLayout` with its own navigation; put `EffortSelector`, `OutputStylePicker`, `UsagePanel` or `StatusPanel` into plain sections instead",
       "Keep `activeId` outside the modal if the last opened section should survive closing it",
     ],
   },
@@ -288,6 +324,16 @@ export const changelog: UnitChangelog = {
       name: "SettingsLayout",
       description:
         "Modern: the title and navigation group labels are eyebrows, a lone section heading is a 15/24 medium block title and sections that share a page are 13/20 medium group labels, sections after the first start 24px lower, and row descriptions sit right under their labels; the SettingsModal title is 15/22 and its header line a 0.5px hairline. SettingsModal names its close button (`closeLabel`, `Close settings` by default) in both looks. In the SettingsModal docs example the model picker takes the full row width when the row stacks on a phone",
+    },
+    {
+      name: "SettingsModal",
+      description:
+        "Modern look (settings coherence): the modal title starts at the column padding (16px, new token `--ae-settings-layout-modal-header-padding-x`), on the same line as the navigation group labels and, full screen, as the section picker and the content. Default is unchanged",
+    },
+    {
+      name: "SettingsLayout",
+      description:
+        "Modern look (settings coherence): in the narrow layout a `fill: true` section is inset by the column padding minus the 8px list padding (new token `--ae-settings-layout-narrow-fill-inset-x`), so the search, filter and New button of AgentsSettingsPanel, SkillsSettingsPanel and McpSettingsPanel share the 16px edge of the title and the section picker. Default is unchanged",
     },
     {
       name: "KeyValueEditor",

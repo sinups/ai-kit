@@ -165,4 +165,13 @@ describe('agents/AgentsSettingsPanel', () => {
     rerender(<Harness selectedId="agent-test-runner" onSelectedIdChange={onSelectedIdChange} />);
     expect(screen.getByRole('heading', { name: 'Test runner' })).toBeInTheDocument();
   });
+
+  it('names the empty detail after agents and lets the host relabel it', () => {
+    const { rerender } = render(<Harness />);
+    expect(screen.getByText('Select an agent')).toBeInTheDocument();
+
+    rerender(<Harness labels={{ masterDetail: { emptyTitle: 'Pick a helper' } }} />);
+    expect(screen.getByText('Pick a helper')).toBeInTheDocument();
+    expect(screen.getByText('Its instructions, tools and model appear here')).toBeInTheDocument();
+  });
 });

@@ -198,6 +198,10 @@
   }
 }
 
+.root[data-layout='narrow'] > .fillContent {
+  padding-inline: var(--ae-settings-layout-narrow-fill-inset-x, 0);
+}
+
 .modalContent {
   display: flex;
   flex-direction: column;
@@ -219,6 +223,13 @@
 :global(.ae-kit) .modalContent .modalTitle {
   font-size: var(--ae-settings-layout-modal-title-font-size, var(--ae-font-size-sm));
   line-height: var(--ae-settings-layout-modal-title-line-height, var(--ae-line-height-sm));
+}
+
+:global(.ae-kit) .modalContent .modalHeader {
+  padding-inline-start: var(
+    --ae-settings-layout-modal-header-padding-x,
+    var(--mb-padding, var(--mantine-spacing-md))
+  );
 }
 
 .modalLayout {
@@ -243,6 +254,8 @@
   --ae-settings-layout-section-row-gap: var(--mantine-spacing-md);
   --ae-settings-layout-modal-title-font-size: rem(15px);
   --ae-settings-layout-modal-title-line-height: rem(22px);
+  --ae-settings-layout-modal-header-padding-x: var(--ae-column-pad-x);
+  --ae-settings-layout-narrow-fill-inset-x: calc(var(--ae-column-pad-x) - var(--mantine-spacing-sm));
   --ae-settings-layout-modal-rule-width: var(--ae-divider-width);
   --ae-settings-layout-modal-rule-color: var(--ae-divider);
   --ae-settings-layout-section-gap: var(--mantine-spacing-xl);

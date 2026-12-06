@@ -87,6 +87,18 @@ export const FAM_PRIMITIVES_COMPONENT_TOKENS = {
     kind: 'length',
     description: 'Line height of the settings modal title',
   },
+  'settings-layout-narrow-fill-inset-x': {
+    component: 'SettingsLayout',
+    kind: 'length',
+    description:
+      'Inline inset of a fill section in the narrow layout, so a panel list with its own padding starts on the edge of the title and the section picker',
+  },
+  'settings-layout-modal-header-padding-x': {
+    component: 'SettingsLayout',
+    kind: 'length',
+    description:
+      'Space before the settings modal title, so the title lines up with the navigation and the content below',
+  },
   'settings-layout-modal-rule-width': {
     component: 'SettingsLayout',
     kind: 'length',

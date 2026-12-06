@@ -3,6 +3,10 @@
   line-height: var(--ae-agent-detail-title-line-height, var(--text-lh));
 }
 
+.root .toolsToggle {
+  margin-inline: calc(var(--button-padding-x) * -1);
+}
+
 .root .rule {
   display: var(--ae-agent-detail-rule-display, none);
 }

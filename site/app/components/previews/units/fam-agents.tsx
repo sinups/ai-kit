@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { SkillPicker, SkillsSettingsPanel, type Skill } from "@sinups/ai-kit";
 import { NarrowFrame, WideFrame } from "@/app/components/previews/frames";
 
-const SKILLS: Skill[] = [
+export const SKILLS: Skill[] = [
   {
     id: "pdf",
     name: "pdf",

@@ -163,4 +163,14 @@ describe('skills/SkillsSettingsPanel', () => {
     );
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
+
+  it('names the empty detail after skills and lets the host relabel it', () => {
+    const { rerender } = render(<SkillsSettingsPanel skills={fixtureSkills} />);
+    expect(screen.getByText('Select a skill')).toBeInTheDocument();
+
+    rerender(
+      <SkillsSettingsPanel skills={fixtureSkills} labels={{ emptyTitle: 'Pick a skill' }} />
+    );
+    expect(screen.getByText('Pick a skill')).toBeInTheDocument();
+  });
 });

@@ -261,6 +261,7 @@ export const AgentDetail = memo(function AgentDetail({
                 <Button
                   size="compact-sm"
                   variant="subtle"
+                  className={classes.toolsToggle}
                   aria-expanded={toolsOpen}
                   aria-controls={toolsId}
                   onClick={() => setToolsOpen((open) => !open)}

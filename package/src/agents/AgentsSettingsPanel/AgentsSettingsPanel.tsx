@@ -1,8 +1,9 @@
 import React, { memo, useState } from 'react';
 import { useUncontrolled } from '@mantine/hooks';
-import { Stack, type MantineColor } from '@mantine/core';
+import { EmptyState, Stack, type MantineColor } from '@mantine/core';
+import { IconRobot } from '@tabler/icons-react';
 import { ConfirmDialog } from '../../primitives/ConfirmDialog/ConfirmDialog';
-import { MasterDetail } from '../../primitives/MasterDetail/MasterDetail';
+import { MasterDetail, type MasterDetailLabels } from '../../primitives/MasterDetail/MasterDetail';
 import type { ModelOption } from '../../types';
 import {
   AgentCreateWizard,
@@ -20,7 +21,14 @@ import { createAgentDraft, getCopyName } from '../validate-agent';
 import { fillTemplate } from '../../utils/fill-template';
 
 export interface AgentsSettingsPanelLabels {
+  /** Back button above the detail when narrow, `Agents` by default */
   back: string;
+  /** Detail placeholder title when wide and nothing is selected, `Select an agent` by default */
+  emptyTitle: string;
+  /** Detail placeholder description, `Its instructions, tools and model appear here` by default */
+  emptyDescription: string;
+  /** Labels of the two panes: the empty detail on wide widths and the back button; wins over `back`, `emptyTitle` and `emptyDescription` */
+  masterDetail: Partial<MasterDetailLabels>;
   /** Display name of a duplicate, `{name}` is replaced */
   copyName: string;
   deleteTitle: string;
@@ -41,6 +49,9 @@ export interface AgentsSettingsPanelLabels {
 
 export const DEFAULT_AGENTS_SETTINGS_PANEL_LABELS: AgentsSettingsPanelLabels = {
   back: 'Agents',
+  emptyTitle: 'Select an agent',
+  emptyDescription: 'Its instructions, tools and model appear here',
+  masterDetail: {},
   copyName: '{name} copy',
   deleteTitle: 'Delete agent?',
   deleteMessage: '{name} will be removed. Chats that use it keep their history.',
@@ -90,6 +101,8 @@ export interface AgentsSettingsPanelProps {
   onSelectedIdChange?: (id: string | null) => void;
   /** Component width in px from which list and detail sit side by side, `720` by default */
   breakpoint?: number;
+  /** Width of the agent list in px when wide, `320` by default */
+  listWidth?: number;
   /** Overrides of the default English labels of the panel and its parts */
   labels?: Partial<AgentsSettingsPanelLabels>;
   /** Class name added to the root element */
@@ -120,6 +133,7 @@ export const AgentsSettingsPanel = memo(function AgentsSettingsPanel({
   defaultSelectedId = null,
   onSelectedIdChange,
   breakpoint,
+  listWidth,
   labels: labelsProp,
   className,
   style,
@@ -257,7 +271,17 @@ export const AgentsSettingsPanel = memo(function AgentsSettingsPanel({
         className={className}
         style={style}
         breakpoint={breakpoint}
-        labels={{ back: labels.back }}
+        listWidth={listWidth}
+        labels={{ back: labels.back, ...labels.masterDetail }}
+        emptyDetail={
+          <EmptyState
+            h="100%"
+            p="xl"
+            icon={<IconRobot />}
+            title={labels.masterDetail.emptyTitle ?? labels.emptyTitle}
+            description={labels.masterDetail.emptyDescription ?? labels.emptyDescription}
+          />
+        }
         onBack={() =>
           navigate(() =>
             mode.kind === 'view' ? select(null) : leaveEditor(selectedId, { kind: 'view' })

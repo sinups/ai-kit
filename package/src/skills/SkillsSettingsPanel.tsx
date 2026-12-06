@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
+import { EmptyState } from '@mantine/core';
+import { IconSparkles } from '@tabler/icons-react';
 import { ConfirmDialog } from '../primitives/ConfirmDialog/ConfirmDialog';
 import { MasterDetail, type MasterDetailLabels } from '../primitives/MasterDetail/MasterDetail';
 import { SkillCatalog, type SkillCatalogLabels, type SkillCatalogProps } from './SkillCatalog';
@@ -72,7 +74,11 @@ export const DEFAULT_SKILL_REMOVE_LABELS: SkillRemoveLabels = {
 export interface SkillsSettingsPanelLabels {
   /** Back button on narrow widths, `Skills` by default */
   back: string;
-  /** Labels of the two panes: the empty detail on wide widths and the back button */
+  /** Detail placeholder title when wide and nothing is selected, `Select a skill` by default */
+  emptyTitle: string;
+  /** Detail placeholder description, `Its instructions and allowed tools appear here` by default */
+  emptyDescription: string;
+  /** Labels of the two panes: the empty detail on wide widths and the back button; wins over `back`, `emptyTitle` and `emptyDescription` */
   masterDetail: Partial<MasterDetailLabels>;
   /** Labels of the catalog */
   catalog: Partial<SkillCatalogLabels>;
@@ -86,6 +92,8 @@ export interface SkillsSettingsPanelLabels {
 
 export const DEFAULT_SKILLS_SETTINGS_PANEL_LABELS: SkillsSettingsPanelLabels = {
   back: 'Skills',
+  emptyTitle: 'Select a skill',
+  emptyDescription: 'Its instructions and allowed tools appear here',
   masterDetail: {},
   catalog: {},
   detail: {},
@@ -233,6 +241,15 @@ export const SkillsSettingsPanel = memo(function SkillsSettingsPanel({
         listWidth={listWidth}
         detail={detail}
         labels={{ back: labels.back, ...labels.masterDetail }}
+        emptyDetail={
+          <EmptyState
+            h="100%"
+            p="xl"
+            icon={<IconSparkles />}
+            title={labels.masterDetail.emptyTitle ?? labels.emptyTitle}
+            description={labels.masterDetail.emptyDescription ?? labels.emptyDescription}
+          />
+        }
         onBack={() =>
           leaveEditor(() => {
             closeEditor();

@@ -101,6 +101,8 @@ export const guides: UnitGuides = {
       "Use `catalogVariant=\"grid\"` for cards instead of rows",
       "`selectedId` with `onSelectedIdChange` controls the selection; `defaultSelectedId` opens a skill on the first render without controlling it",
       "Pass `locale` so the Updated date in the detail matches the rest of the product and the server render",
+      "Nothing selected on a wide screen shows a \"Select a skill\" placeholder; rename it with `labels.emptyTitle` and `labels.emptyDescription`, or with `labels.masterDetail`, which also covers the back button",
+      "In a settings modal with `AgentsSettingsPanel` and `McpSettingsPanel` pass the same `listWidth` to all three so the divider stays in place between sections, and put the panel in a `SettingsNavItem` with `fill: true`",
     ],
   },
 
@@ -243,8 +245,29 @@ export const changelog: UnitChangelog = {
       description:
         "Fix: `locale` is `en` by default instead of the browser locale, so the update date and the usage count read the same in the server render and in the browser; pass the user's locale for local formats. `SkillsSettingsPanel` passes its `locale` on",
     },
+    {
+      name: "AgentsSettingsPanel",
+      description:
+        "New: props `listWidth` (320 by default) and labels `emptyTitle`, `emptyDescription` and `masterDetail`, so a host can line the list up with the other settings panels and translate the empty detail",
+    },
+    {
+      name: "AgentsSettingsPanel",
+      description:
+        "Default change: nothing selected on a wide screen shows \"Select an agent\" with the agent icon instead of the generic \"Select an item\", like \"Select a server\" in McpSettingsPanel",
+    },
+    {
+      name: "SkillsSettingsPanel",
+      description:
+        "Default change: nothing selected on a wide screen shows \"Select a skill\" with the skill glyph instead of the generic \"Select an item\"; new labels `emptyTitle` and `emptyDescription` (`labels.masterDetail` still wins)",
+    },
+    {
+      name: "AgentDetail",
+      description:
+        "Fix in both looks: the Show / Hide tools button lines its text up with the values on the right and with the labels when the row stacks on a narrow screen, instead of sitting 8px inside them",
+    },
   ],
   components: [
+    "AgentsSettingsPanel",
     "AgentAvatar",
     "AgentList",
     "AgentDetail",

@@ -396,7 +396,7 @@ function SettingsScreen() {
       style={{ flex: 1, minHeight: 0 }}
     >
       {activeId === "general" && (
-        <Stack gap="xl" p="md">
+        <Stack gap="xl">
           <SettingsSection title="Chat" description="How messages are sent and shown">
             <SettingRow
               label="Send with Enter"
